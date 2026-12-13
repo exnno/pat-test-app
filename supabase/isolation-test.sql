@@ -9,6 +9,15 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V173: CHECKS 38a–38c NEED supabase/v173-delete-requests.sql RUN FIRST (38a names
+-- it if not). With A's job in A's own business, B outside it and then B an Engineer
+-- can't ask to delete it; B made Office asks, can't decide it or read the request
+-- table, and sees it waiting; A (the Owner) sees it, refuses it, and B is told; B
+-- asks again and takes it back; B asks once more and A's delete closes it as
+-- deleted; then B's place, the test job and its lines are removed (one transaction).
+-- V173 too: EVERY seat line this test makes is removed at the end (only this run's
+-- — the same moment). Before V173 the older checks' seat lines were left behind,
+-- and the Owner's "paid seats changed" note came back after every run.
 -- V172: CHECKS 37a–37c NEED supabase/v172-recently-deleted.sql RUN FIRST (37a names
 -- it if not). With A's job in A's own business, B outside it and then B made a Team
 -- leader there can't delete it, see A's Recently deleted, restore it or delete it for
@@ -140,11 +149,16 @@ declare
   r170 text; max170 bigint; had170 boolean; s170 jsonb; nx170 int; t1 int; t2 int; den170 boolean; eng170 boolean; -- V170
   r171 text; max171 bigint; c171 text; -- V171
   r172 text; max172 bigint; c172 text; e172 bigint; -- V172
+  r173 text; c173 text; q173 uuid; seat0 bigint; -- V173
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
   if a is null or b is null or a = b then
     raise exception 'Set email_a and email_b at the top to two DIFFERENT accounts that exist under Authentication → Users.';
+  end if;
+  -- V173: where the seat record stands before this run (its lines are removed at the end).
+  if to_regclass('public.seat_changes') is not null then
+    execute 'select coalesce(max(id), 0) from public.seat_changes' into seat0;
   end if;
 
   -- Structural: RLS switched on for every table.
@@ -2051,6 +2065,104 @@ begin
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V173: delete requests (38a–38c)
+  if to_regprocedure('public.ask_job_delete(uuid, text, uuid, text)') is null then
+    res := res || array['38a|only a Team leader or the Office asks; only the Owner decides|FAIL|run supabase/v173-delete-requests.sql first'];
+  else
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.is_default desc limit 1;
+    r173 := public.member_role(own_a, b);
+    if own_a is null or r173 = 'owner' then
+      res := res || array['38a|only a Team leader or the Office asks; only the Owner decides|INCONCLUSIVE|A has no business of A''s own apart from B'];
+    else
+      delete from public.job_delete_requests where session_id = 'iso-test-v173-1';
+      delete from public.job_bin where id = 'iso-test-v173-1';
+      delete from public.sessions where id = 'iso-test-v173-1';
+      insert into public.sessions (id, user_id, doc, last_modified, org_id) values
+        ('iso-test-v173-1', a, '{"id":"iso-test-v173-1","site":"iso A ask","items":[]}'::jsonb, now(), own_a);
+      c173 := '';
+      -- 38a: B outside, then an Engineer — can't ask; B made Office asks, can't
+      -- refuse it, can't read the table; A sees it to decide, B sees it waiting.
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      if r173 is null then
+        execute 'set local role authenticated';
+        begin perform public.ask_job_delete(a, 'iso-test-v173-1', own_a, ''); c173 := 'outside asked';
+        exception when others then if sqlerrm not like 'patgo_delreq_role%' then c173 := 'outside ' || sqlerrm; end if; end;
+        execute 'reset role';
+        insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      else
+        update public.memberships set role = 'engineer' where org_id = own_a and user_id = b;
+      end if;
+      execute 'set local role authenticated';
+      begin perform public.ask_job_delete(a, 'iso-test-v173-1', own_a, ''); c173 := c173 || ' engineer asked';
+      exception when others then if sqlerrm not like 'patgo_delreq_role%' then c173 := c173 || ' engineer ' || sqlerrm; end if; end;
+      execute 'reset role';
+      update public.memberships set role = 'office' where org_id = own_a and user_id = b;
+      execute 'set local role authenticated';
+      begin q173 := public.ask_job_delete(a, 'iso-test-v173-1', own_a, 'iso duplicate');
+      exception when others then c173 := c173 || ' office ' || sqlerrm; end;
+      begin perform public.refuse_job_delete(q173); c173 := c173 || ' office refused';
+      exception when others then if sqlerrm not like 'patgo_delreq_owner%' then c173 := c173 || ' refuse ' || sqlerrm; end if; end;
+      begin select count(*) into n from public.job_delete_requests; c173 := c173 || ' table open';
+      exception when others then null; end;
+      select count(*) into k from public.delete_requests() x where x.id = q173 and x.kind = 'mine' and x.status = 'waiting';
+      if k <> 1 then c173 := c173 || ' B not waiting'; end if;
+      execute 'reset role';
+      perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into k from public.delete_requests() x
+        where x.id = q173 and x.kind = 'decide' and x.reason = 'iso duplicate' and x.job = 'iso A ask';
+      execute 'reset role';
+      res := res || array['38a|only a Team leader or the Office asks; only the Owner decides|'
+        || case when c173 = '' and k = 1 then 'PASS|' else 'FAIL|' || c173 || ' / ' || k end];
+      -- 38b: A refuses — B is told once; B asks again and takes it back; B asks
+      -- once more and A's delete closes it as deleted.
+      c173 := '';
+      execute 'set local role authenticated';
+      begin msg := public.refuse_job_delete(q173); if msg <> 'refused' then c173 := 'refuse ' || msg; end if;
+      exception when others then c173 := 'refuse ' || sqlerrm; end;
+      execute 'reset role';
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into k from public.delete_requests() x where x.id = q173 and x.status = 'refused' and not x.told;
+      if k <> 1 then c173 := c173 || ' not told'; end if;
+      perform public.delete_requests_told(array[q173]);
+      select count(*) into k from public.delete_requests() x where x.id = q173 and x.told;
+      if k <> 1 then c173 := c173 || ' told kept'; end if;
+      begin q173 := public.ask_job_delete(a, 'iso-test-v173-1', own_a, '');
+        msg := public.cancel_job_delete(q173); if msg <> 'cancelled' then c173 := c173 || ' cancel ' || msg; end if;
+        q173 := public.ask_job_delete(a, 'iso-test-v173-1', own_a, '');
+      exception when others then c173 := c173 || ' again ' || sqlerrm; end;
+      execute 'reset role';
+      perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.bin_job(a, 'iso-test-v173-1', own_a);
+      exception when others then c173 := c173 || ' delete ' || sqlerrm; end;
+      execute 'reset role';
+      select count(*) into k from public.job_delete_requests q
+        where q.id = q173 and q.status = 'deleted' and q.decided_by = a;
+      res := res || array['38b|A refuses (B told once); B takes one back; A''s delete answers the next|'
+        || case when c173 = '' and k = 1 then 'PASS|' else 'FAIL|' || c173 || ' / ' || k end];
+      -- 38c: everything put back.
+      if r173 is null then delete from public.memberships where org_id = own_a and user_id = b;
+      else update public.memberships set role = r173 where org_id = own_a and user_id = b;
+      end if;
+      delete from public.job_delete_requests where session_id = 'iso-test-v173-1';
+      delete from public.job_bin where id = 'iso-test-v173-1';
+      delete from public.sessions where id = 'iso-test-v173-1';
+      select count(*) into k from public.sessions where id like 'iso-test-v173-%';
+      select k + count(*) into k from public.job_delete_requests where session_id like 'iso-test-v173-%';
+      res := res || array['38c|A''s test job and its requests gone, B''s place put back|'
+        || case when k = 0 and public.member_role(own_a, b) is not distinct from r173 then 'PASS|' else 'FAIL|' || k || ' left' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- V173: every seat line this run made (any check) — the same moment, after where
+  -- it stood at the start. Nobody is emailed or billed, and the Owner's note stays quiet.
+  if seat0 is not null then
+    execute 'delete from public.seat_changes where id > $1 and at = now()' using seat0;
+  end if;
 
   delete from public.sessions where id like 'iso-test-%';
   delete from public.records where id like 'iso-test-%';
