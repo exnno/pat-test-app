@@ -309,10 +309,12 @@ module.exports = async function () {
       if (role !== 'engineer') {
         await openBig(a2);
         await lookAt(a2, ED + '|ZZBL');
-        t.excludes(lookBody(a2), 'cloud-bin-btn', `${role}: no Delete on someone else’s job (V173: a request)`);
+        // V173: a Team leader / the Office ASKS (group 115) — never the delete itself.
+        t.includes(lookBody(a2), 'Ask to delete this job', `${role}: Ask, not Delete, on someone else’s job (V173)`);
+        t.excludes(lookBody(a2), 'Delete this job\u2026', `${role}: no Delete on someone else’s job`);
         a2.run('cloudLookDelete()');
         await tick(20);
-        t.excludes(sheetHTML(a2), 'cloud-del-yes', `${role}: the action opens nothing`);
+        t.excludes(sheetHTML(a2), 'Yes, delete', `${role}: the action never opens the delete`);
         const yes = a2.doc.getElementById('cloud-del-yes');
         if (yes) { yes.click(); await tick(30); }
         t.eq(jobCalls(s2).length, 0, `${role}: the action does nothing`);
@@ -492,7 +494,7 @@ module.exports = async function () {
     const end = '-- ================================================================ end V172\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V172\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 8000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block.trimEnd()), 'a new project gets them byte for byte, in schema.sql (V173: no longer its last section)');
     t.includes(block, "  elsif s.org_id is null or coalesce(public.my_role(s.org_id), '') <> 'owner' then", 'someone else’s job: the Owner only (V172)');
     t.includes(block, "    if not public.can_wipe(s.org_id) then raise exception 'patgo_bin_not_allowed'; end if;", 'your own: the cloud’s delete rule');
     t.includes(block, "  select coalesce(public.my_role(o) = 'owner', false)", 'restore and delete for good: the Owner (10A 11A)');
@@ -513,22 +515,9 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 114j */
-  await t.group('114j — release: V172, cache pat-v172, What’s new one line, About V172 / V171 / V170', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V172', 'APP_VERSION V172');
-    t.eq(rel.run('WELCOME_VERSION'), 'V172', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v172';", 'cache key pat-v172');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const sheetCopy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((sheetCopy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(sheetCopy, '<li><strong>Recently deleted.</strong>', '…Recently deleted');
+  // V173: the release checks moved to 115j; this keeps V172's own line.
+  await t.group('114j — V172’s About line (V173: the release checks → 115j)', () => {
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V172</strong>'), y = help.indexOf('<p><strong>V171</strong>'), z = help.indexOf('<p><strong>V170</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V172, V171, V170');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.excludes(help, '<p><strong>V169</strong>', 'V169 rolled off');
     t.includes(help, 'Recently deleted: a job deleted from the cloud waits there for 30 days', 'About: V172’s line');
-    t.includes(help, 'The business&rsquo;s certificate: in a business with more than one person', 'About: V170’s line, the oldest');
   });
 };

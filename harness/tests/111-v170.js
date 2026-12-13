@@ -366,7 +366,7 @@ module.exports = async function () {
   // V171: the release checks moved to 112g; this keeps V170's own lines.
   await t.group('111f — V170’s About line; the key', () => {
     const help = read('render-help.js');
-    t.includes(help, 'The business&rsquo;s certificate: in a business with more than one person', 'About: V170’s line');
+    t.excludes(help, '<p><strong>V170</strong>', 'V170’s About line rolled off (V173)');
     t.includes(read('reset.js'), "  ['CERT_BIZ_KEY', CERT_BIZ_KEY, 'account'],", 'the new key follows the account (Reset, takeover)');
     t.excludes(read('backup.js'), 'CERT_BIZ_KEY', '…never in a backup');
   });
