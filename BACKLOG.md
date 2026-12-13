@@ -24,6 +24,11 @@ here rather than restating it. Delete an item when it ships.
   the entry BEFORE the rows go live, bin_purge / bin_forget emptying the doc and the bin-files Edge
   Function (service key, no orders taken), and the phone side: no session tombstone and never st.gone
   for a binned marker (sync.js _syncPull).
+- V173 (delete requests): brief the fourth audit on ask_job_delete (role checked BEFORE the job is read —
+  no existence probe), refuse_job_delete (the Owner, never the asker), bin_job re-made in V173 (closes a
+  waiting request before the row turns marker), the delete_request_drop trigger (a job deleted / moved some
+  other way), delete_requests (the Owner's rows only for live jobs in the business; the asker's own only),
+  and the isolation test's whole-run seat clean-up (only this run's lines: same transaction moment).
 - **Fourth GPT audit after V174 — NEXT after jobs drift to the cloud** (R83 1A + O-a, 19 Nov: the
   team-jobs delete — V172 Recently deleted + the Owner's delete, V173 a Team leader's / Office's delete as
   a request — and jobs drifting to the cloud, V174, all come BEFORE it; V175 its fixes). (Was: after V171,
@@ -44,6 +49,23 @@ the job stays, marked "Delete requested by …", the Owner sees it like a move r
 told; the database's can_wipe for others' jobs tightened to match — today bin_job already refuses them).
 Then V174 jobs drift to the cloud (own short round: the age, the pace, a switch, the words — R74: the phone
 tab then takes the Cloud tab's design), the fourth audit, V175 its fixes.
+
+### Next after V173
+V173 = delete requests (R84, 21 Nov: "1A 2A 3A 4A 5A 6A 7A 8A"; built in Opus). SQL:
+supabase/v173-delete-requests.sql (job_delete_requests; ask / cancel / refuse / delete_requests / told; the drop
+trigger; bin_job re-made; L1–L6; isolation 38a–38c + the whole-run seat clean-up). business.js (section at the
+end), settings-actions.js, render-review.js, render-core.js, render-help.js, dispatch.js, config.js, styles.css.
+Harness 115 + M2351–M2386; 111f / 114d / 114h / 114j moved on.
+**Next — V174: jobs drift to the cloud** (own short round first: the age, the pace, a switch, the words — R74:
+the phone tab then takes the Cloud tab's design). Then the fourth audit, V175 its fixes.
+
+### V173 residuals (known, accepted)
+- A request on a job that later moves back into the business stays closed (dropped) — ask again.
+- The asker sees a refusal for 30 days (then it drops off their look); the trail is kept for good.
+- The Owner approving from the Business page sees the request's figures as read with the list (items,
+  photos, certificate); the delete itself re-checks the job (gone / moved → said, nothing deleted).
+- The 90 seat lines left in the TEST project by earlier isolation runs need the one-off clean-up in the V173
+  deploy steps (the test no longer adds any).
 
 ### V172 residuals (known, accepted)
 - A phone's own Delete job (9B) still deletes from the cloud at once — not via Recently deleted. Could follow.

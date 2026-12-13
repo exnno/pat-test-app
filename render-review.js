@@ -1793,6 +1793,8 @@ function openCloudLookSheet(look) {
     else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
     else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
     else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172
+    else if (act === 'ask-cancel' && typeof cloudLookAskCancel === 'function') cloudLookAskCancel();   // V173 (3A)
+    else if (act === 'del-refuse' && typeof cloudLookDelRefuse === 'function') cloudLookDelRefuse();   // V173 (2A)
   });
   renderCloudLookBody(look);
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);
@@ -1905,10 +1907,51 @@ function renderCloudLookBody(look) {
 // V172 (2C 3B 7A): Delete, at the foot of the look-only job — for the Owner (anyone's
 // job in the business) or for your own job held only in the cloud. It goes to
 // Recently deleted for 30 days. Nothing for anyone else.
+// V173 (R84): a Team leader or the Office asks instead (the request's state shown,
+// with Take back while it waits); the Owner sees a waiting request — who, when, why —
+// with Refuse beside the delete (which approves it).
+function _cloudLookDelWhen(at) {
+  const ms = Date.parse(String(at || '').replace(/(\.\d{3})\d+/, '$1'));
+  if (!isFinite(ms)) return '';
+  const d = new Date(ms), p = (k) => String(k).padStart(2, '0');
+  return formatDate(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+}
+function renderCloudLookAskHTML(look) {
+  const r = (typeof businessDelFor === 'function') ? businessDelFor(look.user, look.id).mine : null;
+  if (r && r.status === 'waiting') {
+    const day = _cloudLookDelWhen(r.at);
+    return `<div class="cloud-bin-row cloud-ask-row" id="cloud-bin-row">
+      <p class="cloud-ask-state" id="cloud-ask-state">You asked the business owner to delete this job${day ? ' &middot; ' + escapeHTML(day) : ''}. Nothing changes until they decide.</p>
+      ${r.reason ? `<p class="muted pm-note" id="cloud-ask-reason">&ldquo;${escapeHTML(r.reason)}&rdquo;</p>` : ''}
+      <button class="btn-secondary cloud-ask-cancel" id="cloud-ask-cancel" data-look="ask-cancel">Take back request</button>
+    </div>`;
+  }
+  const refused = (r && r.status === 'refused')
+    ? `<p class="cloud-ask-state cloud-ask-refused" id="cloud-ask-state">Delete refused by ${escapeHTML(r.byName || 'the owner')}${escapeHTML(correctionRoleText(r.byRole))}${_cloudLookDelWhen(r.decidedAt) ? ' &middot; ' + escapeHTML(_cloudLookDelWhen(r.decidedAt)) : ''}</p>`
+    : '';
+  return `<div class="cloud-bin-row cloud-ask-row" id="cloud-bin-row">${refused}
+      <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" ${look.askBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.askBusy ? 'Asking\u2026' : 'Ask to delete this job\u2026'}</button>
+      <p class="muted pm-note">The business owner decides. Until then nothing changes.</p>
+    </div>`;
+}
 function renderCloudLookBinHTML(look) {
   const bs = (typeof cloudLookBinState === 'function') ? cloudLookBinState(look) : { show: false };
   if (!bs.show || !bs.can) return '';
+  if (bs.ask) return renderCloudLookAskHTML(look);
   const open = look && look.doc && look.doc.locked !== true;
+  const rq = (!bs.own && typeof businessDelFor === 'function') ? businessDelFor(look.user, look.id).decide : null;
+  if (rq) {   // V173 (1A): the Owner, a request waiting
+    const day = _cloudLookDelWhen(rq.at);
+    return `<div class="cloud-bin-row cloud-req-row" id="cloud-bin-row">
+      <p class="cloud-ask-state" id="cloud-req-state">Delete requested by ${escapeHTML(rq.who || 'someone')}${escapeHTML(correctionRoleText(rq.role))}${day ? ' &middot; ' + escapeHTML(day) : ''}</p>
+      ${rq.reason ? `<p class="muted pm-note" id="cloud-req-reason">&ldquo;${escapeHTML(rq.reason)}&rdquo;</p>` : ''}
+      <div style="display:flex;gap:8px">
+        <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" style="flex:1" ${look.binBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.binBusy ? 'Deleting\u2026' : 'Approve\u2026'}</button>
+        <button class="btn-secondary" id="cloud-req-refuse" data-look="del-refuse" style="flex:1">Refuse</button>
+      </div>
+      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}Approved, it goes to Recently deleted for 30 days, where you can put it back.</p>
+    </div>`;
+  }
   return `<div class="cloud-bin-row" id="cloud-bin-row">
       <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" ${look.binBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.binBusy ? 'Deleting\u2026' : 'Delete this job\u2026'}</button>
       <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}It goes to Recently deleted for 30 days, where the business owner can put it back.</p>
@@ -2194,30 +2237,37 @@ function openCloudDeleteSheet(o, onYes) {
   const openLine = o.open
     ? `<p class="reset-warn" id="cloud-del-open">&#9888; Not locked yet &mdash; ${o.who ? escapeHTML(o.who) + ' may' : 'someone may'} still be working on it. ${o.who ? 'Their' : 'The'} phone takes it off at its next sync; anything it hasn&rsquo;t sent yet is kept with the deleted job.</p>`
     : '';
-  const yesLabel = `Yes, delete ${o.n === 1 ? 'this job' : pl(o.n, 'job')}`;
-  const { sheet, backdrop, cleanup } = _openSheet('Delete from the cloud');
+  const yesLabel = o.ask ? 'Ask the owner' : `Yes, delete ${o.n === 1 ? 'this job' : pl(o.n, 'job')}`;
+  // V173 (1A 7A): the Owner approving a request sees who asked and why.
+  const reqLine = (o.request && o.request.who)
+    ? `<p class="reset-note cloud-del-req" id="cloud-del-req">${escapeHTML(o.request.who)} asked to delete it${o.request.reason ? `: &ldquo;${escapeHTML(o.request.reason)}&rdquo;` : '.'}</p>`
+    : '';
+  const { sheet, backdrop, cleanup } = _openSheet(o.ask ? 'Ask to delete' : 'Delete from the cloud');
   sheet.classList.add('reset-sheet', 'cloud-del-sheet');
   sheet.innerHTML = `
     <div class="bulk-sheet-handle"></div>
     <div class="bulk-sheet-header">
       <span class="fail-close-spacer"></span>
-      <h3 class="bulk-sheet-title">Delete from the cloud &mdash; are you sure?</h3>
+      <h3 class="bulk-sheet-title">${o.ask ? 'Ask the owner to delete this job?' : 'Delete from the cloud &mdash; are you sure?'}</h3>
       <button class="fail-close-btn" id="cloud-del-cancel" aria-label="Cancel">&times;</button>
     </div>
     <div class="sheet-scroll reset-overview">
-      ${openLine}${certLine}
-      <h4 class="reset-h reset-h-gone">To Recently deleted &mdash; ${escapeHTML(totals.join(' \u00b7 '))}</h4>
+      ${reqLine}${o.ask ? '' : openLine}${certLine}
+      <h4 class="reset-h reset-h-gone">${o.ask ? 'Asking about' : 'To Recently deleted'} &mdash; ${escapeHTML(totals.join(' \u00b7 '))}</h4>
       <ul class="reset-list reset-list-gone cloud-del-list" id="cloud-del-jobs">${rows}</ul>
-      <p class="reset-note">${o.n === 1 ? 'It goes' : 'They go'} from the cloud list and from any phone that has ${o.n === 1 ? 'it' : 'them'}, at ${o.n === 1 ? 'its' : 'their'} next sync &mdash; with ${o.photosKnown ? 'the photos' : 'any photos'}.</p>
+      ${o.ask ? '' : `<p class="reset-note">${o.n === 1 ? 'It goes' : 'They go'} from the cloud list and from any phone that has ${o.n === 1 ? 'it' : 'them'}, at ${o.n === 1 ? 'its' : 'their'} next sync &mdash; with ${o.photosKnown ? 'the photos' : 'any photos'}.</p>
       <p class="reset-note" id="cloud-del-bin">${o.n === 1 ? 'It waits' : 'They wait'} in Recently deleted for 30 days, where the business owner can put ${o.n === 1 ? 'it' : 'them'} back.</p>
-      <p class="reset-final" id="cloud-del-final">After 30 days ${o.n === 1 ? 'it&rsquo;s' : 'they&rsquo;re'} gone for good, with ${o.n === 1 ? 'its' : 'their'} photos.</p>
+      <p class="reset-final" id="cloud-del-final">After 30 days ${o.n === 1 ? 'it&rsquo;s' : 'they&rsquo;re'} gone for good, with ${o.n === 1 ? 'its' : 'their'} photos.</p>`}
     </div>
     <div class="sheet-pin">
+      ${o.ask ? `<p class="reset-note" id="cloud-ask-note">Nothing changes until the business owner decides. If they approve, it goes to Recently deleted for 30 days.</p>
+      <label class="label" for="cloud-ask-reason-input">Why? (optional)</label>
+      <input class="input" id="cloud-ask-reason-input" autocomplete="off" maxlength="${(typeof BUSINESS_DEL_REASON_MAX === 'number') ? BUSINESS_DEL_REASON_MAX : 120}" placeholder="e.g. a duplicate job">` : ''}
       ${o.needWord ? `<label class="label" for="cloud-del-input">Type ${word} to confirm</label>
       <input class="input" id="cloud-del-input" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="${word}">` : ''}
       <div style="display:flex;gap:10px;margin-top:12px">
         <button class="btn-secondary" id="cloud-del-no">Cancel</button>
-        <button class="btn-danger" id="cloud-del-yes" style="flex:1" ${o.needWord ? 'disabled' : ''}>${escapeHTML(yesLabel)}</button>
+        <button class="${o.ask ? 'btn-primary' : 'btn-danger'}" id="cloud-del-yes" style="flex:1" ${o.needWord ? 'disabled' : ''}>${escapeHTML(yesLabel)}</button>
       </div>
     </div>
   `;
@@ -2236,8 +2286,10 @@ function openCloudDeleteSheet(o, onYes) {
   if (yes) yes.addEventListener('click', () => {
     const typed = inp ? inp.value : '';
     if (o.needWord && !(typeof cloudDeleteConfirmMatches === 'function' && cloudDeleteConfirmMatches(typed))) { sync(); return; }
+    const why = document.getElementById('cloud-ask-reason-input');   // V173 (7A)
+    const reason = why ? why.value : '';
     cleanup();   // first: the delete repaints the Jobs screen
-    onYes(typed);
+    onYes(typed, reason);
   });
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);   // V123 (3A)
 }

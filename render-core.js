@@ -290,7 +290,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Recently deleted.</strong> A job deleted from the cloud now waits in Recently deleted for 30 days, so a mistake can be put right &mdash; the business owner can put it back, or delete it for good sooner. The Owner can also delete any job in their business from the Cloud tab: open the job, then Delete this job.</li>
+        <li><strong>Asking to delete a job.</strong> A Team leader or the Office can now ask the business owner to delete someone&rsquo;s job from the Cloud tab (open the job, then Ask to delete this job), with a reason if they like. The owner approves or refuses it on the Business page or on the job itself; approved, it goes to Recently deleted for 30 days.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

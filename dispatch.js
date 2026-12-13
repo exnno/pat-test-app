@@ -877,6 +877,8 @@ registerActions({
   // V157 — the Approve / Refuse screen (business.js, optional): asked first, then the cloud decides.
   'biz-approve': (arg) => { if (typeof businessDecideStart === 'function') businessDecideStart(arg, true); },
   'biz-refuse': (arg) => { if (typeof businessDecideStart === 'function') businessDecideStart(arg, false); },
+  'biz-del-approve': (arg) => { if (typeof businessDelApprove === 'function') businessDelApprove(arg); },   // V173 (1A 6A)
+  'biz-del-refuse': (arg) => { if (typeof businessDelRefuse === 'function') businessDelRefuse(arg); },     // V173 (2A)
   'biz-told': () => { if (typeof businessMovesTold === 'function') businessMovesTold(); },
   'biz-seats-seen': () => { if (typeof businessSeatsSeen === 'function') businessSeatsSeen(); },   // V169 (4B)
   'biz-role': (arg) => { if (typeof businessRoleStart === 'function') businessRoleStart(arg); },

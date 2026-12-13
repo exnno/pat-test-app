@@ -4675,6 +4675,13 @@ li.cloud-redo { font-size: 0.875rem; }
 .cloud-bin-row { margin: 16px 0 4px; padding-top: 12px; border-top: 1px solid var(--border); }
 .cloud-bin-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--fail-word); }
 .cloud-bin-row .pm-note { margin-top: 6px; }
+/* V173: delete requests — the request's state on the look-only job, the reason on the Business page */
+.cloud-ask-state { margin: 0 0 8px; font-size: 0.875rem; font-weight: 600; }
+.cloud-ask-refused { color: var(--fail-word); }
+.cloud-ask-cancel { width: 100%; margin-top: 4px; }
+.cloud-req-row .cloud-bin-btn { width: auto; }
+.biz-del-reason { margin: 2px 0 0; font-size: 0.8125rem; font-style: italic; }
+.cloud-del-req { font-weight: 600; }
 .cloud-del-who { font-size: 0.8125rem; color: var(--text-muted); }
 .bin-line { display: inline-flex; align-items: center; gap: 4px; margin: 10px 0 4px; min-height: 40px; font-size: 0.875rem; text-decoration: none; }
 .bin-count { display: inline-block; min-width: 1.25rem; padding: 0 6px; border-radius: 999px; background: var(--fail); color: #fff; font-size: 0.75rem; font-weight: 700; text-align: center; line-height: 1.25rem; }

@@ -324,7 +324,8 @@ function businessRead(c, uid) {
         .then(() => businessOthersRead(c, uid).then(() => ok, () => ok))     // V165 (1A): others' jobs held
         .then(() => businessPlansRead(c, uid).then(() => ok, () => ok))      // V168: each business's plan
         .then(() => businessSeatsRead(c, uid).then(() => ok, () => ok))      // V169: the seats (3A, 4B)
-        .then(() => businessCertRead(c, uid).then(() => ok, () => ok));      // V170: the business's certificate
+        .then(() => businessCertRead(c, uid).then(() => ok, () => ok))       // V170: the business's certificate
+        .then(() => businessDelRead(c, uid).then(() => ok, () => ok));       // V173: delete requests (1A, 5A)
     });
 }
 
@@ -1038,6 +1039,18 @@ function businessTeamError(err) {
   if (/patgo_move_stale/.test(t)) return businessStaleWords(err);                                  // V157
   if (/patgo_move_self/.test(t)) return 'You asked for this move — someone else in the business has to decide it.';
   if (/patgo_move_role/.test(t)) return 'Only the Owner, a Team leader or the Office can decide this.';
+  // V173: delete requests
+  if (/patgo_delreq_waiting/.test(t)) return 'Someone has already asked to delete this job — the owner hasn’t decided yet.';
+  if (/patgo_delreq_role/.test(t)) return 'Only a Team leader or the Office can ask to delete someone’s job.';
+  if (/patgo_delreq_own\b/.test(t)) return 'It’s your own job — you can delete it yourself.';
+  if (/patgo_delreq_gone/.test(t)) return 'This job isn’t in the cloud any more.';
+  if (/patgo_delreq_moved/.test(t)) return 'This job has moved to another business since the list was read.';
+  if (/patgo_delreq_owner/.test(t)) return 'Only the business owner can decide this.';
+  if (/patgo_delreq_not_yours/.test(t)) return 'Only the person who asked can take it back.';
+  if (/patgo_delreq_/.test(t)) return 'That didn’t go through — try again with a signal.';
+  if (/(Could not find the function|PGRST202).*(ask_job_delete|cancel_job_delete|refuse_job_delete)|(ask_job_delete|cancel_job_delete|refuse_job_delete).*(Could not find|does not exist)/i.test(t)) {
+    return BUSINESS_DEL_UPDATE_WORDS;
+  }
   return 'That didn’t go through — try again with a signal.';
 }
 
@@ -1724,7 +1737,8 @@ function businessWaitingDetail(w) {
 function businessWaitingHTML(b, i) {
   if (!b || !/^(owner|team_leader|office)$/.test(b.role)) return '';
   const list = businessWaiting().filter(w => w.org === b.id);
-  if (!list.length) return '';
+  const dels = (typeof businessDelWaitingRowsHTML === 'function') ? businessDelWaitingRowsHTML(b, i) : '';   // V173 (1A)
+  if (!list.length && !dels) return '';
   return `
         <div class="biz-wait" id="biz-wait-${i}">
           <h4 class="biz-wait-title" id="biz-wait-title-${i}">Waiting for your approval</h4>
@@ -1736,15 +1750,19 @@ function businessWaitingHTML(b, i) {
               <button class="btn-primary" id="biz-approve-${i}-${k}" data-action="biz-approve" data-arg="${escapeHTML(w.id)}" style="flex:1">Approve</button>
               <button class="btn-secondary" id="biz-refuse-${i}-${k}" data-action="biz-refuse" data-arg="${escapeHTML(w.id)}" style="flex:1">Refuse</button>
             </div>
-          </div>`).join('')}
+          </div>`).join('')}${dels}
         </div>`;
 }
 
-// The Jobs list line for an approver (1A).
+// The Jobs list line for an approver (1A). V173: delete requests counted too.
 function businessWaitingBannerHTML() {
-  const n = businessWaiting().length;
+  const m = businessWaiting().length;
+  const d = (typeof businessDelDecide === 'function') ? businessDelDecide().length : 0;
+  const n = m + d;
   if (!n) return '';
-  const text = n === 1 ? 'A job move is waiting for your approval.' : `${n} job moves are waiting for your approval.`;
+  const text = !d ? (n === 1 ? 'A job move is waiting for your approval.' : `${n} job moves are waiting for your approval.`)
+    : !m ? (n === 1 ? 'A request to delete a job is waiting for your approval.' : `${n} requests to delete jobs are waiting for your approval.`)
+    : `${n} requests are waiting for your approval.`;
   return `
     <div class="backup-banner plan-banner" id="wait-banner" role="status">
       <div class="backup-banner-body">
@@ -2682,6 +2700,242 @@ function businessCertRead(c, uid) {
       return changed;
     })
     .catch(() => false);
+}
+
+// ============================================================================
+// V173 — a Team leader's or the Office's delete, as a request the Owner approves
+// ============================================================================
+// Locked 21 Nov (Peter, R84 — 1A 2A 3A 4A 5A 6A 7A 8A, the defaults):
+//   1A the Owner sees each request in the business card's "Waiting for your
+//      approval" (with V157's moves; the Jobs list line counts both) and on the
+//      look-only job, with Approve / Refuse.
+//   2A only the Owner decides. 3A the asker may take a waiting one back.
+//   4A the engineer's phone shows nothing. 5A refused → the asker is told once
+//      (a toast, on whichever phone reads it first — told_at) and the look-only
+//      job says who refused and when. 6A Approve IS V172's delete — the same
+//      confirm sheet, names everything, the DELETE word for a certificate.
+//   7A an optional one-line reason. 8A in app only, no email.
+// Claude's calls: one read for both sides (delete_requests — 'decide' rows for
+// the Owner, 'mine' for the asker), with the businesses (businessRead); memory
+// only (_bizDel), read again each start and after every step. Approve calls
+// bin_job (syncBinJob), which closes the request as 'deleted' itself — so the
+// Owner deleting a job someone asked about from anywhere answers it too.
+
+let _bizDel = { u: '', decide: [], mine: [], told: {} };
+const BUSINESS_DEL_REASON_MAX = 120;
+const BUSINESS_DEL_UPDATE_WORDS = 'The cloud needs updating before delete requests work (the V173 database update).';
+
+function _bizDelRole(r) {
+  const w = (typeof BUSINESS_ROLE_WORDS === 'object' && BUSINESS_ROLE_WORDS) ? BUSINESS_ROLE_WORDS[r] : '';
+  return w ? ` (${w})` : '';
+}
+
+// Rows from delete_requests → the phone's shape; anything odd left out.
+function businessDelFromRows(uid, rows) {
+  const decide = [], mine = [];
+  for (const r of (Array.isArray(rows) ? rows : [])) {
+    if (!r || !businessValidId(r.id) || !businessValidId(r.business_id) || !businessValidId(r.holder)) continue;
+    if (typeof r.job_id !== 'string' || !r.job_id || r.job_id.length > 200) continue;
+    const n = (v) => { const k = Number(v); return Number.isInteger(k) && k >= 0 && k < 100000 ? k : 0; };
+    const row = { id: r.id, org: r.business_id, user: r.holder, job: r.job_id,
+      title: _bizStr(r.job, 120), client: _bizStr(r.client, 120), date: _bizStr(r.job_date, 10),
+      items: n(r.items), photos: n(r.photos), cert: _bizStr(r.cert, 40), locked: r.locked === true,
+      engineer: _bizStr(r.engineer, 80), who: _bizStr(r.asker, 80), role: _bizStr(r.asker_role, 20),
+      reason: _bizStr(r.reason, BUSINESS_DEL_REASON_MAX), at: _bizStr(r.requested_at, 40),
+      status: _bizStr(r.status, 20), byName: _bizStr(r.decided_name, 80), byRole: _bizStr(r.decided_role, 20),
+      decidedAt: _bizStr(r.decided_at, 40), told: r.told === true };
+    if (r.kind === 'decide' && row.status === 'waiting') decide.push(row);
+    else if (r.kind === 'mine' && (row.status === 'waiting' || row.status === 'refused')) mine.push(row);
+  }
+  const told = (_bizDel.u === uid) ? _bizDel.told : {};
+  _bizDel = { u: uid, decide, mine, told };
+  return _bizDel;
+}
+
+function businessDelDecide() {
+  const uid = _bizUid();
+  return uid && _bizDel.u === uid ? _bizDel.decide : [];
+}
+function businessDelMine() {
+  const uid = _bizUid();
+  return uid && _bizDel.u === uid ? _bizDel.mine : [];
+}
+// The requests about one job: { decide, mine } (either may be null).
+function businessDelFor(user, job) {
+  const u = String(user || ''), j = String(job == null ? '' : job);
+  return { decide: businessDelDecide().find(w => w.user === u && w.job === j) || null,
+           mine: businessDelMine().find(w => w.user === u && w.job === j) || null };
+}
+
+// A failed read keeps what was known (a project without the V173 SQL: nothing).
+function businessDelRead(c, uid) {
+  return Promise.resolve()
+    .then(() => c.rpc('delete_requests'))
+    .then((res) => {
+      if (!res || res.error || !Array.isArray(res.data)) throw (res && res.error) || new Error('no answer');
+      const key = () => businessDelDecide().map(w => w.id).join(',') + '|' + businessDelMine().map(w => w.id + w.status).join(',');
+      const was = key();
+      businessDelFromRows(uid, res.data);
+      if (key() !== was) { _bizJobsRepaint(); _bizRepaint(); _bizDelLookRepaint(); }
+      businessDelTell(c);
+      return true;
+    });
+}
+
+// 5A: each refusal said once — then the cloud is told, so no other phone says it again.
+function businessDelTellWords(w) {
+  return `${w.byName || 'The owner'}${_bizDelRole(w.byRole)} refused your request to delete ${w.title ? '“' + w.title + '”' : 'a job'}`;
+}
+function businessDelTell(c) {
+  const fresh = businessDelMine().filter(w => w.status === 'refused' && !w.told && !_bizDel.told[w.id]);
+  if (!fresh.length) return false;
+  for (const w of fresh) _bizDel.told[w.id] = true;
+  showToast(fresh.length === 1 ? businessDelTellWords(fresh[0]) : `The owner refused ${fresh.length} of your delete requests — the jobs stay as they are`);
+  Promise.resolve(c.rpc('delete_requests_told', { ids: fresh.map(w => w.id) })).catch(() => null);
+  return true;
+}
+
+function businessDelRefresh() {
+  const uid = _bizUid();
+  if (!uid || _bizOffline()) return Promise.resolve(false);
+  return _bizClient()
+    .then((c) => businessDelRead(c, uid))
+    .catch(() => false)
+    .then((ok) => { _bizRepaint(); _bizDelLookRepaint(); return ok; });
+}
+
+// The look-only job, if open, repainted in place (it has no inputs).
+function _bizDelLookRepaint() {
+  try {
+    const look = (typeof state === 'object' && state) ? state.cloudLook : null;
+    if (look && look.doc && typeof renderCloudLookBody === 'function') renderCloudLookBody(look);
+  } catch (e) { /* the next paint */ }
+}
+
+// What a request says (1A): "Tina (Team leader) asks to delete “Job one”".
+function businessDelWords(w) {
+  return `${w.who || 'Someone'}${_bizDelRole(w.role)} asks to delete ${w.title ? '“' + w.title + '”' : 'a job'}`;
+}
+function businessDelDetail(w) {
+  const day = _bizWaitDay(w.at);
+  const bits = [w.items === 1 ? '1 item' : w.items + ' items'];
+  if (w.engineer) bits.push('Engineer: ' + w.engineer);
+  if (day) bits.push('asked ' + day);
+  return bits.join(' · ');
+}
+
+// 6A: V172's confirm sheet, from the request's own details (no need to open the job).
+function businessDelOverview(w) {
+  const job = { id: w.job, title: w.title, client: w.client, date: w.date, items: w.items, photos: w.photos,
+    certNo: w.cert, locked: w.locked, who: w.engineer };
+  const at = (typeof CLOUD_DELETE_TYPE_AT === 'number') ? CLOUD_DELETE_TYPE_AT : 5;
+  return { ids: [w.job], jobs: [job], n: 1, items: w.items, photos: w.photos, photosKnown: true,
+    certs: w.cert ? [w.cert] : [], certJobs: (w.cert || w.locked) ? 1 : 0, needWord: 1 >= at || !!(w.cert || w.locked),
+    open: !w.locked, who: w.engineer, own: false, request: { who: w.who + _bizDelRole(w.role), reason: w.reason } };
+}
+
+// Approve (from the Business page): the confirm sheet, then V172's delete.
+function businessDelApprove(id) {
+  const w = businessDelDecide().find(x => x.id === id);
+  if (!w || typeof openCloudDeleteSheet !== 'function') return false;
+  if (_bizOffline()) { showToast('You need a signal to delete a job.'); return false; }
+  const o = businessDelOverview(w);
+  openCloudDeleteSheet(o, (typed) => {
+    if (o.needWord && !cloudDeleteConfirmMatches(typed)) return false;
+    businessDelApproveGo(w);
+    return true;
+  });
+  return true;
+}
+function businessDelApproveGo(w) {
+  return syncBinJob(w.user, w.job, w.org).then((res) => {
+    if (res.ok) {
+      if (typeof _cloudBinDrop === 'function') _cloudBinDrop(w.user, w.job);
+      showToast('Deleted — it’s in Recently deleted for 30 days');
+      if (typeof binCountLoad === 'function') binCountLoad(true);
+    } else if (res.offline) showToast('No signal — nothing was deleted');
+    else if (res.needsUpdate) showToast((typeof SYNC_BIN_UPDATE_WORDS === 'string') ? SYNC_BIN_UPDATE_WORDS : 'The cloud needs updating.');
+    else if (res.code === 'gone' || res.code === 'moved') showToast('That job isn’t in this business any more — nothing to delete.');
+    else if (res.code === 'plan') showToast('This business’s plan has ended, so the cloud isn’t taking changes.');
+    else showToast('Nothing was deleted — try again with a signal.');
+    return businessDelRefresh().then(() => res.ok, () => res.ok);
+  });
+}
+
+// Refuse (2A, 5A): asked first; the asker is told.
+function businessDelRefuse(id) {
+  const w = businessDelDecide().find(x => x.id === id);
+  if (!w) return false;
+  openConfirmSheet({
+    title: 'Refuse this request?',
+    message: `${w.title ? '“' + w.title + '”' : 'The job'} stays as it is. ${w.who || 'The person who asked'} is told you refused.`,
+    confirmLabel: 'Refuse', cancelLabel: 'Not now',
+    onConfirm: () => { businessDelRefuseGo(id); },
+  });
+  return true;
+}
+function businessDelRefuseGo(id) {
+  return _bizCall('refuse_job_delete', { req: id }, 'You need a signal to refuse a request.')
+    .then((out) => {
+      if (out === 'refused') showToast('Refused — the job stays as it is');
+      else if (out === 'deleted') showToast('Already deleted');
+      else if (out === 'cancelled') showToast('They took the request back — nothing to do');
+      else if (out === 'dropped') showToast('The job has gone or moved — nothing to do');
+      return out;
+    })
+    .then((out) => businessDelRefresh().then(() => out, () => out));
+}
+
+// Ask (Team leader / Office, someone else's job): V172's sheet in its asking form,
+// with the optional reason (7A). Nothing changes until the Owner decides.
+function businessDelAsk(look) {
+  if (!look || !look.doc || !look.row || typeof openCloudDeleteSheet !== 'function') return false;
+  if (_bizOffline()) { showToast('No signal — try again when you’re connected'); return false; }
+  const o = (typeof cloudLookBinOverview === 'function') ? cloudLookBinOverview(look) : null;
+  if (!o) return false;
+  o.ask = true; o.needWord = false;
+  openCloudDeleteSheet(o, (typed, reason) => { businessDelAskGo(look, reason); return true; });
+  return true;
+}
+function businessDelAskGo(look, reason) {
+  const r = String(reason == null ? '' : reason).replace(/\s+/g, ' ').trim().slice(0, BUSINESS_DEL_REASON_MAX);
+  look.askBusy = true;
+  _bizDelLookRepaint();
+  return _bizCall('ask_job_delete', { holder: look.user, job: String(look.id), org: look.org, reason: r },
+      'No signal — try again when you’re connected')
+    .then((out) => {
+      look.askBusy = false;
+      if (out) showToast('Asked — the business owner decides. Until then nothing changes.');
+      return businessDelRefresh().then(() => !!out, () => !!out);
+    });
+}
+
+// Take it back (3A).
+function businessDelCancel(id) {
+  const w = businessDelMine().find(x => x.id === id && x.status === 'waiting');
+  if (!w) return false;
+  return _bizCall('cancel_job_delete', { req: id }, 'You need a signal to take it back.')
+    .then((out) => {
+      if (out === 'cancelled') showToast('Request taken back — the job stays as it is');
+      else if (out === 'deleted') showToast('Too late — the owner has already deleted it');
+      else if (out === 'refused') showToast('The owner had already refused it');
+      return businessDelRefresh().then(() => out, () => out);
+    });
+}
+
+// The rows inside a business card's "Waiting for your approval" (1A) — the Owner only.
+function businessDelWaitingRowsHTML(b, i) {
+  if (!b || b.role !== 'owner') return '';
+  return businessDelDecide().filter(w => w.org === b.id).map((w, k) => `
+          <div class="biz-wait-row biz-del-row" id="biz-del-${i}-${k}">
+            <p class="biz-wait-words" id="biz-del-words-${i}-${k}">${escapeHTML(businessDelWords(w))}</p>
+            <p class="muted biz-wait-detail" id="biz-del-detail-${i}-${k}">${escapeHTML(businessDelDetail(w))}</p>
+            ${w.reason ? `<p class="muted biz-del-reason" id="biz-del-reason-${i}-${k}">“${escapeHTML(w.reason)}”</p>` : ''}
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button class="btn-danger" id="biz-del-approve-${i}-${k}" data-action="biz-del-approve" data-arg="${escapeHTML(w.id)}" style="flex:1">Approve…</button>
+              <button class="btn-secondary" id="biz-del-refuse-${i}-${k}" data-action="biz-del-refuse" data-arg="${escapeHTML(w.id)}" style="flex:1">Refuse</button>
+            </div>
+          </div>`).join('');
 }
 
 // (c) 2026 Peter Birchley. All rights reserved.

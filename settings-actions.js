@@ -2692,7 +2692,12 @@ function cloudLookBinState(look) {
   }
   if (!look.org || !cloudScopeChoices().some(c => c.id === look.org)) return no;
   const b = _cloudBizEntry(String(look.org));
-  return (b && b.role === 'owner') ? { show: true, can: true, own: false, why: '' } : no;
+  if (b && b.role === 'owner') return { show: true, can: true, own: false, why: '' };
+  // V173 (R84): a Team leader or the Office asks the Owner instead.
+  if (b && (b.role === 'team_leader' || b.role === 'office') && typeof businessDelAsk === 'function') {
+    return { show: true, can: true, own: false, why: '', ask: true };
+  }
+  return no;
 }
 
 // 6A: the confirm sheet names the job, the engineer, its items and photos and
@@ -2719,7 +2724,16 @@ function cloudLookDelete() {
   if (!bs.can) { if (bs.why) showToast(bs.why); return; }
   if (typeof _syncOffline === 'function' && _syncOffline()) { showToast('No signal — try again when you’re connected'); return; }
   if (typeof openCloudDeleteSheet !== 'function') return;
+  if (bs.ask) {   // V173: a request — while one waits, never a second
+    const r = businessDelFor(look.user, look.id);
+    if (look.askBusy || (r.mine && r.mine.status === 'waiting')) return;
+    businessDelAsk(look);
+    return;
+  }
   const o = cloudLookBinOverview(look);
+  // V173 (1A): the Owner approving from the job — the sheet names who asked and why.
+  const rq = (typeof businessDelFor === 'function') ? businessDelFor(look.user, look.id).decide : null;
+  if (rq) o.request = { who: rq.who + _bizDelRole(rq.role), reason: rq.reason };
   openCloudDeleteSheet(o, (typed) => {
     if (o.needWord && !cloudDeleteConfirmMatches(typed)) return false;   // checked here too: the button is a hint
     _cloudLookBinGo(look, bs.own);
@@ -2747,6 +2761,7 @@ function _cloudLookBinGo(look, own) {
       }
       showToast('Deleted — it’s in Recently deleted for 30 days');
       binCountLoad(true);
+      if (typeof businessDelRefresh === 'function') businessDelRefresh();   // V173: a request it answered
       if (state.view === 'sessions') render();
       return true;
     }
@@ -2763,6 +2778,20 @@ function _cloudLookBinGo(look, own) {
     if ((res.code === 'gone' || res.code === 'moved') && state.cloudJobs) cloudJobsLoad(true);
     return false;
   });
+}
+
+// V173: from the look-only job — the asker takes a request back (3A); the Owner refuses (2A).
+function cloudLookAskCancel() {
+  const look = state.cloudLook;
+  if (!look || typeof businessDelFor !== 'function') return false;
+  const r = businessDelFor(look.user, look.id).mine;
+  return (r && r.status === 'waiting') ? businessDelCancel(r.id) : false;
+}
+function cloudLookDelRefuse() {
+  const look = state.cloudLook;
+  if (!look || typeof businessDelFor !== 'function') return false;
+  const r = businessDelFor(look.user, look.id).decide;
+  return r ? businessDelRefuse(r.id) : false;
 }
 
 // A job gone to Recently deleted leaves every list this phone holds in memory.

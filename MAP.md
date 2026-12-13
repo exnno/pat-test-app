@@ -1,4 +1,4 @@
-# PATGo — Code Map (V172)
+# PATGo — Code Map (V173)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -1313,6 +1313,10 @@ open), `_cloudLookBinGo` → `_cloudBinDrop` (cj.jobs, cj.biz.jobs, cs.top). REC
 (ret from BIN_RETURN_VIEWS) / `binBack` / `binLoad` / `binModel` / `binRestore` / `binForgetAsk`
 (openConfirmSheet) → `binForget` → `_binAfter`; `state.binCount` read with the Cloud tab's list
 (`binCountLoad`, `binCountFor` — `missing` = no V172 SQL → links hidden). Harness 114d–114e.
+V173: someone else's job, a TL / Office → `{…, ask: true}` → `cloudLookDelete` hands to business.js
+`businessDelAsk` (one waiting request per job — never a second); the Owner with a request waiting →
+`o.request` on the sheet; `cloudLookAskCancel` / `cloudLookDelRefuse` (data-look ask-cancel /
+del-refuse). `_cloudLookBinGo` success → `businessDelRefresh` (bin_job answers the request).
 
 ### onboarding.js (~250 ln) — first-run wizard — NEW v70
 The wizard state machine (step capture, paging, fresh/import fork, theme pick,
@@ -1418,6 +1422,9 @@ the fix, non-enumerable) / `paintCloudFixState` / `closeCloudFixSheet`; the trai
 `renderJobCorrectionsHTML(doc)` (look AND Overview — `renderOverviewCorrectedHTML`,
 `openCorrectionsSheet` via `corrections-open`); a row's `redo` tag. No top-level
 binding here (09p): role words are `correctionRoleText()`.
+V173: `renderCloudLookAskHTML(look)` (asker: waiting + Take back / refused + Ask again — from
+business.js `businessDelFor`), the Owner's request row in `renderCloudLookBinHTML`; `openCloudDeleteSheet`
+o.ask (reason input `cloud-ask-reason-input`, no DELETE word, onYes(typed, reason)) and o.request line.
 V172: `renderCloudLookBinHTML(look)` (the look's foot; data-look bin → `cloudLookDelete`);
 `openCloudDeleteSheet` now says Recently deleted for 30 days (+ o.who, o.open — 3B);
 `renderBinLineHTML(where)` ('tab' — only when the count > 0, else a hidden placeholder;
@@ -2165,6 +2172,14 @@ reminders), `businessReportsHidden()` (render-core.js Reports button), `business
 Database: supabase/v171-office-certs.sql (`cert_stamp`). Harness 112a–112g; M2247–M2296.
 V171.1: a cloud job with no tester copy → sync.js `syncCertTester` (rpc `cert_tester`, supabase/v171-1-tester.sql —
 the HOLDER's saved instruments) before anything else is asked. Harness 113a–113c; M2297–M2304.
+V173 (R84): DELETE REQUESTS — section at the END of the file. `_bizDel` {u, decide, mine, told} memory
+only, read by `businessDelRead` (rpc `delete_requests`, in `businessRead`'s chain); refusals told once
+(`businessDelTell` → rpc `delete_requests_told`). Owner: `businessDelWaitingRowsHTML` inside
+`businessWaitingHTML` (+ the banner counts them); `businessDelApprove` → render-review
+`openCloudDeleteSheet` → sync.js `syncBinJob` (bin_job closes the request); `businessDelRefuse` →
+rpc `refuse_job_delete`. Asker: `businessDelAsk` / `businessDelCancel` (rpc ask_job_delete /
+cancel_job_delete via `_bizCall`). Words in `businessTeamError` (patgo_delreq_*). Database:
+supabase/v173-delete-requests.sql. Harness 115a–115j; M2351–M2386.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This
@@ -2405,6 +2420,11 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v173-delete-requests.sql` (V173) — job_delete_requests (closed; rpcs ask_job_delete,
+  cancel_job_delete, refuse_job_delete, delete_requests, delete_requests_told), trigger
+  delete_request_drop on sessions, bin_job re-made (closes a waiting request). Self-checks L1–L6;
+  schema.sql ENDS with its section (115g). Isolation 38a–38c; ⚠ isolation-test.sql removes every
+  seat line of its own run at the end (seat0 … `at = now()`) — never widen it to others' lines.
 - `supabase/functions/bin-files/index.js` (V172) — ONE self-contained file (no imports; pasted
   into the dashboard): deletes the photo files of jobs gone for good from Recently deleted
   (`bin_files_due` → Storage DELETE in batches of 100 → `bin_files_done`), service key only,

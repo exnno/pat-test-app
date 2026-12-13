@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V172: rolled forward — V172 on top, V169 dropped. -->
+      <!-- v8: rolling 3-version changelog. V173: rolled forward — V173 on top, V170 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V173</strong> &middot; November 2026</p>
+        <p class="muted">Delete requests: a Team leader or the Office can ask the business owner to delete someone&rsquo;s job &mdash; open it from the Cloud tab, then Ask to delete this job, with a reason if they like. The job stays as it is until the owner decides, and the request can be taken back. The owner sees it on the Business page (the Jobs list says it&rsquo;s waiting) and on the job; approved, it goes to Recently deleted for 30 days, refused, the person who asked is told.</p>
 
         <p><strong>V172</strong> &middot; November 2026</p>
         <p class="muted">Recently deleted: a job deleted from the cloud waits there for 30 days &mdash; the business owner can put it back, or delete it for good sooner &mdash; then it&rsquo;s gone with its photos. Find it on the Cloud tab and in Cloud Storage. The Owner can delete any job in the business from the Cloud tab (open the job, then Delete this job); the engineer&rsquo;s phone takes it off at its next sync and says who deleted it, and anything it hadn&rsquo;t sent yet is kept with the deleted job.</p>
 
         <p><strong>V171</strong> &middot; November 2026</p>
         <p class="muted">Certificates from the office: the Owner, a Team leader or the Office of a business makes a locked job&rsquo;s certificate from the Cloud tab &mdash; numbered in the business&rsquo;s series, with the engineer&rsquo;s photos and the tester as it was when the job was locked &mdash; and the engineer&rsquo;s phone shows who made it. An Engineer in a team has Finish &amp; lock job instead of Produce report, and the &ldquo;jobs still unlocked&rdquo; reminder stays on for them. In a business&rsquo;s view, Needs certificate and Not locked yet show what&rsquo;s waiting.</p>
-
-        <p><strong>V170</strong> &middot; November 2026</p>
-        <p class="muted">The business&rsquo;s certificate: in a business with more than one person, every certificate carries the business&rsquo;s branding, wording and numbering, which its Owner or Office sets. The Owner, Team leaders and Office make certificates, taking each number from the cloud so no two are ever the same (a connection is needed). On your own, certificates work offline as before. A locked job keeps a copy of the tester&rsquo;s details, so a later recalibration never changes an old certificate.</p>
       </div>
 
       <div class="info-card">
