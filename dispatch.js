@@ -878,6 +878,8 @@ registerActions({
   'biz-approve': (arg) => { if (typeof businessDecideStart === 'function') businessDecideStart(arg, true); },
   'biz-refuse': (arg) => { if (typeof businessDecideStart === 'function') businessDecideStart(arg, false); },
   'biz-del-approve': (arg) => { if (typeof businessDelApprove === 'function') businessDelApprove(arg); },   // V173 (1A 6A)
+  'drift-open': (arg) => { if (typeof driftOpen === 'function') driftOpen(arg); },   // V174 (10A)
+  'drift-note-dismiss': () => { if (typeof driftNoteDismiss === 'function') driftNoteDismiss(); },   // V174 (6A)
   'biz-del-refuse': (arg) => { if (typeof businessDelRefuse === 'function') businessDelRefuse(arg); },     // V173 (2A)
   'biz-told': () => { if (typeof businessMovesTold === 'function') businessMovesTold(); },
   'biz-seats-seen': () => { if (typeof businessSeatsSeen === 'function') businessSeatsSeen(); },   // V169 (4B)
@@ -1418,6 +1420,9 @@ registerChangeActions({
 
   // Smart Quick Pick on/off
   'sqp-toggle': (checked) => setSqp(checked),
+
+  // V174 (4A): jobs drift to the cloud — this phone only (drift.js, optional)
+  'drift-toggle': (checked) => { if (typeof driftSetOn === 'function') driftSetOn(checked); },
 
   // v53: Test Readings master toggle. Persists instantly (like sqp-toggle) and
   // re-renders so the on-only help text and the Fails-page tag selectors appear/

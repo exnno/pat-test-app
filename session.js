@@ -1231,6 +1231,8 @@ function openSession(id, opts) {
   state.lastLog = null;   // V94: Undo belongs to the visit that logged it
   const s = activeSession();
   if (!s) return;
+  // V174 (2A): opened = seen — it won't drift to the cloud for DRIFT_SEEN_DAYS.
+  if (typeof driftTouch === 'function') { try { driftTouch(s.id); } catch (e) { /* only a memory */ } }
   // v10: when called from the sessions-list search with an item-level match, we
   // jump straight to that item. Otherwise default to "the next blank entry"
   // (one past the last item) as before.

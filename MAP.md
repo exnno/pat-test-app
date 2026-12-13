@@ -1,4 +1,4 @@
-# PATGo — Code Map (V173)
+# PATGo — Code Map (V174)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -351,20 +351,20 @@ is discoverable from the file you happen to be editing.
 
 ---
 
-## Load order (index.html) — 37 first-party files
+## Load order (index.html) — 38 first-party files
 
 `config` → `data` → `state` → `utils` → `icons` → `storage` → `clients` → `instruments` → `sqp`
 → `multipick` → `feedback` → `bugreport` → `photos` → `csv` → `backup`
 → `snapshots` → `reset` → `session` → `settings-actions` → `setup` → `tour` → `onboarding` → `report`
 → `pdfpreview` → `exportall` → `render-core` → `render-review` → `render-settings` → `render-help`
-→ `cloud` → `sync` → `plan` → `business` → `scanner` → `events` → `dispatch` → `boot`
+→ `cloud` → `sync` → `plan` → `business` → `drift` → `scanner` → `events` → `dispatch` → `boot`
 
 ⚠ `data` → `state` is the one adjacency in this chain that is NOT a readability
 choice. `state.js` seeds `itemTypes`/`failReasons` from `DEFAULT_ITEM_TYPES` /
 `DEFAULT_FAIL_REASONS` in its top-level initialiser, which runs at load, so
 `data.js` must precede it. Harness 09h/09i, mutation M61.
 
-`sw.js` ASSETS lists **40** `.js` entries: these 37 plus 3 lazy-loaded vendored
+`sw.js` ASSETS lists **41** `.js` entries: these 38 plus 3 lazy-loaded vendored
 files (precached, not `<script>` tags): the jsPDF pair (report.js injects them)
 and `supabase.umd.js` (cloud.js injects it, v79).
 PDF.js is vendored but **not** precached (pdfpreview.js fetches it lazily).
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2180,6 +2180,26 @@ only, read by `businessDelRead` (rpc `delete_requests`, in `businessRead`'s chai
 rpc `refuse_job_delete`. Asker: `businessDelAsk` / `businessDelCancel` (rpc ask_job_delete /
 cancel_job_delete via `_bizCall`). Words in `businessTeamError` (patgo_delreq_*). Database:
 supabase/v173-delete-requests.sql. Harness 115a–115j; M2351–M2386.
+
+### drift.js (~330 ln) — jobs drift to the cloud — NEW V174 — OPTIONAL SUBSYSTEM
+Which jobs leave the phone by themselves (`driftCandidates`: >DRIFT_AGE_DAYS old, `driftFinished`,
+not a chased retest, not seen in DRIFT_SEEN_DAYS, not on screen, safe), the step (`driftAfterSync`:
+gap → syncVerifyJobs → syncWhenIdle → candidates AGAIN + syncPruneFilter(verified) → `_driftRecord`
+→ session.js `removeJobsFromPhone`), the seen map (`driftTouch`), the summary list (`driftShown`,
+`driftForget`), the Jobs list's line + group (`driftNoteHTML`, `driftGroupHTML`), the look
+(`driftOpen` → settings-actions.js `_cloudLookStart(row,'mine','drift')`), Phone Storage's switch
+(`driftSectionHTML`, `driftSetOn`).
+**Touch to:** change what drifts, how fast, what the Jobs list says about it, or the switch.
+**Coupling:** keys + DRIFT_* in **config.js**; started by sync.js `syncPush` (after a good run,
+none queued); `driftTouch` from session.js `openSession` and sync.js `_syncTakeJob`; settings-actions.js
+`tidyModel` (`out.drift` → photos only, 7A), `cloudLookBring` / `_cloudLookRead` (`look.from 'drift'`);
+render-core.js line (after tidyBanner) + group (end of `renderSessionsListAreaHTML`; replaces
+"No jobs yet" when all drifted); render-settings.js Phone Storage (`drifting` hides the job age);
+dispatch.js `drift-open`, `drift-note-dismiss`, change `drift-toggle`; plan.js `planLocked`;
+reset.js (ON 'settings' + handover keep; SEEN/LIST/NOTE 'work'); storage.js guard classes.
+⚠ Rule 27: no Map from syncVerifyJobs → nothing drifts. ⚠ The summary is written BEFORE the
+removal (rule 5). ⚠ The list is keyed to the account (`u`) — another's never shows.
+Harness 116a–116j; M2387–M2425. Tests 25 / 28 boot with drift OFF (they test V91 by hand).
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

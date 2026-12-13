@@ -319,6 +319,8 @@ const STORE_JSON = [
   ['CERT_BIZ_KEY', CERT_BIZ_KEY, 'object', 'your business\u2019s certificate'],
   ['DEPARTED_KEY', DEPARTED_KEY, 'object', 'the businesses you\u2019ve left'],
   ['MIN_VERSION_KEY', MIN_VERSION_KEY, 'object', 'the cloud\u2019s minimum version'],
+  ['DRIFT_SEEN_KEY', DRIFT_SEEN_KEY, 'object', 'when jobs were last opened'],          // V174
+  ['DRIFT_LIST_KEY', DRIFT_LIST_KEY, 'object', 'the jobs moved to the cloud lately'],   // V174
 ];
 const STORE_TEXT = [
   'ACTIVE_KEY', 'SQP_RESET_KEY', 'LAST_BACKUP_KEY', 'BACKUP_SNOOZE_KEY', 'STORAGE_BANNER_KEY',
@@ -329,7 +331,7 @@ const STORE_TEXT = [
   'READINGS_CHECK_KEY', 'READINGS_EARTH_LIMIT_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
   'SCAN_SPEED_KEY', 'REPAIR_DONE_KEY', 'SOUNDFX_KEY', 'TIMESTAMPS_KEY', 'UNDO_KEY', 'MAP_PIN_KEY',
   'PRUNE_AGE_KEY', 'SNAPSHOTS_KEY', 'PHOTO_AGE_KEY', 'RETEST_REMINDERS_KEY', 'CLOUD_UNLOCK_KEY',
-  'WALL_TEST_KEY', 'LAST_BUSINESS_KEY',
+  'WALL_TEST_KEY', 'LAST_BUSINESS_KEY', 'DRIFT_ON_KEY', 'DRIFT_NOTE_KEY',
 ];
 // Not ours to judge: supabase-js's own sign-in keys (a prefix), and this guard's note.
 const STORE_OTHER = ['CLOUD_AUTH_STORAGE_KEY', 'UNREADABLE_KEY'];

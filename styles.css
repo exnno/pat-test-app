@@ -4691,4 +4691,12 @@ li.cloud-redo { font-size: 0.875rem; }
 .bin-actions .bin-restore { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 0.875rem; }
 .bin-actions .bin-forget { color: var(--fail-word); font-size: 0.875rem; }
 
+/* V174 (10A): the Jobs list's "Last 30 days — in the cloud" — quieter than the
+   phone's own cards so the two never read as one list. */
+.drift-group { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+.drift-head { font-size: 0.9375rem; font-weight: 600; margin: 0 0 2px; }
+.drift-sub { font-size: 0.75rem; margin: 0 0 8px; }
+.drift-card { opacity: 0.88; border-style: dashed; }
+.drift-cloud { display: inline-flex; margin-right: 2px; opacity: 0.8; }
+
 /* (c) 2026 Peter Birchley. All rights reserved. */

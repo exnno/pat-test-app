@@ -80,6 +80,9 @@ const RESET_KEY_PLAN = [
   ['LAST_BACKUP_KEY', LAST_BACKUP_KEY, 'work'],
   ['BACKUP_SNOOZE_KEY', BACKUP_SNOOZE_KEY, 'work'],
   ['STORAGE_BANNER_KEY', STORAGE_BANNER_KEY, 'work'],
+  ['DRIFT_SEEN_KEY', DRIFT_SEEN_KEY, 'work'],             // V174
+  ['DRIFT_LIST_KEY', DRIFT_LIST_KEY, 'work'],
+  ['DRIFT_NOTE_KEY', DRIFT_NOTE_KEY, 'work'],
   ['TIDY_OFFER_KEY', TIDY_OFFER_KEY, 'work'],
   ['MAP_PIN_OPEN_KEY', MAP_PIN_OPEN_KEY, 'work'],
   ['REMINDER_QUIET_KEY', REMINDER_QUIET_KEY, 'work'],
@@ -132,6 +135,7 @@ const RESET_KEY_PLAN = [
   ['PRUNE_AGE_KEY', PRUNE_AGE_KEY, 'settings'],
   ['SNAPSHOTS_KEY', SNAPSHOTS_KEY, 'settings'],
   ['PHOTO_AGE_KEY', PHOTO_AGE_KEY, 'settings'],
+  ['DRIFT_ON_KEY', DRIFT_ON_KEY, 'settings'],          // V174
   ['RETEST_REMINDERS_KEY', RETEST_REMINDERS_KEY, 'settings'],
   // ---- account: only the everything level ----
   // CLOUD_UNLOCK_KEY is the access-code curtain. It stays while you stay signed
@@ -167,7 +171,7 @@ const RESET_KEY_PLAN = [
 const RESET_HANDOVER_KEEP = [
   'THEME_KEY', 'TEXT_SIZE_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
   'SCAN_SPEED_KEY', 'SORT_KEY', 'UNDO_KEY', 'MAP_PIN_KEY', 'REMINDERS_KEY', 'PRUNE_AGE_KEY',
-  'PHOTO_AGE_KEY', 'SNAPSHOTS_KEY', 'ONBOARD_KEY', 'REPAIR_DONE_KEY',
+  'PHOTO_AGE_KEY', 'DRIFT_ON_KEY', 'SNAPSHOTS_KEY', 'ONBOARD_KEY', 'REPAIR_DONE_KEY',
   'CLOUD_UNLOCK_KEY', 'PHONE_KEY', 'OWNER_STATS_KEY', 'WALL_TEST_KEY',
 ];
 

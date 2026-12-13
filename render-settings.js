@@ -1052,8 +1052,13 @@ function renderSettingsStorage() {
   // cloud (exported or not), from Jobs on this phone — plus old photos (9A).
   const cloudOn = (typeof syncActive === 'function' && syncActive() && typeof renderJobManager === 'function');
   const tidyM = cloudOn && typeof tidyModel === 'function' ? tidyModel(false) : null;
+  // V174 (7A): jobs drifting to the cloud by themselves — the age-in-months for
+  // jobs has nothing left to do, so only the photo age shows (drift.js, optional).
+  const drifting = !!(tidyM && tidyM.drift);
+  const nothingYet = drifting ? 'No old photos are ready to come off this phone right now.'
+    : `Nothing older than ${ageMonths} month${ageMonths === 1 ? '' : 's'} is ready to come off this phone right now.`;
   const pruneBlock = cloudOn ? `
-          ${renderTidyBlock(tidyM, 'backup-tidy') || `<p class="muted" style="margin-top:10px;font-size:0.75rem">Nothing older than ${ageMonths} month${ageMonths === 1 ? '' : 's'} is ready to come off this phone right now.</p>`}
+          ${renderTidyBlock(tidyM, 'backup-tidy') || `<p class="muted" style="margin-top:10px;font-size:0.75rem">${nothingYet}</p>`}
           <button class="backup-action-btn" id="jobs-manage-btn" data-action="jm-open" style="margin-top:10px">${icon('shield-check')} Jobs on This Phone ${icon('chevron-right', 'ic-trail')}</button>
           ${typeof renderCloudStorage === 'function' ? `<button class="backup-action-btn" id="cloud-storage-btn" data-action="cs-open" style="margin-top:6px">${icon('cloud')} Cloud Storage ${icon('chevron-right', 'ic-trail')}</button>` : ''}
   ` : prunable.length > 0 ? `
@@ -1086,18 +1091,20 @@ function renderSettingsStorage() {
         </div>
       </div>
 
+      ${cloudOn && typeof driftSectionHTML === 'function' ? driftSectionHTML() : ''}
+
       <div class="settings-section">
-        <h2 class="h2">Clear old jobs after</h2>
-        <p class="muted">${cloudOn
+        <h2 class="h2">${drifting ? 'Clear old photos after' : 'Clear old jobs after'}</h2>
+        ${drifting ? '' : `<p class="muted">${cloudOn
           ? 'When a job is safe in the cloud and older than this, it\'ll be offered for removing from this phone. The cloud keeps it. Nothing is ever removed without your confirmation.'
           : 'When a job has been exported and is older than this, it\'ll be offered for clearing above. Nothing is ever deleted without your confirmation.'}</p>
         <label class="label">Age in months</label>
         <input aria-label="Clear old jobs after, age in months" class="input" id="prune-age-input" type="number" inputmode="numeric" min="1" max="120" value="${ageMonths}">
         <div class="btn-row">
           <button class="btn-primary" id="prune-age-save" data-action="prune-age-save">Save</button>
-        </div>
+        </div>`}
         ${cloudOn ? `
-        <label class="label" style="margin-top:14px">Photos older than (months)</label>
+        <label class="label" style="margin-top:${drifting ? '0' : '14px'}">Photos older than (months)</label>
         <p class="muted" style="font-size:0.75rem;margin:0 0 6px">Photos in the cloud older than this are offered for removing from this phone. A tap brings any of them back.</p>
         <input aria-label="Photos older than (months)" class="input" id="photo-age-input" type="number" inputmode="numeric" min="1" max="120" value="${state.photoAgeMonths || PHOTO_AGE_DEFAULT}">
         <div class="btn-row">

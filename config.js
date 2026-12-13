@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V173';
+const APP_VERSION = 'V174';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V173';
+const WELCOME_VERSION = 'V174';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1461,6 +1461,27 @@ const PHOTO_AGE_KEY = 'pat:photoAgeMonths';
 const PHOTO_AGE_DEFAULT = 3;
 const TIDY_OFFER_KEY = 'pat:tidyOfferDay';
 const TIDY_OFFER_DAYS = 30;
+
+// V174 (R85, roadmap Stage 13): jobs drift to the cloud (drift.js). Signed in only.
+// DRIFT_ON_KEY — '0' = off; anything else (or nothing) = on (4A: on by default).
+//   Per device, read as !== '0' like the scanner flag. Reset: 'settings'.
+// DRIFT_SEEN_KEY — {jobId: 'YYYY-MM-DD'} the day a job was last opened or brought
+//   onto this phone (2A): it stays DRIFT_SEEN_DAYS after. Per device. Reset: 'work'.
+// DRIFT_LIST_KEY — {u: account id, jobs: [{id, at, t, c, d, n, f, cert, lk}]} a
+//   small summary of each job that drifted, shown on the Jobs list while the job
+//   is dated within DRIFT_SHOW_DAYS (10A) — never the job itself. Reset: 'work'.
+// DRIFT_NOTE_KEY — the Jobs-list line (6A): how many drifted since it was last
+//   dismissed, as a number. Reset: 'work'.
+// None of the four is in backups or setup exports, nor synced.
+const DRIFT_ON_KEY = 'pat:driftOn';
+const DRIFT_SEEN_KEY = 'pat:driftSeen';
+const DRIFT_LIST_KEY = 'pat:driftList';
+const DRIFT_NOTE_KEY = 'pat:driftNote';
+const DRIFT_AGE_DAYS = 7;          // 9A: dated more than this many days ago
+const DRIFT_SEEN_DAYS = 30;        // 2A: opened / brought back within this many days stays
+const DRIFT_SHOW_DAYS = 30;        // 10A: the Jobs list's "Last 30 days — in the cloud"
+const DRIFT_PER_RUN = 25;          // 11B: jobs per sync, oldest first
+const DRIFT_GAP_MS = 10 * 60 * 1000;   // at most one drift step this often (its own save starts a sync)
 const BACKUP_SNOOZE_HOURS = 24;
 
 // v56: Retest reminders — the commercial "chase the customer to rebook" tool.

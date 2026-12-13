@@ -1657,7 +1657,10 @@ function tidyModel(fresh) {
   const jobCut = _jmCutoff(out.jobAge);
   const onScreen = (state.view === 'entry') ? state.activeId : null;
   const going = new Set();
-  for (const s of (state.sessions || [])) {
+  // V174 (7A): with jobs drifting to the cloud by themselves, the offer is for
+  // photos only — Jobs on this phone still removes any job by hand.
+  out.drift = (typeof driftActive === 'function') && driftActive();
+  for (const s of (out.drift ? [] : (state.sessions || []))) {
     if (!s || s.id === onScreen) continue;
     const r = safety.map.get(String(s.id));
     if (!r || !r.safe || !s.date || !(s.date < jobCut)) continue;
@@ -2300,6 +2303,11 @@ function _cloudLookRead(look) {
     if (typeof renderCloudLookBody === 'function') renderCloudLookBody(look);
     if ((res.moved || res.gone) && state.cloudJobs) cloudJobsLoad(true);
     if ((res.moved || res.gone) && look.from === 'store' && state.view === 'cloudStorage') cloudStoreLoad();   // V166
+    // V174: a drifted job the cloud no longer has for you leaves the Jobs list's group.
+    if ((res.moved || res.gone) && look.from === 'drift' && typeof driftForget === 'function') {
+      driftForget(look.id);
+      if (state.view === 'sessions') render();
+    }
   });
 }
 
@@ -2814,6 +2822,9 @@ function cloudLookBring() {
   if (!look || !look.row || !look.row.mine) return;   // your own jobs only
   const id = look.id;
   cloudLookClose();
+  // V174 (10A): from the Jobs list's "Last 30 days — in the cloud" — the bring
+  // below works on the Cloud tab's state, which may never have been opened.
+  if (look.from === 'drift' && !state.cloudJobs) _cloudReset();
   // V166: from Cloud Storage, back to the Jobs screen first — Back from the job
   // then lands on the Jobs list, as it does from the Cloud tab.
   if (look.from === 'store') {

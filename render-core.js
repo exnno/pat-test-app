@@ -290,7 +290,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Asking to delete a job.</strong> A Team leader or the Office can now ask the business owner to delete someone&rsquo;s job from the Cloud tab (open the job, then Ask to delete this job), with a reason if they like. The owner approves or refuses it on the Business page or on the job itself; approved, it goes to Recently deleted for 30 days.</li>
+        <li><strong>Old jobs move to the cloud by themselves.</strong> Signed in, finished jobs more than a week old leave this phone a few at a time once they&rsquo;re safe in the cloud, so the phone stays light. The last 30 days still show at the bottom of the Jobs list &mdash; tap one to see it or bring it back. Jobs you&rsquo;ve opened lately, unfinished jobs and retests being chased stay put. Turn it off in Settings &rarr; Phone Storage.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -976,6 +976,9 @@ function renderSessions() {
   const unreadableBanner = renderUnreadableBanner();   // V152
   // V91 (Stage 4, 8A): the tidy-up offer — signed in, once a month at most.
   const tidyBanner = renderTidyBanner();
+  // V174 (6A): how many older jobs drifted to the cloud, until × (drift.js, optional).
+  let driftBanner = '';
+  try { driftBanner = (typeof driftNoteHTML === 'function') ? driftNoteHTML() : ''; } catch (e) { driftBanner = ''; }
   // V100 (Stage 8 part 3): the two in-app reminders — not exported, unlocked.
   const reminderBanners = renderReminderBanners();
   // V127: the plan line — the trial ending (4A), the countdown, the lock (6b).
@@ -1047,6 +1050,7 @@ function renderSessions() {
       ${unreadableBanner}
       ${storageBanner}
       ${tidyBanner}
+      ${driftBanner}
       ${calWarning}
       ${retestBanner}
       ${reminderBanners}
@@ -1390,8 +1394,17 @@ function renderSessionsListAreaHTML() {
     </div>
   ` : '';
 
+  // V174 (10A): the last 30 days of jobs that drifted to the cloud, under the
+  // phone's own — not while searching (the search is this phone's; the Cloud
+  // tab searches the cloud). drift.js is optional (MAP rule 6).
+  let driftGroup = '';
+  if (!queryTrimmed) {
+    try { driftGroup = (typeof driftGroupHTML === 'function') ? driftGroupHTML() : ''; } catch (e) { driftGroup = ''; }
+  }
   let list;
-  if (sortedAll.length === 0 && !state.newForm.show) {
+  if (sortedAll.length === 0 && driftGroup) {
+    list = '';   // everything here has drifted: the group below is the list, not "No jobs yet"
+  } else if (sortedAll.length === 0 && !state.newForm.show) {
     list = emptyStateHTML('clipboard-list', 'No jobs yet',
       'Start logging appliance tests and they\'ll appear here.',
       'Start your first job', 'new-session');
@@ -1472,7 +1485,7 @@ function renderSessionsListAreaHTML() {
     }).join('');
   }
 
-  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div>${list}</div>`;
+  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div>${list}</div>${driftGroup}`;
 }
 
 // v10: Partial refresh used by the sessions-search oninput. Replaces only

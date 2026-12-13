@@ -29,7 +29,12 @@ here rather than restating it. Delete an item when it ships.
   waiting request before the row turns marker), the delete_request_drop trigger (a job deleted / moved some
   other way), delete_requests (the Owner's rows only for live jobs in the business; the asker's own only),
   and the isolation test's whole-run seat clean-up (only this run's lines: same transaction moment).
-- **Fourth GPT audit after V174 — NEXT after jobs drift to the cloud** (R83 1A + O-a, 19 Nov: the
+- V174 (jobs drift to the cloud): brief the audit on driftAfterSync's order (verify → syncWhenIdle →
+  candidates AGAIN → syncPruneFilter(verified) → summary BEFORE removeJobsFromPhone), that no Map from
+  syncVerifyJobs means nothing drifts, and the summary list being keyed to the account.
+- **Fourth GPT audit — PARKED until Peter renews his GPT subscription (R85 8B, 13 Dec).** Order now: V175
+  the phone tab takes the Cloud tab's design (R74), then the audit when Peter chooses, its fixes after.
+- (Was:) **Fourth GPT audit after V174 — NEXT after jobs drift to the cloud** (R83 1A + O-a, 19 Nov: the
   team-jobs delete — V172 Recently deleted + the Owner's delete, V173 a Team leader's / Office's delete as
   a request — and jobs drifting to the cloud, V174, all come BEFORE it; V175 its fixes). (Was: after V171,
   V172 its fixes.) (Was: after V170, V171 its fixes.) Brief it that the second audit's finding 5 was
@@ -58,6 +63,23 @@ end), settings-actions.js, render-review.js, render-core.js, render-help.js, dis
 Harness 115 + M2351–M2386; 111f / 114d / 114h / 114j moved on.
 **Next — V174: jobs drift to the cloud** (own short round first: the age, the pace, a switch, the words — R74:
 the phone tab then takes the Cloud tab's design). Then the fourth audit, V175 its fixes.
+
+### Next after V174
+V174 = jobs drift to the cloud (R85, 13 Dec: "1A 2A 3B 4A 5A 6A 7A 8B", "9A 10A 11B"; built in Opus). No SQL.
+drift.js (NEW, optional), config.js, sync.js, session.js, settings-actions.js, render-core.js, render-settings.js,
+render-help.js, dispatch.js, reset.js, storage.js, styles.css, index.html, sw.js. Harness 116 + M2387–M2425;
+25 / 28 boot with drift off; 112g / 115j moved on; M2386 retired (V173's What's new rolled).
+**Next — V175: the phone tab takes the Cloud tab's design** (R74; own round first). The fourth audit is parked
+until Peter renews GPT (R85 8B).
+
+### V174 residuals (known, accepted)
+- The offline guard at the top of driftAfterSync is a second guard: syncVerifyJobs already answers null with
+  no signal, and no Map means nothing drifts — no mutation of its own (as V173's M2379).
+- A job that drifted more than 30 days after its date isn't summarised (it would never show) — it is on the
+  Cloud tab like any old job.
+- The group's summary is as the job was when it drifted; a correction made in the cloud since shows when the
+  job is opened (the look reads the cloud).
+- A phone that never syncs after V174 (signed out) keeps everything — as before.
 
 ### V173 residuals (known, accepted)
 - A request on a job that later moves back into the business stays closed (dropped) — ask again.

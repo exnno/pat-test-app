@@ -1040,6 +1040,8 @@ function _syncTakeJob(st, doc) {
   delete st.gone[id];
   st.ph.need.push(id);   // rule 24: its photo rows come with it
   _syncHeldClear(id);
+  // V174 (2A): brought onto this phone = just seen — it stays DRIFT_SEEN_DAYS.
+  if (typeof driftTouch === 'function') { try { driftTouch(id); } catch (e) { /* only a memory */ } }
 }
 function _syncFp(row) {
   return (row && typeof row.fp === 'string' && row.fp) ? row.fp : null;
@@ -1916,6 +1918,12 @@ function syncPush(opts) {
       _syncLastRunAt = Date.now();
       _syncRepaint();
       _syncSafetyRepaint();
+      // V174 (R85): jobs drift to the cloud after a run that went well and has
+      // no run queued behind it. drift.js is optional (MAP rule 6) and keeps its
+      // own gap, so the sync its own save starts doesn't drift again at once.
+      if (ok && !_syncAgain && typeof driftAfterSync === 'function') {
+        try { driftAfterSync(); } catch (e) { console.error('Drift failed to start (non-fatal).', e); }
+      }
       if (_syncAgain) {
         const force = _syncAgainForce;
         const pull = _syncAgainPull;
