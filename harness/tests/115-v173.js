@@ -31,8 +31,7 @@
            Engineer sees nothing (4A); the Office too may ask.
      115g  the SQL in step (schema.sql's last section); L1–L6; isolation 38a–38c and
            the whole-run seat clean-up; bin_job answers a waiting request.
-     115j  release: V173; cache pat-v173; What's new one line; About V173 / V172 /
-           V171. */
+     115j  V173's About line (V174: the release checks moved to 116j). */
 
 'use strict';
 
@@ -406,23 +405,9 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 115j */
-  await t.group('115j — release: V173, cache pat-v173, What’s new one line, About V173 / V172 / V171', () => {
-    const { freshApp } = require('../fixture');
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V173', 'APP_VERSION V173');
-    t.eq(rel.run('WELCOME_VERSION'), 'V173', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v173';", 'cache key pat-v173');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const sheetCopy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((sheetCopy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(sheetCopy, '<li><strong>Asking to delete a job.</strong>', '…Asking to delete a job');
+  // V174: the release checks moved to 116j; V173's About line stays until it rolls off.
+  await t.group('115j — V173’s About line (the release checks → 116)', () => {
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V173</strong>'), y = help.indexOf('<p><strong>V172</strong>'), z = help.indexOf('<p><strong>V171</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V173, V172, V171');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.excludes(help, '<p><strong>V170</strong>', 'V170 rolled off');
     t.includes(help, 'Delete requests: a Team leader or the Office can ask the business owner to delete someone&rsquo;s job', 'About: V173’s line');
-    t.includes(help, 'Certificates from the office: the Owner, a Team leader or the Office of a business makes', 'About: V171’s line, the oldest');
   });
 };

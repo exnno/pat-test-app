@@ -555,8 +555,8 @@ const run = async function () {
     for (const k of ['36a', '36b', '36c']) t.includes(iso, `['${k}|`, `isolation ${k}`);
     t.includes(read('sync.js'), "    .then((c) => c.rpc('cert_stamp', { holder: u, job: sid, org: o, cert: no || null, made: made === true }))", 'the app calls it with exactly its arguments');
 
-    // V172: the release checks moved to 114.
-    t.includes(read('render-help.js'), 'Certificates from the office: the Owner, a Team leader or the Office', 'About: V171’s line');
+    // V172: the release checks moved to 114. V174: V171 rolled off About.
+    t.excludes(read('render-help.js'), '<p><strong>V171</strong>', 'About: V171 rolled off (V174)');
   });
 };
 run.kit = { cloud, stubs, ready, lookAt, TESTER };

@@ -161,6 +161,9 @@ function fakeServer() {
 function boot(opts = {}) {
   const app = bootApp(opts);
   app.sandbox.localStorage.setItem('pat:cloudUnlocked', '1');
+  // V174: these test V91's removals by hand — jobs drifting by themselves would
+  // take the old jobs first (drift has its own group, 116).
+  app.sandbox.localStorage.setItem('pat:driftOn', '0');
   app.fn('load')();
   app.state = () => app.refresh('state').state;
   app.stopTimer = () => app.run('if (_syncTimer) { clearTimeout(_syncTimer); _syncTimer = null; }');
@@ -604,3 +607,5 @@ module.exports = async function () {
     t.includes(app.html(), 'Sign in to the cloud', 'a stray visit says why there is nothing');
   });
 };
+// V174: 116 (jobs drift to the cloud) runs on this file's stand-in.
+module.exports.kit = { boot, signedIn, run, until, tap, choose, syncState, plainJob, away, why, onPhone, pruned, edit, sessGets, UID, J };

@@ -117,6 +117,9 @@ function fakeServer(o = {}) {
 function boot(opts = {}) {
   const app = bootApp(opts);
   app.sandbox.localStorage.setItem('pat:cloudUnlocked', '1');
+  // V174: these test V91's removals by hand — jobs drifting by themselves would
+  // take the old jobs first (drift has its own group, 116).
+  app.sandbox.localStorage.setItem('pat:driftOn', '0');
   app.fn('load')();
   app.state = () => app.refresh('state').state;
   app.stopTimer = () => app.run('if (_syncTimer) { clearTimeout(_syncTimer); _syncTimer = null; }');
