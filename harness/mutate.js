@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V172';",   // V172: re-pointed.   // V171: re-pointed.   // V170: re-pointed.   // V169: re-pointed.   // V168: re-pointed.   // V167: re-pointed.   // V166: re-pointed.   // V165: re-pointed.   // V164: re-pointed.   // V163: re-pointed. V162: re-pointed. V161: re-pointed. V160: re-pointed. V159: re-pointed. V158: re-pointed. V157: re-pointed. V156: re-pointed
+    from: "const APP_VERSION = 'V173';",   // V173: re-pointed.   // V172: re-pointed.   // V171: re-pointed.   // V170: re-pointed.   // V169: re-pointed.   // V168: re-pointed.   // V167: re-pointed.   // V166: re-pointed.   // V165: re-pointed.   // V164: re-pointed.   // V163: re-pointed. V162: re-pointed. V161: re-pointed. V160: re-pointed. V159: re-pointed. V158: re-pointed. V157: re-pointed. V156: re-pointed
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V170</strong> &middot; November 2026</p>',   // V172: V169 rolled off — the oldest is V170 (114j).   // V171: V168 rolled off — the oldest is V169 (112g).   // V170: V167 rolled off — the oldest is V168 (111f).   // V169: V166 rolled off — the oldest is V167 (109f).   // V168: V165 rolled off — the oldest is V166 (108f).   // V167: V164 rolled off — the oldest is V165 (106f).   // V166: V163 rolled off — the oldest is V164 (105f).   // V165: V162 rolled off — the oldest is V163 (104f).   // V164: V161 rolled off — the oldest is V162 (103f).   // V163: V160 rolled off — the oldest is V161 (102f). V162: V159 rolled off — the oldest is V160 (101f). V161: V158 rolled off — the oldest is V159 (100f). V160: V157 rolled off — the oldest is V158 (99f). V159: V156 rolled off — the oldest is V157 (98f). V158: V155 rolled off — the oldest is V156 (97e). V157: V154 rolled off — the oldest is V155 (96e). V156: V153 rolled off — the oldest is V154 (95e). V155: V152 rolled off — the oldest is V153 (94e).   // V151: V148 rolled off — the oldest is V149. V152: V149 rolled off — the oldest is V150. V153: V150 rolled off — the oldest is V151. V154: V151 rolled off — the oldest is V152
+    from: '        <p><strong>V171</strong> &middot; November 2026</p>',   // V173: V170 rolled off — the oldest is V171 (115j).   // V172: V169 rolled off — the oldest is V170 (114j).   // V171: V168 rolled off — the oldest is V169 (112g).   // V170: V167 rolled off — the oldest is V168 (111f).   // V169: V166 rolled off — the oldest is V167 (109f).   // V168: V165 rolled off — the oldest is V166 (108f).   // V167: V164 rolled off — the oldest is V165 (106f).   // V166: V163 rolled off — the oldest is V164 (105f).   // V165: V162 rolled off — the oldest is V163 (104f).   // V164: V161 rolled off — the oldest is V162 (103f).   // V163: V160 rolled off — the oldest is V161 (102f). V162: V159 rolled off — the oldest is V160 (101f). V161: V158 rolled off — the oldest is V159 (100f). V160: V157 rolled off — the oldest is V158 (99f). V159: V156 rolled off — the oldest is V157 (98f). V158: V155 rolled off — the oldest is V156 (97e). V157: V154 rolled off — the oldest is V155 (96e). V156: V153 rolled off — the oldest is V154 (95e). V155: V152 rolled off — the oldest is V153 (94e).   // V151: V148 rolled off — the oldest is V149. V152: V149 rolled off — the oldest is V150. V153: V150 rolled off — the oldest is V151. V154: V151 rolled off — the oldest is V152
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,7 +6124,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Recently deleted.</strong>",   // V172: welcome rolled (one line) — re-aimed; 114j pins it.     // V171: welcome rolled (one line) — re-aimed; 112g pins it.   // V170: welcome rolled (one line) — re-aimed; 111f pins it.   // V169: welcome rolled (one line) — re-aimed; 109f pins it.   // V168: welcome rolled (one line) — re-aimed; 108f pins it.   // V167: welcome rolled (one line) — re-aimed; 106f pins it.   // V166: welcome rolled (one line) — re-aimed; 105f pins it.   // V165: welcome rolled (one line) — re-aimed; 104f pins it.   // V164: welcome rolled (one line) — re-aimed; 103f pins it.   // V163: welcome rolled (two lines) — re-aimed at the first; 102f pins it. V157: welcome rolled (two lines) — re-aimed at the first; 96e pins it.   // V156: welcome rolled (two lines) — re-aimed at the first; 95e pins it.   // V155: welcome rolled (two lines) — re-aimed at the first; 94e pins it.   // V150: welcome rolled (one line) — re-aimed at it; 89e pins it. V151: no welcome — 90e pins it. V152: no welcome — 91e pins it. V153: no welcome — 92c pins it.
+    from: "<li><strong>Asking to delete a job.</strong>",   // V173: welcome rolled (one line) — re-aimed; 115j pins it.   // V172: welcome rolled (one line) — re-aimed; 114j pins it.     // V171: welcome rolled (one line) — re-aimed; 112g pins it.   // V170: welcome rolled (one line) — re-aimed; 111f pins it.   // V169: welcome rolled (one line) — re-aimed; 109f pins it.   // V168: welcome rolled (one line) — re-aimed; 108f pins it.   // V167: welcome rolled (one line) — re-aimed; 106f pins it.   // V166: welcome rolled (one line) — re-aimed; 105f pins it.   // V165: welcome rolled (one line) — re-aimed; 104f pins it.   // V164: welcome rolled (one line) — re-aimed; 103f pins it.   // V163: welcome rolled (two lines) — re-aimed at the first; 102f pins it. V157: welcome rolled (two lines) — re-aimed at the first; 96e pins it.   // V156: welcome rolled (two lines) — re-aimed at the first; 95e pins it.   // V155: welcome rolled (two lines) — re-aimed at the first; 94e pins it.   // V150: welcome rolled (one line) — re-aimed at it; 89e pins it. V151: no welcome — 90e pins it. V152: no welcome — 91e pins it. V153: no welcome — 92c pins it.
     to:   "<li hidden><strong>Recently deleted.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (112g)",
   },
@@ -8619,8 +8619,8 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V172';",   // V172: re-aimed.     // V171: re-aimed.   // V170: re-aimed.   // V169: re-aimed.   // V168: re-aimed.   // V167: re-aimed.   // V166: re-aimed.   // V165: re-aimed.   // V164: re-aimed.   // V163: re-aimed. V157: re-aimed. V156: re-aimed. V155: re-aimed.   // V145: re-aimed. V146: re-aimed. V147: re-aimed. V148: no welcome — anchor stays. V149: re-aimed. V150: re-aimed.
-    to:   "const WELCOME_VERSION = 'V171';",
+    from: "const WELCOME_VERSION = 'V173';",   // V173: re-aimed.   // V172: re-aimed.     // V171: re-aimed.   // V170: re-aimed.   // V169: re-aimed.   // V168: re-aimed.   // V167: re-aimed.   // V166: re-aimed.   // V165: re-aimed.   // V164: re-aimed.   // V163: re-aimed. V157: re-aimed. V156: re-aimed. V155: re-aimed.   // V145: re-aimed. V146: re-aimed. V147: re-aimed. V148: no welcome — anchor stays. V149: re-aimed. V150: re-aimed.
+    to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (96e)",
   },
   {
@@ -8635,7 +8635,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "then Delete this job.</li>\n",   // V172: one line — re-aimed at its end; 114j counts one.     // V170: one line — re-aimed at its end; 111f counts one.   // V169: one line — re-aimed at its end; 109f counts one.   // V168: one line — re-aimed at its end; 108f counts one.   // V167: one line — re-aimed at its end; 106f counts one.   // V166: one line — re-aimed at its end; 105f counts one.   // V165: one line — re-aimed at its end; 104f counts one.   // V164: one line — re-aimed at its end; 103f counts one.   // V163: two lines — re-aimed at the second's end. V157: two lines — re-aimed at the second's end; still caught by the count. V156: two lines — re-aimed at the second's end; still caught by the count.
+    from: "on the job itself; approved, it goes to Recently deleted for 30 days.</li>\n",   // V173: one line — re-aimed at its end; 115j counts one.   // V172: one line — re-aimed at its end; 114j counts one.     // V170: one line — re-aimed at its end; 111f counts one.   // V169: one line — re-aimed at its end; 109f counts one.   // V168: one line — re-aimed at its end; 108f counts one.   // V167: one line — re-aimed at its end; 106f counts one.   // V166: one line — re-aimed at its end; 105f counts one.   // V165: one line — re-aimed at its end; 104f counts one.   // V164: one line — re-aimed at its end; 103f counts one.   // V163: two lines — re-aimed at the second's end. V157: two lines — re-aimed at the second's end; still caught by the count. V156: two lines — re-aimed at the second's end; still caught by the count.
     to:   "then Delete this job.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (111f)",
   },
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "        <p class=\"muted\">The business&rsquo;s certificate: in a business with more than one person",   // V172: V169's rolled off — re-aimed at V170's, the oldest now (114j).     // V171: V168's rolled off — re-aimed at V169's, the oldest now (112g).   // V170: V167's rolled off — re-aimed at V168's, the oldest now (111f).   // V169: V166's rolled off — re-aimed at V167's, the oldest now (109f).   // V168: V165's rolled off — re-aimed at V166's, the oldest now (108f).   // V167: V164's rolled off — re-aimed at V165's, the oldest now (106f).   // V166: V163's rolled off — re-aimed at V164's, the oldest now (105f).   // V165: V162's rolled off — re-aimed at V163's, the oldest now (102f).   // V164: V161's rolled off — re-aimed at V162's, the oldest now (101f).   // V163: V160's rolled off — re-aimed at V161's, the oldest now (100f). V162: V159's rolled off — re-aimed at V160's, the oldest now (99f). V161: V158's rolled off — re-aimed at V159's, the oldest now (98f). V160: V157's rolled off — re-aimed at V158's, the oldest now (97d). V159: V156's rolled off — re-aimed at V157's, the oldest now (98f). V158: V155's rolled off — re-aimed at V156's, the oldest now (97e). V157: V154's rolled off — re-aimed at V155's, the oldest now (96e). V156: V153's rolled off — re-aimed at V154's, the oldest now (95e). V155: V152's rolled off — re-aimed at V153's, the oldest now (94e).   // V154: V151's rolled off — re-aimed at V152's, the oldest now (94e). V151: V148's line rolled off — re-aimed at V151's (90e). V152: V149's rolled off — re-aimed at V150's, the oldest now (91e). V153: V150's rolled off — re-aimed at V151's, the oldest now (94e)
+    from: "        <p class=\"muted\">Certificates from the office: the Owner, a Team leader or the Office of a business makes",   // V173: V170's rolled off — re-aimed at V171's, the oldest now (115j).   // V172: V169's rolled off — re-aimed at V170's, the oldest now (114j).     // V171: V168's rolled off — re-aimed at V169's, the oldest now (112g).   // V170: V167's rolled off — re-aimed at V168's, the oldest now (111f).   // V169: V166's rolled off — re-aimed at V167's, the oldest now (109f).   // V168: V165's rolled off — re-aimed at V166's, the oldest now (108f).   // V167: V164's rolled off — re-aimed at V165's, the oldest now (106f).   // V166: V163's rolled off — re-aimed at V164's, the oldest now (105f).   // V165: V162's rolled off — re-aimed at V163's, the oldest now (102f).   // V164: V161's rolled off — re-aimed at V162's, the oldest now (101f).   // V163: V160's rolled off — re-aimed at V161's, the oldest now (100f). V162: V159's rolled off — re-aimed at V160's, the oldest now (99f). V161: V158's rolled off — re-aimed at V159's, the oldest now (98f). V160: V157's rolled off — re-aimed at V158's, the oldest now (97d). V159: V156's rolled off — re-aimed at V157's, the oldest now (98f). V158: V155's rolled off — re-aimed at V156's, the oldest now (97e). V157: V154's rolled off — re-aimed at V155's, the oldest now (96e). V156: V153's rolled off — re-aimed at V154's, the oldest now (95e). V155: V152's rolled off — re-aimed at V153's, the oldest now (94e).   // V154: V151's rolled off — re-aimed at V152's, the oldest now (94e). V151: V148's line rolled off — re-aimed at V151's (90e). V152: V149's rolled off — re-aimed at V150's, the oldest now (91e). V153: V150's rolled off — re-aimed at V151's, the oldest now (94e)
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v172';",   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
+    from: "const CACHE_VERSION = 'pat-v173';",   // V173: re-aimed (→ 115j).   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -13509,8 +13509,9 @@ const MUTATIONS = [
   {
     name: "M1908 (V157) one waiting request counted as many",
     file: "business.js",
-    from: "  const text = n === 1 ? 'A job move is waiting for your approval.' : `${n} job moves are waiting for your approval.`;",
-    to:   "  const text = `${n} job moves are waiting for your approval.`;",
+    // V173: re-aimed — the moves-only wording is now the first arm of three.
+    from: "  const text = !d ? (n === 1 ? 'A job move is waiting for your approval.' : `${n} job moves are waiting for your approval.`)",
+    to:   "  const text = !d ? (`${n} job moves are waiting for your approval.`)",
     why:  "plain words for one (96b)",
   },
   {
@@ -15854,8 +15855,9 @@ const MUTATIONS = [
   {
     name: "M2243 (V170) the business's certificate read with the businesses",
     file: "business.js",
-    from: "        .then(() => businessCertRead(c, uid).then(() => ok, () => ok));      // V170: the business's certificate",
-    to:   "        .then(() => ok);",
+    // V173: re-aimed — the chain goes on to the delete requests.
+    from: "        .then(() => businessCertRead(c, uid).then(() => ok, () => ok))       // V170: the business's certificate",
+    to:   "        .then(() => ok)",
     why:  "with the businesses (111c source)",
   },
   {
@@ -16432,8 +16434,9 @@ const MUTATIONS = [
   {
     name: "M2325 (V172) a Team leader or the Office may delete others' jobs",
     file: "settings-actions.js",
-    from: "  return (b && b.role === 'owner') ? { show: true, can: true, own: false, why: '' } : no;",
-    to:   "  return (b && CLOUD_SCOPE_ROLES.includes(b.role)) ? { show: true, can: true, own: false, why: '' } : no;",
+    // V173: re-aimed — the Owner's line is now an if; a TL / the Office then ASKS (114d).
+    from: "  if (b && b.role === 'owner') return { show: true, can: true, own: false, why: '' };",
+    to:   "  if (b && CLOUD_SCOPE_ROLES.includes(b.role)) return { show: true, can: true, own: false, why: '' };",
     why:  "V172 — 2C / V173: the Owner only, for now (114d)",
   },
   {
@@ -16523,8 +16526,9 @@ const MUTATIONS = [
   {
     name: "M2338 (V172) no Delete on the look",
     file: "render-review.js",
-    from: "  if (!bs.show || !bs.can) return '';\n  const open = look && look.doc",
-    to:   "  if (true) return '';\n  const open = look && look.doc",
+    // V173: re-aimed — the asking form comes next.
+    from: "  if (!bs.show || !bs.can) return '';\n  if (bs.ask) return renderCloudLookAskHTML(look);",
+    to:   "  if (true) return '';\n  if (bs.ask) return renderCloudLookAskHTML(look);",
     why:  "V172 — 7A (114d)",
   },
   {
@@ -16610,6 +16614,257 @@ const MUTATIONS = [
     from: "select cron.schedule('patgo-bin', '23 * * * *', 'select public.bin_purge()');",
     to:   "",
     why:  "V172 — PGlite S11 (114h)",
+  },
+
+  // ---- V173 (R84): delete requests; the isolation test's seat lines. Group 115 + M2351–M2386. ----
+  {
+    name: "M2351 (V173) a Team leader or the Office deletes instead of asking",
+    file: "settings-actions.js",
+    from: "    return { show: true, can: true, own: false, why: '', ask: true };",
+    to:   "    return { show: true, can: true, own: false, why: '' };",
+    why:  "V173 — 1A: they ask, never delete (115a)",
+  },
+  {
+    name: "M2352 (V173) the ask sheet still wants the DELETE word",
+    file: "business.js",
+    from: "  o.ask = true; o.needWord = false;",
+    to:   "  o.ask = true;",
+    why:  "V173 — nothing is deleted yet (115a)",
+  },
+  {
+    name: "M2353 (V173) the reason dropped",
+    file: "business.js",
+    from: "  const r = String(reason == null ? '' : reason).replace(/\\s+/g, ' ').trim().slice(0, BUSINESS_DEL_REASON_MAX);",
+    to:   "  const r = '';",
+    why:  "V173 — 7A (115a)",
+  },
+  {
+    name: "M2354 (V173) the reason not tidied",
+    file: "business.js",
+    from: "  const r = String(reason == null ? '' : reason).replace(/\\s+/g, ' ').trim().slice(0, BUSINESS_DEL_REASON_MAX);",
+    to:   "  const r = String(reason == null ? '' : reason);",
+    why:  "V173 — one tidy line (115a)",
+  },
+  {
+    name: "M2355 (V173) the sheet never passes the reason",
+    file: "render-review.js",
+    from: "    onYes(typed, reason);",
+    to:   "    onYes(typed);",
+    why:  "V173 — 7A (115a)",
+  },
+  {
+    name: "M2356 (V173) asked again while one waits",
+    file: "settings-actions.js",
+    from: "    if (look.askBusy || (r.mine && r.mine.status === 'waiting')) return;",
+    to:   "    if (look.askBusy) return;",
+    why:  "V173 — one at a time (115a)",
+  },
+  {
+    name: "M2357 (V173) the look never says it's waiting",
+    file: "render-review.js",
+    from: "  if (r && r.status === 'waiting') {\n    const day = _cloudLookDelWhen(r.at);",
+    to:   "  if (false) {\n    const day = _cloudLookDelWhen(r.at);",
+    why:  "V173 — 3A (115a 115b)",
+  },
+  {
+    name: "M2358 (V173) Take back sends nothing",
+    file: "settings-actions.js",
+    from: "  return (r && r.status === 'waiting') ? businessDelCancel(r.id) : false;",
+    to:   "  return false;",
+    why:  "V173 — 3A (115b)",
+  },
+  {
+    name: "M2359 (V173) the refusal never said",
+    file: "business.js",
+    from: "  const fresh = businessDelMine().filter(w => w.status === 'refused' && !w.told && !_bizDel.told[w.id]);",
+    to:   "  const fresh = [];",
+    why:  "V173 — 5A (115b)",
+  },
+  {
+    name: "M2360 (V173) the refusal said every read",
+    file: "business.js",
+    from: "  for (const w of fresh) _bizDel.told[w.id] = true;\n",
+    to:   "",
+    why:  "V173 — 5A once (115b)",
+  },
+  {
+    name: "M2361 (V173) the cloud never told",
+    file: "business.js",
+    from: "  Promise.resolve(c.rpc('delete_requests_told', { ids: fresh.map(w => w.id) })).catch(() => null);",
+    to:   "",
+    why:  "V173 — 5A: no other phone says it again (115b)",
+  },
+  {
+    name: "M2362 (V173) the look never says who refused",
+    file: "render-review.js",
+    from: "  const refused = (r && r.status === 'refused')",
+    to:   "  const refused = false",
+    why:  "V173 — 5A (115b)",
+  },
+  {
+    name: "M2363 (V173) a refused request hidden from its asker",
+    file: "business.js",
+    from: "    else if (r.kind === 'mine' && (row.status === 'waiting' || row.status === 'refused')) mine.push(row);",
+    to:   "    else if (r.kind === 'mine' && row.status === 'waiting') mine.push(row);",
+    why:  "V173 — 5A (115b)",
+  },
+  {
+    name: "M2364 (V173) a cancelled request shown to its asker",
+    file: "business.js",
+    from: "    else if (r.kind === 'mine' && (row.status === 'waiting' || row.status === 'refused')) mine.push(row);",
+    to:   "    else if (r.kind === 'mine') mine.push(row);",
+    why:  "V173 — rows made safe (115e)",
+  },
+  {
+    name: "M2365 (V173) requests not read with the businesses",
+    file: "business.js",
+    from: "        .then(() => businessDelRead(c, uid).then(() => ok, () => ok));       // V173: delete requests (1A, 5A)",
+    to:   "        .then(() => ok);",
+    why:  "V173 — 1A (115g)",
+  },
+  {
+    name: "M2366 (V173) the Business page lists no delete requests",
+    file: "business.js",
+    from: "          </div>`).join('')}${dels}\n",
+    to:   "          </div>`).join('')}\n",
+    why:  "V173 — 1A (115c)",
+  },
+  {
+    name: "M2367 (V173) a Team leader's card lists them too",
+    file: "business.js",
+    from: "  if (!b || b.role !== 'owner') return '';\n  return businessDelDecide()",
+    to:   "  if (!b) return '';\n  return businessDelDecide()",
+    why:  "V173 — 2A (115c)",
+  },
+  {
+    name: "M2368 (V173) the Jobs list line ignores delete requests",
+    file: "business.js",
+    from: "  const d = (typeof businessDelDecide === 'function') ? businessDelDecide().length : 0;",
+    to:   "  const d = 0;",
+    why:  "V173 — 1A (115c)",
+  },
+  {
+    name: "M2369 (V173) Approve deletes without the sheet",
+    file: "business.js",
+    from: "  openCloudDeleteSheet(o, (typed) => {\n    if (o.needWord && !cloudDeleteConfirmMatches(typed)) return false;\n    businessDelApproveGo(w);",
+    to:   "  businessDelApproveGo(w); openCloudDeleteSheet(o, (typed) => {\n    if (o.needWord && !cloudDeleteConfirmMatches(typed)) return false;",
+    why:  "V173 — 6A (115c)",
+  },
+  {
+    name: "M2370 (V173) Approve skips the word for a certificate",
+    file: "business.js",
+    from: "    if (o.needWord && !cloudDeleteConfirmMatches(typed)) return false;\n    businessDelApproveGo(w);",
+    to:   "    businessDelApproveGo(w);",
+    why:  "V173 — 6A (115c)",
+  },
+  {
+    name: "M2371 (V173) Approve deletes the wrong job",
+    file: "business.js",
+    from: "  return syncBinJob(w.user, w.job, w.org).then((res) => {",
+    to:   "  return syncBinJob(w.user, w.job, null).then((res) => {",
+    why:  "V173 — exactly holder, job, business (115c)",
+  },
+  {
+    name: "M2372 (V173) the sheet doesn't say who asked",
+    file: "render-review.js",
+    from: "  const reqLine = (o.request && o.request.who)",
+    to:   "  const reqLine = false",
+    why:  "V173 — 1A 7A (115c 115d)",
+  },
+  {
+    name: "M2373 (V173) Refuse not asked first",
+    file: "business.js",
+    from: "  openConfirmSheet({\n    title: 'Refuse this request?',",
+    to:   "  businessDelRefuseGo(id); openConfirmSheet({\n    title: 'Refuse this request?',",
+    why:  "V173 — asked first (115c)",
+  },
+  {
+    name: "M2374 (V173) the Owner's look shows no request",
+    file: "render-review.js",
+    from: "  if (rq) {   // V173 (1A): the Owner, a request waiting",
+    to:   "  if (false) {   // V173 (1A): the Owner, a request waiting",
+    why:  "V173 — 1A (115d)",
+  },
+  {
+    name: "M2375 (V173) Refuse on the look does nothing",
+    file: "settings-actions.js",
+    from: "  return r ? businessDelRefuse(r.id) : false;",
+    to:   "  return false;",
+    why:  "V173 — 1A (115d)",
+  },
+  {
+    name: "M2376 (V173) own and owner confused",
+    file: "business.js",
+    from: "  if (/patgo_delreq_own\\b/.test(t)) return",
+    to:   "  if (/patgo_delreq_own/.test(t)) return",
+    why:  "V173 — words (115e)",
+  },
+  {
+    name: "M2377 (V173) an old cloud not named",
+    file: "business.js",
+    from: "    return BUSINESS_DEL_UPDATE_WORDS;\n",
+    to:   "    return 'That didn’t go through — try again with a signal.';\n",
+    why:  "V173 — no V173 SQL (115e)",
+  },
+  {
+    name: "M2378 (V173) a bad row kept",
+    file: "business.js",
+    from: "    if (!r || !businessValidId(r.id) || !businessValidId(r.business_id) || !businessValidId(r.holder)) continue;",
+    to:   "    if (!r) continue;",
+    why:  "V173 — rows made safe (115e)",
+  },
+  // M2379 (V173: an Engineer may ask) RETIRED at build: the role line is a second guard — cloudScopeChoices()
+  // already keeps an Engineer out of the business view (only Owner / TL / Office), so the line can't decide
+  // anything; 115e pins the outcome (an Engineer: nothing). Kept in the code as belt and braces.
+
+  {
+    name: "M2380 (V173) anyone may ask (SQL)",
+    file: "supabase/v173-delete-requests.sql",
+    from: "  if coalesce(public.my_role(org) in ('team_leader','office'), false) is not true then\n    raise exception 'patgo_delreq_role';",
+    to:   "  if false then\n    raise exception 'patgo_delreq_role';",
+    why:  "V173 — scenario: an Engineer asked (115g)",
+  },
+  {
+    name: "M2381 (V173) the asker refuses their own (SQL)",
+    file: "supabase/v173-delete-requests.sql",
+    from: "  if r.requested_by = me or coalesce(public.my_role(r.org_id), '') <> 'owner' then",
+    to:   "  if coalesce(public.my_role(r.org_id), '') = 'engineer' then",
+    why:  "V173 — scenario: a TL refused (115g)",
+  },
+  {
+    name: "M2382 (V173) the Owner's delete leaves the request waiting (SQL)",
+    file: "supabase/v173-delete-requests.sql",
+    from: "  update public.job_delete_requests q\n     set status = 'deleted', decided_by = me,",
+    to:   "  update public.job_delete_requests q\n     set status = status, decided_by = me,",
+    why:  "V173 — scenario: after owner bin (115g)",
+  },
+  {
+    name: "M2383 (V173) a job moved away keeps its request (SQL)",
+    file: "supabase/v173-delete-requests.sql",
+    from: "create trigger delete_request_drop after update of deleted, org_id on public.sessions",
+    to:   "create trigger delete_request_drop after update of deleted on public.sessions",
+    why:  "V173 — scenario: moved away (115g)",
+  },
+  {
+    name: "M2384 (V173) the isolation test leaves its seat lines",
+    file: "supabase/isolation-test.sql",
+    from: "    execute 'delete from public.seat_changes where id > $1 and at = now()' using seat0;",
+    to:   "    null;",
+    why:  "V173 — the Owner's seat note came back after every run (115g)",
+  },
+  {
+    name: "M2385 (V173) the isolation test deletes other people's seat lines",
+    file: "supabase/isolation-test.sql",
+    from: "    execute 'delete from public.seat_changes where id > $1 and at = now()' using seat0;",
+    to:   "    execute 'delete from public.seat_changes where id > $1' using seat0;",
+    why:  "V173 — only this run's (115g)",
+  },
+  {
+    name: "M2386 (V173) What's new not rolled to V173",
+    file: "render-core.js",
+    from: "<li><strong>Asking to delete a job.</strong>",
+    to:   "<li><strong>Recently deleted.</strong>",
+    why:  "V173 — release (115j)",
   },
 ];
 
