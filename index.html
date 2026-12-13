@@ -107,6 +107,10 @@
        Optional subsystem (MAP rule 6): every call into it is typeof-guarded;
        without it a job names no business and gets the default, as V148 did. -->
   <script src="business.js"></script>
+  <!-- V174: jobs drift to the cloud. Optional subsystem (MAP rule 6): every call
+       into it is typeof-guarded; without it nothing drifts. After business.js
+       (it uses sync.js, settings-actions.js and plan.js at run time only). -->
+  <script src="drift.js"></script>
   <!-- v65: HID barcode scanner. Placed with the other input-handling files and
        AFTER the render files, because a scan writes into fields those render —
        and before events.js/dispatch.js purely so the three document-level
