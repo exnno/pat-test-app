@@ -1954,6 +1954,19 @@ function jobsTabSet(tab) {
   render();
 }
 
+// V175 (R86 5A): "Search the cloud for …" under the phone search's results — the
+// same words, in the Cloud tab's own search box. Signed in only (the link is not
+// drawn signed out); a phone search that is empty does nothing.
+function searchCloudFromPhone() {
+  const q = String(state.sessionsSearchQuery || '').trim();
+  if (!q) return;
+  if (typeof syncActive !== 'function' || !syncActive()) return;
+  if (!state.cloudJobs) _cloudReset();
+  state.cloudJobs.q = q;
+  if (state.jobsTab === 'cloud') { render(); return; }
+  jobsTabSet('cloud');
+}
+
 // V164 (1A): the businesses this phone's account may look at whole. The business
 // list (business.js) says the role and the head count; the database's
 // can_read_org is the real decision. Never inside a tutorial: the practice phone

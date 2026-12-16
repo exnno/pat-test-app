@@ -290,7 +290,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Old jobs move to the cloud by themselves.</strong> Signed in, finished jobs more than a week old leave this phone a few at a time once they&rsquo;re safe in the cloud, so the phone stays light. The last 30 days still show at the bottom of the Jobs list &mdash; tap one to see it or bring it back. Jobs you&rsquo;ve opened lately, unfinished jobs and retests being chased stay put. Turn it off in Settings &rarr; Phone Storage.</li>
+        <li><strong>The Jobs list now looks like the Cloud tab.</strong> Each job shows its site and date on one line, then the client, the counts and a line of tags (certificate, exported, retest due), and your jobs are grouped by month. Search this phone and you can carry the same words to the cloud with one tap.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1303,6 +1303,36 @@ function renderBackupReminderBanner() {
   `;
 }
 
+// V175 (R86 3A): the phone list in month groups, as the Cloud tab does — a
+// heading with the month and how many jobs. sortedSessions() keeps unlocked jobs
+// above locked ones (v13), so a month can come twice: when both kinds are on the
+// list, the locked run's heading says "locked" so the repeat reads clearly.
+// Plain list when not grouped (sorted by name, or searching).
+function phoneListGroupedHTML(rows, cards, grouped) {
+  if (!grouped) return cards.join('');
+  const both = rows.some(r => r.session.locked) && rows.some(r => !r.session.locked);
+  const pl = (n) => `${n} job${n === 1 ? '' : 's'}`;
+  let out = '';
+  let runKey = null;
+  let runStart = 0;
+  const flush = (end) => {
+    if (runKey === null || end <= runStart) return;
+    const first = rows[runStart].session;
+    const ym = /^\d{4}-\d{2}/.test(first.date || '') ? first.date.slice(0, 7) : '';
+    let label = 'No date';
+    if (ym) label = formatMonthIndex(parseInt(ym.slice(0, 4), 10) * 12 + parseInt(ym.slice(5, 7), 10) - 1);
+    const n = end - runStart;
+    out += `<h3 class="cloud-month phone-month">${escapeHTML(label)} <span class="cloud-month-n">${(both && first.locked) ? '&middot; locked ' : ''}&middot; ${pl(n)}</span></h3>` + cards.slice(runStart, end).join('');
+  };
+  rows.forEach((r, i) => {
+    const d = r.session.date || '';
+    const key = (/^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : '') + '|' + (r.session.locked ? 'L' : 'U');
+    if (key !== runKey) { flush(i); runKey = key; runStart = i; }
+  });
+  flush(rows.length);
+  return out;
+}
+
 // v10: The dynamic portion of the Sessions screen — count + sort + list. Built
 // as a separate function so we can refresh just this region on every keystroke
 // in the search input without re-rendering the input itself (which would lose
@@ -1420,7 +1450,7 @@ function renderSessionsListAreaHTML() {
     // ☁ is kept for "only in the cloud" (Peter, V91 round).
     let safety = null;
     try { safety = (typeof syncJobsSafety === 'function') ? syncJobsSafety(false) : null; } catch (e) { safety = null; }
-    list = filtered.map(({ session: s, matchedItemIndex, itemMatchCount }) => {
+    const cardHTMLs = filtered.map(({ session: s, matchedItemIndex, itemMatchCount }) => {
       const passes = s.items.filter(i => i.result === 'pass').length;
       const fails = s.items.filter(i => i.result === 'fail').length;
       // v89 (Peter, V89 round): photos after pass/fail, with how many are only in
@@ -1429,8 +1459,6 @@ function renderSessionsListAreaHTML() {
       const photoMeta = pc.total
         ? ` · <span class="photo-text">${icon('camera')} ${pc.total}${pc.cloud ? ` (${pc.cloud} in cloud)` : ''}</span>`
         : '';
-      // v8: subtle 🔒 prefix on locked sessions so they're easy to spot in the list.
-      const lockMark = s.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : '';
       const safeR = safety ? safety.map.get(String(s.id)) : null;
       const safeMark = (safeR && safeR.safe) ? '<span class="session-safe" title="Safe in the cloud" aria-label="Safe in the cloud">' + icon('shield-check') + '</span>' : '';
       // v14: export-status badge in the meta row. V131 (3A 4A): certificates
@@ -1468,12 +1496,28 @@ function renderSessionsListAreaHTML() {
       const openAttr = matchedItemIndex !== -1
         ? `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}" data-open-at="${matchedItemIndex}"`
         : `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}"`;
+      // V175 (R86 1B): the Cloud tab's row shape — title and date on one line;
+      // client · items · pass · fail · photos; then the tags (lock / certificate,
+      // export status, retest chip). The title is the site alone (the client
+      // moves to line 2, as on a cloud row). The pass count stays (1B).
+      const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(s.site) : { client: '', site: s.site || '' };
+      const title = split.site || s.name || s.site || 'Untitled job';
+      let clientName = '';
+      try { clientName = (typeof clientNameForSession === 'function' ? clientNameForSession(s) : '') || split.client || ''; } catch (e) { clientName = split.client || ''; }
+      // A job made for a client alone has the client's name as its site: show it once.
+      if (clientName && clientName.trim().toLowerCase() === title.trim().toLowerCase()) clientName = '';
+      const meta = [clientName ? escapeHTML(clientName) : '', `${s.items.length} item${s.items.length === 1 ? '' : 's'}`,
+        `<span class="pass-text">${passes} pass</span>`, `<span class="fail-text">${fails} fail</span>`]
+        .filter(Boolean).join(' · ') + photoMeta;
+      const lockTag = s.certNo ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Certificate ${escapeHTML(s.certNo)}</span>`
+        : (s.locked ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Locked</span>` : '');
+      const tags = [lockTag, exportBadge].filter(Boolean).join('');
       return `
-        <div class="session-card${s.locked ? ' locked' : ''}">
+        <div class="session-card cloud-card phone-card${s.locked ? ' locked' : ''}">
           <div class="session-info" ${openAttr}>
-            <div class="session-title">${lockMark}${safeMark}${escapeHTML(s.site || s.name)}</div>
-            <div class="session-meta">${escapeHTML(formatDate(s.date))} · ${s.items.length} items · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span>${photoMeta}</div>
-            ${exportBadge ? `<div class="session-export-row">${exportBadge}</div>` : ''}
+            <div class="session-title cloud-title">${safeMark}<span class="cloud-title-text">${escapeHTML(title)}</span><span class="cloud-date">${escapeHTML(formatDate(s.date))}</span></div>
+            <div class="session-meta">${meta}</div>
+            ${tags ? `<div class="session-meta cloud-tags">${tags}</div>` : ''}
             ${retestChip}
             ${itemBadge}
           </div>
@@ -1482,10 +1526,18 @@ function renderSessionsListAreaHTML() {
           <button class="icon-btn-sm" data-action="delete-session" data-arg="${escapeHTML(s.id)}" data-delete-session="${escapeHTML(s.id)}" aria-label="Delete">${icon('trash-2')}</button>
         </div>
       `;
-    }).join('');
+    });
+    // V175 (R86 3A): months with counts when sorted by date, not while searching.
+    list = phoneListGroupedHTML(filtered, cardHTMLs, !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc');
   }
 
-  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div>${list}</div>${driftGroup}`;
+  // V175 (R86 5A): the search is this phone's; the cloud is one tap away with
+  // the same words. Signed in only — signed out there is no cloud tab.
+  const cloudSearchLink = (queryTrimmed && typeof syncActive === 'function' && syncActive() && typeof renderCloudJobsHTML === 'function')
+    ? `<button type="button" class="cloud-search-link" id="search-cloud-btn" data-action="search-cloud">${icon('cloud')} Search the cloud for &ldquo;${escapeHTML(queryTrimmed)}&rdquo; ${icon('chevron-right', 'share-icon')}</button>`
+    : '';
+
+  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div>${list}</div>${cloudSearchLink}${driftGroup}`;
 }
 
 // v10: Partial refresh used by the sessions-search oninput. Replaces only

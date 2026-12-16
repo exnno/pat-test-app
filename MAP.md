@@ -1,4 +1,4 @@
-# PATGo — Code Map (V174)
+# PATGo — Code Map (V175)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -1344,7 +1344,9 @@ v70 — see rule 8), first-run wizard markup, signature pad, calibration banner,
 retest/backup banners, asset-history sheet, import conflict/summary modals,
 client/site suggestion markup, tour route.
 **Touch to:** change the Sessions list, the entry screen, or any modal render()
-emits. For Overview / Edit Session / Reports / Retest reminders, go to
+emits. V175: the phone's job card is the Cloud tab's row shape (`cloud-card phone-card`, shared
+classes in styles.css); `phoneListGroupedHTML` adds month headings; the cloud-search link's action is
+`searchCloudFromPhone` (settings-actions.js). For Overview / Edit Session / Reports / Retest reminders, go to
 render-review.js.
 **Coupling:** `render()` calls `bindFocusFields()` (events.js) after setting
 `innerHTML`. V123 (rule 24): `focusBeforeRender()` first thing, `focusAfterRender()`

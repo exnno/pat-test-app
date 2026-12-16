@@ -61,9 +61,12 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V174: rolled forward — V174 on top, V171 dropped. -->
+      <!-- v8: rolling 3-version changelog. V175: rolled forward — V175 on top, V172 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V175</strong> &middot; December 2026</p>
+        <p class="muted">The Jobs list on this phone now looks like the Cloud tab: each job shows its site and date on one line, then the client, the counts and a line of tags (certificate, exported, retest due), and the jobs are grouped by month. Search this phone and tap &ldquo;Search the cloud&rdquo; to carry the same words to the Cloud tab.</p>
 
         <p><strong>V174</strong> &middot; December 2026</p>
         <p class="muted">Old jobs move to the cloud by themselves: signed in, finished jobs more than 7 days old leave this phone a few at a time once they&rsquo;re safe in the cloud. The last 30 days still show at the bottom of the Jobs list, and one tap brings any back. Jobs opened in the last 30 days, unfinished jobs and retests being chased stay on the phone. On by default; Settings &rarr; Phone Storage turns it off.</p>
@@ -71,8 +74,6 @@ function renderSettingsAbout() {
         <p><strong>V173</strong> &middot; November 2026</p>
         <p class="muted">Delete requests: a Team leader or the Office can ask the business owner to delete someone&rsquo;s job &mdash; open it from the Cloud tab, then Ask to delete this job, with a reason if they like. The job stays as it is until the owner decides, and the request can be taken back. The owner sees it on the Business page (the Jobs list says it&rsquo;s waiting) and on the job; approved, it goes to Recently deleted for 30 days, refused, the person who asked is told.</p>
 
-        <p><strong>V172</strong> &middot; November 2026</p>
-        <p class="muted">Recently deleted: a job deleted from the cloud waits there for 30 days &mdash; the business owner can put it back, or delete it for good sooner &mdash; then it&rsquo;s gone with its photos. Find it on the Cloud tab and in Cloud Storage. The Owner can delete any job in the business from the Cloud tab (open the job, then Delete this job); the engineer&rsquo;s phone takes it off at its next sync and says who deleted it, and anything it hadn&rsquo;t sent yet is kept with the deleted job.</p>
       </div>
 
       <div class="info-card">

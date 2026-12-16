@@ -32,8 +32,8 @@ here rather than restating it. Delete an item when it ships.
 - V174 (jobs drift to the cloud): brief the audit on driftAfterSync's order (verify → syncWhenIdle →
   candidates AGAIN → syncPruneFilter(verified) → summary BEFORE removeJobsFromPhone), that no Map from
   syncVerifyJobs means nothing drifts, and the summary list being keyed to the account.
-- **Fourth GPT audit — PARKED until Peter renews his GPT subscription (R85 8B, 13 Dec).** Order now: V175
-  the phone tab takes the Cloud tab's design (R74), then the audit when Peter chooses, its fixes after.
+- **Fourth GPT audit — PARKED until Peter renews his GPT subscription (R85 8B, 13 Dec).** V175 (the phone
+  tab in the Cloud tab's design, R74) is built; the audit comes when Peter chooses, its fixes after.
 - (Was:) **Fourth GPT audit after V174 — NEXT after jobs drift to the cloud** (R83 1A + O-a, 19 Nov: the
   team-jobs delete — V172 Recently deleted + the Owner's delete, V173 a Team leader's / Office's delete as
   a request — and jobs drifting to the cloud, V174, all come BEFORE it; V175 its fixes). (Was: after V171,
@@ -71,6 +71,22 @@ render-help.js, dispatch.js, reset.js, storage.js, styles.css, index.html, sw.js
 25 / 28 boot with drift off; 112g / 115j moved on; M2386 retired (V173's What's new rolled).
 **Next — V175: the phone tab takes the Cloud tab's design** (R74; own round first). The fourth audit is parked
 until Peter renews GPT (R85 8B).
+
+### Next after V175
+V175 = the phone's Jobs list takes the Cloud tab's design (R86, 13 Dec: "1 B 2 C 3 A 4 A 5 A 6 A"; built in
+Sonnet 5.5). No SQL, no new file. render-core.js, settings-actions.js, dispatch.js, styles.css, render-help.js,
+config.js, sw.js. Harness 117 + M2426–M2457; 75d / 114j / 116j moved on; M66 / M82 / M846 / M1221 / M1222 / M1238 /
+M1277 / M1803 re-aimed.
+**Next:** the fourth GPT audit is PARKED until Peter renews GPT (O20) — not scheduled. Otherwise: shared client
+and site lists per business (O13) with business setup (O15), teammates' same-site jobs (R3), the combined
+certificate (R4), then Teams v2.
+
+### V175 residuals (known, accepted)
+- A month can come twice on a date sort (v13 keeps unfinished jobs above locked ones); the second says "locked".
+- The "Last 30 days — in the cloud" group is not in the months (R86 4A): the filters can't sort a summary, which
+  has no export status.
+- Searching this phone does not search the drift summaries (R86 5A): the link goes to the Cloud tab.
+- A client-only job's title is its client's name, shown once (the Cloud tab's row shows it twice — left as is).
 
 ### V174 residuals (known, accepted)
 - The offline guard at the top of driftAfterSync is a second guard: syncVerifyJobs already answers null with

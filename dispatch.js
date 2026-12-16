@@ -264,6 +264,7 @@ registerActions({
   'jm-cloud-link':      () => jobMgrCloudLink(),              // V93 (7A)
   // V93 (Stage 5 part 2): the Jobs screen's tabs and the cloud tab.
   'jobs-tab':           (arg) => jobsTabSet(arg),
+  'search-cloud':       () => searchCloudFromPhone(),            // V175 (R86 5A): the phone search, carried to the Cloud tab
   'cloud-refresh':      () => cloudJobsLoad(true),
   'cloud-tap':          (arg) => cloudJobsTap(arg),
   'cloud-select-toggle': () => cloudJobsToggleSelecting(),
