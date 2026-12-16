@@ -137,7 +137,7 @@ function _driftListLoad() {
     if (!v || typeof v !== 'object' || !Array.isArray(v.jobs)) return { u: '', jobs: [] };
     const jobs = v.jobs.filter(j => j && (typeof j.id === 'string' || typeof j.id === 'number') && _DRIFT_DAY.test(String(j.d || '')))
       .map(j => ({ id: String(j.id), at: String(j.at || ''), t: String(j.t || ''), c: String(j.c || ''), d: String(j.d),
-        n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, cert: String(j.cert || ''), lk: !!j.lk }));
+        n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, p: Number.isFinite(j.p) ? j.p : null, cert: String(j.cert || ''), lk: !!j.lk }));
     return { u: String(v.u || ''), jobs };
   } catch (e) { return { u: '', jobs: [] }; }
 }
@@ -155,6 +155,7 @@ function _driftSummary(s, today) {
     id: String(s.id), at: today, t: String(s.site || s.name || 'Untitled job'),
     c: (typeof clientNameForSession === 'function') ? String(clientNameForSession(s) || '') : '',
     d: String(s.date), n: items.length, f: items.filter(i => i && i.result === 'fail').length,
+    p: items.filter(i => i && i.result === 'pass').length,   // V175.1: the pass count, as on the phone's card
     cert: String(s.certNo || ''), lk: !!s.locked,
   };
 }
@@ -282,14 +283,20 @@ function driftGroupHTML() {
   const jobs = driftShown();
   if (!jobs.length) return '';
   const cards = jobs.map((j) => {
-    const meta = [escapeHTML(formatDate(j.d)), j.c ? escapeHTML(j.c) : '', `${j.n} item${j.n === 1 ? '' : 's'}`,
-      j.f ? `<span class="fail-text">${j.f} fail${j.f === 1 ? '' : 's'}</span>` : ''].filter(Boolean).join(' · ');
+    // V175.1: the same lines as the phone's card — client; items · pass · fail (the pass count
+    // is left out for a job moved before it was kept).
+    const dsplit = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.t) : { client: '', site: j.t };
+    const dtitle = dsplit.site || j.t;
+    const dclient = j.c || dsplit.client;
+    const meta = [dclient && dclient.toLowerCase() !== dtitle.toLowerCase() ? escapeHTML(dclient) : '', `${j.n} item${j.n === 1 ? '' : 's'}`,
+      j.p !== null && j.p !== undefined ? `<span class="pass-text">${j.p} pass</span>` : '',
+      `<span class="fail-text">${j.f} fail</span>`].filter(Boolean).join(' · ');
     const tag = j.cert ? `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.cert)}</span>`
       : (j.lk ? `<span class="cloud-cert">${icon('lock')} Locked</span>` : '');
     return `
         <div class="session-card cloud-card drift-card">
           <div class="session-info" data-action="drift-open" data-arg="${escapeHTML(j.id)}">
-            <div class="session-title"><span class="drift-cloud" aria-label="In the cloud">${icon('cloud')}</span>${escapeHTML(j.t)}</div>
+            <div class="session-title cloud-title"><span class="drift-cloud" aria-label="In the cloud">${icon('cloud')}</span><span class="cloud-title-text">${escapeHTML(dtitle)}</span><span class="cloud-date">${escapeHTML(formatDate(j.d))}</span></div>
             <div class="session-meta">${meta}</div>
             ${tag ? `<div class="session-meta cloud-tags">${tag}</div>` : ''}
           </div>

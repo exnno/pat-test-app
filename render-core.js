@@ -1497,9 +1497,9 @@ function renderSessionsListAreaHTML() {
         ? `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}" data-open-at="${matchedItemIndex}"`
         : `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}"`;
       // V175 (R86 1B): the Cloud tab's row shape — title and date on one line;
-      // client · items · pass · fail · photos; then the tags (lock / certificate,
-      // export status, retest chip). The title is the site alone (the client
-      // moves to line 2, as on a cloud row). The pass count stays (1B).
+      // items · pass · fail · photos; then the tags (lock / certificate, export
+      // status, retest chip). The title is the site alone (the client is the first
+      // thing on line 2, as on a cloud row). The pass count stays (1B).
       const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(s.site) : { client: '', site: s.site || '' };
       const title = split.site || s.name || s.site || 'Untitled job';
       let clientName = '';
