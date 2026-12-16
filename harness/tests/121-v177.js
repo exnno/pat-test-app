@@ -20,12 +20,11 @@
      121e  THE PAGE (3A). Who may change; add, edit, usual, remove — exactly the calls;
            someone else first → theirs shown, nothing lost; refusals said.
      121f  SHARING (4A). Only the Owner; nothing ticked; exactly what was ticked.
-     121g  the SQL in step (schema.sql's last section); P1–P6; isolation 40a–40c.
+     121g  the SQL in step; P1–P6; isolation 40a–40c.
      121h  reading: the stamp sent, "same" changes nothing; leaving; junk; another
            account's; not in a backup; reset; the bug report; without kit.js.
      121i  Smart Quick Pick (6B): the row follows the job's preset, and still learns.
-     121j  release: V177; cache pat-v177; What's new one line; About V177 / V176 /
-           V175; kit.js wired in. */
+     121j  kit.js wired in; V177's About line (the release checks → 122j). */
 
 'use strict';
 
@@ -414,7 +413,7 @@ module.exports = async function () {
     const end = '-- ================================================================ end V177\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V177\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 9000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.includes(read('supabase/schema.sql'), block, 'a new project gets them byte for byte (V178’s section follows — 122g)');
     t.includes(block, 'revoke all on public.business_kit from public, anon, authenticated;', 'the table closed to the app');
     t.includes(block, 'declare who text := public._place_gate(o, true);', 'who may change it (3A)');
     t.includes(block, "  if public.my_role(o) <> 'owner' then raise exception 'patgo_place_role'; end if;", 'only the Owner shares (4A)');
@@ -516,25 +515,12 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 121j */
-  await t.group('121j — release: V177, cache pat-v177, What’s new one line, About V177 / V176 / V175, kit.js wired in', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V177', 'APP_VERSION V177');
-    t.eq(rel.run('WELCOME_VERSION'), 'V177', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v177';", 'cache key pat-v177');
+  // V178: the release checks moved to 122j; this keeps what is still V177's own.
+  await t.group('121j — kit.js wired in; V177’s About line (V178: the release checks → 122j)', () => {
     t.includes(read('sw.js'), "  './kit.js',            // V177", 'kit.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="places.js"') < idx.indexOf('src="kit.js"') && idx.indexOf('src="kit.js"') < idx.indexOf('src="scanner.js"'), 'kit.js after business.js, before the input files');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>One setup for the whole business.</strong>', '…the shared setup');
-    t.includes(copy, 'Working on your own, nothing changes.</li>', '…and that nobody else is touched');
-    const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V177</strong>'), y = help.indexOf('<p><strong>V176</strong>'), z = help.indexOf('<p><strong>V175</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V177, V176, V175');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.includes(help, 'One setup for the whole business: the Owner ticks', 'About: V177’s line');
+    t.includes(read('render-help.js'), 'One setup for the whole business: the Owner ticks', 'About: V177’s line');
     t.includes(read('kit.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
   });
 };

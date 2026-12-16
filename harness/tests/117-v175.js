@@ -274,8 +274,7 @@ module.exports = async function () {
 
   /* ------------------------------------------------------------------ 117j */
   // V176: the release checks moved to 120j; this keeps what is still V175's own.
-  await t.group('117j — V175’s About line; the cloud search wired in (V176: the release checks → 120j)', () => {
-    t.includes(read('render-help.js'), 'The Jobs list on this phone now looks like the Cloud tab', 'About: V175’s line');
+  await t.group('117j — the cloud search wired in (V176: the release checks → 120j; V175’s About line rolled off in V178)', () => {
     t.includes(read('dispatch.js'), "'search-cloud':", 'the action is wired in dispatch');
   });
 };
