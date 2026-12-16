@@ -66,6 +66,9 @@ let state = {
   // V177: a business's shared setup (kit.js) — org: whose page is open; from: the
   // screen it was opened from; edit / share: its sheets. Never stored.
   kitUI: { org: '', from: '', edit: null, share: null },
+  // V178: a business's shared descriptions (words.js) — org: whose page is open; from:
+  // the screen it was opened from; find: what the list is filtered by. Never stored.
+  wordsUI: { org: '', from: '', find: '' },
   // V101: the Move to a new job sheet — null, or { step: 'form'|'confirm'|'blocked',
   // ids (selected item ids, captured on open), from (job id), client, site, name,
   // date, engineer, instrumentId, prefix, error, why }.

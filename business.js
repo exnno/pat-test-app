@@ -318,6 +318,7 @@ function businessRead(c, uid) {
       if (ok) _bizReadOwed = false;
       if (ok && typeof placesKeep === 'function') placesKeep();   // V176 (6A): a business left — its list off this phone, whatever follows
       if (ok && typeof kitKeep === 'function') kitKeep();         // V177: and its shared setup
+      if (ok && typeof wordsKeep === 'function') wordsKeep();     // V178: and its shared descriptions
       // V150: the moves too — on their own, so a project without the V150 SQL
       // (or a failed read) never stops the list. V155: and the invites to me.
       return businessMovesRead(c, uid).then(() => ok, () => ok)
@@ -329,7 +330,8 @@ function businessRead(c, uid) {
         .then(() => businessCertRead(c, uid).then(() => ok, () => ok))       // V170: the business's certificate
         .then(() => businessDelRead(c, uid).then(() => ok, () => ok))        // V173: delete requests (1A, 5A)
         .then(() => (typeof placesRead === 'function' ? placesRead(c, uid).then(() => ok, () => ok) : ok))   // V176: the shared lists
-        .then(() => (typeof kitRead === 'function' ? kitRead(c, uid).then(() => ok, () => ok) : ok));   // V177: the shared setup
+        .then(() => (typeof kitRead === 'function' ? kitRead(c, uid).then(() => ok, () => ok) : ok))   // V177: the shared setup
+        .then(() => (typeof wordsRead === 'function' ? wordsRead(c, uid).then(() => ok, () => ok) : ok));   // V178: the shared descriptions
     });
 }
 
@@ -352,7 +354,8 @@ function businessMaybeRead(c, uid) {
   if (!uid) return Promise.resolve(false);
   if (!_bizReadOwed && !businessReadDue(businessLoad(), uid, Date.now())) {
     // V176: places and notes added with no signal go with the first run that has one.
-    return (typeof placesOwed === 'function' && placesOwed()) ? placesSend(c, uid) : Promise.resolve(false);
+    const places = (typeof placesOwed === 'function' && placesOwed()) ? placesSend(c, uid) : Promise.resolve(false);
+    return places.then((sent) => ((typeof wordsOwed === 'function' && wordsOwed()) ? wordsSend(c, uid) : sent));   // V178: and new descriptions
   }
   return businessRead(c, uid).catch((e) => {
     console.error('Business: list not read this time (non-fatal).', e);
@@ -470,6 +473,7 @@ function renderCloudBusiness() {
         ${businessPeopleHTML(x, i)}
         ${typeof placesBizHTML === 'function' ? placesBizHTML(x, i) : ''}
         ${typeof kitBizHTML === 'function' ? kitBizHTML(x, i) : ''}
+        ${typeof wordsBizHTML === 'function' ? wordsBizHTML(x, i) : ''}
         ${x.role !== 'owner' ? `<button class="link-btn biz-leave" id="biz-leave-${i}" data-action="biz-leave" data-arg="${escapeHTML(x.id)}" style="margin-top:10px">Leave ${escapeHTML(businessLabel(x))}</button>` : ''}
       </div>`;
     }).join('');
@@ -1061,6 +1065,8 @@ function businessTeamError(err) {
   if (/(Could not find the function|PGRST202).*(ask_job_delete|cancel_job_delete|refuse_job_delete)|(ask_job_delete|cancel_job_delete|refuse_job_delete).*(Could not find|does not exist)/i.test(t)) {
     return BUSINESS_DEL_UPDATE_WORDS;
   }
+  const word = (typeof wordsErrorWords === 'function') ? wordsErrorWords(t) : '';   // V178
+  if (word) return word;
   const kit = (typeof kitErrorWords === 'function') ? kitErrorWords(t) : '';   // V177
   if (kit) return kit;
   const place = (typeof placesErrorWords === 'function') ? placesErrorWords(t) : '';   // V176

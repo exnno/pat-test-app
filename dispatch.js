@@ -1162,6 +1162,15 @@ registerActions({
   },
   'site-dialog-cancel': () => { state.clientsPage.siteDialog = { mode: null, name: '', editingId: null, clientId: null }; render(); },
 
+  // V178: a business's shared descriptions, and likely typos (words.js, optional)
+  'words-open': (arg) => { if (typeof wordsOpen === 'function') unsavedLeave(() => wordsOpen(arg), () => wordsOpen(arg)); },
+  'words-edit': (arg) => { if (typeof wordsEdit === 'function') wordsEdit(arg); },
+  'words-add': () => { if (typeof wordsAdd === 'function') wordsAdd(); },
+  'words-share': () => { if (typeof wordsShare === 'function') wordsShare(); },
+  'words-stop': () => { if (typeof wordsStop === 'function') wordsStop(); },
+  'typo-fix': (arg) => { if (typeof typoFix === 'function') typoFix(arg); },
+  'typo-ok': (arg) => { if (typeof typoOk === 'function') typoOk(arg); },
+
   // V177: a business's shared setup (kit.js, optional)
   'kit-open': (arg) => { if (typeof kitOpen === 'function') unsavedLeave(() => kitOpen(arg), () => kitOpen(arg)); },
   'kit-add': (arg) => { if (typeof kitAdd === 'function') kitAdd(arg); },
@@ -1252,6 +1261,7 @@ registerInputActions({
   // Entry screen
   'f-asset': (v) => { state.form.assetNo = v; },
   'f-notes': (v) => { state.form.notes = v; },
+  'words-filter': (v) => { if (typeof wordsFilter === 'function') wordsFilter(v); },   // V178
   'desc-filter': (v) => descFilter(v),   // V95: DOM-only, never renders (keyboard stays up)
 
   // Fail sheet — "other" reason free text

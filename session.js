@@ -69,6 +69,15 @@ function jobMultiPick(sess) {
   return { enabled: true, slots: kit.multi.map(m => Object.assign({ name: m.n, items: m.d.items }, m.d.qp ? { qp: m.d.qp } : {})) };
 }
 
+// V178: the description lists to suggest from, in order. On a job of a business that
+// shares its own (words.js, optional): that first, then whatever else the person has —
+// less anything the business has fixed the spelling of. Otherwise just the person's own.
+function jobDescriptions(sess) {
+  const v = (typeof wordsForJob === 'function') ? wordsForJob(sess) : null;
+  if (!v) return [state.descriptions];
+  return [v.list, state.descriptions.filter((d) => { const k = suggestKey(d); return !v.keys.has(k) && !v.fixed.has(k); })];
+}
+
 function switchPreset(id) {
   if (!state.itemPresets.find(p => p.id === id)) return;
   state.activePresetId = id;
@@ -260,10 +269,13 @@ function computeSuggestions(query) {
   const q = suggestKey(query);
   if (!q) return [];
   const quickLower = jobItemTypes(activeSession()).map(t => suggestKey(t));
-  const all = state.descriptions.filter(t => !quickLower.includes(suggestKey(t)));
-  const starts = all.filter(t => suggestKey(t).startsWith(q) && suggestKey(t) !== q);
-  const contains = all.filter(t => !suggestKey(t).startsWith(q) && suggestKey(t).includes(q));
-  const merged = [...starts, ...contains];
+  const match = (list) => {
+    const all = list.filter(t => !quickLower.includes(suggestKey(t)));
+    const starts = all.filter(t => suggestKey(t).startsWith(q) && suggestKey(t) !== q);
+    const contains = all.filter(t => !suggestKey(t).startsWith(q) && suggestKey(t).includes(q));
+    return [...starts, ...contains];
+  };
+  const merged = jobDescriptions(activeSession()).reduce((out, list) => out.concat(match(list)), []);
 
   // v12: descriptions already used in the current session sort to the top of
   // the suggestion list. Silent reorder — no visual separator or labels. The
@@ -318,9 +330,13 @@ function computeLocationSuggestions(query) {
   return matches.slice(0, 5);
 }
 
-function addDescriptionIfNew(desc) {
+// V178: `sess` is the job it was typed on. A business that shares its descriptions
+// takes the new word instead of the person's own list. No job (an import): the own.
+function addDescriptionIfNew(desc, sess) {
   const trimmed = String(desc || '').trim();
   if (!trimmed) return;
+  const shared = (sess && typeof wordsForJob === 'function') ? wordsForJob(sess) : null;
+  if (shared) { wordsLearn(shared, trimmed); return; }
   const lower = trimmed.toLowerCase();
   const exists = state.descriptions.some(d => d.toLowerCase() === lower);
   if (!exists) state.descriptions.push(trimmed);
@@ -1790,7 +1806,7 @@ function saveItem(result, readings) {
     recordSqpUsage(cleanLocation, cleanType);
   }
   markSessionDirty(sess);   // v14: edits invalidate a prior export
-  addDescriptionIfNew(cleanType);
+  addDescriptionIfNew(cleanType, sess);
   state.cursor++;
   // v65 (decision 6B): remember whether THIS item's asset number came off a
   // barcode, because loadFormForCursor() — called on the very next line — uses
@@ -3299,7 +3315,7 @@ function applyBulkType() {
   });
   markSessionDirty(sess);   // v14
   // Feed the autocomplete so future entries get it.
-  addDescriptionIfNew(newType);
+  addDescriptionIfNew(newType, sess);
   exitSelectionMode();
   save();
   render();

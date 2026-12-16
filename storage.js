@@ -323,6 +323,7 @@ const STORE_JSON = [
   ['DRIFT_LIST_KEY', DRIFT_LIST_KEY, 'object', 'the jobs moved to the cloud lately'],   // V174
   ['PLACES_KEY', PLACES_KEY, 'object', 'your businesses\u2019 shared clients and sites'],   // V176
   ['KIT_KEY', KIT_KEY, 'object', 'your businesses\u2019 shared setup'],   // V177
+  ['WORDS_KEY', WORDS_KEY, 'object', 'your businesses\u2019 shared descriptions'],   // V178
 ];
 const STORE_TEXT = [
   'ACTIVE_KEY', 'SQP_RESET_KEY', 'LAST_BACKUP_KEY', 'BACKUP_SNOOZE_KEY', 'STORAGE_BANNER_KEY',

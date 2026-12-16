@@ -129,7 +129,7 @@ function multiPickFire(idx) {
     item.ts = new Date().toISOString();
     sess.items.push(item);
     added.push(item);
-    addDescriptionIfNew(cleanType);
+    addDescriptionIfNew(cleanType, sess);
     // v18: learn each (location, type) pairing in the batch.
     recordSqpUsage(cleanLocation, cleanType);
   });
@@ -244,7 +244,7 @@ function qpTileFire(qp) {
     item.ts = new Date().toISOString();   // v61: every item stamped on first log
     sess.items.push(item);
     added.push(item);
-    addDescriptionIfNew(cleanType);
+    addDescriptionIfNew(cleanType, sess);
     recordSqpUsage(cleanLocation, cleanType);
   });
 

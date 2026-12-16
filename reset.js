@@ -72,6 +72,7 @@ const RESET_KEY_PLAN = [
   ['SITES_KEY', SITES_KEY, 'work'],
   ['PLACES_KEY', PLACES_KEY, 'work'],                 // V176: the shared lists — read again at the next sync
   ['KIT_KEY', KIT_KEY, 'work'],                       // V177: the shared setup — the same
+  ['WORDS_KEY', WORDS_KEY, 'work'],                   // V178: the shared descriptions — the same
   ['TOMBSTONES_KEY', TOMBSTONES_KEY, 'work'],         // ⚠ or a delete could be sent up
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'work'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'work'],

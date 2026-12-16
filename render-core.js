@@ -214,7 +214,7 @@ function render() {
   // v85: the cloud pages live in Settings → Cloud. While this phone is not
   // unlocked they are never painted — any route in (a stale view) gets the
   // Cloud group's access-code box instead. Without cloud.js that is every time.
-  else if (v === 'cloudAccount' || v === 'cloudSync' || v === 'cloudSubscription' || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit') {
+  else if (v === 'cloudAccount' || v === 'cloudSync' || v === 'cloudSubscription' || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords') {
     if (typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked()) {
       html = v === 'cloudAccount' ? renderCloudAccount()
            : v === 'cloudSync'    ? renderCloudSync()
@@ -222,6 +222,8 @@ function render() {
              ? (typeof renderCloudBusiness === 'function' ? renderCloudBusiness() : renderCloudAccount())
            : v === 'businessKit'     // V177: a business's shared setup (kit.js, optional)
              ? (typeof renderBusinessKit === 'function' ? renderBusinessKit() : renderCloudAccount())
+           : v === 'businessWords'   // V178: a business's shared descriptions (words.js, optional)
+             ? (typeof renderBusinessWords === 'function' ? renderBusinessWords() : renderCloudAccount())
            : v === 'cloudDevices'    // V156 (3A): Account → Your devices (business.js, optional)
              ? (typeof renderCloudDevices === 'function' ? renderCloudDevices() : renderCloudAccount())
            : renderCloudSubscription();
@@ -292,7 +294,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>One setup for the whole business.</strong> Share your Quick Pick presets, fail reasons and multi-picks, so everyone sees the same ones on that business’s jobs. Settings → Account &amp; Sync → Business. Working on your own, nothing changes.</li>
+        <li><strong>Likely typos, pointed out.</strong> Settings → Descriptions now shows words that look misspelt, with a Fix button. If you work in a team, the Owner can share their descriptions too, so nobody new starts from scratch.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

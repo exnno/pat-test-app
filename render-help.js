@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V177: rolled forward — V177 on top, V174 dropped. -->
+      <!-- v8: rolling 3-version changelog. V178: rolled forward — V178 on top, V175 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V178</strong> &middot; December 2026</p>
+        <p class="muted">Likely typos are pointed out on Settings &rarr; Descriptions, with a Fix button. A business can share its descriptions too: the Owner shares a copy of theirs on the Business page, and on that business&rsquo;s jobs everyone is offered those first, then their own. Anything new typed on those jobs is added for everyone, with nothing to approve. The Owner, a Team leader or the Office can fix a spelling or take one off. Items already logged don&rsquo;t change.</p>
 
         <p><strong>V177</strong> &middot; December 2026</p>
         <p class="muted">One setup for the whole business: the Owner ticks which of their Quick Pick presets, fail reasons and multi-picks to share on the Business page, and everyone then sees the same ones on that business&rsquo;s jobs. The Owner, a Team leader or the Office can change them. You can still type anything, your own lists come back on your other jobs, and working on your own nothing changes.</p>
 
         <p><strong>V176</strong> &middot; December 2026</p>
         <p class="muted">One client list for the whole business: the Owner ticks which of their clients to share in Settings &rarr; Clients, and from then on everyone in the business picks from the same clients and sites on New job. Start a job somewhere new and it&rsquo;s added for everyone. Site notes such as door codes are shared too, and say who last changed them. Your own list stays yours, and working on your own nothing changes.</p>
-
-        <p><strong>V175</strong> &middot; December 2026</p>
-        <p class="muted">The Jobs list on this phone now looks like the Cloud tab: each job shows its site and date on one line, then the client, the counts and a line of tags (certificate, exported, retest due), and the jobs are grouped by month. Search this phone and tap &ldquo;Search the cloud&rdquo; to carry the same words to the Cloud tab.</p>
 
       </div>
 

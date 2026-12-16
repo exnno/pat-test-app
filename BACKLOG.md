@@ -32,6 +32,9 @@ here rather than restating it. Delete an item when it ships.
 - V174 (jobs drift to the cloud): brief the audit on driftAfterSync's order (verify → syncWhenIdle →
   candidates AGAIN → syncPruneFilter(verified) → summary BEFORE removeJobsFromPhone), that no Map from
   syncVerifyJobs means nothing drifts, and the summary list being keyed to the account.
+- V178 (shared descriptions): brief the audit on _word_gate's lock held to commit (change numbers seen in order),
+  _word_put's on-conflict rule (a fixed spelling stays off unless `again`, managers only), business_words' `had` / `all`
+  logic, and the phone's overtaken-answer check in wordsRead.
 - V177 (shared setup): brief the audit on business_kit's functions (V176's _place_gate, then one lock per
   business), `rev` (a save over a newer change writes nothing), the read's stamp, kitForJob's freeze on the test
   screen, and that session.js's five job… readers are the only way the test screen gets these lists.
@@ -44,23 +47,28 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V178
+V178 = the shared descriptions list + likely typos (R88: 1C 3A 4A 8A, 9 no approval; 16 Dec: "use both lists" — the
+business's first, then the person's own). words.js, SQL v178-shared-descriptions.sql. Harness 122 + M2605–M2673.
+**Next — V179: the business's rules** (which readings, a photo on a fail, required fields) — its own round first. Then
+V180 a simpler engineer mode, V181 a per-engineer signature — a round each.
+
+### V178 residuals (known, accepted)
+- An older phone (V177 or before) goes on adding new words to the person's own list until it updates.
+- "It's right" is remembered per phone, not synced; a change of account or a Reset forgets it.
+- The typo finder knows English PAT words only; a slip that is itself a real word (Lead / Lede apart) isn't seen.
+- Two unknown words nearly alike: which is the odd one is judged from this phone's jobs only.
+- Others see a new word when their phone next reads the business (start, return, every 6 hours), not at once.
+- A word refused for good (the list full or no longer shared) is let go without a word; the item is logged regardless.
+
 ### Next after V177
 V177 = business setup part 1 (R88, 16 Dec: 0A 1C 2A 3A 4A 5A 6B 7B 8A): shared presets, fail reasons, multi-picks.
-**V178 — the shared descriptions list (1C, 8A; LOCKED, build not started).** Peter: no approval step — "could get very
-annoying … this needs to be frictionless, typos will happen but equally we don't want 15 new descriptions to be approved
-each job". So: the Owner shares their list; anything new anyone types on that business's jobs goes straight on it for
-everyone; likely typos are POINTED OUT on the Descriptions page ("Ketle — did they mean Kettle?") with a one-tap fix, and
-that part is for everyone, solo users' own list included; never a question during a job; items already logged don't change.
-**Data (Peter, 16 Dec): only the changes are downloaded** — every entry has a change number, the phone says the last it
-has and gets what is newer, removed and respelled ones included (so a removal leaves a small marker); the whole list only
-for a phone that has none. V179 rules (readings, photo on a fail, required fields), V180 a simpler engineer mode, V181 a
-per-engineer signature — a round each.
+V178 followed (below).
 
 ### V177 residuals (known, accepted)
 - An older phone (V176 or before) goes on using the person's own lists on the business's jobs until it updates.
 - A preset switched to is remembered per phone, not synced (5A).
 - Smart Quick Pick's learned items are the person's own (6B), so two engineers' rows can differ at the same place.
-- The descriptions offered while typing are still the person's own — V178.
 - "Use theirs instead" closes the sheet on their version; what was typed is let go (it was asked for).
 
 ### Next after V172

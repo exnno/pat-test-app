@@ -4411,6 +4411,12 @@ body.has-selection-bar .cs-screen { padding-bottom: 100px; }
 
 /* ===== V95 ===== */
 /* (3A) Item Description List as tappable rows. */
+.typo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 10px 0; border-top: 1px solid var(--border); }
+.typo-words { flex: 1 1 180px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.typo-words s { color: var(--text-muted); }
+.typo-actions { display: flex; align-items: center; gap: 14px; }
+.typo-actions .btn-secondary { width: auto; min-height: 40px; padding: 8px 18px; margin: 0; }
+.typo-actions .link-btn { min-height: 40px; }
 .desc-list { display: flex; flex-direction: column; gap: 6px; }
 .desc-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;

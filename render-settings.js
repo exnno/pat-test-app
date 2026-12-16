@@ -49,8 +49,11 @@ function settingsPageSubtitle(pageId) {
         ? (state.multiPick.enabled ? 'On · none set up yet' : 'Off')
         : `${state.multiPick.enabled ? 'On' : 'Off'} · ${mpSlots} multi-pick${mpSlots === 1 ? '' : 's'}`;
     }
-    case 'settingsDescriptions':
-      return state.descriptions.length === 1 ? '1 description' : `${state.descriptions.length} descriptions`;
+    case 'settingsDescriptions': {
+      const typos = typeof typosFind === 'function' ? typosFind(state.descriptions).length : 0;   // V178
+      return (state.descriptions.length === 1 ? '1 description' : `${state.descriptions.length} descriptions`)
+        + (typos ? ` · ${typos} likely typo${typos === 1 ? '' : 's'}` : '');
+    }
     case 'settingsDisplay': {
       const themeSummary = state.theme === 'system' ? 'System' : (state.theme === 'dark' ? 'Dark' : 'Light');
       const extras = [];
@@ -779,6 +782,8 @@ function renderSettingsDescriptions() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Descriptions')}
+      ${typeof wordsNoteHTML === 'function' ? wordsNoteHTML() : ''}
+      ${typeof typosHTML === 'function' ? typosHTML(state.descriptions, 'own') : ''}
       <div class="settings-section">
         <h2 class="h2">Saved descriptions</h2>
         <p class="muted">Item types you've typed into the custom field. Tap one to fix its spelling — you can also fix it on items already logged in unlocked jobs.</p>
