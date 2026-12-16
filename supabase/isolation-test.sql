@@ -9,6 +9,11 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V178: CHECKS 41a–41c NEED supabase/v178-shared-descriptions.sql RUN FIRST (41a names
+-- it if not). With a test word on A's business's shared descriptions: B outside it can't
+-- read, add, fix, remove, share or stop; B made an Engineer there reads it and adds a
+-- word, but can't fix, remove, share or stop; then B's place is put back and only the
+-- test's own words removed.
 -- V177: CHECKS 40a–40c NEED supabase/v177-shared-setup.sql RUN FIRST (40a names it
 -- if not). With a test multi-pick in A's business's shared setup: B outside it can't
 -- read, add, change, remove or share; B made an Engineer there reads it and changes
@@ -161,6 +166,7 @@ declare
   r173 text; c173 text; q173 uuid; seat0 bigint; -- V173
   c176 text; p176 uuid; m176 public.memberships; -- V176
   c177 text; p177 uuid; m177 public.memberships; -- V177
+  c178 text; m178 public.memberships; -- V178
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
@@ -2276,6 +2282,58 @@ begin
       select count(*) into k from public.business_kit where name like 'iso-test-v177%';
       res := res || array['40c|B''s place put back; the test''s own entry gone|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from m177.role then 'PASS|' else 'FAIL|' || k || ' left' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V178: shared descriptions (41a–41c)
+  if to_regprocedure('public.business_words(jsonb)') is null then
+    res := res || array['41a|someone outside the business can''t see or change its shared descriptions|FAIL|run supabase/v178-shared-descriptions.sql first'];
+  else
+    c178 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null then
+      res := res || array['41a|someone outside the business can''t see or change its shared descriptions|INCONCLUSIVE|A has no business of A''s own'];
+    else
+      select * into m178 from public.memberships where org_id = own_a and user_id = b;   -- B's place, whole
+      delete from public.memberships where org_id = own_a and user_id = b;
+      insert into public.business_words (org_id, key, name, n)
+        values (own_a, 'iso-test-v178', 'iso-test-v178', public._word_next(own_a));
+      -- 41a: B outside.
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      if public.business_words() ? own_a::text then c178 := c178 || ' reads it'; end if;
+      begin select count(*) into n from public.business_words; c178 := c178 || ' table open'; exception when others then null; end;
+      begin perform public.words_add(own_a, '["iso-test-v178 b"]'); c178 := c178 || ' added'; exception when others then null; end;
+      begin perform public.words_fix(own_a, 'iso-test-v178', 'iso-test-v178 x'); c178 := c178 || ' fixed'; exception when others then null; end;
+      begin perform public.words_remove(own_a, 'iso-test-v178'); c178 := c178 || ' removed'; exception when others then null; end;
+      begin perform public.words_share(own_a, '["iso-test-v178 s"]'); c178 := c178 || ' shared'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['41a|someone outside the business can''t see or change its shared descriptions|'
+        || case when c178 = '' then 'PASS|' else 'FAIL|' || c178 end];
+      -- 41b: B an Engineer: reads and adds, changes nothing that is there.
+      c178 := '';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      execute 'set local role authenticated';
+      select count(*) into k from jsonb_array_elements(public.business_words() -> own_a::text -> 'rows') x where x ->> 0 = 'iso-test-v178';
+      if k <> 1 then c178 := c178 || ' can''t read it'; end if;
+      begin perform public.words_add(own_a, '["iso-test-v178 b"]'); exception when others then
+        if sqlerrm <> 'patgo_place_plan' then c178 := c178 || ' can''t add: ' || sqlerrm; end if; end;
+      begin perform public.words_add(own_a, '["iso-test-v178 c"]', true); c178 := c178 || ' added as a manager'; exception when others then null; end;
+      begin perform public.words_fix(own_a, 'iso-test-v178', 'iso-test-v178 x'); c178 := c178 || ' fixed'; exception when others then null; end;
+      begin perform public.words_remove(own_a, 'iso-test-v178'); c178 := c178 || ' removed'; exception when others then null; end;
+      begin perform public.words_share(own_a, '["iso-test-v178 s"]'); c178 := c178 || ' shared'; exception when others then null; end;
+      begin perform public.words_stop(own_a); c178 := c178 || ' stopped'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['41b|an Engineer reads the shared descriptions and adds one, but can''t fix, remove, share or stop|'
+        || case when c178 = '' then 'PASS|' else 'FAIL|' || c178 end];
+      -- 41c: everything put back.
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m178.org_id is not null then insert into public.memberships select (m178).*; end if;
+      delete from public.business_words where org_id = own_a and key like 'iso-test-v178%';
+      select count(*) into k from public.business_words where key like 'iso-test-v178%';
+      res := res || array['41c|B''s place put back; the test''s own words gone|'
+        || case when k = 0 and public.member_role(own_a, b) is not distinct from m178.role then 'PASS|' else 'FAIL|' || k || ' left' end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
