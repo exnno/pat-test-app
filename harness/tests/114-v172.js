@@ -515,9 +515,9 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 114j */
-  // V173: the release checks moved to 115j; this keeps V172's own line.
-  await t.group('114j — V172’s About line (V173: the release checks → 115j)', () => {
+  // V173: the release checks moved to 115j. V175: V172's About line rolled off (117j checks it's gone); this keeps the check that it went cleanly.
+  await t.group('114j — V172’s About line (rolled off at V175)', () => {
     const help = read('render-help.js');
-    t.includes(help, 'Recently deleted: a job deleted from the cloud waits there for 30 days', 'About: V172’s line');
+    t.excludes(help, 'Recently deleted: a job deleted from the cloud waits there for 30 days', 'About: V172’s line rolled off');
   });
 };

@@ -350,27 +350,13 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 116j */
-  await t.group('116j — release: V174, cache pat-v174, What’s new one line, About V174 / V173 / V172, 38 scripts', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V174', 'APP_VERSION V174');
-    t.eq(rel.run('WELCOME_VERSION'), 'V174', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v174';", 'cache key pat-v174');
+  // V175: the release checks moved to 117j; this keeps what is still V174's own.
+  await t.group('116j — drift.js wired in; V174’s About line (V175: the release checks → 117j)', () => {
     t.includes(read('sw.js'), "  './drift.js',          // V174", 'drift.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="business.js"') < idx.indexOf('src="drift.js"') && idx.indexOf('src="drift.js"') < idx.indexOf('src="scanner.js"'), 'drift.js after business.js, before the input files');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const sheetCopy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((sheetCopy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(sheetCopy, '<li><strong>Old jobs move to the cloud by themselves.</strong>', '…Old jobs move to the cloud');
-    t.includes(sheetCopy, 'Turn it off in Settings &rarr; Phone Storage.</li>', '…and where to turn it off');
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V174</strong>'), y = help.indexOf('<p><strong>V173</strong>'), z = help.indexOf('<p><strong>V172</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V174, V173, V172');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.excludes(help, '<p><strong>V171</strong>', 'V171 rolled off');
     t.includes(help, 'Old jobs move to the cloud by themselves: signed in, finished jobs', 'About: V174’s line');
-    t.includes(help, 'Recently deleted: a job deleted from the cloud waits there for 30 days', 'About: V172’s line, the oldest');
     t.includes(read('drift.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'drift.js carries the copyright');
   });
 };

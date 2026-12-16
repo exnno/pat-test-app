@@ -287,7 +287,9 @@ module.exports = async function () {
     t.eq(app.run('_tut.st.jobsTab'), 'phone', 'cloud: brought back, the phone tab shows it (5A)');
     t.eq(app.run('_tut.st.sessions.find(s => s.id === "tutorial-cloud-1").items.length'), 18, '…a whole job, its 18 items');
     t.ok(/^PAT-\d{4}-0031$/.test(app.run('_tut.st.sessions.find(s => s.id === "tutorial-cloud-1").certNo')), '…and its certificate number');
-    t.includes(shown, 'Riverside Dental — Branch Surgery', '…on the Jobs list');
+    // V175 (R86 1B): the card's title is the site; the client is on line 2.
+    t.includes(shown, '<span class="cloud-title-text">Branch Surgery</span>', '…on the Jobs list, the site as the title');
+    t.includes(shown, 'Riverside Dental · 18 items', '…the client on the line below');
     t.eq((shown.match(/class="session-safe"/g) || []).length, 3, '…safe in the cloud, as it came from there');
     t.eq(app.run('_tut.st.cloudJobs.selecting'), false, '…and nothing left ticked');
 
