@@ -13,7 +13,7 @@
      118c  the stylesheet: the title/date rules are on every .cloud-card (the Cloud tab
            too); the shield and the cloud icon sit level with the title's first line;
            the photo count stays whole; the cloud group's card is solid.
-     118d  release: cache pat-v175-1; APP_VERSION stays V175 (a hotfix). */
+     118d  release: APP_VERSION stays V175 (a hotfix); the cache key is 119d's. */
 
 'use strict';
 
@@ -49,7 +49,7 @@ module.exports = async function () {
     const a3 = card('a3');
     t.includes(a3, '<span class="cloud-title-text">&lt;b&gt;Depot&lt;/b&gt;</span>', 'stored text arrives as text');
     t.includes(a3, 'Acme · 3 items', 'the client from the snapshot when none was stored');
-    t.includes(card('a4'), '<div class="session-meta">1 item · ', 'a client the same as the site is shown once');
+    t.includes(card('a4'), '<div class="session-meta">Hilltop · 1 item · ', 'a client the same as the site is still on line 2, as in the Cloud tab (V175.2)');
     t.excludes(html, 'border-style: dashed', 'no inline style');
   });
 
@@ -64,7 +64,7 @@ module.exports = async function () {
       { id: 'o1', at: '2026-12-01', t: 'Old', c: '', d: '2026-11-20', n: 4, f: 1, cert: '', lk: false },
       { id: 'o2', at: '2026-12-01', t: 'New', c: '', d: '2026-11-21', n: 4, f: 1, p: 3, cert: '', lk: false }] }));
     const jobs = app.fn('_driftListLoad')().jobs;
-    t.eq(jobs[0].p, null, 'an old record has no pass figure (not 0)');
+    t.eq(jobs[0].p, 3, 'an old record: the pass count is items less fails (V175.2)');
     t.eq(jobs[1].p, 3, 'a new record keeps it');
   });
 
@@ -73,17 +73,16 @@ module.exports = async function () {
     const css = read('styles.css');
     t.ok(/\.cloud-card \.cloud-title-text \{[^}]*-webkit-line-clamp: 2;/.test(css), 'the title: two lines then cut — on every cloud card, so the Cloud tab’s long names no longer run under the date');
     t.ok(/\.cloud-card \.cloud-date \{[^}]*white-space: nowrap;/.test(css), 'the date never wraps — on every cloud card');
-    t.ok(/\.phone-card \.session-safe, \.cloud-card \.drift-cloud \{[^}]*align-self: flex-start;[^}]*height: 1\.5em;/.test(css), 'the shield and the cloud icon sit level with the title’s first line');
-    t.ok(/\.phone-card \.photo-text \{ white-space: nowrap; \}/.test(css), 'the photo count stays whole when the line wraps');
+    t.ok(/\.phone-card \.session-safe, \.cloud-card \.drift-cloud \{[^}]*align-self: flex-start;[^}]*height: 1\.25rem;/.test(css), 'the shield and the cloud icon sit level with the title’s first line');
+    t.ok(/\.cloud-card \.photo-text, \.cloud-card \.pass-text, \.cloud-card \.fail-text \{ white-space: nowrap; \}/.test(css), 'the photo count stays whole when the line wraps');
     t.ok(/\.drift-card \{ opacity: 0\.88; \}/.test(css), 'the cloud group’s card is solid, not dashed');
     t.excludes(css, '.drift-card { opacity: 0.88; border-style: dashed; }', '…the dashed border is gone');
   });
 
   /* ------------------------------------------------------------------ 118d */
-  await t.group('118d — release: cache pat-v175-1, APP_VERSION stays V175 (a hotfix)', () => {
+  await t.group('118d — release: APP_VERSION stays V175 (a hotfix)', () => {
     const rel = freshApp();
     t.eq(rel.run('APP_VERSION'), 'V175', 'APP_VERSION still V175');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175-1';", 'cache key pat-v175-1');
     const idx = read('index.html');
     t.eq((idx.match(/<script src="drift\.js"/g) || []).length, 1, 'no new script');
   });

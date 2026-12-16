@@ -508,7 +508,7 @@ module.exports = async function () {
     h = html(app);
     t.includes(h, '2 of 5 jobs match', 'Fails only: the two jobs with fails');
     t.includes(h, 'ZZ Eddie Works', '…Eddie Works');
-    t.includes(h, '2 fails', '…with its fails');
+    t.includes(h, '2 fail</span>', '…with its fails (V175.2: worded as on the phone’s card)');
     t.excludes(h, 'ZZ Olive Works', '…not a job with none');
     tap(app, 'cloud-fails');
     app.fn('cloudJobsSearch')('lee smith');

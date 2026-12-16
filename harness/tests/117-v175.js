@@ -100,7 +100,7 @@ module.exports = async function () {
     mk(app3, { site: '', client: 'Solo Client', date: '2026-11-01', pass: 2 });
     const solo = cardOf(page(app3), 'Solo Client');
     t.includes(solo, '<span class="cloud-title-text">Solo Client</span>', 'a client-only job: the client is the title');
-    t.includes(solo, '<div class="session-meta">2 items · ', '…and not said again on the line below');
+    t.includes(solo, '<div class="session-meta">Solo Client · 2 items · ', '…and on the line below too, as in the Cloud tab (V175.2)');
   });
 
   /* ------------------------------------------------------------------ 117b */
@@ -263,7 +263,8 @@ module.exports = async function () {
     t.ok(/\.cloud-card \.cloud-title-text \{[^}]*-webkit-line-clamp: 2;[^}]*overflow: hidden;/.test(css), 'the title: at most two lines, then cut (a long site is still readable on a narrow phone)');
     t.ok(/\.cloud-card \.session-title \{[^}]*white-space: normal;/.test(css), '…the title line may wrap (the base rule keeps one line)');
     t.ok(/\.cloud-card \.cloud-date \{[^}]*white-space: nowrap;/.test(css), 'the date: one line, never wrapped');
-    t.ok(/@media \(max-width: 359px\) \{\s*\.cloud-card \.session-title \{ flex-wrap: wrap; \}\s*\.cloud-card \.cloud-title-text \{ flex-basis: 100%; \}/.test(css), 'on the narrowest phones (under 360 px) the date drops under the title');
+    t.ok(/@media \(max-width: 359px\) \{\s*\.cloud-card \.cloud-title-text \{ -webkit-line-clamp: 3; line-clamp: 3; \}/.test(css), 'on the narrowest phones (under 360 px) the title may take three lines');
+    t.ok(!/\.cloud-card \.session-title \{[^}]*flex-wrap: wrap/.test(css), '…and the title line never wraps its parts — the shield stays beside the name (V175.2)');
     t.ok(/\.cloud-card \.session-title \{ display: flex;/.test(css), 'the title line is a row (title left, date right)');
     t.ok(/\.cloud-title-text \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/.test(css), '…the title may shrink (min-width 0) so the date keeps its place');
     t.includes(css, '.cloud-search-link {', 'the cloud-search link has its own style');
@@ -276,7 +277,7 @@ module.exports = async function () {
     const rel = freshApp();
     t.eq(rel.run('APP_VERSION'), 'V175', 'APP_VERSION V175');
     t.eq(rel.run('WELCOME_VERSION'), 'V175', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175-1';", 'cache key pat-v175-1 (V175.1, a hotfix on V175 — 118d)');
+    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175-2';", 'cache key pat-v175-2 (V175.2, a hotfix on V175 — 119d)');
     const core = read('render-core.js');
     const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
     const sheetCopy = core.slice(at, core.indexOf('</ul>', at));
