@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v175-1';",   // V175.1: re-aimed (→ 118d, 117j).   // V175: re-aimed (→ 117j).     // V174: re-aimed (→ 116j).   // V173: re-aimed (→ 115j).   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
+    from: "const CACHE_VERSION = 'pat-v175-2';",   // V175.2: re-aimed (→ 119d).   // V175.1: re-aimed (→ 118d, 117j).   // V175: re-aimed (→ 117j).     // V174: re-aimed (→ 116j).   // V173: re-aimed (→ 115j).   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -17345,11 +17345,11 @@ const MUTATIONS = [
     why:  "V175 \u2014 R86 2C: the date stays on one line (117f)",
   },
   {
-    name: "M2456 (V175) a client-only job names the client twice",
+    name: "M2456 (V175; turned round V175.2) a client-only job loses its client line",
     file: "render-core.js",
-    from: "      if (clientName && clientName.trim().toLowerCase() === title.trim().toLowerCase()) clientName = '';\n",
-    to:   "",
-    why:  "V175 \u2014 a job for a client alone shows it once (117a)",
+    from: "const meta = [clientName ? escapeHTML(clientName) : '', ",
+    to:   "const meta = [clientName && clientName !== title ? escapeHTML(clientName) : '', ",
+    why:  "V175.2 \u2014 the business name is on line 2 everywhere (117a, 119a)",
   },
   {
     name: "M2457 (V175) About loses V175's line",
@@ -17359,10 +17359,10 @@ const MUTATIONS = [
     why:  "V175 \u2014 the changelog says what changed (117j)",
   },
   {
-    name: "M2458 (V175) the date no longer drops under the title on the narrowest phones",
+    name: "M2458 (V175; re-aimed V175.2) the title is cut at two lines on the narrowest phones",
     file: "styles.css",
-    from: "@media (max-width: 359px) {\n  .cloud-card .session-title { flex-wrap: wrap; }",
-    to:   "@media (max-width: 1px) {\n  .cloud-card .session-title { flex-wrap: wrap; }",
+    from: "-webkit-line-clamp: 3; line-clamp: 3;",
+    to:   "-webkit-line-clamp: 2; line-clamp: 2;",
     why:  "V175 \u2014 R86 2C: at 320 px the title keeps its width (117f)",
   },
   {
@@ -17382,7 +17382,7 @@ const MUTATIONS = [
   {
     name: "M2461 (V175.1) the cloud group's card loses its client line",
     file: "drift.js",
-    from: "const meta = [dclient && dclient.toLowerCase() !== dtitle.toLowerCase() ? escapeHTML(dclient) : '', ",
+    from: "const meta = [dclient ? escapeHTML(dclient) : '', ",
     to:   "const meta = [",
     why:  "V175.1 \u2014 the client stays on line 2 (118a)",
   },
@@ -17403,22 +17403,22 @@ const MUTATIONS = [
   {
     name: "M2464 (V175.1) an old moved-job record loads with 0 pass",
     file: "drift.js",
-    from: "p: Number.isFinite(j.p) ? j.p : null,",
-    to:   "p: Number.isFinite(j.p) ? j.p : 0,",
-    why:  "V175.1 \u2014 an old record has no pass figure (118b)",
+    from: "j.n >= j.f ? j.n - j.f : null;",
+    to:   "j.n >= j.f ? 0 : null;",
+    why:  "V175.2 \u2014 an old record: items less fails (118b)",
   },
   {
     name: "M2465 (V175.1) the shield floats above the title again",
     file: "styles.css",
-    from: "align-self: flex-start; height: 1.5em;",
+    from: "align-self: flex-start; height: 1.25rem;",
     to:   "align-self: auto; height: auto;",
     why:  "V175.1 \u2014 the shield sits level with the title's first line (118c)",
   },
   {
     name: "M2466 (V175.1) the photo count splits across lines again",
     file: "styles.css",
-    from: ".phone-card .photo-text { white-space: nowrap; }",
-    to:   ".phone-card .photo-text { white-space: normal; }",
+    from: ".cloud-card .fail-text { white-space: nowrap; }",
+    to:   ".cloud-card .fail-text { white-space: normal; }",
     why:  "V175.1 \u2014 the photo count stays whole (118c)",
   },
   {
@@ -17427,6 +17427,48 @@ const MUTATIONS = [
     from: ".drift-card { opacity: 0.88; }",
     to:   ".drift-card { opacity: 0.88; border-style: dashed; }",
     why:  "V175.1 \u2014 the cloud group's card is solid (118c)",
+  },
+  {
+    name: "M2468 (V175.2) the cloud group hides a client the same as the site",
+    file: "drift.js",
+    from: "const meta = [dclient ? escapeHTML(dclient) : '', ",
+    to:   "const meta = [dclient && dclient !== dtitle ? escapeHTML(dclient) : '', ",
+    why:  "V175.2 \u2014 the same line in every place (119a)",
+  },
+  {
+    name: "M2469 (V175.2) the Cloud tab loses its pass count",
+    file: "render-review.js",
+    from: "<span class=\"pass-text\">${j.items - j.fails} pass</span>",
+    to:   "",
+    why:  "V175.2 \u2014 continuity (119a)",
+  },
+  {
+    name: "M2470 (V175.2) the Cloud tab counts every item as a pass",
+    file: "render-review.js",
+    from: "${j.items - j.fails} pass",
+    to:   "${j.items} pass",
+    why:  "V175.2 \u2014 items less fails (119a)",
+  },
+  {
+    name: "M2471 (V175.2) the Cloud tab shows a pass count that can't be right",
+    file: "render-review.js",
+    from: " && j.items >= j.fails) counts.push",
+    to:   ") counts.push",
+    why:  "V175.2 \u2014 figures that don't add up (119b)",
+  },
+  {
+    name: "M2472 (V175.2) the buttons squeeze the title again",
+    file: "styles.css",
+    from: "grid-area: 1 / 1 / 2 / -1;",
+    to:   "grid-area: 1 / 1 / 2 / 2;",
+    why:  "V175.2 \u2014 the title has the card's width (119c)",
+  },
+  {
+    name: "M2473 (V175.2) the shield lands above the name on a narrow phone",
+    file: "styles.css",
+    from: ".cloud-card .session-title { white-space: normal; align-items: flex-start; }",
+    to:   ".cloud-card .session-title { white-space: normal; align-items: flex-start; flex-wrap: wrap; }",
+    why:  "V175.2 \u2014 the title line never wraps its parts (117f)",
   },
 ];
 
