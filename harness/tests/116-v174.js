@@ -351,12 +351,10 @@ module.exports = async function () {
 
   /* ------------------------------------------------------------------ 116j */
   // V175: the release checks moved to 117j; this keeps what is still V174's own.
-  await t.group('116j — drift.js wired in; V174’s About line (V175: the release checks → 117j)', () => {
+  await t.group('116j — drift.js wired in (V175: the release checks → 117j; V174’s About line rolled off in V177)', () => {
     t.includes(read('sw.js'), "  './drift.js',          // V174", 'drift.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="business.js"') < idx.indexOf('src="drift.js"') && idx.indexOf('src="drift.js"') < idx.indexOf('src="scanner.js"'), 'drift.js after business.js, before the input files');
-    const help = read('render-help.js');
-    t.includes(help, 'Old jobs move to the cloud by themselves: signed in, finished jobs', 'About: V174’s line');
     t.includes(read('drift.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'drift.js carries the copyright');
   });
 };

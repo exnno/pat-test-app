@@ -26,14 +26,13 @@
            changes no job, and the job still finds its notes.
      120f  SHARING (3A). Only the Owner; nothing ticked; counted in place; exactly
            what was ticked goes, with notes; the own list untouched.
-     120g  the SQL in step (schema.sql's last section); N1–N6; isolation 39a–39c.
+     120g  the SQL in step; N1–N6; isolation 39a–39c.
      120h  safe: junk from the cloud or the store; names as text; another account's
            list never shown; never in a backup; the bug report hides the names;
            reset; without places.js or business.js.
      120i  the other ways a job is made or named: Duplicate, Move to a new job, Job
            settings, an import, Rebuild, the first-run seed.
-     120j  release: V176; cache pat-v176; What's new one line; About V176 / V175 /
-           V174; places.js wired in. */
+     120j  places.js wired in; V176's About line (the release checks → 121j). */
 
 'use strict';
 
@@ -478,7 +477,7 @@ module.exports = async function () {
     const end = '-- ================================================================ end V176\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V176\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 8000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.includes(read('supabase/schema.sql'), block, 'a new project gets them byte for byte (V177’s section follows — 121g)');
     t.includes(block, 'revoke all on public.business_places from public, anon, authenticated;', 'the table closed to the app');
     t.includes(block, "  if r is null or (manage and r not in ('owner','team_leader','office')) then", 'who may manage (1A)');
     t.includes(block, "  if public.my_role(o) <> 'owner' then raise exception 'patgo_place_role'; end if;", 'only the Owner shares (3A)');
@@ -556,26 +555,12 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 120j */
-  await t.group('120j — release: V176, cache pat-v176, What’s new one line, About V176 / V175 / V174, places.js wired in', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V176', 'APP_VERSION V176');
-    t.eq(rel.run('WELCOME_VERSION'), 'V176', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v176';", 'cache key pat-v176');
+  // V177: the release checks moved to 121j; this keeps what is still V176's own.
+  await t.group('120j — places.js wired in; V176’s About line (V177: the release checks → 121j)', () => {
     t.includes(read('sw.js'), "  './places.js',         // V176", 'places.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="business.js"') < idx.indexOf('src="places.js"') && idx.indexOf('src="places.js"') < idx.indexOf('src="scanner.js"'), 'places.js after business.js, before the input files');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>One client list for the whole business.</strong>', '…the shared list');
-    t.includes(copy, 'If you work on your own, nothing changes.</li>', '…and that nobody else is touched');
-    const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V176</strong>'), y = help.indexOf('<p><strong>V175</strong>'), z = help.indexOf('<p><strong>V174</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V176, V175, V174');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.excludes(help, '<p><strong>V173</strong>', 'V173 rolled off');
-    t.includes(help, 'One client list for the whole business: the Owner ticks', 'About: V176’s line');
+    t.includes(read('render-help.js'), 'One client list for the whole business: the Owner ticks', 'About: V176’s line');
     t.includes(read('places.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
   });
 };
