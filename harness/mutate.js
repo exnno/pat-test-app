@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V177';",   // V177: re-aimed (15j).
+    from: "const APP_VERSION = 'V178';",   // V178: re-aimed (15j).
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V175</strong> &middot; December 2026</p>',   // V177: re-aimed (121j).
+    from: '        <p><strong>V176</strong> &middot; December 2026</p>',   // V178: re-aimed (122j).
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,8 +6124,8 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>One setup for the whole business.</strong>",   // V177: re-aimed (121j).
-    to:   "<li hidden><strong>One setup for the whole business.</strong>",
+    from: "<li><strong>Likely typos, pointed out.</strong>",   // V178: re-aimed (122j).
+    to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (112g)",
   },
   {
@@ -8619,7 +8619,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V177';",   // V177: re-aimed (121j).
+    from: "const WELCOME_VERSION = 'V178';",   // V178: re-aimed (122j).
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (96e)",
   },
@@ -8635,8 +8635,8 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Working on your own, nothing changes.</li>\n",   // V177: one line — re-aimed at its end; 121j counts one.
-    to:   "Working on your own, nothing changes.</li>\n        <li><strong>More.</strong> And more.</li>\n",
+    from: "so nobody new starts from scratch.</li>\n",   // V178: one line — re-aimed at its end; 122j counts one.
+    to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (111f)",
   },
   {
@@ -8651,7 +8651,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "One setup for the whole business: the Owner ticks",   // V177: at V177's (121j).   // V174: at V174's (V171's rolled off).   // V172: at V172's (V169's rolled off).     // V171: at V171's (V168's rolled off).   // V168: at V168's (V167's moves to M1259, V166's to M1238).   // V165: at V165's (V164's moves to M1259, V163's to M1238).   // V164: at V164's (V163's moves to M1259, V162's to M1238).   // V161: at V161's (V160's moves to M1259, V159's to M1238). V160: at V160's (V159's moves to M1259, V158's to M1238). V159: at V159's (V158's moves to M1259, V157's to M1238). V158: at V158's (V157's moves to M1259, V156's to M1238). V157: at V157's (V156's moves to M1259, V155's to M1238). V156: at V156's (V155's moves to M1259, V154's to M1238). V155: at V155's.
+    from: "Likely typos are pointed out on Settings",   // V178: at V178's (122j).   // V174: at V174's (V171's rolled off).   // V172: at V172's (V169's rolled off).     // V171: at V171's (V168's rolled off).   // V168: at V168's (V167's moves to M1259, V166's to M1238).   // V165: at V165's (V164's moves to M1259, V163's to M1238).   // V164: at V164's (V163's moves to M1259, V162's to M1238).   // V161: at V161's (V160's moves to M1259, V159's to M1238). V160: at V160's (V159's moves to M1259, V158's to M1238). V159: at V159's (V158's moves to M1259, V157's to M1238). V158: at V158's (V157's moves to M1259, V156's to M1238). V157: at V157's (V156's moves to M1259, V155's to M1238). V156: at V156's (V155's moves to M1259, V154's to M1238). V155: at V155's.
     to:   "Better",
     why:  "the About page must say what changed in this version (112g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The Jobs list on this phone now looks like the Cloud tab",   // V177: V174's rolled off — at V175's, the oldest now (117j).
+    from: "One client list for the whole business: the Owner ticks",   // V178: V175's rolled off — at V176's, the oldest now (120j).
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8930,7 +8930,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "One client list for the whole business: the Owner ticks",   // V177: at V176's, still in the window (120j).
+    from: "One setup for the whole business: the Owner ticks",   // V178: at V177's, still in the window (121j).
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (109f)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v177';",   // V177: re-aimed (121j).
+    from: "const CACHE_VERSION = 'pat-v178';",   // V178: re-aimed (122j).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -13214,8 +13214,8 @@ const MUTATIONS = [
   {
     name: "M1866 (V156) the Your devices page has no route",
     file: "render-core.js",
-    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit') {",   // V177: re-aimed (95b).
-    to:   " || v === 'cloudBusiness' || v === 'businessKit') {",
+    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords') {",   // V178: re-aimed (95b).
+    to:   " || v === 'cloudBusiness' || v === 'businessKit' || v === 'businessWords') {",
     why:  "3A: the page is painted, only once unlocked (95b)",
   },
   {
@@ -17351,13 +17351,7 @@ const MUTATIONS = [
     to:   "const meta = [clientName && clientName !== title ? escapeHTML(clientName) : '', ",
     why:  "V175.2 \u2014 the business name is on line 2 everywhere (117a, 119a)",
   },
-  {
-    name: "M2457 (V175) About loses V175's line",
-    file: "render-help.js",
-    from: "The Jobs list on this phone now looks like the Cloud tab",
-    to:   "Better",
-    why:  "V175 \u2014 the changelog says what changed (117j)",
-  },
+  // M2457 (V175's About line) retired in V178: the line rolled off.
   {
     name: "M2458 (V175; re-aimed V175.2) the title is cut at two lines on the narrowest phones",
     file: "styles.css",
@@ -18388,6 +18382,490 @@ const MUTATIONS = [
     from: "  './kit.js',            // V177\n",
     to:   "",
     why:  "V177 — R88 (121j)",
+  },
+  // ---- V178 (R88): a business's shared descriptions, and likely typos. Group 122 + M2605–M2673. ----
+  {
+    name: "M2605 (V178) a business I've left still suggests its words",
+    file: "words.js",
+    from: "!rec.orgs[org] || !_wordsBiz(org)) return none;",
+    to:   "!rec.orgs[org]) return none;",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2606 (V178) another account's list is used",
+    file: "words.js",
+    from: "return rec.u && rec.u === businessLoad().u ? rec : null;",
+    to:   "return rec.u ? rec : null;",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2607 (V178) a fixed spelling is suggested from the own list",
+    file: "session.js",
+    from: "return !v.keys.has(k) && !v.fixed.has(k); })];",
+    to:   "return !v.keys.has(k); })];",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2608 (V178) a word on both lists is suggested twice",
+    file: "session.js",
+    from: "return !v.keys.has(k) && !v.fixed.has(k); })];",
+    to:   "return !v.fixed.has(k); })];",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2609 (V178) the own list first",
+    file: "session.js",
+    from: "reduce((out, list) => out.concat(match(list)), [])",
+    to:   "reduce((out, list) => match(list).concat(out), [])",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2610 (V178) the own list is dropped on the business's jobs",
+    file: "session.js",
+    from: "  return [v.list, state.descriptions.filter(",
+    to:   "  return [v.list]; [state.descriptions.filter(",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2611 (V178) the example job gets the business's words",
+    file: "words.js",
+    from: "if (!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut",
+    to:   "if (!sess || (typeof _tut",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2612 (V178) a tutorial gets the business's words",
+    file: "words.js",
+    from: "if (!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut !== 'undefined' && _tut) || typeof businessList",
+    to:   "if (!sess || sess[DEMO_SESSION_FLAG] || typeof businessList",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2613 (V178) the line about the business shows in a tutorial",
+    file: "words.js",
+    from: "function wordsNoteHTML() {\n  if (typeof _tut !== 'undefined' && _tut) return '';",
+    to:   "function wordsNoteHTML() {",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2614 (V178) a job naming no business isn't the main one's",
+    file: "words.js",
+    from: "if (!org) { const d = businessDefault(); org = d ? d.id : ''; }",
+    to:   "",
+    why:  "V178 — R88 (122a)",
+  },
+  {
+    name: "M2615 (V178) a new word goes on the own list too",
+    file: "session.js",
+    from: "if (shared) { wordsLearn(shared, trimmed); return; }",
+    to:   "if (shared) wordsLearn(shared, trimmed);",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2616 (V178) a logged word never reaches the business",
+    file: "session.js",
+    from: "  addDescriptionIfNew(cleanType, sess);\n  state.cursor++;",
+    to:   "  addDescriptionIfNew(cleanType);\n  state.cursor++;",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2617 (V178) bulk Type's word never reaches the business",
+    file: "session.js",
+    from: "  addDescriptionIfNew(newType, sess);",
+    to:   "  addDescriptionIfNew(newType);",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2618 (V178) a word already there is sent again",
+    file: "words.js",
+    from: "!w || view.keys.has(k) || view.fixed.has(k) ||",
+    to:   "!w || view.fixed.has(k) ||",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2619 (V178) a fixed spelling is sent again",
+    file: "words.js",
+    from: "!w || view.keys.has(k) || view.fixed.has(k) ||",
+    to:   "!w || view.keys.has(k) ||",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2620 (V178) a long word is cut to fit",
+    file: "words.js",
+    from: "return w.length > WORD_MAX ? '' : w; }",
+    to:   "return w.slice(0, WORD_MAX); }",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2621 (V178) words owed wait for the next read",
+    file: "business.js",
+    from: "((typeof wordsOwed === 'function' && wordsOwed()) ? wordsSend(c, uid) : sent)",
+    to:   "sent",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2622 (V178) a word waiting isn't suggested yet",
+    file: "words.js",
+    from: "if (x.o === org && !keys.has(k) && !fixed.has(k)) { list.push(x.w); keys.add(k); }",
+    to:   "",
+    why:  "V178 — R88 (122b)",
+  },
+  {
+    name: "M2623 (V178) no signal loses the words",
+    file: "words.js",
+    from: "if (!code || code === 'signed_out') return false;",
+    to:   "if (code === 'signed_out') return false;",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2624 (V178) a sign-in gone loses the words",
+    file: "words.js",
+    from: "if (!code || code === 'signed_out') return false;",
+    to:   "if (!code) return false;",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2625 (V178) an ended plan loses the words",
+    file: "words.js",
+    from: "if (code === 'plan') { skip.add(org); return step(); }",
+    to:   "",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2626 (V178) one ended plan holds up another business",
+    file: "words.js",
+    from: "if (code === 'plan') { skip.add(org); return step(); }",
+    to:   "if (code === 'plan') return true;",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2627 (V178) a word sent goes from the list until the next read",
+    file: "words.js",
+    from: ".concat(add, marks) };",
+    to:   ".concat(marks) };",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2628 (V178) a spelling the business fixed stays on this phone",
+    file: "words.js",
+    from: ".filter(r => !off.has(r[0]) && !have.has(r[0]));",
+    to:   ".filter(r => !have.has(r[0]));",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2629 (V178) what was fixed isn't remembered",
+    file: "words.js",
+    from: ".concat(add, marks) };",
+    to:   ".concat(add) };",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2630 (V178) more than two hundred in one call",
+    file: "words.js",
+    from: ".slice(0, WORDS_SEND).map(x => x.w);",
+    to:   ".map(x => x.w);",
+    why:  "V178 — R88 (122c)",
+  },
+  {
+    name: "M2631 (V178) the whole list every time",
+    file: "words.js",
+    from: "if (rec.orgs[o].n) have[o] = rec.orgs[o].n; });",
+    to:   "});",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2632 (V178) a whole list is added to the old one",
+    file: "words.js",
+    from: "new Map(x.all === true || !cur ? [] :",
+    to:   "new Map(!cur ? [] :",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2633 (V178) a removal isn't heard",
+    file: "words.js",
+    from: "        by.delete(r[0]);\n",
+    to:   "",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2634 (V178) an overtaken answer wins",
+    file: "words.js",
+    from: "if ((cur ? cur.n : 0) !== (have[o] || 0)) return;",
+    to:   "",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2635 (V178) something unreadable is never read again",
+    file: "words.js",
+    from: "n: rows.length === x.rows.length && Number",
+    to:   "n: Number",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2636 (V178) a business left keeps its words here",
+    file: "business.js",
+    from: "if (ok && typeof wordsKeep === 'function') wordsKeep();",
+    to:   "",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2637 (V178) what is owed to a business left is kept",
+    file: "words.js",
+    from: "const q = rec.q.filter(x => mine.has(x.o));",
+    to:   "const q = rec.q;",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2638 (V178) another account's numbers are sent",
+    file: "words.js",
+    from: "    const rec = _wordsMine();\n    if (rec) Object.keys",
+    to:   "    const rec = wordsLoad();\n    if (rec) Object.keys",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2639 (V178) another account's words are kept to send",
+    file: "words.js",
+    from: "q: mine ? now.q : [], ok: now.ok",
+    to:   "q: now.q, ok: now.ok",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2640 (V178) a shared word goes into the page unescaped",
+    file: "words.js",
+    from: "text = `<span class=\"desc-row-text\">${escapeHTML(w)}</span>`;",
+    to:   "text = `<span class=\"desc-row-text\">${w}</span>`;",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2641 (V178) a problem report names the shared words",
+    file: "bugreport.js",
+    from: "forEach(r => { add(r[1]); add(r[2]); }));",
+    to:   "forEach(r => { add(r[2]); }));",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2642 (V178) Reset my work keeps the shared words",
+    file: "reset.js",
+    from: "  ['WORDS_KEY', WORDS_KEY, 'work'],",
+    to:   "  ['WORDS_KEY', WORDS_KEY, 'settings'],",
+    why:  "V178 — R88 (122d)",
+  },
+  {
+    name: "M2643 (V178) an Engineer is shown how to change it",
+    file: "words.js",
+    from: "function wordsMayManage(org) { const b = _wordsBiz(org); return !!b && _WORDS_MANAGE.indexOf(b.role) !== -1; }",
+    to:   "function wordsMayManage(org) { return !!_wordsBiz(org); }",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2644 (V178) a business that shares nothing offers itself to everyone",
+    file: "words.js",
+    from: "(b.n > 1 && b.role === 'owner')",
+    to:   "(b.n > 1)",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2645 (V178) Back goes to the wrong page",
+    file: "words.js",
+    from: "_wordsUI().from === 'settingsDescriptions' ?",
+    to:   "false ?",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2646 (V178) Back from the shared list goes nowhere new",
+    file: "settings-actions.js",
+    from: "{ wordsBack(); return; }   // V178",
+    to:   "{ }   // V178",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2647 (V178) an untidied fix is sent",
+    file: "words.js",
+    from: "_wordsDo('words_fix', { old, new: w },",
+    to:   "_wordsDo('words_fix', { old, new: to },",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2648 (V178) taking one off isn't asked first",
+    file: "words.js",
+    from: "onDelete: () => openConfirmSheet({",
+    to:   "onDelete: () => _wordsDo('words_remove', { old: w }, 'x') && openConfirmSheet({",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2649 (V178) adding by hand can't bring a fixed one back",
+    file: "words.js",
+    from: "{ list: [w], again: true }",
+    to:   "{ list: [w], again: false }",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2650 (V178) adding one already there is sent",
+    file: "words.js",
+    from: "{ showToast('That’s already on the list'); return; }",
+    to:   "{ }",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2651 (V178) the Find box is lost on a repaint",
+    file: "words.js",
+    from: "hide = q && !w.toLowerCase().includes(q) ?",
+    to:   "hide = false ?",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2652 (V178) the shared words' refusals aren't said",
+    file: "business.js",
+    from: "  if (word) return word;\n",
+    to:   "",
+    why:  "V178 — R88 (122e)",
+  },
+  {
+    name: "M2653 (V178) a Team leader can stop the sharing",
+    file: "words.js",
+    from: "function wordsStop() {\n  const org = _wordsUI().org, b = _wordsBiz(org);\n  if (!b || b.role !== 'owner') return;",
+    to:   "function wordsStop() {\n  const org = _wordsUI().org, b = _wordsBiz(org);\n  if (!b) return;",
+    why:  "V178 — R88 (122f)",
+  },
+  {
+    name: "M2654 (V178) a Team leader can share",
+    file: "words.js",
+    from: "function wordsShare() {\n  const org = _wordsUI().org, b = _wordsBiz(org);\n  if (!b || b.role !== 'owner') return;",
+    to:   "function wordsShare() {\n  const org = _wordsUI().org, b = _wordsBiz(org);\n  if (!b) return;",
+    why:  "V178 — R88 (122f)",
+  },
+  {
+    name: "M2655 (V178) one too long goes with the share",
+    file: "words.js",
+    from: "state.descriptions.filter(d => _wordsClean(d)), long",
+    to:   "state.descriptions.slice(), long",
+    why:  "V178 — R88 (122f)",
+  },
+  {
+    name: "M2656 (V178) the share doesn't mention typos",
+    file: "words.js",
+    from: "const typos = typosFind(state.descriptions).length;",
+    to:   "const typos = 0;",
+    why:  "V178 — R88 (122f)",
+  },
+  {
+    name: "M2657 (V178) a phone is sent again what it has",
+    file: "supabase/schema.sql",
+    from: "x.n > t.had and (t.had > 0",
+    to:   "x.n >= t.had and (t.had > 0",
+    why:  "V178 — R88 (122g)",
+  },
+  {
+    name: "M2658 (V178) two swapped letters count as two slips",
+    file: "words.js",
+    from: "if (i > 1 && j > 1 && a[i - 1] === b[j - 2]",
+    to:   "if (false && a[i - 1] === b[j - 2]",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2659 (V178) the first two letters swapped are missed",
+    file: "words.js",
+    from: ".concat((k.by.get(w[1]) || []).filter(x => w[1] !== w[0] && x[1] === w[0]))",
+    to:   "",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2660 (V178) a known word is pointed out",
+    file: "words.js",
+    from: "const all = new Set(TYPO_KNOWN);",
+    to:   "const all = new Set();",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2661 (V178) moniter passes for another form of monitor",
+    file: "words.js",
+    from: ".replace('or', 'er').replace(/s$/, '');",
+    to:   ".replace(/s$/, '');",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2662 (V178) the common far-off ones are missed",
+    file: "words.js",
+    from: "if (Object.prototype.hasOwnProperty.call(TYPO_COMMON, w)) return TYPO_COMMON[w];",
+    to:   "",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2663 (V178) as near to two: the shorter",
+    file: "words.js",
+    from: "if (x.length > best.length) { best = x; tie = false; }",
+    to:   "if (x.length < best.length) { best = x; tie = false; }",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2664 (V178) the same words spaced another way are missed",
+    file: "words.js",
+    from: "if (squeezed.has(q)) { add(w, squeezed.get(q)); return; }",
+    to:   "",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2665 (V178) a fix shouts or whispers",
+    file: "words.js",
+    from: "return _typoLike(near, part); }",
+    to:   "return near; }",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2666 (V178) the odd one out is picked without looking at the jobs",
+    file: "words.js",
+    from: "const uses = _typoUses(w, o.w), wrong",
+    to:   "const uses = 0, wrong",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2667 (V178) a plural is a typo",
+    file: "words.js",
+    from: "if (_typoForms(p, o.p) || _typoApart",
+    to:   "if (_typoApart",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2668 (V178) It's right isn't remembered",
+    file: "words.js",
+    from: "&& !said.has(_typoPair(w, to))",
+    to:   "",
+    why:  "V178 — R88 (122h)",
+  },
+  {
+    name: "M2669 (V178) a fix on the business's page changes the own list",
+    file: "words.js",
+    from: "const { shared, row } = _typoHere(w);\n  if (!row) return Promise.resolve(false);\n  if (shared) return wordsFix(row.w, row.to);",
+    to:   "const { row } = _typoHere(w);\n  if (!row) return Promise.resolve(false);",
+    why:  "V178 — R88 (122i)",
+  },
+  {
+    name: "M2670 (V178) the own page points nothing out",
+    file: "render-settings.js",
+    from: "${typeof typosHTML === 'function' ? typosHTML(state.descriptions, 'own') : ''}",
+    to:   "",
+    why:  "V178 — R88 (122i)",
+  },
+  {
+    name: "M2671 (V178) the Settings row doesn't count them",
+    file: "render-settings.js",
+    from: "? typosFind(state.descriptions).length : 0;   // V178",
+    to:   "? 0 : 0;   // V178",
+    why:  "V178 — R88 (122i)",
+  },
+  {
+    name: "M2672 (V178) every typo at once",
+    file: "words.js",
+    from: "rows = all.slice(0, TYPOS_SHOWN);",
+    to:   "rows = all;",
+    why:  "V178 — R88 (122i)",
+  },
+  {
+    name: "M2673 (V178) words.js not precached",
+    file: "sw.js",
+    from: "  './words.js',          // V178\n",
+    to:   "",
+    why:  "V178 — R88 (122j)",
   },
 ];
 
