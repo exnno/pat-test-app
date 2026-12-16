@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V175';",   // V175: re-pointed.     // V174: re-pointed.   // V173: re-pointed.   // V172: re-pointed.   // V171: re-pointed.   // V170: re-pointed.   // V169: re-pointed.   // V168: re-pointed.   // V167: re-pointed.   // V166: re-pointed.   // V165: re-pointed.   // V164: re-pointed.   // V163: re-pointed. V162: re-pointed. V161: re-pointed. V160: re-pointed. V159: re-pointed. V158: re-pointed. V157: re-pointed. V156: re-pointed
+    from: "const APP_VERSION = 'V176';",   // V176: re-aimed (15j).
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V173</strong> &middot; November 2026</p>',   // V175: V172 rolled off — the oldest is V173 (117j).     // V174: V171 rolled off — the oldest is V172 (116j).   // V173: V170 rolled off — the oldest is V171 (115j).   // V172: V169 rolled off — the oldest is V170 (114j).   // V171: V168 rolled off — the oldest is V169 (112g).   // V170: V167 rolled off — the oldest is V168 (111f).   // V169: V166 rolled off — the oldest is V167 (109f).   // V168: V165 rolled off — the oldest is V166 (108f).   // V167: V164 rolled off — the oldest is V165 (106f).   // V166: V163 rolled off — the oldest is V164 (105f).   // V165: V162 rolled off — the oldest is V163 (104f).   // V164: V161 rolled off — the oldest is V162 (103f).   // V163: V160 rolled off — the oldest is V161 (102f). V162: V159 rolled off — the oldest is V160 (101f). V161: V158 rolled off — the oldest is V159 (100f). V160: V157 rolled off — the oldest is V158 (99f). V159: V156 rolled off — the oldest is V157 (98f). V158: V155 rolled off — the oldest is V156 (97e). V157: V154 rolled off — the oldest is V155 (96e). V156: V153 rolled off — the oldest is V154 (95e). V155: V152 rolled off — the oldest is V153 (94e).   // V151: V148 rolled off — the oldest is V149. V152: V149 rolled off — the oldest is V150. V153: V150 rolled off — the oldest is V151. V154: V151 rolled off — the oldest is V152
+    from: '        <p><strong>V174</strong> &middot; December 2026</p>',   // V176: re-aimed (120j).
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,8 +6124,8 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>The Jobs list now looks like the Cloud tab.</strong>",   // V175: welcome rolled (one line) — re-aimed; 117j pins it.     // V174: welcome rolled (one line) — re-aimed; 116j pins it.   // V173: welcome rolled (one line) — re-aimed; 115j pins it.   // V172: welcome rolled (one line) — re-aimed; 114j pins it.     // V171: welcome rolled (one line) — re-aimed; 112g pins it.   // V170: welcome rolled (one line) — re-aimed; 111f pins it.   // V169: welcome rolled (one line) — re-aimed; 109f pins it.   // V168: welcome rolled (one line) — re-aimed; 108f pins it.   // V167: welcome rolled (one line) — re-aimed; 106f pins it.   // V166: welcome rolled (one line) — re-aimed; 105f pins it.   // V165: welcome rolled (one line) — re-aimed; 104f pins it.   // V164: welcome rolled (one line) — re-aimed; 103f pins it.   // V163: welcome rolled (two lines) — re-aimed at the first; 102f pins it. V157: welcome rolled (two lines) — re-aimed at the first; 96e pins it.   // V156: welcome rolled (two lines) — re-aimed at the first; 95e pins it.   // V155: welcome rolled (two lines) — re-aimed at the first; 94e pins it.   // V150: welcome rolled (one line) — re-aimed at it; 89e pins it. V151: no welcome — 90e pins it. V152: no welcome — 91e pins it. V153: no welcome — 92c pins it.
-    to:   "<li hidden><strong>The Jobs list now looks like the Cloud tab.</strong>",
+    from: "<li><strong>One client list for the whole business.</strong>",   // V176: re-aimed (120j).
+    to:   "<li hidden><strong>One client list for the whole business.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (112g)",
   },
   {
@@ -8619,7 +8619,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V175';",   // V175: re-aimed.     // V174: re-aimed.   // V173: re-aimed.   // V172: re-aimed.     // V171: re-aimed.   // V170: re-aimed.   // V169: re-aimed.   // V168: re-aimed.   // V167: re-aimed.   // V166: re-aimed.   // V165: re-aimed.   // V164: re-aimed.   // V163: re-aimed. V157: re-aimed. V156: re-aimed. V155: re-aimed.   // V145: re-aimed. V146: re-aimed. V147: re-aimed. V148: no welcome — anchor stays. V149: re-aimed. V150: re-aimed.
+    from: "const WELCOME_VERSION = 'V176';",   // V176: re-aimed (120j).
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (96e)",
   },
@@ -8635,8 +8635,8 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "carry the same words to the cloud with one tap.</li>\n",   // V175: one line — re-aimed at its end; 117j counts one.     // V174: one line — re-aimed at its end; 116j counts one.   // V173: one line — re-aimed at its end; 115j counts one.   // V172: one line — re-aimed at its end; 114j counts one.     // V170: one line — re-aimed at its end; 111f counts one.   // V169: one line — re-aimed at its end; 109f counts one.   // V168: one line — re-aimed at its end; 108f counts one.   // V167: one line — re-aimed at its end; 106f counts one.   // V166: one line — re-aimed at its end; 105f counts one.   // V165: one line — re-aimed at its end; 104f counts one.   // V164: one line — re-aimed at its end; 103f counts one.   // V163: two lines — re-aimed at the second's end. V157: two lines — re-aimed at the second's end; still caught by the count. V156: two lines — re-aimed at the second's end; still caught by the count.
-    to:   "carry the same words to the cloud with one tap.</li>\n        <li><strong>More.</strong> And more.</li>\n",
+    from: "If you work on your own, nothing changes.</li>\n",   // V176: one line — re-aimed at its end; 120j counts one.
+    to:   "If you work on your own, nothing changes.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (111f)",
   },
   {
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "        <p class=\"muted\">Delete requests: a Team leader or the Office can ask",   // V175: V172's rolled off — re-aimed at V173's, the oldest now (117j).     // V174: V171's rolled off — re-aimed at V172's, the oldest now (116j).   // V173: V170's rolled off — re-aimed at V171's, the oldest now (115j).   // V172: V169's rolled off — re-aimed at V170's, the oldest now (114j).     // V171: V168's rolled off — re-aimed at V169's, the oldest now (112g).   // V170: V167's rolled off — re-aimed at V168's, the oldest now (111f).   // V169: V166's rolled off — re-aimed at V167's, the oldest now (109f).   // V168: V165's rolled off — re-aimed at V166's, the oldest now (108f).   // V167: V164's rolled off — re-aimed at V165's, the oldest now (106f).   // V166: V163's rolled off — re-aimed at V164's, the oldest now (105f).   // V165: V162's rolled off — re-aimed at V163's, the oldest now (102f).   // V164: V161's rolled off — re-aimed at V162's, the oldest now (101f).   // V163: V160's rolled off — re-aimed at V161's, the oldest now (100f). V162: V159's rolled off — re-aimed at V160's, the oldest now (99f). V161: V158's rolled off — re-aimed at V159's, the oldest now (98f). V160: V157's rolled off — re-aimed at V158's, the oldest now (97d). V159: V156's rolled off — re-aimed at V157's, the oldest now (98f). V158: V155's rolled off — re-aimed at V156's, the oldest now (97e). V157: V154's rolled off — re-aimed at V155's, the oldest now (96e). V156: V153's rolled off — re-aimed at V154's, the oldest now (95e). V155: V152's rolled off — re-aimed at V153's, the oldest now (94e).   // V154: V151's rolled off — re-aimed at V152's, the oldest now (94e). V151: V148's line rolled off — re-aimed at V151's (90e). V152: V149's rolled off — re-aimed at V150's, the oldest now (91e). V153: V150's rolled off — re-aimed at V151's, the oldest now (94e)
+    from: "        <p class=\"muted\">Old jobs move to the cloud by themselves:",   // V176: re-aimed (120j).
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8930,7 +8930,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Delete requests: a Team leader or the Office can ask the business owner",   // V174: at V173's, still in the window (115j).   // V172: at V171's, still in the window (112g).     // V170: at V169's, still in the window (109f).   // V168: at V167's, still in the window (106f).   // V167: at V166's, still in the window (105f).   // V165: at V164's, still in the window (103f).   // V164: at V163's, still in the window (102f).   // V163: at V162's, still in the window (101f). V161: at V160's, still in the window (99f). V160: at V159's, still in the window (98f). V159: at V158's, still in the window. V158: at V157's, still in the window. V157: at V156's, still in the window. V156: at V155's, still in the window. V155: at V154's.
+    from: "The Jobs list on this phone now looks like the Cloud tab",   // V176: V173's rolled off — re-aimed at V175's, still in the window (117j).
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (109f)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v175-2';",   // V175.2: re-aimed (→ 119d).   // V175.1: re-aimed (→ 118d, 117j).   // V175: re-aimed (→ 117j).     // V174: re-aimed (→ 116j).   // V173: re-aimed (→ 115j).   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
+    from: "const CACHE_VERSION = 'pat-v176';",   // V176: re-aimed (120j).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -11837,8 +11837,8 @@ const MUTATIONS = [
   {
     name: "M1671 (V149) a change to For: isn't kept",
     file: "dispatch.js",
-    from: "  'nf-business': (v) => { state.newForm.businessId = v; },",
-    to:   "  'nf-business': (v) => { },",
+    from: "    state.newForm.businessId = v;\n    // V176 (4A)",   // V176: re-aimed (88b).
+    to:   "    // V176 (4A)",
     why:  "a repaint (a suggestion tap) resets the choice (88b)",
   },
   {
@@ -12023,8 +12023,8 @@ const MUTATIONS = [
   {
     name: "M1697 (V150) the list is not owed on start or return",
     file: "business.js",
-    from: "  if (!uid || (!_bizReadOwed && !businessReadDue(businessLoad(), uid, Date.now()))) return Promise.resolve(false);",
-    to:   "  if (!uid || !businessReadDue(businessLoad(), uid, Date.now())) return Promise.resolve(false);",
+    from: "  if (!_bizReadOwed && !businessReadDue(businessLoad(), uid, Date.now())) {",   // V176: re-aimed (89a 89d).
+    to:   "  if (!businessReadDue(businessLoad(), uid, Date.now())) {",
     why:  "Peter's test, 6 Nov: an invite waits up to 6 hours to show (89a 89d)",
   },
   {
@@ -16718,8 +16718,8 @@ const MUTATIONS = [
   {
     name: "M2365 (V173) requests not read with the businesses",
     file: "business.js",
-    from: "        .then(() => businessDelRead(c, uid).then(() => ok, () => ok));       // V173: delete requests (1A, 5A)",
-    to:   "        .then(() => ok);",
+    from: "        .then(() => businessDelRead(c, uid).then(() => ok, () => ok))        // V173: delete requests (1A, 5A)",   // V176: re-aimed (115g).
+    to:   "        .then(() => ok)",
     why:  "V173 — 1A (115g)",
   },
   {
@@ -17469,6 +17469,413 @@ const MUTATIONS = [
     from: ".cloud-card .session-title { white-space: normal; align-items: flex-start; }",
     to:   ".cloud-card .session-title { white-space: normal; align-items: flex-start; flex-wrap: wrap; }",
     why:  "V175.2 \u2014 the title line never wraps its parts (117f)",
+  },
+  // ---- V176 (R87): one shared client and site list per business. Group 120 + M2474–M2531. ----
+  {
+    name: "M2474 (V176) a business I've left still shows its list",
+    file: "places.js",
+    from: "!businessList().some(b => b.id === org)) return empty;",
+    to:   "false) return empty;",
+    why:  "V176 \u2014 R87 (120d)",
+  },
+  {
+    name: "M2475 (V176) another account's list is shown",
+    file: "places.js",
+    from: "return rec.u && rec.u === _placesUid() ? rec : null;",
+    to:   "return rec.u ? rec : null;",
+    why:  "V176 \u2014 R87 (120h)",
+  },
+  {
+    name: "M2476 (V176) an empty list counts as on",
+    file: "places.js",
+    from: "on: clients.length + sites.length > 0,",
+    to:   "on: true,",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2477 (V176) a business of one is offered a list",
+    file: "places.js",
+    from: "(b.n > 1 && _PLACES_MANAGE",
+    to:   "(b.n > 0 && _PLACES_MANAGE",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2478 (V176) offered before the cloud has ever answered",
+    file: "places.js",
+    from: "if (!rec) return [];   // never read",
+    to:   "// never read",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2479 (V176) an Engineer may manage",
+    file: "places.js",
+    from: "const _PLACES_MANAGE = ['owner', 'team_leader', 'office'];",
+    to:   "const _PLACES_MANAGE = ['owner', 'team_leader', 'office', 'engineer'];",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2480 (V176) capitals make another place",
+    file: "places.js",
+    from: "function _placesKeyOf(v) { return _placesClean(v).toLowerCase(); }",
+    to:   "function _placesKeyOf(v) { return _placesClean(v); }",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2481 (V176) New job offers my own clients in the business",
+    file: "render-core.js",
+    from: "const names = org ? placesClientNames(org) : sortedClients().map(c => c.name);",
+    to:   "const names = sortedClients().map(c => c.name);",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2482 (V176) New job offers my own sites in the business",
+    file: "render-core.js",
+    from: "  if (org) {\n    const sq = suggestKey(query);",
+    to:   "  if (false) {\n    const sq = suggestKey(query);",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2483 (V176) shared site suggestions ignore the client",
+    file: "places.js",
+    from: "if ((c && s.clientId !== c.id) || seen.has(k)) continue;",
+    to:   "if (seen.has(k)) continue;",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2484 (V176) the shared note isn't shown on New job",
+    file: "render-core.js",
+    from: "(org ? placesFind(org, state.newForm.clientId, state.newForm.site).site : null)",
+    to:   "(null)",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2485 (V176) the words don't follow For:",
+    file: "dispatch.js",
+    from: "    if (typeof placesFormRefresh === 'function') placesFormRefresh();\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2486 (V176) the old business's suggestions stay up",
+    file: "dispatch.js",
+    from: "    state.nfSuggestions = []; state.showNfSuggestions = false;\n    if (typeof placesFormRefresh",
+    to:   "    if (typeof placesFormRefresh",
+    why:  "V176 \u2014 R87 (120a)",
+  },
+  {
+    name: "M2487 (V176) a new place goes to my own list",
+    file: "clients.js",
+    from: "  if (org) return placesLearn(org, clientName, siteName);\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2488 (V176) a place already there is added again",
+    file: "places.js",
+    from: "  if ((!c || hit.client) && (!s || hit.site)) return ids;\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2489 (V176) the phone's id isn't sent with a new site",
+    file: "places.js",
+    from: "cid: op.ci || null, sid: op.si || null })",
+    to:   "cid: op.ci || null, sid: null })",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2490 (V176) what's owed isn't sent on a later run",
+    file: "business.js",
+    from: "(typeof placesOwed === 'function' && placesOwed()) ? placesSend(c, uid) : Promise.resolve(false)",
+    to:   "Promise.resolve(false)",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2491 (V176) a sent place stays owed",
+    file: "places.js",
+    from: "    q = q.filter(x => x.x !== op.x);\n    const cid",
+    to:   "    const cid",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2492 (V176) the job's link doesn't follow the cloud's",
+    file: "places.js",
+    from: "    _placesRelink(op, cid, sid);\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2493 (V176) an ended plan throws the place away",
+    file: "places.js",
+    from: "if (code === 'plan') { skip.add(op.x); return step(); }",
+    to:   "",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2494 (V176) a refused place is kept for ever",
+    file: "places.js",
+    from: "q: rec.q.filter(q => q.x !== op.x) });\n}\n\nfunction _placesSent",
+    to:   "q: rec.q });\n}\n\nfunction _placesSent",
+    why:  "V176 \u2014 R87 (120b)",
+  },
+  {
+    name: "M2495 (V176) a job never finds the shared site",
+    file: "clients.js",
+    from: "  if (shared) return shared;\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2496 (V176) a note is saved as my own",
+    file: "dispatch.js",
+    from: "    if (site.shared) state.siteNotesSheet.org = site.shared;   // V176 (5A): the business's note\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2497 (V176) the note doesn't say who",
+    file: "places.js",
+    from: "return site.by ? `Last changed by",
+    to:   "return false ? `Last changed by",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2498 (V176) the cloud isn't told what the note was written over",
+    file: "places.js",
+    from: "notes: op.t, was: op.w })",
+    to:   "notes: op.t, was: op.t })",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2499 (V176) their note is dropped when both write",
+    file: "places.js",
+    from: "const t = _placesJoin(cur.t, theirs,",
+    to:   "const t = _placesJoin(cur.t, '',",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2500 (V176) a newer edit is joined to my own older one",
+    file: "places.js",
+    from: "Object.assign({}, x, { w: op.t }) : x));",
+    to:   "x : x));",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2501 (V176) notes too long together are cut",
+    file: "places.js",
+    from: "const hold = t.length > PLACE_NOTES_MAX;",
+    to:   "const hold = false;",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2502 (V176) a held note counts as owed",
+    file: "places.js",
+    from: "return !!rec && rec.q.some(q => !q.hold);",
+    to:   "return !!rec && rec.q.length > 0;",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2503 (V176) a note put back is still sent",
+    file: "places.js",
+    from: "  if (t !== w) q.push(",
+    to:   "  q.push(",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2504 (V176) a removed site's note goes without a word",
+    file: "places.js",
+    from: "  if (op.d === 'note') {\n    const s = placesOf(op.o)",
+    to:   "  if (false) {\n    const s = placesOf(op.o)",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2505 (V176) a note doesn't follow its site's id",
+    file: "places.js",
+    from: "op.si && sid && x.id === op.si ? Object.assign({}, x, { id: sid }) : x;",
+    to:   "x;",
+    why:  "V176 \u2014 R87 (120c)",
+  },
+  {
+    name: "M2506 (V176) a left business's list stays on the phone",
+    file: "business.js",
+    from: "      if (ok && typeof placesKeep === 'function') placesKeep();",
+    to:   "      if (false) placesKeep();",
+    why:  "V176 \u2014 R87 (120d)",
+  },
+  {
+    name: "M2507 (V176) what was owed to a left business is kept",
+    file: "places.js",
+    from: "q = rec.q.filter(x => mine.has(x.o));\n  if (rows",
+    to:   "q = rec.q;\n  if (rows",
+    why:  "V176 \u2014 R87 (120d)",
+  },
+  {
+    name: "M2508 (V176) a rename loses the site's client",
+    file: "places.js",
+    from: "{ o: org, place: d.id, name, parent: d.kind === 's' ? (d.client || null) : null }",
+    to:   "{ o: org, place: d.id, name, parent: null }",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2509 (V176) a renamed site loses its job's notes",
+    file: "places.js",
+    from: "  if (linked) return linked;\n  const p = splitSiteSnapshot(sess.site);",
+    to:   "  const p = splitSiteSnapshot(sess.site);",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2510 (V176) a refusal closes the sheet",
+    file: "places.js",
+    from: "    d.busy = false;\n    if (r === null) return false;\n    if (d.kind === 's') placesSetNotes",
+    to:   "    d.busy = false;\n    if (r === null) { ui.dialog = null; return false; }\n    if (d.kind === 's') placesSetNotes",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2511 (V176) a name already there is sent",
+    file: "places.js",
+    from: "if (dup) { d.busy = false;",
+    to:   "if (false) { d.busy = false;",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2512 (V176) an Engineer is shown Remove",
+    file: "places.js",
+    from: "${manage && !s.waiting ? `<button class=\"link-btn danger\"",
+    to:   "${true ? `<button class=\"link-btn danger\"",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2513 (V176) Remove doesn't say the notes go",
+    file: "places.js",
+    from: "  if (notes) bits.push(",
+    to:   "  if (false) bits.push(",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2514 (V176) Remove sends the wrong one",
+    file: "places.js",
+    from: "_bizCall('place_remove', { o: org, place: id }",
+    to:   "_bizCall('place_remove', { o: org, place: (under[0] || s || c).id }",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2515 (V176) a refusal isn't explained",
+    file: "business.js",
+    from: "  if (place) return place;\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120e)",
+  },
+  {
+    name: "M2516 (V176) a Team leader can share",
+    file: "places.js",
+    from: "  if (!b || b.role !== 'owner') return;\n",
+    to:   "  if (!b) return;\n",
+    why:  "V176 \u2014 R87 (120f)",
+  },
+  {
+    name: "M2517 (V176) every client starts ticked",
+    file: "places.js",
+    from: "_placesUI().share = { picked: {} };   // nothing ticked to begin with",
+    to:   "_placesUI().share = { picked: Object.fromEntries(placesShareRows(org).map(r => [r.key, true])) };",
+    why:  "V176 \u2014 R87 (120f)",
+  },
+  {
+    name: "M2518 (V176) clients not ticked are shared too",
+    file: "places.js",
+    from: "const rows = placesShareRows(org).filter(r => sh.picked[r.key]);",
+    to:   "const rows = placesShareRows(org);",
+    why:  "V176 \u2014 R87 (120f)",
+  },
+  {
+    name: "M2519 (V176) the notes aren't shared",
+    file: "places.js",
+    from: "notes: siteNotesOf(s) })) }));",
+    to:   "notes: '' })) }));",
+    why:  "V176 \u2014 R87 (120f)",
+  },
+  {
+    name: "M2520 (V176) sites with no client become a client's",
+    file: "places.js",
+    from: "name: r.loose ? '' : r.name, sites:",
+    to:   "name: r.name, sites:",
+    why:  "V176 \u2014 R87 (120f)",
+  },
+  {
+    name: "M2521 (V176) a bad business id is kept",
+    file: "places.js",
+    from: "!businessValidId(r.o) || !businessValidId(r.id)) return null;",
+    to:   "!businessValidId(r.id)) return null;",
+    why:  "V176 \u2014 R87 (120h)",
+  },
+  {
+    name: "M2522 (V176) a bad entry id is kept",
+    file: "places.js",
+    from: "!businessValidId(r.o) || !businessValidId(r.id)) return null;",
+    to:   "!businessValidId(r.o)) return null;",
+    why:  "V176 \u2014 R87 (120h)",
+  },
+  {
+    name: "M2523 (V176) a shared name goes in as markup",
+    file: "places.js",
+    from: "<span class=\"client-head-name\">${escapeHTML(c.name)}</span>",
+    to:   "<span class=\"client-head-name\">${c.name}</span>",
+    why:  "V176 \u2014 R87 (120h 93a)",
+  },
+  {
+    name: "M2524 (V176) the problem report shows shared names",
+    file: "bugreport.js",
+    from: "    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => add(r.n));",
+    to:   "    ",
+    why:  "V176 \u2014 R87 (120h)",
+  },
+  {
+    name: "M2525 (V176) Duplicate adds to my own list",
+    file: "session.js",
+    from: "    const refs = jobPlaceRefs(typeof businessForCopy === 'function' ? businessForCopy(src.businessId) : (src.businessId || ''), clientName, siteName);",
+    to:   "    const refs = jobPlaceRefs('b3b3b3b3-0000-4000-8000-000000000003', clientName, siteName);",
+    why:  "V176 \u2014 R87 (120i)",
+  },
+  {
+    name: "M2526 (V176) Job settings offers my own clients",
+    file: "render-review.js",
+    from: "  const list = org ? placesClientNames(org) : sortedClients().map(c => c.name);",
+    to:   "  const list = sortedClients().map(c => c.name);",
+    why:  "V176 \u2014 R87 (120i)",
+  },
+  {
+    name: "M2527 (V176) Job settings links to my own list",
+    file: "session.js",
+    from: "    const hit = org ? placesFind(org, parts.client, parts.site) : null;",
+    to:   "    const hit = null;",
+    why:  "V176 \u2014 R87 (120i)",
+  },
+  {
+    name: "M2528 (V176) Rebuild copies the business's clients to mine",
+    file: "clients.js",
+    from: "    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it\n    const snap",
+    to:   "    const snap",
+    why:  "V176 \u2014 R87 (120i)",
+  },
+  {
+    name: "M2529 (V176) the first-run seed copies them too",
+    file: "clients.js",
+    from: "    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it\n    const raw",
+    to:   "    const raw",
+    why:  "V176 \u2014 R87 (120i)",
+  },
+  {
+    name: "M2530 (V176) places.js not precached",
+    file: "sw.js",
+    from: "  './places.js',         // V176\n",
+    to:   "",
+    why:  "V176 \u2014 R87 (120j)",
+  },
+  {
+    name: "M2531 (V176) one business's ended plan holds up another's",
+    file: "places.js",
+    from: "if (code === 'plan') { skip.add(op.x); return step(); }",
+    to:   "if (code === 'plan') return false;",
+    why:  "V176 \u2014 R87 (120b)",
   },
 ];
 
