@@ -12,7 +12,7 @@
      119c  the stylesheet: the phone card's title line has the full width, the buttons
            under it; the tick is no taller than the title's line. (The layout itself is
            looked at and measured in headless Chrome — a headless DOM has no widths.)
-     119d  release: cache pat-v175-2. */
+     (119d, the cache key, went to 120j in V176.) */
 
 'use strict';
 
@@ -73,8 +73,4 @@ module.exports = async function () {
     t.ok(/\.cloud-card \.session-title \.jm-tick \{ width: 20px; height: 20px;/.test(css), 'the tick fits the title’s line');
   });
 
-  /* ------------------------------------------------------------------ 119d */
-  await t.group('119d — release: cache pat-v175-2', () => {
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175-2';", 'cache key pat-v175-2');
-  });
 };

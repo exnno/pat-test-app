@@ -31,7 +31,7 @@
            Engineer sees nothing (4A); the Office too may ask.
      115g  the SQL in step (schema.sql's last section); L1–L6; isolation 38a–38c and
            the whole-run seat clean-up; bin_job answers a waiting request.
-     115j  V173's About line (V174: the release checks moved to 116j). */
+     (115j, V173's About line, rolled off in V176.) */
 
 'use strict';
 
@@ -372,7 +372,7 @@ module.exports = async function () {
     const end = '-- ================================================================ end V173\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V173\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 8000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.includes(read('supabase/schema.sql'), block, 'a new project gets them byte for byte (V176’s section follows — 120g)');
     t.includes(mig, "    raise exception 'Run supabase/v172-recently-deleted.sql first — V173 builds on Recently deleted.';", 'the migration needs V172’s first');
     t.includes(block, "  if coalesce(public.my_role(org) in ('team_leader','office'), false) is not true then\n    raise exception 'patgo_delreq_role';",
       'only a Team leader or the Office asks — checked first');
@@ -398,16 +398,10 @@ module.exports = async function () {
     t.includes(biz, "  return _bizCall('refuse_job_delete', { req: id },", 'refuse_job_delete');
     t.includes(biz, "  Promise.resolve(c.rpc('delete_requests_told', { ids: fresh.map(w => w.id) })).catch(() => null);", 'delete_requests_told');
     t.notOk(/\.from\('job_delete_requests'\)/.test(biz), 'the app never reads the table itself');
-    t.includes(biz, '        .then(() => businessDelRead(c, uid).then(() => ok, () => ok));       // V173: delete requests (1A, 5A)', 'read with the businesses');
+    t.includes(biz, '        .then(() => businessDelRead(c, uid).then(() => ok, () => ok))        // V173: delete requests (1A, 5A)', 'read with the businesses');
     const disp = read('dispatch.js');
     t.includes(disp, "'biz-del-approve':", 'dispatch: Approve');
     t.includes(disp, "'biz-del-refuse':", 'dispatch: Refuse');
   });
 
-  /* ------------------------------------------------------------------ 115j */
-  // V174: the release checks moved to 116j; V173's About line stays until it rolls off.
-  await t.group('115j — V173’s About line (the release checks → 116)', () => {
-    const help = read('render-help.js');
-    t.includes(help, 'Delete requests: a Team leader or the Office can ask the business owner to delete someone&rsquo;s job', 'About: V173’s line');
-  });
 };

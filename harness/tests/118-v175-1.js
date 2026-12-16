@@ -13,7 +13,7 @@
      118c  the stylesheet: the title/date rules are on every .cloud-card (the Cloud tab
            too); the shield and the cloud icon sit level with the title's first line;
            the photo count stays whole; the cloud group's card is solid.
-     118d  release: APP_VERSION stays V175 (a hotfix); the cache key is 119d's. */
+     (118d, the release check, went to 120j in V176.) */
 
 'use strict';
 
@@ -79,11 +79,4 @@ module.exports = async function () {
     t.excludes(css, '.drift-card { opacity: 0.88; border-style: dashed; }', '…the dashed border is gone');
   });
 
-  /* ------------------------------------------------------------------ 118d */
-  await t.group('118d — release: APP_VERSION stays V175 (a hotfix)', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V175', 'APP_VERSION still V175');
-    const idx = read('index.html');
-    t.eq((idx.match(/<script src="drift\.js"/g) || []).length, 1, 'no new script');
-  });
 };

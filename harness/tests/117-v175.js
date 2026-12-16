@@ -273,27 +273,9 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 117j */
-  await t.group('117j — release: V175, cache pat-v175, What’s new one line, About V175 / V174 / V173, no new script', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V175', 'APP_VERSION V175');
-    t.eq(rel.run('WELCOME_VERSION'), 'V175', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175-2';", 'cache key pat-v175-2 (V175.2, a hotfix on V175 — 119d)');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const sheetCopy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((sheetCopy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(sheetCopy, '<li><strong>The Jobs list now looks like the Cloud tab.</strong>', '…the Jobs list looks like the Cloud tab');
-    t.includes(sheetCopy, 'carry the same words to the cloud with one tap.</li>', '…and the cloud search');
-    const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V175</strong>'), y = help.indexOf('<p><strong>V174</strong>'), z = help.indexOf('<p><strong>V173</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V175, V174, V173');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.excludes(help, '<p><strong>V172</strong>', 'V172 rolled off');
-    t.excludes(help, 'Recently deleted: a job deleted from the cloud waits there for 30 days', '…its line too');
-    t.includes(help, 'The Jobs list on this phone now looks like the Cloud tab', 'About: V175’s line');
-    t.includes(help, 'Delete requests: a Team leader or the Office can ask the business owner to delete someone&rsquo;s job', 'About: V173’s line, the oldest');
-    t.includes(read('dispatch.js'), "'search-cloud':", 'the new action is wired in dispatch');
-    const idx = read('index.html');
-    t.eq((idx.match(/<script src="drift\.js"/g) || []).length, 1, 'no new script: drift.js is still the newest');
+  // V176: the release checks moved to 120j; this keeps what is still V175's own.
+  await t.group('117j — V175’s About line; the cloud search wired in (V176: the release checks → 120j)', () => {
+    t.includes(read('render-help.js'), 'The Jobs list on this phone now looks like the Cloud tab', 'About: V175’s line');
+    t.includes(read('dispatch.js'), "'search-cloud':", 'the action is wired in dispatch');
   });
 };
