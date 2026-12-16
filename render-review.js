@@ -313,11 +313,11 @@ function renderOverview() {
       <button type="button" class="site-notes-card" id="site-notes-card" data-action="site-notes-open">
         <span class="site-notes-head">${icon('list')} Site notes &middot; ${escapeHTML(notesSite.name)}</span>
         <span class="site-notes-text">${escapeHTML(notesText)}</span>
-        <span class="site-notes-more">Tap to read all or edit</span>
+        <span class="site-notes-more">${notesSite.shared && placesNoteLine(notesSite) ? escapeHTML(placesNoteLine(notesSite)) + ' &middot; tap' : 'Tap'} to read all or edit</span>
       </button>` : `
       <button type="button" class="link-btn site-notes-add" id="site-notes-add" data-action="site-notes-open">+ Add site notes</button>`);
   const sn = state.siteNotesSheet;
-  const snSite = sn ? siteById(sn.siteId) : null;
+  const snSite = sn ? (sn.org && typeof placesOf === 'function' ? placesOf(sn.org).sites.find(x => x.id === sn.siteId) : siteById(sn.siteId)) : null;   // V176
   const siteNotesSheet = sn ? `
       <div class="modal-backdrop" id="site-notes-backdrop" data-action="site-notes-cancel" style="z-index:300"></div>
       <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Site notes">
@@ -327,8 +327,8 @@ function renderOverview() {
           <h3 class="bulk-sheet-title">Site notes</h3>
           <button class="fail-close-btn" id="site-notes-cancel" data-action="site-notes-cancel" aria-label="Cancel">×</button>
         </div>
-        <p class="muted" style="margin:0 0 10px">${escapeHTML(snSite ? snSite.name : 'This site')} &middot; shown in every job here. Only for you &mdash; never printed on a report.</p>
-        <textarea aria-label="Site notes" class="textarea site-notes-input" id="site-notes-input" data-input-action="site-notes-text" maxlength="${SITE_NOTES_MAX}" rows="8" placeholder="e.g. Door code 1234. Keys from reception. Server room on the 2nd floor &mdash; ask for Dave.">${escapeHTML(sn.text || '')}</textarea>
+        <p class="muted" style="margin:0 0 10px">${escapeHTML(snSite ? snSite.name : 'This site')} &middot; shown in every job here. ${sn.org ? 'Everyone in the business sees and can change these' : 'Only for you'} &mdash; never printed on a report.${sn.org && snSite && placesNoteLine(snSite) ? ' ' + escapeHTML(placesNoteLine(snSite)) + '.' : ''}</p>
+        <textarea aria-label="Site notes" class="textarea site-notes-input" id="site-notes-input" data-input-action="site-notes-text" maxlength="${sn.org ? placesNotesLimit(sn.text) : SITE_NOTES_MAX}" rows="8" placeholder="e.g. Door code 1234. Keys from reception. Server room on the 2nd floor &mdash; ask for Dave.">${escapeHTML(sn.text || '')}</textarea>
         <button class="btn-primary" id="site-notes-save" data-action="site-notes-save" style="margin-top:12px">Save</button>
       </div>` : '';
 
@@ -407,9 +407,10 @@ function renderMoveJobSheet(sess) {
     const bits = [it.assetNo, it.itemType, it.location].filter(x => x != null && String(x).trim() !== '').map(x => escapeHTML(String(x)));
     return `<li class="move-job-item"><span>${bits.join(' \u00b7 ') || '(no details)'}</span> ${res}${ph ? ' ' + icon('camera') + ph : ''}${mapPinOf(it) ? ' ' + icon('map-pin') : ''}</li>`;
   }).join('');
-  const clientOpts = Array.from(new Set((state.clients || []).map(c => c && c.name).filter(Boolean)))
+  const names = jobPlaceNames(activeSession());   // V176: the shared list when the job's business has one
+  const clientOpts = names.clients
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
-  const siteOpts = Array.from(new Set((state.sites || []).map(x => x && x.name).filter(Boolean)))
+  const siteOpts = names.sites
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
   const insts = (typeof instrumentList === 'function') ? instrumentList() : [];
   const tester = insts.length ? `
@@ -639,9 +640,25 @@ function refreshOverviewSelection() {
 // New Job form does (computeNfSiteSuggestions). Typing a client refreshes the
 // site list in place (dispatch 'ef-client') — never a render (MAP rule 3).
 function efClientOptionsHTML() {
-  return sortedClients().map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('');
+  const org = (typeof placesOrgForJob === 'function') ? placesOrgForJob(activeSession()) : '';   // V176
+  const list = org ? placesClientNames(org) : sortedClients().map(c => c.name);
+  return list.map(n => `<option value="${escapeHTML(n)}"></option>`).join('');
+}
+
+// V176: every saved client and site name a job may be given (the Move and
+// Duplicate sheets) — its business's shared list when that is on, else my own.
+function jobPlaceNames(sess) {
+  const copy = (typeof businessForCopy === 'function' && sess) ? businessForCopy(sess.businessId) : '';
+  const org = (typeof placesOrgOf === 'function' && sess) ? placesOrgOf(copy) : '';
+  if (org) return { clients: placesClientNames(org), sites: placesSiteNames(org, '') };
+  return {
+    clients: Array.from(new Set((state.clients || []).map(c => c && c.name).filter(Boolean))),
+    sites: Array.from(new Set((state.sites || []).map(x => x && x.name).filter(Boolean))),
+  };
 }
 function efSiteOptionsHTML(clientName) {
+  const org = (typeof placesOrgForJob === 'function') ? placesOrgForJob(activeSession()) : '';   // V176
+  if (org) return placesSiteNames(org, clientName).map(n => `<option value="${escapeHTML(n)}"></option>`).join('');
   const match = findClientByName(String(clientName || '').trim());
   const list = match ? sitesForClient(match.id) : (state.sites || []).slice();
   const seen = new Set();
@@ -852,9 +869,10 @@ function renderDupJobSheet(sess) {
       </div>`;
   }
   // 'form'
-  const clientOpts = Array.from(new Set((state.clients || []).map(c => c && c.name).filter(Boolean)))
+  const names = jobPlaceNames(activeSession());   // V176: the shared list when the job's business has one
+  const clientOpts = names.clients
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
-  const siteOpts = Array.from(new Set((state.sites || []).map(x => x && x.name).filter(Boolean)))
+  const siteOpts = names.sites
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
   const insts = (typeof instrumentList === 'function') ? instrumentList() : [];
   const tester = insts.length ? `

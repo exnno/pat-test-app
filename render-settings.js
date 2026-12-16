@@ -71,8 +71,9 @@ function settingsPageSubtitle(pageId) {
     case 'settingsClients': {
       const clientCount = state.clients.length;
       const siteCount = state.sites.length;
-      return clientCount === 0 ? 'No clients yet'
-        : `${clientCount} client${clientCount === 1 ? '' : 's'} · ${siteCount} site${siteCount === 1 ? '' : 's'}`;
+      return (clientCount === 0 ? 'No clients yet'
+        : `${clientCount} client${clientCount === 1 ? '' : 's'} · ${siteCount} site${siteCount === 1 ? '' : 's'}`)
+        + (typeof placesSummary === 'function' ? placesSummary() : '');   // V176
     }
     case 'settingsReport': {
       const rs = state.reportSettings;
@@ -1342,6 +1343,9 @@ function renderSettingsReminders() {
 // reliably on iOS PWA. Deleting confirms first (and a client delete warns about
 // its sites). Nothing here changes any saved session's stored site text.
 function renderSettingsClients() {
+  // V176: a business's shared list, when that is the one picked (places.js, optional).
+  const shared = (typeof placesScope === 'function') ? placesScope() : '';
+  if (shared) return renderPlacesPage(shared);
   const clients = sortedClients();
 
   const emptyState = clients.length === 0
@@ -1517,6 +1521,7 @@ function renderSettingsClients() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Clients')}
+      ${typeof placesPickerHTML === 'function' ? placesPickerHTML() : ''}
       <div class="settings-section">
         <p class="muted" style="margin-top:0">Your clients and the sites you test at. These appear as quick picks on the New job screen. Editing or deleting here never changes jobs you've already saved.</p>
         <button class="btn-primary" id="client-add-btn" data-action="client-add" style="margin-top:4px">+ Add client</button>

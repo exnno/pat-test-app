@@ -290,7 +290,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>The Jobs list now looks like the Cloud tab.</strong> Each job shows its site and date on one line, then the client, the counts and a line of tags (certificate, exported, retest due), and your jobs are grouped by month. Search this phone and you can carry the same words to the cloud with one tap.</li>
+        <li><strong>One client list for the whole business.</strong> If you work in a team, the Owner can share their clients and sites (Settings → Clients), and everyone picks from the same list on New job. Site notes, such as door codes, are shared too. If you work on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -742,7 +742,8 @@ function refreshEntryAfterLog() {
 // Case-insensitive sort and filter. Capped at 6 to keep the list compact.
 function computeNfClientSuggestions(query) {
   const q = suggestKey(query);   // V146 (4A)
-  const names = sortedClients().map(c => c.name);
+  const org = (typeof placesOrgForNew === 'function') ? placesOrgForNew() : '';   // V176 (4A): that business's list only
+  const names = org ? placesClientNames(org) : sortedClients().map(c => c.name);
   const matches = q ? names.filter(n => suggestKey(n).includes(q)) : names;
   return matches.slice(0, 6);
 }
@@ -753,6 +754,11 @@ function computeNfClientSuggestions(query) {
 // name, then filtered by the typed Site substring. Case-insensitive throughout.
 function computeNfSiteSuggestions(query) {
   const typedClient = String(state.newForm.clientId || '').trim();
+  const org = (typeof placesOrgForNew === 'function') ? placesOrgForNew() : '';   // V176 (4A)
+  if (org) {
+    const sq = suggestKey(query);
+    return placesSiteNames(org, typedClient).filter(n => !sq || suggestKey(n).includes(sq)).slice(0, 6);
+  }
   const match = findClientByName(typedClient);
   const list = match ? sitesForClient(match.id) : state.sites.slice();
   const seen = new Set();
@@ -787,8 +793,9 @@ function nfSuggestionsHTML(field) {
 // refreshNfSiteNotesOnly() (events.js, as the client or site changes) — never by
 // render() (MAP rule 3).
 function nfSiteNotesHTML() {
-  const site = (typeof siteForNames === 'function')
-    ? siteForNames(state.newForm.clientId, state.newForm.site) : null;
+  const org = (typeof placesOrgForNew === 'function') ? placesOrgForNew() : '';   // V176
+  const site = (org ? placesFind(org, state.newForm.clientId, state.newForm.site).site : null)
+    || ((typeof siteForNames === 'function') ? siteForNames(state.newForm.clientId, state.newForm.site) : null);
   const text = siteNotesOf(site);
   if (!text) return '';
   return `<div class="site-notes-card site-notes-card-static">
@@ -902,7 +909,7 @@ function renderSessions() {
         ${nfSuggestionsHTML('site')}
       </div>
       <div id="nf-site-notes">${nfSiteNotesHTML()}</div>
-      <p class="muted nf-hint">Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list. Manage them under Settings → Clients.</p>
+      <p class="muted nf-hint" id="nf-place-hint">${typeof placesFormHint === 'function' ? escapeHTML(placesFormHint()) : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list. Manage them under Settings → Clients.'}</p>
       ${nfError}
       <label class="label">Engineer</label>
       <input aria-label="Engineer" class="input" id="nf-engineer" value="${escapeHTML(state.newForm.engineer || state.engineer)}" placeholder="Your name">

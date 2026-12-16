@@ -1160,6 +1160,18 @@ registerActions({
   },
   'site-dialog-cancel': () => { state.clientsPage.siteDialog = { mode: null, name: '', editingId: null, clientId: null }; render(); },
 
+  // V176: the shared lists (places.js, optional)
+  'places-open': (arg) => { if (typeof placesOpenList === 'function') placesOpenList(arg); },
+  'places-add': (arg) => { if (typeof placesAdd === 'function') placesAdd(arg); },
+  'places-edit': (arg) => { if (typeof placesEdit === 'function') placesEdit(arg); },
+  'places-remove': (arg) => { if (typeof placesRemove === 'function') placesRemove(arg); },
+  'places-save': () => { if (typeof placesSave === 'function') placesSave(); },
+  'places-cancel': () => { if (typeof placesDialogClose === 'function') placesDialogClose(); },
+  'places-share': () => { if (typeof placesShareOpen === 'function') placesShareOpen(); },
+  'places-share-all': () => { if (typeof placesShareAll === 'function') placesShareAll(); },
+  'places-share-go': () => { if (typeof placesShareGo === 'function') placesShareGo(); },
+  'places-share-cancel': () => { if (typeof placesShareClose === 'function') placesShareClose(); },
+
   // V98: the Overview's site-notes sheet. Saved by site id at the moment of
   // saving (a pull may have replaced the list while it was open — V82's rule for
   // every records dialog). The text is the sheet's state, kept by the
@@ -1169,6 +1181,7 @@ registerActions({
     const site = siteForSession(activeSession());
     if (!site) return;
     state.siteNotesSheet = { siteId: site.id, text: siteNotesOf(site) };
+    if (site.shared) state.siteNotesSheet.org = site.shared;   // V176 (5A): the business's note
     render();
   },
   'site-notes-cancel': () => { state.siteNotesSheet = null; render(); },
@@ -1177,6 +1190,13 @@ registerActions({
     if (!sh) return;
     const text = sh.text;
     state.siteNotesSheet = null;
+    if (sh.org) {   // V176 (5A)
+      const there = typeof placesOf === 'function' && placesOf(sh.org).sites.some(x => x.id === sh.siteId);
+      const saved = there && placesSetNotes(sh.org, sh.siteId, text);
+      render();
+      if (!there) showToast('That site is no longer on the shared list'); else if (saved) showToast('Site notes saved');
+      return;
+    }
     if (!siteById(sh.siteId)) { render(); showToast('That site is no longer in your list'); return; }
     const changed = setSiteNotes(sh.siteId, text);
     if (changed) save();
@@ -1278,6 +1298,8 @@ registerInputActions({
   // Settings dialogs
   'preset-name': (v) => { state.presetDialog.name = v; },
   'client-name': (v) => { state.clientsPage.clientDialog.name = v; },
+  'places-name': (v) => { if (typeof placesField === 'function') placesField('name', v); },     // V176
+  'places-notes': (v) => { if (typeof placesField === 'function') placesField('notes', v); },
   'site-name': (v) => { state.clientsPage.siteDialog.name = v; },
   'site-dialog-notes': (v) => { state.clientsPage.siteDialog.notes = v; },   // V98
   'site-notes-text': (v) => { if (state.siteNotesSheet) state.siteNotesSheet.text = v; },   // V98
@@ -1298,7 +1320,15 @@ registerInputActions({
 // ===========================================================================
 registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
-  'nf-business': (v) => { state.newForm.businessId = v; },   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
+  'nf-business': (v) => {   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
+    state.newForm.businessId = v;
+    // V176 (4A): the suggestions and site notes follow the business — in place.
+    state.nfSuggestions = []; state.showNfSuggestions = false;
+    if (typeof placesFormRefresh === 'function') placesFormRefresh();
+  },
+  'places-scope': (v) => { if (typeof placesOpenList === 'function') placesOpenList(v); },   // V176
+  'places-share-tick': (checked, el) => { if (typeof placesShareTick === 'function') placesShareTick(el.dataset.arg, checked); },
+  'places-client': (v) => { if (typeof placesField === 'function') placesField('client', v); },
   'move-job-field': (v, el) => setMoveJobField(el && el.dataset ? el.dataset.arg : '', v),   // V101 (the tester picker)
   'dup-job-field': (v, el) => setDupJobField(el && el.dataset ? el.dataset.arg : '', v),     // V102 (the tester picker)
   'move-to-choice': (v, el) => setMoveToChoice(el && el.dataset ? el.dataset.arg : '', v),   // V103 (a clash card's radios)

@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V175';
+const APP_VERSION = 'V176';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V175';
+const WELCOME_VERSION = 'V176';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1483,6 +1483,12 @@ const DRIFT_SHOW_DAYS = 30;        // 10A: the Jobs list's "Last 30 days — in 
 const DRIFT_PER_RUN = 25;          // 11B: jobs per sync, oldest first
 const DRIFT_GAP_MS = 10 * 60 * 1000;   // at most one drift step this often (its own save starts a sync)
 const BACKUP_SNOOZE_HOURS = 24;
+
+// V176 (R87, roadmap Stage 16): each business's shared client and site list
+// (places.js). JSON {u: account id, at, rows: the cloud's entries, q: what this phone
+// has still to send}. Customers' details, so Reset: 'work'; a takeover clears it.
+// Never in a backup or a setup file; the cloud holds it (business_places).
+const PLACES_KEY = 'pat:places';
 
 // v56: Retest reminders — the commercial "chase the customer to rebook" tool.
 // This is NOT a compliance due-date display; it's a business-development worklist

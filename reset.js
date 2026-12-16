@@ -70,6 +70,7 @@ const RESET_KEY_PLAN = [
   ['ACTIVE_KEY', ACTIVE_KEY, 'work'],
   ['CLIENTS_KEY', CLIENTS_KEY, 'work'],               // 2A: customers' details go with the work
   ['SITES_KEY', SITES_KEY, 'work'],
+  ['PLACES_KEY', PLACES_KEY, 'work'],                 // V176: the shared lists — read again at the next sync
   ['TOMBSTONES_KEY', TOMBSTONES_KEY, 'work'],         // ⚠ or a delete could be sent up
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'work'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'work'],

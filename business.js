@@ -316,6 +316,7 @@ function businessRead(c, uid) {
       if (!res || res.error) throw (res && res.error) || new Error('no answer');
       const ok = !!businessFromRows(uid, res.data);
       if (ok) _bizReadOwed = false;
+      if (ok && typeof placesKeep === 'function') placesKeep();   // V176 (6A): a business left — its list off this phone, whatever follows
       // V150: the moves too — on their own, so a project without the V150 SQL
       // (or a failed read) never stops the list. V155: and the invites to me.
       return businessMovesRead(c, uid).then(() => ok, () => ok)
@@ -325,7 +326,8 @@ function businessRead(c, uid) {
         .then(() => businessPlansRead(c, uid).then(() => ok, () => ok))      // V168: each business's plan
         .then(() => businessSeatsRead(c, uid).then(() => ok, () => ok))      // V169: the seats (3A, 4B)
         .then(() => businessCertRead(c, uid).then(() => ok, () => ok))       // V170: the business's certificate
-        .then(() => businessDelRead(c, uid).then(() => ok, () => ok));       // V173: delete requests (1A, 5A)
+        .then(() => businessDelRead(c, uid).then(() => ok, () => ok))        // V173: delete requests (1A, 5A)
+        .then(() => (typeof placesRead === 'function' ? placesRead(c, uid).then(() => ok, () => ok) : ok));   // V176: the shared lists
     });
 }
 
@@ -345,7 +347,11 @@ let _bizReadOwed = true;
 function businessReadOwe() { _bizReadOwed = true; _bizDepOwed = true; }   // V163: the departures too
 
 function businessMaybeRead(c, uid) {
-  if (!uid || (!_bizReadOwed && !businessReadDue(businessLoad(), uid, Date.now()))) return Promise.resolve(false);
+  if (!uid) return Promise.resolve(false);
+  if (!_bizReadOwed && !businessReadDue(businessLoad(), uid, Date.now())) {
+    // V176: places and notes added with no signal go with the first run that has one.
+    return (typeof placesOwed === 'function' && placesOwed()) ? placesSend(c, uid) : Promise.resolve(false);
+  }
   return businessRead(c, uid).catch((e) => {
     console.error('Business: list not read this time (non-fatal).', e);
     return false;
@@ -460,6 +466,7 @@ function renderCloudBusiness() {
         ${businessWaitingHTML(x, i)}
         ${typeof businessSeatsHTML === 'function' ? businessSeatsHTML(x, i) : ''}
         ${businessPeopleHTML(x, i)}
+        ${typeof placesBizHTML === 'function' ? placesBizHTML(x, i) : ''}
         ${x.role !== 'owner' ? `<button class="link-btn biz-leave" id="biz-leave-${i}" data-action="biz-leave" data-arg="${escapeHTML(x.id)}" style="margin-top:10px">Leave ${escapeHTML(businessLabel(x))}</button>` : ''}
       </div>`;
     }).join('');
@@ -1051,6 +1058,8 @@ function businessTeamError(err) {
   if (/(Could not find the function|PGRST202).*(ask_job_delete|cancel_job_delete|refuse_job_delete)|(ask_job_delete|cancel_job_delete|refuse_job_delete).*(Could not find|does not exist)/i.test(t)) {
     return BUSINESS_DEL_UPDATE_WORDS;
   }
+  const place = (typeof placesErrorWords === 'function') ? placesErrorWords(t) : '';   // V176
+  if (place) return place;
   return 'That didn’t go through — try again with a signal.';
 }
 

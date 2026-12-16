@@ -1,4 +1,4 @@
-# PATGo — Code Map (V175)
+# PATGo — Code Map (V176)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -357,7 +357,7 @@ is discoverable from the file you happen to be editing.
 → `multipick` → `feedback` → `bugreport` → `photos` → `csv` → `backup`
 → `snapshots` → `reset` → `session` → `settings-actions` → `setup` → `tour` → `onboarding` → `report`
 → `pdfpreview` → `exportall` → `render-core` → `render-review` → `render-settings` → `render-help`
-→ `cloud` → `sync` → `plan` → `business` → `drift` → `scanner` → `events` → `dispatch` → `boot`
+→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → `scanner` → `events` → `dispatch` → `boot`
 
 ⚠ `data` → `state` is the one adjacency in this chain that is NOT a readability
 choice. `state.js` seeds `itemTypes`/`failReasons` from `DEFAULT_ITEM_TYPES` /
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -658,7 +658,11 @@ when the counter was last typed by hand ('' never).
 
 ### clients.js (~517 ln) — clients & sites
 CRUD, lookups, the site snapshot compose/split used by CSV, assign/move flows.
-Orphan sites (empty clientId) are legal.
+Orphan sites (empty clientId) are legal. The person's OWN list only — a business's shared
+list is places.js. ⚠ V176: a job being made gets its client / site links from `jobPlaceRefs(businessId,
+client, site)` — never call ensureClient / ensureSite / ensureOrphanSite for a job directly, or a
+business's place lands in someone's own list. `siteForSession` may answer a SHARED site (`.shared` = the
+business's id): save its notes with placesSetNotes, never setSiteNotes.
 **Touch to:** change how clients/sites are stored or managed.
 **Coupling:** `load()`/`save()` in storage.js call in. `splitSiteSnapshot` is
 csv.js's dependency. Delete/rename confirms route through feedback.js sheets.
@@ -2203,6 +2207,23 @@ reset.js (ON 'settings' + handover keep; SEEN/LIST/NOTE 'work'); storage.js guar
 removal (rule 5). ⚠ The list is keyed to the account (`u`) — another's never shows.
 Harness 116a–116j; M2387–M2425. Tests 25 / 28 boot with drift OFF (they test V91 by hand).
 
+### places.js (~690 ln) — one shared client and site list per business — NEW V176 — OPTIONAL SUBSYSTEM
+The lists as last read + what's still to send (PLACES_KEY `{u, at, rows, q}`), one business's list as shown
+(`placesOf` — rows with `q` laid over; parsed once per stored string), whose list a job uses (`placesOrgOf` /
+`ForJob` / `ForNew` — '' = the person's own), adding by starting a job (`placesLearn`), notes
+(`placesSetNotes`, `_placesJoin`), sending (`placesSend`: in order, the store re-read at every step), reading
+(`placesRead`), leaving (`placesKeep`), Settings → Clients' shared page and sheets (`renderPlacesPage`).
+**Touch to:** change the shared list, its page, who may do what on the phone, or how notes are kept.
+**Coupling:** clients.js `jobPlaceRefs` / `siteForSession` / `clientNameForSession`, the seed and Rebuild (skip
+its jobs); render-core.js New job's suggestions, notes and hint; render-review.js `jobPlaceNames`, `ef…OptionsHTML`,
+the site-notes card and sheet (`siteNotesSheet.org`); session.js `saveSessionEdits`, setView clears its sheets;
+business.js `businessRead` (read LAST; `placesKeep` right after the list), `businessMaybeRead` (sends what's
+owed), `businessTeamError` → `placesErrorWords`, the card; csv.js; bugreport.js (names scrubbed); reset.js
+'work'; storage.js guard; state.js `placesUI`; dispatch.js `places-…`. Uses business.js's `_bizCall` / `_bizClient`.
+⚠ A list is ON only once it has an entry — off, everything is V175. ⚠ A note is never cut or dropped silently:
+`w` = what it was written over; too long when joined → `hold`. ⚠ Everything answers "off" without business.js.
+SQL: supabase/v176-shared-lists.sql. Harness 120a–120j; M2474–M2531.
+
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This
 file watches for bursts too fast to be human and routes the result. Burst state is
@@ -2442,6 +2463,8 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v176-shared-lists.sql` (V176) — business_places (closed; rpcs business_places, place_add,
+  place_notes, place_edit, place_remove, places_share). schema.sql's LAST section (harness 120g).
 - `supabase/v173-delete-requests.sql` (V173) — job_delete_requests (closed; rpcs ask_job_delete,
   cancel_job_delete, refuse_job_delete, delete_requests, delete_requests_told), trigger
   delete_request_drop on sessions, bin_job re-made (closes a waiting request). Self-checks L1–L6;

@@ -1152,21 +1152,9 @@ function createSession() {
   }
   state.newFormError = '';
 
-  // Resolve structured refs, creating list entries for anything newly typed:
-  //   • client + site → client created, site created under it (as before)
-  //   • client only   → client created, no site (Q3: a site can be added later)
-  //   • site only     → orphan site created with no client (Q2=A); it lands in
-  //                     the Unassigned group and can be assigned to a client later
-  let clientRec = null;
-  let siteRec = null;
-  if (clientName && siteName) {
-    clientRec = ensureClient(clientName);
-    if (clientRec) siteRec = ensureSite(clientRec.id, siteName);
-  } else if (clientName) {
-    clientRec = ensureClient(clientName);
-  } else {
-    siteRec = ensureOrphanSite(siteName);
-  }
+  // Resolve structured refs, creating list entries for anything newly typed
+  // (clients.js jobPlaceRefs — V176: in the shared list of the business it is for).
+  const refs = jobPlaceRefs(typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '', clientName, siteName);
 
   const snapshot = composeSiteSnapshot(clientName, siteName);
 
@@ -1175,8 +1163,8 @@ function createSession() {
     id: newId(),
     name: name.trim() || `Job ${state.sessions.length + 1}`,
     site: snapshot,                              // combined text snapshot (back-compat)
-    clientId: clientRec ? clientRec.id : '',     // v19: structured refs (convenience)
-    siteId: siteRec ? siteRec.id : '',
+    clientId: refs.clientId,                     // v19: structured refs (convenience)
+    siteId: refs.siteId,
     engineer: engineer.trim(),
     prefix: prefix.trim(),
     date: todayISO(),
@@ -3096,6 +3084,7 @@ function setView(v) {
   // dialog can't leak across pages. The expanded-client accordion can persist
   // harmlessly.
   state.siteNotesSheet = null;   // V98: the Overview's site-notes sheet
+  if (state.placesUI) { state.placesUI.dialog = null; state.placesUI.share = null; }   // V176: the shared list's sheets
   state.dupJob = null;           // V102: the Duplicate sheet (a copy under way still finishes)
   state.bizMove = null;          // V150: Job settings' Change… sheet (a move under way still finishes)
   // V99: leaving the screen closes the map pin sheet and forgets the reload note.
@@ -3723,15 +3712,7 @@ function moveItemsToNewJob() {
   const siteName = String(m.site || '').trim();
   if (!clientName && !siteName) { m.step = 'form'; m.error = 'Enter a client or a site for the new job.'; render(); return; }
   // Same resolution as createSession(): list entries made for anything new.
-  let clientRec = null, siteRec = null;
-  if (clientName && siteName) {
-    clientRec = ensureClient(clientName);
-    if (clientRec) siteRec = ensureSite(clientRec.id, siteName);
-  } else if (clientName) {
-    clientRec = ensureClient(clientName);
-  } else {
-    siteRec = ensureOrphanSite(siteName);
-  }
+  const refs = jobPlaceRefs(typeof businessForCopy === 'function' ? businessForCopy(sess.businessId) : (sess.businessId || ''), clientName, siteName);
 
   const now = new Date().toISOString();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(m.date || '')) ? m.date : (sess.date || todayISO());
@@ -3739,8 +3720,8 @@ function moveItemsToNewJob() {
     id: newId(),
     name: String(m.name || '').trim() || `Job ${state.sessions.length + 1}`,
     site: moveJobTitle(clientName, siteName),
-    clientId: clientRec ? clientRec.id : '',
-    siteId: siteRec ? siteRec.id : '',
+    clientId: refs.clientId,
+    siteId: refs.siteId,
     engineer: String(m.engineer || '').trim(),
     prefix: String(m.prefix || '').trim(),
     date,
@@ -4394,18 +4375,10 @@ function _dupJobBuild(m, src, jobId, items) {
     siteId = src.siteId || '';
   } else {
     // Same resolution as createSession() / the move.
-    let clientRec = null, siteRec = null;
-    if (clientName && siteName) {
-      clientRec = ensureClient(clientName);
-      if (clientRec) siteRec = ensureSite(clientRec.id, siteName);
-    } else if (clientName) {
-      clientRec = ensureClient(clientName);
-    } else {
-      siteRec = ensureOrphanSite(siteName);
-    }
+    const refs = jobPlaceRefs(typeof businessForCopy === 'function' ? businessForCopy(src.businessId) : (src.businessId || ''), clientName, siteName);
     site = moveJobTitle(clientName, siteName);
-    clientId = clientRec ? clientRec.id : '';
-    siteId = siteRec ? siteRec.id : '';
+    clientId = refs.clientId;
+    siteId = refs.siteId;
   }
   const now = new Date().toISOString();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(m.date || '')) ? m.date : (src.date || todayISO());
@@ -4511,12 +4484,14 @@ function saveSessionEdits() {
   const newSite = String(site).trim();
   if (newSite !== String(sess.site || '').trim()) {
     const parts = splitSiteSnapshot(newSite);
-    const linked = siteForNames(parts.client, parts.site);
+    const org = (typeof placesOrgForJob === 'function') ? placesOrgForJob(sess) : '';   // V176: the business's list
+    const hit = org ? placesFind(org, parts.client, parts.site) : null;
+    const linked = hit ? hit.site : siteForNames(parts.client, parts.site);
     sess.siteId = linked ? linked.id : '';
     // V146 (3A): the client box can now change the client, so the client link
     // follows the same rule as the site's: the saved client it names, else none
     // (the Retests list names the client from this link).
-    const linkedClient = parts.client ? findClientByName(parts.client) : null;
+    const linkedClient = hit ? hit.client : (parts.client ? findClientByName(parts.client) : null);
     sess.clientId = linkedClient ? linkedClient.id : '';
     if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(sess);
   }

@@ -113,6 +113,7 @@ function _bugSensitiveTerms() {
     }
     (state.clients || []).forEach(c => add(c && c.name));
     (state.sites || []).forEach(s => add(s && s.name));
+    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => add(r.n));   // V176: the shared lists' names too
     (state.itemTypes || []).forEach(add);
     (state.sessions || []).forEach(sess => {
       if (!sess) return;

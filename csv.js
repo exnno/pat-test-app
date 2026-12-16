@@ -591,12 +591,7 @@ function commitImportedSession(incoming, mode, skipped) {
   // ensure* helpers return existing records, never duplicate.
   if (incoming.site) {
     const parts = splitSiteSnapshot(incoming.site);
-    if (parts.client) {
-      const c = ensureClient(parts.client);
-      if (c && parts.site) ensureSite(c.id, parts.site);
-    } else if (parts.site) {
-      ensureOrphanSite(parts.site);
-    }
+    if (parts.client || parts.site) jobPlaceRefs(incoming.businessId, parts.client, parts.site);   // V176: in its business's shared list when that's on
   }
   save();
   render();

@@ -60,6 +60,9 @@ let state = {
   // Holds the typing (the sheet has an input, so it is never rendered under the
   // keyboard: MAP rule 3). Cleared by setView.
   siteNotesSheet: null,
+  // V176: the shared lists (places.js) — scope: whose list Settings → Clients shows
+  // ('' = my own); dialog / share: its sheets. Never stored.
+  placesUI: { scope: '', dialog: null, share: null },
   // V101: the Move to a new job sheet — null, or { step: 'form'|'confirm'|'blocked',
   // ids (selected item ids, captured on open), from (job id), client, site, name,
   // date, engineer, instrumentId, prefix, error, why }.

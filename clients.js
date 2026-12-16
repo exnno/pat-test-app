@@ -83,8 +83,12 @@ function siteNotesOf(site) {
 // the job was started, and re-set when Session settings changes the site — V98);
 // then, for jobs without one (older jobs, CSV imports, a stale link), the site
 // part of the job's own site text. Never creates anything.
+// V176: a job of a business whose shared list is on looks there first (places.js,
+// optional); a site that isn't on it still finds the person's own notes.
 function siteForSession(sess) {
   if (!sess) return null;
+  const shared = (typeof placesSiteForJob === 'function') ? placesSiteForJob(sess) : null;
+  if (shared) return shared;
   const linked = sess.siteId ? siteById(sess.siteId) : null;
   if (linked) return linked;
   const parts = splitSiteSnapshot(sess.site);
@@ -123,6 +127,7 @@ function seedClientsSitesFromSessions() {
   const now = new Date().toISOString();
   let added = false;
   state.sessions.forEach(sess => {
+    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it
     const raw = String(sess && sess.site || '').trim();
     if (!raw) return;
     const key = raw.toLowerCase();
@@ -147,7 +152,8 @@ function siteById(id) { return state.sites.find(s => s.id === id) || null; }
 function clientNameForSession(sess) {
   if (!sess || !sess.clientId) return '';
   const c = clientById(sess.clientId);
-  return c ? c.name : '';
+  if (c) return c.name;
+  return (typeof placesClientName === 'function') ? placesClientName(sess) : '';   // V176
 }
 function sitesForClient(clientId) {
   return state.sites
@@ -224,6 +230,27 @@ function ensureSite(clientId, name) {
   return site;
 }
 
+// V176: the client and site links for a job being made — by New job, Move to a new
+// job, Duplicate and an import. The business's shared list when it is on (4A:
+// anything new goes there, 1A), else the person's own, exactly as before:
+//   • client + site → client created, site created under it
+//   • client only   → client created, no site (a site can be added later)
+//   • site only     → orphan site with no client (the Unassigned group)
+function jobPlaceRefs(businessId, clientName, siteName) {
+  const org = (typeof placesOrgOf === 'function') ? placesOrgOf(businessId) : '';
+  if (org) return placesLearn(org, clientName, siteName);
+  let clientRec = null, siteRec = null;
+  if (clientName && siteName) {
+    clientRec = ensureClient(clientName);
+    if (clientRec) siteRec = ensureSite(clientRec.id, siteName);
+  } else if (clientName) {
+    clientRec = ensureClient(clientName);
+  } else if (siteName) {
+    siteRec = ensureOrphanSite(siteName);
+  }
+  return { clientId: clientRec ? clientRec.id : '', siteId: siteRec ? siteRec.id : '' };
+}
+
 // v20: Non-destructive rebuild of the Clients/Sites lists from every session's
 // stored `site` snapshot. Unlike seedClientsSitesFromSessions() (which only
 // runs once, on a totally empty install), this is a user-triggered action that
@@ -240,6 +267,7 @@ function ensureSite(clientId, name) {
 function rebuildClientsFromSessions() {
   let added = 0;
   state.sessions.forEach(sess => {
+    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it
     const snap = String(sess && sess.site || '').trim();
     if (!snap) return;
     let clientName, siteName;
