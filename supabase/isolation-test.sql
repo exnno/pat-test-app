@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V177: CHECKS 40a–40c NEED supabase/v177-shared-setup.sql RUN FIRST (40a names it
+-- if not). With a test multi-pick in A's business's shared setup: B outside it can't
+-- read, add, change, remove or share; B made an Engineer there reads it and changes
+-- nothing; then B's place is put back and only the test's own entry removed.
 -- V176: CHECKS 39a–39c NEED supabase/v176-shared-lists.sql RUN FIRST (39a names it
 -- if not). With a test client on A's business's shared list: B outside it can't read,
 -- add, write notes, rename or remove; B made an Engineer there reads it, adds a site
@@ -156,6 +160,7 @@ declare
   r172 text; max172 bigint; c172 text; e172 bigint; -- V172
   r173 text; c173 text; q173 uuid; seat0 bigint; -- V173
   c176 text; p176 uuid; m176 public.memberships; -- V176
+  c177 text; p177 uuid; m177 public.memberships; -- V177
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
@@ -2219,6 +2224,58 @@ begin
       select count(*) into k from public.business_places where name ilike 'iso-test-v176%';
       res := res || array['39c|out of the business, B sees nothing; the test''s own entries gone|'
         || case when k = 0 and n = 0 and public.member_role(own_a, b) is not distinct from m176.role then 'PASS|' else 'FAIL|' || k || ' left, sees ' || n end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V177: shared setup (40a–40c)
+  if to_regprocedure('public.business_kit(text)') is null then
+    res := res || array['40a|someone outside the business can''t see or change its shared setup|FAIL|run supabase/v177-shared-setup.sql first'];
+  else
+    c177 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null then
+      res := res || array['40a|someone outside the business can''t see or change its shared setup|INCONCLUSIVE|A has no business of A''s own'];
+    else
+      select * into m177 from public.memberships where org_id = own_a and user_id = b;   -- B's place, whole
+      delete from public.memberships where org_id = own_a and user_id = b;
+      -- Put in directly: A's six multi-picks may be full, and no real one is touched.
+      insert into public.business_kit (org_id, kind, name, key, doc)
+        values (own_a, 'multi', 'iso-test-v177', 'iso-test-v177', '{"items":["Lead","PC"]}') returning id into p177;
+      -- 40a: B outside.
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into k from jsonb_array_elements(public.business_kit() -> 'rows') x where x ->> 'o' = own_a::text;
+      if k <> 0 then c177 := c177 || ' sees ' || k; end if;
+      begin select count(*) into n from public.business_kit; c177 := c177 || ' table open'; exception when others then null; end;
+      begin perform public.kit_save(own_a, null, 'multi', 'iso-test-v177 b', '{"items":["x"]}'); c177 := c177 || ' added'; exception when others then null; end;
+      begin perform public.kit_save(own_a, p177, 'multi', 'iso-test-v177 x', '{"items":["x"]}', 1); c177 := c177 || ' changed'; exception when others then null; end;
+      begin perform public.kit_remove(own_a, p177); c177 := c177 || ' removed'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['40a|someone outside the business can''t see or change its shared setup|'
+        || case when c177 = '' then 'PASS|' else 'FAIL|' || c177 end];
+      -- 40b: B an Engineer: reads it, changes nothing.
+      c177 := '';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      execute 'set local role authenticated';
+      select count(*) into k from jsonb_array_elements(public.business_kit() -> 'rows') x where x ->> 'id' = p177::text;
+      if k <> 1 then c177 := c177 || ' can''t read it'; end if;
+      begin perform public.kit_save(own_a, null, 'multi', 'iso-test-v177 b', '{"items":["x"]}'); c177 := c177 || ' added'; exception when others then null; end;
+      begin perform public.kit_save(own_a, p177, 'multi', 'iso-test-v177 x', '{"items":["x"]}', 1); c177 := c177 || ' changed'; exception when others then null; end;
+      begin perform public.kit_usual(own_a, p177); c177 := c177 || ' usual'; exception when others then
+        if sqlerrm <> 'patgo_place_role' then c177 := c177 || ' usual: ' || sqlerrm; end if; end;
+      begin perform public.kit_remove(own_a, p177); c177 := c177 || ' removed'; exception when others then null; end;
+      begin perform public.kit_share(own_a, '[{"kind":"multi","name":"iso-test-v177 s","doc":{"items":["y"]}}]'); c177 := c177 || ' shared'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['40b|an Engineer reads the shared setup and changes none of it|'
+        || case when c177 = '' then 'PASS|' else 'FAIL|' || c177 end];
+      -- 40c: everything put back.
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m177.org_id is not null then insert into public.memberships select (m177).*; end if;
+      delete from public.business_kit where org_id = own_a and name like 'iso-test-v177%';
+      select count(*) into k from public.business_kit where name like 'iso-test-v177%';
+      res := res || array['40c|B''s place put back; the test''s own entry gone|'
+        || case when k = 0 and public.member_role(own_a, b) is not distinct from m177.role then 'PASS|' else 'FAIL|' || k || ' left' end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
