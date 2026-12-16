@@ -9,6 +9,11 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V176: CHECKS 39a–39c NEED supabase/v176-shared-lists.sql RUN FIRST (39a names it
+-- if not). With a test client on A's business's shared list: B outside it can't read,
+-- add, write notes, rename or remove; B made an Engineer there reads it, adds a site
+-- and writes its notes, but can't rename, remove or share; then B's place is put back,
+-- B sees nothing again, and only the test's own entries are removed.
 -- V173: CHECKS 38a–38c NEED supabase/v173-delete-requests.sql RUN FIRST (38a names
 -- it if not). With A's job in A's own business, B outside it and then B an Engineer
 -- can't ask to delete it; B made Office asks, can't decide it or read the request
@@ -150,6 +155,7 @@ declare
   r171 text; max171 bigint; c171 text; -- V171
   r172 text; max172 bigint; c172 text; e172 bigint; -- V172
   r173 text; c173 text; q173 uuid; seat0 bigint; -- V173
+  c176 text; p176 uuid; m176 public.memberships; -- V176
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
@@ -2154,6 +2160,65 @@ begin
       select k + count(*) into k from public.job_delete_requests where session_id like 'iso-test-v173-%';
       res := res || array['38c|A''s test job and its requests gone, B''s place put back|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from r173 then 'PASS|' else 'FAIL|' || k || ' left' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V176: shared lists (39a–39c)
+  if to_regprocedure('public.business_places()') is null then
+    res := res || array['39a|someone outside the business can''t see or change its shared list|FAIL|run supabase/v176-shared-lists.sql first'];
+  else
+    c176 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null then
+      res := res || array['39a|someone outside the business can''t see or change its shared list|INCONCLUSIVE|A has no business of A''s own'];
+    else
+      select * into m176 from public.memberships where org_id = own_a and user_id = b;   -- B's place, whole
+      delete from public.memberships where org_id = own_a and user_id = b;
+      perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      p176 := (public.place_add(own_a, 'iso-test-v176', 'iso-test-v176 site') ->> 'site')::uuid;
+      execute 'reset role';
+      -- 39a: B outside.
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into k from jsonb_array_elements(public.business_places()) x where x ->> 'o' = own_a::text;
+      if k <> 0 then c176 := c176 || ' sees ' || k; end if;
+      begin select count(*) into n from public.business_places; c176 := c176 || ' table open'; exception when others then null; end;
+      begin perform public.place_add(own_a, 'iso-test-v176 b', ''); c176 := c176 || ' added'; exception when others then null; end;
+      begin perform public.place_notes(own_a, p176, 'x', ''); c176 := c176 || ' wrote notes'; exception when others then null; end;
+      begin perform public.place_edit(own_a, p176, 'iso-test-v176 x'); c176 := c176 || ' renamed'; exception when others then null; end;
+      begin perform public.place_remove(own_a, p176); c176 := c176 || ' removed'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['39a|someone outside the business can''t see or change its shared list|'
+        || case when c176 = '' then 'PASS|' else 'FAIL|' || c176 end];
+      -- 39b: B an Engineer: reads, adds, writes notes; never renames, removes or shares.
+      c176 := '';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      execute 'set local role authenticated';
+      begin perform public.place_add(own_a, 'ISO-test-v176', 'iso-test-v176 two');
+      exception when others then c176 := c176 || ' add ' || sqlerrm; end;
+      begin perform public.place_notes(own_a, p176, 'iso door', '');
+      exception when others then c176 := c176 || ' notes ' || sqlerrm; end;
+      select count(*) into k from jsonb_array_elements(public.business_places()) x
+        where x ->> 'o' = own_a::text and x ->> 'n' ilike 'iso-test-v176%';
+      if k <> 3 then c176 := c176 || ' sees ' || k || ' of 3'; end if;
+      begin perform public.place_edit(own_a, p176, 'iso-test-v176 x'); c176 := c176 || ' renamed'; exception when others then null; end;
+      begin perform public.place_remove(own_a, p176); c176 := c176 || ' removed'; exception when others then null; end;
+      begin perform public.places_share(own_a, '[{"name":"iso-test-v176 s"}]'::jsonb); c176 := c176 || ' shared'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['39b|an Engineer reads the list, adds and writes notes — never renames, removes or shares|'
+        || case when c176 = '' then 'PASS|' else 'FAIL|' || c176 end];
+      -- 39c: everything put back.
+      delete from public.memberships where org_id = own_a and user_id = b;
+      execute 'set local role authenticated';
+      select count(*) into n from jsonb_array_elements(public.business_places()) x where x ->> 'o' = own_a::text;
+      execute 'reset role';
+      if m176.org_id is not null then insert into public.memberships select (m176).*; end if;
+      delete from public.business_places where org_id = own_a and name ilike 'iso-test-v176%';
+      select count(*) into k from public.business_places where name ilike 'iso-test-v176%';
+      res := res || array['39c|out of the business, B sees nothing; the test''s own entries gone|'
+        || case when k = 0 and n = 0 and public.member_role(own_a, b) is not distinct from m176.role then 'PASS|' else 'FAIL|' || k || ' left, sees ' || n end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
