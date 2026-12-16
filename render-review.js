@@ -1681,7 +1681,10 @@ function renderCloudRowHTML(j, cj) {
   const on = !!sel[j.key];
   const counts = [];
   if (j.items !== null && j.items !== undefined) counts.push(`${j.items} item${j.items === 1 ? '' : 's'}`);
-  if (j.fails) counts.push(`<span class="fail-text">${j.fails} fail${j.fails === 1 ? '' : 's'}</span>`);
+  // V175.2: pass and fail as on the phone's card. The cloud keeps items and fails; an
+  // item is a pass or a fail and nothing else, so the passes are the rest.
+  if (Number.isFinite(j.items) && Number.isFinite(j.fails) && j.items >= j.fails) counts.push(`<span class="pass-text">${j.items - j.fails} pass</span>`);
+  if (Number.isFinite(j.fails)) counts.push(`<span class="fail-text">${j.fails} fail</span>`);
   if (j.photos) counts.push(`<span class="photo-text">${icon('camera')} ${j.photos}</span>`);
   const meta = [j.client ? escapeHTML(j.client) : ''].concat(counts).filter(Boolean).join(' · ');
   const tags = [];

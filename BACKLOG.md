@@ -86,7 +86,8 @@ certificate (R4), then Teams v2.
 - The "Last 30 days — in the cloud" group is not in the months (R86 4A): the filters can't sort a summary, which
   has no export status.
 - Searching this phone does not search the drift summaries (R86 5A): the link goes to the Cloud tab.
-- A client-only job's title is its client's name, shown once (the Cloud tab's row shows it twice — left as is).
+- (Closed by V175.2) A client-only job hid its client on the phone while the Cloud tab showed it: now shown everywhere.
+- V175.2: a job with no client saved has no name on line 2 — none is made up (add it in Job settings → Client).
 
 ### V174 residuals (known, accepted)
 - The offline guard at the top of driftAfterSync is a second guard: syncVerifyJobs already answers null with

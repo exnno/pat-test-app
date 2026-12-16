@@ -137,9 +137,16 @@ function _driftListLoad() {
     if (!v || typeof v !== 'object' || !Array.isArray(v.jobs)) return { u: '', jobs: [] };
     const jobs = v.jobs.filter(j => j && (typeof j.id === 'string' || typeof j.id === 'number') && _DRIFT_DAY.test(String(j.d || '')))
       .map(j => ({ id: String(j.id), at: String(j.at || ''), t: String(j.t || ''), c: String(j.c || ''), d: String(j.d),
-        n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, p: Number.isFinite(j.p) ? j.p : null, cert: String(j.cert || ''), lk: !!j.lk }));
+        n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, p: _driftPass(j), cert: String(j.cert || ''), lk: !!j.lk }));
     return { u: String(v.u || ''), jobs };
   } catch (e) { return { u: '', jobs: [] }; }
+}
+
+// V175.2: a job moved before V175.1 has no pass count stored. An item is a pass or a
+// fail and nothing else, so it is the rest of them (null when the figures don't add up).
+function _driftPass(j) {
+  if (Number.isFinite(j.p)) return j.p;
+  return Number.isFinite(j.n) && Number.isFinite(j.f) && j.n >= j.f ? j.n - j.f : null;
 }
 
 function _driftListSave(list) {
@@ -283,12 +290,11 @@ function driftGroupHTML() {
   const jobs = driftShown();
   if (!jobs.length) return '';
   const cards = jobs.map((j) => {
-    // V175.1: the same lines as the phone's card — client; items · pass · fail (the pass count
-    // is left out for a job moved before it was kept).
+    // V175.1: the same lines as the phone's card — client; items · pass · fail.
     const dsplit = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.t) : { client: '', site: j.t };
     const dtitle = dsplit.site || j.t;
     const dclient = j.c || dsplit.client;
-    const meta = [dclient && dclient.toLowerCase() !== dtitle.toLowerCase() ? escapeHTML(dclient) : '', `${j.n} item${j.n === 1 ? '' : 's'}`,
+    const meta = [dclient ? escapeHTML(dclient) : '', `${j.n} item${j.n === 1 ? '' : 's'}`,
       j.p !== null && j.p !== undefined ? `<span class="pass-text">${j.p} pass</span>` : '',
       `<span class="fail-text">${j.f} fail</span>`].filter(Boolean).join(' · ');
     const tag = j.cert ? `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.cert)}</span>`

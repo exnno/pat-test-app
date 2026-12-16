@@ -1504,8 +1504,9 @@ function renderSessionsListAreaHTML() {
       const title = split.site || s.name || s.site || 'Untitled job';
       let clientName = '';
       try { clientName = (typeof clientNameForSession === 'function' ? clientNameForSession(s) : '') || split.client || ''; } catch (e) { clientName = split.client || ''; }
-      // A job made for a client alone has the client's name as its site: show it once.
-      if (clientName && clientName.trim().toLowerCase() === title.trim().toLowerCase()) clientName = '';
+      // V175.2: shown even when it is the same as the title (a job made for a client
+      // alone) — as the Cloud tab does. V175 hid it here, so the same job lost its
+      // business name on the phone and kept it in the cloud.
       const meta = [clientName ? escapeHTML(clientName) : '', `${s.items.length} item${s.items.length === 1 ? '' : 's'}`,
         `<span class="pass-text">${passes} pass</span>`, `<span class="fail-text">${fails} fail</span>`]
         .filter(Boolean).join(' · ') + photoMeta;
