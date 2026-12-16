@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V174';",   // V174: re-pointed.   // V173: re-pointed.   // V172: re-pointed.   // V171: re-pointed.   // V170: re-pointed.   // V169: re-pointed.   // V168: re-pointed.   // V167: re-pointed.   // V166: re-pointed.   // V165: re-pointed.   // V164: re-pointed.   // V163: re-pointed. V162: re-pointed. V161: re-pointed. V160: re-pointed. V159: re-pointed. V158: re-pointed. V157: re-pointed. V156: re-pointed
+    from: "const APP_VERSION = 'V175';",   // V175: re-pointed.     // V174: re-pointed.   // V173: re-pointed.   // V172: re-pointed.   // V171: re-pointed.   // V170: re-pointed.   // V169: re-pointed.   // V168: re-pointed.   // V167: re-pointed.   // V166: re-pointed.   // V165: re-pointed.   // V164: re-pointed.   // V163: re-pointed. V162: re-pointed. V161: re-pointed. V160: re-pointed. V159: re-pointed. V158: re-pointed. V157: re-pointed. V156: re-pointed
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V172</strong> &middot; November 2026</p>',   // V174: V171 rolled off — the oldest is V172 (116j).   // V173: V170 rolled off — the oldest is V171 (115j).   // V172: V169 rolled off — the oldest is V170 (114j).   // V171: V168 rolled off — the oldest is V169 (112g).   // V170: V167 rolled off — the oldest is V168 (111f).   // V169: V166 rolled off — the oldest is V167 (109f).   // V168: V165 rolled off — the oldest is V166 (108f).   // V167: V164 rolled off — the oldest is V165 (106f).   // V166: V163 rolled off — the oldest is V164 (105f).   // V165: V162 rolled off — the oldest is V163 (104f).   // V164: V161 rolled off — the oldest is V162 (103f).   // V163: V160 rolled off — the oldest is V161 (102f). V162: V159 rolled off — the oldest is V160 (101f). V161: V158 rolled off — the oldest is V159 (100f). V160: V157 rolled off — the oldest is V158 (99f). V159: V156 rolled off — the oldest is V157 (98f). V158: V155 rolled off — the oldest is V156 (97e). V157: V154 rolled off — the oldest is V155 (96e). V156: V153 rolled off — the oldest is V154 (95e). V155: V152 rolled off — the oldest is V153 (94e).   // V151: V148 rolled off — the oldest is V149. V152: V149 rolled off — the oldest is V150. V153: V150 rolled off — the oldest is V151. V154: V151 rolled off — the oldest is V152
+    from: '        <p><strong>V173</strong> &middot; November 2026</p>',   // V175: V172 rolled off — the oldest is V173 (117j).     // V174: V171 rolled off — the oldest is V172 (116j).   // V173: V170 rolled off — the oldest is V171 (115j).   // V172: V169 rolled off — the oldest is V170 (114j).   // V171: V168 rolled off — the oldest is V169 (112g).   // V170: V167 rolled off — the oldest is V168 (111f).   // V169: V166 rolled off — the oldest is V167 (109f).   // V168: V165 rolled off — the oldest is V166 (108f).   // V167: V164 rolled off — the oldest is V165 (106f).   // V166: V163 rolled off — the oldest is V164 (105f).   // V165: V162 rolled off — the oldest is V163 (104f).   // V164: V161 rolled off — the oldest is V162 (103f).   // V163: V160 rolled off — the oldest is V161 (102f). V162: V159 rolled off — the oldest is V160 (101f). V161: V158 rolled off — the oldest is V159 (100f). V160: V157 rolled off — the oldest is V158 (99f). V159: V156 rolled off — the oldest is V157 (98f). V158: V155 rolled off — the oldest is V156 (97e). V157: V154 rolled off — the oldest is V155 (96e). V156: V153 rolled off — the oldest is V154 (95e). V155: V152 rolled off — the oldest is V153 (94e).   // V151: V148 rolled off — the oldest is V149. V152: V149 rolled off — the oldest is V150. V153: V150 rolled off — the oldest is V151. V154: V151 rolled off — the oldest is V152
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,8 +6124,8 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Old jobs move to the cloud by themselves.</strong>",   // V174: welcome rolled (one line) — re-aimed; 116j pins it.   // V173: welcome rolled (one line) — re-aimed; 115j pins it.   // V172: welcome rolled (one line) — re-aimed; 114j pins it.     // V171: welcome rolled (one line) — re-aimed; 112g pins it.   // V170: welcome rolled (one line) — re-aimed; 111f pins it.   // V169: welcome rolled (one line) — re-aimed; 109f pins it.   // V168: welcome rolled (one line) — re-aimed; 108f pins it.   // V167: welcome rolled (one line) — re-aimed; 106f pins it.   // V166: welcome rolled (one line) — re-aimed; 105f pins it.   // V165: welcome rolled (one line) — re-aimed; 104f pins it.   // V164: welcome rolled (one line) — re-aimed; 103f pins it.   // V163: welcome rolled (two lines) — re-aimed at the first; 102f pins it. V157: welcome rolled (two lines) — re-aimed at the first; 96e pins it.   // V156: welcome rolled (two lines) — re-aimed at the first; 95e pins it.   // V155: welcome rolled (two lines) — re-aimed at the first; 94e pins it.   // V150: welcome rolled (one line) — re-aimed at it; 89e pins it. V151: no welcome — 90e pins it. V152: no welcome — 91e pins it. V153: no welcome — 92c pins it.
-    to:   "<li hidden><strong>Old jobs move to the cloud by themselves.</strong>",
+    from: "<li><strong>The Jobs list now looks like the Cloud tab.</strong>",   // V175: welcome rolled (one line) — re-aimed; 117j pins it.     // V174: welcome rolled (one line) — re-aimed; 116j pins it.   // V173: welcome rolled (one line) — re-aimed; 115j pins it.   // V172: welcome rolled (one line) — re-aimed; 114j pins it.     // V171: welcome rolled (one line) — re-aimed; 112g pins it.   // V170: welcome rolled (one line) — re-aimed; 111f pins it.   // V169: welcome rolled (one line) — re-aimed; 109f pins it.   // V168: welcome rolled (one line) — re-aimed; 108f pins it.   // V167: welcome rolled (one line) — re-aimed; 106f pins it.   // V166: welcome rolled (one line) — re-aimed; 105f pins it.   // V165: welcome rolled (one line) — re-aimed; 104f pins it.   // V164: welcome rolled (one line) — re-aimed; 103f pins it.   // V163: welcome rolled (two lines) — re-aimed at the first; 102f pins it. V157: welcome rolled (two lines) — re-aimed at the first; 96e pins it.   // V156: welcome rolled (two lines) — re-aimed at the first; 95e pins it.   // V155: welcome rolled (two lines) — re-aimed at the first; 94e pins it.   // V150: welcome rolled (one line) — re-aimed at it; 89e pins it. V151: no welcome — 90e pins it. V152: no welcome — 91e pins it. V153: no welcome — 92c pins it.
+    to:   "<li hidden><strong>The Jobs list now looks like the Cloud tab.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (112g)",
   },
   {
@@ -8619,7 +8619,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V174';",   // V174: re-aimed.   // V173: re-aimed.   // V172: re-aimed.     // V171: re-aimed.   // V170: re-aimed.   // V169: re-aimed.   // V168: re-aimed.   // V167: re-aimed.   // V166: re-aimed.   // V165: re-aimed.   // V164: re-aimed.   // V163: re-aimed. V157: re-aimed. V156: re-aimed. V155: re-aimed.   // V145: re-aimed. V146: re-aimed. V147: re-aimed. V148: no welcome — anchor stays. V149: re-aimed. V150: re-aimed.
+    from: "const WELCOME_VERSION = 'V175';",   // V175: re-aimed.     // V174: re-aimed.   // V173: re-aimed.   // V172: re-aimed.     // V171: re-aimed.   // V170: re-aimed.   // V169: re-aimed.   // V168: re-aimed.   // V167: re-aimed.   // V166: re-aimed.   // V165: re-aimed.   // V164: re-aimed.   // V163: re-aimed. V157: re-aimed. V156: re-aimed. V155: re-aimed.   // V145: re-aimed. V146: re-aimed. V147: re-aimed. V148: no welcome — anchor stays. V149: re-aimed. V150: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (96e)",
   },
@@ -8635,8 +8635,8 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Turn it off in Settings &rarr; Phone Storage.</li>\n",   // V174: one line — re-aimed at its end; 116j counts one.   // V173: one line — re-aimed at its end; 115j counts one.   // V172: one line — re-aimed at its end; 114j counts one.     // V170: one line — re-aimed at its end; 111f counts one.   // V169: one line — re-aimed at its end; 109f counts one.   // V168: one line — re-aimed at its end; 108f counts one.   // V167: one line — re-aimed at its end; 106f counts one.   // V166: one line — re-aimed at its end; 105f counts one.   // V165: one line — re-aimed at its end; 104f counts one.   // V164: one line — re-aimed at its end; 103f counts one.   // V163: two lines — re-aimed at the second's end. V157: two lines — re-aimed at the second's end; still caught by the count. V156: two lines — re-aimed at the second's end; still caught by the count.
-    to:   "then Delete this job.</li>\n        <li><strong>More.</strong> And more.</li>\n",
+    from: "carry the same words to the cloud with one tap.</li>\n",   // V175: one line — re-aimed at its end; 117j counts one.     // V174: one line — re-aimed at its end; 116j counts one.   // V173: one line — re-aimed at its end; 115j counts one.   // V172: one line — re-aimed at its end; 114j counts one.     // V170: one line — re-aimed at its end; 111f counts one.   // V169: one line — re-aimed at its end; 109f counts one.   // V168: one line — re-aimed at its end; 108f counts one.   // V167: one line — re-aimed at its end; 106f counts one.   // V166: one line — re-aimed at its end; 105f counts one.   // V165: one line — re-aimed at its end; 104f counts one.   // V164: one line — re-aimed at its end; 103f counts one.   // V163: two lines — re-aimed at the second's end. V157: two lines — re-aimed at the second's end; still caught by the count. V156: two lines — re-aimed at the second's end; still caught by the count.
+    to:   "carry the same words to the cloud with one tap.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (111f)",
   },
   {
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "        <p class=\"muted\">Recently deleted: a job deleted from the cloud waits there for 30 days",   // V174: V171's rolled off — re-aimed at V172's, the oldest now (116j).   // V173: V170's rolled off — re-aimed at V171's, the oldest now (115j).   // V172: V169's rolled off — re-aimed at V170's, the oldest now (114j).     // V171: V168's rolled off — re-aimed at V169's, the oldest now (112g).   // V170: V167's rolled off — re-aimed at V168's, the oldest now (111f).   // V169: V166's rolled off — re-aimed at V167's, the oldest now (109f).   // V168: V165's rolled off — re-aimed at V166's, the oldest now (108f).   // V167: V164's rolled off — re-aimed at V165's, the oldest now (106f).   // V166: V163's rolled off — re-aimed at V164's, the oldest now (105f).   // V165: V162's rolled off — re-aimed at V163's, the oldest now (102f).   // V164: V161's rolled off — re-aimed at V162's, the oldest now (101f).   // V163: V160's rolled off — re-aimed at V161's, the oldest now (100f). V162: V159's rolled off — re-aimed at V160's, the oldest now (99f). V161: V158's rolled off — re-aimed at V159's, the oldest now (98f). V160: V157's rolled off — re-aimed at V158's, the oldest now (97d). V159: V156's rolled off — re-aimed at V157's, the oldest now (98f). V158: V155's rolled off — re-aimed at V156's, the oldest now (97e). V157: V154's rolled off — re-aimed at V155's, the oldest now (96e). V156: V153's rolled off — re-aimed at V154's, the oldest now (95e). V155: V152's rolled off — re-aimed at V153's, the oldest now (94e).   // V154: V151's rolled off — re-aimed at V152's, the oldest now (94e). V151: V148's line rolled off — re-aimed at V151's (90e). V152: V149's rolled off — re-aimed at V150's, the oldest now (91e). V153: V150's rolled off — re-aimed at V151's, the oldest now (94e)
+    from: "        <p class=\"muted\">Delete requests: a Team leader or the Office can ask",   // V175: V172's rolled off — re-aimed at V173's, the oldest now (117j).     // V174: V171's rolled off — re-aimed at V172's, the oldest now (116j).   // V173: V170's rolled off — re-aimed at V171's, the oldest now (115j).   // V172: V169's rolled off — re-aimed at V170's, the oldest now (114j).     // V171: V168's rolled off — re-aimed at V169's, the oldest now (112g).   // V170: V167's rolled off — re-aimed at V168's, the oldest now (111f).   // V169: V166's rolled off — re-aimed at V167's, the oldest now (109f).   // V168: V165's rolled off — re-aimed at V166's, the oldest now (108f).   // V167: V164's rolled off — re-aimed at V165's, the oldest now (106f).   // V166: V163's rolled off — re-aimed at V164's, the oldest now (105f).   // V165: V162's rolled off — re-aimed at V163's, the oldest now (102f).   // V164: V161's rolled off — re-aimed at V162's, the oldest now (101f).   // V163: V160's rolled off — re-aimed at V161's, the oldest now (100f). V162: V159's rolled off — re-aimed at V160's, the oldest now (99f). V161: V158's rolled off — re-aimed at V159's, the oldest now (98f). V160: V157's rolled off — re-aimed at V158's, the oldest now (97d). V159: V156's rolled off — re-aimed at V157's, the oldest now (98f). V158: V155's rolled off — re-aimed at V156's, the oldest now (97e). V157: V154's rolled off — re-aimed at V155's, the oldest now (96e). V156: V153's rolled off — re-aimed at V154's, the oldest now (95e). V155: V152's rolled off — re-aimed at V153's, the oldest now (94e).   // V154: V151's rolled off — re-aimed at V152's, the oldest now (94e). V151: V148's line rolled off — re-aimed at V151's (90e). V152: V149's rolled off — re-aimed at V150's, the oldest now (91e). V153: V150's rolled off — re-aimed at V151's, the oldest now (94e)
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v174';",   // V174: re-aimed (→ 116j).   // V173: re-aimed (→ 115j).   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
+    from: "const CACHE_VERSION = 'pat-v175';",   // V175: re-aimed (→ 117j).     // V174: re-aimed (→ 116j).   // V173: re-aimed (→ 115j).   // V172: re-aimed (→ 114j).     // V171.1: re-aimed (→ 113c).   // V171: re-aimed (→ 112g).   // V170: re-aimed (→ 111f).   // V169.2: re-aimed. V169.1: re-aimed (→ 110d). V169: re-aimed (→ 109f).   // V168: re-aimed (→ 108f).   // V167.1: re-aimed (→ 106f 107d).   // V167: re-aimed (→ 106f).   // V166: re-aimed (→ 105f).   // V165: re-aimed (→ 104f).   // V164: re-aimed (→ 103f).   // V163: re-aimed (→ 102f). V162: re-aimed (→ 101f). V161: re-aimed (→ 100f). V160: re-aimed (→ 99f). V159: re-aimed (→ 98f). V158: re-aimed (→ 97e). V157: re-aimed (→ 96e). V156: re-aimed (→ 95e). V155: re-aimed (→ 94e).   // V145: re-aimed (→ 84e). V146: re-aimed (→ 85e). V147: re-aimed (→ 86e). V148: re-aimed (→ 87e). V149: re-aimed (→ 88e). V150: re-aimed (→ 89e). V151: re-aimed (→ 90e). V152: re-aimed (→ 91e) — main carried a hand-made 'pat-v151.1' between them. V153: re-aimed (→ 92c).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -12773,8 +12773,8 @@ const MUTATIONS = [
   {
     name: "M1803 (V154) a job's date goes back onto the Jobs list raw",
     file: "render-core.js",
-    from: "<div class=\"session-meta\">${escapeHTML(formatDate(s.date))} · ${s.items.length} items",
-    to:   "<div class=\"session-meta\">${formatDate(s.date)} · ${s.items.length} items",
+    from: "<span class=\"cloud-date\">${escapeHTML(formatDate(s.date))}</span>",   // V175: the date moved onto the title line (R86 1B) — re-aimed.  
+    to:   "<span class=\"cloud-date\">${formatDate(s.date)}</span>",
     why:  "formatDate hands anything that isn't a date back as it was (93a)",
   },
   {
@@ -17132,6 +17132,238 @@ const MUTATIONS = [
     from: "  './drift.js',          // V174\n",
     to:   "",
     why:  "V174 \u2014 offline-first: every app file in the cache (116j)",
+  },
+  // ---- V175 (R86): the phone's Jobs list takes the Cloud tab's design. Group 117 + M2426–M2458. ----
+  {
+    name: "M2426 (V175) a phone card's title is the whole 'Client \u2014 Site' snapshot again",
+    file: "render-core.js",
+    from: "const title = split.site || s.name || s.site || 'Untitled job';",
+    to:   "const title = s.site || s.name || 'Untitled job';",
+    why:  "V175 \u2014 R86 1B: the site is the title, the client moves to line two (117a)",
+  },
+  {
+    name: "M2427 (V175) the client is dropped from the card's second line",
+    file: "render-core.js",
+    from: "const meta = [clientName ? escapeHTML(clientName) : '', ",
+    to:   "const meta = ['', ",
+    why:  "V175 \u2014 R86 1B: client \u00b7 items \u00b7 pass \u00b7 fail (117a)",
+  },
+  {
+    name: "M2428 (V175) the pass count is dropped from the card",
+    file: "render-core.js",
+    from: "`<span class=\"pass-text\">${passes} pass</span>`, ",
+    to:   "",
+    why:  "V175 \u2014 R86 1B: the pass count is kept (117a)",
+  },
+  {
+    name: "M2429 (V175) a certificate number is not shown on the card",
+    file: "render-core.js",
+    from: "const lockTag = s.certNo ?",
+    to:   "const lockTag = false ?",
+    why:  "V175 \u2014 R86 1B: Certificate X in the tag line (117b)",
+  },
+  {
+    name: "M2430 (V175) a locked job with no certificate shows no tag",
+    file: "render-core.js",
+    from: ": (s.locked ? `<span class=\"cloud-cert session-lock-tag\"",
+    to:   ": (false ? `<span class=\"cloud-cert session-lock-tag\"",
+    why:  "V175 \u2014 R86 1B: Locked in the tag line (117b)",
+  },
+  {
+    name: "M2431 (V175) the export badge leaves the tag line",
+    file: "render-core.js",
+    from: "[lockTag, exportBadge].filter(Boolean)",
+    to:   "[lockTag].filter(Boolean)",
+    why:  "V175 \u2014 R86 1B: the export status is one of the tags (117b)",
+  },
+  {
+    name: "M2432 (V175) the retest chip is dropped from the card",
+    file: "render-core.js",
+    from: "            ${retestChip}\n            ${itemBadge}",
+    to:   "            ${itemBadge}",
+    why:  "V175 \u2014 the retest chase chip stays on the card (117b)",
+  },
+  {
+    name: "M2433 (V175) Copy CSV is dropped from the card",
+    file: "render-core.js",
+    from: "data-action=\"copy-session\" data-arg=\"${escapeHTML(s.id)}\" aria-label=\"Copy CSV\"",
+    to:   "data-action=\"copy-sessionX\" data-arg=\"${escapeHTML(s.id)}\" aria-label=\"Copy CSV\"",
+    why:  "V175 \u2014 R86 2C: the three buttons stay (117a)",
+  },
+  {
+    name: "M2434 (V175) Share is dropped from the card",
+    file: "render-core.js",
+    from: "data-action=\"export-session\" data-arg=\"${escapeHTML(s.id)}\" data-export=",
+    to:   "data-action=\"export-sessionX\" data-arg=\"${escapeHTML(s.id)}\" data-export=",
+    why:  "V175 \u2014 R86 2C: the three buttons stay (117a)",
+  },
+  {
+    name: "M2435 (V175) Delete is dropped from the card",
+    file: "render-core.js",
+    from: "data-action=\"delete-session\" data-arg=\"${escapeHTML(s.id)}\" data-delete-session=",
+    to:   "data-action=\"delete-sessionX\" data-arg=\"${escapeHTML(s.id)}\" data-delete-session=",
+    why:  "V175 \u2014 R86 2C: Delete is only on the card (117a)",
+  },
+  {
+    name: "M2436 (V175) months show when sorted by name",
+    file: "render-core.js",
+    from: "!queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc');",
+    to:   "!queryTrimmed);",
+    why:  "V175 \u2014 R86 3A: months only on a date sort (117c)",
+  },
+  {
+    name: "M2437 (V175) months show while searching",
+    file: "render-core.js",
+    from: "!queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc');",
+    to:   "state.sort !== 'name_asc' && state.sort !== 'name_desc');",
+    why:  "V175 \u2014 R86 3A: a search is a flat list (117c)",
+  },
+  {
+    name: "M2438 (V175) the locked run's heading never says locked",
+    file: "render-core.js",
+    from: "${(both && first.locked) ? '&middot; locked ' : ''}",
+    to:   "${''}",
+    why:  "V175 \u2014 a month that comes twice must say why (117c)",
+  },
+  {
+    name: "M2439 (V175) 'locked' is said even when every job is locked",
+    file: "render-core.js",
+    from: "(both && first.locked)",
+    to:   "first.locked",
+    why:  "V175 \u2014 nothing to tell apart, nothing said (117c)",
+  },
+  {
+    name: "M2440 (V175) a month's count is one too many",
+    file: "render-core.js",
+    from: "const n = end - runStart;",
+    to:   "const n = end - runStart + 1;",
+    why:  "V175 \u2014 R86 3A: the count is the jobs under the heading (117c)",
+  },
+  {
+    name: "M2441 (V175) the unlocked and locked runs merge into one month",
+    file: "render-core.js",
+    from: "+ '|' + (r.session.locked ? 'L' : 'U');",
+    to:   "+ '|U';",
+    why:  "V175 \u2014 v13's unlocked-first order is kept; the repeat is labelled (117c)",
+  },
+  {
+    name: "M2442 (V175) the month name is one out",
+    file: "render-core.js",
+    from: "parseInt(ym.slice(5, 7), 10) - 1);",
+    to:   "parseInt(ym.slice(5, 7), 10) - 0);",
+    why:  "V175 \u2014 the heading names the right month (117c)",
+  },
+  {
+    name: "M2443 (V175) a job with no date has no heading text",
+    file: "render-core.js",
+    from: "let label = 'No date';",
+    to:   "let label = '';",
+    why:  "V175 \u2014 a dateless job gets its own heading (117c)",
+  },
+  {
+    name: "M2444 (V175) the cloud-search link shows signed out",
+    file: "render-core.js",
+    from: "(queryTrimmed && typeof syncActive === 'function' && syncActive() && typeof renderCloudJobsHTML",
+    to:   "(queryTrimmed && typeof renderCloudJobsHTML",
+    why:  "V175 \u2014 R86 5A: signed out there is no cloud tab (117d)",
+  },
+  {
+    name: "M2445 (V175) the cloud-search link shows with nothing typed",
+    file: "render-core.js",
+    from: "const cloudSearchLink = (queryTrimmed &&",
+    to:   "const cloudSearchLink = (true &&",
+    why:  "V175 \u2014 R86 5A: only after a search (117d)",
+  },
+  {
+    name: "M2446 (V175) the typed words go into the link as markup",
+    file: "render-core.js",
+    from: "for &ldquo;${escapeHTML(queryTrimmed)}&rdquo;",
+    to:   "for &ldquo;${queryTrimmed}&rdquo;",
+    why:  "V175 \u2014 typed text reaches the page only as text (117d)",
+  },
+  {
+    name: "M2447 (V175) the tap doesn't carry the words to the Cloud tab",
+    file: "settings-actions.js",
+    from: "  state.cloudJobs.q = q;\n  if (state.jobsTab === 'cloud') { render(); return; }",
+    to:   "  if (state.jobsTab === 'cloud') { render(); return; }",
+    why:  "V175 \u2014 R86 5A: the same words in the cloud's search (117d)",
+  },
+  {
+    name: "M2448 (V175) the carried words keep their spaces",
+    file: "settings-actions.js",
+    from: "function searchCloudFromPhone() {\n  const q = String(state.sessionsSearchQuery || '').trim();",
+    to:   "function searchCloudFromPhone() {\n  const q = String(state.sessionsSearchQuery || '');",
+    why:  "V175 \u2014 R86 5A: trimmed (117d)",
+  },
+  {
+    name: "M2449 (V175) the cloud-search action runs signed out",
+    file: "settings-actions.js",
+    from: "  if (!q) return;\n  if (typeof syncActive !== 'function' || !syncActive()) return;\n  if (!state.cloudJobs) _cloudReset();",
+    to:   "  if (!q) return;\n  if (!state.cloudJobs) _cloudReset();",
+    why:  "V175 \u2014 signed out there is no cloud tab to go to (117d)",
+  },
+  {
+    name: "M2450 (V175) the cloud-search action isn't wired",
+    file: "dispatch.js",
+    from: "'search-cloud':       () => searchCloudFromPhone(),",
+    to:   "'search-cloud':       () => {},",
+    why:  "V175 \u2014 the link must do something (117d 117j)",
+  },
+  {
+    name: "M2451 (V175) a job's title goes onto the card raw",
+    file: "render-core.js",
+    from: "<span class=\"cloud-title-text\">${escapeHTML(title)}</span>",
+    to:   "<span class=\"cloud-title-text\">${title}</span>",
+    why:  "V175 \u2014 stored text reaches the page only as text (117e)",
+  },
+  {
+    name: "M2452 (V175) a client's name goes onto the card raw",
+    file: "render-core.js",
+    from: "const meta = [clientName ? escapeHTML(clientName) : '',",
+    to:   "const meta = [clientName ? clientName : '',",
+    why:  "V175 \u2014 stored text reaches the page only as text (117e)",
+  },
+  {
+    name: "M2453 (V175) a certificate number goes onto the card raw",
+    file: "render-core.js",
+    from: "Certificate ${escapeHTML(s.certNo)}</span>`\n        : (s.locked",
+    to:   "Certificate ${s.certNo}</span>`\n        : (s.locked",
+    why:  "V175 \u2014 stored text reaches the page only as text (117e)",
+  },
+  {
+    name: "M2454 (V175) the card's title is back to one cut line",
+    file: "styles.css",
+    from: "-webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;",
+    to:   "-webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden;",
+    why:  "V175 \u2014 R86 2C: a narrow card gives the title two lines, never the date's place (117f)",
+  },
+  {
+    name: "M2455 (V175) the card's date can wrap",
+    file: "styles.css",
+    from: ".phone-card .cloud-date { white-space: nowrap;",
+    to:   ".phone-card .cloud-date { white-space: normal;",
+    why:  "V175 \u2014 R86 2C: the date stays on one line (117f)",
+  },
+  {
+    name: "M2456 (V175) a client-only job names the client twice",
+    file: "render-core.js",
+    from: "      if (clientName && clientName.trim().toLowerCase() === title.trim().toLowerCase()) clientName = '';\n",
+    to:   "",
+    why:  "V175 \u2014 a job for a client alone shows it once (117a)",
+  },
+  {
+    name: "M2457 (V175) About loses V175's line",
+    file: "render-help.js",
+    from: "The Jobs list on this phone now looks like the Cloud tab",
+    to:   "Better",
+    why:  "V175 \u2014 the changelog says what changed (117j)",
+  },
+  {
+    name: "M2458 (V175) the date no longer drops under the title on the narrowest phones",
+    file: "styles.css",
+    from: "@media (max-width: 359px) {\n  .phone-card .session-title { flex-wrap: wrap; }",
+    to:   "@media (max-width: 1px) {\n  .phone-card .session-title { flex-wrap: wrap; }",
+    why:  "V175 \u2014 R86 2C: at 320 px the title keeps its width (117f)",
   },
 ];
 
