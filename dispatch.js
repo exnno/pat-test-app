@@ -482,7 +482,9 @@ registerActions({
   // any target that is not settingsItems, so it must be set BEFORE the call, and
   // the call must be to settingsItems.
   'preset-sheet-edit': () => {
+    const org = jobPresets(activeSession()).org;   // V177: the business's are edited on its own page
     state.presetSheetOpen = false;
+    if (org) { kitOpen(org); return; }
     state.presetEditReturnView = 'entry';
     setView('settingsItems');
   },
@@ -1160,6 +1162,19 @@ registerActions({
   },
   'site-dialog-cancel': () => { state.clientsPage.siteDialog = { mode: null, name: '', editingId: null, clientId: null }; render(); },
 
+  // V177: a business's shared setup (kit.js, optional)
+  'kit-open': (arg) => { if (typeof kitOpen === 'function') unsavedLeave(() => kitOpen(arg), () => kitOpen(arg)); },
+  'kit-add': (arg) => { if (typeof kitAdd === 'function') kitAdd(arg); },
+  'kit-edit': (arg) => { if (typeof kitEdit === 'function') kitEdit(arg); },
+  'kit-usual': (arg) => { if (typeof kitUsual === 'function') kitUsual(arg); },
+  'kit-remove': (arg) => { if (typeof kitRemove === 'function') kitRemove(arg); },
+  'kit-save': () => { if (typeof kitSave === 'function') kitSave(); },
+  'kit-theirs': () => { if (typeof kitUseTheirs === 'function') kitUseTheirs(); },
+  'kit-cancel': () => { if (typeof kitEditClose === 'function') kitEditClose(); },
+  'kit-share': () => { if (typeof kitShareOpen === 'function') kitShareOpen(); },
+  'kit-share-go': () => { if (typeof kitShareGo === 'function') kitShareGo(); },
+  'kit-share-cancel': () => { if (typeof kitShareClose === 'function') kitShareClose(); },
+
   // V176: the shared lists (places.js, optional)
   'places-open': (arg) => { if (typeof placesOpenList === 'function') placesOpenList(arg); },
   'places-add': (arg) => { if (typeof placesAdd === 'function') placesAdd(arg); },
@@ -1298,6 +1313,9 @@ registerInputActions({
   // Settings dialogs
   'preset-name': (v) => { state.presetDialog.name = v; },
   'client-name': (v) => { state.clientsPage.clientDialog.name = v; },
+  'kit-name': (v) => { if (typeof kitField === 'function') kitField('name', v); },     // V177
+  'kit-items': (v) => { if (typeof kitField === 'function') kitField('items', v); },
+  'kit-reason': (v, el) => { if (typeof kitReasonField === 'function') kitReasonField(el.dataset.arg, 'r', v); },
   'places-name': (v) => { if (typeof placesField === 'function') placesField('name', v); },     // V176
   'places-notes': (v) => { if (typeof placesField === 'function') placesField('notes', v); },
   'site-name': (v) => { state.clientsPage.siteDialog.name = v; },
@@ -1326,6 +1344,9 @@ registerChangeActions({
     state.nfSuggestions = []; state.showNfSuggestions = false;
     if (typeof placesFormRefresh === 'function') placesFormRefresh();
   },
+  'kit-qp': (v) => { if (typeof kitField === 'function') kitField('qp', v); },     // V177
+  'kit-reason-tag': (v, el) => { if (typeof kitReasonField === 'function') kitReasonField(el.dataset.arg, 't', v); },
+  'kit-share-tick': (checked, el) => { if (typeof kitShareTick === 'function') kitShareTick(el.dataset.arg, checked); },
   'places-scope': (v) => { if (typeof placesOpenList === 'function') placesOpenList(v); },   // V176
   'places-share-tick': (checked, el) => { if (typeof placesShareTick === 'function') placesShareTick(el.dataset.arg, checked); },
   'places-client': (v) => { if (typeof placesField === 'function') placesField('client', v); },

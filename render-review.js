@@ -241,7 +241,8 @@ function renderOverview() {
   // can hold far more — and this sheet also puts the keyboard up, so it is
   // fighting the reduced --sheet-max at the same time. The pins go on the markup
   // and not on .input-big or .btn-primary, which are used all over the app.
-  const typeQuickButtons = (state.itemTypes || []).map(t =>
+  const typeQuickButtons = jobItemTypes(activeSession()).map(   // V177: the job's preset
+    t =>
     `<button class="quick-btn" data-action="bulk-type-quick" data-arg="${escapeHTML(t)}" data-bulk-type-quick="${escapeHTML(t)}">${escapeHTML(t)}</button>`
   ).join('');
   const bulkTypeDialog = state.bulkEdit.mode === 'type' ? `

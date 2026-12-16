@@ -114,6 +114,7 @@ function _bugSensitiveTerms() {
     (state.clients || []).forEach(c => add(c && c.name));
     (state.sites || []).forEach(s => add(s && s.name));
     if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => add(r.n));   // V176: the shared lists' names too
+    if (typeof kitLoad === 'function') kitLoad().rows.forEach(r => { add(r.n); (r.d.items || r.d.reasons).forEach(add); });   // V177
     (state.itemTypes || []).forEach(add);
     (state.sessions || []).forEach(sess => {
       if (!sess) return;

@@ -32,6 +32,9 @@ here rather than restating it. Delete an item when it ships.
 - V174 (jobs drift to the cloud): brief the audit on driftAfterSync's order (verify → syncWhenIdle →
   candidates AGAIN → syncPruneFilter(verified) → summary BEFORE removeJobsFromPhone), that no Map from
   syncVerifyJobs means nothing drifts, and the summary list being keyed to the account.
+- V177 (shared setup): brief the audit on business_kit's functions (V176's _place_gate, then one lock per
+  business), `rev` (a save over a newer change writes nothing), the read's stamp, kitForJob's freeze on the test
+  screen, and that session.js's five job… readers are the only way the test screen gets these lists.
 - **Fourth GPT audit — PARKED until Peter renews his GPT subscription (R85 8B, 13 Dec).** V175 (the phone
   tab in the Cloud tab's design, R74) is built; the audit comes when Peter chooses, its fixes after.
 - (Was:) **Fourth GPT audit after V174 — NEXT after jobs drift to the cloud** (R83 1A + O-a, 19 Nov: the
@@ -40,6 +43,25 @@ here rather than restating it. Delete an item when it ships.
   V172 its fixes.) (Was: after V170, V171 its fixes.) Brief it that the second audit's finding 5 was
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
+
+### Next after V177
+V177 = business setup part 1 (R88, 16 Dec: 0A 1C 2A 3A 4A 5A 6B 7B 8A): shared presets, fail reasons, multi-picks.
+**V178 — the shared descriptions list (1C, 8A; LOCKED, build not started).** Peter: no approval step — "could get very
+annoying … this needs to be frictionless, typos will happen but equally we don't want 15 new descriptions to be approved
+each job". So: the Owner shares their list; anything new anyone types on that business's jobs goes straight on it for
+everyone; likely typos are POINTED OUT on the Descriptions page ("Ketle — did they mean Kettle?") with a one-tap fix, and
+that part is for everyone, solo users' own list included; never a question during a job; items already logged don't change.
+**Data (Peter, 16 Dec): only the changes are downloaded** — every entry has a change number, the phone says the last it
+has and gets what is newer, removed and respelled ones included (so a removal leaves a small marker); the whole list only
+for a phone that has none. V179 rules (readings, photo on a fail, required fields), V180 a simpler engineer mode, V181 a
+per-engineer signature — a round each.
+
+### V177 residuals (known, accepted)
+- An older phone (V176 or before) goes on using the person's own lists on the business's jobs until it updates.
+- A preset switched to is remembered per phone, not synced (5A).
+- Smart Quick Pick's learned items are the person's own (6B), so two engineers' rows can differ at the same place.
+- The descriptions offered while typing are still the person's own — V178.
+- "Use theirs instead" closes the sheet on their version; what was typed is let go (it was asked for).
 
 ### Next after V172
 V172 = Recently deleted + the Owner deletes a business's job (R83, 19 Nov: "1A 2C 3B 4A 5A 6A+B 7A", then
@@ -78,7 +100,7 @@ Sonnet 5.5). No SQL, no new file. render-core.js, settings-actions.js, dispatch.
 config.js, sw.js. Harness 117 + M2426–M2457; 75d / 114j / 116j moved on; M66 / M82 / M846 / M1221 / M1222 / M1238 /
 M1277 / M1803 re-aimed.
 **Next:** the fourth GPT audit is PARKED until Peter renews GPT (O20) — not scheduled. Otherwise: shared client
-and site lists per business (O13) with business setup (O15), teammates' same-site jobs (R3), the combined
+and site lists per business (O13 — done, V176) with business setup (O15 — part 1 done, V177), teammates' same-site jobs (R3), the combined
 certificate (R4), then Teams v2.
 
 ### V175 residuals (known, accepted)

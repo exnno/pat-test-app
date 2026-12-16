@@ -34,6 +34,41 @@ function syncItemTypesFromActivePreset() {
   invalidateSqpRow();
 }
 
+// ---------- V177 (2A): what THIS JOB uses ----------
+// A job of a business that shares its presets, fail reasons or multi-picks (kit.js,
+// optional) uses those; every other job the person's own. Each of the three is on by
+// itself. The test screen, the fail sheet and bulk Type ask these — never
+// state.itemTypes / failReasons / multiPick, which stay the person's own.
+function _jobKit(sess) { return (typeof kitForJob === 'function') ? kitForJob(sess) : null; }
+
+// { list: [{id, name, items}], active: id, org }: org '' = the person's own.
+function jobPresets(sess) {
+  const kit = _jobKit(sess);
+  if (!kit || !kit.presets.length) return { list: state.itemPresets || [], active: state.activePresetId, org: '' };
+  return { list: kit.presets.map(p => ({ id: p.id, name: p.n, items: p.d.items })), active: kitPresetOf(kit).id, org: kit.org };
+}
+function jobItemTypes(sess) {
+  const kit = _jobKit(sess);
+  return (kit && kit.presets.length) ? kitPresetOf(kit).d.items : state.itemTypes;
+}
+function jobFailReasons(sess) {
+  const kit = _jobKit(sess);
+  return (kit && kit.fails) ? kit.fails.d.reasons : (state.failReasons || []);
+}
+// Which reading box a fail asks for (storage.js readingTagForReason, the own one).
+function jobReasonTag(sess, reason) {
+  const kit = _jobKit(sess);
+  if (!kit || !kit.fails) return readingTagForReason(reason);
+  const tags = kit.fails.d.tags;
+  return (reason && Object.prototype.hasOwnProperty.call(tags, reason)) ? tags[reason] : READING_FAIL_TAG_DEFAULT;
+}
+// 7B. Shared multi-picks show without the person's own switch: the business put them there.
+function jobMultiPick(sess) {
+  const kit = _jobKit(sess);
+  if (!kit || !kit.multi.length) return state.multiPick || { enabled: false, slots: [] };
+  return { enabled: true, slots: kit.multi.map(m => Object.assign({ name: m.n, items: m.d.items }, m.d.qp ? { qp: m.d.qp } : {})) };
+}
+
 function switchPreset(id) {
   if (!state.itemPresets.find(p => p.id === id)) return;
   state.activePresetId = id;
@@ -110,6 +145,12 @@ function closePresetSheet() {
 // items. A no-op (just closes) if the id is unknown or already active.
 function switchPresetFromSheet(id) {
   state.presetSheetOpen = false;
+  const kit = _jobKit(activeSession());   // V177 (5A): a shared one — remembered for that business, on this phone
+  if (kit && kit.presets.length) {
+    if (id !== kitPresetOf(kit).id && kitPick(kit, id)) invalidateSqpRow();
+    render();
+    return;
+  }
   if (!id || id === state.activePresetId) { render(); return; }
   if (!state.itemPresets.find(p => p.id === id)) { render(); return; }
   switchPreset(id);   // switchPreset already calls save() + render()
@@ -146,7 +187,7 @@ function activeSession() {
 function normaliseItemType(s) {
   const trimmed = String(s || '').trim();
   if (!trimmed) return '';
-  const match = state.itemTypes.find(t => t.toLowerCase() === trimmed.toLowerCase());
+  const match = jobItemTypes(activeSession()).find(t => t.toLowerCase() === trimmed.toLowerCase());
   if (match) return match;
   return titleCase(trimmed);
 }
@@ -218,7 +259,7 @@ function suggestKey(s) {
 function computeSuggestions(query) {
   const q = suggestKey(query);
   if (!q) return [];
-  const quickLower = state.itemTypes.map(t => suggestKey(t));
+  const quickLower = jobItemTypes(activeSession()).map(t => suggestKey(t));
   const all = state.descriptions.filter(t => !quickLower.includes(suggestKey(t)));
   const starts = all.filter(t => suggestKey(t).startsWith(q) && suggestKey(t) !== q);
   const contains = all.filter(t => !suggestKey(t).startsWith(q) && suggestKey(t).includes(q));
@@ -1215,6 +1256,7 @@ function createSession() {
 }
 
 function openSession(id, opts) {
+  if (typeof kitThaw === 'function') kitThaw();   // V177: the business's lists as they are now
   state.activeId = id;
   state.lastLog = null;   // V94: Undo belongs to the visit that logged it
   const s = activeSession();
@@ -1843,7 +1885,8 @@ function passClicked() {
 // still asks about those notes, offering to clear them instead.
 function stripFailReasons(notes) {
   const reasons = {};
-  (state.failReasons || []).forEach(r => { const k = String(r || '').trim().toLowerCase(); if (k) reasons[k] = true; });
+  (state.failReasons || []).concat(jobFailReasons(activeSession()))   // V177: the business's too
+    .forEach(r => { const k = String(r || '').trim().toLowerCase(); if (k) reasons[k] = true; });
   const parts = String(notes || '').split(' — ');
   const kept = parts.filter(p => !reasons[p.trim().toLowerCase()]);
   return { text: kept.map(p => p.trim()).filter(Boolean).join(' — '), found: kept.length !== parts.length };
@@ -3044,6 +3087,7 @@ function jumpTo(idx) {
 }
 
 function setView(v) {
+  if (typeof kitThaw === 'function') kitThaw();   // V177: frozen only while the test screen is up (kit.js)
   // v8: clear every modal/dialog flag on every view transition. Previously
   // bulkLocationDialogOpen was only cleared via exitSelectionMode (overview-only),
   // which left a window where the wrong navigation path could leave it true.
@@ -3084,6 +3128,7 @@ function setView(v) {
   // dialog can't leak across pages. The expanded-client accordion can persist
   // harmlessly.
   state.siteNotesSheet = null;   // V98: the Overview's site-notes sheet
+  if (state.kitUI) { state.kitUI.edit = null; state.kitUI.share = null; }   // V177: the shared setup's sheets
   if (state.placesUI) { state.placesUI.dialog = null; state.placesUI.share = null; }   // V176: the shared list's sheets
   state.dupJob = null;           // V102: the Duplicate sheet (a copy under way still finishes)
   state.bizMove = null;          // V150: Job settings' Change… sheet (a move under way still finishes)

@@ -63,6 +63,9 @@ let state = {
   // V176: the shared lists (places.js) — scope: whose list Settings → Clients shows
   // ('' = my own); dialog / share: its sheets. Never stored.
   placesUI: { scope: '', dialog: null, share: null },
+  // V177: a business's shared setup (kit.js) — org: whose page is open; from: the
+  // screen it was opened from; edit / share: its sheets. Never stored.
+  kitUI: { org: '', from: '', edit: null, share: null },
   // V101: the Move to a new job sheet — null, or { step: 'form'|'confirm'|'blocked',
   // ids (selected item ids, captured on open), from (job id), client, site, name,
   // date, engineer, instrumentId, prefix, error, why }.

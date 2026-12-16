@@ -44,7 +44,7 @@ function normaliseMultiPickConfig(raw) {
 // V94 (7): the multi-picks assigned to the Quick Pick grid, as
 // [{ qp, slot }] sorted by qp. Empty when none — the grid is then exactly V93's.
 function qpTiles() {
-  const slots = (state.multiPick && state.multiPick.slots) || [];
+  const slots = jobMultiPick(activeSession()).slots || [];   // V177 (7B): the job's
   return slots
     .filter(s => s && s.items && s.items.length && Number.isInteger(s.qp)
       && s.qp >= 1 && s.qp <= QP_TILE_SLOTS)
@@ -75,6 +75,12 @@ function activeMultiPickSlots() {
   return (state.multiPick.slots || []).filter(s => s.items && s.items.length);
 }
 
+// V177 (7B): the same for the job on screen — the business's on its jobs, else the
+// person's own. The sheet's rows and multiPickFire count along THIS list.
+function jobMultiPickSlots() {
+  return (jobMultiPick(activeSession()).slots || []).filter(s => s.items && s.items.length);
+}
+
 // Fire a multi-pick: append every item in the chosen slot as a PASS, in order,
 // to the END of the active session (never overwriting the item on screen),
 // auto-numbering each off the previous one and using the current Location field
@@ -85,7 +91,7 @@ function multiPickFire(idx) {
   const sess = activeSession();
   if (!sess) return;
   if (sess.locked) return;                       // belt-and-braces; button is disabled too
-  const slot = activeMultiPickSlots()[idx];
+  const slot = jobMultiPickSlots()[idx];
   if (!slot || !slot.items.length) return;
 
   // Location is mandatory per item (v13). Multi Pick supplies the item types

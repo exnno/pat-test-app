@@ -4745,3 +4745,23 @@ li.cloud-redo { font-size: 0.875rem; }
 .places-biz { margin-top: 10px; }
 .places-biz p { margin: 0 0 6px; }
 #places-page .clients-list { margin-top: 14px; }
+
+/* ---------- V177: a business's shared setup (kit.js) ---------- */
+.kit-card { padding: 14px 16px; }
+.kit-card p { margin: 0; }
+.kit-name { margin: 0 0 4px; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.kit-card .kit-mark { margin: 0 0 6px; font-size: 0.75rem; font-weight: 600; color: var(--accent-word); }
+.kit-items { font-size: 0.9375rem; line-height: 1.45; overflow-wrap: anywhere; }
+.kit-words { margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.kit-words .muted { font-size: 0.8125rem; }
+.kit-card .kit-by { margin-top: 8px; font-size: 0.75rem; }
+.kit-actions { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.kit-actions .link-btn, .kit-note .link-btn { min-height: 32px; }
+.kit-add { width: 100%; margin-top: 12px; }
+.kit-note { padding: 12px 14px; }
+.kit-note p { margin: 0 0 4px; }
+.kit-reason-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.kit-reason-row .input { flex: 1 1 auto; min-width: 0; margin: 0; }
+.kit-reason-row .sort-select { flex: 0 0 38%; min-width: 0; }
+.kit-theirs { padding: 12px 14px; border-color: var(--accent); }
+.kit-theirs p { margin: 0 0 6px; overflow-wrap: anywhere; }

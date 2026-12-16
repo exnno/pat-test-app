@@ -240,6 +240,7 @@ function settingsBackNav() {
     setView(back);
     return;
   }
+  if (state.view === 'businessKit' && typeof kitBack === 'function') { kitBack(); return; }   // V177
   if (state.view === 'settingsCategory') {
     state.settingsCategory = null;
     setView('settings');

@@ -1,4 +1,4 @@
-# PATGo — Code Map (V176)
+# PATGo — Code Map (V177)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2224,6 +2224,23 @@ owed), `businessTeamError` → `placesErrorWords`, the card; csv.js; bugreport.j
 `w` = what it was written over; too long when joined → `hold`. ⚠ Everything answers "off" without business.js.
 SQL: supabase/v176-shared-lists.sql. Harness 120a–120j; M2474–M2531.
 
+### kit.js (~550 ln) — a business's shared presets, fail reasons and multi-picks — NEW V177 — OPTIONAL SUBSYSTEM
+The lists as last read (KIT_KEY `{u, stamp, rows, pick}`; parsed once per stored string), one business's setup
+(`kitOf`), what a job uses (`kitForJob`), the preset in use (`kitPresetOf` / `kitPick`), reading (`kitRead` — the stamp
+goes with it, "same" = nothing sent), leaving (`kitKeep`), the Shared setup page (view `businessKit`,
+`renderBusinessKit`), its add / edit and Share sheets, the Business card and the line on the person's own pages.
+**Touch to:** change the shared setup, its page, or who may do what with it on the phone.
+**Coupling:** session.js `jobPresets` / `jobItemTypes` / `jobFailReasons` / `jobReasonTag` / `jobMultiPick` — the ONLY way
+the test screen, fail sheet and bulk Type get these lists (never state.itemTypes / failReasons / multiPick, which are the
+person's own); render-core.js (entry, switcher, fail sheet, readings sheet, the view route), render-review.js (bulk Type),
+multipick.js `jobMultiPickSlots` (`activeMultiPickSlots` = the own ones), sqp.js (the frozen row's key), session.js
+`switchPresetFromSheet` / `stripFailReasons`; openSession and setView `kitThaw`; business.js `businessRead` (`kitKeep`
+right after the list, `kitRead` last), `businessTeamError` → `kitErrorWords`, the card; settings-actions.js
+`settingsBackNav` → `kitBack`; bugreport.js, reset.js 'work', storage.js guard, state.js `kitUI`, dispatch.js `kit-…`.
+⚠ FROZEN while a job is on the test screen: tiles and sheet rows name a multi-pick by number. ⚠ Each of the three is on
+by itself. ⚠ `kitKeep` clears the stamp with the rows. Never under a tutorial or on the example job.
+SQL: supabase/v177-shared-setup.sql (who may: V176's `_place_gate`). Harness 121a–121j; M2532–M2604.
+
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This
 file watches for bursts too fast to be human and routes the result. Burst state is
@@ -2463,8 +2480,10 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v177-shared-setup.sql` (V177) — business_kit (closed; rpcs business_kit, kit_save, kit_usual,
+  kit_remove, kit_share). Needs V176's `_place_gate`. schema.sql's LAST section (harness 121g).
 - `supabase/v176-shared-lists.sql` (V176) — business_places (closed; rpcs business_places, place_add,
-  place_notes, place_edit, place_remove, places_share). schema.sql's LAST section (harness 120g).
+  place_notes, place_edit, place_remove, places_share). V177's section follows it (harness 120g).
 - `supabase/v173-delete-requests.sql` (V173) — job_delete_requests (closed; rpcs ask_job_delete,
   cancel_job_delete, refuse_job_delete, delete_requests, delete_requests_told), trigger
   delete_request_drop on sessions, bin_job re-made (closes a waiting request). Self-checks L1–L6;

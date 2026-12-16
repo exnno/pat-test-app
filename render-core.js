@@ -214,12 +214,14 @@ function render() {
   // v85: the cloud pages live in Settings → Cloud. While this phone is not
   // unlocked they are never painted — any route in (a stale view) gets the
   // Cloud group's access-code box instead. Without cloud.js that is every time.
-  else if (v === 'cloudAccount' || v === 'cloudSync' || v === 'cloudSubscription' || v === 'cloudBusiness' || v === 'cloudDevices') {
+  else if (v === 'cloudAccount' || v === 'cloudSync' || v === 'cloudSubscription' || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit') {
     if (typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked()) {
       html = v === 'cloudAccount' ? renderCloudAccount()
            : v === 'cloudSync'    ? renderCloudSync()
            : v === 'cloudBusiness'   // V149 (3A): business.js, optional
              ? (typeof renderCloudBusiness === 'function' ? renderCloudBusiness() : renderCloudAccount())
+           : v === 'businessKit'     // V177: a business's shared setup (kit.js, optional)
+             ? (typeof renderBusinessKit === 'function' ? renderBusinessKit() : renderCloudAccount())
            : v === 'cloudDevices'    // V156 (3A): Account → Your devices (business.js, optional)
              ? (typeof renderCloudDevices === 'function' ? renderCloudDevices() : renderCloudAccount())
            : renderCloudSubscription();
@@ -290,7 +292,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>One client list for the whole business.</strong> If you work in a team, the Owner can share their clients and sites (Settings → Clients), and everyone picks from the same list on New job. Site notes, such as door codes, are shared too. If you work on your own, nothing changes.</li>
+        <li><strong>One setup for the whole business.</strong> Share your Quick Pick presets, fail reasons and multi-picks, so everyone sees the same ones on that business’s jobs. Settings → Account &amp; Sync → Business. Working on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1769,7 +1771,7 @@ function renderEntry() {
   // permutes; it never adds, removes, or hides a button.
   // v20: read the FROZEN row (cached per location). It only recomputes when the
   // confirmed location changes — logging a PASS no longer reshuffles buttons.
-  const orderedTypes = sqpRowForLocation(state.itemTypes, state.form.location);
+  const orderedTypes = sqpRowForLocation(jobItemTypes(sess), state.form.location)   // V177 (2A): the job's preset;
   // V94 (7): Multi Pick tiles on the bottom row (slot 1 right, 2 middle, 3 left).
   // Each takes one of the nine cells, so the preset fills the rest as usual and
   // its LAST types (after Smart Quick Pick's ordering) are the ones that drop
@@ -1868,7 +1870,7 @@ function renderEntry() {
     // a short one.
     failSheetInner = `
       <div class="fail-reasons-grid sheet-scroll">
-        ${state.failReasons.map(r => `
+        ${jobFailReasons(sess).map(r => `
           <button class="fail-reason-btn" data-action="fail-reason" data-arg="${escapeHTML(r)}" data-reason="${escapeHTML(r)}">${escapeHTML(r)}</button>
         `).join('')}
       </div>
@@ -1967,7 +1969,7 @@ function renderEntry() {
   // configured multi-picks; each logs its sequence as PASS in one go.
   // NOTE: must be built AFTER `isLocked` is declared above — the enabled branch
   // references it, and a `const` read before its declaration is a TDZ error.
-  const mpEnabled = !!(state.multiPick && state.multiPick.enabled);
+  const mpEnabled = jobMultiPick(sess).enabled;   // V177 (7B): the business's, on its jobs
   const multiPickButton = mpEnabled ? `
     <button class="multipick-btn" id="multipick-btn" data-action="multipick-open" ${isLocked ? 'disabled' : ''}>
       ${icon('plus')} Multi Pick
@@ -1976,7 +1978,7 @@ function renderEntry() {
 
   let multiPickSheet = '';
   if (state.multiPickSheetOpen) {
-    const slots = activeMultiPickSlots();
+    const slots = jobMultiPickSlots();
     // v76: scroller. One two-line row per configured multi-pick, and the count is
     // the user's — nothing below it in this sheet, so an overlong list does not
     // hide a button, it just makes the later options unreachable, which is the
@@ -2022,11 +2024,11 @@ function renderEntry() {
   // pattern as Multi Pick.
   let presetSheet = '';
   if (state.presetSheetOpen) {
-    const presets = state.itemPresets || [];
+    const jp = jobPresets(sess), presets = jp.list;   // V177 (2A)
     const presetBody = presets.length ? `
       <div class="preset-switch-list sheet-scroll">
         ${presets.map(p => {
-          const isActive = p.id === state.activePresetId;
+          const isActive = p.id === jp.active;
           const items = Array.isArray(p.items) ? p.items : [];
           const preview = items.slice(0, 4).join(' · ');
           const more = items.length > 4 ? ` +${items.length - 4} more` : '';
@@ -2044,7 +2046,7 @@ function renderEntry() {
           `;
         }).join('')}
       </div>
-      <button class="preset-switch-edit sheet-pin" data-action="preset-sheet-edit">${icon('settings')} Edit presets</button>
+      ${jp.org && !kitMayManage(jp.org) ? '' : `<button class="preset-switch-edit sheet-pin" data-action="preset-sheet-edit">${icon('settings')} Edit presets</button>`}
     ` : `
       <p class="multipick-empty">No presets set up yet. Add them in Settings.</p>
     `;
@@ -2057,7 +2059,7 @@ function renderEntry() {
           <h3 class="fail-sheet-title">Switch preset</h3>
           <button class="fail-close-btn" id="preset-sheet-close" data-action="preset-sheet-close" aria-label="Cancel">×</button>
         </div>
-        <p class="multipick-sheet-hint">Changes which quick-pick buttons show. It won’t log anything.</p>
+        <p class="multipick-sheet-hint">Changes which quick-pick buttons show. It won’t log anything.${jp.org ? ` These are ${escapeHTML(businessLabel(businessList().find(b => b.id === jp.org)))}’s shared presets.` : ''}</p>
         ${presetBody}
       </div>
     `;
@@ -2134,7 +2136,7 @@ function renderEntry() {
     if (mode === 'pass') {
       fields = READING_FIELDS_BY_CLASS[cls] || [];
     } else {
-      const tag = readingTagForReason(state.readingsPendingFailReason);
+      const tag = jobReasonTag(activeSession(), state.readingsPendingFailReason);   // V177
       const applicable = READING_FIELDS_BY_CLASS[cls] || [];
       fields = (tag !== 'visual' && applicable.indexOf(tag) !== -1) ? [tag] : [];
     }

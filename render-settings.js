@@ -418,6 +418,7 @@ function renderSettingsItems() {
     <div class="screen">
       ${renderSettingsSubHeader('Quick Pick Items')}
       ${settingsHowToHTML('settingsItems')}
+      ${typeof kitNoteHTML === 'function' ? kitNoteHTML('p') : ''}
 
       <!-- v9: Presets picker. Switching here changes which list is edited below
            and which 9 items appear on the entry screen. Selection sticks
@@ -512,6 +513,7 @@ function renderSettingsFails() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Fail Reasons')}
+      ${typeof kitNoteHTML === 'function' ? kitNoteHTML('f') : ''}
       <div class="settings-section">
         <h2 class="h2">Fail reasons</h2>
         <p class="muted">One per line. Up to 6. Shown when you tap FAIL.</p>
@@ -708,6 +710,7 @@ function renderSettingsMultiPick() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Multi Pick')}
+      ${typeof kitNoteHTML === 'function' ? kitNoteHTML('m') : ''}
 
       <div class="settings-section">
         <h2 class="h2">Multi Pick button</h2>

@@ -244,7 +244,9 @@ function smartOrderedItemTypes(types, location) {
 // needed — nothing reorders).
 function sqpRowForLocation(types, location) {
   if (!state.sqpEnabled) return types;
-  const key = normaliseSqpLocation(location);
+  // V177: a job of a business with its own presets has its own row, whatever the place
+  // (the person's own row keeps the plain key).
+  const key = normaliseSqpLocation(location) + (types === state.itemTypes ? '' : '\u0001' + types.join('\u0001'));
   if (state.sqpRowKey === key && Array.isArray(state.sqpRowCache)) {
     return state.sqpRowCache;
   }
