@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V176';",   // V176: re-aimed (15j).
+    from: "const APP_VERSION = 'V177';",   // V177: re-aimed (15j).
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V174</strong> &middot; December 2026</p>',   // V176: re-aimed (120j).
+    from: '        <p><strong>V175</strong> &middot; December 2026</p>',   // V177: re-aimed (121j).
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,8 +6124,8 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>One client list for the whole business.</strong>",   // V176: re-aimed (120j).
-    to:   "<li hidden><strong>One client list for the whole business.</strong>",
+    from: "<li><strong>One setup for the whole business.</strong>",   // V177: re-aimed (121j).
+    to:   "<li hidden><strong>One setup for the whole business.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (112g)",
   },
   {
@@ -8619,7 +8619,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V176';",   // V176: re-aimed (120j).
+    from: "const WELCOME_VERSION = 'V177';",   // V177: re-aimed (121j).
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (96e)",
   },
@@ -8635,8 +8635,8 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "If you work on your own, nothing changes.</li>\n",   // V176: one line — re-aimed at its end; 120j counts one.
-    to:   "If you work on your own, nothing changes.</li>\n        <li><strong>More.</strong> And more.</li>\n",
+    from: "Working on your own, nothing changes.</li>\n",   // V177: one line — re-aimed at its end; 121j counts one.
+    to:   "Working on your own, nothing changes.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (111f)",
   },
   {
@@ -8651,7 +8651,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Old jobs move to the cloud by themselves: signed in, finished jobs",   // V174: at V174's (V171's rolled off).   // V172: at V172's (V169's rolled off).     // V171: at V171's (V168's rolled off).   // V168: at V168's (V167's moves to M1259, V166's to M1238).   // V165: at V165's (V164's moves to M1259, V163's to M1238).   // V164: at V164's (V163's moves to M1259, V162's to M1238).   // V161: at V161's (V160's moves to M1259, V159's to M1238). V160: at V160's (V159's moves to M1259, V158's to M1238). V159: at V159's (V158's moves to M1259, V157's to M1238). V158: at V158's (V157's moves to M1259, V156's to M1238). V157: at V157's (V156's moves to M1259, V155's to M1238). V156: at V156's (V155's moves to M1259, V154's to M1238). V155: at V155's.
+    from: "One setup for the whole business: the Owner ticks",   // V177: at V177's (121j).   // V174: at V174's (V171's rolled off).   // V172: at V172's (V169's rolled off).     // V171: at V171's (V168's rolled off).   // V168: at V168's (V167's moves to M1259, V166's to M1238).   // V165: at V165's (V164's moves to M1259, V163's to M1238).   // V164: at V164's (V163's moves to M1259, V162's to M1238).   // V161: at V161's (V160's moves to M1259, V159's to M1238). V160: at V160's (V159's moves to M1259, V158's to M1238). V159: at V159's (V158's moves to M1259, V157's to M1238). V158: at V158's (V157's moves to M1259, V156's to M1238). V157: at V157's (V156's moves to M1259, V155's to M1238). V156: at V156's (V155's moves to M1259, V154's to M1238). V155: at V155's.
     to:   "Better",
     why:  "the About page must say what changed in this version (112g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "        <p class=\"muted\">Old jobs move to the cloud by themselves:",   // V176: re-aimed (120j).
+    from: "The Jobs list on this phone now looks like the Cloud tab",   // V177: V174's rolled off — at V175's, the oldest now (117j).
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8930,7 +8930,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The Jobs list on this phone now looks like the Cloud tab",   // V176: V173's rolled off — re-aimed at V175's, still in the window (117j).
+    from: "One client list for the whole business: the Owner ticks",   // V177: at V176's, still in the window (120j).
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (109f)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v176';",   // V176: re-aimed (120j).
+    from: "const CACHE_VERSION = 'pat-v177';",   // V177: re-aimed (121j).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -13214,8 +13214,8 @@ const MUTATIONS = [
   {
     name: "M1866 (V156) the Your devices page has no route",
     file: "render-core.js",
-    from: " || v === 'cloudBusiness' || v === 'cloudDevices') {",
-    to:   " || v === 'cloudBusiness') {",
+    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit') {",   // V177: re-aimed (95b).
+    to:   " || v === 'cloudBusiness' || v === 'businessKit') {",
     why:  "3A: the page is painted, only once unlocked (95b)",
   },
   {
@@ -17876,6 +17876,518 @@ const MUTATIONS = [
     from: "if (code === 'plan') { skip.add(op.x); return step(); }",
     to:   "if (code === 'plan') return false;",
     why:  "V176 \u2014 R87 (120b)",
+  },
+  // ---- V177 (R88): a business's shared presets, fail reasons and multi-picks. Group 121 + M2532–M2604. ----
+  {
+    name: "M2532 (V177) a business I've left still shares its setup",
+    file: "kit.js",
+    from: "if (!rec || !businessValidId(org) || !_kitBiz(org)) return null;",
+    to:   "if (!rec || !businessValidId(org)) return null;",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2533 (V177) another account's setup is used",
+    file: "kit.js",
+    from: "return rec.u && rec.u === businessLoad().u ? rec : null;",
+    to:   "return rec.u ? rec : null;",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2534 (V177) the example job uses the business's",
+    file: "kit.js",
+    from: "if (!sess || sess[DEMO_SESSION_FLAG] || (",
+    to:   "if (!sess || (",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2535 (V177) a tutorial shows the business's",
+    file: "kit.js",
+    from: " || (typeof _tut !== 'undefined' && _tut)) return null;   // the example",
+    to:   ") return null;   // the example",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2536 (V177) not frozen on the test screen",
+    file: "kit.js",
+    from: "if (onScreen && _kitFrozen && _kitFrozen.job === sess.id) return _kitFrozen.kit;",
+    to:   "",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2537 (V177) one job's frozen lists used for the next",
+    file: "kit.js",
+    from: "_kitFrozen && _kitFrozen.job === sess.id)",
+    to:   "_kitFrozen)",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2538 (V177) a job with no business gets none of the main one's",
+    file: "kit.js",
+    from: "if (!org) { const d = businessDefault(); org = d ? d.id : ''; }",
+    to:   "",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2539 (V177) a switch isn't remembered",
+    file: "kit.js",
+    from: "  pick[kit.org] = id;\n",
+    to:   "",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2540 (V177) any id can be picked",
+    file: "kit.js",
+    from: "if (!rec || !kit.presets.some(p => p.id === id)) return false;",
+    to:   "if (!rec) return false;",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2541 (V177) the usual preset ignored",
+    file: "kit.js",
+    from: " || kit.presets.find(p => p.u) || kit.presets[0]",
+    to:   " || kit.presets[0]",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2542 (V177) the stamp isn't sent",
+    file: "kit.js",
+    from: "{ have: mine ? old.stamp : '' }",
+    to:   "{ have: '' }",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2543 (V177) another account's stamp sent",
+    file: "kit.js",
+    from: "{ have: mine ? old.stamp : '' }",
+    to:   "{ have: old.stamp }",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2544 (V177) a read forgets the preset picked",
+    file: "kit.js",
+    from: "pick: now.u === uid ? now.pick : {} });",
+    to:   "pick: {} });",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2545 (V177) a left business's setup stays on the phone",
+    file: "kit.js",
+    from: "  if (rows.length === rec.rows.length) return false;\n  const pick",
+    to:   "  return false;\n  const pick",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2546 (V177) the stamp kept after leaving",
+    file: "kit.js",
+    from: "_kitSave({ u: rec.u, stamp: '', rows, pick });",
+    to:   "_kitSave({ u: rec.u, stamp: rec.stamp, rows, pick });",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2547 (V177) a tag from outside the list kept",
+    file: "kit.js",
+    from: "READING_FAIL_TAGS.indexOf(t[x]) !== -1) tags[x] = t[x];",
+    to:   "false) tags[x] = t[x];",
+    why:  "V177 — R88 (121b)",
+  },
+  {
+    name: "M2548 (V177) a tile that doesn't exist kept",
+    file: "kit.js",
+    from: " && r.d.qp >= 1 && r.d.qp <= QP_TILE_SLOTS) out.d.qp",
+    to:   " && r.d.qp >= 1) out.d.qp",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2549 (V177) an empty preset kept",
+    file: "kit.js",
+    from: "if (!items.length || (r.k === 'p' && !out.n)) return null;",
+    to:   "if (r.k === 'p' && !out.n) return null;",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2550 (V177) an odd id kept",
+    file: "kit.js",
+    from: "!businessValidId(r.o) || !businessValidId(r.id) || !r.d",
+    to:   "!businessValidId(r.o) || !r.d",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2551 (V177) an Engineer may manage",
+    file: "kit.js",
+    from: "const _KIT_MANAGE = ['owner', 'team_leader', 'office'];",
+    to:   "const _KIT_MANAGE = ['owner', 'team_leader', 'office', 'engineer'];",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2552 (V177) a Team leader may not manage",
+    file: "kit.js",
+    from: "const _KIT_MANAGE = ['owner', 'team_leader', 'office'];",
+    to:   "const _KIT_MANAGE = ['owner', 'office'];",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2553 (V177) a business of one is offered a setup",
+    file: "kit.js",
+    from: "(b.n > 1 && kitMayManage(b.id)));",
+    to:   "kitMayManage(b.id));",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2554 (V177) offered before the cloud has answered",
+    file: "kit.js",
+    from: "  if (!_kitMine()) return [];\n",
+    to:   "  if (typeof businessList !== 'function') return [];\n",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2555 (V177) the save doesn't say what it began from",
+    file: "kit.js",
+    from: "doc: p.doc, was: d.rev }",
+    to:   "doc: p.doc, was: null }",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2556 (V177) someone else's newer change treated as saved",
+    file: "kit.js",
+    from: "    if (r.changed === true) {",
+    to:   "    if (false) {",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2557 (V177) Save after theirs asks for ever",
+    file: "kit.js",
+    from: "d.theirs = row; d.id = row.id; d.rev = row.r;",
+    to:   "d.theirs = row; d.id = row.id;",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2558 (V177) too many items cut quietly",
+    file: "kit.js",
+    from: "if (items.length > KIT_PRESET_ITEMS) return { why:",
+    to:   "if (false) return { why:",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2559 (V177) a preset with no name sent",
+    file: "kit.js",
+    from: "    if (!name) return { why: 'Give the preset a name' };\n",
+    to:   "",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2560 (V177) a multi-pick loses its repeats",
+    file: "kit.js",
+    from: "_kitWords(d.items.split(','), 1000, false)",
+    to:   "_kitWords(d.items.split(','), 1000, true)",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2561 (V177) a seventh fail reason",
+    file: "kit.js",
+    from: "n < 0 || n >= KIT_REASONS) return;",
+    to:   "n < 0) return;",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2562 (V177) a fail reason's reading not saved",
+    file: "kit.js",
+    from: "tags[hit] = x.t;\n",
+    to:   "tags[hit] = 'visual';\n",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2563 (V177) Remove doesn't say everyone goes back to their own",
+    file: "kit.js",
+    from: "${last ? 'Everyone goes back to their own. ' : ''}",
+    to:   "",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2564 (V177) anyone can open Share",
+    file: "kit.js",
+    from: "  if (!b || b.role !== 'owner') return;\n  _kitUI().share",
+    to:   "  if (!b) return;\n  _kitUI().share",
+    why:  "V177 — R88 (121f)",
+  },
+  {
+    name: "M2565 (V177) Share button shown to a Team leader",
+    file: "kit.js",
+    from: "${b.role === 'owner' ? '<button class=\"btn-primary\" id=\"kit-share\"",
+    to:   "${manage ? '<button class=\"btn-primary\" id=\"kit-share\"",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2566 (V177) everything shared, not just the ticks",
+    file: "kit.js",
+    from: "kitShareRows(org).filter(r => !r.there && sh.picked[r.key]).map(",
+    to:   "kitShareRows(org).filter(r => !r.there).map(",
+    why:  "V177 — R88 (121f)",
+  },
+  {
+    name: "M2567 (V177) shared ones sent again",
+    file: "kit.js",
+    from: "kitShareRows(org).filter(r => !r.there && sh.picked[r.key]).map(",
+    to:   "kitShareRows(org).filter(r => sh.picked[r.key]).map(",
+    why:  "V177 — R88 (121f)",
+  },
+  {
+    name: "M2568 (V177) the preset in use isn't first",
+    file: "kit.js",
+    from: ".sort((a, b) => (b.id === state.activePresetId) - (a.id === state.activePresetId));",
+    to:   ";",
+    why:  "V177 — R88 (121f)",
+  },
+  {
+    name: "M2569 (V177) sharing loses the readings",
+    file: "kit.js",
+    from: "tags[r] = readingTagForReason(r);",
+    to:   "tags[r] = 'visual';",
+    why:  "V177 — R88 (121f)",
+  },
+  {
+    name: "M2570 (V177) no line on my own pages",
+    file: "kit.js",
+    from: "  return kitBusinesses().map((b) => {\n    const kit",
+    to:   "  return [].map((b) => {\n    const kit",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2571 (V177) Back goes to the Business page from anywhere",
+    file: "kit.js",
+    from: ".indexOf(from) !== -1 ? from : 'cloudBusiness'",
+    to:   ".indexOf(from) === 99 ? from : 'cloudBusiness'",
+    why:  "V177 — R88 (121d 121e)",
+  },
+  {
+    name: "M2572 (V177) a name put in the page raw",
+    file: "kit.js",
+    from: "<h3 class=\"kit-name\">${escapeHTML(title)}</h3>",
+    to:   "<h3 class=\"kit-name\">${title}</h3>",
+    why:  "V177 — R88 (121h 93a)",
+  },
+  {
+    name: "M2573 (V177) a taken name said in code",
+    file: "kit.js",
+    from: "if (/patgo_kit_same/.test(s)) return",
+    to:   "if (/patgo_kit_nope/.test(s)) return",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2574 (V177) the buttons stay my own",
+    file: "session.js",
+    from: "return (kit && kit.presets.length) ? kitPresetOf(kit).d.items : state.itemTypes;",
+    to:   "return state.itemTypes;",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2575 (V177) only fail reasons shared empties the buttons",
+    file: "session.js",
+    from: "return (kit && kit.presets.length) ? kitPresetOf(kit).d.items",
+    to:   "return kit ? (kitPresetOf(kit) || { d: { items: [] } }).d.items",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2576 (V177) the fail sheet stays my own",
+    file: "session.js",
+    from: "return (kit && kit.fails) ? kit.fails.d.reasons : (state.failReasons || []);",
+    to:   "return state.failReasons || [];",
+    why:  "V177 — R88 (121b)",
+  },
+  {
+    name: "M2577 (V177) my own tags on the business's reasons",
+    file: "session.js",
+    from: "  if (!kit || !kit.fails) return readingTagForReason(reason);",
+    to:   "  return readingTagForReason(reason);",
+    why:  "V177 — R88 (121b)",
+  },
+  {
+    name: "M2578 (V177) a tag looked up on the language's own words",
+    file: "session.js",
+    from: "(reason && Object.prototype.hasOwnProperty.call(tags, reason)) ? tags[reason]",
+    to:   "(reason && tags[reason]) ? tags[reason]",
+    why:  "V177 — R88 (121b)",
+  },
+  {
+    name: "M2579 (V177) shared multi-picks wait for my own switch",
+    file: "session.js",
+    from: "return { enabled: true, slots: kit.multi",
+    to:   "return { enabled: state.multiPick.enabled, slots: kit.multi",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2580 (V177) shared multi-picks lose their tile",
+    file: "session.js",
+    from: "m.d.qp ? { qp: m.d.qp } : {}",
+    to:   "{}",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2581 (V177) a switch from the sheet changes nothing",
+    file: "session.js",
+    from: "  if (kit && kit.presets.length) {\n    if (id !==",
+    to:   "  if (kit && kit.presets.length) {\n    if (false && id !==",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2582 (V177) a shared switch changes my own",
+    file: "session.js",
+    from: "  if (kit && kit.presets.length) {\n    if (id !==",
+    to:   "  if (false) {\n    if (id !==",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2583 (V177) a typed item misses the shared spelling",
+    file: "session.js",
+    from: "const match = jobItemTypes(activeSession()).find(",
+    to:   "const match = state.itemTypes.find(",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2584 (V177) the business's reason left in a PASS's notes",
+    file: "session.js",
+    from: "(state.failReasons || []).concat(jobFailReasons(activeSession()))",
+    to:   "(state.failReasons || [])",
+    why:  "V177 — R88 (121b)",
+  },
+  {
+    name: "M2585 (V177) opening a job keeps the old lists",
+    file: "session.js",
+    from: "  if (typeof kitThaw === 'function') kitThaw();   // V177: the business's lists as they are now\n",
+    to:   "",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2586 (V177) leaving the screen keeps the old lists",
+    file: "session.js",
+    from: "  if (typeof kitThaw === 'function') kitThaw();   // V177: frozen only",
+    to:   "  // V177: frozen only",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2587 (V177) the tiles stay my own",
+    file: "multipick.js",
+    from: "const slots = jobMultiPick(activeSession()).slots || [];",
+    to:   "const slots = (state.multiPick && state.multiPick.slots) || [];",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2588 (V177) a tap logs my own run",
+    file: "multipick.js",
+    from: "const slot = jobMultiPickSlots()[idx];",
+    to:   "const slot = activeMultiPickSlots()[idx];",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2589 (V177) one row for every business at a place",
+    file: "sqp.js",
+    from: "(types === state.itemTypes ? '' : '\\u0001' + types.join('\\u0001'))",
+    to:   "''",
+    why:  "V177 — R88 (121i)",
+  },
+  {
+    name: "M2590 (V177) the entry screen asks for my own",
+    file: "render-core.js",
+    from: "sqpRowForLocation(jobItemTypes(sess), state.form.location)",
+    to:   "sqpRowForLocation(state.itemTypes, state.form.location)",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2591 (V177) the sheet lists my own runs",
+    file: "render-core.js",
+    from: "const slots = jobMultiPickSlots();",
+    to:   "const slots = activeMultiPickSlots();",
+    why:  "V177 — R88 (121c)",
+  },
+  {
+    name: "M2592 (V177) the fail sheet's box by my own tag",
+    file: "render-core.js",
+    from: "const tag = jobReasonTag(activeSession(), state.readingsPendingFailReason);",
+    to:   "const tag = readingTagForReason(state.readingsPendingFailReason);",
+    why:  "V177 — R88 (121b)",
+  },
+  {
+    name: "M2593 (V177) an Engineer offered Edit presets",
+    file: "render-core.js",
+    from: "${jp.org && !kitMayManage(jp.org) ? '' : `",
+    to:   "${false ? '' : `",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2594 (V177) the switcher ticks my own",
+    file: "render-core.js",
+    from: "const isActive = p.id === jp.active;",
+    to:   "const isActive = p.id === state.activePresetId;",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2595 (V177) bulk Type stays my own",
+    file: "render-review.js",
+    from: "const typeQuickButtons = jobItemTypes(activeSession()).map(",
+    to:   "const typeQuickButtons = state.itemTypes.map(",
+    why:  "V177 — R88 (121a)",
+  },
+  {
+    name: "M2596 (V177) Back skips where the page was opened from",
+    file: "settings-actions.js",
+    from: "if (state.view === 'businessKit' && typeof kitBack === 'function') { kitBack(); return; }",
+    to:   "",
+    why:  "V177 — R88 (121d 121e)",
+  },
+  {
+    name: "M2597 (V177) the setup isn't read with the businesses",
+    file: "business.js",
+    from: "(typeof kitRead === 'function' ? kitRead(c, uid).then(() => ok, () => ok) : ok)",
+    to:   "ok",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2598 (V177) a left business's setup waits for a good read",
+    file: "business.js",
+    from: "      if (ok && typeof kitKeep === 'function') kitKeep();",
+    to:   "      // kitKeep",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2599 (V177) no card on the Business page's errors",
+    file: "business.js",
+    from: "  if (kit) return kit;\n",
+    to:   "",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2600 (V177) Edit presets opens my own from a business's job",
+    file: "dispatch.js",
+    from: "    if (org) { kitOpen(org); return; }\n",
+    to:   "",
+    why:  "V177 — R88 (121d)",
+  },
+  {
+    name: "M2601 (V177) a fail reason's reading isn't noted",
+    file: "dispatch.js",
+    from: "kitReasonField(el.dataset.arg, 't', v); },",
+    to:   "kitReasonField(el.dataset.arg, 'r', v); },",
+    why:  "V177 — R88 (121e)",
+  },
+  {
+    name: "M2602 (V177) a problem report names the business's lists",
+    file: "bugreport.js",
+    from: "kitLoad().rows.forEach(r => { add(r.n); (r.d.items",
+    to:   "[].forEach(r => { add(r.n); (r.d.items",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2603 (V177) Reset my work keeps the shared setup",
+    file: "reset.js",
+    from: "  ['KIT_KEY', KIT_KEY, 'work'],",
+    to:   "  ['KIT_KEY', KIT_KEY, 'settings'],",
+    why:  "V177 — R88 (121h)",
+  },
+  {
+    name: "M2604 (V177) kit.js not precached",
+    file: "sw.js",
+    from: "  './kit.js',            // V177\n",
+    to:   "",
+    why:  "V177 — R88 (121j)",
   },
 ];
 
