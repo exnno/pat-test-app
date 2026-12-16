@@ -260,10 +260,10 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 117f */
   await t.group('117f — the narrow card: the title takes two lines then is cut, the date never wraps (2C)', () => {
     const css = read('styles.css');
-    t.ok(/\.phone-card \.cloud-title-text \{[^}]*-webkit-line-clamp: 2;[^}]*overflow: hidden;/.test(css), 'the title: at most two lines, then cut (a long site is still readable on a narrow phone)');
-    t.ok(/\.phone-card \.session-title \{[^}]*white-space: normal;/.test(css), '…the title line may wrap (the base rule keeps one line)');
-    t.ok(/\.phone-card \.cloud-date \{[^}]*white-space: nowrap;/.test(css), 'the date: one line, never wrapped');
-    t.ok(/@media \(max-width: 359px\) \{\s*\.phone-card \.session-title \{ flex-wrap: wrap; \}\s*\.phone-card \.cloud-title-text \{ flex-basis: 100%; \}/.test(css), 'on the narrowest phones (under 360 px) the date drops under the title');
+    t.ok(/\.cloud-card \.cloud-title-text \{[^}]*-webkit-line-clamp: 2;[^}]*overflow: hidden;/.test(css), 'the title: at most two lines, then cut (a long site is still readable on a narrow phone)');
+    t.ok(/\.cloud-card \.session-title \{[^}]*white-space: normal;/.test(css), '…the title line may wrap (the base rule keeps one line)');
+    t.ok(/\.cloud-card \.cloud-date \{[^}]*white-space: nowrap;/.test(css), 'the date: one line, never wrapped');
+    t.ok(/@media \(max-width: 359px\) \{\s*\.cloud-card \.session-title \{ flex-wrap: wrap; \}\s*\.cloud-card \.cloud-title-text \{ flex-basis: 100%; \}/.test(css), 'on the narrowest phones (under 360 px) the date drops under the title');
     t.ok(/\.cloud-card \.session-title \{ display: flex;/.test(css), 'the title line is a row (title left, date right)');
     t.ok(/\.cloud-title-text \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/.test(css), '…the title may shrink (min-width 0) so the date keeps its place');
     t.includes(css, '.cloud-search-link {', 'the cloud-search link has its own style');
@@ -276,7 +276,7 @@ module.exports = async function () {
     const rel = freshApp();
     t.eq(rel.run('APP_VERSION'), 'V175', 'APP_VERSION V175');
     t.eq(rel.run('WELCOME_VERSION'), 'V175', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175';", 'cache key pat-v175');
+    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v175-1';", 'cache key pat-v175-1 (V175.1, a hotfix on V175 — 118d)');
     const core = read('render-core.js');
     const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
     const sheetCopy = core.slice(at, core.indexOf('</ul>', at));
