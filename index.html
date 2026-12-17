@@ -123,6 +123,9 @@
        (MAP rule 6): every call into it is typeof-guarded; without it every job uses
        the person's own list. After business.js (helpers used at run time). -->
   <script src="words.js"></script>
+  <!-- V179: a business's rules. Optional subsystem (MAP rule 6): every call into it is
+       typeof-guarded; without it no job asks for anything more. After business.js. -->
+  <script src="rules.js"></script>
   <!-- v65: HID barcode scanner. Placed with the other input-handling files and
        AFTER the render files, because a scan writes into fields those render —
        and before events.js/dispatch.js purely so the three document-level
