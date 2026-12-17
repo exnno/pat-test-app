@@ -21,7 +21,7 @@
      122g  the SQL in step (schema.sql's last section); Q1–Q6; isolation 41a–41c.
      122h  TYPOS. Real slips found, real words left alone; It's right; the odd one of two.
      122i  TYPOS on the pages: the own list (V95's question) and the business's.
-     122j  release: V178; cache pat-v178; What's new one line; About V178 / V177 / V176;
+     122j  V178's About line (V179: the release checks → 123j);
            words.js wired in; without it. */
 
 'use strict';
@@ -416,7 +416,7 @@ module.exports = async function () {
     const end = '-- ================================================================ end V178\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V178\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 9000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block), 'a new project gets them byte for byte, in schema.sql (V179’s section follows it: 123g)');
     t.includes(block, 'revoke all on public.business_words from public, anon, authenticated;', 'the table closed to the app');
     t.eq((block.match(/who := public\._word_gate\(o, true\);/g) || []).length, 4, 'fix, remove, share and stop: for managers (3A)');
     t.includes(block, 'who := public._word_gate(o, coalesce(again, false));', 'adding: anyone in the business, with no approval (9)');
@@ -494,24 +494,11 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 122j */
-  await t.group('122j — release: V178, cache pat-v178, What’s new one line, About V178 / V177 / V176, words.js wired in', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V178', 'APP_VERSION V178');
-    t.eq(rel.run('WELCOME_VERSION'), 'V178', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v178';", 'cache key pat-v178');
+  await t.group('122j — words.js wired in; V178’s About line (V179: the release checks → 123j)', () => {
     t.includes(read('sw.js'), "  './words.js',          // V178", 'words.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="kit.js"') < idx.indexOf('src="words.js"') && idx.indexOf('src="words.js"') < idx.indexOf('src="scanner.js"'), 'words.js after business.js, before the input files');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>Likely typos, pointed out.</strong>', '…the part everyone gets, first');
-    t.includes(copy, 'so nobody new starts from scratch.</li>', '…then the shared list');
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V178</strong>'), y = help.indexOf('<p><strong>V177</strong>'), z = help.indexOf('<p><strong>V176</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V178, V177, V176');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
     t.includes(help, 'Likely typos are pointed out on Settings', 'About: V178’s line');
     t.includes(read('words.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     for (const skip of ['words.js', 'business.js']) {

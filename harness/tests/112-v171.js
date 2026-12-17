@@ -418,7 +418,7 @@ const run = async function () {
     t.includes(ov, 'made by &lt;i&gt;Cath&lt;/i&gt; (Office)', '…escaped');
 
     // Readings print on a cloud job whatever this phone's switch says.
-    t.includes(read('report.js'), "  const readingsOn = (!!state.readingsEnabled || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;", 'readings: a cloud job’s print whatever this phone’s switch');
+    t.includes(read('report.js'), "  const readingsOn = (jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;", 'readings: a cloud job’s print whatever this phone’s switch');
 
     // Photos (4A): from the cloud, for this certificate only — never this phone's photo store.
     const sb = app.sandbox; const asked = [];

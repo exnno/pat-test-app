@@ -556,11 +556,10 @@ module.exports = async function () {
 
   /* ------------------------------------------------------------------ 120j */
   // V177: the release checks moved to 121j; this keeps what is still V176's own.
-  await t.group('120j — places.js wired in; V176’s About line (V177: the release checks → 121j)', () => {
+  await t.group('120j — places.js wired in (V177: the release checks → 121j; V176’s About line rolled off in V179)', () => {
     t.includes(read('sw.js'), "  './places.js',         // V176", 'places.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="business.js"') < idx.indexOf('src="places.js"') && idx.indexOf('src="places.js"') < idx.indexOf('src="scanner.js"'), 'places.js after business.js, before the input files');
-    t.includes(read('render-help.js'), 'One client list for the whole business: the Owner ticks', 'About: V176’s line');
     t.includes(read('places.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
   });
 };
