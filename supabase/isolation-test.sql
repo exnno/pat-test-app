@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V179: CHECKS 42a–42c NEED supabase/v179-business-rules.sql RUN FIRST (42a names
+-- it if not). With test rules on A's business: B
+-- outside it can't read or change them; B made an Engineer there reads them and changes
+-- none; then B's place and A's own rules are put back exactly as they were.
 -- V178: CHECKS 41a–41c NEED supabase/v178-shared-descriptions.sql RUN FIRST (41a names
 -- it if not). With a test word on A's business's shared descriptions: B outside it can't
 -- read, add, fix, remove, share or stop; B made an Engineer there reads it and adds a
@@ -167,6 +171,7 @@ declare
   c176 text; p176 uuid; m176 public.memberships; -- V176
   c177 text; p177 uuid; m177 public.memberships; -- V177
   c178 text; m178 public.memberships; -- V178
+  c179 text; m179 public.memberships; r179 jsonb; -- V179
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
@@ -2334,6 +2339,53 @@ begin
       select count(*) into k from public.business_words where key like 'iso-test-v178%';
       res := res || array['41c|B''s place put back; the test''s own words gone|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from m178.role then 'PASS|' else 'FAIL|' || k || ' left' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V179: the business's rules (42a–42c)
+  if to_regprocedure('public.business_rules(text)') is null then
+    res := res || array['42a|someone outside the business can''t see or change its rules|FAIL|run supabase/v179-business-rules.sql first'];
+  else
+    c179 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null then
+      res := res || array['42a|someone outside the business can''t see or change its rules|INCONCLUSIVE|A has no business of A''s own'];
+    else
+      select * into m179 from public.memberships where org_id = own_a and user_id = b;   -- B's place, whole
+      select to_jsonb(x) into r179 from public.business_rules x where x.org_id = own_a;                 -- A's real rules, whole
+      delete from public.memberships where org_id = own_a and user_id = b;
+      delete from public.business_rules where org_id = own_a;
+      insert into public.business_rules (org_id, doc) values (own_a, public._rules_doc('{"photo":true}'));
+      -- 42a: B outside.
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into k from jsonb_array_elements(public.business_rules() -> 'rows') x where x ->> 'o' = own_a::text;
+      if k <> 0 then c179 := c179 || ' sees ' || k; end if;
+      begin select count(*) into n from public.business_rules; c179 := c179 || ' table open'; exception when others then null; end;
+      begin perform public.rules_save(own_a, '{"photo":false}', 1); c179 := c179 || ' changed'; exception when others then null; end;
+      execute 'reset role';
+      res := res || array['42a|someone outside the business can''t see or change its rules|'
+        || case when c179 = '' then 'PASS|' else 'FAIL|' || c179 end];
+      -- 42b: B an Engineer: reads them, changes nothing.
+      c179 := '';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      execute 'set local role authenticated';
+      select count(*) into k from jsonb_array_elements(public.business_rules() -> 'rows') x where x ->> 'o' = own_a::text;
+      if k <> 1 then c179 := c179 || ' can''t read them'; end if;
+      begin perform public.rules_save(own_a, '{"photo":false}', 1); c179 := c179 || ' changed'; exception when others then
+        if sqlerrm <> 'patgo_place_role' then c179 := c179 || ' save: ' || sqlerrm; end if; end;
+      execute 'reset role';
+      res := res || array['42b|an Engineer reads the rules and changes none of them|'
+        || case when c179 = '' then 'PASS|' else 'FAIL|' || c179 end];
+      -- 42c: everything put back.
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m179.org_id is not null then insert into public.memberships select (m179).*; end if;
+      delete from public.business_rules where org_id = own_a;
+      if r179 is not null then insert into public.business_rules select * from jsonb_populate_record(null::public.business_rules, r179); end if;
+      select count(*) into k from public.business_rules x where x.org_id = own_a and to_jsonb(x) is distinct from r179;
+      res := res || array['42c|B''s place and A''s own rules put back|'
+        || case when k = 0 and public.member_role(own_a, b) is not distinct from m179.role then 'PASS|' else 'FAIL|' || k || ' changed' end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
