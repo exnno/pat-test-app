@@ -553,7 +553,7 @@ function buildReportDoc(session, photoData) {
   // prints only when some Class I item has it ticked.
   // V171: a job from the cloud — the engineer's readings print whatever this
   // phone's own readings switch says (the office may never have turned it on).
-  const readingsOn = (!!state.readingsEnabled || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;
+  const readingsOn = (jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;
   const readingCols = [];
   if (readingsOn) {
     const has = (pred) => session.items.some(it => it.readings && pred(it.readings));

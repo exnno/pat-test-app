@@ -127,6 +127,7 @@ function multiPickFire(idx) {
     // Capture-only change: nothing displays a ts that the setting doesn't already
     // gate, so no existing user sees anything new because of this.
     item.ts = new Date().toISOString();
+    if (typeof _markMissing === 'function') _markMissing(sess, item);   // V179 (4A): logged without the sheet
     sess.items.push(item);
     added.push(item);
     addDescriptionIfNew(cleanType, sess);
@@ -242,6 +243,7 @@ function qpTileFire(qp) {
       result: 'pass'
     };
     item.ts = new Date().toISOString();   // v61: every item stamped on first log
+    if (typeof _markMissing === 'function') _markMissing(sess, item);   // V179 (4A): logged without the sheet
     sess.items.push(item);
     added.push(item);
     addDescriptionIfNew(cleanType, sess);

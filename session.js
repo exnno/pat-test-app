@@ -69,6 +69,26 @@ function jobMultiPick(sess) {
   return { enabled: true, slots: kit.multi.map(m => Object.assign({ name: m.n, items: m.d.items }, m.d.qp ? { qp: m.d.qp } : {})) };
 }
 
+// ---------- V179: what THIS JOB asks for ----------
+// The rules of the job's business (rules.js, optional), or null. With its readings rule
+// on, this job records readings whatever the person's own switch says.
+function _jobRules(sess) { return (typeof rulesForJob === 'function' && sess) ? rulesForJob(sess) : null; }
+function jobReadingsRule(sess) { const r = _jobRules(sess); return !!(r && r.readings); }
+function jobReadingsOn(sess) { return !!state.readingsEnabled || jobReadingsRule(sess); }
+// A PASS opens with the usual values in its boxes (v53) unless the business starts them blank (3A).
+function jobReadingsBlank(sess) { const r = _jobRules(sess); return !!(r && r.readings && r.blank); }
+// The readings check: the business's earth limit on its jobs, always on there.
+function jobReadingsCheck(sess) {
+  const r = _jobRules(sess);
+  if (r && r.readings) return { on: true, earth: normaliseEarthLimit(r.earth) };
+  return { on: !!state.readingsEnabled && !!state.readingsCheckEnabled, earth: state.readingsEarthLimit };
+}
+// Every path that logs an item ends here: what was asked for and isn't there (`miss`).
+function _markMissing(sess, item, photos, fields) {
+  if (typeof rulesMark === 'function') rulesMark(sess, item, photos || 0, fields);
+  return item;
+}
+
 // V178: the description lists to suggest from, in order. On a job of a business that
 // shares its own (words.js, optional): that first, then whatever else the person has —
 // less anything the business has fixed the spelling of. Otherwise just the person's own.
@@ -1184,7 +1204,8 @@ function validateBeforeSave(opts = {}) {
 }
 
 // ---------- Actions ----------
-function createSession() {
+// `without`: asked already, and starting without a client or a site (V179 6A).
+function createSession(without) {
   // V168: the business the job is being made for decides (plan.js; 5A greys an ended one out).
   if (typeof planGate === 'function' && !planGate({ businessId: typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '' })) return;   // V127: the plan lock (plan.js)
   const { name, engineer, prefix, startNo } = state.newForm;
@@ -1208,6 +1229,18 @@ function createSession() {
     return;
   }
   state.newFormError = '';
+
+  // V179 (6A): the business asks for both. Asked once; nothing is made until answered.
+  const placeGap = (typeof rulesNewJobGap === 'function') ? rulesNewJobGap(clientName, siteName) : null;
+  if (placeGap && without !== true) {
+    openConfirmSheet({
+      title: `No ${placeGap.what} yet`,
+      message: `${placeGap.business} asks for a client and a site on every job. You can add it later in Job settings.`,
+      confirmLabel: 'Start without', cancelLabel: 'Go back', danger: false,
+      onConfirm: () => createSession(true),
+    });
+    return;
+  }
 
   // Resolve structured refs, creating list entries for anything newly typed
   // (clients.js jobPlaceRefs — V176: in the shared list of the business it is for).
@@ -1260,6 +1293,7 @@ function createSession() {
   // changes: no businessId = the default business, as before.
   const biz = (typeof businessNewJobPick === 'function') ? businessNewJobPick(state.newForm.businessId) : '';
   if (biz) s.businessId = biz;
+  if (placeGap) s.miss = 'k';   // V179: marked until it has both
   state.sessions.unshift(s);
   state.activeId = s.id;
   state.cursor = 0;
@@ -1272,6 +1306,7 @@ function createSession() {
 }
 
 function openSession(id, opts) {
+  if (typeof rulesThaw === 'function') rulesThaw();   // V179: and its rules
   if (typeof kitThaw === 'function') kitThaw();   // V177: the business's lists as they are now
   state.activeId = id;
   state.lastLog = null;   // V94: Undo belongs to the visit that logged it
@@ -1294,6 +1329,7 @@ function openSession(id, opts) {
   }
   state.view = 'entry';
   state.showFailsOnly = false;
+  state.showMissingOnly = false;   // V179
   state.searchQuery = '';
   // Don't clear sessionsSearchQuery — keeps the search alive for when the user
   // navigates back to the sessions list.
@@ -1361,14 +1397,22 @@ function lockFromReopenWarning() {
   state.exportWarnSessionId = null;
   pendingOpenOpts = null;
   const s = id ? state.sessions.find(x => x.id === id) : null;
-  if (s && !s.locked) {
-    s.locked = true;
-    s.lockedAt = new Date().toISOString();
-    if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)
-    save();
-    showToast('Job locked');
-  }
+  if (s && !s.locked && typeof rulesLockAsk === 'function' && rulesLockAsk(s, () => { _lockJob(s.id); render(); })) { render(); return; }   // V179 (7A)
+  if (s && !s.locked) _lockJob(s.id);
   render();
+}
+// Locks a job the way Job settings does (lock time, tester copied) and says so. By id:
+// a question may have been on screen meanwhile, and a sync replaces the job's object.
+function _lockJob(id, said) {
+  const s = (state.sessions || []).find(x => x && x.id === id);
+  if (!s || s.locked) return false;
+  s.locked = true;
+  s.lockedAt = new Date().toISOString();
+  if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)
+  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);
+  save();
+  showToast(said || 'Job locked');
+  return true;
 }
 
 // V171 (8A): "Finish & lock job" — an Engineer in a team, whose job's
@@ -1379,6 +1423,7 @@ function lockFromReopenWarning() {
 function lockJobFinishAsk(id) {
   const s = id ? (state.sessions || []).find(x => x && x.id === id) : null;
   if (!s || s.locked) return;
+  if (typeof rulesLockAsk === 'function' && rulesLockAsk(s, () => lockJobFinish(id))) return;   // V179 (7A): its question takes this one's place
   const name = (typeof businessCertMode === 'function') ? businessCertMode(s).name : '';
   openConfirmSheet({
     title: 'Finish and lock this job?',
@@ -1388,14 +1433,7 @@ function lockJobFinishAsk(id) {
   });
 }
 function lockJobFinish(id) {
-  const s = id ? (state.sessions || []).find(x => x && x.id === id) : null;
-  if (!s || s.locked) return false;
-  s.locked = true;
-  s.lockedAt = new Date().toISOString();
-  if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)
-  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);
-  save();
-  showToast('Job locked — the office makes its certificate');
+  if (!_lockJob(id, 'Job locked — the office makes its certificate')) return false;
   render();
   return true;
 }
@@ -1734,7 +1772,8 @@ function deleteSession(id) {
   save(); render();
 }
 
-function saveItem(result, readings) {
+// `fields` (V179): the reading boxes the sheet showed.
+function saveItem(result, readings, fields) {
   if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business
   const sess = activeSession();
   if (!sess) return;
@@ -1754,7 +1793,7 @@ function saveItem(result, readings) {
   // never passed, so the item shape is byte-for-byte the pre-v53 shape — the
   // off-path guarantee. We normalise here too (belt and braces) so an all-blank
   // draft never writes an empty husk; a null result simply omits the key.
-  if (state.readingsEnabled && readings) {
+  if (jobReadingsOn(sess) && readings) {
     const clean = normaliseItemReadings(readings);
     if (clean) item.readings = clean;
   }
@@ -1783,10 +1822,12 @@ function saveItem(result, readings) {
     // v53: if the feature is on but this edit produced no readings object, we
     // must not leave a stale one behind — spread first, then reconcile the key.
     const merged = { ...sess.items[state.cursor], ...item };
-    if (state.readingsEnabled && !item.readings) delete merged.readings;
+    if (jobReadingsOn(sess) && !item.readings) delete merged.readings;
     // V99 (7A): the fail → PASS sheet's "remove" button takes the map pin too.
     // Read off the form here, before loadFormForCursor() below rebuilds it.
     if (state.form.dropPin) delete merged.pin;
+    // V179: judged afresh on every save — the photos it has already count.
+    _markMissing(sess, merged, stagedPhotos.length + (merged.result === 'fail' && merged.id && typeof photoCountForItemAll === 'function' ? photoCountForItemAll(merged.id) : 0), fields);
     sess.items[state.cursor] = merged;
     savedItemId = merged.id || '';
   } else {
@@ -1797,7 +1838,7 @@ function saveItem(result, readings) {
     // Time column). See the capture/exposure note in config.js — this is the
     // line that changed, and it was a deliberate decision, not a slip.
     item.ts = new Date().toISOString();
-    const appended = { id: newId(), ...item };
+    const appended = _markMissing(sess, { id: newId(), ...item }, stagedPhotos.length, fields);   // V179
     sess.items.push(appended);
     savedItemId = appended.id;
     noteLastLog(sess, [appended], cleanType);   // V94: Undo
@@ -1958,7 +1999,7 @@ function commitPassResult() {
   // The PASS tap still happens first (muscle memory intact); the sheet is a
   // confirm-with-numbers, not a gate. When the feature is off, this whole branch
   // is skipped and PASS commits in one tap exactly as before.
-  if (state.readingsEnabled) {
+  if (jobReadingsOn(sess)) {
     feedback('pass', 'pass-btn');
     openReadingsSheet('pass', null);
     return;
@@ -1981,7 +2022,17 @@ function failClicked() {
   render();
 }
 
-function pickFailReason(reasonOrNull) {
+// `without` (V179): asked already, and saving without the photo or the reason.
+function pickFailReason(reasonOrNull, without) {
+  // V179 (1A 5A 6A): what the business asks for on a fail — asked once, on the same
+  // sheet, before anything is felt, heard or saved.
+  if (without !== true && typeof rulesFailGaps === 'function' && activeSession() && rulesFailGaps(activeSession(), reasonOrNull).length) {
+    state.failGapReason = reasonOrNull || null;
+    state.failModalStage = 'missing';
+    render();
+    return;
+  }
+  state.failGapReason = null;
   // v9: same 3-buzz on commit as the FAIL button — fires when a quick-pick reason
   // is tapped, or when Save is tapped after typing in the Other field. Confirms
   // the fail has actually been recorded, since the visible state changes (modal
@@ -2002,7 +2053,7 @@ function pickFailReason(reasonOrNull) {
   // insulation / leakage), or — for a visual-tagged reason or "Other…" (null) —
   // no electrical box at all, in which case the sheet still appears so the class
   // can be recorded, but with no measurement fields. Off-path: commit as before.
-  if (state.readingsEnabled) {
+  if (jobReadingsOn(activeSession())) {
     openReadingsSheet('fail', reasonOrNull || null);
     return;
   }
@@ -2084,6 +2135,7 @@ function discardPendingPhotos() {
 // The render() below is a fallback for the case where the sheet isn't painted —
 // it cannot fire while the sheet is open, which is the only time it would hurt.
 function refreshFailPhotoStrip() {
+  if (state.failModalOpen && state.failModalStage === 'missing') { render(); return; }   // V179: buttons only there, and what they say depends on the photo
   const strip = document.getElementById('fail-photo-strip');
   if (strip && typeof renderFailPhotoStripInner === 'function') {
     strip.innerHTML = renderFailPhotoStripInner();
@@ -2560,7 +2612,7 @@ function openReadingsSheet(mode, failReason) {
     });
     // v54: polarity (Class I checkbox) — restore the stored tick if present.
     draft.polarity = existingReadings.polarity === true;
-  } else if (mode === 'pass') {
+  } else if (mode === 'pass' && !jobReadingsBlank(sess)) {   // V179 (3A)
     // Fresh PASS: pre-fill the applicable fields with their typical-pass values.
     (READING_FIELDS_BY_CLASS[cls] || []).forEach(k => {
       const meta = READING_FIELD_META[k];
@@ -2611,8 +2663,8 @@ function setReadingsClass(cls) {
         // Field doesn't apply to the new class — clear it.
         d[k] = '';
       } else if (!d[k] || d[k] === prevPlaceholder) {
-        // Field applies and is empty or still at its default — (re)seed it.
-        d[k] = prevPlaceholder;
+        // Field applies and is empty or still at its default — (re)seed it (V179: or leave it blank).
+        d[k] = jobReadingsBlank(activeSession()) ? (d[k] || '') : prevPlaceholder;
       }
       // else: user typed a custom value — keep it.
     });
@@ -2661,13 +2713,14 @@ function toggleReadingsPolarity() {
 // check is off, or on a FAIL sheet (already failing — 6A), so callers just test
 // .length. The limits are READING_LIMITS (data.js); the verdict is utils.js's.
 function readingsOverLimit(draft, mode) {
-  if (!state.readingsEnabled || !state.readingsCheckEnabled) return [];
+  const check = jobReadingsCheck(activeSession());   // V179: the business's, on its jobs
+  if (!check.on) return [];
   if (mode !== 'pass') return [];
   const d = draft || {};
   const cls = (READING_CLASSES.indexOf(d.class) !== -1) ? d.class : READING_CLASS_DEFAULT;
   const out = [];
   (READING_FIELDS_BY_CLASS[cls] || []).forEach(k => {
-    const lim = readingLimitFor(k, cls, state.readingsEarthLimit);
+    const lim = readingLimitFor(k, cls, check.earth);
     if (!lim) return;
     const v = (typeof d[k] === 'string') ? d[k].trim() : '';
     if (v && readingBreaksLimit(v, lim.kind, lim.limit)) out.push({ field: k, value: v, kind: lim.kind, limit: lim.limit, cls });
@@ -2683,6 +2736,7 @@ function readingsOverLimit(draft, mode) {
 function readingsChangeToFail() {
   if (state.form && state.form.qpTile) return;
   const d = state.readingsDraft || {};
+  if (state.readingsCopy) { const it = (activeSession() || {}).items || []; state.form.itemType = it.length ? it[it.length - 1].itemType : ''; }   // V179: a copied item has nothing typed in
   const carry = { class: d.class, earth: d.earth || '', insulation: d.insulation || '', leakage: d.leakage || '', polarity: d.polarity === true };
   closeReadingsSheetState();   // clears any old carry — so set the new one AFTER
   state.readingsCarry = carry;
@@ -2698,9 +2752,32 @@ function readingsConfirmBack() {
   render();
 }
 
-// force === true is "Save as PASS anyway": the confirm step has been seen.
+// The boxes the sheet shows: every one its class has, or on a fail the one its reason
+// asks for (none for a visual reason). One list for the drawing and the check (V179).
+function readingsSheetFields() {
+  const d = state.readingsDraft || {};
+  const all = READING_FIELDS_BY_CLASS[(READING_CLASSES.indexOf(d.class) !== -1) ? d.class : READING_CLASS_DEFAULT] || [];
+  if (state.readingsSheetMode !== 'fail') return all;
+  const tag = jobReasonTag(activeSession(), state.readingsPendingFailReason);   // V177
+  return (tag !== 'visual' && all.indexOf(tag) !== -1) ? [tag] : [];
+}
+// V179: the needed readings still blank on the sheet.
+function readingsSheetGaps() {
+  const d = state.readingsDraft || {};
+  if (typeof rulesReadingGaps !== 'function') return [];
+  return rulesReadingGaps(_jobRules(activeSession()), state.readingsSheetMode, (READING_CLASSES.indexOf(d.class) !== -1) ? d.class : READING_CLASS_DEFAULT, d, readingsSheetFields());
+}
+
+// force === true is "Save as PASS anyway": the confirm step has been seen. 'without'
+// (V179): the blanks have been asked about — a reading over its limit still is.
 function commitReadingsSheet(force) {
   const draft = state.readingsDraft || {};
+  if (force !== true && force !== 'without' && readingsSheetGaps().length) {
+    state.readingsSheetStage = 'missing';
+    render();
+    return;
+  }
+  const fields = readingsSheetFields(), copy = !!state.readingsCopy;   // V179: read before the sheet's state goes (MAP rule 4)
   // V104 (S10, 5A): a PASS with a reading definitely outside its usual limit
   // stops once on a read-only confirm step. Rendering here is safe: it leaves
   // the inputs for a sheet with none (MAP rule 3).
@@ -2728,7 +2805,8 @@ function commitReadingsSheet(force) {
   // Close the sheet BEFORE saving — saveItem → loadFormForCursor clears transient
   // entry state, and refreshEntryAfterLog re-renders the entry screen without it.
   closeReadingsSheetState();
-  saveItem(result, readings);
+  if (copy) { copyLastResult(readings, fields); return; }   // V179 (4A)
+  saveItem(result, readings, fields);
   // saveItem persists + refreshes; nothing else to do.
 }
 
@@ -2753,18 +2831,27 @@ function closeReadingsSheetState() {
   state.readingsDraft = { class: state.lastReadingsClass || READING_CLASS_DEFAULT, earth: '', insulation: '', leakage: '', polarity: false };
   state.readingsSheetStage = 'entry';   // V104
   state.readingsCarry = null;           // V104 — readingsChangeToFail sets it after this
+  state.readingsCopy = false;           // V179 — copyLastResult sets it after opening
 }
 
 
-function copyLastResult() {
+// V179 (4A): where the business asks for readings, the sheet opens first and calls back
+// with them — nothing is logged until it is saved.
+function copyLastResult(readings, fields) {
   if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business
   const sess = activeSession();
   if (!sess || sess.items.length === 0) return;
   if (sess.locked) return;   // v8
   const err = validateBeforeSave({ skipItemType: true });
   if (err) { showToast(err); return; }
-  feedback('copy', 'copy-last-btn');   // v17: haptic + neutral flash + (opt-in) copy tone
   const last = sess.items[sess.items.length - 1];
+  if (!readings && jobReadingsRule(sess)) {
+    const notes = String(last.notes || '').split(' — ');
+    openReadingsSheet(last.result === 'fail' ? 'fail' : 'pass', last.result === 'fail' ? (jobFailReasons(sess).find(r => notes.indexOf(r) !== -1) || null) : null);
+    state.readingsCopy = true;
+    return;
+  }
+  feedback('copy', 'copy-last-btn');   // v17: haptic + neutral flash + (opt-in) copy tone
   const item = {
     assetNo: state.form.assetNo.trim() || nextAssetNo(sess),
     location: normaliseLocation(state.form.location),
@@ -2776,6 +2863,8 @@ function copyLastResult() {
     notes: last.result === 'fail' ? (last.notes || '') : '',
     result: last.result
   };
+  const rd = readings ? normaliseItemReadings(readings) : null;   // V179
+  if (rd) item.readings = rd;
   // V120 (2A): spoken after the save, as in saveItem — taken before the cursor moves.
   const spokenPos = state.cursor + 1;
   const spokenEdit = state.cursor < sess.items.length;
@@ -2784,12 +2873,14 @@ function copyLastResult() {
     // V99: the overwrite clears the notes, so it clears the map pin too.
     sess.items[state.cursor] = { ...sess.items[state.cursor], ...item };
     delete sess.items[state.cursor].pin;
+    const over = sess.items[state.cursor];
+    _markMissing(sess, over, (over.id && typeof photoCountForItemAll === 'function') ? photoCountForItemAll(over.id) : 0, fields);   // V179
   } else {
     // v17: stamp on first save (append). v61: unconditional — see saveItem and
     // the capture/exposure note in config.js. Copy-last is a genuine first log
     // of a new item, so it stamps exactly like any other.
     item.ts = new Date().toISOString();
-    const pushed = { id: newId(), ...item };
+    const pushed = _markMissing(sess, { id: newId(), ...item }, 0, fields);   // V179
     sess.items.push(pushed);
     // v18: learn the copied (location, type) pairing as a fresh log.
     recordSqpUsage(item.location, item.itemType);
@@ -2891,6 +2982,7 @@ function repeatLastResult(n) {
     // v61: every item is stamped on first log, always. The setting gates EXPOSURE
     // only (see config.js). Copy-last and saveItem both stamp unconditionally.
     item.ts = new Date().toISOString();
+    _markMissing(sess, item);   // V179 (4A)
     sess.items.push(item);
     added.push(item);
     // v18: each copy is a genuine fresh log of this (location, type) pairing.
@@ -3103,6 +3195,7 @@ function jumpTo(idx) {
 }
 
 function setView(v) {
+  if (typeof rulesThaw === 'function') rulesThaw();   // V179
   if (typeof kitThaw === 'function') kitThaw();   // V177: frozen only while the test screen is up (kit.js)
   // v8: clear every modal/dialog flag on every view transition. Previously
   // bulkLocationDialogOpen was only cleared via exitSelectionMode (overview-only),
@@ -4564,7 +4657,10 @@ function saveSessionEdits() {
   // unlock, so it is absent unless the job is locked (sync rule 36). Re-saving a
   // job that was already locked keeps its time.
   const wasLocked = !!sess.locked;
-  sess.locked = !!locked;   // v8
+  // V179 (7A): something the business asks for is missing → everything else on the page
+  // is saved now, the lock waits for the answer: nothing typed can be lost to a Cancel.
+  const lockAsk = !!locked && !wasLocked && typeof rulesLockAsk === 'function' && rulesJobGaps(rulesForJob(sess), sess).n > 0;
+  sess.locked = !!locked && !lockAsk;   // v8
   if (sess.locked && !wasLocked) sess.lockedAt = new Date().toISOString();
   else if (!sess.locked) delete sess.lockedAt;
   // V170 (6A): the tester is copied AFTER the stamp below is settled — see the
@@ -4588,6 +4684,7 @@ function saveSessionEdits() {
   if (sess.locked && !wasLocked && typeof testerFreeze === 'function') testerFreeze(sess, sess.lockedAt);
   state.view = 'overview';
   save(); render();
+  if (lockAsk) rulesLockAsk(sess, () => { _lockJob(sess.id); render(); });
 }
 
 // v8: unlock the active session from the entry-screen banner.

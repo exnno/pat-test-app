@@ -1,4 +1,4 @@
-# PATGo — Code Map (V178)
+# PATGo — Code Map (V179)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2258,6 +2258,21 @@ bugreport.js, reset.js 'work', storage.js guard, state.js `wordsUI`, dispatch.js
 neither suggested from anyone's own list nor sent again. ⚠ `ok` (It's right) is kept signed in or not.
 SQL: supabase/v178-shared-descriptions.sql (who may: V176's `_place_gate`). Harness 122a–122j; M2605–M2673.
 
+### rules.js (~471 ln) — a business's rules — NEW V179 — OPTIONAL SUBSYSTEM
+What a business's jobs ask for (R89). RULES_KEY {u, stamp, rows}; `rulesOf` (null = asks for nothing), `rulesForJob`
+(FROZEN while the job is on the test screen — thawed by openSession and setView, held by renderEntry), the marks
+(`rulesMark` writes `miss`; `rulesItemGaps` / `rulesJobGaps` judge it NOW), asking (`rulesFailGaps`, `rulesLockAsk`,
+`rulesNewJobGap`), where it shows (`rulesOverviewHTML`, `rulesRowHTML`, `rulesEntryHTML`, `rulesLookParts`), the Rules page
+(view `businessRules`), reading (`rulesRead` / `rulesKeep`).
+Coupling: session.js `jobReadingsOn` / `jobReadingsRule` / `jobReadingsCheck` / `jobReadingsBlank` (⚠ ask these, never
+state.readingsEnabled, for anything about ONE job — csv.js, report.js and the asset history do), `_markMissing` (every path
+that logs an item: saveItem, copyLastResult, repeatLastResult, multipick.js ×2), `readingsSheetFields` / `readingsSheetGaps`,
+`pickFailReason(reason, without)`, `commitReadingsSheet(true | 'without')`, `_lockJob` (all but Job settings' own),
+saveSessionEdits; render-core.js (fail sheet stage 'missing', readings sheet stage 'missing'); render-review.js; business.js
+`businessRead` (last), `businessTeamError`, the card; settings-actions.js `settingsBackNav`.
+⚠ Nothing here may stop an item or a job being saved (R89 1A). ⚠ `miss` is letters, never words; absent when nothing is missing.
+⚠ Copy last with readings asked for goes out to the sheet and comes back (`state.readingsCopy`).
+
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This
 file watches for bursts too fast to be human and routes the result. Burst state is
@@ -2497,8 +2512,10 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v179-business-rules.sql` (V179) — business_rules (closed; rpcs business_rules, rules_save). Needs V176's
+  `_place_gate`. schema.sql's LAST section (harness 123g).
 - `supabase/v178-shared-descriptions.sql` (V178) — business_words (closed; rpcs business_words, words_add, words_fix,
-  words_remove, words_share, words_stop). Needs V176's `_place_gate`. schema.sql's LAST section (harness 122g).
+  words_remove, words_share, words_stop). Needs V176's `_place_gate`. V179's section follows it (harness 122g).
 - `supabase/v177-shared-setup.sql` (V177) — business_kit (closed; rpcs business_kit, kit_save, kit_usual,
   kit_remove, kit_share). Needs V176's `_place_gate`. V178's section follows it (harness 121g).
 - `supabase/v176-shared-lists.sql` (V176) — business_places (closed; rpcs business_places, place_add,

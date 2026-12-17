@@ -569,6 +569,7 @@ function renderSettingsReadings() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Test Readings')}
+      ${typeof rulesNoteHTML === 'function' ? rulesNoteHTML() : ''}
       <div class="settings-section">
         <h2 class="h2">Record test readings</h2>
         <p class="muted">Off by default. When on, tapping PASS or saving a FAIL opens a short sheet to record the equipment class (I, II or III) and the relevant readings — earth continuity, insulation resistance and leakage. Pass readings are pre-filled with typical values, so it's still just a tap if you're happy with them. Leave this off and the entry screen works exactly as before.</p>
@@ -1647,7 +1648,7 @@ function renderSettingsReport(part) {
           ${toggle('report-show-instrument', 'Test instrument', rs.showInstrument)}
           ${toggle('report-show-calibration', 'Calibration details', rs.showCalibration)}
           ${toggle('report-show-fails', 'List failed items', rs.showFails, rs.showFails ? 'All items listed' : 'Passes only')}
-          ${state.readingsEnabled ? toggle('report-show-readings', 'Test readings', rs.showReadings, rs.showReadings ? 'Readings columns shown when recorded' : 'Readings kept off the certificate') : ''}
+          ${(state.readingsEnabled || (typeof rulesAnyReadings === 'function' && rulesAnyReadings())) ? toggle('report-show-readings', 'Test readings', rs.showReadings, rs.showReadings ? 'Readings columns shown when recorded' : 'Readings kept off the certificate') : ''}
           ${toggle('report-show-duration', 'Testing time', rs.showDuration, rs.showDuration ? 'Prints how long the job took' : 'Kept off the certificate')}
           ${toggle('report-show-photos', 'Photos', rs.showPhotos, rs.showPhotos ? 'Photo pages added after the declaration' : 'Kept off the certificate')}
           ${rs.showPhotos ? `<p class="muted" style="margin-left:16px">Any photos you've taken are added at the end of the report, under the asset they belong to. The certificate itself doesn't change. Photos are made smaller for printing so the file stays small enough to send — on a very big job they're made smaller still, and past 150 photos the report says clearly that not all of them are shown.</p>` : ''}

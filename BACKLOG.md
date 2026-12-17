@@ -47,11 +47,25 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V179
+V179 = the business's rules (R89: 1A 2A 3A 4A 5A 6A 7A 8A). rules.js, SQL v179-business-rules.sql. Harness 123 + M2674–M2750.
+**Next — V180: a simpler engineer mode** (closing off what a firm's engineers don't need) — its own round first. Then V181 a
+per-engineer signature.
+
+### V179 residuals (known, accepted)
+- A photo deleted later doesn't bring the mark back; only a save does.
+- The look-only job knows which item has which photo only once Show photos is tapped; until then the mark from when the fail
+  was logged stands (a photo added since still reads as missing there).
+- A copied fail (Copy last, Log again) isn't asked for its photo: it's marked.
+- The Cloud tab's list doesn't count what's missing; the opened job does.
+- An older phone (V178 or before) asks for nothing and marks nothing; editing a marked item there leaves its old mark.
+- Audit brief: rules never reach the database's own checks (by design, 1A); `rules_save`'s rev + lock; `miss` is read through a
+  fixed set of letters only.
+
 ### Next after V178
 V178 = the shared descriptions list + likely typos (R88: 1C 3A 4A 8A, 9 no approval; 16 Dec: "use both lists" — the
 business's first, then the person's own). words.js, SQL v178-shared-descriptions.sql. Harness 122 + M2605–M2673.
-**Next — V179: the business's rules** (which readings, a photo on a fail, required fields) — its own round first. Then
-V180 a simpler engineer mode, V181 a per-engineer signature — a round each.
+V179 followed (above).
 
 ### V178 residuals (known, accepted)
 - An older phone (V177 or before) goes on adding new words to the person's own list until it updates.

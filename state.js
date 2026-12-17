@@ -69,6 +69,12 @@ let state = {
   // V178: a business's shared descriptions (words.js) — org: whose page is open; from:
   // the screen it was opened from; find: what the list is filtered by. Never stored.
   wordsUI: { org: '', from: '', find: '' },
+  // V179: a business's rules (rules.js) — org: whose page is open; from: the screen it was
+  // opened from; busy: a change on its way. Never stored.
+  rulesUI: { org: '', from: '', busy: false },
+  showMissingOnly: false,   // V179: the Overview's "only these items"
+  failGapReason: null,      // V179: the reason picked, while the fail sheet asks for the rest
+  readingsCopy: false,      // V179: the readings sheet is Copy last's
   // V101: the Move to a new job sheet — null, or { step: 'form'|'confirm'|'blocked',
   // ids (selected item ids, captured on open), from (job id), client, site, name,
   // date, engineer, instrumentId, prefix, error, why }.

@@ -4771,3 +4771,21 @@ li.cloud-redo { font-size: 0.875rem; }
 .kit-reason-row .sort-select { flex: 0 0 38%; min-width: 0; }
 .kit-theirs { padding: 12px 14px; border-color: var(--accent); }
 .kit-theirs p { margin: 0 0 6px; overflow-wrap: anywhere; }
+
+/* ---------- V179: a business's rules (rules.js) ---------- */
+.rules-ask { margin: 4px 0 14px; font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+.rules-without { width: 100%; margin-top: 10px; }
+.rules-save { order: 1; flex: 0 0 auto; margin-top: 12px; }   /* below the photo row: adding it comes first */
+#rules-page .toggle-row + .toggle-row, #rules-page .rules-tick + .toggle-row { margin-top: 10px; }
+#rules-page .reading-field-label { display: block; margin: 16px 0 6px; font-size: 0.9375rem; }
+.rules-sub { margin: 14px 0 4px; }
+.rules-by { margin-bottom: 0; }
+.rules-tick { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 0.9375rem; }
+.rules-tick input { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; accent-color: var(--accent); }
+.rules-card { padding: 12px 14px; }
+.rules-card p, .rules-look p { margin: 0 0 4px; }
+.rules-card .link-btn { min-height: 32px; margin-top: 4px; }
+.rules-lines { margin: 0; padding-left: 20px; font-size: 0.875rem; line-height: 1.5; }
+.rules-look { margin: 10px 0; }
+.item-miss { font-size: 0.75rem; line-height: 1.35; color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
+.rules-entry { margin: 0 0 10px; font-size: 0.8125rem; }

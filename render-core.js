@@ -214,7 +214,7 @@ function render() {
   // v85: the cloud pages live in Settings → Cloud. While this phone is not
   // unlocked they are never painted — any route in (a stale view) gets the
   // Cloud group's access-code box instead. Without cloud.js that is every time.
-  else if (v === 'cloudAccount' || v === 'cloudSync' || v === 'cloudSubscription' || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords') {
+  else if (v === 'cloudAccount' || v === 'cloudSync' || v === 'cloudSubscription' || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules') {
     if (typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked()) {
       html = v === 'cloudAccount' ? renderCloudAccount()
            : v === 'cloudSync'    ? renderCloudSync()
@@ -224,6 +224,8 @@ function render() {
              ? (typeof renderBusinessKit === 'function' ? renderBusinessKit() : renderCloudAccount())
            : v === 'businessWords'   // V178: a business's shared descriptions (words.js, optional)
              ? (typeof renderBusinessWords === 'function' ? renderBusinessWords() : renderCloudAccount())
+           : v === 'businessRules'   // V179: a business's rules (rules.js, optional)
+             ? (typeof renderBusinessRules === 'function' ? renderBusinessRules() : renderCloudAccount())
            : v === 'cloudDevices'    // V156 (3A): Account → Your devices (business.js, optional)
              ? (typeof renderCloudDevices === 'function' ? renderCloudDevices() : renderCloudAccount())
            : renderCloudSubscription();
@@ -294,7 +296,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Likely typos, pointed out.</strong> Settings → Descriptions now shows words that look misspelt, with a Fix button. If you work in a team, the Owner can share their descriptions too, so nobody new starts from scratch.</li>
+        <li><strong>Rules for a team.</strong> The Owner, a Team leader or the Office can ask for test readings, a photo on every fail, or a client and site on every job. PATGo asks once and you can always carry on. Working on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1106,7 +1108,7 @@ function renderAssetHistorySheet() {
     // feature is on AND this item actually carries them. A user who has never
     // touched readings sees a sheet with no trace of the feature.
     let readingsLine = '';
-    if (state.readingsEnabled && it.readings) {
+    if (it.readings && jobReadingsOn(state.sessions.find(s => s.id === r.sessionId))) {
       const rd = it.readings;
       const bits = [];
       if (rd.class) bits.push(`Class ${escapeHTML(String(rd.class))}`);
@@ -1752,6 +1754,7 @@ function refreshReadingNote(field) {
 function renderEntry() {
   const sess = activeSession();
   if (!sess) { state.view = 'sessions'; return renderSessions(); }
+  if (typeof rulesForJob === 'function') rulesForJob(sess);   // V179: what the job asks for is held from here until the screen is left
   const isExisting = state.cursor < sess.items.length;
   const existing = isExisting ? sess.items[state.cursor] : null;
   const hasLast = sess.items.length > 0;
@@ -1878,6 +1881,8 @@ function renderEntry() {
       </div>
       <button class="fail-other-btn sheet-pin" id="fail-other-btn" data-action="fail-other">Other…</button>
     `;
+  } else if (state.failModalStage === 'missing' && typeof rulesFailStepHTML === 'function') {
+    failSheetInner = rulesFailStepHTML(sess);   // V179: what the business asks for on a fail
   } else {
     failSheetInner = `
       <button class="fail-other-back" id="fail-other-back" data-action="fail-other-back">${icon('chevron-left')} Back to reasons</button>
@@ -2134,14 +2139,8 @@ function renderEntry() {
     //   pass → all fields applicable to the class.
     //   fail → only the field the reason's tag points at, IF it's applicable to
     //          the class; a visual/Other reason (tag 'visual') shows none.
-    let fields;
-    if (mode === 'pass') {
-      fields = READING_FIELDS_BY_CLASS[cls] || [];
-    } else {
-      const tag = jobReasonTag(activeSession(), state.readingsPendingFailReason);   // V177
-      const applicable = READING_FIELDS_BY_CLASS[cls] || [];
-      fields = (tag !== 'visual' && applicable.indexOf(tag) !== -1) ? [tag] : [];
-    }
+    const fields = readingsSheetFields();   // session.js (V179: shared with the check)
+    const gapList = state.readingsSheetStage === 'missing' ? readingsSheetGaps() : [];
 
     const classButtons = READING_CLASSES.map(c => `
       <button class="reading-class-btn ${c === cls ? 'active' : ''}" aria-pressed="${c === cls ? 'true' : 'false'}" data-action="readings-set-class" data-arg="${c}">Class ${c}</button>
@@ -2182,10 +2181,23 @@ function renderEntry() {
     const title = mode === 'fail' ? 'Fail readings' : 'Readings';
     const okLabel = mode === 'fail' ? 'Save fail' : 'OK';
     const hint = mode === 'pass'
-      ? 'Pre-filled with typical pass values — edit if needed, or just tap OK.'
+      ? (jobReadingsBlank(activeSession()) ? 'Type in each reading, then tap OK.' : 'Pre-filled with typical pass values — edit if needed, or just tap OK.')
       : 'Record the reading for this failure, then save.';
 
-    readingsSheet = (mode === 'pass' && state.readingsSheetStage === 'confirm' && overList.length) ? `
+    readingsSheet = gapList.length ? `
+      <div class="modal-backdrop" id="readings-backdrop" data-action="readings-confirm-back"></div>
+      <div class="fail-sheet readings-sheet readings-confirm" role="dialog" aria-label="Readings missing">
+        <div class="fail-sheet-handle"></div>
+        <div class="fail-sheet-header">
+          <button class="fail-close-btn" id="readings-confirm-back" data-action="readings-confirm-back" aria-label="Back to readings">${icon('chevron-left')}</button>
+          <h3 class="fail-sheet-title">${gapList.length === 1 ? 'One reading missing' : gapList.length + ' readings missing'}</h3>
+          <span class="fail-close-spacer"></span>
+        </div>
+        <p class="rules-ask" id="readings-missing"><strong>${gapList.map(k => k === 'polarity' ? 'Polarity isn’t ticked' : escapeHTML(READING_FIELD_META[k].label) + ' is blank').join('. ')}.</strong> The business asks for ${gapList.length === 1 ? 'it' : 'them'} on this job. Nothing has been saved yet.</p>
+        <button class="btn-primary" id="readings-missing-back" data-action="readings-confirm-back">Go back and add ${gapList.length === 1 ? 'it' : 'them'}</button>
+        <button class="btn-secondary rules-without" id="readings-without" data-action="readings-without">Save without</button>
+      </div>
+    ` : (mode === 'pass' && state.readingsSheetStage === 'confirm' && overList.length) ? `
       <div class="modal-backdrop" id="readings-backdrop" data-action="readings-confirm-back"></div>
       <div class="fail-sheet readings-sheet readings-confirm" role="dialog" aria-label="Reading outside the usual limit">
         <div class="fail-sheet-handle"></div>
@@ -2234,6 +2246,7 @@ function renderEntry() {
       ${lockBanner}
       ${syncWaitingBanner()}
       ${progressRow}
+      ${(isExisting && typeof rulesEntryHTML === 'function') ? rulesEntryHTML(sess, existing) : ''}
 
       <label class="label">Asset number</label>
       ${assetFieldHTML()}${renumberLink}

@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V178: rolled forward — V178 on top, V175 dropped. -->
+      <!-- v8: rolling 3-version changelog. V179: rolled forward — V179 on top, V176 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V179</strong> &middot; December 2026</p>
+        <p class="muted">A business can set what its jobs ask for, on the Business page under Rules: test readings for everyone, and which ones; a photo or a reason on every fail; a client and a site on every new job. The Owner, a Team leader or the Office sets them, each with its own switch. PATGo asks once and you can always carry on: the item is marked, and locking the job lists what&rsquo;s missing first. Items already logged aren&rsquo;t marked, and working on your own nothing changes.</p>
 
         <p><strong>V178</strong> &middot; December 2026</p>
         <p class="muted">Likely typos are pointed out on Settings &rarr; Descriptions, with a Fix button. A business can share its descriptions too: the Owner shares a copy of theirs on the Business page, and on that business&rsquo;s jobs everyone is offered those first, then their own. Anything new typed on those jobs is added for everyone, with nothing to approve. The Owner, a Team leader or the Office can fix a spelling or take one off. Items already logged don&rsquo;t change.</p>
 
         <p><strong>V177</strong> &middot; December 2026</p>
         <p class="muted">One setup for the whole business: the Owner ticks which of their Quick Pick presets, fail reasons and multi-picks to share on the Business page, and everyone then sees the same ones on that business&rsquo;s jobs. The Owner, a Team leader or the Office can change them. You can still type anything, your own lists come back on your other jobs, and working on your own nothing changes.</p>
-
-        <p><strong>V176</strong> &middot; December 2026</p>
-        <p class="muted">One client list for the whole business: the Owner ticks which of their clients to share in Settings &rarr; Clients, and from then on everyone in the business picks from the same clients and sites on New job. Start a job somewhere new and it&rsquo;s added for everyone. Site notes such as door codes are shared too, and say who last changed them. Your own list stays yours, and working on your own nothing changes.</p>
 
       </div>
 

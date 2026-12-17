@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V178';
+const APP_VERSION = 'V179';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V178';
+const WELCOME_VERSION = 'V179';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1502,6 +1502,11 @@ const KIT_KEY = 'pat:kit';
 // send, ok: pairs the person said are both right (typos)}. Reset: 'work' — read again
 // at the next sync. Never in a backup or a setup file; the cloud holds it (business_words).
 const WORDS_KEY = 'pat:words';
+
+// V179 (R89, roadmap Stage 16): each business's rules — what its jobs ask for (rules.js).
+// JSON {u: account id, stamp: the cloud's mark of what is held, rows}. Reset: 'work', like
+// the shared lists. Never in a backup or a setup file; the cloud holds it (business_rules).
+const RULES_KEY = 'pat:rules';
 
 // v56: Retest reminders — the commercial "chase the customer to rebook" tool.
 // This is NOT a compliance due-date display; it's a business-development worklist

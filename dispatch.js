@@ -1184,6 +1184,13 @@ registerActions({
   'kit-share-go': () => { if (typeof kitShareGo === 'function') kitShareGo(); },
   'kit-share-cancel': () => { if (typeof kitShareClose === 'function') kitShareClose(); },
 
+  // V179: a business's rules (rules.js, optional)
+  'rules-open': (arg) => { if (typeof rulesOpen === 'function') unsavedLeave(() => rulesOpen(arg), () => rulesOpen(arg)); },
+  'rules-filter': () => { state.showMissingOnly = !state.showMissingOnly; render(); },
+  'rules-fail-back': () => { if (typeof rulesFailBack === 'function') rulesFailBack(); },
+  'rules-fail-save': () => { if (typeof rulesFailSave === 'function') rulesFailSave(); },
+  'readings-without': () => commitReadingsSheet('without'),
+
   // V176: the shared lists (places.js, optional)
   'places-open': (arg) => { if (typeof placesOpenList === 'function') placesOpenList(arg); },
   'places-add': (arg) => { if (typeof placesAdd === 'function') placesAdd(arg); },
@@ -1357,6 +1364,9 @@ registerChangeActions({
   'kit-qp': (v) => { if (typeof kitField === 'function') kitField('qp', v); },     // V177
   'kit-reason-tag': (v, el) => { if (typeof kitReasonField === 'function') kitReasonField(el.dataset.arg, 't', v); },
   'kit-share-tick': (checked, el) => { if (typeof kitShareTick === 'function') kitShareTick(el.dataset.arg, checked); },
+  'rules-set': (checked, el) => { if (typeof rulesSet === 'function') rulesSet(el.dataset.arg, checked); },   // V179
+  'rules-need': (checked, el) => { if (typeof rulesNeed === 'function') rulesNeed(el.dataset.arg, checked); },
+  'rules-earth': (v) => { if (typeof rulesEarth === 'function') rulesEarth(v); },
   'places-scope': (v) => { if (typeof placesOpenList === 'function') placesOpenList(v); },   // V176
   'places-share-tick': (checked, el) => { if (typeof placesShareTick === 'function') placesShareTick(el.dataset.arg, checked); },
   'places-client': (v) => { if (typeof placesField === 'function') placesField('client', v); },

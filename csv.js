@@ -55,11 +55,11 @@ function csvCellValue(colId, session, item) {
     // column is visible) or when the item carries no readings — so turning a
     // column on never invents data for items logged before readings existed or
     // while the feature was off. Stored as-typed text goes straight out.
-    case 'readingClass':      return (state.readingsEnabled && item.readings && item.readings.class)      ? item.readings.class      : '';
-    case 'readingEarth':      return (state.readingsEnabled && item.readings && item.readings.earth)      ? item.readings.earth      : '';
-    case 'readingInsulation': return (state.readingsEnabled && item.readings && item.readings.insulation) ? item.readings.insulation : '';
-    case 'readingLeakage':    return (state.readingsEnabled && item.readings && item.readings.leakage)    ? item.readings.leakage    : '';
-    case 'readingPolarity':   return (state.readingsEnabled && item.readings && item.readings.polarity === true) ? 'Yes' : '';
+    case 'readingClass':      return (jobReadingsOn(session) && item.readings && item.readings.class)      ? item.readings.class      : '';
+    case 'readingEarth':      return (jobReadingsOn(session) && item.readings && item.readings.earth)      ? item.readings.earth      : '';
+    case 'readingInsulation': return (jobReadingsOn(session) && item.readings && item.readings.insulation) ? item.readings.insulation : '';
+    case 'readingLeakage':    return (jobReadingsOn(session) && item.readings && item.readings.leakage)    ? item.readings.leakage    : '';
+    case 'readingPolarity':   return (jobReadingsOn(session) && item.readings && item.readings.polarity === true) ? 'Yes' : '';
     // V99 (6A, 9A): the pin whenever there is one (not gated on the switch).
     case 'mapPin': { const p = (typeof mapPinOf === 'function') ? mapPinOf(item) : ''; return p ? '///' + p : ''; }
     default:            return '';

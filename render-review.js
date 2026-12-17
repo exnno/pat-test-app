@@ -38,6 +38,7 @@ function computeVisibleOverviewItems(sess) {
   return sess.items
     .map((it, i) => ({ it, i }))
     .filter(x => state.showFailsOnly ? x.it.result === 'fail' : true)
+    .filter(x => (state.showMissingOnly && typeof rulesHasGap === 'function') ? rulesHasGap(sess, x.it) : true)   // V179
     .filter(x => {
       if (!q) return true;
       const it = x.it;
@@ -52,6 +53,7 @@ function renderOverviewBodyHTML(sess) {
   const visible = computeVisibleOverviewItems(sess);
   if (visible.length === 0) {
     if (state.searchQuery.trim()) return `<p class="muted">No items match your search.</p>`;
+    if (state.showMissingOnly) return `<p class="muted">Nothing missing${state.showFailsOnly ? ' from the fails' : ''}. <button class="link-btn" data-action="rules-filter">Show all items</button></p>`;   // V179
     if (state.showFailsOnly) return `<p class="muted">No fails in this job.</p>`;
     // Genuinely empty session → rich empty state. No action button: the entry
     // controls to log the first item are right there on the screen.
@@ -108,7 +110,7 @@ function renderOverviewBodyHTML(sess) {
               ${checkCol}
               <td class="td">${escapeHTML(it.assetNo)}</td>
               <td class="td">${escapeHTML(it.location)}</td>
-              <td class="td">${escapeHTML(it.itemType)}${timeLine}</td>
+              <td class="td">${escapeHTML(it.itemType)}${timeLine}${typeof rulesRowHTML === 'function' ? rulesRowHTML(sess, it) : ''}</td>
               <td class="td td-result ${escapeHTML(it.result || '')}">${escapeHTML(capitalise(String(it.result || '')))}${photoChip}${pinChip}</td>
               ${actionCol}
             </tr>
@@ -340,6 +342,7 @@ function renderOverview() {
       ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
       ${renderOverviewCorrectedHTML(sess)}
       ${renderOverviewCertHTML(sess)}
+      ${typeof rulesOverviewHTML === 'function' ? rulesOverviewHTML(sess) : ''}
       ${siteNotes}
       ${actionRow}
       ${jobDetails}
@@ -1911,6 +1914,7 @@ function renderCloudLookBody(look) {
   const photosHTML = renderCloudLookPhotosHTML(look, items);
   const binHTML = renderCloudLookBinHTML(look);   // V172
   if (!items.length) { body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + counts + `<p class="muted pm-note">No items logged in this job.</p>` + photosHTML + trail + binHTML; return; }
+  const gaps = (typeof rulesLookParts === 'function') ? rulesLookParts(look) : { head: '', of: () => '' };   // V179 (7A)
   const rows = items.map((it) => {
     const result = String(it.result || '');
     const rd = cloudLookReadingsText(it.readings);
@@ -1919,11 +1923,11 @@ function renderCloudLookBody(look) {
         <div class="cloud-look-line"><span class="cloud-look-asset">${escapeHTML(String(it.assetNo == null ? '' : it.assetNo))}</span>
           <span class="cloud-look-what">${escapeHTML(String(it.itemType || ''))}${it.location ? ` <span class="muted">· ${escapeHTML(String(it.location))}</span>` : ''}</span>
           <span class="td-result ${escapeHTML(result)}">${escapeHTML(capitalise(result))}</span></div>
-        ${rd ? `<div class="cloud-look-rd muted">${rd}</div>` : ''}${notes}
+        ${rd ? `<div class="cloud-look-rd muted">${rd}</div>` : ''}${notes}${gaps.of(it)}
         ${fx.can ? `<button class="pm-look-link cloud-fix-btn" data-look="fix" data-arg="${escapeHTML(String(it.id))}" aria-label="Correct item ${escapeHTML(String(it.assetNo == null ? '' : it.assetNo))}">${icon('pencil')} Correct</button>` : ''}
       </li>`;
   }).join('');
-  body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + photosHTML + counts + `<ul class="cloud-look-items" id="cloud-look-items">${rows}</ul>` + trail + binHTML;
+  body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + gaps.head + photosHTML + counts + `<ul class="cloud-look-items" id="cloud-look-items">${rows}</ul>` + trail + binHTML;
 }
 
 // V172 (2C 3B 7A): Delete, at the foot of the look-only job — for the Owner (anyone's
