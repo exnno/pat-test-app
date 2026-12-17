@@ -36,6 +36,8 @@ module.exports = {
     'a one-line result; the skipped-rows list scrolls inside its own 160 px box (.import-summary-list)',
   'render-core.js · Reading outside the usual limit':
     'one row per reading over its limit, and there are only three readings (data.js READING_FIELD_META); two buttons',
+  'render-core.js · Readings missing':
+    'one sentence naming at most four readings, and two buttons',
   'render-core.js · Test readings':
     'the class buttons, at most three reading boxes and the polarity tick, then OK — a fixed set',
   'render-core.js · Map pin':

@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V178';",   // V178: re-aimed (15j).
+    from: "const APP_VERSION = 'V179';",   // V179: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V176</strong> &middot; December 2026</p>',   // V178: re-aimed (122j).
+    from: '        <p><strong>V177</strong> &middot; December 2026</p>',   // V179: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -884,8 +884,8 @@ const MUTATIONS = [
     name: 'M116 (V77) multiPickFire goes back to gating timestamp capture',
     file: 'multipick.js',
     // V110: re-anchored to one place in the file (it matched multiPickFire and qpTileFire; multiPickFire is meant).
-    from: "    item.ts = new Date().toISOString();\n    sess.items.push(item);",
-    to:   "    if (state.timestampsEnabled) item.ts = new Date().toISOString();\n    sess.items.push(item);",
+    from: "    item.ts = new Date().toISOString();\n    if (typeof _markMissing === 'function') _markMissing(sess, item);   // V179 (4A): logged without the sheet\n    sess.items.push(item);\n    added.push(item);\n    addDescriptionIfNew(cleanType, sess);\n    // v18",   // V179: re-aimed.
+    to:   "    if (state.timestampsEnabled) item.ts = new Date().toISOString();\n    sess.items.push(item);\n    added.push(item);\n    addDescriptionIfNew(cleanType, sess);\n    // v18",
     why:  'the V77 fix itself, undone. This is the line that was missed when v61 changed the rule, and it survived six releases precisely because nothing asserted on the setting being OFF (13k)',
   },
   {
@@ -6124,7 +6124,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Likely typos, pointed out.</strong>",   // V178: re-aimed (122j).
+    from: "<li><strong>Rules for a team.</strong>",   // V179: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (112g)",
   },
@@ -7664,16 +7664,16 @@ const MUTATIONS = [
     name: "M1080 (V127) the save backstop is not gated",
     file: "session.js",
     // V168: re-pointed (the gate names the job).
-    from: "function saveItem(result, readings) {\n  if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business\n",
-    to:   "function saveItem(result, readings) {\n",
+    from: "function saveItem(result, readings, fields) {\n  if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business\n",   // V179: re-aimed.
+    to:   "function saveItem(result, readings, fields) {\n",
     why:  "every other logging path ends in saveItem (65b)",
   },
   {
     name: "M1081 (V127) copy last is not gated",
     file: "session.js",
     // V168: re-pointed (the gate names the job).
-    from: "function copyLastResult() {\n  if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business\n",
-    to:   "function copyLastResult() {\n",
+    from: "function copyLastResult(readings, fields) {\n  if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business\n",   // V179: re-aimed.
+    to:   "function copyLastResult(readings, fields) {\n",
     why:  "copy last writes its own item (65b)",
   },
   {
@@ -7688,8 +7688,8 @@ const MUTATIONS = [
     name: "M1083 (V127) createSession is not gated",
     file: "session.js",
     // V168: re-pointed (the gate names the business).
-    from: "function createSession() {\n  // V168: the business the job is being made for decides (plan.js; 5A greys an ended one out).\n  if (typeof planGate === 'function' && !planGate({ businessId: typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '' })) return;   // V127: the plan lock (plan.js)\n",
-    to:   "function createSession() {\n",
+    from: "function createSession(without) {\n  // V168: the business the job is being made for decides (plan.js; 5A greys an ended one out).\n  if (typeof planGate === 'function' && !planGate({ businessId: typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '' })) return;   // V127: the plan lock (plan.js)\n",   // V179: re-aimed.
+    to:   "function createSession(without) {\n",
     why:  "the backstop for a new job (65b)",
   },
   {
@@ -8619,7 +8619,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V178';",   // V178: re-aimed (122j).
+    from: "const WELCOME_VERSION = 'V179';",   // V179: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (96e)",
   },
@@ -8635,7 +8635,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "so nobody new starts from scratch.</li>\n",   // V178: one line — re-aimed at its end; 122j counts one.
+    from: "Working on your own, nothing changes.</li>",   // V179: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (111f)",
   },
@@ -8651,7 +8651,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Likely typos are pointed out on Settings",   // V178: at V178's (122j).   // V174: at V174's (V171's rolled off).   // V172: at V172's (V169's rolled off).     // V171: at V171's (V168's rolled off).   // V168: at V168's (V167's moves to M1259, V166's to M1238).   // V165: at V165's (V164's moves to M1259, V163's to M1238).   // V164: at V164's (V163's moves to M1259, V162's to M1238).   // V161: at V161's (V160's moves to M1259, V159's to M1238). V160: at V160's (V159's moves to M1259, V158's to M1238). V159: at V159's (V158's moves to M1259, V157's to M1238). V158: at V158's (V157's moves to M1259, V156's to M1238). V157: at V157's (V156's moves to M1259, V155's to M1238). V156: at V156's (V155's moves to M1259, V154's to M1238). V155: at V155's.
+    from: "A business can set what its jobs ask for, on the Business page under Rules",   // V179: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (112g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "One client list for the whole business: the Owner ticks",   // V178: V175's rolled off — at V176's, the oldest now (120j).
+    from: "One setup for the whole business: the Owner ticks",   // V179: re-aimed.
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8930,7 +8930,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "One setup for the whole business: the Owner ticks",   // V178: at V177's, still in the window (121j).
+    from: "Likely typos are pointed out on Settings",   // V179: re-aimed.
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (109f)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9059,7 +9059,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v178';",   // V178: re-aimed (122j).
+    from: "const CACHE_VERSION = 'pat-v179';",   // V179: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (113c)",
   },
@@ -11155,22 +11155,22 @@ const MUTATIONS = [
   {
     name: "M1573 (V146) Lock job leaves no lock time",
     file: "session.js",
-    from: "    s.locked = true;\n    s.lockedAt = new Date().toISOString();\n    if (typeof testerFreeze",
-    to:   "    s.locked = true;\n    if (typeof testerFreeze",
+    from: "  s.locked = true;\n  s.lockedAt = new Date().toISOString();\n  if (typeof testerFreeze",   // V179: re-aimed.
+    to:   "  s.locked = true;\n  if (typeof testerFreeze",
     why:  "V100: a locked job carries its lock time (85b)",
   },
   {
     name: "M1574 (V146) Lock job isn't saved",
     file: "session.js",
-    from: "testerFreeze(s, s.lockedAt);   // V170 (6A)\n    save();\n    showToast('Job locked');",
-    to:   "testerFreeze(s, s.lockedAt);   // V170 (6A)\n    showToast('Job locked');",
+    from: "  save();\n  showToast(said || 'Job locked');",   // V179: re-aimed.
+    to:   "  showToast(said || 'Job locked');",
     why:  "2A: the lock must survive a restart (85b)",
   },
   {
     name: "M1575 (V146) Lock job opens the job",
     file: "session.js",
-    from: "    showToast('Job locked');\n  }\n  render();\n}",
-    to:   "    showToast('Job locked');\n  }\n  openSession(id);\n}",
+    from: "  if (s && !s.locked) _lockJob(s.id);\n  render();",   // V179: re-aimed.
+    to:   "  if (s && !s.locked) _lockJob(s.id);\n  openSession(id);",
     why:  "2A: locking stays on the Jobs list (85b)",
   },
   {
@@ -13214,8 +13214,8 @@ const MUTATIONS = [
   {
     name: "M1866 (V156) the Your devices page has no route",
     file: "render-core.js",
-    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords') {",   // V178: re-aimed (95b).
-    to:   " || v === 'cloudBusiness' || v === 'businessKit' || v === 'businessWords') {",
+    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules') {",   // V179: re-aimed.
+    to:   " || v === 'cloudBusiness' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules') {",
     why:  "3A: the page is painted, only once unlocked (95b)",
   },
   {
@@ -15634,7 +15634,7 @@ const MUTATIONS = [
   {
     name: "M2212 (V170) Lock job copies no tester",
     file: "session.js",
-    from: "    if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)\n",
+    from: "  if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)\n",   // V179: re-aimed.
     to:   "",
     why:  "6A: locking copies the tester (111a)",
   },
@@ -16060,8 +16060,8 @@ const MUTATIONS = [
   {
     name: "M2272 (V171) a cloud job's readings follow this phone's switch",
     file: "report.js",
-    from: "  const readingsOn = (!!state.readingsEnabled || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;",
-    to:   "  const readingsOn = !!state.readingsEnabled && rs.showReadings !== false;",
+    from: "(jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id))",   // V179: re-aimed.
+    to:   "jobReadingsOn(session)",
     why:  "readings whatever this phone's switch (112d)",
   },
   {
@@ -16123,21 +16123,21 @@ const MUTATIONS = [
   {
     name: "M2281 (V171) Finish & lock doesn't copy the tester",
     file: "session.js",
-    from: "  if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)\n  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);\n  save();\n  showToast('Job locked",
-    to:   "  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);\n  save();\n  showToast('Job locked",
+    from: "  if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)\n",   // V179: re-aimed.
+    to:   "",
     why:  "the tester copied in (112e)",
   },
   {
     name: "M2282 (V171) Finish & lock not saved",
     file: "session.js",
-    from: "  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);\n  save();\n  showToast('Job locked — the office",
-    to:   "  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);\n  showToast('Job locked — the office",
+    from: "(s);\n  save();\n  showToast(said",   // V179: re-aimed.
+    to:   "(s);\n  showToast(said",
     why:  "saved, which syncs it (112e)",
   },
   {
     name: "M2283 (V171) Finish & lock relocks a locked job",
     file: "session.js",
-    from: "  if (!s || s.locked) return false;\n  s.locked = true;",
+    from: "  if (!s || s.locked) return false;\n  s.locked = true;",   // V179: re-aimed.
     to:   "  if (!s) return false;\n  s.locked = true;",
     why:  "a locked job: nothing (112e)",
   },
@@ -18294,8 +18294,8 @@ const MUTATIONS = [
   },
   {
     name: "M2592 (V177) the fail sheet's box by my own tag",
-    file: "render-core.js",
-    from: "const tag = jobReasonTag(activeSession(), state.readingsPendingFailReason);",
+    file: "session.js",
+    from: "const tag = jobReasonTag(activeSession(), state.readingsPendingFailReason);",   // V179: re-aimed.
     to:   "const tag = readingTagForReason(state.readingsPendingFailReason);",
     why:  "V177 — R88 (121b)",
   },
@@ -18866,6 +18866,546 @@ const MUTATIONS = [
     from: "  './words.js',          // V178\n",
     to:   "",
     why:  "V178 — R88 (122j)",
+  },
+  // ---- V179 (R89: 1A 2A 3A 4A 5A 6A 7A 8A): a business's rules. Group 123 + M2674–M2750. ----
+  {
+    name: "M2674 (V179) nothing held while the job is on screen",
+    file: "rules.js",
+    from: "  if (onScreen) _rulesFrozen = { job: sess.id, rules };\n",
+    to:   "",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2675 (V179) the example job follows the rules",
+    file: "rules.js",
+    from: "if (!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut !== 'undefined' && _tut)) return null;   // the example",
+    to:   "if (!sess || (typeof _tut !== 'undefined' && _tut)) return null;   // the example",
+    why:  "V179 — R89 (123a)",
+  },
+  {
+    name: "M2676 (V179) a tutorial follows the rules",
+    file: "rules.js",
+    from: "if (!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut !== 'undefined' && _tut)) return null;   // the example",
+    to:   "if (!sess || sess[DEMO_SESSION_FLAG]) return null;   // the example",
+    why:  "V179 — R89 (123a)",
+  },
+  {
+    name: "M2677 (V179) a job naming no business has no rules",
+    file: "rules.js",
+    from: "  return d ? d.id : '';\n}\nfunction rulesForJob",
+    to:   "  return '';\n}\nfunction rulesForJob",
+    why:  "V179 — R89 (123a)",
+  },
+  {
+    name: "M2678 (V179) a business left keeps its rules here",
+    file: "rules.js",
+    from: "const rows = rec.rows.filter(r => mine.has(r.o));",
+    to:   "const rows = rec.rows.slice();",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2679 (V179) another account's rules used",
+    file: "rules.js",
+    from: "return rec.u && rec.u === businessLoad().u ? rec : null;",
+    to:   "return rec.u ? rec : null;",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2680 (V179) rules asking for nothing count as rules",
+    file: "rules.js",
+    from: "return r && _rulesAny(r.d) ? r.d : null;",
+    to:   "return r ? r.d : null;",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2681 (V179) a rule on by any value",
+    file: "rules.js",
+    from: "photo: x.photo === true",
+    to:   "photo: !!x.photo",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2682 (V179) polarity asked for on a fail",
+    file: "rules.js",
+    from: "return mode !== 'fail' && READING_POLARITY_CLASSES",
+    to:   "return READING_POLARITY_CLASSES",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2683 (V179) polarity asked for on Class II",
+    file: "rules.js",
+    from: "mode !== 'fail' && READING_POLARITY_CLASSES.indexOf(cls) !== -1 && d.polarity !== true",
+    to:   "mode !== 'fail' && d.polarity !== true",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2684 (V179) a reading the sheet didn't show asked for",
+    file: "rules.js",
+    from: "return (fields || []).indexOf(k) !== -1 && !String",
+    to:   "return !String",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2685 (V179) spaces count as a reading",
+    file: "rules.js",
+    from: "!String(d[k] == null ? '' : d[k]).trim();\n  });",
+    to:   "!String(d[k] == null ? '' : d[k]);\n  });",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2686 (V179) an item logged without the sheet isn't marked",
+    file: "rules.js",
+    from: ": 'c';\n",
+    to:   ": '';\n",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2687 (V179) a fail with no photo isn't marked",
+    file: "rules.js",
+    from: "if (rules.photo && fail && !photos) m += 'p';",
+    to:   "",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2688 (V179) a fail with no reason isn't marked",
+    file: "rules.js",
+    from: "if (rules.reason && fail && !String(item.notes || '').trim()) m += 'f';",
+    to:   "",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2689 (V179) an old mark outlives a good save",
+    file: "rules.js",
+    from: "if (m) item.miss = m; else delete item.miss;",
+    to:   "if (m) item.miss = m;",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2690 (V179) the mark ignores a photo added since",
+    file: "rules.js",
+    from: "p: () => rules.photo && fail && !(photosOf || _rulesPhotos)(item.id),",
+    to:   "p: () => rules.photo && fail,",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2691 (V179) the mark ignores a reason added since",
+    file: "rules.js",
+    from: "f: () => rules.reason && fail && !String(item.notes || '').trim(),",
+    to:   "f: () => rules.reason && fail,",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2692 (V179) the mark outlives the photo rule",
+    file: "rules.js",
+    from: "p: () => rules.photo && fail &&",
+    to:   "p: () => fail &&",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2693 (V179) the mark outlives the reason rule",
+    file: "rules.js",
+    from: "f: () => rules.reason && fail &&",
+    to:   "f: () => fail &&",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2694 (V179) the mark outlives the readings rule",
+    file: "rules.js",
+    from: "const reading = (k) => rules.readings && rules.need",
+    to:   "const reading = (k) => rules.need",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2695 (V179) the mark outlives a reading no longer needed",
+    file: "rules.js",
+    from: "const reading = (k) => rules.readings && rules.need.indexOf(k) !== -1 &&",
+    to:   "const reading = (k) => rules.readings &&",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2696 (V179) a class corrected still lacks its old readings",
+    file: "rules.js",
+    from: "\n    && (!rd || !rd.class || (READING_FIELDS_BY_CLASS[rd.class] || []).indexOf(k) !== -1);",
+    to:   ";",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2697 (V179) no readings at all never cleared",
+    file: "rules.js",
+    from: "c: () => rules.readings && !rd,",
+    to:   "c: () => rules.readings,",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2698 (V179) an odd letter breaks the mark",
+    file: "rules.js",
+    from: "Object.prototype.hasOwnProperty.call(still, c) && still[c]()",
+    to:   "still[c]()",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2699 (V179) no client on the job never cleared",
+    file: "rules.js",
+    from: "return p.client && p.site ? '' : 'No client and site on the job';",
+    to:   "return 'No client and site on the job';",
+    why:  "V179 — R89 (123e)",
+  },
+  {
+    name: "M2700 (V179) a fail's photo not asked for",
+    file: "rules.js",
+    from: "    && (typeof photosSupported !== 'function' || photosSupported())) out.push('p');",
+    to:   "    && (typeof photosSupported !== 'function' || photosSupported())) return out;",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2701 (V179) a photo asked for where none can be kept",
+    file: "rules.js",
+    from: "\n    && (typeof photosSupported !== 'function' || photosSupported())) out.push('p');",
+    to:   ") out.push('p');",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2702 (V179) a photo already there asked for again",
+    file: "rules.js",
+    from: " && !(there && _rulesPhotos(there.id))",
+    to:   "",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2703 (V179) a typed note isn't a reason",
+    file: "rules.js",
+    from: "if (rules.reason && !reason && !String(state.form.notes || '').trim()) out.push('f');",
+    to:   "if (rules.reason && !reason) out.push('f');",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2704 (V179) Go back loses what was typed",
+    file: "rules.js",
+    from: "state.failModalStage = state.failOtherText ? 'other' : 'reasons';",
+    to:   "state.failModalStage = 'reasons'; state.failOtherText = '';",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2705 (V179) Save without loses the reason",
+    file: "rules.js",
+    from: "pickFailReason(state.failGapReason, true);",
+    to:   "pickFailReason(null, true);",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2706 (V179) Show me shows everything",
+    file: "rules.js",
+    from: "state.showMissingOnly = rulesJobGaps(rulesForJob(s), s).items > 0;",
+    to:   "state.showMissingOnly = false;",
+    why:  "V179 — R89 (123f)",
+  },
+  {
+    name: "M2707 (V179) the look ignores the photos shown",
+    file: "rules.js",
+    from: "const photosOf = (id) => (ph ?",
+    to:   "const photosOf = (id) => (false ?",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2708 (V179) the look counts any photo for every item",
+    file: "rules.js",
+    from: "ph.filter(p => p.item === String(id)).length",
+    to:   "ph.length",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2709 (V179) an Engineer may change the rules",
+    file: "rules.js",
+    from: "const _RULES_MANAGE = ['owner', 'team_leader', 'office'];",
+    to:   "const _RULES_MANAGE = ['owner', 'team_leader', 'office', 'engineer'];",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2710 (V179) the Office may not",
+    file: "rules.js",
+    from: "const _RULES_MANAGE = ['owner', 'team_leader', 'office'];",
+    to:   "const _RULES_MANAGE = ['owner', 'team_leader'];",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2711 (V179) a save doesn't name what it began from",
+    file: "rules.js",
+    from: "was: row ? row.r : null }",
+    to:   "was: null }",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2712 (V179) two changes sent at once",
+    file: "rules.js",
+    from: "if (ui.busy || !rulesMayManage(org))",
+    to:   "if (!rulesMayManage(org))",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2713 (V179) someone else's change not said",
+    file: "rules.js",
+    from: "if (r && r.changed === true) showToast",
+    to:   "if (false) showToast",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2714 (V179) their newer rules not kept",
+    file: "rules.js",
+    from: "rows: rec.rows.filter(x => x.o !== org).concat(got) });",
+    to:   "rows: rec.rows });",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2715 (V179) the page stays stuck after a refusal",
+    file: "rules.js",
+    from: "    ui.busy = false;\n    const got",
+    to:   "    if (r) ui.busy = false;\n    const got",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2716 (V179) an odd earth limit sent",
+    file: "rules.js",
+    from: "if (!isFinite(n) || n < 0.1 || n > 0.5) {",
+    to:   "if (false) {",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2717 (V179) the whole set downloaded every time",
+    file: "rules.js",
+    from: "have: old.u === uid ? old.stamp : ''",
+    to:   "have: ''",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2718 (V179) the missing SQL not said",
+    file: "rules.js",
+    from: "return RULES_UPDATE_WORDS;",
+    to:   "return '';",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2719 (V179) rules offered to a business of one",
+    file: "rules.js",
+    from: "if (!d && !(b.n > 1 && rulesMayManage(b.id))) return '';",
+    to:   "if (!d && !rulesMayManage(b.id)) return '';",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2720 (V179) my own switch decides on the business's jobs",
+    file: "session.js",
+    from: "return !!state.readingsEnabled || jobReadingsRule(sess);",
+    to:   "return !!state.readingsEnabled;",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2721 (V179) Start blank does nothing",
+    file: "session.js",
+    from: "return !!(r && r.readings && r.blank); }",
+    to:   "return false; }",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2722 (V179) changing the class fills the boxes in",
+    file: "session.js",
+    from: "d[k] = jobReadingsBlank(activeSession()) ? (d[k] || '') : prevPlaceholder;",
+    to:   "d[k] = prevPlaceholder;",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2723 (V179) my own earth limit on the business's jobs",
+    file: "session.js",
+    from: "return { on: true, earth: normaliseEarthLimit(r.earth) };",
+    to:   "return { on: true, earth: state.readingsEarthLimit };",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2724 (V179) blank readings not asked about",
+    file: "session.js",
+    from: "if (force !== true && force !== 'without' && readingsSheetGaps().length) {",
+    to:   "if (false) {",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2725 (V179) asked about for ever",
+    file: "session.js",
+    from: "if (force !== true && force !== 'without' && readingsSheetGaps().length) {",
+    to:   "if (force !== true && readingsSheetGaps().length) {",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2726 (V179) a fail saved without being asked",
+    file: "session.js",
+    from: "if (without !== true && typeof rulesFailGaps",
+    to:   "if (false && typeof rulesFailGaps",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2727 (V179) the sheet doesn't follow a photo",
+    file: "session.js",
+    from: "  if (state.failModalOpen && state.failModalStage === 'missing') { render(); return; }",
+    to:   "",
+    why:  "V179 — R89 (123c)",
+  },
+  {
+    name: "M2728 (V179) Copy last logs without the sheet",
+    file: "session.js",
+    from: "if (!readings && jobReadingsRule(sess)) {",
+    to:   "if (false) {",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2729 (V179) Copy last drops its readings",
+    file: "session.js",
+    from: "  if (rd) item.readings = rd;\n",
+    to:   "",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2730 (V179) Copy last from the sheet logs the form",
+    file: "session.js",
+    from: "  if (copy) { copyLastResult(readings, fields); return; }",
+    to:   "",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2731 (V179) a cancelled copy is remembered",
+    file: "session.js",
+    from: "  state.readingsCopy = false;           // V179",
+    to:   "  // V179",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2732 (V179) a copy changed to FAIL has no appliance",
+    file: "session.js",
+    from: "  if (state.readingsCopy) { const it = (activeSession() || {}).items || []; state.form.itemType = it.length ? it[it.length - 1].itemType : ''; }",
+    to:   "",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2733 (V179) a copied fail forgets its reading",
+    file: "session.js",
+    from: "(jobFailReasons(sess).find(r => notes.indexOf(r) !== -1) || null)",
+    to:   "null",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2734 (V179) Log again isn't marked",
+    file: "session.js",
+    from: "    _markMissing(sess, item);   // V179 (4A)",
+    to:   "",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2735 (V179) a new job never asked about",
+    file: "session.js",
+    from: "if (placeGap && without !== true) {",
+    to:   "if (false) {",
+    why:  "V179 — R89 (123e)",
+  },
+  {
+    name: "M2736 (V179) a new job without a client not marked",
+    file: "session.js",
+    from: "  if (placeGap) s.miss = 'k';   // V179: marked until it has both\n",
+    to:   "",
+    why:  "V179 — R89 (123e)",
+  },
+  {
+    name: "M2737 (V179) Job settings locks without asking",
+    file: "session.js",
+    from: "const lockAsk = !!locked && !wasLocked &&",
+    to:   "const lockAsk = false && !wasLocked &&",
+    why:  "V179 — R89 (123f)",
+  },
+  {
+    name: "M2738 (V179) Job settings locks, then asks",
+    file: "session.js",
+    from: "sess.locked = !!locked && !lockAsk;   // v8",
+    to:   "sess.locked = !!locked;   // v8",
+    why:  "V179 — R89 (123f)",
+  },
+  {
+    name: "M2739 (V179) the Jobs list locks without asking",
+    file: "session.js",
+    from: "if (s && !s.locked && typeof rulesLockAsk === 'function' &&",
+    to:   "if (false && typeof rulesLockAsk === 'function' &&",
+    why:  "V179 — R89 (123f)",
+  },
+  {
+    name: "M2740 (V179) Finish & lock doesn't ask",
+    file: "session.js",
+    from: "  if (typeof rulesLockAsk === 'function' && rulesLockAsk(s, () => lockJobFinish(id))) return;",
+    to:   "",
+    why:  "V179 — R89 (123f)",
+  },
+  {
+    name: "M2741 (V179) the filter stays for the next job",
+    file: "session.js",
+    from: "  state.showMissingOnly = false;   // V179\n",
+    to:   "",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2742 (V179) opened again: still the old rules",
+    file: "session.js",
+    from: "  if (typeof rulesThaw === 'function') rulesThaw();   // V179: and its rules\n",
+    to:   "",
+    why:  "V179 — R89 (123i)",
+  },
+  {
+    name: "M2743 (V179) a tile isn't marked",
+    file: "multipick.js",
+    from: "    item.ts = new Date().toISOString();   // v61: every item stamped on first log\n    if (typeof _markMissing === 'function') _markMissing(sess, item);",
+    to:   "    item.ts = new Date().toISOString();   // v61: every item stamped on first log\n",
+    why:  "V179 — R89 (123d)",
+  },
+  {
+    name: "M2744 (V179) the CSV leaves the business's readings out",
+    file: "csv.js",
+    from: "case 'readingClass':      return (jobReadingsOn(session)",
+    to:   "case 'readingClass':      return (state.readingsEnabled",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2745 (V179) the filter shows everything",
+    file: "render-review.js",
+    from: "rulesHasGap(sess, x.it) : true)",
+    to:   "true : true)",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2746 (V179) the look doesn't show what's missing",
+    file: "render-review.js",
+    from: "fixHead + gaps.head + photosHTML",
+    to:   "fixHead + photosHTML",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2747 (V179) an item doesn't say how to put it right",
+    file: "render-core.js",
+    from: "${(isExisting && typeof rulesEntryHTML === 'function') ? rulesEntryHTML(sess, existing) : ''}",
+    to:   "",
+    why:  "V179 — R89 (123h)",
+  },
+  {
+    name: "M2748 (V179) the rules are never read",
+    file: "business.js",
+    from: "(typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok)",
+    to:   "ok",
+    why:  "V179 — R89 (123a)",
+  },
+  {
+    name: "M2749 (V179) the certificate page has no readings switch",
+    file: "render-settings.js",
+    from: "(state.readingsEnabled || (typeof rulesAnyReadings === 'function' && rulesAnyReadings()))",
+    to:   "state.readingsEnabled",
+    why:  "V179 — R89 (123b)",
+  },
+  {
+    name: "M2750 (V179) rules.js not precached",
+    file: "sw.js",
+    from: "  './rules.js',          // V179\n",
+    to:   "",
+    why:  "V179 — R89 (123j)",
   },
 ];
 
