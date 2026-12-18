@@ -9,7 +9,7 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
--- V180: CHECKS 43a–43c NEED supabase/v180-paid-seat.sql RUN FIRST (43a names it if
+-- V180: CHECKS 43a–43d NEED supabase/v180-paid-seat.sql RUN FIRST (43a names it if
 -- not). B made an Engineer in A's business, with B's own business on a trial: A's is
 -- B's main one and B can't change that; a new job for B's own is refused and one for
 -- A's taken; B's own paid for → taken; then B's place, plan and main are put back.
@@ -179,7 +179,7 @@ declare
   c177 text; p177 uuid; m177 public.memberships; -- V177
   c178 text; m178 public.memberships; -- V178
   c179 text; m179 public.memberships; r179 jsonb; -- V179
-  c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; -- V180
+  c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
@@ -2423,7 +2423,7 @@ begin
     else
       def180 := public.default_org(b);
       select * into m180 from public.memberships where org_id = own_a and user_id = b;   -- B's place, whole
-      select plan, trial_ends_at into p180, l180 from public.organisations where id = own_b;
+      select plan, trial_ends_at, lapsed_at into p180, l180, la180 from public.organisations where id = own_b;
       delete from public.memberships where org_id = own_a and user_id = b;
       update public.organisations set plan = 'trial', trial_ends_at = now() + interval '9 days' where id = own_b;
       insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
@@ -2459,6 +2459,23 @@ begin
       exception when others then c180 := c180 || ' refused though paid: ' || sqlerrm; end;
       execute 'reset role';
       delete from public.sessions where id like 'iso-test-v180-%';
+      -- 43d (V180.1): B's own plan ended long ago; B has settings in A's business → B can leave.
+      d180 := '';
+      perform set_config('request.jwt.claims', '', true);
+      insert into public.records (id, user_id, kind, doc, last_modified, org_id) values ('iso-test-v180-r', b, 'client', '{"name":"iso"}', now(), own_a);
+      update public.organisations set plan = 'lapsed', lapsed_at = now() - interval '40 days' where id = own_b;
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.leave_business(own_a); exception when others then d180 := ' ' || sqlerrm; end;
+      execute 'reset role';
+      perform set_config('request.jwt.claims', '', true);
+      if public.member_role(own_a, b) is not null or (select r.org_id from public.records r where r.user_id = b and r.id = 'iso-test-v180-r') is distinct from own_b then
+        d180 := d180 || ' still there, or the settings not back';
+      end if;
+      delete from public.records where user_id = b and id = 'iso-test-v180-r';
+      delete from public.departures where org_id = own_a and user_id = b and at = now();
+      update public.organisations set lapsed_at = la180 where id = own_b;
+      res := res || array['43d|B''s own plan ended long ago: B can still leave A''s business, settings and all|' || case when d180 = '' then 'PASS|' else 'FAIL|' || d180 end];
       update public.memberships m set seat_since = (s180 ->> m.org_id::text)::timestamptz where m.user_id = b and s180 ? m.org_id::text;
       update public.organisations set plan = p180, trial_ends_at = l180 where id = own_b;
       delete from public.memberships where org_id = own_a and user_id = b;

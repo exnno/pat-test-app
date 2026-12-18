@@ -1,6 +1,9 @@
 -- PATGo cloud — V180: the paid seat rule
 -- (c) 2026 Peter Birchley. All rights reserved.
 --
+-- ⚠ V180.1 (18 Dec): run it AGAIN if you ran it on 18 December or before — someone whose
+--   own plan had ended couldn't leave a business (T7 below says if it's in).
+--
 -- Run ONCE on the test project, after V179's SQL: Dashboard → SQL Editor → New
 -- query → paste this whole file → Run. Safe to run again, and safe to run before
 -- or after the V180 app files go up. A new project gets the same from schema.sql
@@ -190,6 +193,12 @@ begin
   if not ok and tg_table_name = 'records' then
     ok := exists (select 1 from public.memberships m where m.user_id = new.user_id and public.can_upload(m.org_id));
   end if;
+  -- V180.1: leaving (or being removed) takes a person's own settings back to their own
+  -- business (V163, _member_depart) — nothing new is written, so an ended plan there
+  -- mustn't stop it. ⚠ Before this, someone whose own plan had ended couldn't leave.
+  if not ok and tg_table_name = 'records' and tg_op = 'UPDATE' then
+    ok := coalesce(current_setting('patgo.lists_follow', true), '') = new.user_id::text || '/' || new.org_id::text;
+  end if;
   if not ok then
     raise exception 'patgo_plan_locked: this business''s PATGo plan has ended, so the cloud is not taking changes'
       using errcode = '42501', hint = 'Renew in PATGo: Settings, Account & Sync, Subscription.';
@@ -296,5 +305,8 @@ select 5, 'the helpers are closed to the app; its own two functions are open to 
        then 'FAIL' else 'PASS' end
 union all
 select 6, 'with nobody signed in there is no plan to read',
-  case when public.my_own_billing() is null then 'PASS' else 'FAIL' end;
+  case when public.my_own_billing() is null then 'PASS' else 'FAIL' end
+union all
+select 7, 'someone whose own plan has ended can still leave a business, or be removed (V180.1)',
+  case when pg_get_functiondef('public.plan_guard()'::regprocedure) like '%patgo.lists_follow%' then 'PASS' else 'FAIL' end;
 select 'T' || n as check, check_name, result from _v180_result order by n;

@@ -5381,6 +5381,12 @@ begin
   if not ok and tg_table_name = 'records' then
     ok := exists (select 1 from public.memberships m where m.user_id = new.user_id and public.can_upload(m.org_id));
   end if;
+  -- V180.1: leaving (or being removed) takes a person's own settings back to their own
+  -- business (V163, _member_depart) — nothing new is written, so an ended plan there
+  -- mustn't stop it. ⚠ Before this, someone whose own plan had ended couldn't leave.
+  if not ok and tg_table_name = 'records' and tg_op = 'UPDATE' then
+    ok := coalesce(current_setting('patgo.lists_follow', true), '') = new.user_id::text || '/' || new.org_id::text;
+  end if;
   if not ok then
     raise exception 'patgo_plan_locked: this business''s PATGo plan has ended, so the cloud is not taking changes'
       using errcode = '42501', hint = 'Renew in PATGo: Settings, Account & Sync, Subscription.';
