@@ -19408,7 +19408,7 @@ const MUTATIONS = [
     why:  "V179 — R89 (123j)",
   },
 
-  // ---- V180 (R90: 8C 9A 10A): the paid seat rule. Group 124 + M2751–M2796. ----
+  // ---- V180 (R90: 8C 9A 10A): the paid seat rule. Group 124 + M2751–M2797. ----
   {
     name: "M2751 (V180) Office counts as a paid seat",
     file: "business.js",
@@ -19730,6 +19730,13 @@ const MUTATIONS = [
     from: "businessAside() && businessHoldable().length < 2 ?",
     to:   "false ?",
     why:  "nothing to choose (124e)",
+  },
+  {
+    name: "M2797 (V180.1) an ended plan of their own stops someone leaving",
+    file: "supabase/v180-paid-seat.sql",
+    from: "  if not ok and tg_table_name = 'records' and tg_op = 'UPDATE' then",
+    to:   "  if false then",
+    why:  "the sandbox run of 18 Dec, step 13 (124f)",
   },
 ];
 
