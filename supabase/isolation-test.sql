@@ -9,6 +9,13 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V180: CHECKS 43a–43c NEED supabase/v180-paid-seat.sql RUN FIRST (43a names it if
+-- not). B made an Engineer in A's business, with B's own business on a trial: A's is
+-- B's main one and B can't change that; a new job for B's own is refused and one for
+-- A's taken; B's own paid for → taken; then B's place, plan and main are put back.
+-- B must not be in ANY team before this test (it stops and says so).
+-- 43b moves the seat's start back nine days for the length of the check, on every paid
+-- seat B has (one transaction).
 -- V179: CHECKS 42a–42c NEED supabase/v179-business-rules.sql RUN FIRST (42a names
 -- it if not). With test rules on A's business: B
 -- outside it can't read or change them; B made an Engineer there reads them and changes
@@ -172,11 +179,17 @@ declare
   c177 text; p177 uuid; m177 public.memberships; -- V177
   c178 text; m178 public.memberships; -- V178
   c179 text; m179 public.memberships; r179 jsonb; -- V179
+  c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; -- V180
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
   select id into b from auth.users where lower(email) = lower(email_b);
   if a is null or b is null or a = b then
     raise exception 'Set email_a and email_b at the top to two DIFFERENT accounts that exist under Authentication → Users.';
+  end if;
+  -- V180: with a paid seat in any team, B's main business is that team's — and half the
+  -- checks below are about B's own. Say so, rather than report a dozen false FAILs.
+  if exists (select 1 from public.memberships m where m.user_id = b and m.is_default and m.role <> 'owner') then
+    raise exception 'Account B is in a team (its main business is somebody else''s). On the Business page, remove B from that team first, then run this again.';
   end if;
   -- V173: where the seat record stands before this run (its lines are removed at the end).
   if to_regclass('public.seat_changes') is not null then
@@ -987,7 +1000,7 @@ begin
       -- (V150 fix: only A's and B's own count — other businesses, e.g. the V149 test
       -- aid's PATGo Test Team, may be listed too.)
       select count(*) into n from public.my_businesses() x where x.id in (org_a, org_b);
-      select count(*) into k from public.my_businesses() x where x.id = org_a and x.role = 'engineer' and not x.is_default;
+      select count(*) into k from public.my_businesses() x where x.id = org_a and x.role = 'engineer';   -- (V180: it may be B's main one now)
       res := res || array['20e|B''s businesses: two, A''s as Engineer|' || case when n = 2 and k = 1 then 'PASS|' else 'FAIL|' || n || ' listed' end];
     exception when others then
       res := res || array['20e|B''s businesses: two, A''s as Engineer|FAIL|' || sqlerrm];
@@ -1034,7 +1047,8 @@ begin
     delete from public.job_moves where session_id like 'iso-test-%';
     insert into public.memberships (org_id, user_id, role) values (org_a, b, 'engineer')
     on conflict (org_id, user_id) do update set role = excluded.role;
-    insert into public.sessions (id, user_id, doc, last_modified) values ('iso-test-v150-1', b, '{"v150":1}', now());
+    -- (V180: named — with a paid seat in A's business, B's main business is A's.)
+    insert into public.sessions (id, user_id, doc, last_modified, org_id) values ('iso-test-v150-1', b, '{"v150":1}', now(), org_b);
     insert into public.photos (id, user_id, session_id, item_id, storage_path, last_modified)
     values ('iso-test-v150-p', b, 'iso-test-v150-1', 'i1', b::text || '/iso-test-v150-p.jpg', now());
     perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
@@ -1235,16 +1249,20 @@ begin
         select count(*) into n from public.my_invites() x where x.id = inv;
         msg := public.accept_invite(inv, false);
         execute 'reset role';
-        res := res || array['23c|B sees the invite and joins as Engineer; B''s main business unchanged|'
-          || case when n = 1 and msg = 'joined' and public.member_role(org_a, b) = 'engineer' and public.default_org(b) = def_b then 'PASS|' else 'FAIL|' || n || ', ' || coalesce(msg, '?') end];
+        -- V180: B's own business is put aside (unpaid, just B) → A's is B's main now.
+        if to_regprocedure('public._own_aside(uuid, uuid)') is not null then
+          execute 'select public._own_aside($1, $2)' into aside180 using def_b, b;
+        end if;
+        res := res || array['23c|B sees the invite and joins as Engineer; B''s main business as the rule says|'
+          || case when n = 1 and msg = 'joined' and public.member_role(org_a, b) = 'engineer' and (case when aside180 then public.default_org(b) = org_a else public.default_org(b) = def_b end) then 'PASS|' else 'FAIL|' || n || ', ' || coalesce(msg, '?') end];
       exception when others then
         execute 'reset role';
         if sqlerrm like 'patgo_your_phones_behind%' then skip155 := 'a phone of B''s is below the minimum app version';
-          res := res || array['23c|B sees the invite and joins as Engineer; B''s main business unchanged|INCONCLUSIVE|' || skip155];
-        else res := res || array['23c|B sees the invite and joins as Engineer; B''s main business unchanged|FAIL|' || sqlerrm]; skip155 := 'see 23c'; end if;
+          res := res || array['23c|B sees the invite and joins as Engineer; B''s main business as the rule says|INCONCLUSIVE|' || skip155];
+        else res := res || array['23c|B sees the invite and joins as Engineer; B''s main business as the rule says|FAIL|' || sqlerrm]; skip155 := 'see 23c'; end if;
       end;
     else
-      res := res || array['23c|B sees the invite and joins as Engineer; B''s main business unchanged|INCONCLUSIVE|' || skip155];
+      res := res || array['23c|B sees the invite and joins as Engineer; B''s main business as the rule says|INCONCLUSIVE|' || skip155];
     end if;
     if skip155 is null then
       -- 23d: B as Engineer: no invites, no roles, no addresses, no invite list.
@@ -1528,10 +1546,13 @@ begin
         execute 'set local role authenticated';
         begin msg := public.accept_invite(inv, false); exception when others then msg := sqlerrm; end;
         execute 'reset role';
-        res := res || array['27b|the old phone signed out: B joins; B''s main business unchanged|'
-          || case when msg = 'joined' and public.member_role(org_a, b) = 'engineer' and public.default_org(b) = org_b then 'PASS|' else 'FAIL|' || coalesce(msg, '?') end];
+        if to_regprocedure('public._own_aside(uuid, uuid)') is not null then   -- V180
+          execute 'select public._own_aside($1, $2)' into aside180 using org_b, b;
+        end if;
+        res := res || array['27b|the old phone signed out: B joins; B''s main business as the rule says|'
+          || case when msg = 'joined' and public.member_role(org_a, b) = 'engineer' and (case when aside180 then public.default_org(b) = org_a else public.default_org(b) = org_b end) then 'PASS|' else 'FAIL|' || coalesce(msg, '?') end];
       else
-        res := res || array['27b|the old phone signed out: B joins; B''s main business unchanged|INCONCLUSIVE|' || skip155];
+        res := res || array['27b|the old phone signed out: B joins; B''s main business as the rule says|INCONCLUSIVE|' || skip155];
       end if;
     end if;
     -- 27c: put back.
@@ -2386,6 +2407,68 @@ begin
       select count(*) into k from public.business_rules x where x.org_id = own_a and to_jsonb(x) is distinct from r179;
       res := res || array['42c|B''s place and A''s own rules put back|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from m179.role then 'PASS|' else 'FAIL|' || k || ' changed' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V180: the paid seat rule (43a–43c)
+  if to_regprocedure('public._own_aside(uuid, uuid)') is null then
+    res := res || array['43a|a paid seat and an unpaid business of one''s own: the seat''s is main|FAIL|run supabase/v180-paid-seat.sql first'];
+  else
+    c180 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    select m.org_id into own_b from public.memberships m where m.user_id = b and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or own_b is null or public.org_size(own_b) > 1 or not public.can_upload(own_a) then
+      res := res || array['43a|a paid seat and an unpaid business of one''s own: the seat''s is main|INCONCLUSIVE|B needs a business of just B''s own, and A one that may upload'];
+    else
+      def180 := public.default_org(b);
+      select * into m180 from public.memberships where org_id = own_a and user_id = b;   -- B's place, whole
+      select plan, trial_ends_at into p180, l180 from public.organisations where id = own_b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      update public.organisations set plan = 'trial', trial_ends_at = now() + interval '9 days' where id = own_b;
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      -- 43a: the seat's business (B may have another seat) is main; B's own can't be.
+      if public._own_aside(public.default_org(b), b) or public.default_org(b) = own_b then c180 := c180 || ' own is main'; end if;
+      execute 'set local role authenticated';
+      begin perform public.set_main_business(own_b); c180 := c180 || ' made main'; exception when others then
+        if sqlerrm <> 'patgo_main_aside' then c180 := c180 || ' ' || sqlerrm; end if; end;
+      execute 'reset role';
+      res := res || array['43a|a paid seat and an unpaid business of one''s own: the seat''s is main|'
+        || case when c180 = '' then 'PASS|' else 'FAIL|' || c180 end];
+      -- 43b: a new job of B's own is refused; a firm's is taken. Through the row rules.
+      c180 := '';
+      select jsonb_object_agg(m.org_id, m.seat_since) into s180 from public.memberships m where m.user_id = b and m.org_id <> own_a and m.seat_since is not null;
+      update public.memberships set seat_since = now() - interval '9 days' where user_id = b and public.paid_role(role);
+      execute 'set local role authenticated';
+      begin insert into public.sessions (id, user_id, doc, last_modified, org_id)
+        values ('iso-test-v180-1', b, json_build_object('items', '[]'::json, 'date', to_char(now(), 'YYYY-MM-DD'))::jsonb, now(), own_b); c180 := c180 || ' own taken';
+      exception when others then if sqlerrm not like 'patgo_plan_locked%patgo_seat_only%' then c180 := c180 || ' ' || sqlerrm; end if; end;
+      begin insert into public.sessions (id, user_id, doc, last_modified, org_id)
+        values ('iso-test-v180-2', b, json_build_object('items', '[]'::json, 'date', to_char(now(), 'YYYY-MM-DD'))::jsonb, now(), own_a);
+      exception when others then c180 := c180 || ' the firm''s refused: ' || sqlerrm; end;
+      execute 'reset role';
+      res := res || array['43b|a new job for B''s own unpaid business is refused; one for A''s is taken|'
+        || case when c180 = '' then 'PASS|' else 'FAIL|' || c180 end];
+      -- 43c: paid for → taken; then everything put back.
+      c180 := '';
+      update public.organisations set plan = 'active' where id = own_b;
+      execute 'set local role authenticated';
+      begin insert into public.sessions (id, user_id, doc, last_modified, org_id)
+        values ('iso-test-v180-3', b, json_build_object('items', '[]'::json, 'date', to_char(now(), 'YYYY-MM-DD'))::jsonb, now(), own_b);
+      exception when others then c180 := c180 || ' refused though paid: ' || sqlerrm; end;
+      execute 'reset role';
+      delete from public.sessions where id like 'iso-test-v180-%';
+      update public.memberships m set seat_since = (s180 ->> m.org_id::text)::timestamptz where m.user_id = b and s180 ? m.org_id::text;
+      update public.organisations set plan = p180, trial_ends_at = l180 where id = own_b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m180.org_id is not null then insert into public.memberships select (m180).*; end if;
+      if public.default_org(b) is distinct from def180 and not public._own_aside(def180, b) then
+        update public.memberships set is_default = true where user_id = b and org_id = def180;
+      end if;
+      res := res || array['43c|paid for, B''s own business takes new jobs again; everything put back|'
+        || case when c180 = '' and public.default_org(b) = def180 and (select plan from public.organisations where id = own_b) is not distinct from p180
+                     and public.member_role(own_a, b) is not distinct from m180.role then 'PASS|' else 'FAIL|' || c180 || ' main or plan not as before' end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
