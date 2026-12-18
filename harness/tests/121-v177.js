@@ -516,11 +516,10 @@ module.exports = async function () {
 
   /* ------------------------------------------------------------------ 121j */
   // V178: the release checks moved to 122j; this keeps what is still V177's own.
-  await t.group('121j — kit.js wired in; V177’s About line (V178: the release checks → 122j)', () => {
+  await t.group('121j — kit.js wired in (V178: the release checks → 122j; V180: V177’s About line rolled off)', () => {
     t.includes(read('sw.js'), "  './kit.js',            // V177", 'kit.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="places.js"') < idx.indexOf('src="kit.js"') && idx.indexOf('src="kit.js"') < idx.indexOf('src="scanner.js"'), 'kit.js after business.js, before the input files');
-    t.includes(read('render-help.js'), 'One setup for the whole business: the Owner ticks', 'About: V177’s line');
     t.includes(read('kit.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
   });
 };

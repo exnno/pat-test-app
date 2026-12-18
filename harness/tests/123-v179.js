@@ -23,7 +23,7 @@
            look from the cloud.
      123i  THE PAGE (8A) and reading: who may; exactly the calls; someone else first;
            frozen on screen; leaving; junk; without rules.js.
-     123j  release: V179; cache pat-v179; What's new one line; About V179 / V178 / V177. */
+     123j  rules.js wired in; V179's About line (the release checks → 124h). */
 
 'use strict';
 
@@ -373,7 +373,7 @@ module.exports = async function () {
     const end = '-- ================================================================ end V179\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V179\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 4000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block), 'a new project gets them byte for byte, in schema.sql (V180’s section follows — 124f)');
     t.includes(block, 'revoke all on public.business_rules from public, anon, authenticated;', 'the table closed to the app');
     t.includes(block, 'who := public._place_gate(o, true);', 'changed by the Owner, a Team leader or the Office (8A)');
     t.includes(block, "perform pg_advisory_xact_lock(hashtextextended('patgo_rules:' || o::text, 0));", 'one change at a time');
@@ -519,24 +519,11 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 123j */
-  await t.group('123j — release: V179, cache pat-v179, What’s new one line, About V179 / V178 / V177, rules.js wired in', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V179', 'APP_VERSION V179');
-    t.eq(rel.run('WELCOME_VERSION'), 'V179', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v179';", 'cache key pat-v179');
+  await t.group('123j — rules.js wired in; V179’s About line (V180: the release checks → 124h)', () => {
     t.includes(read('sw.js'), "  './rules.js',          // V179", 'rules.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="words.js"') < idx.indexOf('src="rules.js"') && idx.indexOf('src="rules.js"') < idx.indexOf('src="scanner.js"'), 'rules.js after business.js, before the input files');
-    const core = read('render-core.js');
-    const at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>Rules for a team.</strong>', '…the rules');
-    t.includes(copy, 'Working on your own, nothing changes.</li>', '…and who it isn’t for');
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V179</strong>'), y = help.indexOf('<p><strong>V178</strong>'), z = help.indexOf('<p><strong>V177</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V179, V178, V177');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
     t.includes(help, 'A business can set what its jobs ask for, on the Business page under Rules', 'About: V179’s line');
     t.includes(read('rules.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     for (const skip of ['rules.js', 'business.js']) {

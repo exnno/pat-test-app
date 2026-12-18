@@ -292,7 +292,7 @@ module.exports = async function () {
 
     // An own business that isn't main: the way to renew is the Business page.
     setPlans(app, { [OWN]: LAPSED(), [TEAM]: ACTIVE() }, { list: [
-      { id: OWN, role: 'owner', def: false, n: 1 }, { id: TEAM, role: 'engineer', def: true, n: 3 }] });
+      { id: OWN, role: 'owner', def: false, n: 2 }, { id: TEAM, role: 'engineer', def: true, n: 3 }] });   // V180: someone else in it, or it's put aside (124)
     app.state().activeId = 'zz-ZZOWN';
     app.state().sessions.find(s => s.id === 'zz-ZZOWN').businessId = OWN;
     app.fn('passClicked')();
@@ -315,7 +315,9 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 108b */
   await t.group('108b — New job: an ended business greyed with a line, the form starts on an open one, Start makes it there (5A)', async () => {
     const app = await signedIn();
-    setPlans(app, { [OWN]: LAPSED(), [TEAM]: ACTIVE() });
+    // V180: someone else in the own business, or it would be put aside, not greyed (124).
+    const L2 = { list: [{ id: OWN, role: 'owner', def: true, n: 2 }, { id: TEAM, role: 'engineer', def: false, n: 3 }] };
+    setPlans(app, { [OWN]: LAPSED(), [TEAM]: ACTIVE() }, L2);
     app.fn('setView')('sessions');
     app.run("ACTIONS['new-session']()");
     t.eq(sheets(app).length, 0, 'New job opens (the team is open)');
@@ -336,7 +338,7 @@ module.exports = async function () {
     // Picked the ended one anyway (the form was open when it ended): Start refuses.
     st.newForm.show = true; st.newForm.clientId = 'ZZ Client'; st.newForm.site = 'ZZ168 Other'; st.newForm.businessId = OWN;
     const n0 = st.sessions.length;
-    setPlans(app, { [OWN]: LAPSED(), [TEAM]: LAPSED() });
+    setPlans(app, { [OWN]: LAPSED(), [TEAM]: LAPSED() }, L2);
     app.fn('createSession')();
     t.eq(st.sessions.length, n0, 'every business ended: Start refuses');
     t.includes(sheetText(app), 'Renew to carry on', '…saying so');
@@ -362,8 +364,10 @@ module.exports = async function () {
   await t.group('108c — the line and sheets only for a business you own that matters here; otherwise the job’s quiet line (6A)', async () => {
     const app = await signedIn();
     const jobsList = () => { closeSheets(app); app.state().view = 'sessions'; app.fn('render')(); return html(app); };
-    // The employee: own business ended 2 days ago (grace), idle — no jobs of it here.
-    setPlans(app, { [OWN]: GRACE(), [TEAM]: ACTIVE() });
+    // Own business ended 2 days ago (grace), idle — no jobs of it here. (V180: Office in
+    // the other one — with a paid seat there, the own business is put aside: 124.)
+    setPlans(app, { [OWN]: GRACE(), [TEAM]: ACTIVE() }, { list: [
+      { id: OWN, role: 'owner', def: true, n: 1 }, { id: TEAM, role: 'office', def: false, n: 3 }] });
     job(app, 'ZZT', TEAM);
     t.excludes(jobsList(), 'id="plan-banner"', 'an idle own business: no Jobs list line');
     t.eq(app.fn('planMaybePrompt')(), '', '…and no sheet');
