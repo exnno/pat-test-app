@@ -5466,3 +5466,74 @@ begin
   end loop;
 end $fix$;
 -- ================================================================ end V180
+
+-- ================================================================ V181
+-- The simpler engineer mode: one switch per business, and what it hides. KEEP IN STEP
+-- with supabase/v181-simpler-mode.sql (the same, plus self-checks U1–U5). Kept in step
+-- by harness 125.
+--
+-- Round R90 (17 Dec, Peter — 1A 2 4B 5A 7A): set by the Owner, a Team leader or the
+-- Office, beside the rules (V179) and kept in the same row: `simple` on or off, `hide`
+-- the things it hides. The phone does the hiding; the database refuses nothing for it.
+-- rules_save and _rules_doc are V179's, re-made whole. ⚠ A phone before V181 saves rules
+-- without these two keys: what the row already says is kept, never switched off by it.
+
+create or replace function public._rules_doc(d jsonb)
+returns jsonb language plpgsql immutable set search_path = '' as $$
+declare need jsonb; hide jsonb; e text := d ->> 'earth';
+begin
+  if d is null or jsonb_typeof(d) <> 'object' then return null; end if;
+  select coalesce(jsonb_agg(k order by i), '[]'::jsonb) into need
+    from unnest(array['earth','insulation','leakage','polarity']) with ordinality t(k, i)
+   where jsonb_typeof(d -> 'need') = 'array' and (d -> 'need') ? k;
+  if e is null or e !~ '^0\.[0-9]{1,2}$' or e::numeric not between 0.10 and 0.50 then e := '0.15'; end if;
+  -- Never set: how each one starts (simple.js SIMPLE_THINGS says the same).
+  if jsonb_typeof(d -> 'hide') is distinct from 'array' then
+    hide := '["cert","reports","import","clients","retest","lists","setup","delete"]'::jsonb;
+  else
+    select coalesce(jsonb_agg(k order by i), '[]'::jsonb) into hide
+      from unnest(array['cert','reports','csv','import','clients','retest','lists','words','setup','delete','copy','renumber','calc']) with ordinality t(k, i)
+     where (d -> 'hide') ? k;
+  end if;
+  return jsonb_build_object(
+    'readings', coalesce(d -> 'readings' = 'true'::jsonb, false),
+    'need',     need,
+    'blank',    coalesce(d -> 'blank' = 'true'::jsonb, false),
+    'earth',    to_char(e::numeric, 'FM0.00'),
+    'photo',    coalesce(d -> 'photo' = 'true'::jsonb, false),
+    'reason',   coalesce(d -> 'reason' = 'true'::jsonb, false),
+    'place',    coalesce(d -> 'place' = 'true'::jsonb, false),
+    'simple',   coalesce(d -> 'simple' = 'true'::jsonb, false),
+    'hide',     hide);
+end;
+$$;
+
+create or replace function public.rules_save(o uuid, doc jsonb, was integer default null)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare who text; r public.business_rules; body jsonb := rules_save.doc;
+begin
+  who := public._place_gate(o, true);
+  perform pg_advisory_xact_lock(hashtextextended('patgo_rules:' || o::text, 0));   -- one change at a time
+  if body is null or jsonb_typeof(body) <> 'object' then raise exception 'patgo_rules_bad'; end if;
+  select * into r from public.business_rules x where x.org_id = o;
+  if r.rev is distinct from was then
+    return jsonb_build_object('changed', true, 'row', case when r.org_id is null then null else public._rules_row(r) end);
+  end if;
+  if r.org_id is not null then   -- a phone before V181 doesn't name them: kept as they are
+    if not body ? 'simple' and r.doc ? 'simple' then body := body || jsonb_build_object('simple', r.doc -> 'simple'); end if;
+    if not body ? 'hide' and r.doc ? 'hide' then body := body || jsonb_build_object('hide', r.doc -> 'hide'); end if;
+  end if;
+  body := public._rules_doc(body);
+  insert into public.business_rules as x (org_id, doc, changed_at, changed_by, changed_name)
+    values (o, body, clock_timestamp(), auth.uid(), who)
+    on conflict (org_id) do update set doc = excluded.doc, rev = x.rev + 1,
+      changed_at = excluded.changed_at, changed_by = excluded.changed_by, changed_name = excluded.changed_name
+    returning * into r;
+  return jsonb_build_object('changed', false, 'row', public._rules_row(r));
+end;
+$$;
+
+revoke all on function public._rules_doc(jsonb) from public, anon, authenticated;
+revoke all on function public.rules_save(uuid, jsonb, integer) from public, anon;
+grant execute on function public.rules_save(uuid, jsonb, integer) to authenticated;
+-- ================================================================ end V181

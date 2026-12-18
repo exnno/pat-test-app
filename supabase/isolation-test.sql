@@ -9,6 +9,9 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V181: CHECK 44a NEEDS supabase/v181-simpler-mode.sql RUN FIRST (44a names it if
+-- not). B made an Engineer in A's business can't turn the simpler mode on; A can, and a
+-- save from an older phone leaves it on; then B's place and A's own rules are put back.
 -- V180: CHECKS 43a–43d NEED supabase/v180-paid-seat.sql RUN FIRST (43a names it if
 -- not). B made an Engineer in A's business, with B's own business on a trial: A's is
 -- B's main one and B can't change that; a new job for B's own is refused and one for
@@ -2407,6 +2410,45 @@ begin
       select count(*) into k from public.business_rules x where x.org_id = own_a and to_jsonb(x) is distinct from r179;
       res := res || array['42c|B''s place and A''s own rules put back|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from m179.role then 'PASS|' else 'FAIL|' || k || ' changed' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V181: the simpler engineer mode (44a)
+  if coalesce((select prosrc from pg_proc where oid = to_regprocedure('public._rules_doc(jsonb)')), '') not like '%''simple''%' then
+    res := res || array['44a|only the business turns its simpler mode on; an older phone leaves it on|FAIL|run supabase/v181-simpler-mode.sql first'];
+  else
+    c179 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or not public.can_upload(own_a) then
+      res := res || array['44a|only the business turns its simpler mode on; an older phone leaves it on|INCONCLUSIVE|A needs a business that may upload'];
+    else
+      select * into m179 from public.memberships where org_id = own_a and user_id = b;
+      r179 := null;
+      select to_jsonb(x) into r179 from public.business_rules x where x.org_id = own_a;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      delete from public.business_rules where org_id = own_a;
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.rules_save(own_a, '{"simple":true}', null); c179 := c179 || ' B turned it on'; exception when others then
+        if sqlerrm <> 'patgo_place_role' then c179 := c179 || ' B: ' || sqlerrm; end if; end;
+      execute 'reset role';
+      perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin
+        if public.rules_save(own_a, '{"simple":true,"hide":["calc"]}', null) #> '{row,d,simple}' is distinct from 'true'::jsonb then c179 := c179 || ' A can''t'; end if;
+        if public.rules_save(own_a, '{"photo":true}', 1) #>> '{row,d,hide}' is distinct from '["calc"]' then c179 := c179 || ' lost to an older phone'; end if;
+      exception when others then c179 := c179 || ' A: ' || sqlerrm; end;
+      execute 'reset role';
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m179.org_id is not null then insert into public.memberships select (m179).*; end if;
+      delete from public.business_rules where org_id = own_a;
+      if r179 is not null then insert into public.business_rules select * from jsonb_populate_record(null::public.business_rules, r179); end if;
+      select count(*) into k from public.business_rules x where x.org_id = own_a and to_jsonb(x) is distinct from r179;
+      if k > 0 or public.member_role(own_a, b) is distinct from m179.role then c179 := c179 || ' not put back'; end if;
+      res := res || array['44a|only the business turns its simpler mode on; an older phone leaves it on|'
+        || case when c179 = '' then 'PASS|' else 'FAIL|' || c179 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
