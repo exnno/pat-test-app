@@ -55,6 +55,11 @@ V180 = the paid seat rule (R90: 8C 9A 10A 11A). No new script; SQL v180-paid-sea
 **Next — V181: the simpler engineer mode.** Round locked 17 Dec (R90 1A 2 4B 5A 7A + the list a–m: the handoff) — no new round
 needed; ask Peter only if he wants the list changed. Model: Opus. Then V182 a per-engineer signature (own round).
 
+### V180.1 (18 Dec) — database only
+Someone whose own plan ended over 14 days ago couldn't leave a business or be removed (since V163: their settings move back to
+their own business and plan_guard refused it). Found by a sandbox run of V180's checklist. Fixed inside v180-paid-seat.sql (run it
+again; T7) and schema.sql; isolation 43d; M2797.
+
 ### V180 residuals (known, accepted)
 - The cloud tells a new job from an old one by its date (a job carries no "made at"): one back-dated on purpose gets through.
 - A job made for the person's own business on a phone that hadn't heard for more than a day is refused, and that business's other
