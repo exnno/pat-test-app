@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V179';",   // V179: re-aimed.
+    from: "const APP_VERSION = 'V180';",   // V180: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V177</strong> &middot; December 2026</p>',   // V179: re-aimed.
+    from: '        <p><strong>V178</strong> &middot; December 2026</p>',   // V180: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,9 +6124,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Rules for a team.</strong>",   // V179: re-aimed.
+    from: "<li><strong>Working for a business on PATGo?</strong>",   // V180: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (112g)",
+    why:  "11A: the welcome says plainly what changed on screen (124h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8619,9 +8619,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V179';",   // V179: re-aimed.
+    from: "const WELCOME_VERSION = 'V180';",   // V180: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (96e)",
+    why:  "What's new is rolled on a feature release (124h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8637,7 +8637,7 @@ const MUTATIONS = [
     // V155: two lines — re-aimed at the second's end; still caught by the count.
     from: "Working on your own, nothing changes.</li>",   // V179: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (111f)",
+    why:  "one line (124h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8651,9 +8651,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "A business can set what its jobs ask for, on the Business page under Rules",   // V179: re-aimed.
+    from: "An Engineer or Team leader works for the business that pays for their seat",   // V180: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (112g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (124h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8768,9 +8768,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "One setup for the whole business: the Owner ticks",   // V179: re-aimed.
+    from: "Likely typos are pointed out on Settings",   // V180: re-aimed at V178's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (112g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (122j)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8930,9 +8930,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Likely typos are pointed out on Settings",   // V179: re-aimed.
+    from: "A business can set what its jobs ask for, on the Business page under Rules",   // V180: re-aimed.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (109f)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (123j)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9059,9 +9059,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v179';",   // V179: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v180';",   // V180: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (113c)",
+    why:  "a release needs its cache bump or phones never get it (124h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -13624,7 +13624,7 @@ const MUTATIONS = [
   {
     name: "M1924 (V159) For: offers an Office business",
     file: "business.js",
-    from: "function businessHoldable() { return businessList().filter(b => b.role !== 'office'); }",
+    from: "function businessHoldable() { return businessList().filter(b => b.role !== 'office' && !businessIsAside(b)); }",   // V180: re-aimed.
     to:   "function businessHoldable() { return businessList(); }",
     why:  "Office never holds a job: For: / Change… / the starting choice (98a)",
   },
@@ -15010,8 +15010,8 @@ const MUTATIONS = [
   {
     name: "M2123 (V168) a team you're an Engineer in nags",
     file: "plan.js",
-    from: "    if (b.role !== 'owner') continue;\n    if (!(b.n >= 2)",
-    to:   "    if (!(b.n >= 2)",
+    from: "    if (b.role !== 'owner') continue;\n    if (_planAside(b)) continue;",   // V180: re-aimed.
+    to:   "    if (_planAside(b)) continue;",
     why:  "6A: only a business you own nags (108c)",
   },
   {
@@ -15297,8 +15297,8 @@ const MUTATIONS = [
   {
     name: "M2164 (V169) the invite says what a seat costs",
     file: "business.js",
-    from: "    blurb: `Shown to everyone in the business. Invited as ${BUSINESS_ROLE_WORDS[role]}.${businessInviteCostLine(orgId, role)}`,",
-    to:   "    blurb: `Shown to everyone in the business. Invited as ${BUSINESS_ROLE_WORDS[role]}.`,",
+    from: "    blurb: `Shown to everyone in the business. Invited as ${BUSINESS_ROLE_WORDS[role]}.${businessInviteCostLine(orgId, role)}`\n",   // V180: re-aimed.
+    to:   "    blurb: `Shown to everyone in the business. Invited as ${BUSINESS_ROLE_WORDS[role]}.`\n",
     why:  "the invite says what a seat costs (3A, 109a)",
   },
   {
@@ -19406,6 +19406,330 @@ const MUTATIONS = [
     from: "  './rules.js',          // V179\n",
     to:   "",
     why:  "V179 — R89 (123j)",
+  },
+
+  // ---- V180 (R90: 8C 9A 10A): the paid seat rule. Group 124 + M2751–M2796. ----
+  {
+    name: "M2751 (V180) Office counts as a paid seat",
+    file: "business.js",
+    from: "  const seats = businessList().filter(b => businessPaidRole(b.role));",
+    to:   "  const seats = businessList().filter(b => b.role !== 'owner');",
+    why:  "9A (124a)",
+  },
+  {
+    name: "M2752 (V180) the first seat speaks, not the main one",
+    file: "business.js",
+    from: "  return seats.find(b => b.def) || seats[0] || null;",
+    to:   "  return seats[0] || null;",
+    why:  "two seats (124a)",
+  },
+  {
+    name: "M2753 (V180) a business with other people in it is put aside",
+    file: "business.js",
+    from: "b.role === 'owner' && !(b.n >= 2) && !!b.p",
+    to:   "b.role === 'owner' && !!b.p",
+    why:  "never a business others are in (124a)",
+  },
+  {
+    name: "M2754 (V180) a plan not known counts as unpaid",
+    file: "business.js",
+    from: " && !!b.p && _BIZ_PAID_FOR",
+    to:   " && _BIZ_PAID_FOR",
+    why:  "fails open (124a)",
+  },
+  {
+    name: "M2755 (V180) a free (comped) business is put aside",
+    file: "business.js",
+    from: "const _BIZ_PAID_FOR = ['active', 'comped'];",
+    to:   "const _BIZ_PAID_FOR = ['active'];",
+    why:  "comped is paid for (124a)",
+  },
+  {
+    name: "M2756 (V180) a trial counts as paid",
+    file: "business.js",
+    from: "const _BIZ_PAID_FOR = ['active', 'comped'];",
+    to:   "const _BIZ_PAID_FOR = ['active', 'comped', 'trial'];",
+    why:  "8C (124a)",
+  },
+  {
+    name: "M2757 (V180) put aside though nobody pays for a seat",
+    file: "business.js",
+    from: "_BIZ_PAID_FOR.indexOf(b.p) === -1 && !!businessSeatIn();",
+    to:   "_BIZ_PAID_FOR.indexOf(b.p) === -1;",
+    why:  "working on your own: nothing changes (124a)",
+  },
+  {
+    name: "M2758 (V180) the one put aside is offered for new work",
+    file: "business.js",
+    from: "b.role !== 'office' && !businessIsAside(b)); }",
+    to:   "b.role !== 'office'); }",
+    why:  "8C (124b)",
+  },
+  {
+    name: "M2759 (V180) a job made before this phone heard goes to their own",
+    file: "business.js",
+    from: "  return (list.length === 1 && !list[0].def && businessAside()) ? list[0].id : '';",
+    to:   "  return '';",
+    why:  "the job names the firm (124b)",
+  },
+  {
+    name: "M2760 (V180) Office with a business of their own names it",
+    file: "business.js",
+    from: "!list[0].def && businessAside()) ?",
+    to:   "businessHoldable()) ?",
+    why:  "unnamed, as ever (124b)",
+  },
+  {
+    name: "M2761 (V180) the form starts on nothing",
+    file: "business.js",
+    from: "  if (!all.length) return _bizOnlyNew();   // V180",
+    to:   "  if (!all.length) return '';",
+    why:  "the plan asked about is the firm's (124b)",
+  },
+  {
+    name: "M2762 (V180) the shared lists are asked of the wrong business",
+    file: "business.js",
+    from: "  if (!list.length) return _bizOnlyNew();   // V180\n  const v = state.newForm ?",
+    to:   "  if (!list.length) return '';\n  const v = state.newForm ?",
+    why:  "its lists and rules (124b)",
+  },
+  {
+    name: "M2763 (V180) the new job isn't named for the firm",
+    file: "business.js",
+    from: "  if (!list.length) return _bizOnlyNew();   // V180\n  const v = businessValidId(value)",
+    to:   "  if (!list.length) return '';\n  const v = businessValidId(value)",
+    why:  "named (124b)",
+  },
+  {
+    name: "M2764 (V180) a copy of their own job is made",
+    file: "business.js",
+    from: "  if (!businessJobAside(sess)) return false;",
+    to:   "  return false;",
+    why:  "10A (124c)",
+  },
+  {
+    name: "M2765 (V180) the firm's jobs can't be copied",
+    file: "business.js",
+    from: "  return !!a && businessOfJob(sess) === a.id;",
+    to:   "  return !!a;",
+    why:  "only the one put aside (124c)",
+  },
+  {
+    name: "M2766 (V180) Duplicate isn't stopped",
+    file: "session.js",
+    from: "  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return;   // V180: a new job of a business put aside\n  const sess = activeSession();\n  if (!sess) return;\n  if (editFormDirty",
+    to:   "  const sess = activeSession();\n  if (!sess) return;\n  if (editFormDirty",
+    why:  "10A (124c)",
+  },
+  {
+    name: "M2767 (V180) Move to a new job isn't stopped",
+    file: "session.js",
+    from: "function openMoveJob() {\n  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return;   // V180: a new job of a business put aside\n",
+    to:   "function openMoveJob() {\n",
+    why:  "10A (124c)",
+  },
+  {
+    name: "M2768 (V180) the last step of a move isn't stopped",
+    file: "session.js",
+    from: "  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return;   // V180: a new job of a business put aside\n  const m = state.moveJob;",
+    to:   "  const m = state.moveJob;",
+    why:  "a sheet already open (124c)",
+  },
+  {
+    name: "M2769 (V180) the last step of a copy isn't stopped",
+    file: "session.js",
+    from: "  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return Promise.resolve(false);   // V180\n",
+    to:   "",
+    why:  "a sheet already open (124c)",
+  },
+  {
+    name: "M2770 (V180) every job has a Business card",
+    file: "business.js",
+    from: "(businessAside() ? businessJobAside(sess) : businessChoices().length >= 2)",
+    to:   "businessChoices().length >= 2",
+    why:  "nothing to say on the firm's (124c)",
+  },
+  {
+    name: "M2771 (V180) a main business moved: the jobs aren't named",
+    file: "business.js",
+    from: "  const moved = old.u === uid ? _bizMainMoved(old.list, list) : 0;   // V180",
+    to:   "  const moved = 0;",
+    why:  "a person's own job is never handed to the firm (124d)",
+  },
+  {
+    name: "M2772 (V180) …named but not saved",
+    file: "business.js",
+    from: "  if (moved && typeof saveSessions === 'function') saveSessions();",
+    to:   "",
+    why:  "saved (124d)",
+  },
+  {
+    name: "M2773 (V180) …named for the new main business",
+    file: "business.js",
+    from: "{ s.businessId = was.id; n++; }",
+    to:   "{ s.businessId = now.id; n++; }",
+    why:  "the old one's (124d)",
+  },
+  {
+    name: "M2774 (V180) …a job that names one is renamed",
+    file: "business.js",
+    from: "!s[flag] && !businessValidId(s.businessId)) { s.businessId = was.id;",
+    to:   "!s[flag]) { s.businessId = was.id;",
+    why:  "left alone (124d)",
+  },
+  {
+    name: "M2775 (V180) …the example job too",
+    file: "business.js",
+    from: "if (s && s.id != null && !s[flag] && !businessValidId(s.businessId)) {",
+    to:   "if (s && s.id != null && !businessValidId(s.businessId)) {",
+    why:  "the example never syncs (124d)",
+  },
+  {
+    name: "M2776 (V180) …a business left is named",
+    file: "business.js",
+    from: " || !list.some(b => b.id === was.id)) return 0;",
+    to:   ") return 0;",
+    why:  "the departures' business (124d)",
+  },
+  {
+    name: "M2777 (V180) the one put aside is on the Business page",
+    file: "business.js",
+    from: "rec.list.filter(x => !businessIsAside(x))",
+    to:   "rec.list",
+    why:  "out of sight (124e)",
+  },
+  {
+    name: "M2778 (V180) …and counted on its row",
+    file: "business.js",
+    from: "businessList().filter(b => !businessIsAside(b)).length;   // V180",
+    to:   "businessList().length;",
+    why:  "out of sight (124e)",
+  },
+  {
+    name: "M2779 (V180) the Subscription row stays",
+    file: "render-settings.js",
+    from: "  if (pageId === 'cloudSubscription' && typeof businessAside === 'function' && businessAside()) return false;\n",
+    to:   "",
+    why:  "nothing of theirs to look after (124e)",
+  },
+  {
+    name: "M2780 (V180) no way to a plan of their own",
+    file: "render-help.js",
+    from: "      </div>${ownWork}`;",
+    to:   "      </div>`;",
+    why:  "they can still become a customer (124e)",
+  },
+  {
+    name: "M2781 (V180) the page reads the firm's plan",
+    file: "plan.js",
+    from: "    .then((c) => (billingOwn()",
+    to:   "    .then((c) => (false",
+    why:  "their own (124e)",
+  },
+  {
+    name: "M2782 (V180) no V180 SQL: the page is stuck",
+    file: "plan.js",
+    from: "(r && !r.error && r.data ? r : c.rpc('my_billing'))",
+    to:   "r",
+    why:  "as before (124e)",
+  },
+  {
+    name: "M2783 (V180) an owner's page asks for a second business",
+    file: "plan.js",
+    from: "    if (!d || d.role === 'owner') return null;",
+    to:   "    if (!d) return null;",
+    why:  "one read (124e)",
+  },
+  {
+    name: "M2784 (V180) the account takes the put-aside plan",
+    file: "plan.js",
+    from: "      const acc = info.own_business ? cov : info;",
+    to:   "      const acc = info;",
+    why:  "the seat covers them (124e)",
+  },
+  {
+    name: "M2785 (V180) the page doesn't say what it is for",
+    file: "plan.js",
+    from: "    if (seat) out.lines.push(",
+    to:   "    if (false) out.lines.push(",
+    why:  "their own work (124e)",
+  },
+  {
+    name: "M2786 (V180) their own plan reads as an ended trial",
+    file: "plan.js",
+    from: "    if (seat && info.plan !== 'active') {",
+    to:   "    if (false) {",
+    why:  "the offer (124e)",
+  },
+  {
+    name: "M2787 (V180) the Jobs list nags about a business put aside",
+    file: "plan.js",
+    from: "    if (_planAside(b)) continue;   // V180",
+    to:   "    // V180",
+    why:  "its jobs say so themselves (124c)",
+  },
+  {
+    name: "M2788 (V180) the locked sheet sends them to the Business page",
+    file: "plan.js",
+    from: "  else if (_planAside(b)) choices.push(",
+    to:   "  else if (false) choices.push(",
+    why:  "See plans (124c)",
+  },
+  {
+    name: "M2789 (V180) the job's line says renew",
+    file: "plan.js",
+    from: "  const who = _planAside(b) ?",
+    to:   "  const who = false ?",
+    why:  "their own plan (124c)",
+  },
+  {
+    name: "M2790 (V180) joining doesn't say whose the jobs are",
+    file: "business.js",
+    from: "  if (own && own.p && _BIZ_PAID_FOR.indexOf(own.p) === -1) {",
+    to:   "  if (false) {",
+    why:  "told before (124g)",
+  },
+  {
+    name: "M2791 (V180) someone who pays isn't asked which is main",
+    file: "business.js",
+    from: "  if (own && own.p && _BIZ_PAID_FOR.indexOf(own.p) === -1) {",
+    to:   "  if (own) {",
+    why:  "both kept (124g)",
+  },
+  {
+    name: "M2792 (V180) Join leaves their own as main",
+    file: "business.js",
+    from: "onConfirm: () => { businessJoin(id, true); },",
+    to:   "onConfirm: () => { businessJoin(id, false); },",
+    why:  "the firm's (124g)",
+  },
+  {
+    name: "M2793 (V180) inviting doesn't say whose the jobs are",
+    file: "business.js",
+    from: "      + (businessPaidRole(role) ? ' Their new jobs",
+    to:   "      + (false ? ' Their new jobs",
+    why:  "said (124g)",
+  },
+  {
+    name: "M2794 (V180) an older phone's Make main isn't explained",
+    file: "business.js",
+    from: "  if (/patgo_main_aside/.test(t))",
+    to:   "  if (/patgo_main_xaside/.test(t))",
+    why:  "plain words (124e)",
+  },
+  {
+    name: "M2795 (V180) the migration drifts from schema.sql",
+    file: "supabase/v180-paid-seat.sql",
+    from: "x.plan not in ('active', 'comped')",
+    to:   "x.plan not in ('active')",
+    why:  "in step (124f)",
+  },
+  {
+    name: "M2796 (V180) the Business page speaks of a choice there isn't",
+    file: "business.js",
+    from: "businessAside() && businessHoldable().length < 2 ?",
+    to:   "false ?",
+    why:  "nothing to choose (124e)",
   },
 ];
 
