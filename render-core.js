@@ -296,7 +296,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Rules for a team.</strong> The Owner, a Team leader or the Office can ask for test readings, a photo on every fail, or a client and site on every job. PATGo asks once and you can always carry on. Working on your own, nothing changes.</li>
+        <li><strong>Working for a business on PATGo?</strong> If it pays for your seat and you don&rsquo;t pay for PATGo yourself, every new job is now theirs, with nothing to choose. Jobs of your own stay yours. Working on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

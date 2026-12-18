@@ -61,9 +61,12 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V179: rolled forward — V179 on top, V176 dropped. -->
+      <!-- v8: rolling 3-version changelog. V180: rolled forward — V180 on top, V177 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V180</strong> &middot; December 2026</p>
+        <p class="muted">An Engineer or Team leader works for the business that pays for their seat: every new job is that business&rsquo;s, with no &ldquo;For&rdquo; to choose. Someone who also pays for their own PATGo keeps both. Jobs you already had of your own stay yours to open, finish and export, and only you can see them; Settings &rarr; Account has the way to subscribe for your own work. Two faults put right: an ended trial of your own no longer stops a business&rsquo;s jobs syncing, and a job you hadn&rsquo;t sent yet always goes to the business you made it for. Working on your own, nothing changes.</p>
 
         <p><strong>V179</strong> &middot; December 2026</p>
         <p class="muted">A business can set what its jobs ask for, on the Business page under Rules: test readings for everyone, and which ones; a photo or a reason on every fail; a client and a site on every new job. The Owner, a Team leader or the Office sets them, each with its own switch. PATGo asks once and you can always carry on: the item is marked, and locking the job lists what&rsquo;s missing first. Items already logged aren&rsquo;t marked, and working on your own nothing changes.</p>
@@ -71,8 +74,6 @@ function renderSettingsAbout() {
         <p><strong>V178</strong> &middot; December 2026</p>
         <p class="muted">Likely typos are pointed out on Settings &rarr; Descriptions, with a Fix button. A business can share its descriptions too: the Owner shares a copy of theirs on the Business page, and on that business&rsquo;s jobs everyone is offered those first, then their own. Anything new typed on those jobs is added for everyone, with nothing to approve. The Owner, a Team leader or the Office can fix a spelling or take one off. Items already logged don&rsquo;t change.</p>
 
-        <p><strong>V177</strong> &middot; December 2026</p>
-        <p class="muted">One setup for the whole business: the Owner ticks which of their Quick Pick presets, fail reasons and multi-picks to share on the Business page, and everyone then sees the same ones on that business&rsquo;s jobs. The Owner, a Team leader or the Office can change them. You can still type anything, your own lists come back on your other jobs, and working on your own nothing changes.</p>
 
       </div>
 
@@ -399,7 +400,17 @@ function renderCloudAccount() {
          : (typeof _planDate === 'function' && typeof _planTime === 'function' && isFinite(_planTime(c.trialEndsAt))
             ? 'ends ' + _planDate(_planTime(c.trialEndsAt)) : 'ends ' + new Date(c.trialEndsAt).toLocaleDateString('en-GB')))
       : '';
-    const plan = c.plan
+    // V180: covered by a seat in somebody else's business, their own put aside.
+    const aside = (typeof businessAside === 'function') ? businessAside() : null;
+    const ownWork = aside ? `
+      <div class="info-card" id="cloud-own-work">
+        <h3>Want PATGo for your own work too?</h3>
+        <p class="muted">You work for ${escapeHTML(businessLabel(businessSeatIn()))} on their paid seat, so new jobs are theirs. Subscribe and you can start jobs for your own business as well.</p>
+        <button class="backup-action-btn" id="cloud-own-plans" data-action="settings-page" data-arg="cloudSubscription" ${dis} style="margin-top:8px">See plans ›</button>
+      </div>` : '';
+    const plan = aside
+      ? `<p class="muted" id="cloud-plan">Plan: <strong>${escapeHTML(businessLabel(businessSeatIn()))}&rsquo;s</strong> &middot; your seat is paid for by them</p>`
+      : c.plan
       ? `<p class="muted" id="cloud-plan">Plan: <strong>${escapeHTML(planWords)}</strong>${trialEnd ? ` &middot; <span id="cloud-trial-left">${escapeHTML(trialEnd)}</span>` : ''}</p>
         <button class="backup-action-btn" id="cloud-plan-open" data-action="settings-page" data-arg="cloudSubscription" ${dis} style="margin-top:4px">Subscription ›</button>`
       : '';
@@ -451,7 +462,7 @@ function renderCloudAccount() {
         ${(typeof planAccountHTML === 'function') ? planAccountHTML() : ''}
         ${(typeof renderCloudDevices === 'function') ? `<button class="backup-action-btn" id="cloud-devices-open" data-action="settings-page" data-arg="cloudDevices" ${dis} style="margin-top:6px">Your devices ›</button>` : ''}
         ${pwCard}
-      </div>`;
+      </div>${ownWork}`;
   } else {
     body = cloudSignedOutCardsHTML(c, msg, dis, busy);
   }

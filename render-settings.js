@@ -207,6 +207,9 @@ function settingsPageVisible(pageId) {
   }
   // V149 (3A): the Business page lives in business.js, an optional subsystem.
   if (pageId === 'cloudBusiness') return typeof renderCloudBusiness === 'function';
+  // V180: no plan of your own to look after while the firm's seat covers you — the
+  // Account page has the way to one.
+  if (pageId === 'cloudSubscription' && typeof businessAside === 'function' && businessAside()) return false;
   // V106: Reset This Phone lives in reset.js, an optional subsystem (MAP rule 6).
   if (pageId === 'settingsReset') return typeof renderSettingsReset === 'function';
   return !!SETTINGS_PAGE_META[pageId];

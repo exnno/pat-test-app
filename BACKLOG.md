@@ -9,6 +9,9 @@ here rather than restating it. Delete an item when it ships.
 ## Next release
 
 ### Planned audits
+- V180 (the paid seat rule): brief the audit on _own_aside / _main_to_seat and the membership triggers' recursion (main_only_one
+  before, main_follows_seat after), seat_guard (existing rows never refused), plan_guard's one widening (records), and that
+  billing_context and my_own_billing choose the same business (_billing_org).
 - V169 (seat billing): brief the fourth audit on billing-seats (no-orders design, claim before email),
   billing-switch, and the seat_note trigger.
 - V170 (business certificate): brief the fourth audit on cert_take (one UPDATE … RETURNING), the
@@ -47,10 +50,25 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V180
+V180 = the paid seat rule (R90: 8C 9A 10A 11A). No new script; SQL v180-paid-seat.sql. Harness 124 + M2751–M2796.
+**Next — V181: the simpler engineer mode.** Round locked 17 Dec (R90 1A 2 4B 5A 7A + the list a–m: the handoff) — no new round
+needed; ask Peter only if he wants the list changed. Model: Opus. Then V182 a per-engineer signature (own round).
+
+### V180 residuals (known, accepted)
+- The cloud tells a new job from an old one by its date (a job carries no "made at"): one back-dated on purpose gets through.
+- A job made for the person's own business on a phone that hadn't heard for more than a day is refused, and that business's other
+  jobs wait with it (the firm's carry on). Job settings → Change… moves it to the firm, or subscribing sends it.
+- A V179 phone still offers "For"; a new job picked for their own there is refused after a day. Raise the minimum once V180 is live.
+- An Owner can approve moving a firm's job out to an engineer's own business that's put aside (asked from an older phone).
+- A few sole traders sharing one business at £6 + £3 each isn't stopped (Peter told, 17 Dec; left alone).
+- businessReportsHidden still looks at every business, the one put aside too, so the Reports button shows: V181 (b).
+- ⚠ Supabase dashboard: editing an engineer's row in `profiles` (plan) changes their MAIN business's plan (V113) — now the firm's.
+  Give someone a free plan on their own row in `organisations`.
+
 ### Next after V179
 V179 = the business's rules (R89: 1A 2A 3A 4A 5A 6A 7A 8A). rules.js, SQL v179-business-rules.sql. Harness 123 + M2674–M2750.
-**Next — V180: a simpler engineer mode** (closing off what a firm's engineers don't need) — its own round first. Then V181 a
-per-engineer signature.
+V180 followed (above): the simpler engineer mode's round put the paid seat rule first.
 
 ### V179 residuals (known, accepted)
 - A photo deleted later doesn't bring the mark back; only a save does.

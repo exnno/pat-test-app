@@ -3767,6 +3767,7 @@ function moveJobBlockReason(sess, ids) {
 }
 
 function openMoveJob() {
+  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return;   // V180: a new job of a business put aside
   const sess = activeSession();
   if (!sess) return;
   const ids = state.selectedIndices
@@ -3851,6 +3852,7 @@ function moveJobTitle(clientName, siteName) {
 
 function moveItemsToNewJob() {
   if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business
+  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return;   // V180: a new job of a business put aside
   const m = state.moveJob;
   if (!m || m.step !== 'confirm') return;
   const sess = activeSession();
@@ -4347,6 +4349,7 @@ function editFormDirty(sess) {
 
 function openDupJob() {
   if (typeof planGate === 'function' && !planGate(activeSession())) return;   // V127: the plan lock (plan.js); V168: the job's business
+  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return;   // V180: a new job of a business put aside
   const sess = activeSession();
   if (!sess) return;
   if (editFormDirty(sess)) {
@@ -4438,6 +4441,7 @@ function _dupJobProgress(text) {
 // The Duplicate button (and "Duplicate without them"). Resolves when done, for
 // the harness; the app ignores the promise.
 function duplicateJob(skipCloud) {
+  if (typeof businessAsideStop === 'function' && businessAsideStop(activeSession())) return Promise.resolve(false);   // V180
   const m = state.dupJob;
   if (!m || (m.step !== 'confirm' && m.step !== 'partial')) return Promise.resolve(false);
   const sess = (state.sessions || []).find(s => s && String(s.id) === String(m.from));

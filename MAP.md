@@ -1,4 +1,4 @@
-# PATGo — Code Map (V179)
+# PATGo — Code Map (V180)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -1968,6 +1968,9 @@ Not probed at boot (optional subsystem). Harness 16a–16n, 17a–17z, 18a–18r
 29a–29i and 30a–30i, mutations M142–M295, M306–M325, M355–M395, M396–M418, M419–M434, M436–M451, M452–M474.
 
 ### plan.js (~1000 ln) — the plan: trial end, grace, the lock, paying — NEW V127 — OPTIONAL SUBSYSTEM
+
+**V180.** billingOwn(): whose plan the Subscription page is about when the main business is somebody else's — must agree
+with the database's `_billing_org` (billing_context → the payment functions).
 What the signed-in account's plan means on this phone: `planStatus()` (pure:
 none / paid / trial / ending / grace / locked), the record (PLAN_KEY, per
 account, never backed up), `planGate()` (rule 26), the Jobs list line and the
@@ -2043,6 +2046,12 @@ V169.1: the Stripe wait ends by itself — `_billWatch` (window seen closed, 1 s
 pageshow / visible, after BILL_BACK_MS; never 'switch'); the button says Done. Harness 110b.
 
 ### business.js (~1,580 ln) — every job knows its business; V150 moving one; V155 invites + people; V156 devices; V157 approvals — NEW V149 — OPTIONAL SUBSYSTEM
+
+**V180 — the paid seat rule (R90).** businessAside() / businessIsAside(b): the person's own business put aside, worked
+out from the stored list alone (role, n, p). ⚠ Any list of businesses offered for NEW work goes through businessHoldable().
+⚠ A job with no businessId is the MAIN business's, and the cloud now moves the main one by itself: _bizMainMoved (called by
+businessFromRows) names such jobs for the old one first. A new job made FROM a job asks businessAsideStop(sess).
+The same rule in the database: supabase/v180-paid-seat.sql `_own_aside` — change one, change both.
 The owner's businesses (BUSINESSES_KEY `{u, at, list}`, read via rpc `my_businesses`),
 New job's "For:" (`businessForHTML` / `businessNewJobPick`, LAST_BUSINESS_KEY — 2+ only),
 the compare key (`jobBusinessKey`, rule 30), and the Business page
@@ -2512,8 +2521,12 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v180-paid-seat.sql` (V180) — the paid seat rule: memberships.seat_since; _own_aside, _seat_org, _main_to_seat;
+  triggers seat_since_set, main_only_one, main_follows_seat (memberships), main_follows_plan (organisations), plan_guard_seat
+  (sessions); my_own_billing. RE-MAKES set_main_business, plan_guard, billing_context ⚠ re-running v142, v143, v155, v159 or
+  v169's file puts an old one back: run this one again after. schema.sql's LAST section (harness 124f).
 - `supabase/v179-business-rules.sql` (V179) — business_rules (closed; rpcs business_rules, rules_save). Needs V176's
-  `_place_gate`. schema.sql's LAST section (harness 123g).
+  `_place_gate`. V180's section follows it (harness 123g).
 - `supabase/v178-shared-descriptions.sql` (V178) — business_words (closed; rpcs business_words, words_add, words_fix,
   words_remove, words_share, words_stop). Needs V176's `_place_gate`. V179's section follows it (harness 122g).
 - `supabase/v177-shared-setup.sql` (V177) — business_kit (closed; rpcs business_kit, kit_save, kit_usual,

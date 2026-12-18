@@ -1,4 +1,4 @@
-// ============== PATGo PWA — V127 — The plan: trial end, grace, the lock (V142: + paying; V143: + enforcement; V168: each business on its own plan; V169: seats in the prices, monthly ↔ yearly in PATGo) ==============
+// ============== PATGo PWA — V127 — The plan: trial end, grace, the lock (V142: + paying; V143: + enforcement; V168: each business on its own plan; V169: seats in the prices, monthly ↔ yearly in PATGo; V180: your own plan beside a seat) ==============
 // (c) 2026 Peter Birchley. All rights reserved.
 //
 // WHAT THIS FILE OWNS. What the signed-in account's plan means on this phone:
@@ -290,6 +290,11 @@ function _planGateFor(job) {
   return false;
 }
 
+// V180: is this business put aside (business.js)? Their own, unpaid, with a seat elsewhere.
+function _planAside(b) {
+  try { return typeof businessIsAside === 'function' && businessIsAside(b); } catch (e) { return false; }
+}
+
 function _planBizName(b) {
   return (typeof businessLabel === 'function') ? businessLabel(b) : 'This business';
 }
@@ -304,11 +309,12 @@ function planShowLockedFor(b) {
   const choices = [];
   if (_planSignedOut()) choices.push(_planSignInChoice());
   else if (owner && b.def) choices.push({ label: 'Renew now', style: 'primary', onPick: () => planRenew() });
+  else if (_planAside(b)) choices.push({ label: 'See plans', style: 'primary', onPick: () => setView('cloudSubscription') });   // V180
   else if (owner) choices.push({ label: 'Business page', style: 'primary', onPick: () => setView('cloudBusiness') });
   else choices.push({ label: 'Check now', style: 'primary', onPick: () => planCheckNow() });
   if (typeof exportAllOpen === 'function') choices.push({ label: 'Export everything', style: 'secondary', onPick: () => exportAllOpen() });
   const how = owner
-    ? (b.def ? 'until you renew' : 'until it’s renewed — make it your main business on the Business page, then renew it on the Subscription page')
+    ? (b.def ? 'until you renew' : _planAside(b) ? 'until you subscribe for your own work' : 'until it’s renewed — make it your main business on the Business page, then renew it on the Subscription page')
     : `— ${PLAN_MEMBER_WORDS}`;
   openChoiceSheet({
     title: owner ? 'Renew to carry on' : `${name}’s plan has ended`,
@@ -336,6 +342,7 @@ function planNagBusiness() {
   let best = null;
   for (const b of businessList()) {
     if (b.role !== 'owner') continue;
+    if (_planAside(b)) continue;   // V180: put aside — its jobs say so themselves; nothing to nag about
     if (!(b.n >= 2) && !_planJobsIn(b)) continue;
     const st = planStatusFor(b.id);
     const paused = _planCloudPausedFor(b);
@@ -385,7 +392,8 @@ function planJobLineText(sess) {
   const paused = _planCloudPausedFor(b);
   if (st.phase !== 'locked' && st.phase !== 'grace' && !paused) return '';
   const name = _planBizName(b);
-  const who = b.role === 'owner' ? 'renew it to carry on' : PLAN_MEMBER_WORDS;
+  const who = _planAside(b) ? 'your own work needs its own plan (Account & Sync → Account)'   // V180
+    : b.role === 'owner' ? 'renew it to carry on' : PLAN_MEMBER_WORDS;
   if (st.phase === 'locked') return `${name}’s plan has ended, so this job is locked for logging and certificates — ${who}.`;
   if (paused) return `${name}’s plan has ended, so this job isn’t syncing — ${who}. It’s safe on this phone.`;
   return `${name}’s plan has ended — ${who}. ${_planCountdownWords(st).replace('Logging locks', 'Logging on this job locks')}`;
@@ -945,6 +953,17 @@ function _billRepaint() {
 
 // Read the business's plan (my_billing — the signed-in person's own default
 // business). Also refreshes the plan record, so paying lifts a lock at once.
+// V180: someone whose main business is another person's, and who has one of their own:
+// the Subscription page is about THEIRS (the database's _billing_org — the same choice
+// the payment functions make), so an engineer can subscribe without changing anything.
+function billingOwn() {
+  try {
+    const d = businessDefault();
+    if (!d || d.role === 'owner') return null;
+    return businessList().find(b => b.role === 'owner') || null;
+  } catch (e) { return null; }
+}
+
 function billingRead() {
   if (!billingAvailable()) return Promise.resolve(false);
   const b = _bill();
@@ -954,7 +973,10 @@ function billingRead() {
   b.reading = true; b.error = '';
   _billRepaint();
   return cloudClient()
-    .then((c) => c.rpc('my_billing'))
+    .then((c) => (billingOwn()
+      // V180: no V180 SQL, or nothing of their own → the main business's, as before.
+      ? Promise.resolve(c.rpc('my_own_billing')).then((r) => (r && !r.error && r.data ? r : c.rpc('my_billing')))
+      : c.rpc('my_billing')))
     .then((res) => {
       if (_planUid() !== uid) return false;          // signed out (or switched) meanwhile
       const info = res && !res.error ? res.data : null;
@@ -964,7 +986,9 @@ function billingRead() {
       // person is in ("a paid seat anywhere"); the page shows the main one's.
       const cov = (info.cover && typeof info.cover === 'object') ? info.cover : info;
       try { planNote({ plan: cov.plan, trial_ends_at: cov.trial_ends_at, lapsed_at: cov.lapsed_at }); } catch (e) { /* record only */ }
-      if (state.cloud) { state.cloud.plan = info.plan || null; state.cloud.trialEndsAt = info.trial_ends_at || null; }
+      // V180: the Account page's plan is what covers the person — never their own business's put aside.
+      const acc = info.own_business ? cov : info;
+      if (state.cloud) { state.cloud.plan = acc.plan || null; state.cloud.trialEndsAt = acc.trial_ends_at || null; }
       // V168: and each business's own plan — a payment unlocks its jobs at once.
       if (typeof businessPlansRead === 'function') {
         return cloudClient().then((c) => businessPlansRead(c, uid)
@@ -1020,7 +1044,7 @@ function billingSubscribe() {
 function billingSeats() {
   try {
     if (typeof businessDefault !== 'function' || typeof businessSeatsFor !== 'function') return 0;
-    const b = businessDefault();
+    const b = billingOwn() || businessDefault();   // V180: the one the page pays for
     const s = b ? businessSeatsFor(b.id) : null;
     return s && s.owner ? s.seats : 0;
   } catch (e) { return 0; }
@@ -1290,7 +1314,7 @@ function _billConfirm(i) {
 
 // ---- the Subscription page's words (markup: render-help.js) -----------------
 // Pure: what the page says for an account and its billing record.
-//   kind: off | signedOut | checking | comped | member | subscribed | trial | ended
+//   kind: off | signedOut | checking | comped | member | subscribed | trial | own | ended
 function billingView() {
   const out = { kind: 'off', title: '', lines: [], actions: [], note: '' };
   try {
@@ -1321,6 +1345,10 @@ function billingView() {
       out.lines.push('Your business’s owner looks after its plan.');
       return out;
     }
+    // V180: their own business while they have a seat in somebody else's.
+    const own = info.own_business ? billingOwn() : null;
+    const seat = own && typeof businessSeatIn === 'function' ? businessSeatIn() : null;
+    if (seat) out.lines.push(`This is for your own work. Your jobs for ${businessLabel(seat)} are covered by your seat there.`);
     const live = info.has_subscription && ['trialing', 'active', 'past_due'].indexOf(info.status) !== -1;
     if (live) {
       out.kind = 'subscribed';
@@ -1341,6 +1369,16 @@ function billingView() {
       // plan is set to end (turn it back on in Manage billing first).
       if (info.status !== 'past_due' && !info.cancel_at_period_end) out.actions.push(info.interval === 'year' ? 'toMonth' : 'toYear');
       out.actions.push('manage');
+      return out;
+    }
+    if (seat && info.plan !== 'active') {
+      out.kind = 'own';
+      out.title = 'PATGo for your own work';
+      const left = info.plan === 'trial' ? _planTime(info.trial_ends_at) : NaN;
+      out.lines.push(`Subscribe to start jobs for your own business as well: ${PLAN_PRICES.month} or ${PLAN_PRICES.year}.`
+        + (isFinite(left) && left > planNow(planRecord()) ? ` You keep the rest of your free days — nothing is taken until ${_planDate(left)}.` : ''));
+      out.actions.push('subscribe');
+      if (info.has_customer) out.actions.push('manage');
       return out;
     }
     if (info.plan === 'trial') {

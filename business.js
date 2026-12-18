@@ -31,6 +31,16 @@
 // every job of someone in one business). jobBusinessKey() folds the default's id
 // and "none" into one key, so a job that names the default and one that names
 // nothing compare equal.
+//
+// V180 (R90 — 8C 9A 10A): THE PAID SEAT RULE. You can only start work for a business
+// that's paying. An Engineer or Team leader whose own business is just them, and isn't
+// paid for (a free trial doesn't count), has it PUT ASIDE — businessAside(). It is
+// worked out from the stored list alone (role, people, plan), so it needs no signal and
+// no read of its own; the database holds the same rule (supabase/v180-paid-seat.sql).
+// Put aside: never offered for a new job, a copy or a move, and not on the Business
+// page. Its jobs already here stay its own: opened, finished, exported, moved out.
+// ⚠ No plan known for it (b.p — a database before V168, or not read yet) → not aside.
+//
 // ⚠ The list is the phone OWNER's: sync only runs as the owner (V145), and a
 // takeover clears BUSINESSES_KEY (reset.js) — so it is read whatever the sign-in.
 //
@@ -105,6 +115,56 @@ function businessDefault() {
   return list.find(b => b.def) || null;
 }
 
+// ---- V180: the business put aside, and the one the seat is in -------------------
+const _BIZ_PAID_FOR = ['active', 'comped'];
+// The business you have a paid seat in: the main one if it is one, else the first.
+function businessSeatIn() {
+  const seats = businessList().filter(b => businessPaidRole(b.role));
+  return seats.find(b => b.def) || seats[0] || null;
+}
+function businessIsAside(b) {
+  return !!b && b.role === 'owner' && !(b.n >= 2) && !!b.p && _BIZ_PAID_FOR.indexOf(b.p) === -1 && !!businessSeatIn();
+}
+// Your own business, while it's put aside. null: nothing is.
+function businessAside() { return businessList().find(businessIsAside) || null; }
+function businessJobAside(sess) {
+  const a = sess ? businessAside() : null;
+  return !!a && businessOfJob(sess) === a.id;
+}
+
+// What subscribing for your own work costs, in words.
+function businessOwnPriceWords() {
+  return typeof PLAN_PRICES === 'object' ? `${PLAN_PRICES.month} or ${PLAN_PRICES.year}` : '';
+}
+
+// A new job made FROM one of the business put aside (duplicate, move items to a new
+// job): said, and not made. true = stopped.
+function businessAsideStop(sess) {
+  if (!businessJobAside(sess)) return false;
+  const seat = businessLabel(businessSeatIn());
+  openChoiceSheet({
+    title: 'New jobs are for ' + seat,
+    message: `This job belongs to your own business. You can still open, finish and export it, but a new job for your own business needs its own PATGo plan (${businessOwnPriceWords()}).`,
+    choices: [{ label: 'See plans', style: 'primary', onPick: () => setView('cloudSubscription') }],
+    cancelLabel: 'Close',
+  });
+  return true;
+}
+
+// The main business has changed: a job here that names none was made for the OLD one.
+// Named now, or it would go up as the new one's — a person's own job handed to the firm.
+// (Left that business altogether: businessDeparturesFromRows has already seen to them.)
+function _bizMainMoved(old, list) {
+  const was = old.find(b => b.def), now = list.find(b => b.def);
+  if (!was || !now || was.id === now.id || !list.some(b => b.id === was.id)) return 0;
+  const flag = (typeof DEMO_SESSION_FLAG !== 'undefined') ? DEMO_SESSION_FLAG : 'isExample';
+  let n = 0;
+  for (const s of (state.sessions || [])) {
+    if (s && s.id != null && !s[flag] && !businessValidId(s.businessId)) { s.businessId = was.id; n++; }
+  }
+  return n;
+}
+
 // What a business is called on screen (3A): its name; an unnamed one you own is
 // "Your business", anyone else's "Unnamed business".
 function businessLabel(b) {
@@ -133,11 +193,19 @@ function businessChoices() {
 // be in — every one but those where you're Office — and the New job choice, only
 // when there are two or more of them. (The database files a new job named for an
 // Office business in your main one anyway: supabase/v159-office.sql org_stamp.)
-function businessHoldable() { return businessList().filter(b => b.role !== 'office'); }
+function businessHoldable() { return businessList().filter(b => b.role !== 'office' && !businessIsAside(b)); }   // V180: nor the one put aside
 function businessIsOffice(id) { return businessValidId(id) && businessList().some(b => b.id === id && b.role === 'office'); }
 function businessNewJobChoices() {
   const list = businessHoldable();
   return list.length >= 2 ? list : [];
+}
+
+// V180: one business left to choose, and it isn't the main one on this phone yet (the
+// cloud moves it; this phone may not have heard) — the job names it, or it would be the
+// put-aside one's. '' otherwise: no name = the main business, as ever.
+function _bizOnlyNew() {
+  const list = businessHoldable();
+  return (list.length === 1 && !list[0].def && businessAside()) ? list[0].id : '';
 }
 
 // A job made from a job (a retest copy, items moved to a new job) is the same
@@ -156,7 +224,7 @@ function businessLastUsed() {
 // V168 (5A): never one whose plan has ended (locked) while another is open.
 function businessForInitial() {
   const all = businessNewJobChoices();
-  if (!all.length) return '';
+  if (!all.length) return _bizOnlyNew();   // V180
   const open = all.filter(b => !businessLockedForNew(b.id));
   const list = open.length ? open : all;
   const last = businessLastUsed();
@@ -174,7 +242,7 @@ function businessLockedForNew(id) {
 // on New job and Start asks this one's plan). '' = no choice (the main one).
 function businessNewJobTarget() {
   const list = businessNewJobChoices();
-  if (!list.length) return '';
+  if (!list.length) return _bizOnlyNew();   // V180
   const v = state.newForm ? state.newForm.businessId : '';
   return (businessValidId(v) && list.some(b => b.id === v)) ? v : businessForInitial();
 }
@@ -202,7 +270,7 @@ function businessForHTML() {
 // the last used. An id that isn't one of yours is never recorded.
 function businessNewJobPick(value) {
   const list = businessNewJobChoices();
-  if (!list.length) return '';
+  if (!list.length) return _bizOnlyNew();   // V180
   const v = businessValidId(value) && list.some(b => b.id === value) ? value : businessForInitial();
   if (v) { try { localStorage.setItem(LAST_BUSINESS_KEY, v); } catch (e) { /* the choice still stands */ } }
   return v;
@@ -238,7 +306,9 @@ function businessFromRows(uid, rows) {
       oj: w.oj === true,   // V165: kept until the cloud says otherwise
       p: w.p, te: w.te, la: w.la });   // V168: likewise the plan (businessPlansApply)
   }
+  const moved = old.u === uid ? _bizMainMoved(old.list, list) : 0;   // V180
   businessSave({ u: uid, at: Date.now(), list });
+  if (moved && typeof saveSessions === 'function') saveSessions();
   return businessLoad();
 }
 
@@ -429,7 +499,7 @@ function businessSaveName(id, name) {
 // ---- the Business page (3A) ---------------------------------------------------
 function businessRowStatus() {
   const d = businessDefault();
-  const n = businessList().length;
+  const n = businessList().filter(b => !businessIsAside(b)).length;   // V180
   if (!d) return 'Your business';
   return n > 1 ? `${businessLabel(d)} + ${n - 1} more` : businessLabel(d);
 }
@@ -453,7 +523,7 @@ function renderCloudBusiness() {
   } else {
     const rec = businessLoad();
     const uid = typeof cloudUserId === 'function' ? cloudUserId() : '';
-    const list = rec.u === uid ? rec.list : [];
+    const list = rec.u === uid ? rec.list.filter(x => !businessIsAside(x)) : [];   // V180: not the one put aside
     const status = b.reading ? 'Checking your businesses…'
       : b.error === 'offline' ? 'No signal — showing what this phone last knew.'
       : b.error ? 'Couldn’t check just now — showing what this phone last knew.' : '';
@@ -466,7 +536,7 @@ function renderCloudBusiness() {
       <div class="info-card biz-card" id="biz-card-${i}">
         <h3 id="biz-name-${i}">${escapeHTML(businessLabel(x))}</h3>
         <p class="muted" id="biz-role-${i}">You: ${escapeHTML(who)} · ${escapeHTML(people)}</p>
-        ${x.def ? `<p class="muted" id="biz-default-${i}">Your main business — new jobs go here unless you choose another.</p>` : ''}
+        ${x.def ? `<p class="muted" id="biz-default-${i}">${businessAside() && businessHoldable().length < 2 ? 'Every new job you start is theirs.' : 'Your main business — new jobs go here unless you choose another.'}</p>` : ''}
         ${btn}
         ${x.role === 'office' ? `<p class="muted" id="biz-office-${i}">${escapeHTML(businessOfficeLine())}</p>` : ''}
         ${!x.def && x.role !== 'office' ? `<button class="backup-action-btn" id="biz-main-${i}" data-action="biz-main" data-arg="${escapeHTML(x.id)}" style="margin-top:8px">Make this my main business</button>` : ''}
@@ -490,7 +560,7 @@ function renderCloudBusiness() {
     <div class="screen" id="cloud-business-page">
       ${renderSettingsSubHeader('Business')}
       <div class="info-card">
-        <p class="muted" id="biz-intro">Every job belongs to a business. Most people have one — their own. Invite people to work in yours; if you work for more than one, New job asks which business each job is for.</p>
+        <p class="muted" id="biz-intro">Every job belongs to a business. Most people have one — their own. Invite people to work in yours; if you work for more than one that’s paid for, New job asks which business each job is for.</p>
       </div>
       ${body}
     </div>
@@ -683,7 +753,8 @@ function businessJobCardHTML(sess) {
         <p class="muted biz-job-line" id="ef-biz-left">${escapeHTML(left)}</p>
       </div>`;
   }
-  const several = businessChoices().length >= 2;
+  // V180: with your own put aside there's one to speak of — unless the job is that one's.
+  const several = businessHoldable().length >= 2 || (businessAside() ? businessJobAside(sess) : businessChoices().length >= 2);
   const m = businessMoveFor(sess.id);
   if (!several && !m) return '';
   const cur = businessOfJob(sess);
@@ -1050,6 +1121,7 @@ function businessTeamError(err) {
   if (/patgo_invite_name/.test(t)) return 'Add a name — up to 60 letters.';
   if (/patgo_invite_gone/.test(t)) return 'This invite has ended — it was cancelled, answered or is more than 14 days old. Ask for a new one.';
   if (/patgo_main_office/.test(t)) return 'You’re Office in that business, so it can’t be your main one — your jobs go to a business you test for.';   // V159
+  if (/patgo_main_aside/.test(t)) return 'Your own business needs its own PATGo plan before it can be your main one — see Settings → Account.';   // V180
   if (/patgo_member_gone/.test(t)) return 'They’re not in this business any more.';                      // V163
   if (/patgo_owner_leave/.test(t)) return 'You own this business, so you can’t leave it.';                   // V163
   if (/patgo_not_allowed/.test(t)) return 'That isn’t something your role in this business can do.';
@@ -1175,7 +1247,8 @@ function businessInviteCostLine(orgId, role) {
 function _bizInviteName(orgId, role, value) {
   openNameSheet({
     title: 'Their name',
-    blurb: `Shown to everyone in the business. Invited as ${BUSINESS_ROLE_WORDS[role]}.${businessInviteCostLine(orgId, role)}`,
+    blurb: `Shown to everyone in the business. Invited as ${BUSINESS_ROLE_WORDS[role]}.${businessInviteCostLine(orgId, role)}`
+      + (businessPaidRole(role) ? ' Their new jobs will all be yours, unless they pay for their own PATGo too.' : ''),   // V180
     value, placeholder: 'e.g. Dave Smith', confirmLabel: 'Next', maxlength: 60,
     onConfirm: (v) => _bizInviteEmail(orgId, role, v, ''),
   });
@@ -1270,6 +1343,21 @@ function businessJoinStart(id) {
       message: `You’ll join as Office: you see and approve their jobs. Your own jobs and your main business stay as they are.`,
       confirmLabel: 'Join', cancelLabel: 'Not now', danger: false,
       onConfirm: () => { businessJoin(id, false); },
+    });
+    return true;
+  }
+  // V180 (8C): no paid plan of their own → no main-business question: new work is the
+  // firm's. Said before they join, with what stays theirs and how to have both.
+  const own = businessList().find(b => b.role === 'owner' && !(b.n >= 2));
+  if (own && own.p && _BIZ_PAID_FOR.indexOf(own.p) === -1) {
+    openConfirmSheet({
+      title: `Join ${org}?`,
+      message: `You’ll join as ${BUSINESS_ROLE_WORDS[v.role]} on a paid seat — ${v.orgName || 'the business'} pays, not you. `
+        + `Every new job you start will be ${org}’s, and its Owner, Team leaders and Office can see those jobs. `
+        + `Jobs you already have stay yours: only you can see them, and you can still open, finish and export them. `
+        + `To start jobs for yourself too, you’d need your own PATGo plan (${businessOwnPriceWords()}).`,
+      confirmLabel: 'Join', cancelLabel: 'Not now', danger: false,
+      onConfirm: () => { businessJoin(id, true); },
     });
     return true;
   }
