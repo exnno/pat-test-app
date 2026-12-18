@@ -261,9 +261,10 @@ module.exports = async function run() {
     t.includes(block, "if not ok and tg_table_name = 'records' then", 'settings: while any of their businesses may upload');
     t.includes(block, 'where m.user_id = u and m.org_id = public._billing_org(u)', 'payments: the same business the page shows');
     t.excludes(block, 'delete from', 'nothing is deleted');
-    for (let n = 1; n <= 6; n++) t.ok(new RegExp('^select ' + n + ", '", 'm').test(mig), `self-check T${n}`);
+    for (let n = 1; n <= 7; n++) t.ok(new RegExp('^select ' + n + ", '", 'm').test(mig), `self-check T${n}`);
+    t.includes(block, "if not ok and tg_table_name = 'records' and tg_op = 'UPDATE' then\n    ok := coalesce(current_setting('patgo.lists_follow', true), '')", 'V180.1: an ended plan of their own never stops someone leaving');
     const isoT = read('supabase/isolation-test.sql');
-    for (const k of ['43a', '43b', '43c']) t.includes(isoT, `['${k}|`, `isolation ${k}`);
+    for (const k of ['43a', '43b', '43c', '43d']) t.includes(isoT, `['${k}|`, `isolation ${k}`);
     // The phone's rule and the database's are the same words.
     t.includes(read('business.js'), "const _BIZ_PAID_FOR = ['active', 'comped'];", 'the phone’s list of paid plans is the database’s');
   });
