@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V181';",   // V181: re-aimed.
+    from: "const APP_VERSION = 'V182';",   // V182: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V179</strong> &middot; December 2026</p>',   // V181: re-aimed.
+    from: '        <p><strong>V180</strong> &middot; December 2026</p>',   // V182: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -8619,9 +8619,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V181';",   // V181: re-aimed.
+    from: "const WELCOME_VERSION = 'V182';",   // V182: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (125h)",
+    why:  "What's new is rolled on a feature release (126j)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8651,9 +8651,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "A business can make PATGo simpler for its engineers",   // V181: re-aimed.
+    from: "certificates can be signed by the engineer who tested. The Owner",   // V182: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (125h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (126j)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A business can set what its jobs ask for, on the Business page under Rules",   // V181: re-aimed at V179's, the oldest now.
+    from: "An Engineer or Team leader works for the business that pays for their seat",   // V182: re-aimed at V180's, the oldest now.
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (122j)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8930,9 +8930,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "An Engineer or Team leader works for the business that pays for their seat",   // V181: re-aimed.
+    from: "A business can make PATGo simpler for its engineers",   // V182: re-aimed.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (123j)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (125h)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9059,9 +9059,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v181';",   // V181: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v182';",   // V182: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (125h)",
+    why:  "a release needs its cache bump or phones never get it (126j)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -19326,14 +19326,14 @@ const MUTATIONS = [
   {
     name: "M2739 (V179) the Jobs list locks without asking",
     file: "session.js",
-    from: "if (s && !s.locked && typeof rulesLockAsk === 'function' &&",
-    to:   "if (false && typeof rulesLockAsk === 'function' &&",
+    from: "  if (s && !s.locked && lockAskFirst(",   // V182: re-aimed.
+    to:   "  if (false && lockAskFirst(",
     why:  "V179 — R89 (123f)",
   },
   {
     name: "M2740 (V179) Finish & lock doesn't ask",
     file: "session.js",
-    from: "  if (typeof rulesLockAsk === 'function' && rulesLockAsk(s, () => lockJobFinish(id))) return;",
+    from: "  if (lockAskFirst(s, () => lockJobFinish(id))) return;",   // V182: re-aimed.
     to:   "",
     why:  "V179 — R89 (123f)",
   },
@@ -20137,6 +20137,539 @@ const MUTATIONS = [
     from: "'import','clients','retest','lists','words','setup'",
     to:   "'import','clients','lists','words','setup'",
     why:  "V181 — R90 (125f)",
+  },
+  {
+    name: "M2855 (V182) a business of one asks for a signature",
+    file: "sign.js",
+    from: "  if (!b || !(b.n > 1)) return false;",
+    to:   "  if (!b) return false;",
+    why:  "V182 — R91 (126a)",
+  },
+  {
+    name: "M2856 (V182) somebody else's record counts",
+    file: "sign.js",
+    from: "  return rec.u === businessLoad().u && rec.orgs",
+    to:   "  return rec.orgs",
+    why:  "V182 — R91 (126a)",
+  },
+  {
+    name: "M2857 (V182) the Owner goes by what was last heard",
+    file: "sign.js",
+    from: "  if (main && main.id === b.id && _bizCertEditor(b)) return",
+    to:   "  if (false) return",
+    why:  "V182 — R91 (126a)",
+  },
+  {
+    name: "M2858 (V182) the example job is signed",
+    file: "sign.js",
+    from: "|| sess[DEMO_SESSION_FLAG] || (typeof _tut",
+    to:   "|| (typeof _tut",
+    why:  "V182 — R91 (126a)",
+  },
+  {
+    name: "M2859 (V182) a tutorial shows it on a job",
+    file: "sign.js",
+    from: "sess[DEMO_SESSION_FLAG] || (typeof _tut !== 'undefined' && _tut)) return false;",
+    to:   "sess[DEMO_SESSION_FLAG]) return false;",
+    why:  "V182 — R91 (126a)",
+  },
+  {
+    name: "M2860 (V182) a lock doesn't take the old one off",
+    file: "sign.js",
+    from: "  if (!img) { delete sess.sig; return false; }",
+    to:   "  if (!img) { return false; }",
+    why:  "V182 — R91 (126b)",
+  },
+  {
+    name: "M2861 (V182) signed for a firm that doesn't ask",
+    file: "sign.js",
+    from: "  const img = signOnJob(sess) ? safePicture(state.mySignature) : '';",
+    to:   "  const img = safePicture(state.mySignature);",
+    why:  "V182 — R91 (126b)",
+  },
+  {
+    name: "M2862 (V182) the copy isn't dated with the lock",
+    file: "sign.js",
+    from: "  sess.sig = { img, at: String(when || new Date().toISOString()) };",
+    to:   "  sess.sig = { img, at: 'now' };",
+    why:  "V182 — R91 (126b)",
+  },
+  {
+    name: "M2863 (V182) asked though there is one",
+    file: "sign.js",
+    from: "return signOnJob(sess) && !safePicture(state.mySignature); }",
+    to:   "return signOnJob(sess); }",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2864 (V182) Lock without it does nothing",
+    file: "sign.js",
+    from: "{ label: 'Lock without it', style: 'secondary', onPick: go },",
+    to:   "{ label: 'Lock without it', style: 'secondary', onPick: () => {} },",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2865 (V182) the job isn't locked once it's drawn",
+    file: "sign.js",
+    from: "  if (go) go(); else showToast('Signature saved');",
+    to:   "  showToast('Signature saved');",
+    why:  "V182 — R91 (126c)",
+  },
+  // M2867 (V182) RETIRED before release: _signPadShut already forgets the waiting lock, so either line alone is enough.
+  {
+    name: "M2868 (V182) closing the pad says nothing",
+    file: "sign.js",
+    from: "  if (go) showToast('The job isn’t locked yet');",
+    to:   "",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2869 (V182) an empty pad is kept",
+    file: "sign.js",
+    from: "  if (!img || !_signKeep(img)) {",
+    to:   "  if (!_signKeep(img)) {",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2870 (V182) prints though switched off",
+    file: "sign.js",
+    from: "  if (!rs || rs.signBy !== 'engineer' || !sess) return theirs;",
+    to:   "  if (!rs || !sess) return theirs;",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2871 (V182) an unsigned job prints this phone's",
+    file: "sign.js",
+    from: "  if (sess.locked) return signatureOfJob(sess) || theirs;",
+    to:   "  if (sess.locked) return signatureOfJob(sess) || safePicture(state.mySignature) || theirs;",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2872 (V182) none from the engineer leaves a blank",
+    file: "sign.js",
+    from: "  if (sess.locked) return signatureOfJob(sess) || theirs;",
+    to:   "  if (sess.locked) return signatureOfJob(sess);",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2873 (V182) an opened-up job prints its old copy",
+    file: "sign.js",
+    from: "  if (sess.locked) return signatureOfJob(sess) || theirs;",
+    to:   "  if (signatureOfJob(sess) || sess.locked) return signatureOfJob(sess) || theirs;",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2874 (V182) anything in the job is printed",
+    file: "sign.js",
+    from: "!Array.isArray(s)) ? safePicture(s.img) : '';",
+    to:   "!Array.isArray(s)) ? s.img : '';",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2875 (V182) an unlocked job of another firm prints mine",
+    file: "sign.js",
+    from: "  return (signOnJob(sess) && safePicture(state.mySignature)) || theirs;",
+    to:   "  return safePicture(state.mySignature) || theirs;",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2876 (V182) the name being typed is lost",
+    file: "sign.js",
+    from: "  if (now && now.value !== typed) now.value = typed;",
+    to:   "",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2877 (V182) a full phone claims it saved",
+    file: "sign.js",
+    from: "couldn’t be saved.'; return false; }",
+    to:   "couldn’t be saved.'; }",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2878 (V182) drawn but not stored",
+    file: "sign.js",
+    from: "  try { localStorage.setItem(MY_SIGNATURE_KEY, img); }",
+    to:   "  try { void img; }",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2879 (V182) Office asked for one",
+    file: "sign.js",
+    from: "filter(b => b.role !== 'office' && signOn(b.id))",
+    to:   "filter(b => signOn(b.id))",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2880 (V182) the section on everyone's page",
+    file: "sign.js",
+    from: "  if (!asks.length && !img) return '';",
+    to:   "",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2881 (V182) the section hidden with one still kept",
+    file: "sign.js",
+    from: "  if (!asks.length && !img) return '';",
+    to:   "  if (!asks.length) return '';",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2882 (V182) a Team leader gets the switch",
+    file: "sign.js",
+    from: "  return !!b && !!_bizUid() && b.n > 1 && _bizCertEditor(b);",
+    to:   "  return !!b && !!_bizUid() && b.n > 1;",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2883 (V182) a business of one gets the switch",
+    file: "sign.js",
+    from: "  return !!b && !!_bizUid() && b.n > 1 && _bizCertEditor(b);",
+    to:   "  return !!b && !!_bizUid() && _bizCertEditor(b);",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2884 (V182) the switch can be set by anyone",
+    file: "sign.js",
+    from: "  if (!signSwitchMay()) return;\n",
+    to:   "",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2885 (V182) the switch isn't sent",
+    file: "sign.js",
+    from: "  saveReportSettings();\n  render();\n}\n// One line",
+    to:   "  render();\n}\n// One line",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2886 (V182) Remove doesn't ask",
+    file: "sign.js",
+    from: "    onConfirm: () => { _signKeep(''); _signRender(); },",
+    to:   "    onConfirm: () => { _signRender(); },",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2887 (V182) any file is tried",
+    file: "sign.js",
+    from: "  if (!/^image\\/(png|jpeg)$/.test(file.type)) { no(",
+    to:   "  if (false) { no(",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2888 (V182) a faint shadow is ink",
+    file: "sign.js",
+    from: "(white - 35 - _signLum(d, i)) / 70",
+    to:   "(white - 5 - _signLum(d, i)) / 20",
+    why:  "V182 — R91 (126g)",
+  },
+  {
+    name: "M2889 (V182) the paper isn't measured",
+    file: "sign.js",
+    from: "  const white = paper === null ? 255 : paper;",
+    to:   "  const white = 255;",
+    why:  "V182 — R91 (126g)",
+  },
+  {
+    name: "M2890 (V182) a dark photo is a signature",
+    file: "sign.js",
+    from: "  if (n < 30 || n > w * h * 0.35) return null;",
+    to:   "  if (n < 30) return null;",
+    why:  "V182 — R91 (126g)",
+  },
+  {
+    name: "M2891 (V182) a blank sheet is a signature",
+    file: "sign.js",
+    from: "  if (n < 30 || n > w * h * 0.35) return null;",
+    to:   "  if (n > w * h * 0.35) return null;",
+    why:  "V182 — R91 (126g)",
+  },
+  {
+    name: "M2892 (V182) shades kept, so the file grows",
+    file: "sign.js",
+    from: "      const a = Math.round(dark * (d[i + 3] / 255) * 3) * 85;",
+    to:   "      const a = Math.round(dark * d[i + 3]);",
+    why:  "V182 — R91 (126g)",
+  },
+  {
+    name: "M2893 (V182) a big one is kept",
+    file: "sign.js",
+    from: "      if (img && img.length <= SIGN_MAX_CHARS) return img;",
+    to:   "      if (img) return img;",
+    why:  "V182 — R91 (126g)",
+  },
+  {
+    name: "M2894 (V182) junk ids kept",
+    file: "sign.js",
+    from: "    const orgs = res.data.filter(businessValidId);",
+    to:   "    const orgs = res.data;",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2895 (V182) a failed read forgets",
+    file: "sign.js",
+    from: "    if (!res || res.error || !Array.isArray(res.data)) return false;",
+    to:   "    if (!res || res.error || !Array.isArray(res.data)) { _signSave({ u: uid, orgs: [] }); return false; }",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2896 (V182) another account's read is kept",
+    file: "sign.js",
+    from: "  if (!uid || uid !== businessLoad().u) return Promise.resolve(false);\n  return Promise.resolve(c.rpc('business_signing'))",
+    to:   "  return Promise.resolve(c.rpc('business_signing'))",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2897 (V182) the line on an unlocked job",
+    file: "sign.js",
+    from: "  if (!doc || !doc.locked || !signOn(org)) return '';",
+    to:   "  if (!doc || !signOn(org)) return '';",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2898 (V182) always said to be signed",
+    file: "sign.js",
+    from: "  return signatureOfJob(doc) ? 'Signed by the engineer' :",
+    to:   "  return true ? 'Signed by the engineer' :",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2900 (V182) the Jobs list and Finish & lock don't sign",
+    file: "session.js",
+    from: "  if (typeof signFreeze === 'function') signFreeze(s, s.lockedAt);       // V182\n",
+    to:   "",
+    why:  "V182 — R91 (126b)",
+  },
+  {
+    name: "M2901 (V182) Job settings doesn't sign",
+    file: "session.js",
+    from: "  if (sess.locked && !wasLocked && typeof signFreeze === 'function') signFreeze(sess, sess.lockedAt);   // V182\n",
+    to:   "",
+    why:  "V182 — R91 (126b)",
+  },
+  {
+    name: "M2902 (V182) Job settings doesn't ask",
+    file: "session.js",
+    from: "    || (typeof signLockNeeds === 'function' && signLockNeeds(sess)));",
+    to:   "    || false);",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2903 (V182) the signature question is skipped after the rules'",
+    file: "session.js",
+    from: "  const sign = () => { if (!(typeof signLockAsk === 'function' && signLockAsk(sess, go))) go(); };",
+    to:   "  const sign = go;",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2904 (V182) never locks after the rules' question",
+    file: "session.js",
+    from: "signLockAsk(sess, go))) go(); };",
+    to:   "signLockAsk(sess, go))) { /* */ } };",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2905 (V182) only the rules ask",
+    file: "session.js",
+    from: "  return typeof signLockAsk === 'function' && signLockAsk(sess, go);\n",
+    to:   "  return false;\n",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2906 (V182) a new copy never reaches the disk",
+    file: "storage.js",
+    from: "    (s.sig && typeof s.sig === 'object') ? String(s.sig.at || 1) : '',\n",
+    to:   "",
+    why:  "V182 — R91 (126b)",
+  },
+  {
+    name: "M2907 (V182) the switch lingers when off",
+    file: "storage.js",
+    from: "  if (stored.signBy !== 'engineer') delete out.signBy;\n",
+    to:   "",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2908 (V182) a template switches it off",
+    file: "storage.js",
+    from: "  if (was && was.signBy === 'engineer') to.signBy = 'engineer'; else delete to.signBy;",
+    to:   "  delete to.signBy;",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2909 (V182) a setup file switches it on",
+    file: "storage.js",
+    from: "  if (was && was.signBy === 'engineer') to.signBy = 'engineer'; else delete to.signBy;",
+    to:   "  if (was && was.signBy === 'engineer') to.signBy = 'engineer';",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2910 (V182) gone after a restart",
+    file: "storage.js",
+    from: "  state.mySignature = safePicture(localStorage.getItem(MY_SIGNATURE_KEY));   // V182\n",
+    to:   "",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2911 (V182) junk on disk is taken",
+    file: "storage.js",
+    from: "safePicture(localStorage.getItem(MY_SIGNATURE_KEY))",
+    to:   "(localStorage.getItem(MY_SIGNATURE_KEY) || '')",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2912 (V182) a sync wipes the drawing",
+    file: "sync.js",
+    from: "  if (state.signaturePadOpen) return false;   // V182",
+    to:   "  if (false) return false;   // V182",
+    why:  "V182 — R91 (126c)",
+  },
+  {
+    name: "M2913 (V182) junk taken from the cloud",
+    file: "sync.js",
+    from: "  if (sid === SYNC_SIGN_ID) return typeof doc.signature === 'string' && (doc.signature === '' || safePicture(doc.signature) !== '');",
+    to:   "  if (sid === SYNC_SIGN_ID) return typeof doc.signature === 'string';",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2914 (V182) the other phone's is never applied",
+    file: "sync.js",
+    from: "  if (sid === SYNC_SIGN_ID) { state.mySignature = d.signature; return true; }",
+    to:   "  if (sid === SYNC_SIGN_ID) { return true; }",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2915 (V182) the question holds the picture",
+    file: "sync.js",
+    from: "cloud: C.signature ? (L.signature ? 'A different one' : 'A signature') : 'None' });",
+    to:   "cloud: C.signature });",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2916 (V182) the signature never syncs",
+    file: "config.js",
+    from: "SYNC_MULTIPICK_ID, SYNC_SQP_ID, SYNC_SIGN_ID];",
+    to:   "SYNC_MULTIPICK_ID, SYNC_SQP_ID];",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2917 (V182) not in a backup",
+    file: "backup.js",
+    from: "    mySignature: state.mySignature || '',   // V182. Additive: backupVersion stays 5\n",
+    to:   "",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2918 (V182) a backup's junk is taken",
+    file: "backup.js",
+    from: "state.mySignature = safePicture(data.mySignature);",
+    to:   "state.mySignature = data.mySignature;",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2919 (V182) a setup file changes the switch",
+    file: "setup.js",
+    from: "keepSignBy(normaliseReportSettings(s.report.reportSettings), state.reportSettings);",
+    to:   "normaliseReportSettings(s.report.reportSettings);",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2920 (V182) another account keeps it",
+    file: "reset.js",
+    from: "  'CLOUD_UNLOCK_KEY', 'PHONE_KEY', 'OWNER_STATS_KEY', 'WALL_TEST_KEY',\n];",
+    to:   "  'CLOUD_UNLOCK_KEY', 'PHONE_KEY', 'OWNER_STATS_KEY', 'WALL_TEST_KEY', 'MY_SIGNATURE_KEY',\n];",
+    why:  "V182 — R91 (126f)",
+  },
+  {
+    name: "M2921 (V182) the certificate ignores it",
+    file: "report.js",
+    from: "    const sigImg = (typeof signatureForCert === 'function') ? signatureForCert(session, rs)\n",
+    to:   "    const sigImg = (false) ? signatureForCert(session, rs)\n",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2922 (V182) it prints over the word Signed",
+    file: "report.js",
+    from: "margin + (own ? 44 : 0);",
+    to:   "margin;",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2923 (V182) the business's moves too",
+    file: "report.js",
+    from: "        const own = sigImg !== rs.signature, right",
+    to:   "        const own = true, right",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2924 (V182) on the right it runs through the date",
+    file: "report.js",
+    from: "(own ? (right ? 12 : 1) : 2)",
+    to:   "(own ? 1 : 2)",
+    why:  "V182 — R91 (126d)",
+  },
+  {
+    name: "M2925 (V182) the business's Draw signs for the person",
+    file: "settings-actions.js",
+    from: "  state.signaturePadFor = '';   // V182: the business's\n",
+    to:   "  state.signaturePadFor = 'mine';\n",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2926 (V182) a template carries the switch",
+    file: "settings-actions.js",
+    from: "keepSignBy(normaliseReportSettings(state.reportSettings), null);",
+    to:   "normaliseReportSettings(state.reportSettings);",
+    why:  "V182 — R91 (126e)",
+  },
+  {
+    name: "M2927 (V182) never heard with the businesses",
+    file: "business.js",
+    from: "signRead(c, uid).then(() => ok, () => ok)",
+    to:   "Promise.resolve(ok)",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2928 (V182) not on the Overview",
+    file: "render-review.js",
+    from: "      ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}\n",
+    to:   "",
+    why:  "V182 — R91 (126h)",
+  },
+  {
+    name: "M2929 (V182) sign.js not precached",
+    file: "sw.js",
+    from: "  './sign.js',           // V182\n",
+    to:   "",
+    why:  "V182 — R91 (126j)",
+  },
+  {
+    name: "M2930 (V182) everyone's businesses told",
+    file: "supabase/v182-signatures.sql",
+    from: "m.user_id = (select auth.uid()) and c.settings",
+    to:   "c.settings",
+    why:  "V182 — R91 (126i)",
+  },
+  {
+    name: "M2931 (V182) any size of picture",
+    file: "supabase/v182-signatures.sql",
+    from: " <= 20000",
+    to:   " <= 2000000",
+    why:  "V182 — R91 (126i)",
+  },
+  {
+    name: "M2866 (V182) Engineer & Tester won't open without business.js",
+    file: "sign.js",
+    from: "(typeof businessList === 'function' ? businessList() : []).filter(",
+    to:   "businessList().filter(",
+    why:  "V182 — R91 (126j)",
+  },
+  {
+    name: "M2899 (V182) a job won't lock without business.js",
+    file: "sign.js",
+    from: "  if (!sess || typeof businessOfJob !== 'function' || sess[",
+    to:   "  if (!sess || sess[",
+    why:  "V182 — R91 (126j)",
   },
 ];
 
