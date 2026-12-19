@@ -18,8 +18,7 @@
      125f  the SQL in step; U1–U5; isolation 44a; the phone's list is the database's.
      125g  THE PAGE (2, 7A): one switch, the ticks under it, exactly the calls; an older
            cloud said; an Engineer reads it; heard while Settings is open.
-     125h  release: V181; cache pat-v181; What's new one line; About V181 / V180 / V179;
-           simple.js wired in, and PATGo without it. */
+     125h  V181's About line; simple.js wired in, and PATGo without it (release checks → 126j). */
 
 'use strict';
 
@@ -255,7 +254,7 @@ module.exports = async function run() {
     const mig = read('supabase/v181-simpler-mode.sql'), end = '-- ================================================================ end V181\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V181\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 3000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block), 'a new project gets them byte for byte, in schema.sql (V182’s section follows — 126i)');
     const app = freshApp();
     const sq = (l) => l.map(k => `'${k}'`).join(',');
     t.includes(block, `unnest(array[${sq(JSON.parse(app.run('JSON.stringify(RULES_HIDES)')))}])`, 'the same things, in the same order');
@@ -327,25 +326,12 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 125h */
-  await t.group('125h — release: V181, cache pat-v181, What’s new one line, About V181 / V180 / V179; simple.js wired in', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V181', 'APP_VERSION V181');
-    t.eq(rel.run('WELCOME_VERSION'), 'V181', 'What’s new rolled (a feature release)');
-    const sw = read('sw.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v181';", 'cache key pat-v181');
+  await t.group('125h — V181’s About line; simple.js wired in (V182: the release checks → 126j)', () => {
+    const sw = read('sw.js'), idx = read('index.html');
     t.includes(sw, "  './simple.js',         // V181", 'simple.js precached');
-    const idx = read('index.html');
     t.ok(idx.indexOf('src="rules.js"') < idx.indexOf('src="simple.js"') && idx.indexOf('src="simple.js"') < idx.indexOf('src="scanner.js"'), 'simple.js after rules.js, before the input files');
     t.includes(read('simple.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
-    const core = read('render-core.js'), at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>Engineers working for you?</strong>', '…the simpler mode');
-    t.includes(copy, 'Working on your own, nothing changes.</li>', '…and who it isn’t for');
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V181</strong>'), y = help.indexOf('<p><strong>V180</strong>'), z = help.indexOf('<p><strong>V179</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V181, V180, V179');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
     t.includes(help, 'A business can make PATGo simpler for its engineers', 'About: V181’s line');
     for (const skip of ['simple.js', 'rules.js', 'business.js', 'kit.js']) {
       const none = freshApp({ skip: [skip], tolerateLoadErrors: true });

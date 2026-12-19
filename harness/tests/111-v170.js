@@ -123,7 +123,7 @@ module.exports = async function () {
     sess.tester.at = '2026-01-03T00:00:00.000Z';
     t.ok(sig(sess) !== s1, 'the signature follows the copy’s time, not just its presence');
     // Job settings' lock path copies too, AFTER a tester change in the same save.
-    t.includes(read('session.js'), "  if (sess.locked && !wasLocked && typeof testerFreeze === 'function') testerFreeze(sess, sess.lockedAt);\n  state.view = 'overview';",
+    t.includes(read('session.js'), "  if (sess.locked && !wasLocked && typeof testerFreeze === 'function') testerFreeze(sess, sess.lockedAt);\n  if (sess.locked && !wasLocked && typeof signFreeze === 'function') signFreeze(sess, sess.lockedAt);   // V182\n  state.view = 'overview';",
       'Job settings: copied on the change to locked, after the tester stamp is settled');
     t.includes(read('business.js'), "s.locked = true; s.lockedAt = now; if (typeof testerFreeze === 'function') testerFreeze(s, now);",
       'a job locked on leaving a business is copied too');

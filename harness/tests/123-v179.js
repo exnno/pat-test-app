@@ -520,12 +520,12 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 123j */
-  await t.group('123j — rules.js wired in; V179’s About line (V180: the release checks → 124h)', () => {
+  await t.group('123j — rules.js wired in (V180: the release checks → 124h)', () => {
     t.includes(read('sw.js'), "  './rules.js',          // V179", 'rules.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="words.js"') < idx.indexOf('src="rules.js"') && idx.indexOf('src="rules.js"') < idx.indexOf('src="scanner.js"'), 'rules.js after business.js, before the input files');
     const help = read('render-help.js');
-    t.includes(help, 'A business can set what its jobs ask for, on the Business page under Rules', 'About: V179’s line');
+    t.excludes(help, '<strong>V179</strong>', 'V179 rolled off About (V182)');
     t.includes(read('rules.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     for (const skip of ['rules.js', 'business.js']) {
       const none = freshApp({ skip: [skip], tolerateLoadErrors: true });

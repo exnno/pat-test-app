@@ -165,8 +165,8 @@ module.exports = async function () {
     const ids = sentIds(app);
     for (const id of [WORK, FAILS, DESC, CSV, MP, SQP]) t.eq(ids.includes(id), false, `${id} not sent (nothing made)`);
     const sum = app.fn('syncStatusSummary')();
-    t.eq(sum.gsTotal, 5, 'five general rows counted (Smart Quick Pick history is not)');
-    t.eq(sum.gsUpToDate, 5, 'all up to date: nothing to send');
+    t.eq(sum.gsTotal, 6, 'six general rows counted (Smart Quick Pick history is not)');
+    t.eq(sum.gsUpToDate, 6, 'all up to date: nothing to send');
     t.includes(syncState(app).rec.kinds, WORK, 'the cursor tag carries the new ids, so the account is re-read once');
   });
 
