@@ -764,6 +764,10 @@ registerActions({
   'signature-remove': () => removeReportSignature(),
   'signature-position': (arg) => setSignaturePosition(arg),
   'signature-draw': () => openSignaturePad(),
+  // V182: the person's own signature (sign.js), on Engineer & Tester.
+  'sign-draw': () => { if (typeof signPadOpen === 'function') signPadOpen(); },
+  'sign-upload': () => { const inp = document.getElementById('my-signature-file'); if (inp) inp.click(); },
+  'sign-remove': () => { if (typeof signRemove === 'function') signRemove(); },
   'signature-pad-cancel': () => closeSignaturePad(),
   'signature-pad-clear': () => clearSignaturePad(),
   'signature-pad-save': () => saveDrawnSignature(),
@@ -1670,6 +1674,12 @@ registerChangeActions({
     state.reportSettings.accentColor = safeHexColor(v, REPORT_DEFAULT_ACCENT_COLOR);
     saveReportSettings();
     render();
+  },
+  'sign-by': (checked) => { if (typeof signSetBy === 'function') signSetBy(checked); },   // V182 (1A)
+  'my-signature-file': (v, el) => {   // V182
+    const file = el.files && el.files[0];
+    el.value = '';
+    if (typeof signUpload === 'function') signUpload(file);
   },
   'report-signature-file': (v, el) => {   // v34
     const file = el.files && el.files[0];

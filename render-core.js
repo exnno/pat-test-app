@@ -296,7 +296,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Engineers working for you?</strong> You can now hide the settings and buttons they don&rsquo;t need: Settings &rarr; Business &rarr; Rules. It&rsquo;s off until you switch it on. Working on your own, nothing changes.</li>
+        <li><strong>Engineers working for you?</strong> Certificates can now carry the signature of the engineer who tested: Settings &rarr; Company &amp; Branding &rarr; Signature. It&rsquo;s off until you switch it on. Working on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

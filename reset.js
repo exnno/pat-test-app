@@ -74,6 +74,7 @@ const RESET_KEY_PLAN = [
   ['KIT_KEY', KIT_KEY, 'work'],                       // V177: the shared setup — the same
   ['WORDS_KEY', WORDS_KEY, 'work'],                   // V178: the shared descriptions — the same
   ['RULES_KEY', RULES_KEY, 'work'],                   // V179: the rules — the same
+  ['SIGN_KEY', SIGN_KEY, 'work'],                     // V182: which businesses ask for a signature — the same
   ['TOMBSTONES_KEY', TOMBSTONES_KEY, 'work'],         // ⚠ or a delete could be sent up
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'work'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'work'],
@@ -102,6 +103,7 @@ const RESET_KEY_PLAN = [
   ['FAIL_REASONS_KEY', FAIL_REASONS_KEY, 'settings'],
   ['FAIL_REASON_TAGS_KEY', FAIL_REASON_TAGS_KEY, 'settings'],
   ['ENGINEER_KEY', ENGINEER_KEY, 'settings'],
+  ['MY_SIGNATURE_KEY', MY_SIGNATURE_KEY, 'settings'],   // V182: never kept on a handover — it is the person's
   ['DESCRIPTIONS_KEY', DESCRIPTIONS_KEY, 'settings'],
   ['SORT_KEY', SORT_KEY, 'settings'],
   ['THEME_KEY', THEME_KEY, 'settings'],

@@ -126,7 +126,7 @@ const SETTINGS_CATEGORIES = [
 // on the row; `aliases` widen search matching. Subtitles are computed live in
 // renderSettingsCategory (counts/status), so they're not stored here.
 const SETTINGS_PAGE_META = {
-  settingsUser:        { icon: 'user', title: 'Engineer & Tester',     aliases: 'user settings engineer name calibration cal due instrument tester testers multiple megger seaward kewtech' },
+  settingsUser:        { icon: 'user', title: 'Engineer & Tester',     aliases: 'user settings engineer name calibration cal due instrument tester testers multiple megger seaward kewtech signature sign my signature' },
   settingsItems:       { icon: 'zap', title: 'Quick Pick Items',      aliases: 'item types presets quick pick buttons' },
   settingsFails:       { icon: 'triangle-alert', title: 'Fail Reasons',          aliases: 'quick pick fail reasons failure tags' },
   settingsReadings:    { icon: 'gauge', title: 'Test Readings',          aliases: 'test readings ohms megohms leakage insulation earth continuity class measurements limits check limit' },

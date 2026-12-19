@@ -816,7 +816,9 @@ function buildReportDoc(session, photoData) {
     const pageH = doc.internal.pageSize.getHeight();
     // v34: does a signature image exist? If so we need extra headroom above the
     // signing rule for it.
-    const sigImg = (typeof rs.signature === 'string' && rs.signature) ? rs.signature : '';
+    // V182: the engineer's own, copied into the job at lock, when the business has them sign.
+    const sigImg = (typeof signatureForCert === 'function') ? signatureForCert(session, rs)
+      : ((typeof rs.signature === 'string' && rs.signature) ? rs.signature : '');
     const sigHeadroom = sigImg ? 50 : 0;   // pt reserved above the rule for the image
     let dy = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y) + 30;
     // If too close to the footer, push to a fresh page (include the declaration
@@ -841,8 +843,11 @@ function buildReportDoc(session, photoData) {
           const r = Math.min(maxW / props.width, maxH / props.height);
           w = props.width * r; h = props.height * r;
         }
-        const sigX = (rs.signaturePosition === 'right') ? (pageW - margin - w) : margin;
-        doc.addImage(sigImg, 'PNG', sigX, dy - h - 2, w, h);
+        // V182: an engineer's own is trimmed to its ink, with no blank edge to clear the
+        // words: it sits on the line after "Signed:", or above the date. The business's is as it was.
+        const own = sigImg !== rs.signature, right = rs.signaturePosition === 'right';
+        const sigX = right ? (pageW - margin - w) : margin + (own ? 44 : 0);
+        doc.addImage(sigImg, 'PNG', sigX, dy - h - (own ? (right ? 12 : 1) : 2), w, h);
       } catch (e) { /* a bad signature never blocks the report */ }
     }
     doc.text('Signed: ____________________________', margin, dy);
@@ -1436,7 +1441,7 @@ function openReportPreview(doc, session) {
   // v35: quick-adjust toggle row. Each flips a reportSettings field, saves, and
   // rebuilds the PDF in place. Signature side only shown when a signature exists.
   function quickAdjustHTML() {
-    const hasSig = !!(rs.signature && rs.signature);
+    const hasSig = !!((typeof signatureForCert === 'function') ? signatureForCert(session, rs) : rs.signature);   // V182
     const chip = (action, on, label) =>
       `<button class="qa-chip ${on ? 'on' : ''}" id="qa-chip-${action}" aria-pressed="${on ? 'true' : 'false'}" data-qa="${action}">${on ? icon('check') + ' ' : ''}${label}</button>`;
     return `

@@ -31,6 +31,7 @@ function buildBackup() {
     failReasons: state.failReasons,
     descriptions: state.descriptions,
     engineer: state.engineer,
+    mySignature: state.mySignature || '',   // V182. Additive: backupVersion stays 5
     sort: state.sort,
     theme: state.theme,
     textSize: state.textSize,                 // V121 (additive — no backupVersion bump)
@@ -382,6 +383,7 @@ function applyBackupData(data, opts) {
     state.failReasons = Array.isArray(data.failReasons) && data.failReasons.length ? data.failReasons : DEFAULT_FAIL_REASONS.slice();
     state.descriptions = Array.isArray(data.descriptions) ? data.descriptions : [];
     state.engineer = typeof data.engineer === 'string' ? data.engineer : '';
+    if (typeof data.mySignature === 'string') state.mySignature = safePicture(data.mySignature);   // V182: a backup without one leaves it alone
     state.sort = typeof data.sort === 'string' ? data.sort : 'date_desc';
     if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') {
       state.theme = data.theme;

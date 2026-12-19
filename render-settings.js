@@ -382,6 +382,7 @@ function renderSettingsUser() {
         <p class="muted">The PAT testers you use, and their calibration details. The one marked <strong>In use</strong> is recorded against every new job you start, and its details print on that job's certificate — even if you recalibrate or switch instrument later.</p>
         ${typeof renderInstrumentListHTML === 'function' ? renderInstrumentListHTML() : ''}
       </div>
+      ${typeof signSettingsHTML === 'function' ? signSettingsHTML() : ''}
 
       <button class="btn-primary" id="settings-user-save" data-action="settings-user-save" style="margin-top:24px">Save</button>
     </div>
@@ -1626,7 +1627,7 @@ function renderSettingsReport(part) {
          <button class="preset-action-btn" data-action="signature-draw">${icon('signature')} Draw signature</button>
          <button class="preset-action-btn" data-action="signature-upload">${icon('upload')} Upload image</button>
        </div>`;
-  const sigPositionControl = rs.signature
+  const sigPositionControl = (rs.signature || (rs.signBy === 'engineer' && typeof signSwitchMay === 'function' && signSwitchMay()))   // V182: the engineers' print on that side too
     ? `<label class="label" style="margin-top:12px">Position on the report</label>
        <div class="sig-position-row">
          <button class="sig-position-btn ${rs.signaturePosition !== 'right' ? 'active' : ''}" aria-pressed="${rs.signaturePosition !== 'right' ? 'true' : 'false'}" data-action="signature-position" data-arg="left">Left</button>
@@ -1789,6 +1790,7 @@ function renderSettingsReport(part) {
       <div class="settings-section">
         <h2 class="h2">Signature</h2>
         <p class="muted">Optional. Add your signature and it prints on the declaration line of every report. Draw it on screen, or upload a PNG/JPEG image. The blank signing line is used if you don't add one.</p>
+        ${typeof signSwitchMay === 'function' && signSwitchMay() ? toggle('sign-by', 'Signed by the engineer who tested', rs.signBy === 'engineer', rs.signBy === 'engineer' ? 'Their own signature prints. The one below is used when they haven’t added one' : 'Off. The signature below prints on every certificate') : ''}
         ${sigBlock}
         ${sigPositionControl}
         <input type="file" id="report-signature-file" data-change-action="report-signature-file" accept="image/png,image/jpeg" style="display:none">

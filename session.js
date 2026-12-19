@@ -1407,9 +1407,17 @@ function lockFromReopenWarning() {
   state.exportWarnSessionId = null;
   pendingOpenOpts = null;
   const s = id ? state.sessions.find(x => x.id === id) : null;
-  if (s && !s.locked && typeof rulesLockAsk === 'function' && rulesLockAsk(s, () => { _lockJob(s.id); render(); })) { render(); return; }   // V179 (7A)
+  if (s && !s.locked && lockAskFirst(s, () => { _lockJob(s.id); render(); })) { render(); return; }   // V179 (7A), V182 (4A)
   if (s && !s.locked) _lockJob(s.id);
   render();
+}
+// What may be asked before a person's lock, one after the other: what the business's
+// rules miss (V179), then the engineer's signature (V182). True = a question is up, and
+// `go` runs when they are answered. Every lock a person makes goes through here.
+function lockAskFirst(sess, go) {
+  const sign = () => { if (!(typeof signLockAsk === 'function' && signLockAsk(sess, go))) go(); };
+  if (typeof rulesLockAsk === 'function' && rulesLockAsk(sess, sign)) return true;
+  return typeof signLockAsk === 'function' && signLockAsk(sess, go);
 }
 // Locks a job the way Job settings does (lock time, tester copied) and says so. By id:
 // a question may have been on screen meanwhile, and a sync replaces the job's object.
@@ -1419,6 +1427,7 @@ function _lockJob(id, said) {
   s.locked = true;
   s.lockedAt = new Date().toISOString();
   if (typeof testerFreeze === 'function') testerFreeze(s, s.lockedAt);   // V170 (6A)
+  if (typeof signFreeze === 'function') signFreeze(s, s.lockedAt);       // V182
   if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);
   save();
   showToast(said || 'Job locked');
@@ -1433,7 +1442,7 @@ function _lockJob(id, said) {
 function lockJobFinishAsk(id) {
   const s = id ? (state.sessions || []).find(x => x && x.id === id) : null;
   if (!s || s.locked) return;
-  if (typeof rulesLockAsk === 'function' && rulesLockAsk(s, () => lockJobFinish(id))) return;   // V179 (7A): its question takes this one's place
+  if (lockAskFirst(s, () => lockJobFinish(id))) return;   // V179 (7A), V182 (4A): their question takes this one's place
   const name = (typeof businessCertMode === 'function') ? businessCertMode(s).name : '';
   openConfirmSheet({
     title: 'Finish and lock this job?',
@@ -4673,7 +4682,9 @@ function saveSessionEdits() {
   const wasLocked = !!sess.locked;
   // V179 (7A): something the business asks for is missing → everything else on the page
   // is saved now, the lock waits for the answer: nothing typed can be lost to a Cancel.
-  const lockAsk = !!locked && !wasLocked && typeof rulesLockAsk === 'function' && rulesJobGaps(rulesForJob(sess), sess).n > 0;
+  // V182 (4A): the same wait for a signature that isn't there yet.
+  const lockAsk = !!locked && !wasLocked && ((typeof rulesLockAsk === 'function' && rulesJobGaps(rulesForJob(sess), sess).n > 0)
+    || (typeof signLockNeeds === 'function' && signLockNeeds(sess)));
   sess.locked = !!locked && !lockAsk;   // v8
   if (sess.locked && !wasLocked) sess.lockedAt = new Date().toISOString();
   else if (!sess.locked) delete sess.lockedAt;
@@ -4696,9 +4707,10 @@ function saveSessionEdits() {
   // V170 (6A): on the change to locked, the tester as it is now goes into the job —
   // after the stamp, so a job locked with a new tester picked copies THAT one.
   if (sess.locked && !wasLocked && typeof testerFreeze === 'function') testerFreeze(sess, sess.lockedAt);
+  if (sess.locked && !wasLocked && typeof signFreeze === 'function') signFreeze(sess, sess.lockedAt);   // V182
   state.view = 'overview';
   save(); render();
-  if (lockAsk) rulesLockAsk(sess, () => { _lockJob(sess.id); render(); });
+  if (lockAsk) lockAskFirst(sess, () => { _lockJob(sess.id); render(); });
 }
 
 // v8: unlock the active session from the entry-screen banner.

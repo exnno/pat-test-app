@@ -403,7 +403,8 @@ function businessRead(c, uid) {
         .then(() => (typeof placesRead === 'function' ? placesRead(c, uid).then(() => ok, () => ok) : ok))   // V176: the shared lists
         .then(() => (typeof kitRead === 'function' ? kitRead(c, uid).then(() => ok, () => ok) : ok))   // V177: the shared setup
         .then(() => (typeof wordsRead === 'function' ? wordsRead(c, uid).then(() => ok, () => ok) : ok))   // V178: the shared descriptions
-        .then(() => (typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok));   // V179: the rules
+        .then(() => (typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok))   // V179: the rules
+        .then(() => (typeof signRead === 'function' ? signRead(c, uid).then(() => ok, () => ok) : ok));   // V182: who signs
     });
 }
 

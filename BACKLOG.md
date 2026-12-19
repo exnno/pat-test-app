@@ -50,9 +50,25 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V182
+V182 = certificates signed by the engineer who tested (R91: 1A 2B 3A 4A 5B 6A 7B). sign.js, SQL v182-signatures.sql. Harness 126 +
+M2855–M2931. **Business setup (O15) is complete with it.** Next is Peter's pick: the rest of Teams v1 (R3 teammates' same-site
+jobs, R4 the combined certificate, a refused cloud delete on an Engineer's phone) or Teams v2. Either needs a round: Opus.
+
+### V182 residuals (known, accepted)
+- Without the engineer's, the business's signature prints above the engineer's name (2B), and an engineer's own prints under
+  whatever name was typed on the job (5B). Peter chose both after being told.
+- A certificate corrected by the office after signing says nothing about it (7B); the app still marks it as corrected.
+- A phone that hasn't heard the switch go on (start, return, every 6 hours) locks unsigned: the Overview says so; lock again.
+- A V181 phone locks unsigned; unlocking and locking a signed job there leaves the older copy in it. A V181 Owner's phone
+  applying a template switches it off. Raise the minimum once V182 is live.
+- The Owner can read an engineer's saved signature through the cloud (as every settings row, V113); nobody can change it.
+- An upload is kept as dark ink only: a blue signature prints black. A photo with a heavy shadow across it may not be read.
+- Audit brief: signFreeze's three callers, signatureForCert (locked only), patgo_job_ok, business_signing (ids only).
+
 ### Next after V181
 V181 = the simpler engineer mode (R90: 1A 2 4B 5A 7A, a–m). simple.js, SQL v181-simpler-mode.sql. Harness 125 + M2798–M2854.
-**Next — V182: a per-engineer signature (R82 3C), its own round.** Model for the round: Opus.
+V182 followed (above).
 
 ### V181 residuals (known, accepted)
 - It hides, it doesn't forbid: an engineer on a phone before V181 sees everything, and the cloud refuses nothing for it.

@@ -343,6 +343,7 @@ function renderOverview() {
       ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
       ${renderOverviewCorrectedHTML(sess)}
       ${renderOverviewCertHTML(sess)}
+      ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}
       ${typeof rulesOverviewHTML === 'function' ? rulesOverviewHTML(sess) : ''}
       ${siteNotes}
       ${actionRow}
@@ -1904,8 +1905,9 @@ function renderCloudLookBody(look) {
   const madeLine = certMadeLineText(doc, '');
   const certBtn = `<button class="btn-primary cloud-cert-btn" id="cloud-cert-btn" data-look="cert">${icon('file-text')} ${doc.certNo ? 'Make the certificate again' : 'Make certificate'}</button>` +
       (madeLine ? `<p class="muted pm-note cloud-cert-made" id="cloud-cert-made">${escapeHTML(madeLine)}</p>` : '');
+  const signed = (fx.can && typeof signLineText === 'function' && typeof cloudLookFixOrg === 'function') ? signLineText(doc, cloudLookFixOrg(look)) : '';   // V182
   const fixHead = !fx.show ? '' : (fx.can
-    ? `<div class="cloud-fix-head">${certBtn}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
+    ? `<div class="cloud-fix-head">${certBtn}${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>` : ''}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
     : `<p class="muted pm-note cloud-fix-why" id="cloud-fix-why">${escapeHTML(fx.why)}</p>`);
   const trail = renderJobCorrectionsHTML(doc, items);
   const extra = [];

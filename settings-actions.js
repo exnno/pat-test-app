@@ -443,11 +443,13 @@ function setSignaturePosition(pos) {
 // first (the pad triggers a re-render) and resets the ink flag.
 function openSignaturePad() {
   captureReportTextInputs();
+  state.signaturePadFor = '';   // V182: the business's
   state.signaturePadOpen = true;
   state.signaturePadHasInk = false;
   render();
 }
 function closeSignaturePad() {
+  if (state.signaturePadFor === 'mine' && typeof signPadCancel === 'function') { signPadCancel(); return; }   // V182
   state.signaturePadOpen = false;
   state.signaturePadHasInk = false;
   render();
@@ -459,6 +461,7 @@ function closeSignaturePad() {
 function saveDrawnSignature() {
   const canvas = document.getElementById('sig-pad-canvas');
   if (!canvas) { closeSignaturePad(); return; }
+  if (state.signaturePadFor === 'mine' && typeof signPadSave === 'function') { signPadSave(canvas); return; }   // V182
   // The canvas backing store may be DPR-scaled; storeSignatureFromSource copies
   // it through its own downscale so the saved PNG respects REPORT_SIGNATURE_MAX_PX.
   const ok = storeSignatureFromSource(canvas, canvas.width, canvas.height);
@@ -599,7 +602,7 @@ function applyReportTemplate(templateId) {
       // template was saved ("Standard": to 1), so the next certificates reused
       // numbers already issued. The live counter and its set-time stay put.
       const keep = normaliseReportSettings(state.reportSettings);
-      state.reportSettings = normaliseReportSettings(tpl.settings);
+      state.reportSettings = keepSignBy(normaliseReportSettings(tpl.settings), keep);   // V182
       state.reportSettings.certNextNumber = keep.certNextNumber;
       state.reportSettings.certSetAt = keep.certSetAt;
       saveReportSettings();
@@ -615,7 +618,7 @@ function applyReportTemplate(templateId) {
 function saveCurrentAsTemplate(name) {
   const nm = String(name || '').trim();
   if (!nm) return;
-  const snapshot = normaliseReportSettings(state.reportSettings);
+  const snapshot = keepSignBy(normaliseReportSettings(state.reportSettings), null);   // V182
   const existing = (state.reportTemplates || []).find(t => t.name.toLowerCase() === nm.toLowerCase());
   if (existing) {
     existing.settings = snapshot;

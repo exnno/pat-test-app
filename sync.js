@@ -2837,6 +2837,7 @@ function _syncGeneralNormalise(id, raw) {
       return o;
     }) };
   }
+  if (sid === SYNC_SIGN_ID) return { id: sid, signature: safePicture(r.signature) };   // V182
   if (sid === SYNC_SQP_ID) {
     const history = (typeof normaliseSqpHistory === 'function') ? normaliseSqpHistory(r.history) : {};
     const resetAt = (typeof r.resetAt === 'string' && !isNaN(Date.parse(r.resetAt))) ? r.resetAt : '';
@@ -2865,6 +2866,7 @@ function _syncGeneralRecord(id) {
   if (sid === SYNC_CSV_ID) return _syncGeneralNormalise(sid, { columns: state.csvColumns });
   if (sid === SYNC_MULTIPICK_ID) return _syncGeneralNormalise(sid, state.multiPick);
   if (sid === SYNC_SQP_ID) return _syncGeneralNormalise(sid, { history: state.sqpHistory, resetAt: _syncSqpResetAt() });
+  if (sid === SYNC_SIGN_ID) return _syncGeneralNormalise(sid, { signature: state.mySignature });   // V182
   return null;
 }
 
@@ -2879,7 +2881,7 @@ function _syncGeneralDefault(id) {
   if (sid === SYNC_DESC_ID) return _syncGeneralNormalise(sid, { list: (typeof DEFAULT_DESCRIPTIONS !== 'undefined') ? DEFAULT_DESCRIPTIONS : [] });
   if (sid === SYNC_CSV_ID) return _syncGeneralNormalise(sid, { columns: (typeof DEFAULT_CSV_COLUMNS !== 'undefined') ? DEFAULT_CSV_COLUMNS : [] });
   if (sid === SYNC_MULTIPICK_ID) return _syncGeneralNormalise(sid, {});
-  if (sid === SYNC_SQP_ID) return _syncGeneralNormalise(sid, {});
+  if (sid === SYNC_SQP_ID || sid === SYNC_SIGN_ID) return _syncGeneralNormalise(sid, {});
   return null;
 }
 
@@ -2913,6 +2915,7 @@ function _syncGeneralValid(id, doc) {
   if (sid === SYNC_DESC_ID) return arr(doc.list) && doc.list.every(x => typeof x === 'string');
   if (sid === SYNC_CSV_ID) return arr(doc.columns) && doc.columns.length > 0 && doc.columns.every(c => obj(c) && typeof c.id === 'string');
   if (sid === SYNC_MULTIPICK_ID) return (doc.slots === undefined || arr(doc.slots)) && bool(doc.enabled);
+  if (sid === SYNC_SIGN_ID) return typeof doc.signature === 'string' && (doc.signature === '' || safePicture(doc.signature) !== '');   // V182
   if (sid === SYNC_SQP_ID) return (doc.history === undefined || obj(doc.history)) && (doc.resetAt === undefined || typeof doc.resetAt === 'string');
   return false;
 }
@@ -2948,6 +2951,7 @@ function _syncApplyGeneral(id, doc) {
     return true;
   }
   if (sid === SYNC_DESC_ID) { state.descriptions = d.list.slice(); return true; }
+  if (sid === SYNC_SIGN_ID) { state.mySignature = d.signature; return true; }   // V182
   if (sid === SYNC_CSV_ID) {
     state.csvColumns = d.columns.map(c => Object.assign({}, c));
     if (typeof ensureAllCsvColumns === 'function') ensureAllCsvColumns();   // a column this version has and the sender didn't
@@ -3028,6 +3032,9 @@ function _syncGeneralDiffs(id, local, doc) {
     const vis = (x) => x.columns.filter(c => c.visible).map(c => c.header || c.id).join(', ');
     add('Columns shown', vis(L), vis(C));
     if (!out.length) out.push({ label: 'Column order or names', here: 'Different', cloud: 'Different' });
+  } else if (sid === SYNC_SIGN_ID) {
+    // V182: said, never copied (rule 7).
+    if (L.signature !== C.signature) out.push({ label: 'Your signature', here: L.signature ? 'A signature' : 'None', cloud: C.signature ? (L.signature ? 'A different one' : 'A signature') : 'None' });
   } else if (sid === SYNC_MULTIPICK_ID) {
     add('Multi Pick', onOff(L.enabled), onOff(C.enabled));
     // V94: a tile-only difference must still show as a difference.
@@ -3041,6 +3048,7 @@ const _SYNC_GENERAL_NAMES = {
   settings_work: 'Engineer name & recording switches', settings_fails: 'Fail reasons',
   settings_descriptions: 'Descriptions', settings_csv: 'CSV columns',
   settings_multipick: 'Multi Pick', settings_sqp: 'Smart Quick Pick history',
+  settings_signature: 'Your signature',
 };
 function syncGeneralName(id) { return _SYNC_GENERAL_NAMES[String(id)] || 'Setting'; }
 
@@ -3276,7 +3284,7 @@ function _syncReportDiffs(a, b, clip) {
     ['enabled', 'Reports switched on'], ['companyName', 'Company name'], ['companyAddress', 'Company address'],
     ['logo', 'Logo'], ['signature', 'Signature'], ['reportTitle', 'Report title'],
     ['certEnabled', 'Certificate numbers'], ['certPrefix', 'Certificate prefix'], ['certPadding', 'Certificate number digits'],
-    ['declaration', 'Declaration'], ['declarationText', 'Declaration wording'], ['signaturePosition', 'Signature position'],
+    ['declaration', 'Declaration'], ['declarationText', 'Declaration wording'], ['signaturePosition', 'Signature position'], ['signBy', 'Engineer signs'],
     ['headerColor', 'Header colour'], ['accentColor', 'Accent colour'],
     ['retestEnabled', 'Retest date'], ['retestMonths', 'Retest period (months)'],
     ['showEngineer', 'Show engineer'], ['showInstrument', 'Show instrument'], ['showCalibration', 'Show calibration'],
@@ -4235,7 +4243,7 @@ function syncJobDiff(local, cloud) {
   // V101: movedOut is bookkeeping — the items' own differences say what moved.
   // V170: tester is the lock's copy of the instrument — shown by Locked / Instrument.
   // V171: certMade is who made the certificate — shown by Export (reportAt).
-  const SKIP = { id: 1, items: 1, exportedAt: 1, exportDirty: 1, lockedAt: 1, reportAt: 1, movedOut: 1, tester: 1, certMade: 1 };
+  const SKIP = { id: 1, items: 1, exportedAt: 1, exportDirty: 1, lockedAt: 1, reportAt: 1, movedOut: 1, tester: 1, certMade: 1, sig: 1 };   // V182: sig — Locked says it, as the tester
   const jobVal = (key, v) => {
     if (key === 'instrumentId') {
       if (blankish(v)) return '(none)';
@@ -4518,6 +4526,7 @@ function _syncSafeToRepaint() {
   // instrument list a pull can now change). Repainting them would throw that
   // typing away (MAP rule 3), so the repaint is owed until the engineer leaves.
   if (SYNC_NO_REPAINT_VIEWS.indexOf(state.view) !== -1) return false;
+  if (state.signaturePadOpen) return false;   // V182: a signature being drawn (either pad) — a repaint wipes it
   if (state.moveJob) return false;   // V101: the Move sheet holds a selection and typing
   if (state.moveTo) return false;    // V103: the Move to another job sheet — choices and typing
   if (state.dupJob) return false;    // V102: the Duplicate sheet holds typing, or a copy under way

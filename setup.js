@@ -218,7 +218,7 @@ function applySetupBundle(data) {
 
   // --- report settings (validated through the shared normaliser) ---
   if (s.report && s.report.reportSettings) {
-    state.reportSettings = normaliseReportSettings(s.report.reportSettings);
+    state.reportSettings = keepSignBy(normaliseReportSettings(s.report.reportSettings), state.reportSettings);   // V182
   }
   // v36: report templates from a shared setup (validated like backup restore).
   if (s.report && Array.isArray(s.report.reportTemplates)) {

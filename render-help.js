@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V181: rolled forward — V181 on top, V178 dropped. -->
+      <!-- v8: rolling 3-version changelog. V182: rolled forward — V182 on top, V179 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V182</strong> &middot; December 2026</p>
+        <p class="muted">A business&rsquo;s certificates can be signed by the engineer who tested. The Owner or Office switches it on in Settings &rarr; Company &amp; Branding, under Signature; it&rsquo;s off to start. Each engineer adds their signature once, in Settings &rarr; Engineer &amp; Tester, and it&rsquo;s copied into every job they lock. If there isn&rsquo;t one, PATGo asks as the job is locked and the engineer can carry on without it: the business&rsquo;s signature is used. Jobs already locked stay as they are. Working on your own, nothing changes.</p>
 
         <p><strong>V181</strong> &middot; December 2026</p>
         <p class="muted">A business can make PATGo simpler for its engineers: one switch on the Business page under Rules, with a tick for each thing to hide, such as the Clients page, retest reminders, certificate settings or deleting a job with items in it. The Owner, a Team leader or the Office sets it. Nothing is deleted, and switching it off brings everything back. An engineer who pays for their own PATGo keeps all their settings. Working on your own, nothing changes.</p>
 
         <p><strong>V180</strong> &middot; December 2026</p>
         <p class="muted">An Engineer or Team leader works for the business that pays for their seat: every new job is that business&rsquo;s, with no &ldquo;For&rdquo; to choose. Someone who also pays for their own PATGo keeps both. Jobs you already had of your own stay yours to open, finish and export, and only you can see them; Settings &rarr; Account has the way to subscribe for your own work. Two faults put right: an ended trial of your own no longer stops a business&rsquo;s jobs syncing, and a job you hadn&rsquo;t sent yet always goes to the business you made it for. Working on your own, nothing changes.</p>
-
-        <p><strong>V179</strong> &middot; December 2026</p>
-        <p class="muted">A business can set what its jobs ask for, on the Business page under Rules: test readings for everyone, and which ones; a photo or a reason on every fail; a client and a site on every new job. The Owner, a Team leader or the Office sets them, each with its own switch. PATGo asks once and you can always carry on: the item is marked, and locking the job lists what&rsquo;s missing first. Items already logged aren&rsquo;t marked, and working on your own nothing changes.</p>
       </div>
 
       <div class="info-card">

@@ -187,6 +187,8 @@ function _sessionSig(s) {
     // V170 (6A): the tester copied at lock is REWRITTEN (each re-lock, the
     // upgrade freeze) — its time is the signature, not its presence.
     (s.tester && typeof s.tester === 'object') ? String(s.tester.at || 1) : '',
+    // V182: the signature copied at lock — rewritten, or taken off, by each lock.
+    (s.sig && typeof s.sig === 'object') ? String(s.sig.at || 1) : '',
     // V150: a job's business changes in place (Change…, and the cloud's answer
     // read back by sync) — usually on a job that is not the open one.
     s.businessId || ''
@@ -325,6 +327,7 @@ const STORE_JSON = [
   ['KIT_KEY', KIT_KEY, 'object', 'your businesses\u2019 shared setup'],   // V177
   ['WORDS_KEY', WORDS_KEY, 'object', 'your businesses\u2019 shared descriptions'],   // V178
   ['RULES_KEY', RULES_KEY, 'object', 'your businesses\u2019 rules'],   // V179
+  ['SIGN_KEY', SIGN_KEY, 'object', 'which businesses you sign for'],   // V182
 ];
 const STORE_TEXT = [
   'ACTIVE_KEY', 'SQP_RESET_KEY', 'LAST_BACKUP_KEY', 'BACKUP_SNOOZE_KEY', 'STORAGE_BANNER_KEY',
@@ -335,7 +338,7 @@ const STORE_TEXT = [
   'READINGS_CHECK_KEY', 'READINGS_EARTH_LIMIT_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
   'SCAN_SPEED_KEY', 'REPAIR_DONE_KEY', 'SOUNDFX_KEY', 'TIMESTAMPS_KEY', 'UNDO_KEY', 'MAP_PIN_KEY',
   'PRUNE_AGE_KEY', 'SNAPSHOTS_KEY', 'PHOTO_AGE_KEY', 'RETEST_REMINDERS_KEY', 'CLOUD_UNLOCK_KEY',
-  'WALL_TEST_KEY', 'LAST_BUSINESS_KEY', 'DRIFT_ON_KEY', 'DRIFT_NOTE_KEY',
+  'WALL_TEST_KEY', 'LAST_BUSINESS_KEY', 'DRIFT_ON_KEY', 'DRIFT_NOTE_KEY', 'MY_SIGNATURE_KEY',
 ];
 // Not ours to judge: supabase-js's own sign-in keys (a prefix), and this guard's note.
 const STORE_OTHER = ['CLOUD_AUTH_STORAGE_KEY', 'UNREADABLE_KEY'];
@@ -624,6 +627,7 @@ function load() {
   } catch { state.failReasons = DEFAULT_FAIL_REASONS.slice(); }
 
   state.engineer = localStorage.getItem(ENGINEER_KEY) || '';
+  state.mySignature = safePicture(localStorage.getItem(MY_SIGNATURE_KEY));   // V182
   state.sort = localStorage.getItem(SORT_KEY) || 'date_desc';
 
   // v15: load the two Sessions-list filters, validating against known values so
@@ -1032,6 +1036,9 @@ function normaliseReportSettings(stored) {
   // position is constrained to 'left'|'right', anything else falls back to left.
   out.signature       = safePicture(stored.signature);   // V154 (1A), as the logo
   out.signaturePosition = (stored.signaturePosition === 'right') ? 'right' : 'left';
+  // V182 (1A): the business's engineers sign their own jobs. There ONLY when on, so
+  // everyone else's settings stay exactly as they were (sync rule 36).
+  if (stored.signBy !== 'engineer') delete out.signBy;
   // v35: report colours — normalise to a safe '#rrggbb' or fall back to the
   // default look. Old data/backups/setups without these fields backfill cleanly.
   out.headerColor     = safeHexColor(stored.headerColor, REPORT_DEFAULT_HEADER_COLOR);
@@ -1061,6 +1068,13 @@ function normaliseReportSettings(stored) {
     ? stored.reportFilenamePattern : defaults.reportFilenamePattern;
   if (out.retestEnabled && out.retestMonths === null) out.retestEnabled = false;
   return out;
+}
+
+// V182 (1A): who signs is the business's switch, not part of a look — a template or a
+// setup file never turns it on or off. `to` takes it from `was`.
+function keepSignBy(to, was) {
+  if (was && was.signBy === 'engineer') to.signBy = 'engineer'; else delete to.signBy;
+  return to;
 }
 
 // v30: persist report settings as one JSON blob.
@@ -1214,6 +1228,7 @@ function _saveSettingsWrites() {
   localStorage.setItem(ACTIVE_PRESET_KEY, state.activePresetId || '');
   localStorage.setItem(FAIL_REASONS_KEY, JSON.stringify(state.failReasons));
   localStorage.setItem(ENGINEER_KEY, state.engineer);
+  localStorage.setItem(MY_SIGNATURE_KEY, state.mySignature || '');   // V182
   localStorage.setItem(DESCRIPTIONS_KEY, JSON.stringify(state.descriptions));
   localStorage.setItem(SORT_KEY, state.sort);
   // v15: Sessions-list filters.

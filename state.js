@@ -406,6 +406,11 @@ let state = {
   // be saved). The actual signature lives on reportSettings.signature.
   signaturePadOpen: false,
   signaturePadHasInk: false,
+  // V182: whose the pad is for — '' the business's certificate, 'mine' the person's own
+  // (sign.js) — and that signature itself (MY_SIGNATURE_KEY; '' = none).
+  signaturePadFor: '',
+  mySignature: '',
+  signatureError: '',
   onboardedV33Seen: false,
   // Transient wizard nav (not persisted): which step is showing and which path
   // the user chose ('' | 'import' | 'fresh'). Reset whenever the wizard opens.

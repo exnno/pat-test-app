@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V181';
+const APP_VERSION = 'V182';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V181';
+const WELCOME_VERSION = 'V182';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -577,7 +577,10 @@ const SYNC_DESC_ID = 'settings_descriptions';      // { id, list }
 const SYNC_CSV_ID = 'settings_csv';                // { id, columns }
 const SYNC_MULTIPICK_ID = 'settings_multipick';    // { id, enabled, slots }
 const SYNC_SQP_ID = 'settings_sqp';                // { id, history, resetAt }
-const SYNC_GENERAL_IDS = [SYNC_WORK_ID, SYNC_FAILS_ID, SYNC_DESC_ID, SYNC_CSV_ID, SYNC_MULTIPICK_ID, SYNC_SQP_ID];
+// V182: the person's own signature. The field is called `signature` on purpose: the
+// database already refuses anything but a picture under that name (patgo_record_ok, V154).
+const SYNC_SIGN_ID = 'settings_signature';         // { id, signature }
+const SYNC_GENERAL_IDS = [SYNC_WORK_ID, SYNC_FAILS_ID, SYNC_DESC_ID, SYNC_CSV_ID, SYNC_MULTIPICK_ID, SYNC_SQP_ID, SYNC_SIGN_ID];
 // Which open screens hold back which row: neither applied under it nor sent from
 // it until the screen is left (the V84 Report-settings rule). Each of these
 // either holds unsaved typing or writes every field back on Save.
@@ -1507,6 +1510,14 @@ const WORDS_KEY = 'pat:words';
 // JSON {u: account id, stamp: the cloud's mark of what is held, rows}. Reset: 'work', like
 // the shared lists. Never in a backup or a setup file; the cloud holds it (business_rules).
 const RULES_KEY = 'pat:rules';
+
+// V182 (R91, roadmap Stage 16): which of my businesses have the engineer who tested sign
+// (sign.js). JSON {u: account id, orgs}. Reset: 'work', like the rules — read again at the
+// next sync. Never in a backup or a setup file; the cloud holds it (business_signing).
+const SIGN_KEY = 'pat:signing';
+// V182 (3A): this person's own signature — a picture as text, '' = none. Theirs like the
+// engineer name: synced (SYNC_SIGN_ID), in a backup, never in a setup file.
+const MY_SIGNATURE_KEY = 'pat:mySignature';
 
 // v56: Retest reminders — the commercial "chase the customer to rebook" tool.
 // This is NOT a compliance due-date display; it's a business-development worklist
