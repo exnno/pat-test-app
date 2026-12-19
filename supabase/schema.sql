@@ -5537,3 +5537,41 @@ revoke all on function public._rules_doc(jsonb) from public, anon, authenticated
 revoke all on function public.rules_save(uuid, jsonb, integer) from public, anon;
 grant execute on function public.rules_save(uuid, jsonb, integer) to authenticated;
 -- ================================================================ end V181
+
+-- ================================================================ V182
+-- Signed by the engineer who tested. KEEP IN STEP with supabase/v182-signatures.sql (the
+-- same, plus self-checks W1–W4). Kept in step by harness 126.
+--
+-- Round R91 (19 Dec, Peter — 1A 2B 3A 4A 5B 6A 7B). The switch is `signBy` in the
+-- business's certificate settings (V170: its Owner or Office), so there is no table here.
+-- The engineer's signature is one of their own records ('settings_signature', a picture by
+-- V154's rule); the copy in a job is `sig` {img, at}, written by their phone at lock.
+
+-- Which of my businesses have the engineer sign. Any member: the phone asks for a missing
+-- signature as a job is locked. Ids only — never the settings.
+create or replace function public.business_signing()
+returns uuid[] language sql stable security definer set search_path = '' as $$
+  select coalesce(array_agg(m.org_id order by m.org_id), '{}'::uuid[])
+    from public.memberships m join public.cert_settings c on c.org_id = m.org_id
+   where m.user_id = (select auth.uid()) and c.settings ->> 'signBy' = 'engineer'
+$$;
+revoke all on function public.business_signing() from public, anon;
+grant execute on function public.business_signing() to authenticated;
+
+-- V154's check on every job, re-made whole: and a signature in it is a small picture or
+-- nothing (it prints on the office's certificate and shows on other people's screens).
+-- The constraint (sessions_safe_ids) calls it by name; no job already stored has one.
+-- ⚠ Re-running v154-safe-ids.sql puts the older one back: run v182-signatures.sql again.
+create or replace function public.patgo_job_ok(job_id text, doc jsonb) returns boolean
+language sql immutable as $$
+  select public.patgo_safe_id(job_id)
+     and (jsonb_typeof(doc -> 'items') is distinct from 'array'
+          or not exists (
+            select 1 from jsonb_array_elements(doc -> 'items') e
+            where jsonb_typeof(e) = 'object' and not public.patgo_safe_item_id(e -> 'id')))
+     and (doc -> 'sig' is null
+          or (jsonb_typeof(doc -> 'sig') = 'object'
+              and public.patgo_safe_picture(doc -> 'sig' -> 'img')
+              and length(coalesce(doc #>> '{sig,img}', '')) <= 20000))
+$$;
+-- ================================================================ end V182

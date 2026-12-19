@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V182: CHECK 45a NEEDS supabase/v182-signatures.sql RUN FIRST (45a names it if
+-- not). With A's business set to have its engineers sign: B outside it doesn't hear of
+-- it; B made an Engineer there does, only while it's on, can't switch it off, and a job of B's is taken only
+-- with a picture as its signature; then B's place and A's own settings are put back.
 -- V181: CHECK 44a NEEDS supabase/v181-simpler-mode.sql RUN FIRST (44a names it if
 -- not). B made an Engineer in A's business can't turn the simpler mode on; A can, and a
 -- save from an older phone leaves it on; then B's place and A's own rules are put back.
@@ -182,6 +186,7 @@ declare
   c177 text; p177 uuid; m177 public.memberships; -- V177
   c178 text; m178 public.memberships; -- V178
   c179 text; m179 public.memberships; r179 jsonb; -- V179
+  c182 text; m182 public.memberships; r182 jsonb; -- V182
   c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
@@ -2410,6 +2415,55 @@ begin
       select count(*) into k from public.business_rules x where x.org_id = own_a and to_jsonb(x) is distinct from r179;
       res := res || array['42c|B''s place and A''s own rules put back|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from m179.role then 'PASS|' else 'FAIL|' || k || ' changed' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V182: signed by the engineer (45a)
+  if to_regprocedure('public.business_signing()') is null then
+    res := res || array['45a|an engineer hears which business has them sign, can''t switch it, and only a picture is taken|FAIL|run supabase/v182-signatures.sql first'];
+  else
+    c182 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or not public.can_upload(own_a) then
+      res := res || array['45a|an engineer hears which business has them sign, can''t switch it, and only a picture is taken|INCONCLUSIVE|A needs a business that may upload'];
+    else
+      select * into m182 from public.memberships where org_id = own_a and user_id = b;
+      r182 := null;
+      select to_jsonb(x) into r182 from public.cert_settings x where x.org_id = own_a;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      insert into public.cert_settings (org_id, settings) values (own_a, '{"signBy":"engineer"}')
+        on conflict (org_id) do update set settings = public.cert_settings.settings || '{"signBy":"engineer"}'::jsonb;
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      if own_a = any(public.business_signing()) then c182 := c182 || ' B outside hears of it'; end if;
+      execute 'reset role';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      execute 'set local role authenticated';
+      if not own_a = any(public.business_signing()) then c182 := c182 || ' B not told'; end if;
+      execute 'reset role';
+      update public.cert_settings set settings = settings - 'signBy' where org_id = own_a;
+      execute 'set local role authenticated';
+      if own_a = any(public.business_signing()) then c182 := c182 || ' told when it is off'; end if;
+      begin perform public.cert_settings_save(own_a, '{}'::jsonb, null); c182 := c182 || ' B switched it off';
+      exception when others then if sqlerrm <> 'patgo_cert_not_allowed' then c182 := c182 || ' ' || sqlerrm; end if; end;
+      begin insert into public.sessions (id, user_id, doc, last_modified, org_id)
+        values ('iso-test-v182-1', b, json_build_object('items', '[]'::json, 'date', to_char(now(), 'YYYY-MM-DD'), 'sig', '{"img":"javascript:x"}'::json)::jsonb, now(), own_a);
+        c182 := c182 || ' not a picture, taken';
+      exception when check_violation then null; when others then c182 := c182 || ' ' || sqlerrm; end;
+      begin insert into public.sessions (id, user_id, doc, last_modified, org_id)
+        values ('iso-test-v182-2', b, json_build_object('items', '[]'::json, 'date', to_char(now(), 'YYYY-MM-DD'), 'sig', '{"img":"data:image/png;base64,AAAA"}'::json)::jsonb, now(), own_a);
+      exception when others then c182 := c182 || ' signed job refused: ' || sqlerrm; end;
+      execute 'reset role';
+      delete from public.sessions where id like 'iso-test-v182-%';
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m182.org_id is not null then insert into public.memberships select (m182).*; end if;
+      delete from public.cert_settings where org_id = own_a;
+      if r182 is not null then insert into public.cert_settings select * from jsonb_populate_record(null::public.cert_settings, r182); end if;
+      select count(*) into k from public.cert_settings x where x.org_id = own_a and to_jsonb(x) is distinct from r182;
+      if k > 0 or public.member_role(own_a, b) is distinct from m182.role then c182 := c182 || ' not put back'; end if;
+      res := res || array['45a|an engineer hears which business has them sign, can''t switch it, and only a picture is taken|'
+        || case when c182 = '' then 'PASS|' else 'FAIL|' || c182 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
