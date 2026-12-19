@@ -499,7 +499,7 @@ module.exports = async function () {
     const idx = read('index.html');
     t.ok(idx.indexOf('src="kit.js"') < idx.indexOf('src="words.js"') && idx.indexOf('src="words.js"') < idx.indexOf('src="scanner.js"'), 'words.js after business.js, before the input files');
     const help = read('render-help.js');
-    t.includes(help, 'Likely typos are pointed out on Settings', 'About: V178’s line');
+    t.excludes(help, '<p><strong>V178</strong>', 'V178’s About line rolled off (V181)');
     t.includes(read('words.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     for (const skip of ['words.js', 'business.js']) {
       const none = freshApp({ skip: [skip], tolerateLoadErrors: true });

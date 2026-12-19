@@ -329,7 +329,7 @@ module.exports = async function () {
     const rep = read('report.js');
     t.includes(rep, '    const q = reportRs();\n', 'the chips flip the certificate’s own settings');
     t.includes(rep, '    if (!_reportRsUse) saveReportSettings();', '…saved only when they are the phone’s');
-    t.includes(rep, "${(_reportRsUse || _reportCloud) ? '' : `<button class=\"btn-secondary report-edit-settings-btn\" id=\"report-edit-settings\">", 'no Edit report settings on a business’s certificate (V171: nor a cloud job’s)');
+    t.includes(rep, "${(_reportRsUse || _reportCloud || !settingsPageVisible('settingsReport')) ? '' : `<button class=\"btn-secondary report-edit-settings-btn\" id=\"report-edit-settings\">", 'no Edit report settings on a business’s certificate (V171: nor a cloud job’s)');
     t.includes(rep, "    _reportRsUse = null;   // V170: the business's copy was for this certificate only", 'closing the preview drops the copy');
     t.eq((rep.match(/state\.reportSettings/g) || []).length, 5, 'report.js reads the phone’s settings only where meant (the reopen, the phone’s counter, the gate)');
     app.run('_reportRsUse = null');

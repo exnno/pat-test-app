@@ -19,7 +19,7 @@
            work beside a seat; no V180 SQL → as before; nothing nags.
      124f  the SQL in step; T1–T6; isolation 43a–43c; nothing re-made by accident.
      124g  JOINING: no paid plan → told, and one button; a paid plan → asked as before.
-     124h  release: V180; cache pat-v180; What's new one line; About V180 / V179 / V178. */
+     124h  V180's About line; without business.js (V181: the release checks → 125h). */
 
 'use strict';
 
@@ -254,7 +254,7 @@ module.exports = async function run() {
     const mig = read('supabase/v180-paid-seat.sql'), end = '-- ================================================================ end V180\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V180\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 8000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block), 'a new project gets them byte for byte, in schema.sql (V181’s section follows — 125f)');
     t.includes(block, "x.plan not in ('active', 'comped')", 'a trial doesn’t count as paid');
     t.includes(block, "raise exception 'patgo_plan_locked: a new job for your own business", '⚠ refused with V143’s word: older phones hold back that business only');
     t.includes(block, 'if exists (select 1 from public.sessions s where s.user_id = new.user_id and s.id = new.id) then return new; end if;', 'a job already there is never refused');
@@ -299,21 +299,8 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 124h */
-  await t.group('124h — release: V180, cache pat-v180, What’s new one line, About V180 / V179 / V178', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V180', 'APP_VERSION V180');
-    t.eq(rel.run('WELCOME_VERSION'), 'V180', 'What’s new rolled (a feature release)');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v180';", 'cache key pat-v180');
-    const core = read('render-core.js'), at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>Working for a business on PATGo?</strong>', '…the paid seat rule');
-    t.includes(copy, 'Working on your own, nothing changes.</li>', '…and who it isn’t for');
-    const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V180</strong>'), y = help.indexOf('<p><strong>V179</strong>'), z = help.indexOf('<p><strong>V178</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V180, V179, V178');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
-    t.includes(help, 'An Engineer or Team leader works for the business that pays for their seat', 'About: V180’s line');
+  await t.group('124h — V180’s About line; without business.js (V181: the release checks → 125h)', () => {
+    t.includes(read('render-help.js'), 'An Engineer or Team leader works for the business that pays for their seat', 'About: V180’s line');
     const none = freshApp({ skip: ['business.js'], tolerateLoadErrors: true });
     let drew = '';
     try {
