@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V180';",   // V180: re-aimed.
+    from: "const APP_VERSION = 'V181';",   // V181: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -556,7 +556,7 @@ const MUTATIONS = [
   {
     name: 'M71 (V72) a moved screen bounces to the sessions list instead',
     file: 'render-review.js',
-    from: "  if (!state.retestRemindersEnabled) { state.view = 'sessions'; return renderSessions(); }",
+    from: "  if (!retestShown()) { state.view = 'sessions'; return renderSessions(); }",
     to:   "  if (true) { state.view = 'sessions'; return renderSessions(); }",
     why:  "proves 09n's no-bounce assertion is not hollow. A bounced render still paints ~4 KB of perfectly valid sessions-list markup, so every length-based smoke check goes green on it — this is exactly how the first draft of 09n passed on a view it never reached",
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V178</strong> &middot; December 2026</p>',   // V180: re-aimed.
+    from: '        <p><strong>V179</strong> &middot; December 2026</p>',   // V181: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6124,9 +6124,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Working for a business on PATGo?</strong>",   // V180: re-aimed.
+    from: "<li><strong>Engineers working for you?</strong>",   // V181: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (124h)",
+    why:  "11A: the welcome says plainly what changed on screen (125h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -6811,8 +6811,8 @@ const MUTATIONS = [
   {
     name: "M954 (V121) the problem report leaves the size out",
     file: "bugreport.js",
-    from: "    'text=' + normaliseTextSize(state.textSize)\n",
-    to:   "    'text=?'\n",
+    from: "    'text=' + normaliseTextSize(state.textSize),\n",
+    to:   "    'text=?',\n",
     why:  "a report about cramped screens needs to say which size (59e)",
   },
   // M955 (V121's About line) RETIRED V124: V121 rolled off the About page, so
@@ -8439,7 +8439,7 @@ const MUTATIONS = [
   {
     name: "M1194 (V131) the nudge counts CSV exports only",
     file: "session.js",
-    from: "  return state.sessions.filter(s => !jobIsDone(s)).length;",
+    from: "  return state.sessions.filter(s => !jobIsDone(s) && !(typeof simpleNoPaperwork === 'function' && simpleNoPaperwork(s))).length;",
     to:   "  return state.sessions.filter(s => exportStatus(s) !== 'exported').length;",
     why:  "1A: the count is the reason for the release (69b)",
   },
@@ -8453,7 +8453,7 @@ const MUTATIONS = [
   {
     name: "M1196 (V131) the nudge's list filters nothing",
     file: "session.js",
-    from: "    } else if (state.sessionFilter === 'notdone') {\n      if (jobIsDone(s)) return false;\n",
+    from: "    } else if (state.sessionFilter === 'notdone') {\n      if (jobIsDone(s) || (typeof simpleNoPaperwork === 'function' && simpleNoPaperwork(s))) return false;\n",
     to:   "    } else if (state.sessionFilter === 'notdone') {\n",
     why:  "2A: it shows the jobs still to export, not all of them (69c)",
   },
@@ -8619,9 +8619,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V180';",   // V180: re-aimed.
+    from: "const WELCOME_VERSION = 'V181';",   // V181: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (124h)",
+    why:  "What's new is rolled on a feature release (125h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8637,7 +8637,7 @@ const MUTATIONS = [
     // V155: two lines — re-aimed at the second's end; still caught by the count.
     from: "Working on your own, nothing changes.</li>",   // V179: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (124h)",
+    why:  "one line (125h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8651,9 +8651,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "An Engineer or Team leader works for the business that pays for their seat",   // V180: re-aimed.
+    from: "A business can make PATGo simpler for its engineers",   // V181: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (124h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (125h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8768,7 +8768,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Likely typos are pointed out on Settings",   // V180: re-aimed at V178's, the oldest now.
+    from: "A business can set what its jobs ask for, on the Business page under Rules",   // V181: re-aimed at V179's, the oldest now.
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (122j)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8930,7 +8930,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "A business can set what its jobs ask for, on the Business page under Rules",   // V180: re-aimed.
+    from: "An Engineer or Team leader works for the business that pays for their seat",   // V181: re-aimed.
     to:   "Better",
     why:  "the About page keeps the last three versions' lines (123j)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9059,9 +9059,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v180';",   // V180: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v181';",   // V181: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (124h)",
+    why:  "a release needs its cache bump or phones never get it (125h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -11478,7 +11478,7 @@ const MUTATIONS = [
   {
     name: "M1620 (V147) Edit selected has no Renumber",
     file: "render-review.js",
-    from: "        <button class=\"bulk-menu-btn\" id=\"bulk-renumber-btn\" data-action=\"renumber-selected\"${sess.locked ? ' disabled' : ''}>Renumber\\u2026</button>",
+    from: "<button class=\"bulk-menu-btn\" id=\"bulk-renumber-btn\" data-action=\"renumber-selected\"${sess.locked ? ' disabled' : ''}>Renumber\\u2026</button>",
     to:   "",
     why:  "7C: one of the two ways in (86b)",
   },
@@ -11499,15 +11499,15 @@ const MUTATIONS = [
   {
     name: "M1623 (V147) Renumber from here on a new item",
     file: "render-core.js",
-    from: "  const renumberLink = (isExisting && !isLocked) ? `",
-    to:   "  const renumberLink = (!isLocked) ? `",
+    from: "  const renumberLink = (isExisting && !isLocked && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber'))) ? `",
+    to:   "  const renumberLink = (!isLocked && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber'))) ? `",
     why:  "2A: only on a logged item (86c)",
   },
   {
     name: "M1624 (V147) Renumber from here on a locked job",
     file: "render-core.js",
-    from: "  const renumberLink = (isExisting && !isLocked) ? `",
-    to:   "  const renumberLink = (isExisting) ? `",
+    from: "  const renumberLink = (isExisting && !isLocked && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber'))) ? `",
+    to:   "  const renumberLink = (isExisting && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber'))) ? `",
     why:  "a locked job can't be renumbered (86c)",
   },
   {
@@ -16095,8 +16095,8 @@ const MUTATIONS = [
   {
     name: "M2277 (V171) the Reports button for an all-Engineer phone",
     file: "render-core.js",
-    from: "        ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden())) ?",
-    to:   "        ${(state.reportSettings.enabled) ?",
+    from: "        ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides",
+    to:   "        ${(state.reportSettings.enabled && !(typeof simpleHides",
     why:  "7B: no Reports (112e)",
   },
   {
@@ -18302,8 +18302,8 @@ const MUTATIONS = [
   {
     name: "M2593 (V177) an Engineer offered Edit presets",
     file: "render-core.js",
-    from: "${jp.org && !kitMayManage(jp.org) ? '' : `",
-    to:   "${false ? '' : `",
+    from: "${(jp.org && !kitMayManage(jp.org)) || (",
+    to:   "${(false) || (",
     why:  "V177 — R88 (121d)",
   },
   {
@@ -19737,6 +19737,406 @@ const MUTATIONS = [
     from: "  if not ok and tg_table_name = 'records' and tg_op = 'UPDATE' then",
     to:   "  if false then",
     why:  "the sandbox run of 18 Dec, step 13 (124f)",
+  },
+  // ---- V181 (R90: 1A 2 4B 5A 7A, a–m): the simpler engineer mode. Group 125 + M2798–M2854. ----
+  {
+    name: "M2798 (V181) a Team leader’s PATGo is simpler too",
+    file: "simple.js",
+    from: "const row = x.role === 'engineer' ? _rulesRowOf(x.id) : null;",
+    to:   "const row = x.role !== 'owner' ? _rulesRowOf(x.id) : null;",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2799 (V181) hidden though the switch is off",
+    file: "simple.js",
+    from: "at.by[x.id] = row && row.d.simple ? row.d.hide : [];",
+    to:   "at.by[x.id] = row ? row.d.hide : [];",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2800 (V181) a business put aside keeps every setting",
+    file: "simple.js",
+    from: "if (!businessIsAside(x)) at.works.push(x.id);",
+    to:   "at.works.push(x.id);",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2801 (V181) one firm of two hides it on the whole phone",
+    file: "simple.js",
+    from: "now.works.every(id => now.by[id].indexOf(key) !== -1);",
+    to:   "now.works.some(id => now.by[id].indexOf(key) !== -1);",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2802 (V181) a tutorial with pages missing",
+    file: "simple.js",
+    from: "  if (_simpleTut()) return false;\n  const now = _simpleNow();\n  return now.works.length > 0",
+    to:   "  const now = _simpleNow();\n  return now.works.length > 0",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2803 (V181) the example job loses its buttons",
+    file: "simple.js",
+    from: "if (!sess || sess[DEMO_SESSION_FLAG] || _simpleTut()",
+    to:   "if (!sess || _simpleTut()",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2804 (V181) worked out once and never again",
+    file: "simple.js",
+    from: "if (_simpleMemo.at && _simpleMemo.b === b && _simpleMemo.r === r) return _simpleMemo.at;",
+    to:   "if (_simpleMemo.at) return _simpleMemo.at;",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2805 (V181) a change of role not noticed",
+    file: "simple.js",
+    from: "_simpleMemo.b === b && _simpleMemo.r === r",
+    to:   "_simpleMemo.r === r",
+    why:  "V181 — R90 (125a)",
+  },
+  {
+    name: "M2806 (V181) CSV Columns goes with the certificate pages",
+    file: "simple.js",
+    from: "settingsCsv: 'csv'",
+    to:   "settingsCsv: 'cert'",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2807 (V181) Export / Import Setup stays",
+    file: "simple.js",
+    from: "settingsSetup: 'setup',",
+    to:   "",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2808 (V181) Test Readings hidden with the calculator",
+    file: "simple.js",
+    from: "settingsCalculator: 'calc',",
+    to:   "settingsCalculator: 'calc', settingsReadings: 'calc',",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2809 (V181) the list pages go though nothing is shared",
+    file: "simple.js",
+    from: "  if (key !== 'lists') return true;",
+    to:   "  return true;",
+    why:  "V181 — R90 (125c)",
+  },
+  {
+    name: "M2810 (V181) Fail Reasons goes by the multi-picks",
+    file: "simple.js",
+    from: "pageId === 'settingsFails' ? !!kit.fails : kit.multi.length > 0",
+    to:   "kit.multi.length > 0",
+    why:  "V181 — R90 (125c)",
+  },
+  {
+    name: "M2811 (V181) Quick Pick Items goes with nothing shared for it",
+    file: "simple.js",
+    from: "pageId === 'settingsItems' ? kit.presets.length > 0 :",
+    to:   "pageId === 'settingsItems' ? true :",
+    why:  "V181 — R90 (125c)",
+  },
+  {
+    name: "M2812 (V181) a job whose CSV is there isn't counted",
+    file: "simple.js",
+    from: "return simpleHidesOnJob(sess, 'csv') && typeof",
+    to:   "return typeof",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2813 (V181) “not yet exported” that nobody can clear",
+    file: "simple.js",
+    from: "return simpleHidesOnJob(sess, 'csv') && typeof businessCertHidden === 'function' && businessCertHidden(sess);",
+    to:   "return false;",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2814 (V181) an empty job can't be deleted",
+    file: "simple.js",
+    from: "(sess.items || []).length > 0 && simpleHidesOnJob(sess, 'delete')",
+    to:   "simpleHidesOnJob(sess, 'delete')",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2815 (V181) a job with items deleted some other way",
+    file: "simple.js",
+    from: "  if (!simpleKeepsJob(sess)) return false;\n",
+    to:   "  return false;\n",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2816 (V181) said though nothing is hidden",
+    file: "simple.js",
+    from: "!now.works.every(id => now.by[id].length > 0)",
+    to:   "false",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2817 (V181) Reports & Exports still speaks of the certificate",
+    file: "simple.js",
+    from: "if (catId === 'catReports' && gone('settingsReport')) return 'The CSV export';",
+    to:   "",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2818 (V181) an Engineer shown ticks",
+    file: "simple.js",
+    from: "d.simple ? (manage ? `",
+    to:   "d.simple ? (true ? `",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2819 (V181) something not on the list sent",
+    file: "simple.js",
+    from: "  if (RULES_HIDES.indexOf(key) === -1) return Promise.resolve(false);",
+    to:   "",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2820 (V181) a tick can't be taken off",
+    file: "simple.js",
+    from: "return _rulesPut({ hide: on ? rest.concat(key) : rest });",
+    to:   "return _rulesPut({ hide: rest.concat(key) });",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2821 (V181) CSV hidden to begin with",
+    file: "rules.js",
+    from: "const RULES_HIDE_START = ['cert', 'reports', 'import',",
+    to:   "const RULES_HIDE_START = ['cert', 'reports', 'csv', 'import',",
+    why:  "V181 — R90 (125f)",
+  },
+  {
+    name: "M2822 (V181) the mode taken for a rule",
+    file: "rules.js",
+    from: "function _rulesAny(d) { return d.readings || d.photo || d.reason || d.place; }",
+    to:   "function _rulesAny(d) { return d.readings || d.photo || d.reason || d.place || d.simple; }",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2823 (V181) the Business page doesn't say it's on",
+    file: "rules.js",
+    from: "&& (_rulesAny(row.d) || row.d.simple) ? row.d : null;",
+    to:   "&& _rulesAny(row.d) ? row.d : null;",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2824 (V181) an older cloud drops it and nobody is told",
+    file: "rules.js",
+    from: "&& !(r.row && r.row.d && 'simple' in r.row.d)) {",
+    to:   "&& false) {",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2825 (V181) the switch does nothing",
+    file: "rules.js",
+    from: "'place', 'simple'].indexOf(key)",
+    to:   "'place'].indexOf(key)",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2826 (V181) Back from what's hidden lands on Business",
+    file: "rules.js",
+    from: "|| from === 'settings' ? from",
+    to:   "? from",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2827 (V181) a repaint over a New job being typed",
+    file: "rules.js",
+    from: "    && !(state.view === 'sessions' && state.newForm && state.newForm.show);",
+    to:   ";",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2828 (V181) any rule repaints the screen",
+    file: "rules.js",
+    from: "  const also = simpler && [",
+    to:   "  const also = [",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2829 (V181) not heard until the screen is left",
+    file: "rules.js",
+    from: "if (!also && ['businessRules'",
+    to:   "if (['businessRules'",
+    why:  "V181 — R90 (125g)",
+  },
+  {
+    name: "M2830 (V181) no page is ever hidden",
+    file: "render-settings.js",
+    from: "  if (typeof simplePageHidden === 'function' && simplePageHidden(pageId)) return false;\n",
+    to:   "",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2831 (V181) an empty group on Settings",
+    file: "render-settings.js",
+    from: "  if (cat && typeof simpleHides === 'function' && cat.id !== 'catCloud' && !settingsCategoryPages(cat).length) return false;\n",
+    to:   "",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2832 (V181) searched for and not told why",
+    file: "render-settings.js",
+    from: ".</p>${typeof simpleNoteHTML === 'function' ? simpleNoteHTML() : ''}`;",
+    to:   ".</p>`;",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2833 (V181) Settings doesn't say",
+    file: "render-settings.js",
+    from: "      </button>`).join('')}</div>${typeof simpleNoteHTML === 'function' ? simpleNoteHTML() : ''}`;",
+    to:   "      </button>`).join('')}</div>`;",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2834 (V181) a button to a hidden page",
+    file: "render-settings.js",
+    from: "${settingsPageVisible('settingsRetest') ? `",
+    to:   "${true ? `",
+    why:  "V181 — R90 (125b)",
+  },
+  {
+    name: "M2835 (V181) the retest page still opens",
+    file: "session.js",
+    from: "  if (typeof simpleHides === 'function' && simpleHides('retest')) return false;\n",
+    to:   "",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2836 (V181) the firm's jobs still chased",
+    file: "session.js",
+    from: "  return !(sess && typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'retest'));",
+    to:   "  return true;",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2837 (V181) the banner counts the firm's jobs",
+    file: "session.js",
+    from: "isRetestActive(s) && retestShown(s))",
+    to:   "isRetestActive(s))",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2838 (V181) the retest filter shows the firm's jobs",
+    file: "session.js",
+    from: "      if (!retestShown(s)) return false;\n",
+    to:   "",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2839 (V181) 5A only on the button",
+    file: "session.js",
+    from: "  if (typeof simpleDeleteStop === 'function' && simpleDeleteStop(s)) return;   // V181 (5A)\n",
+    to:   "",
+    why:  "V181 — R90 (125e)",
+  },
+  {
+    name: "M2840 (V181) Import still there",
+    file: "render-core.js",
+    from: "${typeof simpleHides === 'function' && simpleHides('import') ? '' :",
+    to:   "${false ? '' :",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2841 (V181) the Reports button still there",
+    file: "render-core.js",
+    from: " && !(typeof simpleHides === 'function' && simpleHides('reports')))",
+    to:   ")",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2842 (V181) CSV goes by the phone, not the job",
+    file: "render-core.js",
+    from: "const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');",
+    to:   "const noCsv = typeof simpleHides === 'function' && simpleHides('csv');",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2843 (V181) the bin on a job with items",
+    file: "render-core.js",
+    from: "const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);",
+    to:   "const noBin = false;",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2844 (V181) Renumber from here still there",
+    file: "render-core.js",
+    from: " && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber')))",
+    to:   ")",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2845 (V181) the Overview's CSV buttons still there",
+    file: "render-review.js",
+    from: "${hid('csv') ? '' :",
+    to:   "${false ? '' :",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2846 (V181) Edit selected's Renumber still there",
+    file: "render-review.js",
+    from: "${hid('renumber') ? '' :",
+    to:   "${false ? '' :",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2847 (V181) Edit selected's Move still there",
+    file: "render-review.js",
+    from: "${hid('copy') ? '' :",
+    to:   "${false ? '' :",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2848 (V181) Duplicate still there",
+    file: "render-review.js",
+    from: "${typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'copy') ? '' :",
+    to:   "${false ? '' :",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2849 (V181) Job settings' retest still there",
+    file: "render-review.js",
+    from: "  if (sess && retestShown(sess)) {",
+    to:   "  if (state.retestRemindersEnabled && sess) {",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2850 (V181) Business sends them to a page they haven't got",
+    file: "places.js",
+    from: "${settingsPageVisible('settingsClients') ? `<button",
+    to:   "${true ? `<button",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2851 (V181) New job names a page they haven't got",
+    file: "places.js",
+    from: "from your saved list.' + (settingsPageVisible('settingsClients') ?",
+    to:   "from your saved list.' + (true ?",
+    why:  "V181 — R90 (125d)",
+  },
+  {
+    name: "M2852 (V181) simple.js not precached",
+    file: "sw.js",
+    from: "  './simple.js',         // V181\n",
+    to:   "",
+    why:  "V181 — R90 (125h)",
+  },
+  {
+    name: "M2853 (V181) an older phone switches it off",
+    file: "supabase/v181-simpler-mode.sql",
+    from: "if not body ? 'simple' and r.doc ? 'simple'",
+    to:   "if false and r.doc ? 'simple'",
+    why:  "V181 — R90 (125f)",
+  },
+  {
+    name: "M2854 (V181) the database doesn't know one",
+    file: "supabase/v181-simpler-mode.sql",
+    from: "'import','clients','retest','lists','words','setup'",
+    to:   "'import','clients','lists','words','setup'",
+    why:  "V181 — R90 (125f)",
   },
 ];
 
