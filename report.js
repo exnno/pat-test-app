@@ -1479,7 +1479,7 @@ function openReportPreview(doc, session) {
       <div class="report-preview-fallback">
         <div class="report-qa-label">Quick adjust</div>
         ${quickAdjustHTML()}
-        ${(_reportRsUse || _reportCloud) ? '' : `<button class="btn-secondary report-edit-settings-btn" id="report-edit-settings">${icon('settings')} Edit report settings</button>`}
+        ${(_reportRsUse || _reportCloud || !settingsPageVisible('settingsReport')) ? '' : `<button class="btn-secondary report-edit-settings-btn" id="report-edit-settings">${icon('settings')} Edit report settings</button>`}
         <label class="label report-filename-label" for="report-filename-input">File name</label>
         <div class="report-filename-row">
           <input class="input report-filename-input" id="report-filename-input" value="${baseName.replace(/"/g, '&quot;')}" autocapitalize="off" autocomplete="off" spellcheck="false">

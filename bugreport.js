@@ -250,7 +250,8 @@ function collectDiagnostics() {
     'multipick=' + (state.multiPick && state.multiPick.enabled ? 'on' : 'off'),
     'haptics=' + (state.hapticsEnabled ? 'on' : 'off'),
     'theme=' + (state.theme || 'system'),
-    'text=' + normaliseTextSize(state.textSize)
+    'text=' + normaliseTextSize(state.textSize),
+    'simple=' + (typeof simpleNoteHTML === 'function' && simpleNoteHTML() ? 'on' : 'off')   // V181: some settings are hidden
   ].join(' ');
 
   const lists = [

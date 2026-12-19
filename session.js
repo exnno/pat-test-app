@@ -405,11 +405,12 @@ function sessionMatchesControlFilters(s) {
     // the feature is on (the option isn't offered otherwise).
     if (state.sessionFilter === 'retestdue') {
       if (!isRetestActive(s)) return false;
+      if (!retestShown(s)) return false;
     } else if (state.sessionFilter === 'remindexport') {
       // V100: the not-exported reminder's jobs (Review on its banner).
       if (!isExportReminderJob(s)) return false;
     } else if (state.sessionFilter === 'notdone') {
-      if (jobIsDone(s)) return false;
+      if (jobIsDone(s) || (typeof simpleNoPaperwork === 'function' && simpleNoPaperwork(s))) return false;
     } else {
       const st = jobDoneStatus(s);
       if (state.sessionFilter === 'unexported' && st !== 'none') return false;
@@ -596,7 +597,7 @@ function jobIsDone(sess) {
 // Count jobs whose paperwork isn't done (V131: a counting certificate is done).
 // Drives the "N jobs not yet exported" nudge on the Jobs list.
 function unexportedSessionCount() {
-  return state.sessions.filter(s => !jobIsDone(s)).length;
+  return state.sessions.filter(s => !jobIsDone(s) && !(typeof simpleNoPaperwork === 'function' && simpleNoPaperwork(s))).length;   // V181
 }
 
 // V131 (2A): tapping the nudge shows those jobs — the list, filtered — instead
@@ -855,14 +856,22 @@ function isRetestActive(sess) {
   return st === 'overdue' || st === 'duesoon' || st === 'upcoming';
 }
 
+// V181: retest reminders show — switched on, and not hidden by the business (simple.js,
+// optional): on the whole phone, or on this job. The chase itself is kept either way.
+function retestShown(sess) {
+  if (!state.retestRemindersEnabled) return false;
+  if (typeof simpleHides === 'function' && simpleHides('retest')) return false;
+  return !(sess && typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'retest'));
+}
+
 // All sessions on the active chase list, most-urgent first (overdue before
 // due-soon before upcoming; within a bucket, earliest due date first). Drives the
 // reminders view and the banner count. Only meaningful when the feature is on.
 function activeRetestReminders() {
-  if (!state.retestRemindersEnabled) return [];
+  if (!retestShown()) return [];
   const rank = { overdue: 0, duesoon: 1, upcoming: 2 };
   return state.sessions
-    .filter(isRetestActive)
+    .filter(s => isRetestActive(s) && retestShown(s))
     .sort((a, b) => {
       const ra = rank[retestStatus(a)], rb = rank[retestStatus(b)];
       if (ra !== rb) return ra - rb;
@@ -1091,6 +1100,7 @@ function removeJobsFromPhone(ids) {
 function deleteSessionAsk(id) {
   const s = state.sessions.find(x => x.id === id);
   if (!s) return;
+  if (typeof simpleDeleteStop === 'function' && simpleDeleteStop(s)) return;   // V181 (5A)
   const title = s.site || s.name || 'this job';
   const signedIn = typeof syncActive === 'function' && syncActive() && !s[DEMO_SESSION_FLAG];
   if (!signedIn) {

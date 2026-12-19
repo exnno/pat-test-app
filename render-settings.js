@@ -174,6 +174,8 @@ function settingsPageRowHTML(pageId, context) {
 // Every other group and page is unaffected. Both read cloud.js through typeof
 // guards: without cloud.js the group simply is not there.
 function settingsCategoryVisible(cat) {
+  // V181: a group whose every page is hidden goes too.
+  if (cat && typeof simpleHides === 'function' && cat.id !== 'catCloud' && !settingsCategoryPages(cat).length) return false;
   if (!cat || cat.id !== 'catCloud') return true;
   return typeof cloudAvailable === 'function' && cloudAvailable();
 }
@@ -197,6 +199,8 @@ function settingsCategoriesInOrder() {
 // is a cloud screen (V91 5A) — the Backup page shows its button only while
 // syncing, and so does the row. Manage photos is there whenever photos.js is.
 function settingsPageVisible(pageId) {
+  // V181: hidden by the business this person is an engineer for (simple.js, optional).
+  if (typeof simplePageHidden === 'function' && simplePageHidden(pageId)) return false;
   if (pageId === 'jobManager') {
     return typeof syncActive === 'function' && syncActive() && typeof renderJobManager === 'function';
   }
@@ -221,7 +225,7 @@ function settingsCategoryBlurb(cat) {
   if (cat.id === 'catCloud' && !(typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked())) {
     return 'Invite-only test: your account, sync and subscription';
   }
-  return cat.blurb;
+  return (typeof simpleBlurb === 'function' && simpleBlurb(cat.id)) || cat.blurb;   // V181
 }
 
 // The pages of a group that are drawn right now, in order.
@@ -248,7 +252,7 @@ function renderSettingsHubBodyHTML() {
     });
     return results.length
       ? `<div class="settings-list">${results.map(r => settingsPageRowHTML(r.pageId, r.cat.title)).join('')}</div>`
-      : `<p class="muted settings-empty-search">No settings match "${escapeHTML(state.settingsSearchQuery.trim())}".</p>`;
+      : `<p class="muted settings-empty-search">No settings match "${escapeHTML(state.settingsSearchQuery.trim())}".</p>${typeof simpleNoteHTML === 'function' ? simpleNoteHTML() : ''}`;
   }
   return `<div class="settings-list">${settingsCategoriesInOrder().map(cat => `
       <button class="settings-row" data-action="settings-category" data-arg="${cat.id}">
@@ -258,7 +262,7 @@ function renderSettingsHubBodyHTML() {
           <div class="settings-row-sub">${escapeHTML(settingsCategoryBlurb(cat))}</div>
         </div>
         <span class="settings-row-chevron">${icon('chevron-right')}</span>
-      </button>`).join('')}</div>`;
+      </button>`).join('')}</div>${typeof simpleNoteHTML === 'function' ? simpleNoteHTML() : ''}`;
 }
 
 // v32: the Settings hub — a list of CATEGORIES, with a search box that flattens
@@ -329,7 +333,7 @@ function renderSettingsCategory() {
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(cat.title)}</div>
         <span style="width:40px"></span>
       </header>
-      <p class="settings-category-blurb">${escapeHTML(cat.blurb)}</p>
+      <p class="settings-category-blurb">${escapeHTML(settingsCategoryBlurb(cat))}</p>
       <div class="settings-list">
         ${settingsCategoryPages(cat).map(pageId => settingsPageRowHTML(pageId)).join('')}
       </div>
@@ -1343,7 +1347,7 @@ function renderSettingsReminders() {
       </div>
       <div class="settings-section">
         <p class="muted" style="margin:0 0 10px">Reminders show inside the app when you open it &mdash; they aren't notifications on your phone. Each one's &times; hides it for the rest of the day. These settings are for this phone only.</p>
-        <button class="btn-secondary" style="width:100%" data-action="settings-page" data-arg="settingsRetest">${icon('bell')} Retest reminders ${icon('chevron-right', 'ic-trail')}</button>
+        ${settingsPageVisible('settingsRetest') ? `<button class="btn-secondary" style="width:100%" data-action="settings-page" data-arg="settingsRetest">${icon('bell')} Retest reminders ${icon('chevron-right', 'ic-trail')}</button>` : ''}
       </div>
     </div>
   `;

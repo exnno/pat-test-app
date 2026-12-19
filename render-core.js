@@ -296,7 +296,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Working for a business on PATGo?</strong> If it pays for your seat and you don&rsquo;t pay for PATGo yourself, every new job is now theirs, with nothing to choose. Jobs of your own stay yours. Working on your own, nothing changes.</li>
+        <li><strong>Engineers working for you?</strong> You can now hide the settings and buttons they don&rsquo;t need: Settings &rarr; Business &rarr; Rules. It&rsquo;s off until you switch it on. Working on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -876,7 +876,7 @@ function renderCalWarningBanner() {
 // the calibration banner styling/pattern. The count separates overdue from the
 // rest so the urgency reads at a glance.
 function renderRetestBanner() {
-  if (!state.retestRemindersEnabled) return '';
+  if (!retestShown()) return '';
   const due = activeRetestReminders();
   if (due.length === 0) return '';
   const overdue = due.filter(s => retestStatus(s) === 'overdue').length;
@@ -915,7 +915,7 @@ function renderSessions() {
         ${nfSuggestionsHTML('site')}
       </div>
       <div id="nf-site-notes">${nfSiteNotesHTML()}</div>
-      <p class="muted nf-hint" id="nf-place-hint">${typeof placesFormHint === 'function' ? escapeHTML(placesFormHint()) : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list. Manage them under Settings → Clients.'}</p>
+      <p class="muted nf-hint" id="nf-place-hint">${typeof placesFormHint === 'function' ? escapeHTML(placesFormHint()) : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list.' + (settingsPageVisible('settingsClients') ? ' Manage them under Settings → Clients.' : '')}</p>
       ${nfError}
       <label class="label">Engineer</label>
       <input aria-label="Engineer" class="input" id="nf-engineer" value="${escapeHTML(state.newForm.engineer || state.engineer)}" placeholder="Your name">
@@ -938,7 +938,7 @@ function renderSessions() {
   ` : `
     <div class="sessions-actions-row">
       <button class="btn-primary" id="new-session-btn" data-action="new-session">+ New job</button>
-      <button class="btn-secondary" id="import-session-btn" data-action="import-session">${icon('download')} Import (.csv)</button>
+      ${typeof simpleHides === 'function' && simpleHides('import') ? '' : `<button class="btn-secondary" id="import-session-btn" data-action="import-session">${icon('download')} Import (.csv)</button>`}
     </div>
     <input type="file" id="import-session-file" data-change-action="import-file" accept=".csv,text/csv" style="display:none">
   `;
@@ -1034,7 +1034,7 @@ function renderSessions() {
   const header = `
       <header class="header">
         <h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>
-        ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden())) ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}
+        ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'))) ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}
         <button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>
       </header>`;
   if (cloudTab) {
@@ -1422,7 +1422,7 @@ function renderSessionsListAreaHTML() {
           <option value="exported"${state.sessionFilter === 'exported' ? ' selected' : ''}>Exported</option>
           <option value="modified"${state.sessionFilter === 'modified' ? ' selected' : ''}>Modified since</option>
           ${state.sessionFilter === 'notdone' ? `<option value="notdone" selected>Still to export</option>` : ''}
-          ${state.retestRemindersEnabled ? `<option value="retestdue"${state.sessionFilter === 'retestdue' ? ' selected' : ''}>Retest due</option>` : ''}
+          ${retestShown() ? `<option value="retestdue"${state.sessionFilter === 'retestdue' ? ' selected' : ''}>Retest due</option>` : ''}
           ${(state.sessionFilter === 'remindexport' || (state.reminders && state.reminders.exportAfter && state.reminders.exportAfter !== 'off')) ? `<option value="remindexport"${state.sessionFilter === 'remindexport' ? ' selected' : ''}>Locked, not exported</option>` : ''}
         </select>
       </label>
@@ -1497,7 +1497,7 @@ function renderSessionsListAreaHTML() {
         : '';
       // v56: retest chase chip — only when the feature is on and this session is
       // on the active chase list. Quiet for everything else so it never clutters.
-      const rStatus = state.retestRemindersEnabled ? retestStatus(s) : null;
+      const rStatus = retestShown(s) ? retestStatus(s) : null;
       let retestChip = '';
       if (rStatus === 'overdue' || rStatus === 'duesoon' || rStatus === 'upcoming') {
         // V87: month wording, not day counts — a retest is due for a whole month.
@@ -1526,8 +1526,11 @@ function renderSessionsListAreaHTML() {
       const lockTag = s.certNo ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Certificate ${escapeHTML(s.certNo)}</span>`
         : (s.locked ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Locked</span>` : '');
       const tags = [lockTag, exportBadge].filter(Boolean).join('');
+      const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
+      const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);
+      const btns = (noCsv ? 0 : 2) + (noBin ? 0 : 1);
       return `
-        <div class="session-card cloud-card phone-card${s.locked ? ' locked' : ''}">
+        <div class="session-card cloud-card phone-card${btns < 3 ? ' btns-' + btns : ''}${s.locked ? ' locked' : ''}">
           <div class="session-info" ${openAttr}>
             <div class="session-title cloud-title">${safeMark}<span class="cloud-title-text">${escapeHTML(title)}</span><span class="cloud-date">${escapeHTML(formatDate(s.date))}</span></div>
             <div class="session-meta">${meta}</div>
@@ -1535,9 +1538,9 @@ function renderSessionsListAreaHTML() {
             ${retestChip}
             ${itemBadge}
           </div>
-          <button class="icon-btn-sm" data-action="copy-session" data-arg="${escapeHTML(s.id)}" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>
-          <button class="icon-btn-sm" data-action="export-session" data-arg="${escapeHTML(s.id)}" data-export="${escapeHTML(s.id)}" aria-label="Share CSV">${icon('share', 'share-icon')}</button>
-          <button class="icon-btn-sm" data-action="delete-session" data-arg="${escapeHTML(s.id)}" data-delete-session="${escapeHTML(s.id)}" aria-label="Delete">${icon('trash-2')}</button>
+          ${noCsv ? '' : `<button class="icon-btn-sm" data-action="copy-session" data-arg="${escapeHTML(s.id)}" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>
+          <button class="icon-btn-sm" data-action="export-session" data-arg="${escapeHTML(s.id)}" data-export="${escapeHTML(s.id)}" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`}
+          ${noBin ? '' : `<button class="icon-btn-sm" data-action="delete-session" data-arg="${escapeHTML(s.id)}" data-delete-session="${escapeHTML(s.id)}" aria-label="Delete">${icon('trash-2')}</button>`}
         </div>
       `;
     });
@@ -1940,7 +1943,7 @@ function renderEntry() {
   // V147 (2A): "Renumber from here" — only on a logged item (the entry screen
   // parked on it from the Overview), never on a locked job. Opens the Renumber
   // sheet (render-review.js) from this item up to the last (1A).
-  const renumberLink = (isExisting && !isLocked) ? `
+  const renumberLink = (isExisting && !isLocked && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber'))) ? `
       <button type="button" class="renumber-link" id="renumber-from-btn" data-action="renumber-from">Renumber from here</button>` : '';
 
   const lockBanner = isLocked ? `
@@ -2053,7 +2056,7 @@ function renderEntry() {
           `;
         }).join('')}
       </div>
-      ${jp.org && !kitMayManage(jp.org) ? '' : `<button class="preset-switch-edit sheet-pin" data-action="preset-sheet-edit">${icon('settings')} Edit presets</button>`}
+      ${(jp.org && !kitMayManage(jp.org)) || (!jp.org && !settingsPageVisible('settingsItems')) ? '' : `<button class="preset-switch-edit sheet-pin" data-action="preset-sheet-edit">${icon('settings')} Edit presets</button>`}
     ` : `
       <p class="multipick-empty">No presets set up yet. Add them in Settings.</p>
     `;

@@ -50,10 +50,22 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V181
+V181 = the simpler engineer mode (R90: 1A 2 4B 5A 7A, a–m). simple.js, SQL v181-simpler-mode.sql. Harness 125 + M2798–M2854.
+**Next — V182: a per-engineer signature (R82 3C), its own round.** Model for the round: Opus.
+
+### V181 residuals (known, accepted)
+- It hides, it doesn't forbid: an engineer on a phone before V181 sees everything, and the cloud refuses nothing for it.
+- An engineer can still delete every item in a job and then the empty job (deleting an item is never hidden).
+- Remove from this phone goes with the bin on a job with items; Jobs on This Phone (Settings → Data) still has it, and finished
+  jobs still drift to the cloud by themselves.
+- Hiding the Quick Pick Items page takes the Smart Quick Pick switch on it too: it stays as that person left it.
+- Retests hidden on the whole phone hide the chase on the person's own old jobs too; they come back with the pages.
+- Glossary and tutorials still describe what may be hidden.
+
 ### Next after V180
 V180 = the paid seat rule (R90: 8C 9A 10A 11A). No new script; SQL v180-paid-seat.sql. Harness 124 + M2751–M2796.
-**Next — V181: the simpler engineer mode.** Round locked 17 Dec (R90 1A 2 4B 5A 7A + the list a–m: the handoff) — no new round
-needed; ask Peter only if he wants the list changed. Model: Opus. Then V182 a per-engineer signature (own round).
+V181 followed (above): the simpler engineer mode.
 
 ### V180.1 (18 Dec) — database only
 Someone whose own plan ended over 14 days ago couldn't leave a business or be removed (since V163: their settings move back to
@@ -67,7 +79,7 @@ again; T7) and schema.sql; isolation 43d; M2797.
 - A V179 phone still offers "For"; a new job picked for their own there is refused after a day. Raise the minimum once V180 is live.
 - An Owner can approve moving a firm's job out to an engineer's own business that's put aside (asked from an older phone).
 - A few sole traders sharing one business at £6 + £3 each isn't stopped (Peter told, 17 Dec; left alone).
-- businessReportsHidden still looks at every business, the one put aside too, so the Reports button shows: V181 (b).
+- ~~businessReportsHidden still looks at every business, the one put aside too~~ — V181 (b) hides the button instead.
 - ⚠ Supabase dashboard: editing an engineer's row in `profiles` (plan) changes their MAIN business's plan (V113) — now the firm's.
   Give someone a free plan on their own row in `organisations`.
 

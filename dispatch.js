@@ -1366,6 +1366,7 @@ registerChangeActions({
   'kit-share-tick': (checked, el) => { if (typeof kitShareTick === 'function') kitShareTick(el.dataset.arg, checked); },
   'rules-set': (checked, el) => { if (typeof rulesSet === 'function') rulesSet(el.dataset.arg, checked); },   // V179
   'rules-need': (checked, el) => { if (typeof rulesNeed === 'function') rulesNeed(el.dataset.arg, checked); },
+  'simple-hide': (checked, el) => { if (typeof simpleHide === 'function') simpleHide(el.dataset.arg, checked); },   // V181
   'rules-earth': (v) => { if (typeof rulesEarth === 'function') rulesEarth(v); },
   'places-scope': (v) => { if (typeof placesOpenList === 'function') placesOpenList(v); },   // V176
   'places-share-tick': (checked, el) => { if (typeof placesShareTick === 'function') placesShareTick(el.dataset.arg, checked); },

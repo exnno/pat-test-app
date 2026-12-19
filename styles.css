@@ -4733,9 +4733,13 @@ li.cloud-redo { font-size: 0.875rem; }
 .phone-card .session-title + .session-meta:last-child { min-height: 40px; }
 .phone-card .session-title + .session-meta + :last-child { min-height: 24px; }
 .phone-card > .icon-btn-sm { grid-row: 1; align-self: end; margin-bottom: -6px; position: relative; }
-.phone-card > .icon-btn-sm:nth-child(2) { grid-column: 2; }
-.phone-card > .icon-btn-sm:nth-child(3) { grid-column: 3; }
-.phone-card > .icon-btn-sm:nth-child(4) { grid-column: 4; }
+/* V181: counted from the right — a job may have fewer than three (simple.js). */
+.phone-card > .icon-btn-sm:nth-last-child(3) { grid-column: 2; }
+.phone-card > .icon-btn-sm:nth-last-child(2) { grid-column: 3; }
+.phone-card > .icon-btn-sm:last-child { grid-column: 4; }
+.phone-card.btns-2 .session-info > :not(.session-title) { margin-right: 88px; }
+.phone-card.btns-1 .session-info > :not(.session-title) { margin-right: 46px; }
+.phone-card.btns-0 .session-info > :not(.session-title) { margin-right: 0; min-height: 0; }
 .phone-month:first-child { margin-top: 4px; }
 .cloud-search-link { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin: 4px 0 12px;
   border: 1px dashed var(--border); border-radius: 10px; background: transparent; color: var(--accent-text); font-size: 0.9375rem; font-weight: 600; }
@@ -4789,3 +4793,5 @@ li.cloud-redo { font-size: 0.875rem; }
 .rules-look { margin: 10px 0; }
 .item-miss { font-size: 0.75rem; line-height: 1.35; color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
 .rules-entry { margin: 0 0 10px; font-size: 0.8125rem; }
+.simple-note { margin-top: 14px; }   /* V181 */
+#simple-who { margin: 14px 0 0; }

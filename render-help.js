@@ -61,20 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V180: rolled forward — V180 on top, V177 dropped. -->
+      <!-- v8: rolling 3-version changelog. V181: rolled forward — V181 on top, V178 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V181</strong> &middot; December 2026</p>
+        <p class="muted">A business can make PATGo simpler for its engineers: one switch on the Business page under Rules, with a tick for each thing to hide, such as the Clients page, retest reminders, certificate settings or deleting a job with items in it. The Owner, a Team leader or the Office sets it. Nothing is deleted, and switching it off brings everything back. An engineer who pays for their own PATGo keeps all their settings. Working on your own, nothing changes.</p>
 
         <p><strong>V180</strong> &middot; December 2026</p>
         <p class="muted">An Engineer or Team leader works for the business that pays for their seat: every new job is that business&rsquo;s, with no &ldquo;For&rdquo; to choose. Someone who also pays for their own PATGo keeps both. Jobs you already had of your own stay yours to open, finish and export, and only you can see them; Settings &rarr; Account has the way to subscribe for your own work. Two faults put right: an ended trial of your own no longer stops a business&rsquo;s jobs syncing, and a job you hadn&rsquo;t sent yet always goes to the business you made it for. Working on your own, nothing changes.</p>
 
         <p><strong>V179</strong> &middot; December 2026</p>
         <p class="muted">A business can set what its jobs ask for, on the Business page under Rules: test readings for everyone, and which ones; a photo or a reason on every fail; a client and a site on every new job. The Owner, a Team leader or the Office sets them, each with its own switch. PATGo asks once and you can always carry on: the item is marked, and locking the job lists what&rsquo;s missing first. Items already logged aren&rsquo;t marked, and working on your own nothing changes.</p>
-
-        <p><strong>V178</strong> &middot; December 2026</p>
-        <p class="muted">Likely typos are pointed out on Settings &rarr; Descriptions, with a Fix button. A business can share its descriptions too: the Owner shares a copy of theirs on the Business page, and on that business&rsquo;s jobs everyone is offered those first, then their own. Anything new typed on those jobs is added for everyone, with nothing to approve. The Owner, a Team leader or the Office can fix a spelling or take one off. Items already logged don&rsquo;t change.</p>
-
-
       </div>
 
       <div class="info-card">

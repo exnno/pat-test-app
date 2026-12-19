@@ -440,7 +440,7 @@ function placesFormRefresh() {
 function placesFormHint() {
   const org = placesOrgForNew();
   return org ? `Enter a client, a site, or both — at least one. Suggestions come from ${businessLabel(_placesBiz(org))}’s shared list; anything new you type is added to it for everyone.`
-    : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list. Manage them under Settings → Clients.';
+    : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list.' + (settingsPageVisible('settingsClients') ? ' Manage them under Settings → Clients.' : '');
 }
 
 // "Last changed by Olive (16/12/2026)" — '' when nobody has written one.
@@ -501,7 +501,7 @@ function placesBizHTML(b, i) {
   return `
         <div class="places-biz" id="biz-places-${i}">
           <p class="muted">${escapeHTML(words)}</p>
-          <button class="backup-action-btn" data-action="places-open" data-arg="${escapeHTML(b.id)}">Clients &amp; sites ›</button>
+          ${settingsPageVisible('settingsClients') ? `<button class="backup-action-btn" data-action="places-open" data-arg="${escapeHTML(b.id)}">Clients &amp; sites ›</button>` : ''}
         </div>`;
 }
 

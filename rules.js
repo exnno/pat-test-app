@@ -32,13 +32,18 @@
 // Kept on the phone (RULES_KEY): the rules as last read, with the cloud's stamp. Using
 // them needs no signal; changing them does. Never in a backup or a setup file.
 
+const SIMPLE_UPDATE_WORDS = 'The cloud needs updating before the simpler mode works (the V181 database update).';
 const RULES_UPDATE_WORDS = 'The cloud needs updating before business rules work (the V179 database update).';
 const _RULES_MANAGE = ['owner', 'team_leader', 'office'];
 const _RULES_NEED = 'You need a signal to change the rules.';
 const RULES_READINGS = ['earth', 'insulation', 'leakage', 'polarity'];
 const _RULES_LETTER = { earth: 'e', insulation: 'i', leakage: 'l', polarity: 'o' };
 const _RULES_WORDS = { c: 'readings', e: 'earth reading', i: 'insulation reading', l: 'leakage reading', o: 'polarity', p: 'photo', f: 'fail reason', k: 'client and site' };
-const RULES_NONE = { readings: false, need: ['earth', 'insulation'], blank: false, earth: '0.15', photo: false, reason: false, place: false };
+// V181: what the simpler engineer mode can hide (simple.js says what each is), and what is
+// ticked until someone changes it — the database's _rules_doc says the same.
+const RULES_HIDES = ['cert', 'reports', 'csv', 'import', 'clients', 'retest', 'lists', 'words', 'setup', 'delete', 'copy', 'renumber', 'calc'];
+const RULES_HIDE_START = ['cert', 'reports', 'import', 'clients', 'retest', 'lists', 'setup', 'delete'];
+const RULES_NONE = { readings: false, need: ['earth', 'insulation'], blank: false, earth: '0.15', photo: false, reason: false, place: false, simple: false, hide: RULES_HIDE_START };
 
 // ---- the stored record -----------------------------------------------------------
 // { u: account, stamp, rows: [{o, d, r, b, a}] }
@@ -50,7 +55,8 @@ function _rulesDoc(d) {
   const x = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
   const earth = normaliseEarthLimit(x.earth);
   return { readings: x.readings === true, need: RULES_READINGS.filter(k => Array.isArray(x.need) && x.need.indexOf(k) !== -1), blank: x.blank === true,
-    earth: earth.toFixed(2), photo: x.photo === true, reason: x.reason === true, place: x.place === true };
+    earth: earth.toFixed(2), photo: x.photo === true, reason: x.reason === true, place: x.place === true,
+    simple: x.simple === true, hide: Array.isArray(x.hide) ? RULES_HIDES.filter(k => x.hide.indexOf(k) !== -1) : RULES_HIDE_START.slice() };
 }
 function _rulesRow(r) {
   if (!r || typeof r !== 'object' || !businessValidId(r.o) || !r.d || typeof r.d !== 'object') return null;
@@ -313,8 +319,11 @@ function rulesRead(c, uid) {
   return Promise.resolve(c.rpc('business_rules', { have: old.u === uid ? old.stamp : '' })).then((res) => {
     const d = res && !res.error ? res.data : null;
     if (!d || typeof d !== 'object' || d.same === true || !Array.isArray(d.rows)) return false;
-    _rulesSave({ u: uid, stamp: typeof d.stamp === 'string' ? d.stamp : '', rows: d.rows.map(_rulesRow).filter(Boolean) });
-    _rulesRepaint();
+    const rows = d.rows.map(_rulesRow).filter(Boolean);
+    const mode = (list) => JSON.stringify(list.filter(r => r.d.simple).map(r => [r.o, r.d.hide]));
+    const simpler = mode(rows) !== mode(old.u === uid ? old.rows : []);
+    _rulesSave({ u: uid, stamp: typeof d.stamp === 'string' ? d.stamp : '', rows });
+    _rulesRepaint(simpler);
     return true;
   });
 }
@@ -329,8 +338,11 @@ function rulesKeep() {
   return true;
 }
 // Never the test screen (it is frozen there), nor under the earth limit being typed.
-function _rulesRepaint() {
-  if (['businessRules', 'cloudBusiness'].indexOf(state.view) === -1) return;
+function _rulesRepaint(simpler) {
+  // V181: what the simpler mode hides shows on these too — never over a New job being typed.
+  const also = simpler && ['sessions', 'overview', 'settings', 'settingsCategory'].indexOf(state.view) !== -1
+    && !(state.view === 'sessions' && state.newForm && state.newForm.show);
+  if (!also && ['businessRules', 'cloudBusiness'].indexOf(state.view) === -1) return;
   const at = typeof document !== 'undefined' ? document.activeElement : null;
   if (at && at.id === 'rules-earth') return;
   if (typeof _syncRepaintApp === 'function') _syncRepaintApp(); else render();
@@ -354,7 +366,7 @@ function rulesOpen(org) {
   ui.org = org;
   setView('businessRules');
 }
-function rulesBack() { setView(_rulesUI().from === 'settingsReadings' ? 'settingsReadings' : 'cloudBusiness'); }
+function rulesBack() { const from = _rulesUI().from; setView(from === 'settingsReadings' || from === 'settings' ? from : 'cloudBusiness'); }   // V181: + the Settings note
 
 function _rulesSummary(d) {
   return [d.readings ? 'test readings' : '', d.photo ? 'a photo on every fail' : '', d.reason ? 'a reason on every fail' : '', d.place ? 'a client and site on every job' : ''].filter(Boolean).join(' · ');
@@ -362,11 +374,13 @@ function _rulesSummary(d) {
 // The Business page's card: one that has rules, or one with other people that I can set.
 function rulesBizHTML(b, i) {
   if (!b || !businessList().some(x => x.id === b.id)) return '';
-  const d = rulesOf(b.id);
+  const row = _rulesRowOf(b.id), d = row && (_rulesAny(row.d) || row.d.simple) ? row.d : null;
   if (!d && !(b.n > 1 && rulesMayManage(b.id))) return '';
+  const asks = d ? _rulesSummary(d) : '';
+  const words = [asks ? 'Asks for: ' + asks : '', d && d.simple ? 'Simpler PATGo for engineers: on' : ''].filter(Boolean);
   return `
         <div class="places-biz" id="biz-rules-${i}">
-          <p class="muted">${d ? 'Asks for: ' + escapeHTML(_rulesSummary(d)) : 'No rules yet. Ask for test readings, a photo on every fail, or a client and site on every job.'}</p>
+          <p class="muted">${d ? words.map(escapeHTML).join('<br>') : 'No rules yet. Ask for test readings, a photo on every fail, or a client and site on every job, or make PATGo simpler for engineers.'}</p>
           <button class="backup-action-btn" data-action="rules-open" data-arg="${escapeHTML(b.id)}">Rules ›</button>
         </div>`;
 }
@@ -424,6 +438,7 @@ function renderBusinessRules() {
         <h2 class="h2">New jobs</h2>
         ${toggle('place', 'Ask for a client and a site', d.place ? 'Both asked for' : 'One of them is enough', d.place)}
       </div>
+      ${typeof simpleRulesHTML === 'function' ? simpleRulesHTML(d, manage, name, off, toggle) : ''}
     </div>`;
 }
 
@@ -443,13 +458,15 @@ function _rulesPut(change) {
       // ⚠ No stamp: it named the rows before this one.
       _rulesSave({ u: rec.u, stamp: '', rows: rec.rows.filter(x => x.o !== org).concat(got) });
     }
+    // V181: a cloud without its SQL drops the two new keys and answers as if all was well.
+    if (r && r.changed === false && ('simple' in change || 'hide' in change) && !(r.row && r.row.d && 'simple' in r.row.d)) { showToast(SIMPLE_UPDATE_WORDS); render(); return false; }
     if (r && r.changed === true) showToast(`${got && got.b ? got.b : 'Someone'} changed the rules just before you — here they are now`);
     render();
     return !!r && r.changed === false;
   }, () => { ui.busy = false; render(); return false; });
 }
 function rulesSet(key, on) {
-  if (['readings', 'blank', 'photo', 'reason', 'place'].indexOf(key) === -1) return Promise.resolve(false);
+  if (['readings', 'blank', 'photo', 'reason', 'place', 'simple'].indexOf(key) === -1) return Promise.resolve(false);
   return _rulesPut({ [key]: on === true });
 }
 function rulesNeed(key, on) {

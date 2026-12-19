@@ -1,4 +1,4 @@
-# PATGo — Code Map (V180)
+# PATGo — Code Map (V181)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2282,6 +2282,21 @@ saveSessionEdits; render-core.js (fail sheet stage 'missing', readings sheet sta
 ⚠ Nothing here may stop an item or a job being saved (R89 1A). ⚠ `miss` is letters, never words; absent when nothing is missing.
 ⚠ Copy last with readings asked for goes out to the sheet and comes back (`state.readingsCopy`).
 
+**V181.** The same row also holds the simpler engineer mode (`simple`, `hide`; RULES_HIDES / RULES_HIDE_START — the database's
+`_rules_doc` says the same list, harness 125f). ⚠ It is not a rule: rulesOf stays null when only the mode is on.
+
+### simple.js (~160 ln) — the simpler engineer mode — NEW V181 — OPTIONAL SUBSYSTEM
+What a business hides from its engineers (R90). Nothing stored of its own: worked out from BUSINESSES_KEY and RULES_KEY, kept
+until either changes. ⚠ Two questions, never mixed: `simpleHides(key)` — the whole phone (every business worked for, not one put
+aside, hides it) — for pages, Import, Reports, retests; `simpleHidesOnJob(sess, key)` — that JOB's business — for any button on a job.
+Coupling: render-settings.js `settingsPageVisible` (`simplePageHidden` — ⚠ any link to a settings page asks settingsPageVisible
+first), `settingsCategoryVisible`, `settingsCategoryBlurb`, the hub's note; session.js `retestShown(sess)` (⚠ ask this, never
+state.retestRemindersEnabled, for anything SHOWN), `deleteSessionAsk`, the not-exported count and list; render-core.js (the card,
+New job row, Reports, Renumber from here, Edit presets); render-review.js (Overview, Edit selected, Job settings, Reports page);
+places.js; report.js; rules.js (the section on the Rules page); bugreport.js.
+⚠ Hides, never switches off or deletes. ⚠ A tutorial shows everything. 'lists' hides a page only while the business shares that kind.
+Harness 125; M2798–M2854.
+
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This
 file watches for bursts too fast to be human and routes the result. Burst state is
@@ -2521,10 +2536,12 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v181-simpler-mode.sql` (V181) — RE-MAKES `_rules_doc` and `rules_save` (+ `simple`, `hide`; a phone before V181 leaves
+  them as they are) ⚠ re-running v179's file puts the old ones back: run this one again after. schema.sql's LAST section (harness 125f).
 - `supabase/v180-paid-seat.sql` (V180) — the paid seat rule: memberships.seat_since; _own_aside, _seat_org, _main_to_seat;
   triggers seat_since_set, main_only_one, main_follows_seat (memberships), main_follows_plan (organisations), plan_guard_seat
   (sessions); my_own_billing. RE-MAKES set_main_business, plan_guard, billing_context ⚠ re-running v142, v143, v155, v159 or
-  v169's file puts an old one back: run this one again after. schema.sql's LAST section (harness 124f).
+  v169's file puts an old one back: run this one again after. V181's section follows it (harness 124f).
 - `supabase/v179-business-rules.sql` (V179) — business_rules (closed; rpcs business_rules, rules_save). Needs V176's
   `_place_gate`. V180's section follows it (harness 123g).
 - `supabase/v178-shared-descriptions.sql` (V178) — business_words (closed; rpcs business_words, words_add, words_fix,

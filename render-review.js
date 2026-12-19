@@ -126,6 +126,7 @@ function renderOverview() {
   if (!sess) { state.view = 'sessions'; return renderSessions(); }
   const passes = sess.items.filter(i => i.result === 'pass').length;
   const fails = sess.items.filter(i => i.result === 'fail').length;
+  const hid = (key) => typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, key);   // V181 (simple.js, optional)
 
   const filterRow = sess.items.length > 0 ? `
     <div class="overview-filters">
@@ -155,8 +156,8 @@ function renderOverview() {
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Overview</div>
         <div class="header-actions">
           ${(state.reportSettings.enabled && !(typeof businessCertHidden === 'function' && businessCertHidden(sess))) ? `<button class="icon-btn" id="produce-report-btn" data-action="produce-report" data-arg="${escapeHTML(sess.id)}" aria-label="Produce report" title="Produce report">${icon('file-text')}</button>` : ''}
-          <button class="icon-btn" id="copy-btn" data-action="copy-current" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>
-          <button class="icon-btn" id="export-btn" data-action="export-current" aria-label="Share CSV">${icon('share', 'share-icon')}</button>
+          ${hid('csv') ? '' : `<button class="icon-btn" id="copy-btn" data-action="copy-current" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>
+          <button class="icon-btn" id="export-btn" data-action="export-current" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`}
         </div>
       </header>
     `;
@@ -208,11 +209,11 @@ function renderOverview() {
         <button class="bulk-menu-btn" data-action="bulk-edit-mode" data-arg="location" data-bulk-edit="location">Change location</button>
         <button class="bulk-menu-btn" data-action="bulk-edit-mode" data-arg="type" data-bulk-edit="type">Change type</button>
         <button class="bulk-menu-btn" data-action="bulk-edit-mode" data-arg="notes" data-bulk-edit="notes">Change notes</button>
-        <button class="bulk-menu-btn" id="bulk-renumber-btn" data-action="renumber-selected"${sess.locked ? ' disabled' : ''}>Renumber\u2026</button>${sess.locked ? `
-        <p class="muted bulk-menu-note" id="bulk-renumber-note">Unlock the job to renumber.</p>` : ''}
+        ${hid('renumber') ? '' : `<button class="bulk-menu-btn" id="bulk-renumber-btn" data-action="renumber-selected"${sess.locked ? ' disabled' : ''}>Renumber\u2026</button>${sess.locked ? `
+        <p class="muted bulk-menu-note" id="bulk-renumber-note">Unlock the job to renumber.</p>` : ''}`}
         <button class="bulk-menu-btn danger" data-action="bulk-edit-mode" data-arg="delete" data-bulk-edit="delete">Delete selected</button>
-        <button class="bulk-menu-btn bulk-menu-move" id="bulk-move-btn" data-action="move-job-open">Move to a new job\u2026</button>
-        <button class="bulk-menu-btn bulk-menu-move-to" id="bulk-move-to-btn" data-action="move-to-open">Move to another job\u2026</button>
+        ${hid('copy') ? '' : `<button class="bulk-menu-btn bulk-menu-move" id="bulk-move-btn" data-action="move-job-open">Move to a new job\u2026</button>
+        <button class="bulk-menu-btn bulk-menu-move-to" id="bulk-move-to-btn" data-action="move-to-open">Move to another job\u2026</button>`}
       </div>
     </div>
   ` : '';
@@ -711,7 +712,7 @@ function renderEditSession() {
   }
 
   let retestBlock = '';
-  if (state.retestRemindersEnabled && sess) {
+  if (sess && retestShown(sess)) {
     const tracked = !!sess.retestTrack;
     if (!tracked) {
       retestBlock = `
@@ -805,11 +806,11 @@ function renderEditSession() {
            (or a job with a move on record). Outside the form, like Duplicate. -->
       ${typeof businessJobCardHTML === 'function' ? businessJobCardHTML(sess) : ''}
       <!-- V102 (1B): below Save/Cancel, so it never reads as part of the form. -->
-      <div class="card dup-job-card">
+      ${typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'copy') ? '' : `<div class="card dup-job-card">
         <button class="btn-secondary dup-job-open" id="ef-dup-btn" data-action="dup-job-open">Duplicate this job\u2026</button>
         <p class="muted dup-job-hint">A full copy \u2014 items, results, readings, notes and photos \u2014 as a new job.</p>
         <p class="move-job-error" id="ef-dup-error" role="alert"></p>
-      </div>
+      </div>`}
     </div>
     ${renderDupJobSheet(sess)}
     ${typeof renderBusinessMoveSheet === 'function' ? renderBusinessMoveSheet(sess) : ''}
@@ -1009,7 +1010,7 @@ function renderRenumberSheet() {
 // Retest Reminders. Gated by the master switch: if the feature is off we bounce
 // to Sessions (defence-in-depth — the entry points are already hidden).
 function renderRetestReminders() {
-  if (!state.retestRemindersEnabled) { state.view = 'sessions'; return renderSessions(); }
+  if (!retestShown()) { state.view = 'sessions'; return renderSessions(); }
   const due = activeRetestReminders();
 
   // The contacted-action sheet (Booked / Declined / clear) for one row.
@@ -1095,7 +1096,7 @@ function renderReports() {
     return db - da;
   });
 
-  const needsCompany = !rs.companyName
+  const needsCompany = !rs.companyName && settingsPageVisible('settingsReport')
     ? `<div class="info-card" style="margin:0 0 12px"><p class="muted" style="margin:0">Tip: add your company name and logo in Company &amp; Branding so your reports are branded.</p></div>`
     : '';
 
@@ -1128,7 +1129,7 @@ function renderReports() {
       <header class="header-row">
         <button class="icon-btn" id="reports-back-btn" data-action="go-sessions" aria-label="Back">${icon('chevron-left')}</button>
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Reports</div>
-        <button class="icon-btn" id="reports-settings-btn" data-action="settings-page" data-arg="settingsReport" data-page="settingsReport" aria-label="Company and Branding">${icon('settings')}</button>
+        ${settingsPageVisible('settingsReport') ? `<button class="icon-btn" id="reports-settings-btn" data-action="settings-page" data-arg="settingsReport" data-page="settingsReport" aria-label="Company and Branding">${icon('settings')}</button>` : '<span style="width:40px"></span>'}
       </header>
       <div class="settings-section" style="margin-top:4px">
         <p class="muted" style="margin-top:0">Choose a job to produce a PDF Portable Appliance Test Report. You can preview it before sharing or saving.</p>
