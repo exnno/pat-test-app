@@ -129,6 +129,9 @@
   <!-- V181: the simpler engineer mode. Optional subsystem (MAP rule 6): every call into
        it is typeof-guarded; without it nothing is hidden. After rules.js. -->
   <script src="simple.js"></script>
+  <!-- V182: signed by the engineer who tested. Optional subsystem (MAP rule 6): every call
+       into it is typeof-guarded; without it the business's signature prints. After simple.js. -->
+  <script src="sign.js"></script>
   <!-- v65: HID barcode scanner. Placed with the other input-handling files and
        AFTER the render files, because a scan writes into fields those render —
        and before events.js/dispatch.js purely so the three document-level
