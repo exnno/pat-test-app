@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V183';",   // V183: re-aimed.
+    from: "const APP_VERSION = 'V184';",   // V184: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V181</strong> &middot; December 2026</p>',   // V183: re-aimed.
+    from: '        <p><strong>V182</strong> &middot; December 2026</p>',   // V184: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Several engineers at one site?</strong>",   // V183: re-aimed.
+    from: "<li><strong>Looking for an old certificate?</strong>",   // V184: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (128h)",
+    why:  "11A: the welcome says plainly what changed on screen (129g)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V183';",   // V183: re-aimed.
+    from: "const WELCOME_VERSION = 'V184';",   // V184: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (128h)",
+    why:  "What's new is rolled on a feature release (129g)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Working on your own, nothing changes.</li>",   // V179: re-aimed.
+    from: "then make it again from there.</li>",   // V184: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (128h)",
+    why:  "one line (129g)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "can go on one combined certificate. The Owner",   // V183: re-aimed.
+    from: "Every certificate is in one place",   // V184: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (128h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (129g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A business can make PATGo simpler for its engineers",   // V183: re-aimed at V181's, the oldest now.
+    from: "certificates can be signed by the engineer who tested. The Owner",   // V184: re-aimed at V182's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (125h)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (126j)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "certificates can be signed by the engineer who tested. The Owner",   // V183: re-aimed at V182's.
+    from: "can go on one combined certificate. The Owner",   // V184: re-aimed at V183's.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (126j)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (128h)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v183';",   // V183: re-aimed (128h).
+    from: "const CACHE_VERSION = 'pat-v184';",   // V184: re-aimed (129g).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (128h)",
+    why:  "a release needs its cache bump or phones never get it (129g)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -21012,8 +21012,8 @@ const MUTATIONS = [
   {
     name: "M2980 (V183) signed by the person to start",
     file: "combine.js",
-    from: "cert: null, on: {}, own: false,",
-    to:   "cert: null, on: {}, own: true,",
+    from: "want, on: {}, own: false,",
+    to:   "want, on: {}, own: true,",
     why:  "V183 — R92 (128b)",
   },
   {
@@ -21330,6 +21330,441 @@ const MUTATIONS = [
     from: "${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}",
     to:   "${combineOverviewHTML(sess)}",
     why:  "V183 — R92 (128h)",
+  },
+  // ---- V184 (R93): the Certificates page. Group 129. ----
+  {
+    name: "M3026 (V184) an engineer sees the business’s page",
+    file: "certs.js",
+    from: "if (scope !== 'mine') return cloudScopeChoices().some(c => c.id === scope);",
+    to:   "if (scope !== 'mine') return true;",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3027 (V184) an engineer’s own business put aside counts",
+    file: "certs.js",
+    from: " && !(typeof businessIsAside === 'function' && businessIsAside(b))",
+    to:   "",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3028 (V184) a sole trader before the list is read is refused",
+    file: "certs.js",
+    from: "return !list.length || list.some",
+    to:   "return list.some",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3029 (V184) offered in a tutorial",
+    file: "certs.js",
+    from: " || (typeof _tut !== 'undefined' && _tut)) return false;",
+    to:   ") return false;",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3030 (V184) offered signed out",
+    file: "certs.js",
+    from: "if (typeof syncActive !== 'function' || !syncActive() || ",
+    to:   "if (",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3031 (V184) shown while ticking jobs",
+    file: "render-review.js",
+    from: "${(!cj.selecting && typeof certsLineHTML",
+    to:   "${(typeof certsLineHTML",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3032 (V184) the page is drawn for someone not allowed",
+    file: "render-core.js",
+    from: "typeof renderCertificates === 'function' && certsMay(cloudScope())",
+    to:   "typeof renderCertificates === 'function'",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3033 (V184) Back lands on the phone’s jobs",
+    file: "certs.js",
+    from: "function certsBack() { state.jobsTab = 'cloud'; ",
+    to:   "function certsBack() { ",
+    why:  "V184 — R93 (129a)",
+  },
+  {
+    name: "M3034 (V184) opening reads every job again",
+    file: "certs.js",
+    from: "cloudJobsLoad(force === true);",
+    to:   "cloudJobsLoad(true);",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3035 (V184) Refresh doesn’t read the jobs",
+    file: "certs.js",
+    from: "cloudJobsLoad(force === true);",
+    to:   "cloudJobsLoad(false);",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3036 (V184) never says what it holds",
+    file: "certs.js",
+    from: "{ org: scope, have: held }",
+    to:   "{ org: scope, have: '' }",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3037 (V184) \"same\" empties the page",
+    file: "certs.js",
+    from: "c.stamp === held) c.ok = true;",
+    to:   "c.stamp === held) c.rows = [];",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3038 (V184) the last search is still there",
+    file: "certs.js",
+    from: "st.q = ''; st.shown = CERTS_STEP;\n  setView",
+    to:   "st.shown = CERTS_STEP;\n  setView",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3039 (V184) the whole list read again after an ordinary one",
+    file: "report.js",
+    from: "cloudRowsTake([{ u: cloud.holder, id: cloud.id, doc: res.doc }]);",
+    to:   "cloudJobsLoad(true);",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3040 (V184) the rows aren’t put right after a combined one",
+    file: "combine.js",
+    from: "if (typeof cloudRowsTake === 'function') { try { cloudRowsTake(jobs); }",
+    to:   "if (false) { try { cloudRowsTake(jobs); }",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3041 (V184) the job open behind isn’t told",
+    file: "combine.js",
+    from: "if (mine && look.doc) {",
+    to:   "if (false) {",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3042 (V184) the stamp is kept after one is made",
+    file: "certs.js",
+    from: "  c.stamp = '';\n  certsPaint();\n}",
+    to:   "  certsPaint();\n}",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3043 (V184) made ones aren’t put on the page",
+    file: "certs.js",
+    from: "else if (x.jobs) c.rows.unshift(",
+    to:   "else if (false) c.rows.unshift(",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3044 (V184) sent isn’t noted on the rows",
+    file: "combine.js",
+    from: "for (const j of s.jobs) Object.assign(j.doc.combined, by);",
+    to:   "",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3045 (V184) someone else’s job with the same id is changed",
+    file: "settings-actions.js",
+    from: " && String(r.user).toLowerCase() === u) Object.assign(r, bits);",
+    to:   ") Object.assign(r, bits);",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3046 (V184) your own list takes someone else’s",
+    file: "settings-actions.js",
+    from: "if (u === me.toLowerCase()) for",
+    to:   "if (false) for",
+    why:  "V184 — R93 (129b)",
+  },
+  {
+    name: "M3047 (V184) a job with no certificate is listed",
+    file: "certs.js",
+    from: "if (!j.certNo && !j.rep) continue;",
+    to:   "",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3048 (V184) one sent with no number is missed",
+    file: "certs.js",
+    from: "if (!j.certNo && !j.rep) continue;",
+    to:   "if (!j.certNo) continue;",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3049 (V184) oldest first",
+    file: "certs.js",
+    from: "all.sort((a, b) => (b.to || '').localeCompare(a.to || '')",
+    to:   "all.sort((a, b) => (a.to || '').localeCompare(b.to || '')",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3050 (V184) this phone’s own copy is ignored",
+    file: "certs.js",
+    from: "Object.assign({}, j, here || {}, {",
+    to:   "Object.assign({}, j, {",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3051 (V184) a job this phone has is listed twice",
+    file: "certs.js",
+    from: "if (here) local.delete(String(j.id));",
+    to:   "",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3052 (V184) one not on the list yet is missed",
+    file: "certs.js",
+    from: "  for (const [id, s] of local) jobs.set(",
+    to:   "  for (const [id, s] of []) jobs.set(",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3053 (V184) another business’s job is mixed in",
+    file: "certs.js",
+    from: "if (scope !== 'mine' && businessOfJob(s) !== scope) continue;",
+    to:   "",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3054 (V184) the example job is listed",
+    file: "certs.js",
+    from: "if (!s || s[DEMO_SESSION_FLAG] || ",
+    to:   "if (!s || ",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3055 (V184) combined ones asked for under Your jobs",
+    file: "certs.js",
+    from: "if (scope === 'mine') { certsPaint(); return Promise.resolve(true); }",
+    to:   "",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3056 (V184) another account sees what is held",
+    file: "certs.js",
+    from: "(cj.uid === me ? cj.jobs : [])",
+    to:   "(cj.jobs)",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3057 (V184) not sent yet isn’t said",
+    file: "certs.js",
+    from: "if (c.kind === 'combined' && !c.made) tags",
+    to:   "if (false) tags",
+    why:  "V184 — R93 (129c)",
+  },
+  {
+    name: "M3058 (V184) any one word will do",
+    file: "certs.js",
+    from: "words.every(w => hay.includes(w))",
+    to:   "words.some(w => hay.includes(w))",
+    why:  "V184 — R93 (129d)",
+  },
+  {
+    name: "M3059 (V184) only the first and last dates are searched",
+    file: "certs.js",
+    from: "[c.from, c.to].concat(c.jobs ? c.jobs.map(j => j.date) : [])",
+    to:   "[c.to]",
+    why:  "V184 — R93 (129d)",
+  },
+  {
+    name: "M3060 (V184) months aren’t searched",
+    file: "certs.js",
+    from: "`${d} ${formatDate(d)} ${_certsMonth(d)}`",
+    to:   "`${d} ${formatDate(d)}`",
+    why:  "V184 — R93 (129d)",
+  },
+  {
+    name: "M3061 (V184) every row drawn at once",
+    file: "certs.js",
+    from: "m.rows.slice(0, st.shown)",
+    to:   "m.rows",
+    why:  "V184 — R93 (129d)",
+  },
+  {
+    name: "M3062 (V184) a new search keeps the long list",
+    file: "certs.js",
+    from: "st.q = String(v || ''); st.shown = CERTS_STEP;",
+    to:   "st.q = String(v || '');",
+    why:  "V184 — R93 (129d)",
+  },
+  {
+    name: "M3063 (V184) the box isn’t wired",
+    file: "dispatch.js",
+    from: "  'certs-search': (v) => certsSearch(v),   // V184",
+    to:   "",
+    why:  "V184 — R93 (129d)",
+  },
+  {
+    name: "M3064 (V184) an unsent newer one counts",
+    file: "certs.js",
+    from: "x !== c && x.made && Date",
+    to:   "x !== c && Date",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3065 (V184) any other certificate is called newer",
+    file: "certs.js",
+    from: " && Date.parse(x.at) > Date.parse(c.at) &&",
+    to:   " &&",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3066 (V184) corrected since isn’t seen",
+    file: "certs.js",
+    from: "if (Date.parse(j.cor || '') > t) return 'Corrected since';",
+    to:   "",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3067 (V184) unlocked since isn’t seen",
+    file: "certs.js",
+    from: "if (!j.locked) return 'Not locked, so it may have changed since';",
+    to:   "",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3068 (V184) locked again isn’t seen",
+    file: "certs.js",
+    from: "if (Date.parse(j.lk || '') > t) return",
+    to:   "if (false) return",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3069 (V184) a list cut short calls jobs gone",
+    file: "certs.js",
+    from: "status.ok && !status.capped",
+    to:   "status.ok",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3070 (V184) made with a job gone",
+    file: "certs.js",
+    from: "if (c.gone) return `",
+    to:   "if (false) return `",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3071 (V184) made with a job open",
+    file: "certs.js",
+    from: "if (c.open) return `",
+    to:   "if (false) return `",
+    why:  "V184 — R93 (129e)",
+  },
+  {
+    name: "M3072 (V184) markup in the site",
+    file: "certs.js",
+    from: "<dd>${escapeHTML(v)}</dd>",
+    to:   "<dd>${v}</dd>",
+    why:  "V184 — R93 (129f)",
+  },
+  {
+    name: "M3073 (V184) who made the last one is said of a later one",
+    file: "certs.js",
+    from: "m && Math.abs(Date.parse(m.at) - Date.parse(c.made)) < 2000 && ",
+    to:   "m && ",
+    why:  "V184 — R93 (129f)",
+  },
+  {
+    name: "M3074 (V184) the whole job read to say who made it",
+    file: "sync.js",
+    from: "select('made:doc->certMade')",
+    to:   "select('made:doc->certMade,doc')",
+    why:  "V184 — R93 (129f)",
+  },
+  {
+    name: "M3075 (V184) an ordinary one made from an open job",
+    file: "certs.js",
+    from: "return c.job.locked || c.job.onPhone ? ''",
+    to:   "return true ? ''",
+    why:  "V184 — R93 (129f)",
+  },
+  {
+    name: "M3076 (V184) two sheets at once",
+    file: "certs.js",
+    from: "if (!c || _certSheet) return;",
+    to:   "if (!c) return;",
+    why:  "V184 — R93 (129f)",
+  },
+  {
+    name: "M3077 (V184) one on this phone is read from the cloud",
+    file: "certs.js",
+    from: "  if (c.job.onPhone) { me.close(); return produceReport(c.job.id).then(() => true, () => false); }\n",
+    to:   "",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3078 (V184) made though the job has gone",
+    file: "certs.js",
+    from: "  if (!res.ok) {\n    return say(",
+    to:   "  if (false) {\n    return say(",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3079 (V184) the older one ticks the newer one’s jobs",
+    file: "combine.js",
+    from: "const c = me.want || d.cert;",
+    to:   "const c = d.cert;",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3080 (V184) the job goes back to the older one",
+    file: "combine.js",
+    from: "list.filter(j => j.on).map((j) => {",
+    to:   "list.map((j) => {",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3081 (V184) the cloud’s \"on\" is lost",
+    file: "combine.js",
+    from: "doc: j.doc, on: j.on !== false }));",
+    to:   "doc: j.doc, on: true }));",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3082 (V184) no signal isn’t said",
+    file: "certs.js",
+    from: ": _bizOffline() ? 'No signal, so",
+    to:   ": false ? 'No signal, so",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3083 (V184) the missing SQL isn’t named",
+    file: "certs.js",
+    from: ": /hasn’t been set up/.test(res.error) ?",
+    to:   ": false ?",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3084 (V184) an odd row stops the page",
+    file: "certs.js",
+    from: "if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !Array.isArray(r.jobs)) return null;",
+    to:   "",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3085 (V184) a job moves back to the older one in the cloud",
+    file: "supabase/v184-certificates-page.sql",
+    from: "and y.made_at is not null and y.created_at > c.created_at);",
+    to:   "and false);",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3086 (V184) not precached",
+    file: "sw.js",
+    from: "  './certs.js',          // V184\n",
+    to:   "",
+    why:  "V184 — R93 (129g)",
+  },
+  {
+    name: "M3087 (V184) the Cloud tab needs it",
+    file: "render-review.js",
+    from: "${(!cj.selecting && typeof certsLineHTML === 'function') ?",
+    to:   "${(!cj.selecting) ?",
+    why:  "V184 — R93 (129g)",
   },
 ];
 
