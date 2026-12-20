@@ -445,7 +445,7 @@ module.exports = async function () {
     t.eq(r({ rep: REP, cor: '2026-11-14T15:00:00.000Z' }), true, 'the row’s picks: make it again');
     t.eq(r({ rep: null, cor: '2026-11-14T15:00:00.000Z' }), false, '…no certificate: no');
     t.eq(r({ rep: REP, cor: null }), false, '…never corrected: no');
-    t.includes(read('sync.js'), "n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt';", 'the list reads the two picks');
+    t.includes(read('sync.js'), "n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt,", 'the list reads the two picks');
     const s = cloud();
     const a = phone(s);
     s.sessions.find(x => x.id === 'ZZFIX').doc.correctedAt = '2026-11-14T15:00:00.000Z';

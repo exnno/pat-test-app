@@ -133,7 +133,7 @@ module.exports = async function run() {
     t.excludes(dep.slice(at, dep.indexOf('\n}', at)), 'signFreeze', 'nor one locked by leaving a business');
     const dup = read('session.js'), d = dup.indexOf("locked: false,              // 13A");
     t.excludes(dup.slice(d - 1500, d + 1500), 'sig:', 'nor a duplicate: it starts unsigned');
-    t.includes(read('sync.js'), 'certMade: 1, sig: 1 }', 'two phones: Locked says it, not a line of picture');
+    t.includes(read('sync.js'), 'certMade: 1, sig: 1,', 'two phones: Locked says it, not a line of picture');
   });
 
   /* ------------------------------------------------------------------ 126c */
@@ -398,25 +398,13 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 126j */
-  await t.group('126j — release: V182, cache pat-v182, What’s new one line, About V182 / V181 / V180; sign.js wired in', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V182', 'APP_VERSION V182');
-    t.eq(rel.run('WELCOME_VERSION'), 'V182', 'What’s new rolled (a feature release)');
+  await t.group('126j — V182’s About line; sign.js wired in (V183: the release checks → 128h)', () => {
     const sw = read('sw.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v182", 'cache key pat-v182 (V182.1: -1 — 127h)');
     t.includes(sw, "  './sign.js',           // V182", 'sign.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="simple.js"') < idx.indexOf('src="sign.js"') && idx.indexOf('src="sign.js"') < idx.indexOf('src="scanner.js"'), 'sign.js after simple.js, before the input files');
     t.includes(read('sign.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
-    const core = read('render-core.js'), at = core.indexOf('<ul class="welcome-list sheet-scroll">');
-    const copy = core.slice(at, core.indexOf('</ul>', at));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, 'the signature of the engineer who tested', '…this one');
-    t.includes(copy, 'Working on your own, nothing changes.</li>', '…and who it isn’t for');
     const help = read('render-help.js');
-    const x = help.indexOf('<p><strong>V182</strong>'), y = help.indexOf('<p><strong>V181</strong>'), z = help.indexOf('<p><strong>V180</strong>');
-    t.ok(x > -1 && y > x && z > y, 'About: V182, V181, V180');
-    t.eq((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).length, 3, 'About: three versions');
     t.includes(help, 'certificates can be signed by the engineer who tested. The Owner', 'About: V182’s line');
     for (const skip of ['sign.js', 'business.js', 'rules.js']) {
       const none = freshApp({ skip: [skip], tolerateLoadErrors: true });

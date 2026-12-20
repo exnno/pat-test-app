@@ -16,7 +16,7 @@
      127e  the sheet and the call, from the job on this phone.
      127f  a list of businesses that's missing or out of date: the first refusal says so.
      127g  the SQL in step; X1–X6; the older rules still in it; isolation 46a.
-     127h  release: a hotfix — cache pat-v182-1, V182 still, no What's new.
+     (127h, the release checks, went with V183 → 128h.)
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
    schema.sql twice; V182's schema + the migration twice; 38 scenario checks each way; 13 broken copies, 12 caught (the
@@ -253,7 +253,7 @@ module.exports = async function () {
     const mig = read('supabase/v182-1-engineer-deletes.sql'), end = '-- ================================================================ end V182.1\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V182.1\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 4000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block.trimEnd()), 'a new project gets them byte for byte, in schema.sql (V183: no longer its last section — 128g)');
     t.includes(block, "if not (mine in ('team_leader','office') or (mine = 'engineer' and holder = me)) then", 'an Engineer asks about their own only');
     t.includes(block, 'if holder = me and public.can_wipe(org) then raise', 'someone who can delete their own isn’t asked to ask');
     t.includes(block, 'return t is not null and at < t;', 'a locked job: only what went before the lock');
@@ -262,13 +262,5 @@ module.exports = async function () {
     t.includes(block, '(p.deleted and public.my_role(p.org_id) is not null)', 'a file goes only after its row');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check X${k}`);
     t.includes(read('supabase/isolation-test.sql'), "['46a|", 'isolation 46a');
-  });
-
-  /* ------------------------------------------------------------------ 127h */
-  await t.group('127h — release: a hotfix — cache pat-v182-1, V182 still, no What’s new', () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION'), 'V182', 'APP_VERSION stays V182');
-    t.eq(rel.run('WELCOME_VERSION'), 'V182', 'no new What’s new');
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v182-1';", 'cache key pat-v182-1');
   });
 };

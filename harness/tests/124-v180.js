@@ -299,8 +299,7 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 124h */
-  await t.group('124h — V180’s About line; without business.js (V181: the release checks → 125h)', () => {
-    t.includes(read('render-help.js'), 'An Engineer or Team leader works for the business that pays for their seat', 'About: V180’s line');
+  await t.group('124h — without business.js (V181: the release checks → 125h)', () => {
     const none = freshApp({ skip: ['business.js'], tolerateLoadErrors: true });
     let drew = '';
     try {

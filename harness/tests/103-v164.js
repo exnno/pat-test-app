@@ -118,7 +118,9 @@ function query(rows, qs) {
       const items = (r.doc && Array.isArray(r.doc.items)) ? r.doc.items : [];
       for (const c of cols) {
         const m = c.match(/^(\w+):doc->>(\w+)$/);
-        if (m) { const x = r.doc ? r.doc[m[2]] : undefined; o[m[1]] = (x === undefined || x === null) ? null : String(x); }
+        const deep = c.match(/^(\w+):doc->(\w+)->>(\w+)$/);   // V183
+        if (deep) { const x = r.doc && r.doc[deep[2]] ? r.doc[deep[2]][deep[3]] : undefined; o[deep[1]] = (x === undefined || x === null) ? null : String(x); }
+        else if (m) { const x = r.doc ? r.doc[m[2]] : undefined; o[m[1]] = (x === undefined || x === null) ? null : String(x); }
         else if (c === 'n_items') o[c] = items.length;
         else if (c === 'n_fails') o[c] = items.filter(i => i && i.result === 'fail').length;
         else o[c] = r[c];
