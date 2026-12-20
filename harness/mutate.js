@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V184';",   // V184: re-aimed.
+    from: "const APP_VERSION = 'V185';",   // V185: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V182</strong> &middot; December 2026</p>',   // V184: re-aimed.
+    from: '        <p><strong>V183</strong> &middot; December 2026</p>',   // V185: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -5514,8 +5514,8 @@ const MUTATIONS = [
   {
     name: "M765 (V109) no Cloud Storage before the cloud list is read",
     file: "render-review.js",
-    from: "    return `<div class=\"cloud-tab\">${scopeHTML}<div class=\"cloud-head\">${storageBtn}</div>${msg}${binLine}</div>`;",   // V172: re-aimed (+ the bin line).     // V164: re-aimed (the picker).
-    to:   "    return `<div class=\"cloud-tab\">${scopeHTML}${msg}${binLine}</div>`;",
+    from: "    return `<div class=\"cloud-tab\">${scopeHTML}<div class=\"cloud-head\">${storageBtn}</div>${typeof assignLineHTML",   // V185: re-aimed. V172: re-aimed (+ the bin line).     // V164: re-aimed (the picker).
+    to:   "    return `<div class=\"cloud-tab\">${scopeHTML}${typeof assignLineHTML",
     why:  "2A: always there \u2014 not only once the list has been read (46a)",
   },
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Looking for an old certificate?</strong>",   // V184: re-aimed.
+    from: "<li><strong>The office can give out jobs.</strong>",   // V185: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (129g)",
+    why:  "11A: the welcome says plainly what changed on screen (130h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V184';",   // V184: re-aimed.
+    from: "const WELCOME_VERSION = 'V185';",   // V185: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (129g)",
+    why:  "What's new is rolled on a feature release (130h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "then make it again from there.</li>",   // V184: re-aimed.
+    from: "under Jobs for you.</li>",   // V185: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (129g)",
+    why:  "one line (130h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Every certificate is in one place",   // V184: re-aimed.
+    from: "can plan a job and give it to an engineer",   // V184: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (129g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (130h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "certificates can be signed by the engineer who tested. The Owner",   // V184: re-aimed at V182's, the oldest now.
+    from: "can go on one combined certificate. The Owner",   // V185: re-aimed at V183's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (126j)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (128h)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "can go on one combined certificate. The Owner",   // V184: re-aimed at V183's.
+    from: "Every certificate is in one place",   // V184: re-aimed at V183's.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (128h)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (129g)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v184';",   // V184: re-aimed (129g).
+    from: "const CACHE_VERSION = 'pat-v185';",   // V185: re-aimed (130h).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (129g)",
+    why:  "a release needs its cache bump or phones never get it (130h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -12844,8 +12844,8 @@ const MUTATIONS = [
   {
     name: "M1813 (V154) a bad job on this phone is sent",
     file: "sync.js",
-    from: " && jobIdsSafe(s)\n    && !(left && left.has(String(s.id))));\n}\n\n// V154 (5A): how many",   // V163: re-anchored
-    to:   "\n    && !(left && left.has(String(s.id))));\n}\n\n// V154 (5A): how many",
+    from: " && jobIdsSafe(s)\n    && !(left && left.has(String(s.id)))\n    // V185",   // V163, V185: re-anchored
+    to:   "\n    && !(left && left.has(String(s.id)))\n    // V185",
     why:  "5A: kept on the phone, never sent — the database refuses it anyway (93d)",
   },
   {
@@ -14051,8 +14051,8 @@ const MUTATIONS = [
   {
     name: "M1986 (V163) the leaver's held jobs are sent (the batch is refused every run)",
     file: "sync.js",
-    from: "  return (state.sessions || []).filter(s => s && s.id != null && s.id !== '' && !s[flag] && jobIdsSafe(s)\n    && !(left && left.has(String(s.id))));",
-    to:   "  return (state.sessions || []).filter(s => s && s.id != null && s.id !== '' && !s[flag] && jobIdsSafe(s));",
+    from: "  return (state.sessions || []).filter(s => s && s.id != null && s.id !== '' && !s[flag] && jobIdsSafe(s)\n    && !(left && left.has(String(s.id)))\n",   // V185: re-anchored
+    to:   "  return (state.sessions || []).filter(s => s && s.id != null && s.id !== '' && !s[flag] && jobIdsSafe(s)\n",
     why:  "THE BUG V163 PREVENTS: one refused Big Co job stops every sync of his own work (102b)",
   },
   {
@@ -17025,7 +17025,7 @@ const MUTATIONS = [
   {
     name: "M2410 (V174) all drifted says No jobs yet",
     file: "render-core.js",
-    from: "  if (sortedAll.length === 0 && driftGroup) {",
+    from: "  if (sortedAll.length === 0 && (driftGroup || given)) {",
     to:   "  if (false) {",
     why:  "V174 \u2014 the group is the list (116f)",
   },
@@ -20626,8 +20626,8 @@ const MUTATIONS = [
   {
     name: "M2927 (V182) never heard with the businesses",
     file: "business.js",
-    from: "signRead(c, uid).then(() => ok, () => ok)",
-    to:   "Promise.resolve(ok)",
+    from: "? signRead(c, uid).then(() => ok, () => ok)",   // V185: re-anchored
+    to:   "? Promise.resolve(ok)",
     why:  "V182 — R91 (126h)",
   },
   {
@@ -21765,6 +21765,588 @@ const MUTATIONS = [
     from: "${(!cj.selecting && typeof certsLineHTML === 'function') ?",
     to:   "${(!cj.selecting) ?",
     why:  "V184 — R93 (129g)",
+  },
+  // ---- V185 (R94): the office gives out jobs. Group 130 + M3088–M3170. ----
+  {
+    name: "M3088 (V185) odd rows are kept",
+    file: "assign.js",
+    from: "|| typeof r.j !== 'string' || !safeId(r.j)) return null;",
+    to:   "|| typeof r.j !== 'string') return null;",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3089 (V185) a row with no client is kept",
+    file: "assign.js",
+    from: "if (!c || !s || !Number.isInteger(r.v)) return null;",
+    to:   "if (!Number.isInteger(r.v)) return null;",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3090 (V185) a bad version is kept",
+    file: "assign.js",
+    from: "if (!c || !s || !Number.isInteger(r.v)) return null;",
+    to:   "if (!c || !s) return null;",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3091 (V185) an odd date is shown",
+    file: "assign.js",
+    from: "d: /^\\d{4}-\\d{2}-\\d{2}$/.test(r.d || '') ? r.d : ''",
+    to:   "d: r.d || ''",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3092 (V185) another account's are shown",
+    file: "assign.js",
+    from: "if (!rec.u || rec.u !== businessLoad().u) return [];",
+    to:   "if (!rec.u) return [];",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3093 (V185) shown after leaving",
+    file: "assign.js",
+    from: "rec.rows.filter(r => orgs.has(r.o) && !here.has(r.j))",
+    to:   "rec.rows.filter(r => !here.has(r.j))",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3094 (V185) still listed once opened",
+    file: "assign.js",
+    from: "rec.rows.filter(r => orgs.has(r.o) && !here.has(r.j))",
+    to:   "rec.rows.filter(r => orgs.has(r.o))",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3095 (V185) shown in a tutorial",
+    file: "assign.js",
+    from: "if (typeof businessList !== 'function' || (typeof _tut !== 'undefined' && _tut)) return [];",
+    to:   "if (typeof businessList !== 'function') return [];",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3096 (V185) read without its stamp",
+    file: "assign.js",
+    from: "c.rpc('assigned_mine', { have: mine ? old.stamp : '' })",
+    to:   "c.rpc('assigned_mine', { have: '' })",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3097 (V185) a failed read empties it",
+    file: "assign.js",
+    from: "    if (!d || typeof d !== 'object') return false;\n    let news",
+    to:   "    if (!d || typeof d !== 'object') { _assignKeep({ u: uid, stamp: '', rows: [], seen: {} }); return false; }\n    let news",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3098 (V185) seen forgotten at each read",
+    file: "assign.js",
+    from: "seen: now.u === uid ? now.seen : {} });\n      news",
+    to:   "seen: {} });\n      news",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3099 (V185) a started one counts as waiting",
+    file: "assign.js",
+    from: "assignGiven(sess) && !sess.given.s && !(sess.items || []).length",
+    to:   "assignGiven(sess) && !(sess.items || []).length",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3100 (V185) one with items counts as waiting",
+    file: "assign.js",
+    from: "assignGiven(sess) && !sess.given.s && !(sess.items || []).length",
+    to:   "assignGiven(sess) && !sess.given.s",
+    why:  "V185 — R94 (130f)",
+  },
+  {
+    name: "M3101 (V185) an ordinary job is started",
+    file: "assign.js",
+    from: "  if (!assignGiven(sess) || sess.given.s) return;",
+    to:   "  if (sess.given && sess.given.s) return; sess.given = sess.given || {};  sess.given.o = sess.given.o || sess.date;",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3102 (V185) started again at each item",
+    file: "assign.js",
+    from: "  if (!assignGiven(sess) || sess.given.s) return;",
+    to:   "  if (!assignGiven(sess)) return;",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3103 (V185) the test date stays the day it was opened",
+    file: "assign.js",
+    from: "  if (!keepDate && sess.date === sess.given.o) sess.date = todayISO();\n",
+    to:   "",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3104 (V185) a date the engineer set is overwritten",
+    file: "assign.js",
+    from: "if (!keepDate && sess.date === sess.given.o)",
+    to:   "if (!keepDate)",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3105 (V185) an import changes the date",
+    file: "assign.js",
+    from: "if (!keepDate && sess.date === sess.given.o)",
+    to:   "if (sess.date === sess.given.o)",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3106 (V185) taken from under them on the test screen",
+    file: "assign.js",
+    from: "if (!assignWaiting(s) || (s.id === state.activeId && state.view !== 'sessions')) continue;",
+    to:   "if (!assignWaiting(s)) continue;",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3107 (V185) a started one comes off",
+    file: "assign.js",
+    from: "if (!assignWaiting(s) || (s.id === state.activeId && state.view !== 'sessions')) continue;",
+    to:   "if (!assignGiven(s) || (s.id === state.activeId && state.view !== 'sessions')) continue;",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3108 (V185) a cancelled one stays",
+    file: "assign.js",
+    from: "    if (!r) { off.push(s); continue; }",
+    to:   "    if (!r) continue;",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3109 (V185) the office's change is put in again each time",
+    file: "assign.js",
+    from: "    if (r.v === s.given.v) continue;\n",
+    to:   "",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3110 (V185) the office's change never goes in",
+    file: "assign.js",
+    from: "    _assignInto(s, r);\n",
+    to:   "",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3111 (V185) its new number is left out",
+    file: "assign.js",
+    from: "  if (r.f) Object.assign(s, _assignNumber(r.f));\n",
+    to:   "",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3112 (V185) taken off without a word",
+    file: "assign.js",
+    from: "    showToast(off.length === 1 ?",
+    to:   "    void (off.length === 1 ?",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3113 (V185) the open job left pointing at nothing",
+    file: "assign.js",
+    from: "    if (off.some(s => s.id === state.activeId)) state.activeId = null;\n",
+    to:   "",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3114 (V185) the other phone's copy replaces real work",
+    file: "assign.js",
+    from: "  if (!assignWaiting(s)) return false;\n  state.sessions",
+    to:   "  if (!s) return false;\n  state.sessions",
+    why:  "V185 — R94 (130f)",
+  },
+  {
+    name: "M3115 (V185) noughts in front are lost",
+    file: "assign.js",
+    from: "startPad: assetPadFromInput(digits) };",
+    to:   "startPad: 0 };",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3116 (V185) the letters in front are lost",
+    file: "assign.js",
+    from: "return { prefix: p.prefix, startNumber",
+    to:   "return { prefix: '', startNumber",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3117 (V185) a number past counting is taken",
+    file: "assign.js",
+    from: "return /\\d{13,}$/.test(",
+    to:   "return /\\d{99,}$/.test(",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3118 (V185) the bin deletes one not started",
+    file: "assign.js",
+    from: "  if (!assignWaiting(sess)) return false;\n  openConfirmSheet",
+    to:   "  return false;\n  openConfirmSheet",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3119 (V185) the bin puts back a started one",
+    file: "assign.js",
+    from: "  if (!assignWaiting(sess)) return false;\n  openConfirmSheet",
+    to:   "  if (!assignGiven(sess)) return false;\n  openConfirmSheet",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3120 (V185) put back only in name",
+    file: "assign.js",
+    from: "      assignYield(sess.id);\n",
+    to:   "",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3121 (V185) New never shown",
+    file: "assign.js",
+    from: "const tag = !seen[r.id] ? 'New'",
+    to:   "const tag = false ? 'New'",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3122 (V185) Changed never shown",
+    file: "assign.js",
+    from: "(seen[r.id] !== r.v ? 'Changed' : '')",
+    to:   "''",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3123 (V185) looked at, still New",
+    file: "assign.js",
+    from: "{ seen: Object.assign({}, rec.seen, { [r.id]: r.v }) }",
+    to:   "{}",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3124 (V185) the note as markup",
+    file: "assign.js",
+    from: "id=\"assign-note-text\">${escapeHTML(r.n)}",
+    to:   "id=\"assign-note-text\">${r.n}",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3125 (V185) started though its plan has ended",
+    file: "assign.js",
+    from: "  if (typeof planGate === 'function' && !planGate({ businessId: r.o })) return false;\n",
+    to:   "",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3126 (V185) a new id, not the row's",
+    file: "assign.js",
+    from: "    id: r.j, name:",
+    to:   "    id: newId(), name:",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3127 (V185) the wrong business",
+    file: "assign.js",
+    from: "  if (!def || def.id !== r.o) s.businessId = r.o;\n",
+    to:   "",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3128 (V185) the main business named too",
+    file: "assign.js",
+    from: "  if (!def || def.id !== r.o) s.businessId = r.o;",
+    to:   "  s.businessId = r.o;",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3129 (V185) the preset isn't picked",
+    file: "assign.js",
+    from: "  if (kit && r.p) kitPick(kit, r.p);",
+    to:   "  if (false) kitPick(kit, r.p);",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3130 (V185) a field New job writes is missing",
+    file: "assign.js",
+    from: "certNo: '', userId: null,",
+    to:   "certNo: '',",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3131 (V185) the note goes in the printed notes",
+    file: "assign.js",
+    from: "items: [], locked: false, notes: '',",
+    to:   "items: [], locked: false, notes: r.n,",
+    why:  "V185 — R94 (130g)",
+  },
+  {
+    name: "M3132 (V185) the Overview's note as markup",
+    file: "assign.js",
+    from: "site-notes-text-full\">${escapeHTML(n)}</span><span",
+    to:   "site-notes-text-full\">${n}</span><span",
+    why:  "V185 — R94 (130g)",
+  },
+  {
+    name: "M3133 (V185) the office never sees the note",
+    file: "assign.js",
+    from: "(n ? `<li>Note to the engineer: ${escapeHTML(n)}</li>` : '')",
+    to:   "''",
+    why:  "V185 — R94 (130g)",
+  },
+  {
+    name: "M3134 (V185) signed out still offered",
+    file: "assign.js",
+    from: "typeof syncActive === 'function' && syncActive() && typeof cloudScopeChoices",
+    to:   "typeof cloudScopeChoices",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3135 (V185) the page opens on no business chosen before",
+    file: "assign.js",
+    from: "  if (list.some(b => b.id === st.org)) return st.org;\n",
+    to:   "",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3136 (V185) the list read without its stamp",
+    file: "assign.js",
+    from: "c.rpc('assigned_list', { o: org, have: held })",
+    to:   "c.rpc('assigned_list', { o: org, have: '' })",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3137 (V185) a failed list called empty",
+    file: "assign.js",
+    from: "  if (!x.ok) return out.join('');\n",
+    to:   "",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3138 (V185) planned before it has been read",
+    file: "assign.js",
+    from: "  if (!x.ok) { showToast(",
+    to:   "  if (false) { showToast(",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3139 (V185) no SQL isn't named",
+    file: "assign.js",
+    from: "if (/(assign_save|assign_cancel|assigned_list|assigned_mine)/.test(s) &&",
+    to:   "if (false &&",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3140 (V185) a started one can be opened to change",
+    file: "assign.js",
+    from: "    return r.st ? `<div class",
+    to:   "    return false ? `<div class",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3141 (V185) late isn't said",
+    file: "assign.js",
+    from: "const late = !r.st && r.d && r.d < today",
+    to:   "const late = false",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3142 (V185) a client alone will do",
+    file: "assign.js",
+    from: "  if (!d.c || !d.s) return",
+    to:   "  if (!d.c) return",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3143 (V185) a second try is a second job",
+    file: "assign.js",
+    from: "entry: v.id, seen: v.v, d }",
+    to:   "entry: _placesNewId(), seen: v.v, d }",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3144 (V185) the version isn't sent",
+    file: "assign.js",
+    from: "entry: v.id, seen: v.v, d }",
+    to:   "entry: v.id, seen: 0, d }",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3145 (V185) a preset it can't show is wiped",
+    file: "assign.js",
+    from: "el('as-preset').value : v.p,",
+    to:   "el('as-preset').value : '',",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3146 (V185) the answer isn't put on the page",
+    file: "assign.js",
+    from: "    x.rows = x.rows.filter(q => q.id !== row.id).concat([row])",
+    to:   "    x.rows = x.rows.filter(q => q.id !== row.id)",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3147 (V185) a new place isn't learned",
+    file: "assign.js",
+    from: "placesLearn(v.o, row.c, row.s);",
+    to:   "void 0;",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3148 (V185) one given to myself waits",
+    file: "assign.js",
+    from: "    if (row.u === _bizUid() || v.u === _bizUid()) _biz",
+    to:   "    if (false) _biz",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3149 (V185) asks with no signal",
+    file: "assign.js",
+    from: "  if (_bizOffline()) return Promise.resolve(_assignSay(",
+    to:   "  if (false) return Promise.resolve(_assignSay(",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3150 (V185) a refusal closes the sheet",
+    file: "assign.js",
+    from: "    me.label();\n    const t = _assignErr(e);",
+    to:   "    me.close();\n    const t = _assignErr(e);",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3151 (V185) theirs isn't read after a clash",
+    file: "assign.js",
+    from: "    if (/patgo_assign_(started|gone|stale|who)/.test(t)) assignListRead();",
+    to:   "    if (false) assignListRead();",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3152 (V185) Cancel doesn't ask",
+    file: "assign.js",
+    from: "  me.close();\n  openConfirmSheet({\n    title: 'Cancel this job?',",
+    to:   "  me.close(); _bizCall('assign_cancel', { o: v.o, entry: v.id }, '');\n  openConfirmSheet({\n    title: 'Cancel this job?',",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3153 (V185) cancelled, still on the page",
+    file: "assign.js",
+    from: "      x.rows = x.rows.filter(q => q.id !== v.id); x.stamp = '';\n",
+    to:   "",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3154 (V185) an empty one is sent",
+    file: "sync.js",
+    from: "    && !(typeof assignWaiting === 'function' && assignWaiting(s)));\n}",
+    to:   "    );\n}",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3155 (V185) swapped under them on the test screen",
+    file: "sync.js",
+    from: "      if (id === state.activeId && state.view === 'entry') { blocked = true; return; }\n      assignYield(id);",
+    to:   "      assignYield(id);",
+    why:  "V185 — R94 (130f)",
+  },
+  {
+    name: "M3156 (V185) the empty one stands",
+    file: "sync.js",
+    from: "      assignYield(id);\n    }",
+    to:   "    }",
+    why:  "V185 — R94 (130f)",
+  },
+  {
+    name: "M3157 (V185) the first item doesn't start it",
+    file: "session.js",
+    from: "  if (typeof assignStarted === 'function') assignStarted(sess);",
+    to:   "  if (false) assignStarted(sess);",
+    why:  "V185 — R94 (130d)",
+  },
+  {
+    name: "M3158 (V185) the bin doesn't ask it",
+    file: "session.js",
+    from: "  if (typeof assignDeleteStop === 'function' && assignDeleteStop(s)) return;",
+    to:   "  if (false) return;",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3159 (V185) the unlocked reminder nags about it",
+    file: "session.js",
+    from: "    && !(typeof assignWaiting === 'function' && assignWaiting(s))   // V185",
+    to:   "    // V185",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3160 (V185) never read with the businesses",
+    file: "business.js",
+    from: "(typeof assignRead === 'function' ? assignRead(c, uid).then(() => ok, () => ok) : ok)",
+    to:   "ok",
+    why:  "V185 — R94 (130e)",
+  },
+  {
+    name: "M3161 (V185) a refusal in the general words",
+    file: "business.js",
+    from: "  if (given) return given;\n",
+    to:   "",
+    why:  "V185 — R94 (130b)",
+  },
+  {
+    name: "M3162 (V185) below New job",
+    file: "render-core.js",
+    from: "      ${givenGroup}\n      ${newForm}",
+    to:   "      ${newForm}\n      ${givenGroup}",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3163 (V185) called empty with a job waiting",
+    file: "render-core.js",
+    from: "const given = typeof assignMine === 'function' && assignMine().length > 0;",
+    to:   "const given = false;",
+    why:  "V185 — R94 (130c)",
+  },
+  {
+    name: "M3164 (V185) the page needs it",
+    file: "render-core.js",
+    from: "(typeof renderPlannedJobs === 'function' && assignChoices().length) ?",
+    to:   "(assignChoices().length) ?",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3165 (V185) the page for anyone",
+    file: "render-core.js",
+    from: "(typeof renderPlannedJobs === 'function' && assignChoices().length) ?",
+    to:   "(typeof renderPlannedJobs === 'function') ?",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3166 (V185) no line before the list is read",
+    file: "render-review.js",
+    from: "${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${msg}",
+    to:   "${msg}",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3167 (V185) the line while ticking",
+    file: "render-review.js",
+    from: "(!cj.selecting && typeof assignLineHTML === 'function')",
+    to:   "(typeof assignLineHTML === 'function')",
+    why:  "V185 — R94 (130a)",
+  },
+  {
+    name: "M3168 (V185) the note while selecting items",
+    file: "render-review.js",
+    from: "(!state.selectionMode && typeof assignOverviewHTML === 'function')",
+    to:   "(typeof assignOverviewHTML === 'function')",
+    why:  "V185 — R94 (130g)",
+  },
+  {
+    name: "M3169 (V185) Reset leaves them",
+    file: "reset.js",
+    from: "  ['ASSIGN_KEY', ASSIGN_KEY, 'work'],",
+    to:   "  ['ASSIGN_KEY', ASSIGN_KEY, 'account'],",
+    why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3170 (V185) not precached",
+    file: "sw.js",
+    from: "  './assign.js',         // V185\n",
+    to:   "",
+    why:  "V185 — R94 (130h)",
   },
 ];
 
