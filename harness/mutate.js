@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V185';",   // V185: re-aimed.
+    from: "const APP_VERSION = 'V186';",   // V186: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V183</strong> &middot; December 2026</p>',   // V185: re-aimed.
+    from: '        <p><strong>V184</strong> &middot; December 2026</p>',   // V186: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>The office can give out jobs.</strong>",   // V185: re-aimed.
+    from: "<li><strong>Several engineers on one site, in one go.</strong>",   // V186: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (130h)",
+    why:  "11A: the welcome says plainly what changed on screen (131f)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V185';",   // V185: re-aimed.
+    from: "const WELCOME_VERSION = 'V186';",   // V186: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (130h)",
+    why:  "What's new is rolled on a feature release (131f)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "under Jobs for you.</li>",   // V185: re-aimed.
+    from: "together under the site.</li>",   // V186: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (130h)",
+    why:  "one line (131f)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "can plan a job and give it to an engineer",   // V184: re-aimed.
+    from: "Planning a job for several engineers at one site",   // V186: re-aimed (V185's moves to M1259, V184's to M1238).
     to:   "Better",
-    why:  "the About page must say what changed in this version (130h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (131f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "can go on one combined certificate. The Owner",   // V185: re-aimed at V183's, the oldest now.
+    from: "Every certificate is in one place",   // V186: re-aimed at V184's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (128h)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (129g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Every certificate is in one place",   // V184: re-aimed at V183's.
+    from: "can plan a job and give it to an engineer",   // V186: re-aimed at V185's.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (129g)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (130h)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v185-2';",   // V185: re-aimed (130h).
+    from: "const CACHE_VERSION = 'pat-v186';",   // V186: re-aimed (131f).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (130h)",
+    why:  "a release needs its cache bump or phones never get it (131f)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -22150,14 +22150,14 @@ const MUTATIONS = [
     file: "assign.js",
     from: "  if (!d.c || !d.s) return",
     to:   "  if (!d.c) return",
-    why:  "V185 — R94 (130b)",
+    why:  "V185 — R94 (131a — V186: a new plan checks in _assignSaveNew, M3201)",
   },
   {
     name: "M3143 (V185) a second try is a second job",
     file: "assign.js",
     from: "entry: v.id, seen: v.v, d }",
     to:   "entry: _placesNewId(), seen: v.v, d }",
-    why:  "V185 — R94 (130b)",
+    why:  "V185 — R94 (131a — V186: a new plan's retry is M3183)",
   },
   {
     name: "M3144 (V185) the version isn't sent",
@@ -22185,14 +22185,14 @@ const MUTATIONS = [
     file: "assign.js",
     from: "placesLearn(v.o, row.c, row.s);",
     to:   "void 0;",
-    why:  "V185 — R94 (130b)",
+    why:  "V185 — R94 (131a — V186: a new plan's is M3202)",
   },
   {
     name: "M3148 (V185) one given to myself waits",
     file: "assign.js",
     from: "    if (row.u === _bizUid() || v.u === _bizUid()) _biz",
     to:   "    if (false) _biz",
-    why:  "V185 — R94 (130b)",
+    why:  "V185 — R94 (131a — V186: a new plan's is M3192)",
   },
   {
     name: "M3149 (V185) asks with no signal",
@@ -22396,6 +22396,181 @@ const MUTATIONS = [
     from: "client: r.c, date: '', photos: 0,",
     to:   "client: r.c, date: r.d, photos: 0,",
     why:  "V185.2 (130a)",
+  },  // ---- V186 (R95 — 1A 2A): several engineers on one site. Group 131 + M3178–M3202. ----
+  {
+    name: "M3178 (V186) a new plan gets the single choice",
+    file: "assign.js",
+    from: "  const who = r ? `<label class=\"label\" for=\"as-who\">Who</label>",
+    to:   "  const who = true ? `<label class=\"label\" for=\"as-who\">Who</label>",
+    why:  "V186 — R95 (131a)",
+  },
+  {
+    name: "M3179 (V186) a tick doesn't show their number box",
+    file: "assign.js",
+    from: "  if (box) box.hidden = !b.checked;",
+    to:   "  if (box) box.hidden = true;",
+    why:  "V186 — R95 (131a)",
+  },
+  {
+    name: "M3180 (V186) the To assign number isn't carried to the first person",
+    file: "assign.js",
+    from: "{ box.value = all.value; all.value = ''; }",
+    to:   "{ all.value = ''; }",
+    why:  "V186 — R95 (131a)",
+  },
+  {
+    name: "M3181 (V186) the number isn't carried back to To assign",
+    file: "assign.js",
+    from: "{ all.value = box.value; box.value = ''; }",
+    to:   "{ box.value = ''; }",
+    why:  "V186 — R95 (131a)",
+  },
+  {
+    name: "M3182 (V186) several ticked: the button says one",
+    file: "assign.js",
+    from: "(n > 1 ? `Give one to each (${n})` :",
+    to:   "(n > 1 ? 'Give it to them' :",
+    why:  "V186 — R95 (131a)",
+  },
+  {
+    name: "M3183 (V186) try again makes a new planned job",
+    file: "assign.js",
+    from: "  if (!me.ids[key]) { me.ids[key] =",
+    to:   "  if (true) { me.ids[key] =",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3184 (V186) try again sends the saved ones again",
+    file: "assign.js",
+    from: "  const todo = jobs.filter(j => !me.done[j.u]);",
+    to:   "  const todo = jobs;",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3185 (V186) a fault doesn't stop the rest",
+    file: "assign.js",
+    from: "  const step = (i) => i >= todo.length || fault ?",
+    to:   "  const step = (i) => i >= todo.length ?",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3186 (V186) everyone gets the same first number",
+    file: "assign.js",
+    from: "f: todo[i].f, n: base.n }",
+    to:   "f: todo[0].f, n: base.n }",
+    why:  "V186 — R95 (131b)",
+  },
+  {
+    name: "M3187 (V186) a saved tick can be changed",
+    file: "assign.js",
+    from: "      b.disabled = true;\n      const f =",
+    to:   "      const f =",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3188 (V186) a saved one isn't marked",
+    file: "assign.js",
+    from: "if (tag) tag.hidden = false;",
+    to:   "if (tag) tag.hidden = true;",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3189 (V186) half saved: who has one isn't said",
+    file: "assign.js",
+    from: "return _assignSay(`Saved for ${names(got).join(', ')}. Not yet for",
+    to:   "return _assignSay(`Not yet for",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3190 (V186) several asks with no signal",
+    file: "assign.js",
+    from: "  if (offline) return Promise.resolve(",
+    to:   "  if (false) return Promise.resolve(",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3191 (V186) several: the toast says one",
+    file: "assign.js",
+    from: "showToast(jobs.length > 1 ? `Given to ${jobs.length} engineers` :",
+    to:   "showToast(jobs.length > 1 ? 'Saved' :",
+    why:  "V186 — R95 (131b)",
+  },
+  {
+    name: "M3192 (V186) given to myself among several: not read onto this phone",
+    file: "assign.js",
+    from: "  if (got.some(j => j.u === mine)) _bizClient()",
+    to:   "  if (false) _bizClient()",
+    why:  "V186 — R95 (131b)",
+  },
+  {
+    name: "M3193 (V186) half saved, refused: theirs isn't read",
+    file: "assign.js",
+    from: "    if (/patgo_assign_(started|gone|stale|who)/.test(_assignErr(fault))) assignListRead();",
+    to:   "    if (false) assignListRead();",
+    why:  "V186 — R95 (131c)",
+  },
+  {
+    name: "M3194 (V186) a site's group goes by its spelling",
+    file: "assign.js",
+    from: ".replace(/\\s+/g, ' ').trim().toLowerCase()).concat([r.d || ''])",
+    to:   ".trim()).concat([r.d || ''])",
+    why:  "V186 — R95 (131d)",
+  },
+  {
+    name: "M3195 (V186) a site's group ignores the day",
+    file: "assign.js",
+    from: ".concat([r.d || '']).join(",
+    to:   ".concat([]).join(",
+    why:  "V186 — R95 (131d)",
+  },
+  {
+    name: "M3196 (V186) one job alone is a group",
+    file: "assign.js",
+    from: "  for (const g of by.values()) { if (g.length > 1)",
+    to:   "  for (const g of by.values()) { if (g.length > 0)",
+    why:  "V186 — R95 (131d)",
+  },
+  {
+    name: "M3197 (V186) a group's card doesn't say who",
+    file: "assign.js",
+    from: "escapeHTML(inGroup ? who : r.s)",
+    to:   "escapeHTML(r.s)",
+    why:  "V186 — R95 (131d)",
+  },
+  {
+    name: "M3198 (V186) a group doesn't say how many started",
+    file: "assign.js",
+    from: "people ? `${started} started` : ''",
+    to:   "''",
+    why:  "V186 — R95 (131d)",
+  },
+  {
+    name: "M3199 (V186) a grouped job is listed twice",
+    file: "assign.js",
+    from: "  const lone = alone.filter(r => !r.st);",
+    to:   "  const lone = x.rows.filter(r => !r.st);",
+    why:  "V186 — R95 (131d)",
+  },
+  {
+    name: "M3200 (V186) a hidden box's heading still shows",
+    file: "styles.css",
+    from: ".assign-sheet [hidden] { display: none !important; }",
+    to:   ".assign-sheet [hidden] { }",
+    why:  "V186 — found looking at 320 px (131a)",
+  },
+  {
+    name: "M3201 (V186) a new plan with a client alone will do",
+    file: "assign.js",
+    from: "  if (!base.c || !base.s) return",
+    to:   "  if (!base.c) return",
+    why:  "V186 — R95 (130b)",
+  },
+  {
+    name: "M3202 (V186) a new plan's new place isn't learned",
+    file: "assign.js",
+    from: "placesLearn(v.o, base.c, base.s);",
+    to:   "void 0;",
+    why:  "V186 — R95 (131b)",
   },
 ];
 
