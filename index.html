@@ -135,6 +135,9 @@
   <!-- V183: the combined certificate. Optional subsystem (MAP rule 6): every call into it is
        typeof-guarded; without it, ordinary certificates only. After report.js and sign.js. -->
   <script src="combine.js"></script>
+  <!-- V184: the Certificates page. Optional subsystem (MAP rule 6): every call into it is
+       typeof-guarded; without it the Cloud tab has no Certificates line. After combine.js. -->
+  <script src="certs.js"></script>
   <!-- v65: HID barcode scanner. Placed with the other input-handling files and
        AFTER the render files, because a scan writes into fields those render —
        and before events.js/dispatch.js purely so the three document-level
