@@ -367,7 +367,7 @@ module.exports = async function () {
     t.ok(at('sign.js') < at('combine.js') && at('report.js') < at('combine.js') && at('combine.js') < at('scanner.js'), 'after report.js and sign.js, before the input files');
     t.includes(read('combine.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     const help = read('render-help.js');
-    t.includes(help, 'can go on one combined certificate. The Owner', 'About: V183’s line');
+    t.excludes(help, '<strong>V183</strong> &middot;', 'About: V183 rolled off at V186');
     // Without it: the look, the Overview and an ordinary certificate all work.
     const none = freshApp({ skip: ['combine.js'], tolerateLoadErrors: true });
     none.run("state.newForm = { name: '', site: 'S1', engineer: 'A', prefix: '', startNo: '1', show: true, clientId: '', siteId: '' }; createSession(); openSession(state.sessions[0].id); state.view = 'overview'; render();");

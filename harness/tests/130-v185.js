@@ -85,7 +85,15 @@ async function mine(srv, list) {
   app.run("state.jobsTab = 'phone'; state.view = 'sessions'; render()");
   return app;
 }
-function fill(app, v) { for (const k of ['who', 'client', 'site', 'date', 'first', 'note']) { const e = el(app, 'as-' + k); if (e) e.value = v[k] || ''; } }
+// V186: a new plan ticks people (one first-number box each); a planned one keeps the single choice.
+function fill(app, v) {
+  const people = app.run('_assignSheet && _assignSheet.new ? JSON.stringify(_assignSheet.people) : ""');
+  for (const k of ['who', 'client', 'site', 'date', 'first', 'note']) {
+    if (people && k === 'who') { for (const u of JSON.parse(people)) el(app, 'as-who-' + u).checked = u === v.who; continue; }
+    if (people && k === 'first' && v.who) { el(app, 'as-first-' + v.who).value = v.first || ''; continue; }
+    const e = el(app, 'as-' + k); if (e) e.value = v[k] || '';
+  }
+}
 async function save(app, v) { if (v) fill(app, v); const r = await app.fn('assignSave')(); await tick(3); return r; }
 const given = (n, x) => row(n, Object.assign({ o: TWO, u: O.id, b: 'Cath' }, x));
 const job = (app, j) => app.run(`JSON.stringify(state.sessions.find(s => s.id === ${J(j)}) || null)`);
@@ -149,12 +157,12 @@ module.exports = async function () {
     const srv = cloud([row(1, { d: '2026-12-22', p: id(77) })]), app = await planned(srv);
     tap(app, 'assign-edit', '');
     t.eq(el(app, 'as-save').textContent, 'Save to To assign', 'nobody chosen: the button says where it goes');
-    t.includes(sheet(app), 'Nobody yet (To assign)', 'nobody is a choice'); t.includes(sheet(app), 'Olive (you)', 'yourself too');
+    t.includes(sheet(app), 'Tick nobody to keep it under To assign', 'nobody is a choice'); t.includes(sheet(app), 'Olive (you)', 'yourself too');
     t.excludes(sheet(app), 'as-preset', 'no shared presets: not asked'); t.excludes(sheet(app), 'id="as-cancel"', 'a new one: no Cancel');
     t.eq(J([await save(app, {}), say(app), await save(app, { client: 'A' }), say(app), await save(app, { site: 'B' }), say(app)]), J([false, 'Enter a client and a site.', false, 'Enter a site.', false, 'Enter a client.']), 'a client and a site are needed');
     await save(app, { client: 'A', site: 'B', first: '1234567890123' }); t.includes(say(app), 'too long', 'a number past counting');
     t.eq(srv.said('assign_save').length, 0, '…none of those asked the cloud');
-    el(app, 'as-who').value = ED; el(app, 'as-who').dispatchEvent({ type: 'change' }); t.eq(el(app, 'as-save').textContent, 'Give it to them', 'someone chosen: the button says so');
+    el(app, 'as-who-' + ED).checked = true; el(app, 'as-who-' + ED).dispatchEvent({ type: 'change' }); t.eq(el(app, 'as-save').textContent, 'Give it to them', 'someone chosen: the button says so');
     const reads = srv.said('assigned_list').length;
     srv.fail.assign_save = 'dead';
     t.eq(await save(app, { who: ED, client: ' Bee  Ltd ', site: 'Dock', date: '2026-12-23', first: 'BT-0100', note: 'Ask for Dave\nGate 12' }), false, 'the answer never came');
@@ -324,7 +332,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 130h */
-  await t.group('130h — stored; damaged rows; the SQL in step; release V185, optional', async () => {
+  await t.group('130h — stored; damaged rows; the SQL in step; V185’s About line, optional (V186: the release checks → 131f)', async () => {
     const srv = cloud([], [given(1), null, { id: 'x' }, given(2, { c: '' }), given(3, { j: 'a b' }), given(4, { v: '1' }), given(5, { d: 'soon', p: 5, n: 7 })]), app = await mine(srv);
     t.eq(app.run('JSON.stringify(assignMine().map(r => [r.s, r.d, r.p, r.n]))'), J([['Unit 1', '', '', ''], ['Unit 5', '', '', '']]), 'anything PATGo couldn’t have made is dropped');
     for (const bad of ['{', '5', '[]', '{"u":1,"rows":5}']) { app.storage.setItem('pat:assigned', bad); t.eq(app.run('assignMine().length'), 0, `damaged (${bad}): none, no crash`); }
@@ -339,15 +347,12 @@ module.exports = async function () {
     t.ok(block.length > 10000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
     for (let k = 1; k <= 7; k++) t.ok(new RegExp('^select ' + k + ', ', 'm').test(mig), `self-check A${k}`);
     t.includes(read('supabase/isolation-test.sql'), "array['49a|", 'isolation 49a');
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V185V185', 'APP_VERSION, and What’s new rolled (a feature release)');
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
-    t.includes(sw, "const CACHE_VERSION = 'pat-v185-2';", 'cache key pat-v185-2 (a hotfix: APP_VERSION stays)'); t.includes(sw, "  './assign.js',         // V185", 'assign.js precached');
+    t.includes(sw, "  './assign.js',         // V185", 'assign.js precached');
     t.ok(at('kit.js') < at('assign.js') && at('assign.js') < at('scanner.js'), 'after places.js and kit.js, before the input files');
     t.includes(read('assign.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>The office can give out jobs.</strong>', '…this one'); t.includes(copy, 'under Jobs for you.</li>', '…to its end');
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V185', 'V184', 'V183']), 'About: three versions'); t.includes(help, 'can plan a job and give it to an engineer', 'About: V185’s line');
+    t.includes(help, 'can plan a job and give it to an engineer', 'About: V185’s line');
     const none = freshApp({ skip: ['assign.js'], tolerateLoadErrors: true });
     none.run("syncActive = () => true; _cloudReset(); state.cloudJobs.ok = true; state.jobsTab = 'cloud'; state.view = 'plannedJobs'; render()");
     t.includes(none.doc.getElementById('app').innerHTML, 'cloud-tab', 'without assign.js: the Cloud tab, with no line'); t.excludes(none.doc.getElementById('app').innerHTML, 'assign-line', '…none');
@@ -355,3 +360,4 @@ module.exports = async function () {
     t.eq(none.run('activeSession().items.length'), 1, '…and jobs are made and tested as ever');
   });
 };
+module.exports.kit = { cloud, phone, planned, mine, fill, save, row, given, id, day, say, sheet, part, el, all, html, LEFT };   // V186: group 131 uses the same team and cloud
