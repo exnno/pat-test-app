@@ -625,3 +625,5 @@ module.exports = async function () {
     t.includes(read('business.js'), "// V168: each of my businesses' own plan", 'business.js names V168');
   });
 };
+// V182.1: 127 drives the same server and phone.
+module.exports.kit = { fakeServer, signedIn, setPlans, job, closeSheets, sheetText, until, json, UID, OWN, TEAM, ACTIVE };

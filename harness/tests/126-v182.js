@@ -387,7 +387,7 @@ module.exports = async function run() {
     const mig = read('supabase/v182-signatures.sql'), end = '-- ================================================================ end V182\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V182\n'), mig.indexOf(end) + end.length);
     t.ok(block.length > 2000, 'the migration has its definitions');
-    t.ok(read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets them byte for byte, as schema.sql’s last section');
+    t.ok(read('supabase/schema.sql').includes(block.trimEnd()), 'a new project gets them byte for byte, in schema.sql (V182.1: no longer its last section — 127g)');
     t.includes(block, "where m.user_id = (select auth.uid()) and c.settings ->> 'signBy' = 'engineer'", 'only my businesses, only those switched on');
     t.includes(block, "public.patgo_safe_picture(doc -> 'sig' -> 'img')", 'a signature in a job is a picture');
     t.includes(block, '<= 20000', '…and a small one');
@@ -403,7 +403,7 @@ module.exports = async function run() {
     t.eq(rel.run('APP_VERSION'), 'V182', 'APP_VERSION V182');
     t.eq(rel.run('WELCOME_VERSION'), 'V182', 'What’s new rolled (a feature release)');
     const sw = read('sw.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v182';", 'cache key pat-v182');
+    t.includes(sw, "const CACHE_VERSION = 'pat-v182", 'cache key pat-v182 (V182.1: -1 — 127h)');
     t.includes(sw, "  './sign.js',           // V182", 'sign.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="simple.js"') < idx.indexOf('src="sign.js"') && idx.indexOf('src="sign.js"') < idx.indexOf('src="scanner.js"'), 'sign.js after simple.js, before the input files');

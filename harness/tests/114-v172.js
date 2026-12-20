@@ -321,7 +321,7 @@ module.exports = async function () {
       } else {
         await lookAt(a2, 'ZZO1');
         await until(() => a2.state().cloudLook && a2.state().cloudLook.jobOrg);
-        t.eq(J(a2.fn('cloudLookBinState')(a2.state().cloudLook)), J({ show: false, can: false, own: false, why: '' }), 'an Engineer in a team: not even their own team job');
+        t.eq(J(a2.fn('cloudLookBinState')(a2.state().cloudLook)), J({ show: true, can: true, own: true, why: '', ask: true }), 'an Engineer in a team: their own team job is asked about, never deleted (V182.1)');
       }
     }
     // A business of one: your own job there.

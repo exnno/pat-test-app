@@ -393,7 +393,7 @@ module.exports = async function () {
     t.ok(iso.indexOf("using seat0;") > iso.indexOf("['38c|"), '…after the last check');
     const biz = read('business.js');
     t.includes(biz, "    .then(() => c.rpc('delete_requests'))", 'the app reads delete_requests');
-    t.includes(biz, "  return _bizCall('ask_job_delete', { holder: look.user, job: String(look.id), org: look.org, reason: r },", 'ask_job_delete with exactly its arguments');
+    t.includes(biz, "  return _bizCall('ask_job_delete', { holder: look.user, job: String(look.id), org: look.org || look.jobOrg, reason: r },", 'ask_job_delete with exactly its arguments');
     t.includes(biz, "  return _bizCall('cancel_job_delete', { req: id },", 'cancel_job_delete');
     t.includes(biz, "  return _bizCall('refuse_job_delete', { req: id },", 'refuse_job_delete');
     t.includes(biz, "  Promise.resolve(c.rpc('delete_requests_told', { ids: fresh.map(w => w.id) })).catch(() => null);", 'delete_requests_told');
