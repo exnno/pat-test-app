@@ -138,6 +138,9 @@
   <!-- V184: the Certificates page. Optional subsystem (MAP rule 6): every call into it is
        typeof-guarded; without it the Cloud tab has no Certificates line. After combine.js. -->
   <script src="certs.js"></script>
+  <!-- V185: the office gives out jobs. Optional subsystem (MAP rule 6): every call into it is
+       typeof-guarded; without it nobody can give a job out or start one. After places.js and kit.js. -->
+  <script src="assign.js"></script>
   <!-- v65: HID barcode scanner. Placed with the other input-handling files and
        AFTER the render files, because a scan writes into fields those render —
        and before events.js/dispatch.js purely so the three document-level
