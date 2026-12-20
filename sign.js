@@ -114,7 +114,8 @@ function signLockAsk(sess, go) {
 
 // ---- drawing it ------------------------------------------------------------------------------
 // The certificate's own pad (render-core.js), for the person: state.signaturePadFor 'mine'.
-let _signGo = null;   // what waits for the signature: the lock
+let _signGo = null;   // what waits for the signature: the lock (V183: or a combined certificate)
+let _signNo = '';     // …and what to say if it's cancelled
 // Engineer & Tester holds a name being typed: a repaint puts it back, still unsaved.
 function _signRender() {
   const was = document.getElementById('settings-engineer');
@@ -123,8 +124,9 @@ function _signRender() {
   const now = typed === null ? null : document.getElementById('settings-engineer');
   if (now && now.value !== typed) now.value = typed;
 }
-function signPadOpen(go) {
+function signPadOpen(go, cancelled) {
   _signGo = typeof go === 'function' ? go : null;
+  _signNo = cancelled || 'The job isn’t locked yet';
   state.signatureError = '';
   state.signaturePadFor = 'mine';
   state.signaturePadOpen = true;
@@ -142,7 +144,7 @@ function _signPadShut() {
 function signPadCancel() {
   const go = _signPadShut();
   _signRender();
-  if (go) showToast('The job isn’t locked yet');
+  if (go) showToast(_signNo);
 }
 function signPadSave(canvas) {
   const img = signFromSource(canvas, canvas.width, canvas.height);

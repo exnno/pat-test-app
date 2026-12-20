@@ -1,4 +1,4 @@
-# PATGo — Code Map (V182)
+# PATGo — Code Map (V183)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2320,6 +2320,21 @@ boot, not by a departure, not in a duplicate. ⚠ SIGN_MAX_CHARS stays under the
 job stops a batch. ⚠ Never in a setup file. ⚠ A repaint of Engineer & Tester goes through `_signRender` (the name being typed).
 Harness 126; M2855–M2931.
 
+### combine.js (~549 ln) — the combined certificate — NEW V183 — OPTIONAL SUBSYSTEM
+Several locked jobs at one client and site, one certificate (R92). The button: render-review.js renderCloudLookBody →
+`combineLookHTML`; the sheet (memory only, `_combine`): `combineOpen`, `combineTap`, `_combinePaint`; `combineGo` → rpc
+`combine_save` (checks, numbers, writes on the jobs and ANSWERS WITH THEM — what prints is what was checked) → `combineMerge`
+(one job-shaped `session` with `combo`) → report.js buildReportDoc hands it to `combineBuildDoc`. Asset runs: `combineRuns`.
+Coupling: report.js (`_reportCloud.parts` → the photos of each job; `.combine` → `combineMade`; `_drawReportTop`,
+`_drawReportDetails`, `_drawReportFooter`, `_reportReadingCols` are SHARED with ordinary certificates); session.js
+`combinedAtMs` / `jobCombinedStale` (core, not here: the list rows and paperwork use them without it); sync.js
+`_SYNC_CLOUD_JOB_COLS` + `_syncComb`, `combined` in the both-changed SKIP; settings-actions.js cloudJobsModel (Needs
+certificate, search); sign.js signPadOpen(go, cancelled); business.js businessCertModeOrg / businessCertFetch.
+⚠ A job's `combined` {id, no, n, at, by, name, role} is written ONLY by the cloud; `at` = when the jobs were READ, so a
+correction while the preview is open still shows. ⚠ Its own certNo and reportAt are never touched (4A). ⚠ The SET of jobs is the
+certificate: same jobs, same number. ⚠ combineBuildDoc is synchronous and may build twice (a signature never alone).
+Harness 128; M2965–M3025.
+
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This
 file watches for bursts too fast to be human and routes the result. Burst state is
@@ -2559,10 +2574,13 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v183-combined-certificates.sql` (V183) — table `combined_certs` (closed), combine_list, combine_save, combine_made;
+  `_site_key` (capitals and spacing aside), `_combine_may`. Takes numbers from V170's counter under its row lock. Re-makes nothing.
+  Needs V170's, V171.1's, V172's. schema.sql's LAST section (harness 128g). Isolation 47a.
 - `supabase/v182-1-engineer-deletes.sql` (V182.1) — `job_drop`, `photos_drop` (an Engineer's deletes, settled one at a
   time, never an error); RE-MAKES `wipe_guard`, `can_wipe_photo_file` (V113's) and `ask_job_delete` (V173's: an Engineer
-  about their own) ⚠ re-running v113's or v173's file puts those back: run this one again after. schema.sql's last
-  section (127g). Isolation 46a.
+  about their own) ⚠ re-running v113's or v173's file puts those back: run this one again after. V183's section
+  follows it (127g). Isolation 46a.
 - `supabase/v182-signatures.sql` (V182) — business_signing (which of my businesses have the engineer sign); RE-MAKES
   `patgo_job_ok` (+ a job's `sig` is a small picture) ⚠ re-running v154's file puts the old one back: run this one again after.
   No table. Needs V154's and V170's. schema.sql's LAST section (harness 126i).

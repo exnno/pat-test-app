@@ -267,6 +267,14 @@ async function ensureReportPhotos(session) {
 // photo store; the encoded copies live in the report's photo cache, which the
 // next certificate replaces. One at a time (a phone, mobile data).
 async function _reportCloudPhotoRecords(cloud) {
+  // V183: a combined certificate — each job's, its items' ids as combineMerge made them.
+  if (cloud && Array.isArray(cloud.parts)) {
+    const all = [];
+    for (let k = 0; k < cloud.parts.length; k++) {
+      for (const r of await _reportCloudPhotoRecords({ holder: cloud.parts[k].holder, id: cloud.parts[k].id })) all.push({ itemId: `${k}:${r.itemId}`, blob: r.blob });
+    }
+    return all;
+  }
   if (!cloud || typeof syncCloudJobPhotos !== 'function' || typeof syncCloudLookPhoto !== 'function') return [];
   const list = await syncCloudJobPhotos(cloud.holder, cloud.id);
   if (!list || !list.ok || !list.photos.length) return [];
@@ -538,54 +546,11 @@ function _appendRemedialPages(doc, session, data, margin, headerRgb) {
   }
 }
 
-function buildReportDoc(session, photoData) {
-  const JsPDF = getJsPDF();
-  if (!JsPDF) throw new Error('PDF engine not loaded');
-  const rs = reportRs();
-
-  // v54: decide which reading columns this certificate needs BEFORE creating the
-  // doc, because the column count drives the page ORIENTATION (a detailed Class I
-  // job with every reading + notes is too wide for portrait). Reading columns are
-  // gated three ways (matching the CSV's emit rule): the feature must be ON
-  // (state.readingsEnabled), the report toggle must be ON (rs.showReadings), and
-  // some item must actually carry that reading — so a clean or readings-off job
-  // is byte-identical to v53 and stays portrait. polarity is Class I only and
-  // prints only when some Class I item has it ticked.
-  // V171: a job from the cloud — the engineer's readings print whatever this
-  // phone's own readings switch says (the office may never have turned it on).
-  const readingsOn = (jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;
-  const readingCols = [];
-  if (readingsOn) {
-    const has = (pred) => session.items.some(it => it.readings && pred(it.readings));
-    if (has(r => r.class)) readingCols.push({ header: 'Class', value: it => (it.readings && it.readings.class) || '' });
-    if (has(r => r.earth)) readingCols.push({ header: 'Earth Continuity (Ω)', value: it => (it.readings && it.readings.earth) || '' });
-    if (has(r => r.insulation)) readingCols.push({ header: 'Insulation Resistance (MΩ)', value: it => (it.readings && it.readings.insulation) || '' });
-    if (has(r => r.leakage)) readingCols.push({ header: 'Leakage (mA)', value: it => (it.readings && it.readings.leakage) || '' });
-    // Polarity (Class I only): a ticked box prints '✓', otherwise blank. The
-    // column appears only when at least one item actually recorded a tick.
-    if (has(r => r.polarity === true)) readingCols.push({ header: 'Polarity', value: it => (it.readings && it.readings.polarity === true) ? '✓' : '' });
-  }
-
-  // Base columns are Asset/Description/Location/Result (+ Notes if any). Once the
-  // reading columns push the total past a comfortable portrait count, render this
-  // certificate in landscape so nothing is cramped. Threshold of 6: the 4 base +
-  // Notes sit fine in portrait; any reading column beyond that tips to landscape.
-  const anyNotes = session.items.some(it => (it.notes || '').trim());
-  const baseColCount = 4 + (anyNotes ? 1 : 0);
-  const totalColCount = baseColCount + readingCols.length;
-  const orientation = (totalColCount > 6) ? 'landscape' : 'portrait';
-
-  const doc = new JsPDF({ unit: 'pt', format: 'a4', orientation, compress: true });
-  // V87 (5B): the PDF's own title. Without it, viewers and the print screen fall
-  // back to the file name or "Untitled". Plain hyphens, not dashes: PDF metadata
-  // is not reliably Unicode in every reader. Set here, inside the synchronous
-  // build (buildReportDoc must stay sync), from the job itself — so it is right
-  // even if the file is renamed in the preview.
-  try { doc.setProperties(reportDocProperties(session, rs)); } catch (e) {}
-  const pageW = doc.internal.pageSize.getWidth();
-  const margin = 40;
+// ---- V183: the parts every certificate shares — moved here from buildReportDoc, line for
+// line, so the combined certificate (combine.js) has the same top, details and footer.
+// The logo, company, title and its line. Returns where the details start.
+function _drawReportTop(doc, rs, margin, pageW) {
   let y = margin;
-
   // ----- Header band: logo (left) + company (right) -----
   let headerBottom = y;
   let logoRight = 0;   // V132: right edge of the drawn logo (0 = no logo drawn)
@@ -643,6 +608,135 @@ function buildReportDoc(session, photoData) {
   doc.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
   doc.line(margin, y, pageW - margin, y);
   y += 18;
+  return y;
+}
+
+// The label / value pairs, two to a row. The text size is the caller's (10pt).
+function _drawReportDetails(doc, detailPairs, margin, pageW, y) {
+  // Two-column label/value layout. The value is placed just after the label's
+  // measured width (min 96pt) so a long label like "Recommended retest" never
+  // overlaps its value, while short labels keep the values aligned.
+  // V119.1 (Peter, 3A): a value now wraps inside its OWN column. Before, it was
+  // drawn on one line with no width limit, so a long site name ran into the
+  // right-hand label, or off the page from the right column. Each value's width
+  // runs from its start to the end of its column (less a 10pt gap on the left
+  // column). A row is as tall as its tallest value; a one-line row moves down
+  // 15pt exactly as before, so a certificate with ordinary-length details is
+  // unchanged. One unbreakable word wider than the column is split by jsPDF.
+  const colGap = (pageW - margin * 2) / 2;
+  const DETAIL_LINE = 12;              // spacing between a value's wrapped lines
+  let rowLines = 1;                    // lines in the tallest value of this row
+  detailPairs.forEach((pair, i) => {
+    const col = i % 2;
+    const x = margin + col * colGap;
+    if (col === 0 && i > 0) { y += 15 + (rowLines - 1) * DETAIL_LINE; rowLines = 1; }
+    const label = pair[0] + ':';
+    doc.setFont(undefined, 'bold');
+    doc.text(label, x, y);
+    const labelW = doc.getTextWidth(label);
+    const valX = x + Math.max(96, labelW + 8);
+    doc.setFont(undefined, 'normal');
+    const colEnd = col === 0 ? margin + colGap - 10 : pageW - margin;
+    const valW = Math.max(40, colEnd - valX);
+    const lines = doc.splitTextToSize(String(pair[1] || ''), valW);
+    doc.text(lines, valX, y, { lineHeightFactor: DETAIL_LINE / 10 });   // 10pt: the size set above
+    if (lines.length > rowLines) rowLines = lines.length;
+  });
+  y += (rowLines - 1) * DETAIL_LINE;
+  if (detailPairs.length % 2 === 1) y += 15;
+  y += 22;
+  return y;
+}
+
+// ⚠ LAST, once every page is there (see the note in buildReportDoc).
+function _drawReportFooter(doc, margin, pageW) {
+  const pageCount = doc.internal.getNumberOfPages();
+  const genStamp = formatDate(todayISO());
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    const pageH = doc.internal.pageSize.getHeight();
+    doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(120);
+    doc.text(`Page ${p} of ${pageCount}`, pageW - margin, pageH - 20, { align: 'right' });
+    // v48: app credit is optional. When off, the footer shows just the generated
+    // stamp; when on (default), it reads "Generated … · PATGo {version}".
+    const creditOn = !(reportRs() && reportRs().showAppCredit === false);
+    const footerLeft = creditOn
+      ? `Generated ${genStamp} · PATGo ${APP_VERSION}`
+      : `Generated ${genStamp}`;
+    // v49: the PATGo footer logo. Subordinate to the credit toggle (Q2): it only
+    // draws when the credit line is on AND showFooterLogo is on (default). Drawn
+    // as a small square mark to the LEFT of the credit text, vertically centred
+    // on the text baseline. A bad image never blocks the report (same guard as
+    // the header/signature logos). The text then starts to the right of the mark.
+    let textX = margin;
+    const footerLogoOn = creditOn && !(reportRs() && reportRs().showFooterLogo === false);
+    if (footerLogoOn && typeof PATGO_FOOTER_LOGO === 'string' && PATGO_FOOTER_LOGO) {
+      try {
+        const sz = 11;                 // pt square — matches the 8pt text height band
+        const logoY = pageH - 20 - sz + 2;  // sit it on the text baseline
+        doc.addImage(PATGO_FOOTER_LOGO, 'PNG', margin, logoY, sz, sz);
+        textX = margin + sz + 5;       // nudge the text clear of the mark
+      } catch (e) { /* a bad footer logo never blocks the report */ }
+    }
+    doc.text(footerLeft, textX, pageH - 20);
+    doc.setTextColor(0);
+  }
+}
+
+// The reading columns this job needs: only the ones some item has.
+function _reportReadingCols(session) {
+  const readingCols = [];
+    const has = (pred) => session.items.some(it => it.readings && pred(it.readings));
+    if (has(r => r.class)) readingCols.push({ header: 'Class', value: it => (it.readings && it.readings.class) || '' });
+    if (has(r => r.earth)) readingCols.push({ header: 'Earth Continuity (Ω)', value: it => (it.readings && it.readings.earth) || '' });
+    if (has(r => r.insulation)) readingCols.push({ header: 'Insulation Resistance (MΩ)', value: it => (it.readings && it.readings.insulation) || '' });
+    if (has(r => r.leakage)) readingCols.push({ header: 'Leakage (mA)', value: it => (it.readings && it.readings.leakage) || '' });
+    // Polarity (Class I only): a ticked box prints '✓', otherwise blank. The
+    // column appears only when at least one item actually recorded a tick.
+    if (has(r => r.polarity === true)) readingCols.push({ header: 'Polarity', value: it => (it.readings && it.readings.polarity === true) ? '✓' : '' });
+  return readingCols;
+}
+
+function buildReportDoc(session, photoData) {
+  if (session && session.combo && typeof combineBuildDoc === 'function') return combineBuildDoc(session, photoData);   // V183
+  const JsPDF = getJsPDF();
+  if (!JsPDF) throw new Error('PDF engine not loaded');
+  const rs = reportRs();
+
+  // v54: decide which reading columns this certificate needs BEFORE creating the
+  // doc, because the column count drives the page ORIENTATION (a detailed Class I
+  // job with every reading + notes is too wide for portrait). Reading columns are
+  // gated three ways (matching the CSV's emit rule): the feature must be ON
+  // (state.readingsEnabled), the report toggle must be ON (rs.showReadings), and
+  // some item must actually carry that reading — so a clean or readings-off job
+  // is byte-identical to v53 and stays portrait. polarity is Class I only and
+  // prints only when some Class I item has it ticked.
+  // V171: a job from the cloud — the engineer's readings print whatever this
+  // phone's own readings switch says (the office may never have turned it on).
+  const readingsOn = (jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;
+  const readingCols = readingsOn ? _reportReadingCols(session) : [];
+
+  // Base columns are Asset/Description/Location/Result (+ Notes if any). Once the
+  // reading columns push the total past a comfortable portrait count, render this
+  // certificate in landscape so nothing is cramped. Threshold of 6: the 4 base +
+  // Notes sit fine in portrait; any reading column beyond that tips to landscape.
+  const anyNotes = session.items.some(it => (it.notes || '').trim());
+  const baseColCount = 4 + (anyNotes ? 1 : 0);
+  const totalColCount = baseColCount + readingCols.length;
+  const orientation = (totalColCount > 6) ? 'landscape' : 'portrait';
+
+  const doc = new JsPDF({ unit: 'pt', format: 'a4', orientation, compress: true });
+  // V87 (5B): the PDF's own title. Without it, viewers and the print screen fall
+  // back to the file name or "Untitled". Plain hyphens, not dashes: PDF metadata
+  // is not reliably Unicode in every reader. Set here, inside the synchronous
+  // build (buildReportDoc must stay sync), from the job itself — so it is right
+  // even if the file is renamed in the preview.
+  try { doc.setProperties(reportDocProperties(session, rs)); } catch (e) {}
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 40;
+  let y = margin;
+
+  y = _drawReportTop(doc, rs, margin, pageW);
 
   // ----- Job details (client / site / date / engineer) -----
   const parts = splitSiteSnapshot(session.site);
@@ -693,38 +787,7 @@ function buildReportDoc(session, photoData) {
     if (dur) detailPairs.push(['Testing time', dur.text]);
   }
 
-  // Two-column label/value layout. The value is placed just after the label's
-  // measured width (min 96pt) so a long label like "Recommended retest" never
-  // overlaps its value, while short labels keep the values aligned.
-  // V119.1 (Peter, 3A): a value now wraps inside its OWN column. Before, it was
-  // drawn on one line with no width limit, so a long site name ran into the
-  // right-hand label, or off the page from the right column. Each value's width
-  // runs from its start to the end of its column (less a 10pt gap on the left
-  // column). A row is as tall as its tallest value; a one-line row moves down
-  // 15pt exactly as before, so a certificate with ordinary-length details is
-  // unchanged. One unbreakable word wider than the column is split by jsPDF.
-  const colGap = (pageW - margin * 2) / 2;
-  const DETAIL_LINE = 12;              // spacing between a value's wrapped lines
-  let rowLines = 1;                    // lines in the tallest value of this row
-  detailPairs.forEach((pair, i) => {
-    const col = i % 2;
-    const x = margin + col * colGap;
-    if (col === 0 && i > 0) { y += 15 + (rowLines - 1) * DETAIL_LINE; rowLines = 1; }
-    const label = pair[0] + ':';
-    doc.setFont(undefined, 'bold');
-    doc.text(label, x, y);
-    const labelW = doc.getTextWidth(label);
-    const valX = x + Math.max(96, labelW + 8);
-    doc.setFont(undefined, 'normal');
-    const colEnd = col === 0 ? margin + colGap - 10 : pageW - margin;
-    const valW = Math.max(40, colEnd - valX);
-    const lines = doc.splitTextToSize(String(pair[1] || ''), valW);
-    doc.text(lines, valX, y, { lineHeightFactor: DETAIL_LINE / 10 });   // 10pt: the size set above
-    if (lines.length > rowLines) rowLines = lines.length;
-  });
-  y += (rowLines - 1) * DETAIL_LINE;
-  if (detailPairs.length % 2 === 1) y += 15;
-  y += 22;
+  y = _drawReportDetails(doc, detailPairs, margin, pageW, y);
 
   // ----- Totals -----
   const tested = session.items.length;
@@ -891,37 +954,7 @@ function buildReportDoc(session, photoData) {
   // actually had N+1. Appending photo pages after it would have made that wrong on
   // every photo report, so the pass now runs LAST, once the document is complete.
   // Existing output changes only in the case that was already wrong.
-  const pageCount = doc.internal.getNumberOfPages();
-  const genStamp = formatDate(todayISO());
-  for (let p = 1; p <= pageCount; p++) {
-    doc.setPage(p);
-    const pageH = doc.internal.pageSize.getHeight();
-    doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(120);
-    doc.text(`Page ${p} of ${pageCount}`, pageW - margin, pageH - 20, { align: 'right' });
-    // v48: app credit is optional. When off, the footer shows just the generated
-    // stamp; when on (default), it reads "Generated … · PATGo {version}".
-    const creditOn = !(reportRs() && reportRs().showAppCredit === false);
-    const footerLeft = creditOn
-      ? `Generated ${genStamp} · PATGo ${APP_VERSION}`
-      : `Generated ${genStamp}`;
-    // v49: the PATGo footer logo. Subordinate to the credit toggle (Q2): it only
-    // draws when the credit line is on AND showFooterLogo is on (default). Drawn
-    // as a small square mark to the LEFT of the credit text, vertically centred
-    // on the text baseline. A bad image never blocks the report (same guard as
-    // the header/signature logos). The text then starts to the right of the mark.
-    let textX = margin;
-    const footerLogoOn = creditOn && !(reportRs() && reportRs().showFooterLogo === false);
-    if (footerLogoOn && typeof PATGO_FOOTER_LOGO === 'string' && PATGO_FOOTER_LOGO) {
-      try {
-        const sz = 11;                 // pt square — matches the 8pt text height band
-        const logoY = pageH - 20 - sz + 2;  // sit it on the text baseline
-        doc.addImage(PATGO_FOOTER_LOGO, 'PNG', margin, logoY, sz, sz);
-        textX = margin + sz + 5;       // nudge the text clear of the mark
-      } catch (e) { /* a bad footer logo never blocks the report */ }
-    }
-    doc.text(footerLeft, textX, pageH - 20);
-    doc.setTextColor(0);
-  }
+  _drawReportFooter(doc, margin, pageW);
 
   return doc;
 }
@@ -1334,6 +1367,7 @@ async function produceCloudReport(look) {
 // The look (if still open on it) shows the cloud's answer. A failure is said; the
 // certificate itself is already saved or shared.
 function _reportCloudMade(cloud, session) {
+  if (cloud && cloud.combine) return (typeof combineMade === 'function') ? combineMade(cloud) : Promise.resolve(false);   // V183
   if (!cloud || typeof syncCertStamp !== 'function') return Promise.resolve(false);
   return syncCertStamp(cloud.holder, cloud.id, cloud.org, session && session.certNo ? session.certNo : '', true).then((res) => {
     const look = state.cloudLook;
@@ -1441,7 +1475,7 @@ function openReportPreview(doc, session) {
   // v35: quick-adjust toggle row. Each flips a reportSettings field, saves, and
   // rebuilds the PDF in place. Signature side only shown when a signature exists.
   function quickAdjustHTML() {
-    const hasSig = !!((typeof signatureForCert === 'function') ? signatureForCert(session, rs) : rs.signature);   // V182
+    const hasSig = session.combo ? !!session.combo.sig : !!((typeof signatureForCert === 'function') ? signatureForCert(session, rs) : rs.signature);   // V182
     const chip = (action, on, label) =>
       `<button class="qa-chip ${on ? 'on' : ''}" id="qa-chip-${action}" aria-pressed="${on ? 'true' : 'false'}" data-qa="${action}">${on ? icon('check') + ' ' : ''}${label}</button>`;
     return `

@@ -4324,7 +4324,7 @@ function syncJobDiff(local, cloud) {
   // V101: movedOut is bookkeeping — the items' own differences say what moved.
   // V170: tester is the lock's copy of the instrument — shown by Locked / Instrument.
   // V171: certMade is who made the certificate — shown by Export (reportAt).
-  const SKIP = { id: 1, items: 1, exportedAt: 1, exportDirty: 1, lockedAt: 1, reportAt: 1, movedOut: 1, tester: 1, certMade: 1, sig: 1 };   // V182: sig — Locked says it, as the tester
+  const SKIP = { id: 1, items: 1, exportedAt: 1, exportDirty: 1, lockedAt: 1, reportAt: 1, movedOut: 1, tester: 1, certMade: 1, sig: 1, combined: 1 };   // V182: sig — Locked says it, as the tester
   const jobVal = (key, v) => {
     if (key === 'instrumentId') {
       if (blankish(v)) return '(none)';
@@ -5359,7 +5359,15 @@ function syncPhotoKnowForDelete(list) {
 //   date, clientId, locked, certNo, items, fails, photos}] }.
 // V167 (4A / 8A): + when its certificate was made and when it was last corrected,
 // so a list row can say "Corrected — make the certificate again" (~60 bytes).
-const _SYNC_CLOUD_JOB_COLS = 'id,site:doc->>site,name:doc->>name,date:doc->>date,clientId:doc->>clientId,locked:doc->>locked,certNo:doc->>certNo,n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt';
+const _SYNC_CLOUD_JOB_COLS = 'id,site:doc->>site,name:doc->>name,date:doc->>date,clientId:doc->>clientId,locked:doc->>locked,certNo:doc->>certNo,n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt,comb:doc->combined->>no,combAt:doc->combined->>at,lk:doc->>lockedAt';   // V183: the last three
+// V183: the combined certificate a row is on (its number, sent or not) and whether it is out of date.
+function _syncComb(j) {
+  const no = (j && typeof j.comb === 'string') ? j.comb.slice(0, 60) : '', at = (j && typeof j.combAt === 'string') ? j.combAt : '';
+  if (!at || typeof jobCombinedStale !== 'function') return { comb: no, combDone: false, combRedo: false };
+  const redo = jobCombinedStale({ combined: { at }, locked: j.locked === true || j.locked === 'true',
+    lockedAt: j.lk == null ? undefined : String(j.lk), correctedAt: j.cor == null ? undefined : String(j.cor) });
+  return { comb: no, combDone: !redo, combRedo: redo };
+}
 // V167: the cloud row's "make the certificate again" — the job's own rule
 // (session.js jobCorrectedSinceCertificate) on the two picked fields.
 function _syncRedo(j) {
@@ -5387,7 +5395,7 @@ function syncCloudList() {
         if (!id) continue;
         res.jobs.push({ id, site: str(j.site), name: str(j.name), date: str(j.date), clientId: str(j.clientId),
           locked: j.locked === true || j.locked === 'true', certNo: str(j.certNo), redo: _syncRedo(j),
-          items: num(j.n_items), fails: num(j.n_fails), photos: 0 });
+          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncComb(j) });
       }
       if (rows.length < SYNC_CLOUD_PAGE) return;
       if (res.jobs.length >= SYNC_CLOUD_MAX) { res.capped = true; return; }
@@ -5477,7 +5485,7 @@ function syncBusinessList(org) {
         if (!id || !u) continue;
         res.jobs.push({ id, user: u, site: str(j.site), name: str(j.name), date: str(j.date), clientId: str(j.clientId),
           engineer: str(j.engineer).slice(0, 80), locked: j.locked === true || j.locked === 'true', certNo: str(j.certNo), redo: _syncRedo(j),
-          items: num(j.n_items), fails: num(j.n_fails), photos: 0 });
+          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncComb(j) });
       }
       if (rows.length < SYNC_CLOUD_PAGE) return;
       if (res.jobs.length >= SYNC_CLOUD_MAX) { res.capped = true; return; }

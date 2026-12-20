@@ -674,6 +674,7 @@ function reportAtMs(sess) {
 // doesn't count: the job could have changed between the two.
 function jobPaperworkDone(sess) {
   if (exportStatus(sess) === 'exported') return true;
+  if (combinedAtMs(sess) !== null && !jobCombinedStale(sess) && !jobCorrectedSinceCertificate(sess)) return true;   // V183
   const lk = lockedAtMs(sess), rp = reportAtMs(sess);
   return lk != null && rp != null && rp >= lk && !jobCorrectedSinceCertificate(sess);
 }
@@ -688,6 +689,24 @@ function jobCorrectedSinceCertificate(sess) {
   const rp = reportAtMs(sess);
   const co = Date.parse(sess.correctedAt);
   return rp != null && Number.isFinite(co) && co > rp;
+}
+
+// V183 (R92 4A 5A): the job is on a combined certificate — `combined` {id, no, n}, with `at`
+// (and who) once it has left the maker's device. `at` is the cloud's own clock, the moment
+// the jobs were read. Corrected since, or unlocked, means it is to be made again.
+// Pure — the cloud list rows use it too.
+function combinedAtMs(sess) {
+  const c = sess && sess.combined;
+  if (!c || typeof c !== 'object' || typeof c.at !== 'string') return null;
+  const ms = Date.parse(c.at);
+  return Number.isFinite(ms) ? ms : null;
+}
+function jobCombinedStale(sess) {
+  const at = combinedAtMs(sess);
+  if (at === null) return false;
+  if (!sess.locked) return true;
+  const co = Date.parse(typeof sess.correctedAt === 'string' ? sess.correctedAt : ''), lk = lockedAtMs(sess);
+  return (Number.isFinite(co) && co > at) || (lk !== null && lk > at);
 }
 
 // When "not exported" becomes due for a job locked at lockedMs.

@@ -2205,7 +2205,7 @@ function cloudJobsModel() {
   const lockf = scope !== 'mine' ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only
   for (const j of inScope) {
     if (cj.fails && !(j.fails > 0)) continue;
-    if (lockf === 'cert' && !(j.locked === true && (!j.certNo || j.redo))) continue;   // never made, or corrected since (V167 4A)
+    if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
     if (lockf === 'open' && j.locked === true) continue;
     const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.site) : { client: '', site: j.site || '' };
     const client = clientName(j, split);
@@ -2213,7 +2213,7 @@ function cloudJobsModel() {
     const who = personOf(j);
     const onPhone = (scope === 'mine' || j.user === me) && local.has(String(j.id));
     if (q) {
-      const hay = [j.site, j.name, client, j.certNo, j.date, (typeof formatDate === 'function' ? formatDate(j.date) : ''),
+      const hay = [j.site, j.name, client, j.certNo, j.comb, j.date, (typeof formatDate === 'function' ? formatDate(j.date) : ''),
         who ? who.name : ''].join(' ').toLowerCase();
       if (hay.indexOf(q) === -1) continue;
     }

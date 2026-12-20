@@ -4795,3 +4795,17 @@ li.cloud-redo { font-size: 0.875rem; }
 .rules-entry { margin: 0 0 10px; font-size: 0.8125rem; }
 .simple-note { margin-top: 14px; }   /* V181 */
 #simple-who { margin: 14px 0 0; }
+
+/* ==== V183 — the combined certificate (combine.js) ==== */
+.combine-sheet { max-height: 92vh; display: flex; flex-direction: column; }
+.combine-row { width: 100%; text-align: left; font: inherit; color: var(--text); min-height: 52px; padding: 10px 8px;
+  background: none; border: 0; border-bottom: 1px solid var(--row-separator); border-radius: 0; cursor: pointer; }
+.combine-row.is-selected { background: var(--accent-soft); }
+.combine-row.is-dim { opacity: 0.7; cursor: default; }
+.combine-row-text { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.combine-h { margin: 14px 0 6px; font-size: 0.875rem; }
+.combine-twice { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--warn-soft-border); border-radius: 10px;
+  background: var(--warn-soft-bg); color: var(--warn-soft-text); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.combine-twice p { margin: 0; }
+.combine-twice ul { margin: 8px 0 0; padding-left: 18px; }
+#combine-go { width: 100%; }

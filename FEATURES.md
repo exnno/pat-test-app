@@ -8,6 +8,19 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The combined certificate (V183)
+
+Peter, 19 Dec — R92: 0A 1A 2A 3B 4A 5A 6A 7B 8B, 9A 10A 11A. Several engineers' jobs at the same client and site on one certificate.
+
+- **Who and where:** the Owner, a Team leader or the Office, in a business of more than one. Cloud tab → the business → open a locked job → *Combined certificate…* → tick the others (up to 40). A job not locked yet is listed but can't be ticked. Needs a signal.
+- **What prints:** the business's own certificate settings, logo and wording; tested / passed / failed; *Engineers and test equipment* with every run of asset numbers each person tested ("100 to 148, 650 to 667, 702"), items, dates, tester and calibration; then one list in asset number order. More than 12 runs: the full list goes on the last page. Dates first to last; the retest from the first. Job notes, photos and the remedial section as the settings say. The client and number are at the top of every later page.
+- **Its number:** the next in the business's series. The same jobs are always the same certificate and number, whoever makes it again; different jobs make a new one. A job keeps its own certificate's number.
+- **Signed once:** by the business, or by the person making it (drawn there and then if they have none saved). The date is the day it was first made.
+- **The same asset number twice** stops it and lists the items; a number isn't used up.
+- **On the jobs:** "On combined certificate …, made by …", on the engineer's Overview, the look-only job and the Cloud tab's rows (searchable), and it says when the job has been corrected or unlocked since. A job on a current one isn't in *Needs certificate* and counts as done.
+
+combine.js · supabase/v183-combined-certificates.sql · harness 128 · isolation 47a.
+
 ## An engineer deletes in a team (V182.1)
 
 Peter, 19 Dec — F1 A, F2 A. In a business of more than one person. **A job:** the bin on an Engineer's job that is in the cloud offers *Ask to delete…* (an optional reason) instead of Delete everywhere; the Owner approves or refuses it beside a Team leader's (V173); until then the job stays as it is, and the bin offers *Take back request*. Remove from this phone is unchanged. A job that never reached the cloud, or an empty one not locked, is simply deleted. Their own job held only in the cloud has the same Ask, unless the business hides deleting (V181). **A photo:** theirs to take off until the job is locked — judged by when it was taken off, so one removed with no signal and then locked still goes; one taken off later stays in the cloud and is said. **The fault it fixes (since V113):** the cloud refused these deletes and the phone sent them again on every sync, holding up its other changes; a phone like that sorts itself out at its next sync — the job stays in the cloud, off the phone, and the Owner is asked. Owners, Team leaders, Office and anyone on their own: no change.

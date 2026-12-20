@@ -296,7 +296,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Engineers working for you?</strong> Certificates can now carry the signature of the engineer who tested: Settings &rarr; Company &amp; Branding &rarr; Signature. It&rsquo;s off until you switch it on. Working on your own, nothing changes.</li>
+        <li><strong>Several engineers at one site?</strong> Their locked jobs can go on one certificate: open one of the jobs in the Cloud tab and tap Combined certificate. Working on your own, nothing changes.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

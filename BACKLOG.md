@@ -50,6 +50,21 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V183
+V183 = the combined certificate (R92). combine.js, SQL v183-combined-certificates.sql. Harness 128 + M2965–M3025, isolation 47a.
+**Next: V184, the Certificates page with look-up (a draft in the Teams plan — a short round first: Opus).**
+
+### V183 residuals (known, accepted)
+- Closed without Download or Share, the jobs say "not sent yet" and the number stays theirs for next time.
+- It prints each job as the cloud has it: changes a phone hasn't sent yet aren't on it.
+- A job unlocked and locked again counts as changed, even if nothing was. A phone with its clock far out could get this wrong.
+- Made again, it uses the business's settings as they are now, as an ordinary certificate does.
+- A job on an older combined certificate and a newer one names only the newer. The older is found on V184's page.
+- Testing time (off to start) isn't printed on a combined one.
+- Two different items with no asset number can't be told apart in the list; each engineer's are named at the top.
+- A phone before V183 shows none of it, and nothing there is wrong: it keeps what the cloud wrote on the job.
+- Audit brief: combine_save (role first; the row locks; the number under cert_settings' lock), combine_made's `at`.
+
 ### V182.1 (hotfix) — an engineer deletes in a team
 F1 A, F2 A (Peter, 19 Dec). SQL v182-1-engineer-deletes.sql. Harness 127 + M2932–M2964. Closes V113's "a refused cloud delete".
 Residuals (accepted):
@@ -58,7 +73,7 @@ Residuals (accepted):
 - When a photo was taken off is the phone's word (photos_drop's `at`), as the lock's own time is.
 - A delete settled after the event ('asked') carries no reason, and the toast can't name the job.
 - The Cloud tab's Select → Delete still tells an Engineer only the owner can; the job itself, opened, offers the Ask.
-**Next: V183, the combined certificate (R92) — spec locked.**
+V183, the combined certificate (R92), followed (above).
 
 ### Next after V182
 V182 = certificates signed by the engineer who tested (R91: 1A 2B 3A 4A 5B 6A 7B). sign.js, SQL v182-signatures.sql. Harness 126 +

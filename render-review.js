@@ -343,6 +343,7 @@ function renderOverview() {
       ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
       ${renderOverviewCorrectedHTML(sess)}
       ${renderOverviewCertHTML(sess)}
+      ${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}
       ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}
       ${typeof rulesOverviewHTML === 'function' ? rulesOverviewHTML(sess) : ''}
       ${siteNotes}
@@ -1715,6 +1716,8 @@ function renderCloudRowHTML(j, cj) {
   if (j.who) tags.push(`<span class="cloud-who${j.who.left ? ' is-left' : ''}">${escapeHTML(j.who.you ? 'You' : j.who.name)}${j.who.left ? ' · left' : ''}</span>`);
   if (j.certNo) tags.push(`<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.certNo)}</span>`);
   else if (j.locked) tags.push(`<span class="cloud-cert">${icon('lock')} Locked</span>`);
+  if (j.comb || j.combDone) tags.push(`<span class="cloud-cert">${icon('layers')} Combined ${escapeHTML(j.comb || 'certificate')}</span>`);   // V183
+  if (j.combRedo && !j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Changed &mdash; combined certificate to make again</span>`);
   if (j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Corrected &mdash; certificate to make again</span>`);   // V167
   if (j.onPhone) tags.push(`<span class="cloud-onphone">${icon('smartphone')} On this phone</span>`);
   // V120: the tick is the only sign of selection, so VoiceOver reads it.
@@ -1819,6 +1822,7 @@ function openCloudLookSheet(look) {
     else if (act === 'fix' && typeof cloudFixOpen === 'function') cloudFixOpen(el.dataset.arg);   // V167
     else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
     else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
+    else if (act === 'combine' && typeof combineOpen === 'function') combineOpen(look);   // V183
     else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172
     else if (act === 'ask-cancel' && typeof cloudLookAskCancel === 'function') cloudLookAskCancel();   // V173 (3A)
     else if (act === 'del-refuse' && typeof cloudLookDelRefuse === 'function') cloudLookDelRefuse();   // V173 (2A)
@@ -1907,7 +1911,7 @@ function renderCloudLookBody(look) {
       (madeLine ? `<p class="muted pm-note cloud-cert-made" id="cloud-cert-made">${escapeHTML(madeLine)}</p>` : '');
   const signed = (fx.can && typeof signLineText === 'function' && typeof cloudLookFixOrg === 'function') ? signLineText(doc, cloudLookFixOrg(look)) : '';   // V182
   const fixHead = !fx.show ? '' : (fx.can
-    ? `<div class="cloud-fix-head">${certBtn}${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>` : ''}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
+    ? `<div class="cloud-fix-head">${certBtn}${typeof combineLookHTML === 'function' ? combineLookHTML(look) : ''}${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>` : ''}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
     : `<p class="muted pm-note cloud-fix-why" id="cloud-fix-why">${escapeHTML(fx.why)}</p>`);
   const trail = renderJobCorrectionsHTML(doc, items);
   const extra = [];
@@ -2184,6 +2188,7 @@ function renderOverviewCertHTML(sess) {
   const team = (typeof businessCertHidden === 'function') && businessCertHidden(sess);
   if (made) return `<p class="cert-made-line" id="cert-made-line">${icon('file-text')} ${escapeHTML(made)}</p>`;
   if (!team) return '';
+  if (sess.locked && combinedAtMs(sess) !== null) return '';   // V183: its own line says so
   if (sess.locked) return `<p class="muted cert-made-line" id="cert-office-line">${icon('lock')} Locked &mdash; the office makes its certificate.</p>`;
   if (!(sess.items || []).length) return '';
   return `<div class="card finish-lock-card">
