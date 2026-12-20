@@ -3015,13 +3015,36 @@ function businessDelAskGo(look, reason) {
   const r = String(reason == null ? '' : reason).replace(/\s+/g, ' ').trim().slice(0, BUSINESS_DEL_REASON_MAX);
   look.askBusy = true;
   _bizDelLookRepaint();
-  return _bizCall('ask_job_delete', { holder: look.user, job: String(look.id), org: look.org, reason: r },
+  return _bizCall('ask_job_delete', { holder: look.user, job: String(look.id), org: look.org || look.jobOrg, reason: r },
       'No signal — try again when you’re connected')
     .then((out) => {
       look.askBusy = false;
       if (out) showToast('Asked — the business owner decides. Until then nothing changes.');
       return businessDelRefresh().then(() => !!out, () => !!out);
     });
+}
+
+// ---- V182.1 (F1 A) — an Engineer asks about their OWN job ---------------------------
+// In a business of two or more the cloud keeps an Engineer's job (V113 12A). One that
+// never reached the cloud, or is empty and unlocked, is simply deleted, as always.
+function businessDelAsksOwner(sess) {
+  if (!sess || typeof syncJobInCloud !== 'function' || !syncJobInCloud(sess.id)) return false;
+  if (!sess.locked && !(sess.items || []).length) return false;
+  const b = businessList().find(x => x.id === businessOfJob(sess));
+  return !!b && b.role === 'engineer' && Number(b.n) >= 2;
+}
+function businessDelOwnWaiting(sess) {
+  const w = businessDelFor(_bizUid(), sess && sess.id).mine;
+  return w && w.status === 'waiting' ? w : null;
+}
+// The same sheet, from the job on this phone.
+function businessDelAskOwn(sess) {
+  const org = businessOfJob(sess), uid = _bizUid();
+  if (!org || !uid) return false;
+  const pc = (typeof photoCountsForSession === 'function') ? photoCountsForSession(sess) : { total: 0 };
+  const parts = splitSiteSnapshot(sess.site);
+  return businessDelAsk({ user: uid, id: sess.id, org, doc: sess,
+    row: { mine: true, title: parts.site || sess.site || sess.name || 'Untitled job', client: parts.client, date: sess.date, photos: pc.total } });
 }
 
 // Take it back (3A).

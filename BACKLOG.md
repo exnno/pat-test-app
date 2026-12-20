@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### V182.1 (hotfix) — an engineer deletes in a team
+F1 A, F2 A (Peter, 19 Dec). SQL v182-1-engineer-deletes.sql. Harness 127 + M2932–M2964. Closes V113's "a refused cloud delete".
+Residuals (accepted):
+- A phone still on V182 or older: a photo on an open job and an empty job now go; a job with items, or a photo on a locked
+  job, still holds that phone up until it updates.
+- When a photo was taken off is the phone's word (photos_drop's `at`), as the lock's own time is.
+- A delete settled after the event ('asked') carries no reason, and the toast can't name the job.
+- The Cloud tab's Select → Delete still tells an Engineer only the owner can; the job itself, opened, offers the Ask.
+**Next: V183, the combined certificate (R92) — spec locked.**
+
 ### Next after V182
 V182 = certificates signed by the engineer who tested (R91: 1A 2B 3A 4A 5B 6A 7B). sign.js, SQL v182-signatures.sql. Harness 126 +
 M2855–M2931. **Business setup (O15) is complete with it.** Next is Peter's pick: the rest of Teams v1 (R3 teammates' same-site

@@ -2487,6 +2487,7 @@ function _syncPushHalf(c, uid, st, force) {
     const clearedAt = new Map(_syncPrunedLoad().map(e => [e.id, e.at]));
     const leftAny = (typeof businessDepartedAnyIds === 'function') ? businessDepartedAnyIds() : null;   // V163
     const stale = new Set();
+    const drops = [];   // V182.1: deletes the cloud decides one at a time
     for (const t of (state.tombstones || [])) {
       if (!t || t.kind !== 'session') continue;
       const id = String(t.id);
@@ -2505,6 +2506,7 @@ function _syncPushHalf(c, uid, st, force) {
       if (st.gone[id] && !force && !st.resend[id]) continue;          // already sent
       // V168: a delete's business isn't known here (the job is gone) — '?'.
       if (multi && skip && skip.has('?')) continue;
+      if (_syncAsksToDelete()) { drops.push(id); continue; }   // V182.1: never in a batch
       const at = (typeof t.at === 'string' && !isNaN(Date.parse(t.at))) ? t.at : now;
       work.push({ id, hash: null, gone: true, bytes: 64, key: multi ? '?' : '',
         row: { id, user_id: uid, doc: {}, fp: null, deleted: true, last_modified: at } });
@@ -2544,7 +2546,7 @@ function _syncPushHalf(c, uid, st, force) {
           // V168: one business refused (its plan has ended): noted, its other
           // batches wait, and the run carries on with the rest.
           if (r && r.error && multi && _syncNotePlanRefusal(r.error, batch[0].key)) { shut.add(batch[0].key); refused = true; return; }
-          if (r && r.error) throw r.error;
+          if (r && r.error) { _syncNoteWipeRefusal(r.error); throw r.error; }   // V182.1: the next run asks instead
           for (const w of batch) landed.add(w.id);
           // Record each batch as it lands, so a failure part-way loses nothing
           // already sent and the retry sends only what's left.
@@ -2557,12 +2559,91 @@ function _syncPushHalf(c, uid, st, force) {
           _syncSave(st);
         });
     }
-    return chain.then(() => {
+    return chain.then(() => _syncJobDrops(c, st, drops)).then((n) => {
+      deleted += n;
       st.lastPushAt = now;
       _syncSave(st);
       return _syncConfirmPushed(c, uid, st, work.filter(w => !w.gone && landed.has(w.id)).map(w => w.id));
     }).then(() => ({ sent, deleted, refused }));
   });
+}
+
+// ---- V182.1 (F1 A, F2 A) — an Engineer's deletes in a team ------------------------
+// The cloud has refused them since V113 (wipe_guard), and one refused row fails its
+// whole batch: the run threw, the delete stayed in the ledger and the next run sent it
+// again, for ever, with everything after it waiting. So for anyone who is an Engineer in
+// a business of two or more, a delete is never put in a batch: the cloud is asked about
+// each one, and its answer is never an error.
+//   job_drop     'deleted' theirs to delete (an empty, unlocked job; their own business)
+//                'asked'   it stays in the cloud and the Owner has been asked — the same
+//                          as "Remove from this phone"
+//                'gone' / 'left'
+//   photos_drop  the ids that STAY: their job was locked before they were taken off
+// ⚠ Judged by the stored list of businesses. If that list isn't here or is out of date,
+// the first refusal says so (_syncNoteWipeRefusal) and the next run asks.
+let _syncWipeRefusedUid = '';
+function _syncNoteWipeRefusal(err) {
+  if (!/can delete this from the cloud/i.test(String((err && err.message) || ''))) return false;
+  _syncWipeRefusedUid = _syncUid();
+  return true;
+}
+function _syncAsksToDelete() {
+  const uid = _syncUid();
+  if (uid && uid === _syncWipeRefusedUid) return true;
+  if (typeof businessList !== 'function') return false;
+  try { return businessList().some(b => b && b.role === 'engineer' && Number(b.n) >= 2); } catch (e) { return false; }
+}
+
+// Is this job in the cloud as far as this phone knows? (An Engineer asks about one that
+// is; one that never went is just deleted.)
+function syncJobInCloud(id) {
+  const uid = _syncCurrentUserId();
+  if (!uid) return false;
+  const st = _syncLoad(), k = String(id);
+  return st.userId === uid && !!st.sent[k] && !st.gone[k];
+}
+
+function _syncForgetTombstones(kind, ids) {
+  const had = (state.tombstones || []).length;
+  state.tombstones = (state.tombstones || []).filter(t => !(t && t.kind === kind && ids.has(String(t.id))));
+  if (state.tombstones.length !== had && typeof saveTombstones === 'function') saveTombstones();
+}
+
+// Resolves how many were deleted. Without the V182.1 SQL they simply wait.
+function _syncJobDrops(c, st, ids) {
+  let deleted = 0, asked = 0, stop = false;
+  let chain = Promise.resolve();
+  for (const id of ids) {
+    chain = chain.then(() => (stop ? null : c.rpc('job_drop', { job: id }))).then((r) => {
+      if (!r) return;
+      if (r.error) {
+        if (_syncDropNeedsUpdate(r.error) || _syncIsPlanRefusal(r.error)) { stop = true; return; }
+        throw r.error;
+      }
+      if (r.data === 'deleted' || r.data === 'gone') {
+        delete st.sent[id]; delete st.resend[id]; st.gone[id] = true;
+        if (r.data === 'deleted') deleted++;
+        _syncSave(st);
+      } else if (r.data === 'asked') {
+        asked++;
+        syncNotePruned([id]);   // before the ledger entry goes: the pull must leave it in the cloud
+        _syncForgetTombstones('session', new Set([id]));
+        if (state.cloudJobs) state.cloudJobs.stale = true;
+      }
+    });
+  }
+  return chain.then(() => {
+    if (asked) {
+      showToast(asked === 1
+        ? 'A job you deleted is still in the cloud — the business owner has been asked to delete it'
+        : `${asked} jobs you deleted are still in the cloud — the business owner has been asked to delete them`);
+      if (typeof businessDelRefresh === 'function') businessDelRefresh();
+    }
+    return deleted;
+  });
+}
+function _syncDropNeedsUpdate(e) {
+  return !!e && (e.code === 'PGRST202' || e.code === '42883') && !/patgo_/.test(String(e.message || ''));
 }
 
 // V92 (4A). Straight after a push, read back the fingerprint of just the jobs
@@ -4875,6 +4956,9 @@ function _syncPhotosHalf(c, uid, st, chk) {
       //    v89: anything KNOWN to be in the cloud (5A), not only this phone's own.
       const del = [];
       const seen = new Set();
+      const when = new Map();              // V182.1: when each was taken off
+      const asks = _syncAsksToDelete();    // V182.1: an Engineer in a team
+      let kept = 0;
       // V163 (6A): a photo of a job of a business you've left is never deleted
       // from here — refused, and it would stop every photo after it.
       const leftAny = (typeof businessDepartedAnyIds === 'function') ? businessDepartedAnyIds() : null;
@@ -4885,7 +4969,7 @@ function _syncPhotosHalf(c, uid, st, chk) {
         if (meta[id]) continue;                    // on this phone again (restored): live
         if (!st.ph.sent[id]) continue;             // not known to be in the cloud
         if (leftAny && leftAny.has(String(st.ph.sent[id].s))) continue;   // V163
-        seen.add(id); del.push(id);
+        seen.add(id); del.push(id); when.set(id, t.at);
       }
       for (const id of Object.keys(st.ph.sent)) {
         if (seen.has(id)) continue;
@@ -4903,15 +4987,23 @@ function _syncPhotosHalf(c, uid, st, chk) {
       for (const [k, ids] of groups) for (let i = 0; i < ids.length; i += SYNC_PHOTO_DELETE_BATCH) chunks.push({ k, ids: ids.slice(i, i + SYNC_PHOTO_DELETE_BATCH) });
       let chain = Promise.resolve();
       for (const ch of chunks) {
-        const chunk = ch.ids;
+        let chunk = ch.ids;
         let held = false;
         chain = chain
-          .then(() => (shut.has(ch.k) ? { held: true } : c.from('photos').update({ deleted: true, last_modified: now })
-            .eq('user_id', uid).in('id', chunk)))
+          .then(() => (shut.has(ch.k) ? { held: true }
+            : asks ? c.rpc('photos_drop', { list: chunk.map(id => ({ id, at: when.get(id) || null })) })   // V182.1 (F2)
+            : c.from('photos').update({ deleted: true, last_modified: now }).eq('user_id', uid).in('id', chunk)))
           .then((r) => {
             if (r && r.held) { held = true; return; }
             if (r && r.error && multi && _syncNotePlanRefusal(r.error, ch.k)) { shut.add(ch.k); out.refused = true; held = true; return; }
-            if (r && r.error) throw r.error;
+            if (r && r.error && asks && _syncDropNeedsUpdate(r.error)) { held = true; return; }   // no V182.1 SQL: they wait, uploads go on
+            if (r && r.error) { _syncNoteWipeRefusal(r.error); throw r.error; }
+            if (asks) {   // the ones that stay: in the cloud still, no longer asked about
+              const stay = new Set((Array.isArray(r && r.data) ? r.data : []).map(String));
+              if (stay.size) { kept += chunk.filter(id => stay.has(id)).length; _syncForgetTombstones('photo', stay); }
+              chunk = chunk.filter(id => !stay.has(id));
+              if (!chunk.length) held = true;
+            }
           })
           // v89: the preview goes with the photo. Removing one that was never
           // made is not an error.
@@ -4927,6 +5019,7 @@ function _syncPhotosHalf(c, uid, st, chk) {
 
       // 2. Uploads, oldest first, a few per run (SYNC_PHOTOS_PER_RUN).
       return chain.then(() => {
+        if (kept) showToast(kept === 1 ? 'A photo you took off stays in the cloud — its job is locked' : `${kept} photos you took off stay in the cloud — their job is locked`);
         const jobs = _syncPhotoJobs() || new Map();
         const cands = [];
         for (const [id, job] of jobs) {

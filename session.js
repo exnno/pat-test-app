@@ -1114,6 +1114,21 @@ function deleteSessionAsk(id) {
   }
   const r = (typeof syncJobsSafety === 'function') ? (syncJobsSafety(true) || { map: new Map() }).map.get(String(id)) : null;
   const canRemove = !!(r && r.safe);
+  // V182.1 (F1 A): an Engineer asks the Owner about a team's job; it stays until they say.
+  if (typeof businessDelAsksOwner === 'function' && businessDelAsksOwner(s)) {
+    const wait = businessDelOwnWaiting(s);
+    const opts = canRemove ? [{ label: 'Remove from this phone', style: 'primary', onPick: () => jobsRemoveAsk([String(id)]) }] : [];
+    opts.push(wait ? { label: 'Take back request', style: canRemove ? '' : 'primary', onPick: () => businessDelCancel(wait.id) }
+      : { label: 'Ask to delete\u2026', style: 'danger', onPick: () => businessDelAskOwn(s) });
+    openChoiceSheet({
+      title: `\u201c${title}\u201d`,
+      message: (wait ? 'You\u2019ve asked the business owner to delete this job. Nothing changes until they decide.'
+        : 'The business owner decides what is deleted, so this asks them. The job stays as it is until they do.') +
+        (canRemove ? ' Remove from this phone: it stays in the cloud, with its photos, and you can bring it back here.' : ''),
+      choices: opts,
+    });
+    return;
+  }
   const why = r && !r.safe && typeof syncSafetyText === 'function' ? syncSafetyText(r) : '';
   const choices = [];
   if (canRemove) choices.push({ label: 'Remove from this phone', style: 'primary', onPick: () => jobsRemoveAsk([String(id)]) });

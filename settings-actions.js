@@ -2715,6 +2715,12 @@ function cloudLookBinState(look) {
     const b = _cloudBizEntry(String(look.jobOrg || ''));
     if (!b) return no;
     if (CLOUD_SCOPE_ROLES.includes(b.role) || !(Number(b.n) >= 2)) return { show: true, can: true, own: true, why: '' };
+    // V182.1 (F1 A): an Engineer's own job, held only in the cloud — asked, unless the
+    // business has put deleting away (V181).
+    if (b.role === 'engineer' && typeof businessDelAsk === 'function'
+        && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob({ businessId: b.id }, 'delete'))) {
+      return { show: true, can: true, own: true, why: '', ask: true };
+    }
     return no;
   }
   if (!look.org || !cloudScopeChoices().some(c => c.id === look.org)) return no;

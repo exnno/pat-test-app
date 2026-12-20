@@ -2297,6 +2297,13 @@ places.js; report.js; rules.js (the section on the Rules page); bugreport.js.
 ⚠ Hides, never switches off or deletes. ⚠ A tutorial shows everything. 'lists' hides a page only while the business shares that kind.
 Harness 125; M2798–M2854.
 
+### An Engineer's deletes in a team (V182.1) — no file of its own
+⚠ The cloud refuses them (`wipe_guard`) and one refused row fails its batch. sync.js `_syncAsksToDelete()` (an Engineer in
+any business of 2+, or a refusal heard) → `_syncPushHalf` hands its job deletes to `_syncJobDrops` (rpc `job_drop`), and
+`_syncPhotosHalf` its photo deletes to rpc `photos_drop`; never put either back in a batch. The bin: session.js
+`deleteSessionAsk` → business.js `businessDelAsksOwner` / `businessDelAskOwn` (V173's sheet); the look: settings-actions.js
+`cloudLookBinState`. Harness 127; M2932–M2964.
+
 ### sign.js (~294 ln) — signed by the engineer who tested — NEW V182 — OPTIONAL SUBSYSTEM
 A business's certificates carry the signature of the engineer who locked the job (R91). SIGN_KEY {u, orgs} (which of my
 businesses ask — `signOn`, `signRead`), MY_SIGNATURE_KEY / state.mySignature (the person's own), the copy in a job: `sig`
@@ -2552,6 +2559,10 @@ another file having parsed. Don't "DRY" this.
   `org_phones_behind(o)` (the invite check: members' phones reported older, or sign-ins
   never reported, in the window) closed. Nothing refuses by version (1A). Isolation 22a–22e.
   ⚠ Raise `min_version` only to a version already live.
+- `supabase/v182-1-engineer-deletes.sql` (V182.1) — `job_drop`, `photos_drop` (an Engineer's deletes, settled one at a
+  time, never an error); RE-MAKES `wipe_guard`, `can_wipe_photo_file` (V113's) and `ask_job_delete` (V173's: an Engineer
+  about their own) ⚠ re-running v113's or v173's file puts those back: run this one again after. schema.sql's last
+  section (127g). Isolation 46a.
 - `supabase/v182-signatures.sql` (V182) — business_signing (which of my businesses have the engineer sign); RE-MAKES
   `patgo_job_ok` (+ a job's `sig` is a small picture) ⚠ re-running v154's file puts the old one back: run this one again after.
   No table. Needs V154's and V170's. schema.sql's LAST section (harness 126i).
