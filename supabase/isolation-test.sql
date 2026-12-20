@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V185: CHECK 49a NEEDS supabase/v185-give-out-jobs.sql RUN FIRST (49a names it if not). B
+-- outside A's business, then an Engineer there, can't plan, list or cancel a job; B made an
+-- Engineer sees only one given to B; B starting it marks it started, and it can't then be
+-- cancelled; then B's place, the planned jobs and the test job are removed.
 -- V184: CHECK 48a NEEDS supabase/v184-certificates-page.sql RUN FIRST (48a names it if
 -- not). With 47a's certificate there: B outside A's business, then an Engineer there, can't
 -- look up its combined certificates; made Office, B can, and hears "same" when nothing changed.
@@ -200,6 +204,7 @@ declare
   c182 text; m182 public.memberships; r182 jsonb; -- V182
   c1821 text; m1821 public.memberships; -- V182.1
   c183 text; m183 public.memberships; n183 integer; had183 boolean; l183 jsonb; r183 jsonb; -- V183
+  c185 text; m185 public.memberships; g185 uuid; h185 uuid; -- V185
   c184 text;                                                                                  -- V184
   c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
@@ -2493,6 +2498,63 @@ begin
         || case when c183 = '' then 'PASS|' else 'FAIL|' || c183 end];
       res := res || array['48a|only the Owner, a Team leader or the Office look up the combined certificates|'
         || case when c184 = '' then 'PASS|' else 'FAIL|' || c184 end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V185: the office gives out jobs (49a)
+  if to_regprocedure('public.assign_save(uuid, uuid, integer, jsonb)') is null then
+    res := res || array['49a|only the Owner, a Team leader or the Office give out jobs; an engineer sees their own|FAIL|run supabase/v185-give-out-jobs.sql first'];
+  else
+    c185 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or not public.can_upload(own_a) then
+      res := res || array['49a|only the Owner, a Team leader or the Office give out jobs; an engineer sees their own|INCONCLUSIVE|A needs a business that may upload'];
+    else
+      select * into m185 from public.memberships where org_id = own_a and user_id = b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      g185 := gen_random_uuid(); h185 := gen_random_uuid();
+      insert into public.assigned_jobs (id, org_id, job, client, site, by_name) values
+        (g185, own_a, 'iso-test-v185-1', 'iso', 'one', 'iso'), (h185, own_a, 'iso-test-v185-2', 'iso', 'two', 'iso');
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      for i in 1..2 loop
+        if i = 2 then
+          insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+          update public.assigned_jobs set engineer = b where id = g185;
+        end if;
+        execute 'set local role authenticated';
+        begin perform public.assign_save(own_a, gen_random_uuid(), 0, '{"c":"iso","s":"no"}'); c185 := c185 || ' planned as ' || i;
+        exception when others then if sqlerrm <> 'patgo_assign_role' then c185 := c185 || ' ' || sqlerrm; end if; end;
+        begin perform public.assigned_list(own_a); c185 := c185 || ' listed as ' || i;
+        exception when others then if sqlerrm <> 'patgo_assign_role' then c185 := c185 || ' ' || sqlerrm; end if; end;
+        begin perform public.assign_cancel(own_a, g185); c185 := c185 || ' cancelled as ' || i;
+        exception when others then if sqlerrm <> 'patgo_assign_role' then c185 := c185 || ' ' || sqlerrm; end if; end;
+        begin perform count(*) from public.assigned_jobs; c185 := c185 || ' table open';
+        exception when insufficient_privilege then null; end;
+        select count(*) into k from jsonb_array_elements(public.assigned_mine() -> 'rows') x where x ->> 'o' = own_a::text;
+        if k <> i - 1 then c185 := c185 || ' sees ' || k || ' as ' || i; end if;
+        if i = 2 then
+          begin
+            insert into public.sessions (id, user_id, doc, last_modified, org_id) values ('iso-test-v185-1', b,
+              jsonb_build_object('site', 'iso', 'date', '2026-12-20', 'given', jsonb_build_object('id', g185), 'items', '[{"id":"i1"}]'::jsonb), now(), own_a);
+          exception when others then c185 := c185 || ' start: ' || sqlerrm; end;
+        end if;
+        execute 'reset role';
+      end loop;
+      if (select started_at from public.assigned_jobs where id = g185) is null then c185 := c185 || ' not marked started'; end if;
+      if (select started_at from public.assigned_jobs where id = h185) is not null then c185 := c185 || ' the other marked too'; end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.assign_cancel(own_a, g185); c185 := c185 || ' cancelled once started';
+      exception when others then if sqlerrm <> 'patgo_assign_started' then c185 := c185 || ' ' || sqlerrm; end if; end;
+      execute 'reset role';
+      delete from public.sessions where id like 'iso-test-v185-%' and user_id = b;
+      delete from public.assigned_jobs where id in (g185, h185);
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m185.org_id is not null then insert into public.memberships select (m185).*; end if;
+      if public.member_role(own_a, b) is distinct from m185.role then c185 := c185 || ' not put back'; end if;
+      res := res || array['49a|only the Owner, a Team leader or the Office give out jobs; an engineer sees their own|'
+        || case when c185 = '' then 'PASS|' else 'FAIL|' || c185 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
