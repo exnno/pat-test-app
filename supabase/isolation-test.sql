@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V182.1: CHECK 46a NEEDS supabase/v182-1-engineer-deletes.sql RUN FIRST (46a names it
+-- if not). B made an Engineer in A's business: a delete of B's job with items only asks the
+-- Owner, an empty one goes; a photo goes while its job is open and stays once it's locked;
+-- nobody outside may ask; then B's place, the test jobs, photos and requests are removed.
 -- V182: CHECK 45a NEEDS supabase/v182-signatures.sql RUN FIRST (45a names it if
 -- not). With A's business set to have its engineers sign: B outside it doesn't hear of
 -- it; B made an Engineer there does, only while it's on, can't switch it off, and a job of B's is taken only
@@ -187,6 +191,7 @@ declare
   c178 text; m178 public.memberships; -- V178
   c179 text; m179 public.memberships; r179 jsonb; -- V179
   c182 text; m182 public.memberships; r182 jsonb; -- V182
+  c1821 text; m1821 public.memberships; -- V182.1
   c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
@@ -604,7 +609,8 @@ begin
         res := res || array[g || 'e|B as ' || rn || ': cannot change A''s jobs|PASS|rejected: ' || sqlerrm];
       end;
       begin
-        update public.sessions set doc = '{"owner":"B for A","edited":true}' where id = 'iso-test-BinA' and user_id = b;
+        -- V182.1: locked and with an item — an engineer's own empty open job may go (46a).
+        update public.sessions set doc = '{"owner":"B for A","edited":true,"locked":true,"items":[{"id":"i1"}]}' where id = 'iso-test-BinA' and user_id = b;
         get diagnostics n = row_count;
         res := res || array[g || 'f|control: B as ' || rn || ' can edit B''s own job for A|'
                       || case when n = 1 then 'PASS|' else 'FAIL|' || n || ' rows' end];
@@ -2415,6 +2421,56 @@ begin
       select count(*) into k from public.business_rules x where x.org_id = own_a and to_jsonb(x) is distinct from r179;
       res := res || array['42c|B''s place and A''s own rules put back|'
         || case when k = 0 and public.member_role(own_a, b) is not distinct from m179.role then 'PASS|' else 'FAIL|' || k || ' changed' end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V182.1: an engineer deletes (46a)
+  if to_regprocedure('public.job_drop(text)') is null then
+    res := res || array['46a|an engineer''s delete asks the Owner; a photo goes only until its job is locked|FAIL|run supabase/v182-1-engineer-deletes.sql first'];
+  else
+    c1821 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or not public.can_upload(own_a) then
+      res := res || array['46a|an engineer''s delete asks the Owner; a photo goes only until its job is locked|INCONCLUSIVE|A needs a business that may upload'];
+    else
+      select * into m1821 from public.memberships where org_id = own_a and user_id = b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.ask_job_delete(b, 'iso-test-v1821-1', own_a, ''); c1821 := c1821 || ' B outside asked';
+      exception when others then if sqlerrm <> 'patgo_delreq_role' then c1821 := c1821 || ' ' || sqlerrm; end if; end;
+      execute 'reset role';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      insert into public.sessions (id, user_id, doc, last_modified, org_id) values
+        ('iso-test-v1821-1', b, '{"items":[{"id":"i1"}],"date":"2026-12-19"}', now(), own_a),
+        ('iso-test-v1821-2', b, '{"items":[],"date":"2026-12-19"}', now(), own_a),
+        ('iso-test-v1821-3', b, '{"items":[{"id":"i1"}],"date":"2026-12-19","locked":true,"lockedAt":"2026-12-19T12:00:00Z"}', now(), own_a);
+      insert into public.photos (id, user_id, session_id, item_id, storage_path, bytes, last_modified) values
+        ('iso-test-v1821-a', b, 'iso-test-v1821-1', 'i1', b::text || '/iso-test-v1821-a.jpg', 1, now()),
+        ('iso-test-v1821-b', b, 'iso-test-v1821-3', 'i1', b::text || '/iso-test-v1821-b.jpg', 1, now());
+      execute 'set local role authenticated';
+      begin
+        if public.photos_drop('[{"id":"iso-test-v1821-a"},{"id":"iso-test-v1821-b","at":"2026-12-19T13:00:00Z"}]') is distinct from array['iso-test-v1821-b'] then c1821 := c1821 || ' photos wrong'; end if;
+        if public.job_drop('iso-test-v1821-2') is distinct from 'deleted' then c1821 := c1821 || ' empty job kept'; end if;
+        if public.job_drop('iso-test-v1821-1') is distinct from 'asked' then c1821 := c1821 || ' not asked'; end if;
+        if public.job_drop('iso-test-v1821-3') is distinct from 'asked' then c1821 := c1821 || ' locked: not asked'; end if;
+      exception when others then c1821 := c1821 || ' ' || sqlerrm; end;
+      begin update public.sessions set deleted = true, doc = '{}' where id = 'iso-test-v1821-1' and user_id = b; c1821 := c1821 || ' B deleted a job with items';
+      exception when insufficient_privilege then null; when others then c1821 := c1821 || ' ' || sqlerrm; end;
+      execute 'reset role';
+      select count(*) into k from public.sessions where id in ('iso-test-v1821-1', 'iso-test-v1821-3') and user_id = b and not deleted;
+      if k <> 2 then c1821 := c1821 || ' a job went'; end if;
+      select count(*) into k from public.job_delete_requests where user_id = b and session_id like 'iso-test-v1821-%' and status = 'waiting';
+      if k <> 2 then c1821 := c1821 || ' ' || k || ' requests'; end if;
+      delete from public.photos where id like 'iso-test-v1821-%' and user_id = b;
+      delete from public.sessions where id like 'iso-test-v1821-%' and user_id = b;
+      delete from public.job_delete_requests where session_id like 'iso-test-v1821-%' and user_id = b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m1821.org_id is not null then insert into public.memberships select (m1821).*; end if;
+      if public.member_role(own_a, b) is distinct from m1821.role then c1821 := c1821 || ' not put back'; end if;
+      res := res || array['46a|an engineer''s delete asks the Owner; a photo goes only until its job is locked|'
+        || case when c1821 = '' then 'PASS|' else 'FAIL|' || c1821 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
