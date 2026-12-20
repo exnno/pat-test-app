@@ -95,7 +95,7 @@ const log = (app, no) => app.run(`Object.assign(state.form, { assetNo: ${J(Strin
 module.exports = async function () {
   /* ------------------------------------------------------------------ 130a */
   await t.group('130a — Planned jobs: who gets it, what it shows, what it reads (1A 5B)', async () => {
-    const srv = cloud([row(1, { d: day(-1), n: 'Gate code' }), row(2, { u: undefined, d: day(3) }), row(3, { u: LEFT, f: 'BT-0100' }), row(4, { st: '2026-12-19T09:00:00+00:00' })]);
+    const srv = cloud([row(1, { d: day(-1), n: 'Gate code' }), row(2, { u: undefined, d: day(3) }), row(3, { u: LEFT, f: 'BT-0100' }), row(4, { d: '2026-12-17', st: '2026-12-19T09:00:00+00:00' })]);
     const app = await phone(srv);
     const line = (role, n) => { app.run(`localStorage.setItem('pat:businesses', ${J(J({ u: O.id, at: 1, list: [{ id: BIG, name: 'Big Co', role, def: true, n }] }))})`); return !!app.run('assignLineHTML()'); };
     t.eq(J([line('owner', 3), line('team_leader', 3), line('office', 3), line('engineer', 3), line('owner', 1)]), J([true, true, true, false, false]), 'Owner, Team leader, Office; not an Engineer, nor a business of one');
@@ -117,9 +117,20 @@ module.exports = async function () {
     t.includes(a, 'Started 19/12/2026', 'when it was started');
     t.eq((a.match(/data-action="assign-edit"/g) || []).length, 3, 'a started one can’t be opened to change');
     t.includes(a, 'There’s no alert yet', 'says there is no alert');
+    // V185.2: what is started is plain, and opens.
+    t.ok(/export-badge exported">[^§]*?Started 19\/12\/2026/.test(a), 'a started one says so, on a green badge'); t.eq((a.match(/>Not started</g) || []).length, 2, 'the others given to someone say Not started; To assign has nobody to start it');
+    t.includes(a, 'data-action="assign-job" data-arg="' + id(4), '…and it can be tapped'); t.includes(a, 'the plan can’t be changed', '…with why it can’t be changed'); t.includes(a, 'id="assign-checked"', 'when it was read, and Refresh');
+    srv.add(ED, BIG, 'job-4', { site: 'Acme Ltd — Unit 4', date: '2026-12-19', engineer: 'Eddie', locked: false, given: { id: id(4), by: 'Olive', d: '2026-12-17' }, items: [{ id: 'i1', assetNo: 'ZZ9', itemType: 'Kettle', location: 'Bay', result: 'pass' }] });
+    srv.photos.push({ id: 'p1', user_id: ED, session_id: 'job-4', item_id: 'i1', deleted: false, thumb: true });
+    app.sandbox.syncCloudJobPhotos = (u, j) => { app.asked = [u, j]; return Promise.resolve({ ok: true, photos: [{ id: 'p1' }, { id: 'p2' }] }); };
+    tap(app, 'assign-job', id(4)); await until(() => app.state().cloudLook && !app.state().cloudLook.loading); await tick(3);
+    const lk = part(app, 'cloud-look-body'); t.includes(lk, 'ZZ9', 'a tap opens the job as it is so far'); t.includes(lk, 'Eddie', '…whose it is'); t.includes(lk, 'Test date 19/12/2026 (planned for 17/12/2026)', '…the test date, and the planned one named as that'); t.eq(app.run('state.cloudLook.row.date'), '', '⚠ never the planned date as if it were the test date'); t.includes(lk, 'Show photos (2)', '…and its photos'); t.eq(J(app.asked), J([ED, 'job-4']), '…the right job’s');
+    t.includes(lk, 'Eddie needs to lock it', '…and what can be done with it'); app.run('cloudLookClose()');
+    tap(app, 'assign-job', id(1)); t.eq(app.run('state.cloudLook'), null, 'one not started has no job to open');
+    tap(app, 'assign-refresh'); await until(() => srv.said('assigned_list').length === 2); await tick(3); t.eq(srv.said('assigned_list')[1].have, 's1', 'Refresh asks with the stamp');
     tap(app, 'assign-back'); t.eq(app.run('state.view + state.jobsTab'), 'sessionscloud', 'Back: the Cloud tab');
-    tap(app, 'assign-open'); await until(() => srv.said('assigned_list').length === 2); await tick(3);
-    t.eq(srv.said('assigned_list')[1].have, 's1', 'again: says what it holds'); t.includes(part(app, 'assign-area'), 'Unit 4', '…"same" keeps it');
+    tap(app, 'assign-open'); await until(() => srv.said('assigned_list').length === 3); await tick(3);
+    t.eq(srv.said('assigned_list')[2].have, 's1', 'again: says what it holds'); t.includes(part(app, 'assign-area'), 'Unit 4', '…"same" keeps it');
     t.eq(app.storage.getItem('pat:assigned'), null, 'nothing of it is kept on the phone');
     const un = await phone(cloud()); un.run("cloudJobsLoad = () => Promise.resolve(false); state.jobsTab = 'cloud'; state.view = 'sessions'; render()"); t.includes(html(un), 'id="assign-line"', 'the line is there before the job list has been read');
     let e = await planned(cloud()); t.includes(all(e), 'id="assign-empty"', 'nothing planned: said');
@@ -330,7 +341,7 @@ module.exports = async function () {
     t.includes(read('supabase/isolation-test.sql'), "array['49a|", 'isolation 49a');
     t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V185V185', 'APP_VERSION, and What’s new rolled (a feature release)');
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
-    t.includes(sw, "const CACHE_VERSION = 'pat-v185';", 'cache key pat-v185'); t.includes(sw, "  './assign.js',         // V185", 'assign.js precached');
+    t.includes(sw, "const CACHE_VERSION = 'pat-v185-2';", 'cache key pat-v185-2 (a hotfix: APP_VERSION stays)'); t.includes(sw, "  './assign.js',         // V185", 'assign.js precached');
     t.ok(at('kit.js') < at('assign.js') && at('assign.js') < at('scanner.js'), 'after places.js and kit.js, before the input files');
     t.includes(read('assign.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
