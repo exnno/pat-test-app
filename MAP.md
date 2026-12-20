@@ -1,4 +1,4 @@
-# PATGo — Code Map (V185)
+# PATGo — Code Map (V186)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2352,7 +2352,7 @@ settings-actions.js cloudScope*, cloudJobsLoad, `_cloudLookStart`, cloudLookFixS
 combine.js `_combineCall`, `combineAgain`. SQL v184-certificates-page.sql (certs_combined; combine_save RE-MADE).
 Harness 129; M3026–M3087.
 
-### assign.js (~520 ln) — the office gives out jobs — NEW V185 — OPTIONAL SUBSYSTEM
+### assign.js (~670 ln) — the office gives out jobs — NEW V185 (V186: several at once, site groups) — OPTIONAL SUBSYSTEM
 Two halves: Jobs for you (the engineer: `assignGroupHTML`, `assignLook`, `assignStart`) and Planned jobs (the office: view
 `plannedJobs`, `assignOpen`, `assignEdit`, `assignSave`). Opened from the Cloud tab (`assignLineHTML`).
 ⚠ A planned job is a cloud row (`assigned_jobs`), NOT a job, until Start makes one under the row's id. `sess.given` marks it; until
@@ -2362,6 +2362,9 @@ Coupling: session.js (`_markMissing` → `assignStarted`; `deleteSessionAsk`; `u
 sync.js (`_syncSessions`; the pull → `assignYield`; the diff's SKIP), business.js (`businessRead`, `businessTeamError`, `_bizCall`),
 places.js, kit.js (`kitPick`), settings-actions.js (`cloudScopeChoices` = who may), feedback.js (`_openSheet`), certs' styles.
 ⚠ `given.n` is never printed: no file that prints or exports may read `.given` (harness 130g).
+V186: a NEW plan ticks people (`_assignSaveNew`, one `assign_save` each, ids by `_assignIdFor` so a retry is never a second
+job); a planned one keeps the single choice (`assignSave` → `_assignCall`). Ticks are found by id (`me.people`), never by class:
+the harness DOM can't query classes inside a sheet. `assignGroups` = the page's site groups (client + site + day). No SQL.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

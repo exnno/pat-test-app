@@ -300,7 +300,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>The office can give out jobs.</strong> In a business: open the Cloud tab and tap Planned jobs. The job appears on the engineer&rsquo;s Jobs list, under Jobs for you.</li>
+        <li><strong>Several engineers on one site, in one go.</strong> When you plan a job, tick everyone going: each gets their own job and first asset number. Planned jobs shows them together under the site.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

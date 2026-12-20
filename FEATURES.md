@@ -8,6 +8,16 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Several engineers on one site (V186)
+
+Peter, 20 Dec — R95: 1A 2A ("start from last time" dropped: "I don't work this way and it can lead to you getting blinkered against new items").
+
+- **Plan a job** ticks one or more people. Each gets their own planned job with the same client, site, day, preset and note, and their own first asset number box. Tick nobody for To assign, as before.
+- **If the signal goes half way,** the sheet says who has one and who hasn't; those saved are ticked and marked Saved, and *Try again* sends only the rest, never a second copy.
+- **Planned jobs** puts jobs at the same client, site and day (or all "any day") together under the site — "3 engineers · 1 to assign · 1 started" — however they were planned. Each still opens, changes, hands over or cancels on its own. Everything else is listed as before.
+- When they're all locked, the jobs are ready for a combined certificate (V183): same client and site.
+- **No SQL:** each is V185's planned job.
+
 ## The office gives out jobs (V185)
 
 Peter, 20 Dec — R94: 1A 2A 3B 4A 5B 6A 7A 8A. In a business of more than one person. Cloud tab → *Planned jobs*.

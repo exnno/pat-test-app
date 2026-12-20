@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V186
+V186 = several engineers on one site (R95: 1A 2A; start from last time dropped, no Seen mark). assign.js, styles.css; no SQL. Harness 131 + M3178–M3201.
+**Next: V187, engineers see teammates' jobs at the same site (R3, look-only).** A short round first (draft in PATGo_Teams_Plan.md).
+
+### V186 residuals (known, accepted)
+- A site group is found by client + site + day, so two separate visits planned for the same day at one site show as one group. Each job is still its own.
+- Half saved, the saved ones can't be changed from the sheet (they're marked Saved); changing one is done from Planned jobs.
+- Saved one call at a time, so a team of ten is ten calls (about 330 bytes each). Fine at this size; one batch call would want SQL.
+- No "Seen" mark (Peter, R95 7B). Raise if wanted.
+
 ### Next after V185
 V185 = the office gives out jobs (R94: 1A 2A 3B 4A 5B 6A 7A 8A). assign.js, SQL v185-give-out-jobs.sql. Harness 130 + M3088–M3170, isolation 49a.
 **Next: V186, assigned jobs part 2 — what is left of it:** several engineers on one site (one job each, made together), and start from last
@@ -57,7 +67,7 @@ time (the last job's items, no results). Give it to someone else, take it back, 
 
 ### V185 residuals (known, accepted)
 - No alert until Stage 14. The engineer hears at PATGo's next start, return to the front, or 6 hours.
-- The office can't see whether the engineer's phone has the job yet, nor that a phone on an older PATGo never shows it. Worth a "Seen" mark in V186.
+- The office can't see whether the engineer's phone has the job yet, nor that a phone on an older PATGo never shows it. (V186 round: no Seen mark, 7B.)
 - Given to someone else while the first engineer was already working with no signal: both have a job for that site. Nothing is lost; the
   office deletes one, or combines them.
 - Opened with nothing logged, it is on that phone only. The office still sees Not started.

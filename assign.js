@@ -20,6 +20,11 @@
 //   Until then it is assignWaiting(): not sent (sync.js _syncSessions), follows the office's
 //   changes, comes off if it is cancelled or taken back, and deleting it only puts it back.
 //
+// V186 (R95 — Peter, 20 Dec: 1A 2A; "start from last time" dropped): a new plan can tick several
+//   engineers — one planned job each, made in one go, each with its own first asset number — and
+//   Planned jobs groups the jobs at one client, site and day under that site. No SQL: each is
+//   V185's assign_save, one call per person.
+//
 // DATA: the phone's read carries the stamp of what it holds; nothing changed = 14 bytes. The
 // office's list is memory only. After a change the answer is put in place, never read again.
 
@@ -391,12 +396,14 @@ function _assignAreaHTML(org) {
   if (x.loading && !x.ok) return '<p class="muted pm-note" role="status">Reading the cloud…</p>';
   if (x.error) out.push(`<p class="pm-note pm-error" id="assign-list-error" role="status">${escapeHTML(x.error)}</p><button class="btn-secondary cloud-retry" data-action="assign-refresh">Try again</button>`);
   if (!x.ok) return out.join('');
-  const today = todayISO(), open = x.rows.filter(r => !r.st);
-  const card = (r) => {
+  const today = todayISO();
+  // V186 (2A): inside a site's group the site, client and day are its heading; the card names who.
+  const card = (r, inGroup) => {
     const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) : 'Nobody yet';
+    const meta = (inGroup ? [r.f ? `from ${r.f}` : ''] : [r.c, who, r.f ? `from ${r.f}` : '']).filter(Boolean).join(' · ');
     const inner = `<span class="session-info">
-          <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</span></span>
-          <span class="session-meta">${escapeHTML([r.c, who, r.f ? `from ${r.f}` : ''].filter(Boolean).join(' · '))}</span>
+          <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(inGroup ? who : r.s)}</span><span class="cloud-date">${inGroup ? '' : escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</span></span>
+          ${meta ? `<span class="session-meta">${escapeHTML(meta)}</span>` : ''}
           ${r.u || late || r.n ? `<span class="session-meta cloud-tags">${r.st ? `<span class="export-badge exported">${icon('check')} Started ${escapeHTML(_bizDay(r.st))}</span>` : (r.u ? '<span class="assign-idle">Not started</span>' : '')}${late ? '<span class="cloud-redo">Planned date has passed</span>' : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}</span>` : ''}
         </span>`;
     // V185.2 (Peter: "maybe we need to make it clear whats started"): a started one opens the job itself.
@@ -404,12 +411,37 @@ function _assignAreaHTML(org) {
       : `<button class="session-card cloud-card certs-card" data-action="assign-edit" data-arg="${escapeHTML(r.id)}">${inner}</button>`;
   };
   if (x.at) out.push(`<p class="muted pm-note" id="assign-checked">Checked at ${new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · <button class="pm-look-link" data-action="assign-refresh">Refresh</button></p>`);
-  const part = (id, title, rows, note) => rows.length ? `<h3 class="cloud-month" id="assign-${id}">${title} (${rows.length})</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${rows.map(card).join('')}` : '';
-  out.push(part('none', 'To assign', open.filter(r => !r.u)));
-  out.push(part('wait', 'Not started', open.filter(r => r.u), 'An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet.'));
-  out.push(part('done', 'Started in the last 30 days', x.rows.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)), 'The engineer has these now, so the plan can’t be changed. Tap one to see the job so far.'));
+  const part = (id, title, rows, note) => rows.length ? `<h3 class="cloud-month" id="assign-${id}">${title} (${rows.length})</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${rows.map(r => card(r)).join('')}` : '';
+  const { groups, alone } = assignGroups(x.rows);
+  if (groups.length) {
+    out.push(`<h3 class="cloud-month" id="assign-sites">Sites with several engineers (${groups.length})</h3>`);
+    for (const g of groups) {
+      const r0 = g[0], people = g.filter(r => r.u).length, none = g.length - people, started = g.filter(r => r.st).length;
+      const count = [people ? `${people} engineer${people > 1 ? 's' : ''}` : '', none ? `${none} to assign` : '', people ? `${started} started` : ''].filter(Boolean).join(' · ');
+      out.push(`<div class="assign-site">
+        <p class="assign-site-head"><strong>${escapeHTML(r0.s)}</strong> · ${escapeHTML(r0.c)} · ${escapeHTML(r0.d ? formatDate(r0.d) : 'Any day')}<br><span class="muted">${escapeHTML(count)}</span></p>
+        ${g.map(r => card(r, true)).join('')}
+      </div>`);
+    }
+  }
+  const lone = alone.filter(r => !r.st);
+  out.push(part('none', 'To assign', lone.filter(r => !r.u)));
+  out.push(part('wait', 'Not started', lone.filter(r => r.u), 'An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet.'));
+  out.push(part('done', 'Started in the last 30 days', alone.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)), 'The engineer has these now, so the plan can’t be changed. Tap one to see the job so far.'));
   if (!x.rows.length) out.push('<p class="muted pm-note" id="assign-empty">Nothing planned. Plan a job and it goes to the engineer’s phone, or keep it here until you know who’s doing it.</p>');
   return out.join('');
+}
+
+// V186 (2A): jobs at the same client and site on the same day (or both any day) are one site's
+// group: two or more. However they were planned, together or one at a time. Each keeps its own
+// card, its own changes and its own cancel. In the order the list already has (soonest first).
+function assignGroups(rows) {
+  const key = (r) => [r.c, r.s].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).concat([r.d || '']).join('\u0001');
+  const by = new Map();
+  for (const r of rows) { const k = key(r); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const groups = [], alone = [];
+  for (const g of by.values()) { if (g.length > 1) groups.push(g); else alone.push(g[0]); }
+  return { groups, alone: rows.filter(r => alone.includes(r)) };
 }
 
 // V185.2: a started one is a job now: the Cloud tab's look-only sheet, read on the tap. Its photos
@@ -448,9 +480,21 @@ function assignEdit(id) {
   const opt = (val, label, on) => `<option value="${escapeHTML(val)}"${on ? ' selected' : ''}>${escapeHTML(label)}</option>`;
   const me = _assignOpen(r ? 'Change planned job' : 'Plan a job');
   me.row = v;
+  me.new = !r;
+  me.people = x.people.map(p => p.u);   // V186: the ticks, by id (no class lookups: MAP rule 3's in-place edits find them so)
+  const pname = (p) => p.n + (p.u === _bizUid() ? ' (you)' : '');
+  // V186 (1A): a new one ticks any number of people, each with their own first asset number;
+  // one already planned is one person's, so it keeps the single choice.
+  const who = r ? `<label class="label" for="as-who">Who</label>
+      <select class="input" id="as-who">${opt('', 'Nobody yet (To assign)', !v.u)}${x.people.map(p => opt(p.u, pname(p), p.u === v.u)).join('')}</select>`
+    : `<p class="label" id="as-who-head">Who</p>
+      <p class="muted pm-note">Tick one or more. Each gets their own job. Tick nobody to keep it under To assign.</p>
+      <div class="assign-picks" id="as-who-list">${x.people.map(p => `<div class="assign-pick">
+        <label class="assign-pick-row"><input type="checkbox" class="as-pick" id="as-who-${escapeHTML(p.u)}" value="${escapeHTML(p.u)}"><span class="assign-pick-name">${escapeHTML(pname(p))}</span><span class="assign-saved" id="as-saved-${escapeHTML(p.u)}" hidden>${icon('check')} Saved</span></label>
+        <input class="input assign-pick-first" id="as-first-${escapeHTML(p.u)}" maxlength="${ASSIGN_FIRST_MAX}" placeholder="First asset number (optional)" aria-label="First asset number for ${escapeHTML(p.n)}" autocomplete="off" autocapitalize="characters" hidden>
+      </div>`).join('')}</div>`;
   me.show(r ? 'Planned job' : 'Plan a job', `
-      <label class="label" for="as-who">Who</label>
-      <select class="input" id="as-who">${opt('', 'Nobody yet (To assign)', !v.u)}${x.people.map(p => opt(p.u, p.n + (p.u === _bizUid() ? ' (you)' : ''), p.u === v.u)).join('')}</select>
+      ${who}
       <label class="label" for="as-client">Client</label>
       <input class="input" id="as-client" list="as-clients" maxlength="${ASSIGN_NAME_MAX}" value="${escapeHTML(v.c)}" placeholder="e.g. Acme Ltd" autocomplete="off">
       <datalist id="as-clients">${_assignOptions(clients)}</datalist>
@@ -462,17 +506,22 @@ function assignEdit(id) {
       <p class="muted pm-note">The certificate shows the day testing starts, not this date.</p>
       ${presets.length ? `<label class="label" for="as-preset">Quick Pick preset <span class="hint">(optional)</span></label>
       <select class="input" id="as-preset">${opt('', 'Leave it to the engineer', !v.p)}${presets.map(p => opt(p.id, p.n, p.id === v.p)).join('')}</select>` : ''}
-      <label class="label" for="as-first">First asset number <span class="hint">(optional)</span></label>
+      <label class="label" for="as-first" id="as-first-label">First asset number <span class="hint">(optional)</span></label>
       <input class="input" id="as-first" maxlength="${ASSIGN_FIRST_MAX}" value="${escapeHTML(v.f)}" placeholder="Leave blank for the engineer to fill in" autocomplete="off" autocapitalize="characters">
       <label class="label" for="as-note">Note to the engineer <span class="hint">(never printed)</span></label>
       <textarea class="textarea" id="as-note" rows="3" maxlength="${ASSIGN_NOTE_MAX}" placeholder="e.g. Ask for Dave, gate code">${escapeHTML(v.n)}</textarea>
       ${r ? `<button class="link-btn danger" id="as-cancel" style="margin-top:12px">${icon('trash-2')} Cancel this job…</button>` : ''}`,
   '<p class="pm-note pm-error" id="assign-error" role="status" hidden></p><button class="btn-primary" id="as-save"></button>');
   const el = (k) => document.getElementById(k);
-  const label = () => { el('as-save').textContent = me.busy ? 'Saving…' : (el('as-who').value === v.u && r ? 'Save' : (el('as-who').value ? 'Give it to them' : (r ? 'Take it back' : 'Save to To assign'))); el('as-save').disabled = me.busy; };
+  const label = () => {
+    const n = r ? (el('as-who').value ? 1 : 0) : _assignPicked(me).length;
+    el('as-save').textContent = me.busy ? 'Saving…' : (r && el('as-who').value === v.u ? 'Save' : (n > 1 ? `Give one to each (${n})` : (n ? 'Give it to them' : (r ? 'Take it back' : 'Save to To assign'))));
+    el('as-save').disabled = me.busy;
+  };
   me.label = label;
   label();
-  el('as-who').addEventListener('change', label);
+  if (r) el('as-who').addEventListener('change', label);
+  else for (const u of me.people) { const b = el('as-who-' + u); if (b) b.addEventListener('change', () => _assignPickChanged(u)); }
   el('as-client').addEventListener('input', () => { el('as-sites').innerHTML = _assignOptions(_assignSites(org, el('as-client').value)); });
   el('as-save').addEventListener('click', () => assignSave());
   if (r) el('as-cancel').addEventListener('click', () => assignCancelAsk());
@@ -484,6 +533,7 @@ function assignSave() {
   const me = _assignSheet, v = me && me.row;
   if (!v || me.busy) return Promise.resolve(false);
   const el = (k) => document.getElementById(k), clean = (k) => String(el(k).value || '').replace(/\s+/g, ' ').trim();
+  if (me.new) return _assignSaveNew(me, v);
   const d = { u: el('as-who').value, c: clean('as-client'), s: clean('as-site'), d: el('as-date').value, p: el('as-preset') ? el('as-preset').value : v.p, f: clean('as-first'), n: String(el('as-note').value || '').trim() };
   if (!d.c || !d.s) return Promise.resolve(_assignSay(!d.c && !d.s ? 'Enter a client and a site.' : (d.c ? 'Enter a site.' : 'Enter a client.')));
   if (_assignNumberBad(d.f)) return Promise.resolve(_assignSay('That asset number is too long.'));
@@ -498,6 +548,87 @@ function assignSave() {
     if (row.u === _bizUid() || v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);   // one of my own: on (or off) this phone now
   });
 }
+
+// ---- V186: a new plan, for nobody, one person or several -----------------------------------------
+// Ticked, in the list's order (each is one planned job). Done ones count: they are on the page now.
+function _assignPicked(me) { return (me.people || []).filter((u) => { const b = document.getElementById('as-who-' + u); return !!(b && b.checked); }); }
+// A tick shows that person's own first number box. Going from nobody to one person carries
+// what was typed in the To assign box across, and back; the box itself shows only for nobody.
+function _assignPickChanged(u) {
+  const me = _assignSheet;
+  if (!me || !me.new) return;
+  const el = (k) => document.getElementById(k), b = el('as-who-' + u), box = el('as-first-' + u), all = el('as-first');
+  if (!b) return;
+  const picked = _assignPicked(me);
+  if (box) box.hidden = !b.checked;
+  if (b.checked && picked.length === 1 && box && !box.value && all.value) { box.value = all.value; all.value = ''; }
+  if (!b.checked && !picked.length && box && box.value && !all.value) { all.value = box.value; box.value = ''; }
+  all.hidden = el('as-first-label').hidden = picked.length > 0;
+  me.label();
+}
+// ⚠ One id per choice, kept for the sheet's life: a try again after a lost answer sends the same
+//   planned job, never a second. The first choice keeps the id the sheet opened with (V185).
+function _assignIdFor(me, key) {
+  me.ids = me.ids || {};
+  if (!me.ids[key]) { me.ids[key] = me.rowUsed ? _placesNewId() : me.row.id; me.rowUsed = true; }
+  return me.ids[key];
+}
+function _assignSaveNew(me, v) {
+  const el = (k) => document.getElementById(k), clean = (k) => String((el(k) && el(k).value) || '').replace(/\s+/g, ' ').trim();
+  const base = { c: clean('as-client'), s: clean('as-site'), d: el('as-date').value, p: (el('as-preset') || { value: v.p }).value, n: String(el('as-note').value || '').trim() };
+  if (!base.c || !base.s) return Promise.resolve(_assignSay(!base.c && !base.s ? 'Enter a client and a site.' : (base.c ? 'Enter a site.' : 'Enter a client.')));
+  me.done = me.done || {};
+  const picked = _assignPicked(me), keys = picked.length ? picked : [''];
+  const jobs = keys.map(u => ({ u, f: clean(u ? 'as-first-' + u : 'as-first') }));
+  if (jobs.some(j => _assignNumberBad(j.f))) return Promise.resolve(_assignSay('That asset number is too long.'));
+  const todo = jobs.filter(j => !me.done[j.u]);
+  if (!todo.length) { me.close(); assignPaint(); return Promise.resolve(true); }
+  const offline = _bizOffline();
+  if (offline) return Promise.resolve(_assignSay('You need a signal for this. Nothing has been saved.'));
+  me.busy = true; _assignSay(''); me.label();
+  const x = _assignOf(v.o), mine = _bizUid();
+  let fault = null;
+  // One at a time, so a refusal stops the rest and says exactly who has one and who hasn't.
+  const step = (i) => i >= todo.length || fault ? Promise.resolve() : _bizClient()
+    .then((c) => c.rpc('assign_save', { o: v.o, entry: _assignIdFor(me, todo[i].u), seen: 0, d: { u: todo[i].u, c: base.c, s: base.s, d: base.d, p: base.p, f: todo[i].f, n: base.n } }))   // V185's shape, key for key
+    .then((res) => {
+      if (!res || res.error) throw (res && res.error) || new Error('no answer');
+      const row = _assignRow(res.data);
+      if (!row) throw new Error('no answer');
+      x.rows = [row].concat(x.rows.filter(q => q.id !== row.id)).sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
+      x.stamp = '';
+      me.done[todo[i].u] = row.id;
+    }).catch((e) => { fault = e; }).then(() => step(i + 1));
+  return step(0).then(() => {
+    me.busy = false;
+    const got = jobs.filter(j => me.done[j.u]);
+    if (got.length && typeof placesOn === 'function' && placesOn(v.o)) placesLearn(v.o, base.c, base.s);   // somewhere new: on the shared list, as New job does
+    if (got.some(j => j.u === mine)) _bizClient().then((c) => assignRead(c, mine)).catch(() => false);   // one of my own: on this phone now
+    assignPaint();
+    if (!fault) {
+      me.close();
+      const one = jobs.length === 1 ? jobs[0].u : null;
+      showToast(jobs.length > 1 ? `Given to ${jobs.length} engineers` : (!one ? 'Saved under To assign' : `Given to ${one === mine ? 'you' : _assignName(x, one)}`));
+      return true;
+    }
+    if (_assignSheet !== me) { showToast('Not every planned job was saved. Check Planned jobs.'); return false; }
+    // Saved ones are fixed in place (the sheet has inputs: no render, MAP rule 3).
+    for (const j of got) {
+      const b = j.u && document.getElementById('as-who-' + j.u);
+      if (!b) continue;
+      b.disabled = true;
+      const f = document.getElementById('as-first-' + j.u); if (f) f.disabled = true;
+      const tag = document.getElementById('as-saved-' + j.u); if (tag) tag.hidden = false;
+    }
+    me.label();
+    if (/patgo_assign_(started|gone|stale|who)/.test(_assignErr(fault))) assignListRead();   // theirs, under the sheet
+    const names = (list) => list.map(j => j.u === mine ? 'you' : _assignName(x, j.u));
+    const words = businessTeamError(fault);
+    if (!got.length) return _assignSay(words);
+    return _assignSay(`Saved for ${names(got).join(', ')}. Not yet for ${names(jobs.filter(j => !me.done[j.u])).join(', ')}: ${words} Try again to send the rest. Changes here won’t alter the ones already saved.`);
+  });
+}
+
 function _assignCall(me, name, args, done) {
   if (_bizOffline()) return Promise.resolve(_assignSay('You need a signal for this. Nothing has been saved.'));
   me.busy = true; _assignSay(''); me.label();

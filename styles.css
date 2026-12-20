@@ -4843,3 +4843,13 @@ li.cloud-redo { font-size: 0.875rem; }
 #assign-area > .pm-note { margin-bottom: 10px; }
 .assign-sheet #assign-body > .label:first-child { margin-top: 0; }
 .assign-group .drift-head { margin-bottom: 6px; }
+/* V186: several engineers in one go; a site's group on Planned jobs */
+.assign-picks { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; }
+.assign-pick-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; cursor: pointer; }
+.assign-pick-row input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.assign-pick-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.assign-saved { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--pass-word); }
+.assign-pick-first { margin: 0 0 6px 34px; width: calc(100% - 34px); }
+.assign-site { border-left: 3px solid var(--accent); padding-left: 10px; margin: 0 0 14px; }
+.assign-site-head { margin: 4px 0 6px; overflow-wrap: anywhere; }
+.assign-sheet [hidden] { display: none !important; }   /* .label and .input set display, which would beat [hidden] (found looking at 320 px) */
