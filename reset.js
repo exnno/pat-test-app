@@ -75,6 +75,7 @@ const RESET_KEY_PLAN = [
   ['WORDS_KEY', WORDS_KEY, 'work'],                   // V178: the shared descriptions — the same
   ['RULES_KEY', RULES_KEY, 'work'],                   // V179: the rules — the same
   ['SIGN_KEY', SIGN_KEY, 'work'],                     // V182: which businesses ask for a signature — the same
+  ['ASSIGN_KEY', ASSIGN_KEY, 'work'],                 // V185: jobs given to me — the same
   ['TOMBSTONES_KEY', TOMBSTONES_KEY, 'work'],         // ⚠ or a delete could be sent up
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'work'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'work'],

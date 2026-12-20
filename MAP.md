@@ -1,4 +1,4 @@
-# PATGo — Code Map (V184)
+# PATGo — Code Map (V185)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2351,6 +2351,17 @@ Coupling: sync.js `_syncCertBits` (what a list row says about certificates; rep 
 settings-actions.js cloudScope*, cloudJobsLoad, `_cloudLookStart`, cloudLookFixState; report.js produceCloudReport / produceReport;
 combine.js `_combineCall`, `combineAgain`. SQL v184-certificates-page.sql (certs_combined; combine_save RE-MADE).
 Harness 129; M3026–M3087.
+
+### assign.js (~520 ln) — the office gives out jobs — NEW V185 — OPTIONAL SUBSYSTEM
+Two halves: Jobs for you (the engineer: `assignGroupHTML`, `assignLook`, `assignStart`) and Planned jobs (the office: view
+`plannedJobs`, `assignOpen`, `assignEdit`, `assignSave`). Opened from the Cloud tab (`assignLineHTML`).
+⚠ A planned job is a cloud row (`assigned_jobs`), NOT a job, until Start makes one under the row's id. `sess.given` marks it; until
+`given.s` it is `assignWaiting()`: left out of `_syncSessions`, the unlocked reminder and the bin.
+⚠ `assignStart` writes New job's fields itself: a field added to `createSession` goes there too (harness 130c compares them).
+Coupling: session.js (`_markMissing` → `assignStarted`; `deleteSessionAsk`; `unlockedReminderDue`; the move), csv.js (merge),
+sync.js (`_syncSessions`; the pull → `assignYield`; the diff's SKIP), business.js (`businessRead`, `businessTeamError`, `_bizCall`),
+places.js, kit.js (`kitPick`), settings-actions.js (`cloudScopeChoices` = who may), feedback.js (`_openSheet`), certs' styles.
+⚠ `given.n` is never printed: no file that prints or exports may read `.given` (harness 130g).
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

@@ -558,6 +558,7 @@ function commitImportedSession(incoming, mode, skipped) {
       // Re-id incoming items to avoid any collision and append.
       const newItems = incoming.items.map(it => ({ ...it, id: uid() }));
       target.items = (target.items || []).concat(newItems);
+      if (newItems.length && typeof assignStarted === 'function') assignStarted(target, true);   // V185
       markSessionDirty(target);   // v14: merge invalidates a prior export
       mergedInto = target;
       sessionName = target.site || target.name;

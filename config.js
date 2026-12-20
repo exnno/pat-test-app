@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V184';
+const APP_VERSION = 'V185';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V184';
+const WELCOME_VERSION = 'V185';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1515,6 +1515,12 @@ const RULES_KEY = 'pat:rules';
 // (sign.js). JSON {u: account id, orgs}. Reset: 'work', like the rules — read again at the
 // next sync. Never in a backup or a setup file; the cloud holds it (business_signing).
 const SIGN_KEY = 'pat:signing';
+
+// V185 (R94, roadmap Stage 17): jobs the office has given this phone's owner and they
+// haven't started (assign.js). JSON {u: account id, stamp: the cloud's mark of what is held,
+// rows, seen: {row: the version looked at}}. Customers' details, so Reset: 'work' — read
+// again at the next sync. Never in a backup or a setup file; the cloud holds it (assigned_jobs).
+const ASSIGN_KEY = 'pat:assigned';
 // V182 (3A): this person's own signature — a picture as text, '' = none. Theirs like the
 // engineer name: synced (SYNC_SIGN_ID), in a backup, never in a setup file.
 const MY_SIGNATURE_KEY = 'pat:mySignature';

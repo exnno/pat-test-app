@@ -50,9 +50,27 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V185
+V185 = the office gives out jobs (R94: 1A 2A 3B 4A 5B 6A 7A 8A). assign.js, SQL v185-give-out-jobs.sql. Harness 130 + M3088–M3170, isolation 49a.
+**Next: V186, assigned jobs part 2 — what is left of it:** several engineers on one site (one job each, made together), and start from last
+time (the last job's items, no results). Give it to someone else, take it back, and a leaver's jobs were built in V185. A short round first.
+
+### V185 residuals (known, accepted)
+- No alert until Stage 14. The engineer hears at PATGo's next start, return to the front, or 6 hours.
+- The office can't see whether the engineer's phone has the job yet, nor that a phone on an older PATGo never shows it. Worth a "Seen" mark in V186.
+- Given to someone else while the first engineer was already working with no signal: both have a job for that site. Nothing is lost; the
+  office deletes one, or combines them.
+- Opened with nothing logged, it is on that phone only. The office still sees Not started.
+- A started one isn't a link: it is found in the Cloud tab.
+- Choosing a preset needs the business to share its presets (V177). One taken off since is ignored.
+- Cancelled ones are kept in the cloud (who, when), for V190's history. Nothing shows them yet.
+- Two accounts' worth of one id: an engineer whose job was swapped away keeps the old id; the new engineer's has a new one, so they never meet.
+- Harness 25l (Delete all photos) failed once in five full runs: a fixed wait (`tick(20)`), like group 26's. The same test-only fix would do both.
+- Audit brief: `assigned_started` (what can mark a row started), `assigned_let_go`, the new id on every change of person, `assign_save`'s retry.
+
 ### Next after V184
 V184 = the Certificates page (R93: 1A–7A). certs.js, SQL v184-certificates-page.sql. Harness 129 + M3026–M3087, isolation 48a.
-**Next: V185, the office creates a job and gives it to an engineer (a draft in the Teams plan; a short round first: Opus).**
+V185 followed (above).
 **For later (5A, Peter 20 Dec — "add it on the list"):** type an asset number, find its certificate. The search has to run in the
 database (an rpc that answers with the few jobs that match), never by downloading jobs to look inside them. Its own release.
 

@@ -4825,3 +4825,18 @@ li.cloud-redo { font-size: 0.875rem; }
 .certs-fact dt { flex: 0 0 84px; color: var(--text-muted); }
 .certs-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 #cert-why { margin: 0 0 10px; }
+
+/* ---- V185: giving out jobs (assign.js) ---- */
+.assign-group { margin: 0 0 18px; }
+.assign-card { width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; border-left: 4px solid var(--accent); }
+.assign-card .session-info, .assign-card .session-meta { display: block; min-width: 0; overflow-wrap: anywhere; }
+.assign-card .cloud-tags, .assign-card .cloud-title { display: flex; }
+.assign-screen .certs-card .cloud-title { display: flex; }
+.assign-screen #assign-new { margin: 4px 0 8px; }
+.assign-done { cursor: default; }
+.assign-tag { font-weight: 700; color: var(--accent-text); }
+.assign-sheet .label { margin-top: 12px; }
+.assign-sheet #assign-body { padding-bottom: 14px; }
+#assign-area > .pm-note { margin-bottom: 10px; }
+.assign-sheet #assign-body > .label:first-child { margin-top: 0; }
+.assign-group .drift-head { margin-bottom: 6px; }

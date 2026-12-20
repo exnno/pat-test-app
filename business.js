@@ -404,7 +404,8 @@ function businessRead(c, uid) {
         .then(() => (typeof kitRead === 'function' ? kitRead(c, uid).then(() => ok, () => ok) : ok))   // V177: the shared setup
         .then(() => (typeof wordsRead === 'function' ? wordsRead(c, uid).then(() => ok, () => ok) : ok))   // V178: the shared descriptions
         .then(() => (typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok))   // V179: the rules
-        .then(() => (typeof signRead === 'function' ? signRead(c, uid).then(() => ok, () => ok) : ok));   // V182: who signs
+        .then(() => (typeof signRead === 'function' ? signRead(c, uid).then(() => ok, () => ok) : ok))   // V182: who signs
+        .then(() => (typeof assignRead === 'function' ? assignRead(c, uid).then(() => ok, () => ok) : ok));   // V185: jobs given to me (after the presets they may name)
     });
 }
 
@@ -1141,6 +1142,8 @@ function businessTeamError(err) {
   if (/(Could not find the function|PGRST202).*(ask_job_delete|cancel_job_delete|refuse_job_delete)|(ask_job_delete|cancel_job_delete|refuse_job_delete).*(Could not find|does not exist)/i.test(t)) {
     return BUSINESS_DEL_UPDATE_WORDS;
   }
+  const given = (typeof assignErrorWords === 'function') ? assignErrorWords(t) : '';   // V185
+  if (given) return given;
   const rule = (typeof rulesErrorWords === 'function') ? rulesErrorWords(t) : '';   // V179
   if (rule) return rule;
   const word = (typeof wordsErrorWords === 'function') ? wordsErrorWords(t) : '';   // V178

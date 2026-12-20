@@ -1,0 +1,518 @@
+// PATGo — (c) 2026 Peter Birchley. All rights reserved.
+// Proprietary and confidential. See LICENSE.txt.
+//
+// assign.js — V185 (roadmap Stage 17; R94 — Peter, 20 Dec: 1A 2A 3B 4A 5B 6A 7A 8A).
+// The office gives out jobs. Two halves:
+//   Planned jobs (opened from the Cloud tab) — the Owner, a Team leader or the Office plan a
+//     job for an engineer, or leave it under To assign, change it, take it back or cancel it.
+//   Jobs for you (top of the Jobs list) — what an engineer has been given and not started.
+//
+// OPTIONAL SUBSYSTEM (MAP rule 6): every call into it is typeof-guarded. Without it nobody
+// can give a job out or start one given to them, and nothing else changes.
+//
+// ⚠ A planned job is NOT a job. It is a row in the cloud until its engineer taps Start, which
+//   makes an ordinary job on their own phone under the id the row gave it. So nobody writes
+//   into anyone else's jobs, and sync's rules stand as they were.
+// ⚠ sess.given = { id, v, o, by, n, d, s? } marks a job that came this way:
+//     id the planned row · v its version · o the date it was opened on · by who gave it ·
+//     n the note (7A: never printed — report.js reads sess.notes only) · d the planned date ·
+//     s when the first item was logged (4A: what "started" means).
+//   Until then it is assignWaiting(): not sent (sync.js _syncSessions), follows the office's
+//   changes, comes off if it is cancelled or taken back, and deleting it only puts it back.
+//
+// DATA: the phone's read carries the stamp of what it holds; nothing changed = 14 bytes. The
+// office's list is memory only. After a change the answer is put in place, never read again.
+
+const ASSIGN_NOTE_MAX = 1000;     // as the database's
+const ASSIGN_NAME_MAX = 120;
+const ASSIGN_FIRST_MAX = 40;
+const ASSIGN_UPDATE_WORDS = 'The cloud hasn’t been set up for giving out jobs yet (supabase/v185-give-out-jobs.sql).';
+
+let _assignCache = { raw: undefined, rec: null };
+let _assign = null;        // the office's page: { uid, org, by: { org: { ok, loading, error, stamp, rows, people } } }
+let _assignSheet = null;   // the one that is open (either half)
+
+// ---- rows ---------------------------------------------------------------------------------
+function _assignText(v, max) { return (typeof v === 'string' ? v : '').slice(0, max); }
+// One row as the cloud or the store has it. Anything PATGo couldn't have made is dropped (R64).
+function _assignRow(r) {
+  if (!r || typeof r !== 'object' || !businessValidId(r.id) || !businessValidId(r.o) || typeof r.j !== 'string' || !safeId(r.j)) return null;
+  const c = _assignText(r.c, ASSIGN_NAME_MAX).trim(), s = _assignText(r.s, ASSIGN_NAME_MAX).trim();
+  if (!c || !s || !Number.isInteger(r.v)) return null;
+  return { id: r.id, o: r.o, j: r.j, u: businessValidId(r.u) ? r.u : '', c, s, d: /^\d{4}-\d{2}-\d{2}$/.test(r.d || '') ? r.d : '',
+    p: businessValidId(r.p) ? r.p : '', f: _assignText(r.f, ASSIGN_FIRST_MAX), n: _assignText(r.n, ASSIGN_NOTE_MAX), b: _assignText(r.b, 80), v: r.v, st: _bizIso(r.st) || '' };
+}
+
+// ---- the engineer's phone: what is kept ------------------------------------------------------
+// ASSIGN_KEY { u, stamp, rows, seen: { id: version looked at } }
+function assignLoad() {
+  let raw = null;
+  try { raw = localStorage.getItem(ASSIGN_KEY); } catch (e) { raw = null; }
+  if (_assignCache.rec && _assignCache.raw === raw) return _assignCache.rec;
+  let v = null;
+  try { v = JSON.parse(raw || 'null'); } catch (e) { v = null; }
+  const rec = { u: '', stamp: '', rows: [], seen: {} };
+  if (v && typeof v === 'object' && !Array.isArray(v) && typeof businessValidId === 'function') {
+    rec.u = typeof v.u === 'string' ? v.u : '';
+    rec.stamp = typeof v.stamp === 'string' ? v.stamp : '';
+    rec.rows = (Array.isArray(v.rows) ? v.rows : []).map(_assignRow).filter(Boolean);
+    for (const r of rec.rows) if (v.seen && Number.isInteger(v.seen[r.id])) rec.seen[r.id] = v.seen[r.id];
+  }
+  _assignCache = { raw, rec };
+  return rec;
+}
+function _assignKeep(rec) {
+  const seen = {};
+  for (const r of rec.rows) if (rec.seen[r.id]) seen[r.id] = rec.seen[r.id];   // only what is still here
+  try { localStorage.setItem(ASSIGN_KEY, JSON.stringify({ u: rec.u, stamp: rec.stamp, rows: rec.rows, seen })); return true; }
+  catch (e) { return false; }
+  finally { _assignCache = { raw: undefined, rec: null }; }
+}
+// Given to this phone's owner, in a business they're still in, and not on this phone already.
+function assignMine() {
+  if (typeof businessList !== 'function' || (typeof _tut !== 'undefined' && _tut)) return [];
+  const rec = assignLoad();
+  if (!rec.u || rec.u !== businessLoad().u) return [];
+  const orgs = new Set(businessList().map(b => b.id)), here = new Set((state.sessions || []).map(s => String(s && s.id)));
+  return rec.rows.filter(r => orgs.has(r.o) && !here.has(r.j));
+}
+
+// With the businesses (business.js businessRead): start, return to the front, every 6 hours.
+// No V185 SQL, or a failed read: nothing changes. Resolves whether anything did.
+function assignRead(c, uid) {
+  if (!uid || uid !== businessLoad().u) return Promise.resolve(false);
+  const old = assignLoad(), mine = old.u === uid;
+  return Promise.resolve(c.rpc('assigned_mine', { have: mine ? old.stamp : '' })).then((res) => {
+    const d = res && !res.error ? res.data : null;
+    if (!d || typeof d !== 'object') return false;
+    let news = false;
+    if (d.same !== true) {
+      if (!Array.isArray(d.rows)) return false;
+      const now = assignLoad();
+      _assignKeep({ u: uid, stamp: typeof d.stamp === 'string' ? d.stamp : '', rows: d.rows.map(_assignRow).filter(Boolean), seen: now.u === uid ? now.seen : {} });
+      news = true;
+    }
+    const moved = assignSettle();
+    if (news || moved) _bizJobsRepaint();
+    return news || moved;
+  });
+}
+
+// ---- a job that came this way, on this phone ---------------------------------------------------
+function assignGiven(sess) { return !!(sess && sess.given && typeof sess.given === 'object' && !Array.isArray(sess.given)); }
+// Opened, nothing logged yet (4A).
+function assignWaiting(sess) { return assignGiven(sess) && !sess.given.s && !(sess.items || []).length; }
+
+// Every path that puts an item on a job ends here (session.js _markMissing, an import, a
+// move). The test date is the day the first item was logged, not the planned one (6A) —
+// unless the engineer has set another, or the items brought their own (`keepDate`).
+function assignStarted(sess, keepDate) {
+  if (!assignGiven(sess) || sess.given.s) return;
+  sess.given.s = new Date().toISOString();
+  if (!keepDate && sess.date === sess.given.o) sess.date = todayISO();
+  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(sess);
+}
+
+// What was read against the jobs opened and not started: the office's changes go in; one
+// cancelled, taken back, or started on this person's other phone comes off. Never the one on
+// the test screen: it is left until they leave it, and logging an item keeps it for good.
+function assignSettle() {
+  const rec = assignLoad();
+  if (!rec.u || rec.u !== businessLoad().u) return false;
+  const off = [];
+  let changed = false;
+  for (const s of (state.sessions || [])) {
+    if (!assignWaiting(s) || (s.id === state.activeId && state.view !== 'sessions')) continue;
+    const r = rec.rows.find(x => x.id === s.given.id && x.j === String(s.id));
+    if (!r) { off.push(s); continue; }
+    if (r.v === s.given.v) continue;
+    _assignInto(s, r);
+    changed = true;
+  }
+  if (off.length) {
+    const gone = new Set(off);
+    state.sessions = state.sessions.filter(s => !gone.has(s));
+    if (off.some(s => s.id === state.activeId)) state.activeId = null;
+    showToast(off.length === 1 ? `“${splitSiteSnapshot(off[0].site).site || 'A job'}” is no longer yours to do.` : `${off.length} jobs are no longer yours to do.`);
+  }
+  if (off.length || changed) save();
+  return off.length > 0 || changed;
+}
+function _assignInto(s, r) {
+  const refs = jobPlaceRefs(r.o, r.c, r.s);
+  s.site = composeSiteSnapshot(r.c, r.s);
+  s.clientId = refs.clientId; s.siteId = refs.siteId;
+  if (r.f) Object.assign(s, _assignNumber(r.f));
+  s.given = Object.assign({}, s.given, { v: r.v, by: r.b, n: r.n, d: r.d });
+  if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);
+}
+// sync.js, the pull: this person's other phone has started the same job. The cloud's copy
+// stands; the empty one here goes, with no question asked.
+function assignYield(id) {
+  const s = (state.sessions || []).find(x => x && String(x.id) === String(id));
+  if (!assignWaiting(s)) return false;
+  state.sessions = state.sessions.filter(x => x !== s);
+  return true;
+}
+// "BT-0100" → what New job's two boxes would have stored.
+function _assignNumber(text) {
+  const p = splitAssetNo(String(text || '').trim());
+  const digits = p.number === null ? '' : String(text).trim().slice(p.prefix.length);
+  return { prefix: p.prefix, startNumber: p.number || 1, startPad: assetPadFromInput(digits) };
+}
+function _assignNumberBad(text) { return /\d{13,}$/.test(String(text || '').trim()); }
+
+// Deleting one that hasn't been started puts it back on the list: nothing to lose, and the
+// office still has it down as theirs (3B: they ring, and the office cancels or takes it back).
+function assignDeleteStop(sess) {
+  if (!assignWaiting(sess)) return false;
+  openConfirmSheet({
+    title: 'Put it back?',
+    message: `${sess.given.by || 'The office'} gave you this job and nothing has been logged. It goes back to Jobs for you. If you can’t do it, ring the office: they can cancel it or give it to someone else.`,
+    confirmLabel: 'Put it back', danger: false,
+    onConfirm: () => {
+      assignYield(sess.id);
+      if (state.activeId === sess.id) { state.activeId = null; state.view = 'sessions'; }
+      save(); render();
+    },
+  });
+  return true;
+}
+
+// ---- Jobs for you (the top of the Jobs list) ------------------------------------------------------
+function _assignWhen(r) {
+  if (!r.d) return 'Any day';
+  const t = todayISO();
+  return r.d === t ? 'Today' : (r.d < t ? `Was planned for ${formatDate(r.d)}` : formatDate(r.d));
+}
+function assignGroupHTML() {
+  const rows = assignMine();
+  if (!rows.length) return '';
+  const seen = assignLoad().seen;
+  return `
+    <div class="assign-group" id="assign-group">
+      <h2 class="drift-head">Jobs for you</h2>
+      ${rows.map((r) => {
+    const tag = !seen[r.id] ? 'New' : (seen[r.id] !== r.v ? 'Changed' : '');
+    return `<button class="session-card cloud-card assign-card" data-action="assign-look" data-arg="${escapeHTML(r.id)}">
+        <span class="session-info">
+          <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : '')}</span></span>
+          <span class="session-meta">${escapeHTML([r.c, r.b ? `from ${r.b}` : ''].filter(Boolean).join(' · '))}</span>
+          ${tag || r.n || (r.d && r.d < todayISO()) ? `<span class="session-meta cloud-tags">${tag ? `<span class="assign-tag">${tag}</span>` : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}${r.d && r.d < todayISO() ? '<span class="cloud-redo">Planned date has passed</span>' : ''}</span>` : ''}
+        </span>
+      </button>`;
+  }).join('')}
+    </div>`;
+}
+
+function _assignOpen(label, cls) {
+  const { sheet, backdrop, cleanup } = _openSheet(label);
+  const me = { busy: false };
+  me.close = () => { if (_assignSheet === me) _assignSheet = null; cleanup(); };
+  _assignSheet = me;
+  backdrop.addEventListener('click', () => { if (_assignSheet === me) _assignSheet = null; });
+  sheet.classList.add('assign-sheet');
+  me.show = (title, body, foot) => {
+    sheet.innerHTML = `
+    <div class="bulk-sheet-handle"></div>
+    <div class="bulk-sheet-header">
+      <span class="fail-close-spacer"></span>
+      <h3 class="bulk-sheet-title">${escapeHTML(title)}</h3>
+      <button class="fail-close-btn" id="assign-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-scroll" id="assign-body">${body}</div>
+    <div class="sheet-pin" id="assign-foot">${foot}</div>`;
+    document.body.appendChild(backdrop);
+    document.body.appendChild(sheet);
+    document.getElementById('assign-close').addEventListener('click', () => me.close());
+    if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);
+  };
+  return me;
+}
+function _assignFact(k, v) { return v ? `<div class="certs-fact"><dt>${k}</dt><dd>${escapeHTML(v)}</dd></div>` : ''; }
+
+// Looking at one doesn't start it, or stop the office changing it (4A).
+function assignLook(id) {
+  const r = assignMine().find(x => x.id === id);
+  if (!r || _assignSheet) return;
+  const rec = assignLoad();
+  if (rec.seen[r.id] !== r.v) { _assignKeep(Object.assign({}, rec, { seen: Object.assign({}, rec.seen, { [r.id]: r.v }) })); _bizJobsRepaint(); }
+  const b = _bizOrg(r.o), many = businessList().length > 1;
+  const kit = typeof kitOf === 'function' ? kitOf(r.o) : null, preset = kit && r.p ? kit.presets.find(p => p.id === r.p) : null;
+  const me = _assignOpen('Job for you');
+  me.show(r.s, `
+      <dl class="certs-facts">${_assignFact('Client', r.c)}${_assignFact('Site', r.s)}${_assignFact('When', _assignWhen(r))}${_assignFact('From', r.b + (many && b ? ` (${businessLabel(b)})` : ''))}${_assignFact('Preset', preset ? preset.n : '')}</dl>
+      ${r.n ? `<div class="site-notes-card site-notes-card-static"><span class="site-notes-head">${icon('list')} Note from the office</span><span class="site-notes-text site-notes-text-full" id="assign-note-text">${escapeHTML(r.n)}</span></div>` : ''}
+      <label class="label" for="assign-first">First asset number</label>
+      <input class="input" id="assign-first" value="${escapeHTML(r.f)}" maxlength="${ASSIGN_FIRST_MAX}" placeholder="1" autocomplete="off" autocapitalize="characters">
+      <p class="muted pm-note" id="assign-ring">Can’t do this one? Ring the office: they can change it, cancel it or give it to someone else.</p>`,
+  `<p class="pm-note pm-error" id="assign-error" role="status" hidden></p><button class="btn-primary" id="assign-start">Start job</button>`);
+  document.getElementById('assign-start').addEventListener('click', () => assignStart(r.id, document.getElementById('assign-first').value));
+}
+function _assignSay(w) {
+  const el = document.getElementById('assign-error');
+  if (el) { el.textContent = w; el.hidden = !w; }
+  return false;
+}
+
+// The same job New job would have made (harness 130c holds the two to the same fields), with
+// the id the office's row gave it. Needs no signal.
+function assignStart(id, first) {
+  const r = assignMine().find(x => x.id === id);
+  if (!r) return _assignSay('This job is no longer yours to do.');
+  if (_assignNumberBad(first)) return _assignSay('That number is too long.');
+  if (typeof planGate === 'function' && !planGate({ businessId: r.o })) return false;
+  if (_assignSheet) _assignSheet.close();
+  const refs = jobPlaceRefs(r.o, r.c, r.s), now = new Date().toISOString(), today = todayISO(), def = businessDefault();
+  const s = Object.assign({
+    id: r.j, name: `Job ${state.sessions.length + 1}`, site: composeSiteSnapshot(r.c, r.s), clientId: refs.clientId, siteId: refs.siteId,
+    engineer: String(state.engineer || '').trim(), date: today,
+  }, _assignNumber(first), {
+    instrumentId: state.activeInstrumentId || '', items: [], locked: false, notes: '', certNo: '', userId: null, lastModified: now, syncedAt: null,
+    given: { id: r.id, v: r.v, o: today, by: r.b, n: r.n, d: r.d },
+  });
+  if (!def || def.id !== r.o) s.businessId = r.o;
+  const kit = typeof kitOf === 'function' ? kitOf(r.o) : null;
+  if (kit && r.p) kitPick(kit, r.p);   // the preset asked for, when the business still shares it
+  if (typeof kitThaw === 'function') kitThaw();
+  if (typeof rulesThaw === 'function') rulesThaw();
+  state.sessions.unshift(s);
+  state.activeId = s.id; state.cursor = 0; state.view = 'entry';
+  state.lastLog = null;
+  loadFormForCursor();
+  save(); render();
+  return true;
+}
+
+// The job's own screen: who gave it and the note. Never on the certificate (7A).
+function assignOverviewHTML(sess) {
+  if (!assignGiven(sess)) return '';
+  const g = sess.given, by = _assignText(g.by, 80), n = _assignText(g.n, ASSIGN_NOTE_MAX);
+  if (!by && !n) return '';
+  return `
+      <div class="site-notes-card site-notes-card-static" id="assign-card">
+        <span class="site-notes-head">${icon('clipboard-list')} Given to you${by ? ` by ${escapeHTML(by)}` : ''}</span>
+        ${n ? `<span class="site-notes-text site-notes-text-full">${escapeHTML(n)}</span><span class="site-notes-more">You and the office see this. It’s never printed.</span>` : ''}
+      </div>`;
+}
+// The office's look-only sheet: the same note, as it was when the job was started.
+function assignLookLine(doc) {
+  if (!assignGiven(doc)) return '';
+  const by = _assignText(doc.given.by, 80), n = _assignText(doc.given.n, ASSIGN_NOTE_MAX);
+  return (by ? `<li>Given out by ${escapeHTML(by)}</li>` : '') + (n ? `<li>Note to the engineer: ${escapeHTML(n)}</li>` : '');
+}
+
+// ============================================================================
+// Planned jobs — the office's page
+// ============================================================================
+function assignChoices() { return (typeof syncActive === 'function' && syncActive() && typeof cloudScopeChoices === 'function') ? cloudScopeChoices() : []; }
+function _assignState() {
+  const uid = _bizUid();
+  if (!_assign || _assign.uid !== uid) _assign = { uid, org: '', by: {} };
+  return _assign;
+}
+function assignOrg() {
+  const list = assignChoices(), st = _assignState();
+  if (list.some(b => b.id === st.org)) return st.org;
+  const scope = cloudScope(), d = businessDefault();
+  const hit = list.find(b => b.id === scope) || (d && list.find(b => b.id === d.id)) || list[0];
+  return hit ? hit.id : '';
+}
+function _assignOf(org) {
+  const st = _assignState();
+  return st.by[org] || (st.by[org] = { ok: false, loading: false, error: '', stamp: '', rows: [], people: [] });
+}
+function assignLineHTML() {
+  return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned jobs ${icon('chevron-right', 'ic-trail')}</button>` : '';
+}
+function assignOpen() { _assignState().org = ''; setView('plannedJobs'); return assignListRead(); }
+function assignBack() { state.jobsTab = 'cloud'; setView('sessions'); }
+function assignScopeSet(v) { _assignState().org = v; render(); return assignListRead(); }
+
+function assignListRead() {
+  const org = assignOrg(), x = _assignOf(org);
+  if (!org || x.loading) return Promise.resolve(false);
+  if (_bizOffline()) { x.error = 'No signal, so this can’t be read just now.'; assignPaint(); return Promise.resolve(false); }
+  x.loading = true; x.error = ''; assignPaint();
+  const held = x.stamp;
+  return _bizClient().then((c) => c.rpc('assigned_list', { o: org, have: held })).then((res) => {
+    const d = res && !res.error ? res.data : null;
+    if (d && d.same === true && held && x.stamp === held) x.ok = true;
+    else if (d && Array.isArray(d.rows)) {
+      Object.assign(x, { ok: true, stamp: typeof d.stamp === 'string' ? d.stamp : '', rows: d.rows.map(_assignRow).filter(Boolean),
+        people: (Array.isArray(d.people) ? d.people : []).filter(p => p && businessValidId(p.u)).map(p => ({ u: p.u, n: _assignText(p.n, 80) || 'Someone', r: _assignText(p.r, 20) })) });
+    } else if (d) x.stamp = '';   // changed here while it was being read: what is held is right
+    else x.error = assignErrorWords(_assignErr(res && res.error)) || 'Couldn’t read the planned jobs.';
+  }, () => { x.error = 'Couldn’t read the planned jobs.'; }).then(() => { x.loading = false; assignPaint(); return !x.error; });
+}
+function _assignErr(e) { return [e && e.message, e && e.code, e && e.hint, e && e.details].map(v => String(v || '')).join(' '); }
+// The database's refusals in plain words (business.js businessTeamError). '' = not ours.
+function assignErrorWords(t) {
+  const s = String(t || '');
+  if (/(assign_save|assign_cancel|assigned_list|assigned_mine)/.test(s) && /PGRST202|Could not find the function|does not exist/i.test(s)) return ASSIGN_UPDATE_WORDS;
+  const m = /patgo_assign_([a-z_]+)/.exec(s);
+  if (!m) return '';
+  return { role: 'Only the Owner, a Team leader or the Office can give out jobs.',
+    plan: 'This business’s plan has ended, so jobs can’t be given out until it’s renewed.',
+    who: 'They can’t be given jobs here any more. Choose someone else.',
+    started: 'It’s been started, so it can’t be changed here. You can correct it from the Cloud tab.',
+    gone: 'This planned job has been cancelled.',
+    stale: 'Someone changed this job while you had it open. Close it to see theirs, then make your change again.',
+    full: 'There are already 500 jobs waiting. Cancel some first.',
+    bad: 'Something in it can’t be saved. Check the client, site and date.' }[m[1]] || 'That didn’t go through — try again with a signal.';
+}
+
+function renderPlannedJobs() {
+  const list = assignChoices(), org = assignOrg();
+  return `<div class="screen certs-screen assign-screen">
+    <header class="header-row">
+      <button class="icon-btn" data-action="assign-back" aria-label="Back">${icon('chevron-left')}</button>
+      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Planned jobs</div>
+      <span style="width:40px"></span>
+    </header>
+    ${list.length > 1 ? `
+      <label class="cloud-scope" for="assign-scope">
+        <span class="cloud-scope-label">Business</span>
+        <select class="cloud-scope-select" id="assign-scope" data-change-action="assign-scope">${list.map(b => `<option value="${escapeHTML(b.id)}"${b.id === org ? ' selected' : ''}>${escapeHTML(b.label)}</option>`).join('')}</select>
+      </label>` : ''}
+    <button class="btn-primary" id="assign-new" data-action="assign-edit" data-arg="">+ Plan a job</button>
+    <div id="assign-area">${_assignAreaHTML(org)}</div>
+  </div>`;
+}
+function assignPaint() {
+  if (typeof document === 'undefined' || state.view !== 'plannedJobs') return;
+  const el = document.getElementById('assign-area');
+  if (el) el.innerHTML = _assignAreaHTML(assignOrg());
+}
+function _assignName(x, u) { const p = x.people.find(q => q.u === u); return p ? p.n : 'Someone who has left'; }
+function _assignAreaHTML(org) {
+  const x = _assignOf(org), out = [];
+  if (x.loading && !x.ok) return '<p class="muted pm-note" role="status">Reading the cloud…</p>';
+  if (x.error) out.push(`<p class="pm-note pm-error" id="assign-list-error" role="status">${escapeHTML(x.error)}</p><button class="btn-secondary cloud-retry" data-action="assign-refresh">Try again</button>`);
+  if (!x.ok) return out.join('');
+  const today = todayISO(), open = x.rows.filter(r => !r.st);
+  const card = (r) => {
+    const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) : 'Nobody yet';
+    const inner = `<span class="session-info">
+          <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</span></span>
+          <span class="session-meta">${escapeHTML([r.c, who, r.f ? `from ${r.f}` : ''].filter(Boolean).join(' · '))}</span>
+          ${late || r.st || r.n ? `<span class="session-meta cloud-tags">${r.st ? `<span class="cloud-cert">Started ${escapeHTML(_bizDay(r.st))}</span>` : ''}${late ? '<span class="cloud-redo">Planned date has passed</span>' : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}</span>` : ''}
+        </span>`;
+    return r.st ? `<div class="session-card cloud-card certs-card assign-done">${inner}</div>`
+      : `<button class="session-card cloud-card certs-card" data-action="assign-edit" data-arg="${escapeHTML(r.id)}">${inner}</button>`;
+  };
+  const part = (id, title, rows, note) => rows.length ? `<h3 class="cloud-month" id="assign-${id}">${title} (${rows.length})</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${rows.map(card).join('')}` : '';
+  out.push(part('none', 'To assign', open.filter(r => !r.u)));
+  out.push(part('wait', 'Not started', open.filter(r => r.u), 'An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet.'));
+  out.push(part('done', 'Started in the last 30 days', x.rows.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)), 'See or correct these in the Cloud tab.'));
+  if (!x.rows.length) out.push('<p class="muted pm-note" id="assign-empty">Nothing planned. Plan a job and it goes to the engineer’s phone, or keep it here until you know who’s doing it.</p>');
+  return out.join('');
+}
+
+// ---- planning or changing one -------------------------------------------------------------------
+function _assignSites(org, client) {
+  if (typeof placesOn === 'function' && placesOn(org)) return placesSiteNames(org, client);
+  const c = (state.clients || []).find(k => String(k.name).trim().toLowerCase() === String(client || '').trim().toLowerCase());
+  return (c ? sitesForClient(c.id) : (state.sites || [])).map(s => s.name);
+}
+function _assignOptions(names) { return Array.from(new Set(names)).slice(0, 500).map(n => `<option value="${escapeHTML(n)}"></option>`).join(''); }
+
+function assignEdit(id) {
+  const org = assignOrg(), x = _assignOf(org);
+  const r = id ? x.rows.find(v => v.id === id && !v.st) : null;
+  if (_assignSheet || (id && !r)) return;
+  if (!x.ok) { showToast(x.loading ? 'Still reading the cloud.' : 'The planned jobs haven’t been read yet.'); return; }
+  const shared = typeof placesOn === 'function' && placesOn(org), clients = shared ? placesClientNames(org) : sortedClients().map(c => c.name);
+  const kit = typeof kitOf === 'function' ? kitOf(org) : null, presets = kit ? kit.presets : [];
+  const v = r || { id: _placesNewId(), o: org, v: 0, u: '', c: '', s: '', d: '', p: '', f: '', n: '' };
+  const opt = (val, label, on) => `<option value="${escapeHTML(val)}"${on ? ' selected' : ''}>${escapeHTML(label)}</option>`;
+  const me = _assignOpen(r ? 'Change planned job' : 'Plan a job');
+  me.row = v;
+  me.show(r ? 'Planned job' : 'Plan a job', `
+      <label class="label" for="as-who">Who</label>
+      <select class="input" id="as-who">${opt('', 'Nobody yet (To assign)', !v.u)}${x.people.map(p => opt(p.u, p.n + (p.u === _bizUid() ? ' (you)' : ''), p.u === v.u)).join('')}</select>
+      <label class="label" for="as-client">Client</label>
+      <input class="input" id="as-client" list="as-clients" maxlength="${ASSIGN_NAME_MAX}" value="${escapeHTML(v.c)}" placeholder="e.g. Acme Ltd" autocomplete="off">
+      <datalist id="as-clients">${_assignOptions(clients)}</datalist>
+      <label class="label" for="as-site">Site</label>
+      <input class="input" id="as-site" list="as-sites" maxlength="${ASSIGN_NAME_MAX}" value="${escapeHTML(v.s)}" placeholder="e.g. Unit 4, Head Office" autocomplete="off">
+      <datalist id="as-sites">${_assignOptions(_assignSites(org, v.c))}</datalist>
+      <label class="label" for="as-date">Planned for <span class="hint">(optional)</span></label>
+      <input class="input input-date" id="as-date" type="date" value="${escapeHTML(v.d)}">
+      <p class="muted pm-note">The certificate shows the day testing starts, not this date.</p>
+      ${presets.length ? `<label class="label" for="as-preset">Quick Pick preset <span class="hint">(optional)</span></label>
+      <select class="input" id="as-preset">${opt('', 'Leave it to the engineer', !v.p)}${presets.map(p => opt(p.id, p.n, p.id === v.p)).join('')}</select>` : ''}
+      <label class="label" for="as-first">First asset number <span class="hint">(optional)</span></label>
+      <input class="input" id="as-first" maxlength="${ASSIGN_FIRST_MAX}" value="${escapeHTML(v.f)}" placeholder="Leave blank for the engineer to fill in" autocomplete="off" autocapitalize="characters">
+      <label class="label" for="as-note">Note to the engineer <span class="hint">(never printed)</span></label>
+      <textarea class="textarea" id="as-note" rows="3" maxlength="${ASSIGN_NOTE_MAX}" placeholder="e.g. Ask for Dave, gate code">${escapeHTML(v.n)}</textarea>
+      ${r ? `<button class="link-btn danger" id="as-cancel" style="margin-top:12px">${icon('trash-2')} Cancel this job…</button>` : ''}`,
+  '<p class="pm-note pm-error" id="assign-error" role="status" hidden></p><button class="btn-primary" id="as-save"></button>');
+  const el = (k) => document.getElementById(k);
+  const label = () => { el('as-save').textContent = me.busy ? 'Saving…' : (el('as-who').value === v.u && r ? 'Save' : (el('as-who').value ? 'Give it to them' : (r ? 'Take it back' : 'Save to To assign'))); el('as-save').disabled = me.busy; };
+  me.label = label;
+  label();
+  el('as-who').addEventListener('change', label);
+  el('as-client').addEventListener('input', () => { el('as-sites').innerHTML = _assignOptions(_assignSites(org, el('as-client').value)); });
+  el('as-save').addEventListener('click', () => assignSave());
+  if (r) el('as-cancel').addEventListener('click', () => assignCancelAsk());
+}
+
+// ⚠ The sheet stays, with what was typed, until the cloud has answered. `me.row.id` is the
+// same on every try, so one saved twice (an answer lost on the way) is still one job.
+function assignSave() {
+  const me = _assignSheet, v = me && me.row;
+  if (!v || me.busy) return Promise.resolve(false);
+  const el = (k) => document.getElementById(k), clean = (k) => String(el(k).value || '').replace(/\s+/g, ' ').trim();
+  const d = { u: el('as-who').value, c: clean('as-client'), s: clean('as-site'), d: el('as-date').value, p: el('as-preset') ? el('as-preset').value : v.p, f: clean('as-first'), n: String(el('as-note').value || '').trim() };
+  if (!d.c || !d.s) return Promise.resolve(_assignSay(!d.c && !d.s ? 'Enter a client and a site.' : (d.c ? 'Enter a site.' : 'Enter a client.')));
+  if (_assignNumberBad(d.f)) return Promise.resolve(_assignSay('That asset number is too long.'));
+  return _assignCall(me, 'assign_save', { o: v.o, entry: v.id, seen: v.v, d }, (data) => {
+    const row = _assignRow(data), x = _assignOf(v.o);
+    if (!row) return;
+    x.rows = x.rows.filter(q => q.id !== row.id).concat([row]).sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
+    x.stamp = '';
+    if (typeof placesOn === 'function' && placesOn(v.o)) placesLearn(v.o, row.c, row.s);   // somewhere new: on the shared list, as New job does
+    const name = row.u ? _assignName(x, row.u) : '';
+    showToast(!row.u ? 'Saved under To assign' : (row.u === v.u ? 'Saved' : `Given to ${row.u === _bizUid() ? 'you' : name}`));
+    if (row.u === _bizUid() || v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);   // one of my own: on (or off) this phone now
+  });
+}
+function _assignCall(me, name, args, done) {
+  if (_bizOffline()) return Promise.resolve(_assignSay('You need a signal for this. Nothing has been saved.'));
+  me.busy = true; _assignSay(''); me.label();
+  return _bizClient().then((c) => c.rpc(name, args)).then((res) => {
+    if (!res || res.error) throw (res && res.error) || new Error('no answer');
+    me.busy = false;
+    me.close();
+    done(res.data);
+    assignPaint();
+    return true;
+  }).catch((e) => {
+    me.busy = false;
+    if (_assignSheet !== me) { showToast('That planned job wasn’t saved.'); return false; }
+    me.label();
+    const t = _assignErr(e);
+    if (/patgo_assign_(started|gone|stale|who)/.test(t)) assignListRead();   // theirs, under the sheet
+    return _assignSay(businessTeamError(e));
+  });
+}
+function assignCancelAsk() {
+  const me = _assignSheet, v = me && me.row;
+  if (!v || me.busy) return;
+  const x = _assignOf(v.o);
+  me.close();
+  openConfirmSheet({
+    title: 'Cancel this job?',
+    message: `“${v.s}” comes off Planned jobs${v.u ? ` and ${v.u === _bizUid() ? 'your' : _assignName(x, v.u) + '’s'} phone` : ''}. If it’s already been started with no signal, the work is kept and it comes back here as started.`,
+    confirmLabel: 'Cancel the job', cancelLabel: 'Keep it',
+    onConfirm: () => _bizCall('assign_cancel', { o: v.o, entry: v.id }, 'You need a signal to cancel a job.').then((r) => {
+      if (r === null) return assignListRead().then(() => false);
+      x.rows = x.rows.filter(q => q.id !== v.id); x.stamp = '';
+      assignPaint();
+      showToast('Job cancelled');
+      if (v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);
+      return true;
+    }),
+  });
+}

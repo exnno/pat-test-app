@@ -85,6 +85,7 @@ function jobReadingsCheck(sess) {
 }
 // Every path that logs an item ends here: what was asked for and isn't there (`miss`).
 function _markMissing(sess, item, photos, fields) {
+  if (typeof assignStarted === 'function') assignStarted(sess);   // V185 (4A 6A): a job given out starts with its first item
   if (typeof rulesMark === 'function') rulesMark(sess, item, photos || 0, fields);
   return item;
 }
@@ -759,6 +760,7 @@ function unlockedReminderDue(now) {
   if (_reminderQuiet().unl === reminderLocalDay(t)) return [];
   const teamOnly = r.own === 'off';
   return (state.sessions || []).filter(s => s && !s.locked && !s[DEMO_SESSION_FLAG]
+    && !(typeof assignWaiting === 'function' && assignWaiting(s))   // V185: given out, nothing logged: nothing to finish
     && (!teamOnly || (typeof businessCertHidden === 'function' && businessCertHidden(s))));
 }
 
@@ -1119,6 +1121,7 @@ function removeJobsFromPhone(ids) {
 function deleteSessionAsk(id) {
   const s = state.sessions.find(x => x.id === id);
   if (!s) return;
+  if (typeof assignDeleteStop === 'function' && assignDeleteStop(s)) return;   // V185 (3B): given out, not started: put back
   if (typeof simpleDeleteStop === 'function' && simpleDeleteStop(s)) return;   // V181 (5A)
   const title = s.site || s.name || 'this job';
   const signedIn = typeof syncActive === 'function' && syncActive() && !s[DEMO_SESSION_FLAG];
@@ -4322,6 +4325,7 @@ function moveItemsToExistingJob() {
   }
   for (const it of plan.move) if (!placed.has(String(it.id))) items.push(it);
   target.items = items;
+  if (items.length && typeof assignStarted === 'function') assignStarted(target, true);   // V185
   if (target.movedOut && typeof target.movedOut === 'object' && !Array.isArray(target.movedOut)) {
     for (const id of goingIds) delete target.movedOut[id];
   }

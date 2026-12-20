@@ -197,6 +197,8 @@ function render() {
   else if (v === 'recentlyDeleted') html = (typeof renderRecentlyDeleted === 'function' && typeof syncActive === 'function' && syncActive()) ? renderRecentlyDeleted() : renderSettingsStorage();
   // V184: the Certificates page (certs.js, optional) — else the Jobs screen, where it opens from.
   else if (v === 'certificates') html = (typeof renderCertificates === 'function' && certsMay(cloudScope())) ? renderCertificates() : renderSessions();
+  // V185: Planned jobs (assign.js, optional) — the same fallback.
+  else if (v === 'plannedJobs') html = (typeof renderPlannedJobs === 'function' && assignChoices().length) ? renderPlannedJobs() : renderSessions();
   else if (v === 'settingsSetup') html = renderSettingsSetup();   // v33
   // V106 (Stage 10 part 2): Reset This Phone — reset.js is optional, so a stale
   // view without it falls back to Backup & Restore, never a blank screen.
@@ -298,7 +300,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Looking for an old certificate?</strong> Open the Cloud tab and tap Certificates. Search by number, client, site, engineer or date, then make it again from there.</li>
+        <li><strong>The office can give out jobs.</strong> In a business: open the Cloud tab and tap Planned jobs. The job appears on the engineer&rsquo;s Jobs list, under Jobs for you.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1022,6 +1024,9 @@ function renderSessions() {
   let seatBanner = '';   // V169 (4B): a paid seat changed by someone else, until Got it
   try { seatBanner = (typeof businessSeatNewsBannerHTML === 'function') ? businessSeatNewsBannerHTML() : ''; } catch (e) { seatBanner = ''; }
 
+  let givenGroup = '';   // V185: what this person has been given and not started, above New job (assign.js)
+  try { givenGroup = (typeof assignGroupHTML === 'function') ? assignGroupHTML() : ''; } catch (e) { givenGroup = ''; }
+
   // V93 (4A — O9): signed in, the Jobs screen has two tabs. "In the cloud" is
   // how old jobs are reached once a phone only brings down recent ones (R21):
   // a paid product's everyday screen, so it lives where jobs live, not in
@@ -1070,6 +1075,7 @@ function renderSessions() {
       ${retestBanner}
       ${reminderBanners}
       ${backupBanner}
+      ${givenGroup}
       ${newForm}
       ${searchRow}
       ${sessionsListArea}
@@ -1446,8 +1452,10 @@ function renderSessionsListAreaHTML() {
   if (!queryTrimmed) {
     try { driftGroup = (typeof driftGroupHTML === 'function') ? driftGroupHTML() : ''; } catch (e) { driftGroup = ''; }
   }
+  // V185: nor when the office has given this person a job (drawn above New job).
+  const given = typeof assignMine === 'function' && assignMine().length > 0;
   let list;
-  if (sortedAll.length === 0 && driftGroup) {
+  if (sortedAll.length === 0 && (driftGroup || given)) {
     list = '';   // everything here has drifted: the group below is the list, not "No jobs yet"
   } else if (sortedAll.length === 0 && !state.newForm.show) {
     list = emptyStateHTML('clipboard-list', 'No jobs yet',

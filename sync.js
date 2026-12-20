@@ -175,7 +175,9 @@ function _syncSessions() {
   // During the delivery it is sent as ever (business.js businessDepartedHeldIds).
   const left = (typeof businessDepartedHeldIds === 'function') ? businessDepartedHeldIds() : null;
   return (state.sessions || []).filter(s => s && s.id != null && s.id !== '' && !s[flag] && jobIdsSafe(s)
-    && !(left && left.has(String(s.id))));
+    && !(left && left.has(String(s.id)))
+    // V185 (4A): a job given out that nothing has been logged on is not a job yet (assign.js).
+    && !(typeof assignWaiting === 'function' && assignWaiting(s)));
 }
 
 // V154 (5A): how many jobs on this phone are kept off the cloud for their ids.
@@ -1347,6 +1349,14 @@ function _syncPull(c, uid, st, out, chk) {
     // it clashes it is HELD, which is what stops the push touching it. Only the
     // APPLYING is deferred, at each of the three points below, because that is
     // the part that would change what is under the engineer's thumb.
+
+    // V185: a job given to this person, opened here with nothing logged, and started on their
+    // other phone: the cloud's copy stands. On the test screen it waits for them to leave it.
+    const empty = (typeof assignWaiting === 'function' && row.deleted !== true) ? (state.sessions || []).find(s => s && String(s.id) === id && assignWaiting(s)) : null;
+    if (empty) {
+      if (id === state.activeId && state.view === 'entry') { blocked = true; return; }
+      assignYield(id);
+    }
 
     const local = (state.sessions || []).find(s => s && String(s.id) === id);
     const tomb = (state.tombstones || []).some(t => t && t.kind === 'session' && String(t.id) === id);
@@ -4324,7 +4334,7 @@ function syncJobDiff(local, cloud) {
   // V101: movedOut is bookkeeping — the items' own differences say what moved.
   // V170: tester is the lock's copy of the instrument — shown by Locked / Instrument.
   // V171: certMade is who made the certificate — shown by Export (reportAt).
-  const SKIP = { id: 1, items: 1, exportedAt: 1, exportDirty: 1, lockedAt: 1, reportAt: 1, movedOut: 1, tester: 1, certMade: 1, sig: 1, combined: 1 };   // V182: sig — Locked says it, as the tester
+  const SKIP = { id: 1, items: 1, exportedAt: 1, exportDirty: 1, lockedAt: 1, reportAt: 1, movedOut: 1, tester: 1, certMade: 1, sig: 1, combined: 1, given: 1 };   // V185: given — who gave it out, never edited here. V182: sig — Locked says it, as the tester
   const jobVal = (key, v) => {
     if (key === 'instrumentId') {
       if (blankish(v)) return '(none)';

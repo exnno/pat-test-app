@@ -289,6 +289,12 @@ registerActions({
   'certs-refresh':      () => certsLoad(true),
   'certs-tap':          (arg) => certsTap(arg),
   'certs-more':         () => certsMore(),
+  // V185: giving out jobs (assign.js; drawn only by it)
+  'assign-open':        () => assignOpen(),
+  'assign-back':        () => assignBack(),
+  'assign-refresh':     () => assignListRead(),
+  'assign-edit':        (arg) => assignEdit(arg),
+  'assign-look':        (arg) => assignLook(arg),
   'cs-refresh':         () => cloudStoreLoad(),
   'cs-select-toggle':   () => cloudStoreToggleSelecting(),
   'cs-tap':             (arg) => cloudStoreTap(arg),
@@ -1367,6 +1373,7 @@ registerInputActions({
 registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
   'certs-scope': (v) => certsScopeSet(v),   // V184
+  'assign-scope': (v) => assignScopeSet(v),   // V185
   'nf-business': (v) => {   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
     state.newForm.businessId = v;
     // V176 (4A): the suggestions and site notes follow the business — in place.

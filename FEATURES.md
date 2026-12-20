@@ -8,6 +8,22 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The office gives out jobs (V185)
+
+Peter, 20 Dec — R94: 1A 2A 3B 4A 5B 6A 7A 8A. In a business of more than one person. Cloud tab → *Planned jobs*.
+
+- **Who gives them out:** the Owner, a Team leader or the Office. To anyone who tests there, themselves included; never to someone whose role is Office.
+- **What is filled in:** client and site; and if wanted, who, the planned date, a Quick Pick preset (when the business shares its presets), the first asset number and a note. With nobody chosen it waits under *To assign*.
+- **The engineer** finds it under *Jobs for you*, at the top of the Jobs list, the next time PATGo opens with a signal. Marked New, or Changed. A tap shows the details; *Start job* makes an ordinary job with it all filled in, their own name and tester on it, with or without a signal.
+- **Started = the first item is logged.** Until then the office can change it, take it back, give it to someone else or cancel it, and the engineer's phone follows. After that it can only be corrected, from the Cloud tab. If they had already started with no signal, the work is kept.
+- **The test date** is the day the first item was logged, not the planned day, unless the engineer sets another.
+- **The note** is seen by the engineer and the office. It is never printed or exported.
+- **Can't do it?** They ring the office. The bin on one that hasn't been started puts it back; it can't be deleted.
+- **Leaving, or becoming Office:** what they hadn't started goes back to To assign.
+- **Data:** about 330 bytes a job, read only when something has changed (otherwise 14 bytes). Ordinary jobs cost nothing more.
+
+assign.js · supabase/v185-give-out-jobs.sql · harness 130 · isolation 49a.
+
 ## The Certificates page (V184)
 
 Peter, 20 Dec — R93: 1A 2A 3A 4A 5A 6A 7A. Every certificate in one place. Cloud tab → *Certificates*.

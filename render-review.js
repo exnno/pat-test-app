@@ -346,6 +346,7 @@ function renderOverview() {
       ${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}
       ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}
       ${typeof rulesOverviewHTML === 'function' ? rulesOverviewHTML(sess) : ''}
+      ${(!state.selectionMode && typeof assignOverviewHTML === 'function') ? assignOverviewHTML(sess) : ''}
       ${siteNotes}
       ${actionRow}
       ${jobDetails}
@@ -1649,7 +1650,7 @@ function renderCloudJobsHTML() {
     if (st.loading) msg = `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
     else if (st.error) msg = `<p class="pm-note pm-error">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`;
     else msg = `<p class="muted pm-note">Jobs that aren't on this phone stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
-    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${msg}${binLine}</div>`;
+    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${msg}${binLine}</div>`;
   }
   const search = m.total ? `
     <div class="sessions-search-row cloud-search-row">
@@ -1672,6 +1673,7 @@ function renderCloudJobsHTML() {
       ${scopeHTML}
       <div class="cloud-head">${storageBtn}${selectBtn}</div>
       ${(!cj.selecting && typeof certsLineHTML === 'function') ? certsLineHTML(m.scope) : ''}
+      ${(!cj.selecting && typeof assignLineHTML === 'function') ? assignLineHTML() : ''}
       ${search}
       ${busy}
       <div id="cloud-list-area">${renderCloudListAreaHTML(m)}</div>
@@ -1918,6 +1920,7 @@ function renderCloudLookBody(look) {
   const extra = [];
   if (doc.name && doc.name !== r.title) extra.push(`<li>Job: ${escapeHTML(String(doc.name))}</li>`);
   if (doc.engineer && !r.who) extra.push(`<li>Engineer: ${escapeHTML(String(doc.engineer))}</li>`);
+  if (typeof assignLookLine === 'function') extra.push(assignLookLine(doc));   // V185 (7A)
   const counts = `<p class="cloud-look-counts" id="cloud-look-counts">${pl(items.length, 'item')}${fails ? ` · <span class="fail-text">${pl(fails, 'fail')}</span>` : ''}</p>`;
   const photosHTML = renderCloudLookPhotosHTML(look, items);
   const binHTML = renderCloudLookBinHTML(look);   // V172
