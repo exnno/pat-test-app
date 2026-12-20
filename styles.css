@@ -4809,3 +4809,19 @@ li.cloud-redo { font-size: 0.875rem; }
 .combine-twice p { margin: 0; }
 .combine-twice ul { margin: 8px 0 0; padding-left: 18px; }
 #combine-go { width: 100%; }
+
+/* ---- V184: the Certificates page (certs.js) ---- */
+.certs-line { margin: 0 0 6px; }
+.certs-card { width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.certs-card .session-info { display: block; min-width: 0; }
+.certs-card .session-meta { display: block; overflow-wrap: anywhere; }
+.certs-card .cloud-tags { display: flex; }
+.certs-no { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; overflow-wrap: anywhere; }
+.certs-no .cloud-date { flex: none; }
+.certs-title { display: block; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.certs-more { width: 100%; margin-top: 10px; }
+.certs-facts { margin: 0; }
+.certs-fact { display: flex; gap: 12px; padding: 6px 0; font-size: 0.9375rem; }
+.certs-fact dt { flex: 0 0 84px; color: var(--text-muted); }
+.certs-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+#cert-why { margin: 0 0 10px; }

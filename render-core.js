@@ -195,6 +195,8 @@ function render() {
   else if (v === 'cloudStorage') html = (typeof renderCloudStorage === 'function' && typeof syncActive === 'function' && syncActive()) ? renderCloudStorage() : renderSettingsStorage();
   // V172 (12): Recently deleted — signed in only, the same fallback.
   else if (v === 'recentlyDeleted') html = (typeof renderRecentlyDeleted === 'function' && typeof syncActive === 'function' && syncActive()) ? renderRecentlyDeleted() : renderSettingsStorage();
+  // V184: the Certificates page (certs.js, optional) — else the Jobs screen, where it opens from.
+  else if (v === 'certificates') html = (typeof renderCertificates === 'function' && certsMay(cloudScope())) ? renderCertificates() : renderSessions();
   else if (v === 'settingsSetup') html = renderSettingsSetup();   // v33
   // V106 (Stage 10 part 2): Reset This Phone — reset.js is optional, so a stale
   // view without it falls back to Backup & Restore, never a blank screen.
@@ -296,7 +298,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Several engineers at one site?</strong> Their locked jobs can go on one certificate: open one of the jobs in the Cloud tab and tap Combined certificate. Working on your own, nothing changes.</li>
+        <li><strong>Looking for an old certificate?</strong> Open the Cloud tab and tap Certificates. Search by number, client, site, engineer or date, then make it again from there.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

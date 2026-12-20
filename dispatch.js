@@ -283,6 +283,12 @@ registerActions({
   'bin-refresh':        () => binLoad(),
   'bin-restore':        (arg) => binRestore(arg),               // V172 (10A)
   'bin-forget':         (arg) => binForgetAsk(arg),             // V172 (11A)
+  // V184: the Certificates page (certs.js; drawn only by it)
+  'certs-open':         () => certsOpen(),
+  'certs-back':         () => certsBack(),
+  'certs-refresh':      () => certsLoad(true),
+  'certs-tap':          (arg) => certsTap(arg),
+  'certs-more':         () => certsMore(),
   'cs-refresh':         () => cloudStoreLoad(),
   'cs-select-toggle':   () => cloudStoreToggleSelecting(),
   'cs-tap':             (arg) => cloudStoreTap(arg),
@@ -1262,6 +1268,7 @@ registerInputActions({
   },
   // V93: the cloud tab's search — partial refresh so focus is preserved
   'cloud-search': (v) => cloudJobsSearch(v),
+  'certs-search': (v) => certsSearch(v),   // V184
 
   // v32: Settings hub search — partial refresh so the search box keeps focus
   'settings-search': (v) => {
@@ -1359,6 +1366,7 @@ registerInputActions({
 // ===========================================================================
 registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
+  'certs-scope': (v) => certsScopeSet(v),   // V184
   'nf-business': (v) => {   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
     state.newForm.businessId = v;
     // V176 (4A): the suggestions and site notes follow the business — in place.

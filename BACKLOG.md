@@ -50,9 +50,27 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V184
+V184 = the Certificates page (R93: 1A–7A). certs.js, SQL v184-certificates-page.sql. Harness 129 + M3026–M3087, isolation 48a.
+**Next: V185, the office creates a job and gives it to an engineer (a draft in the Teams plan; a short round first: Opus).**
+**For later (5A, Peter 20 Dec — "add it on the list"):** type an asset number, find its certificate. The search has to run in the
+database (an rpc that answers with the few jobs that match), never by downloading jobs to look inside them. Its own release.
+
+### V184 residuals (known, accepted)
+- Ordinary certificates are as fresh as the Cloud tab's list (Refresh reads it again); this phone's own jobs are always current.
+- A job deleted from the cloud takes its ordinary certificate off the page. It's back if the job is put back.
+- A certificate number given before V100 with no "made" time is listed without one.
+- "Locked after this was made" can show for a certificate made before its job was locked, even if nothing changed.
+- Only the newest 1,000 combined certificates are listed, and it says so.
+- Without the V184 SQL, an older combined certificate made again takes its jobs back, as in V183.
+- ⚠ Re-running v183-combined-certificates.sql puts the older combine_save back: run v184-certificates-page.sql again after.
+- Harness group 26 (photos down) fails about 1 full run in 5, a different letter each time (26a, 26c, 26d, 26f): V183's code does the
+  same. Its tests wait a fixed moment (`tick(30)`) instead of for the result. A test-only fix of its own; run it again meanwhile.
+- Audit brief: certs_combined (role before anything is read); combine_save's "newer" rule; `on` in its answer.
+
 ### Next after V183
 V183 = the combined certificate (R92). combine.js, SQL v183-combined-certificates.sql. Harness 128 + M2965–M3025, isolation 47a.
-**Next: V184, the Certificates page with look-up (a draft in the Teams plan — a short round first: Opus).**
+V184 followed (above).
 
 ### V183 residuals (known, accepted)
 - Closed without Download or Share, the jobs say "not sent yet" and the number stays theirs for next time.

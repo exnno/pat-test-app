@@ -2037,6 +2037,13 @@ function cloudLockFilter(v) {
 
 function _cloudOfflineWords() { return 'No signal — the cloud list needs a connection.'; }
 
+// V184: the list is drawn on two screens — the Cloud tab, and the Certificates page, which
+// paints in place (its search box may have the keyboard).
+function _cloudListPaint() {
+  if (state.view === 'sessions') render();
+  else if (state.view === 'certificates' && typeof certsPaint === 'function') certsPaint();
+}
+
 function cloudJobsLoad(force) {
   if (!state.cloudJobs) _cloudReset();
   const scope = cloudScope();
@@ -2048,14 +2055,14 @@ function cloudJobsLoad(force) {
   if (typeof syncCloudList !== 'function') return;
   if (typeof _syncOffline === 'function' && _syncOffline()) {
     cj.error = _cloudOfflineWords();
-    if (state.view === 'sessions') render();
+    _cloudListPaint();
     return;
   }
   cj.loading = true;
   cj.error = '';
   _cloudLineLoad(cj, '');   // V166 (1A): the line's figures, read with the list
   binCountLoad(!!force);   // V172: Recently deleted's count, with the list
-  if (state.view === 'sessions') render();
+  _cloudListPaint();
   syncCloudList().then((res) => {
     if (state.cloudJobs !== cj) return;
     cj.loading = false;
@@ -2065,7 +2072,7 @@ function cloudJobsLoad(force) {
     } else {
       cj.error = res.offline ? _cloudOfflineWords() : (res.error || 'Couldn’t reach the cloud. Try again.');
     }
-    if (state.view === 'sessions') render();
+    _cloudListPaint();
   });
 }
 
@@ -2083,13 +2090,13 @@ function _cloudBizLoad(org, force) {
   cj.biz = nb;
   if (typeof _syncOffline === 'function' && _syncOffline()) {
     nb.error = _cloudOfflineWords();
-    if (state.view === 'sessions') render();
+    _cloudListPaint();
     return;
   }
   nb.loading = true;
   nb.store = null; nb.storeAsk = null;
   _cloudLineLoad(nb, org);   // V166 (1A): the business's figures, read with its list
-  if (state.view === 'sessions') render();
+  _cloudListPaint();
   syncBusinessList(org).then((res) => {
     if (state.cloudJobs !== cj || cj.biz !== nb) return;
     nb.loading = false;
@@ -2099,7 +2106,7 @@ function _cloudBizLoad(org, force) {
     } else {
       nb.error = res.offline ? _cloudOfflineWords() : (res.error || 'Couldn’t reach the cloud. Try again.');
     }
-    if (state.view === 'sessions') render();
+    _cloudListPaint();
   });
 }
 
@@ -2159,6 +2166,22 @@ function _cloudLinePaint() {
   const f = cloudStorageLine();
   el.innerHTML = renderCloudStorageLineInner(f);
   if (typeof cloudStorageLineLabel === 'function') el.setAttribute('aria-label', cloudStorageLineLabel(f));
+}
+
+// V184: jobs just certificated — [{ u, id, doc }], the jobs as the cloud answered. The lists
+// held here are put right from that, instead of reading every job again (V171 and V183 did,
+// twice for a combined one). A job not on a list is left alone.
+function cloudRowsTake(list) {
+  const cj = state.cloudJobs;
+  if (!cj || typeof _syncCertBits !== 'function') return;
+  const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
+  for (const j of (list || [])) {
+    if (!j || !j.doc) continue;
+    const bits = _syncCertBits(_syncCertPicks(j.doc)), u = String(j.u || '').toLowerCase(), id = String(j.id);
+    if (u === me.toLowerCase()) for (const r of (cj.jobs || [])) if (String(r.id) === id) Object.assign(r, bits);
+    for (const r of ((cj.biz && cj.biz.jobs) || [])) if (String(r.id) === id && String(r.user).toLowerCase() === u) Object.assign(r, bits);
+  }
+  _cloudListPaint();
 }
 
 // A row's key: the id for Your jobs (ids are unique within one account); the

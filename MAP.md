@@ -1,4 +1,4 @@
-# PATGo — Code Map (V183)
+# PATGo — Code Map (V184)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2334,6 +2334,23 @@ certificate, search); sign.js signPadOpen(go, cancelled); business.js businessCe
 correction while the preview is open still shows. ⚠ Its own certNo and reportAt are never touched (4A). ⚠ The SET of jobs is the
 certificate: same jobs, same number. ⚠ combineBuildDoc is synchronous and may build twice (a signature never alone).
 Harness 128; M2965–M3025.
+V184: `combineAgain(org, cert, first)` opens the same sheet from the Certificates page (`_combine.want`: that certificate's own
+jobs are ticked, whatever they are on now). ⚠ Nothing is read again after one is made or sent: `_combineTold` / `combineMade` put
+the look, the lists (settings-actions.js `cloudRowsTake`) and certs.js (`certsTake`) right from combine_save's answer; `on: false`
+on a job there = it stays on a newer certificate.
+
+### certs.js (~385 ln) — the Certificates page — NEW V184 — OPTIONAL SUBSYSTEM
+View 'certificates' (render-core.js routes it, `certsMay` first, else the Jobs screen); the line in the Cloud tab is `certsLineHTML`
+(render-review.js renderCloudJobsHTML); dispatch certs-open / -back / -refresh / -tap / -more, input certs-search, change certs-scope.
+`certsModel()` works it all out: ordinary certificates from the Cloud tab's own lists (state.cloudJobs) with this phone's jobs laid
+over, combined ones from rpc `certs_combined`. `certsTap` → the sheet (`_certSheet`, read-only); `certsAgain`, `certsJob`.
+⚠ DOWNLOADS: opening must never read the job list when it is held, and typing must never call the cloud (harness 129b counts).
+⚠ The search box: anything landing paints `#certs-area` only (`certsPaint`) — settings-actions.js `_cloudListPaint` does it for the
+lists. Memory only: `_certs` (per account), no storage key.
+Coupling: sync.js `_syncCertBits` (what a list row says about certificates; rep / cor / lk kept on it), `syncCertMadeBy`;
+settings-actions.js cloudScope*, cloudJobsLoad, `_cloudLookStart`, cloudLookFixState; report.js produceCloudReport / produceReport;
+combine.js `_combineCall`, `combineAgain`. SQL v184-certificates-page.sql (certs_combined; combine_save RE-MADE).
+Harness 129; M3026–M3087.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

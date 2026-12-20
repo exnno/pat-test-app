@@ -1671,6 +1671,7 @@ function renderCloudJobsHTML() {
     <div class="cloud-tab">
       ${scopeHTML}
       <div class="cloud-head">${storageBtn}${selectBtn}</div>
+      ${(!cj.selecting && typeof certsLineHTML === 'function') ? certsLineHTML(m.scope) : ''}
       ${search}
       ${busy}
       <div id="cloud-list-area">${renderCloudListAreaHTML(m)}</div>

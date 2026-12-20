@@ -5374,6 +5374,29 @@ function _syncRedo(j) {
   if (!j || typeof jobCorrectedSinceCertificate !== 'function') return false;
   return jobCorrectedSinceCertificate({ reportAt: j.rep == null ? undefined : String(j.rep), correctedAt: j.cor == null ? undefined : String(j.cor) });
 }
+// V184: all a row says about certificates, from the picked fields — one place, for both lists
+// and for a job just certificated (settings-actions.js cloudRowsTake). rep / cor / lk: when it
+// was made, corrected and locked, kept so the Certificates page (certs.js) asks for nothing more.
+function _syncCertBits(j) {
+  const str = (v) => (typeof v === 'string') ? v : '';
+  return Object.assign({ locked: j.locked === true || j.locked === 'true', certNo: str(j.certNo), redo: _syncRedo(j),
+    rep: str(j.rep), cor: str(j.cor), lk: j.lk == null ? '' : String(j.lk) }, _syncComb(j));
+}
+// The same fields out of a whole job.
+function _syncCertPicks(doc) {
+  const d = (doc && typeof doc === 'object') ? doc : {}, c = (d.combined && typeof d.combined === 'object') ? d.combined : {};
+  return { locked: d.locked, certNo: d.certNo, rep: d.reportAt, cor: d.correctedAt, lk: d.lockedAt, comb: c.no, combAt: c.at };
+}
+// V184 (3A): who made one job's certificate (V171's certMade) — read on the tap, about 200
+// bytes, never the job. Names the person and the id (rule 45). Resolves the object or null.
+function syncCertMadeBy(user, id) {
+  const u = String(user || ''), sid = String(id == null ? '' : id);
+  if (!_SYNC_UUID_RE.test(u) || typeof safeId !== 'function' || !safeId(sid) || !syncActive() || _syncOffline()) return Promise.resolve(null);
+  return syncDataClient().then((c) => c.from('sessions').select('made:doc->certMade').eq('user_id', u).eq('id', sid).limit(1)).then((r) => {
+    const m = r && !r.error && r.data && r.data[0] ? r.data[0].made : null;
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : null;
+  }).catch(() => null);
+}
 function syncCloudList() {
   const res = { ok: false, offline: false, error: '', uid: '', capped: false, photos: false, jobs: [] };
   if (!syncActive() || _syncOffline()) { res.offline = true; return Promise.resolve(res); }
@@ -5394,8 +5417,7 @@ function syncCloudList() {
         const id = String(j && j.id != null ? j.id : '');
         if (!id) continue;
         res.jobs.push({ id, site: str(j.site), name: str(j.name), date: str(j.date), clientId: str(j.clientId),
-          locked: j.locked === true || j.locked === 'true', certNo: str(j.certNo), redo: _syncRedo(j),
-          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncComb(j) });
+          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncCertBits(j) });
       }
       if (rows.length < SYNC_CLOUD_PAGE) return;
       if (res.jobs.length >= SYNC_CLOUD_MAX) { res.capped = true; return; }
@@ -5484,8 +5506,8 @@ function syncBusinessList(org) {
         const u = str(j && j.user_id);
         if (!id || !u) continue;
         res.jobs.push({ id, user: u, site: str(j.site), name: str(j.name), date: str(j.date), clientId: str(j.clientId),
-          engineer: str(j.engineer).slice(0, 80), locked: j.locked === true || j.locked === 'true', certNo: str(j.certNo), redo: _syncRedo(j),
-          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncComb(j) });
+          engineer: str(j.engineer).slice(0, 80),
+          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncCertBits(j) });
       }
       if (rows.length < SYNC_CLOUD_PAGE) return;
       if (res.jobs.length >= SYNC_CLOUD_MAX) { res.capped = true; return; }

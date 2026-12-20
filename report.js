@@ -1377,7 +1377,8 @@ function _reportCloudMade(cloud, session) {
       if (typeof renderCloudLookBody === 'function') renderCloudLookBody(look);
     }
     if (res.ok) {
-      if (state.cloudJobs && typeof cloudJobsLoad === 'function') { try { cloudJobsLoad(true); } catch (e) { /* the list next time */ } }
+      // V184: the lists put right from the answer, not read again.
+      if (res.doc && typeof cloudRowsTake === 'function') { try { cloudRowsTake([{ u: cloud.holder, id: cloud.id, doc: res.doc }]); } catch (e) { /* the list next time */ } }
       return true;
     }
     showToast(res.offline ? 'No signal — the job doesn’t show the certificate as made yet' : 'Couldn’t mark the certificate as made on the job');

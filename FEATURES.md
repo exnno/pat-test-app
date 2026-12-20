@@ -8,6 +8,20 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The Certificates page (V184)
+
+Peter, 20 Dec — R93: 1A 2A 3A 4A 5A 6A 7A. Every certificate in one place. Cloud tab → *Certificates*.
+
+- **Who:** in a business, its Owner, a Team leader or the Office see everyone's, combined ones included (*Showing* picks the business). Anyone working for themselves sees their own. Not someone who is purely an engineer for other people's businesses.
+- **Search:** number, client, site, engineer, date ("16/12/2026") or month ("december"); several words narrow it. "combined" finds only those. Newest first, by month, a hundred at a time.
+- **Listed:** a job with a certificate number, or whose certificate has been sent ("No number" when numbers are switched off), and every combined certificate, one "Not sent yet" included. A job deleted from the cloud takes its own certificate off the list; a combined one stays, says so, and can't be made again.
+- **Tap one:** client, site, dates, engineers, who made it and when, the jobs on it (tap to open, look-only), and what has changed since: corrected, unlocked, or locked again.
+- **Make it again:** the same number, from the jobs as they are now (PATGo keeps no PDFs). A job on this phone is made from this phone.
+- **An older combined certificate** whose jobs have gone onto a newer one says which, and can be made again; its jobs stay on the newer. If the newer was never sent, they come back to the older.
+- **Data:** ordinary certificates come from the list the Cloud tab already has. Combined ones are about 600 bytes each, read again only when one has changed. Searching uses none. Making a certificate from the cloud no longer reads the whole job list again.
+
+certs.js · supabase/v184-certificates-page.sql · harness 129 · isolation 48a.
+
 ## The combined certificate (V183)
 
 Peter, 19 Dec — R92: 0A 1A 2A 3B 4A 5A 6A 7B 8B, 9A 10A 11A. Several engineers' jobs at the same client and site on one certificate.

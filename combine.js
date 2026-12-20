@@ -147,10 +147,19 @@ function _combineKey(r) { return String(r.user).toLowerCase() + '/' + String(r.i
 
 function combineOpen(look) {
   if (_combine || !combineMay(look)) return Promise.resolve(false);
-  const org = cloudLookFixOrg(look), mode = businessCertModeOrg(org);
+  return _combineStart(look, cloudLookFixOrg(look), null);
+}
+// V184 (3A): one on the Certificates page, made again — the same sheet, its own jobs ticked.
+// first: a job on it, { user, id, key }, read for the site; cert: { no, sign, jobs: [{ u, id }] }.
+function combineAgain(org, cert, first) {
+  if (_combine || !cert || !first || businessCertModeOrg(org).kind !== 'cloud') return Promise.resolve(false);
+  return _combineStart({ user: first.user, id: String(first.id), key: first.key, row: null, doc: null }, org, cert);
+}
+function _combineStart(look, org, want) {
+  const mode = businessCertModeOrg(org);
   if (typeof planGate === 'function' && !planGate({ businessId: org })) return Promise.resolve(false);
   const me = { org, name: mode.name, look, first: String(look.user).toLowerCase() + '/' + String(look.id),
-    rows: [], cert: null, on: {}, own: false, rs: null, busy: 'Reading the jobs at this site…', error: '', twice: [] };
+    rows: [], cert: null, want, on: {}, own: false, rs: null, busy: 'Reading the jobs at this site…', error: '', twice: [] };
   _combine = me;
   const { sheet, backdrop, cleanup } = _openSheet('Combined certificate');
   me.close = () => { if (_combine === me) _combine = null; cleanup(); };
@@ -202,9 +211,10 @@ function _combineTake(me, data) {
       items: Number(r.items) || 0, fails: Number(r.fails) || 0, locked: r.locked === true, cert: _combineTxt(r.cert), comb: _combineTxt(r.comb) }));
   me.site = _combineTxt(d.site);
   me.on = { [me.first]: true };
-  me.cert = (d.cert && typeof d.cert === 'object' && Array.isArray(d.cert.jobs)) ? { no: _combineTxt(d.cert.no), keys: d.cert.jobs.map(j => _combineKey({ user: j.u, id: j.id })) } : null;
+  const c = me.want || d.cert;   // V184: the one asked for, whatever its jobs are on now
+  me.cert = (c && typeof c === 'object' && Array.isArray(c.jobs)) ? { no: _combineTxt(c.no), keys: c.jobs.map(j => _combineKey({ user: j.u, id: j.id })) } : null;
   if (me.cert) {
-    me.own = d.cert.sign === 'own';
+    me.own = c.sign === 'own';
     for (const r of me.rows) if (r.locked && me.cert.keys.includes(r.key)) me.on[r.key] = true;
   }
 }
@@ -341,23 +351,45 @@ async function combineGo() {
   }
   m.close();
   openReportPreview(pdf, session);
-  _combineLookAgain(m.look);
+  _combineTold(d, list, m);
   return true;
 }
 function _combineJobs(data) {
   return ((data && Array.isArray(data.jobs)) ? data.jobs : []).filter(j => j && typeof j.u === 'string' && j.doc && typeof j.doc === 'object' && Array.isArray(j.doc.items))
-    .map(j => ({ u: j.u, id: String(j.id), who: _combineTxt(j.who) || 'Someone', doc: j.doc }));
+    .map(j => ({ u: j.u, id: String(j.id), who: _combineTxt(j.who) || 'Someone', doc: j.doc, on: j.on !== false }));
 }
-// The job still open behind it, and the list: they now say which certificate.
-function _combineLookAgain(look) {
-  if (look && state.cloudLook === look && typeof _cloudLookRead === 'function') _cloudLookRead(look);
-  if (state.cloudJobs && typeof cloudJobsLoad === 'function') { try { cloudJobsLoad(true); } catch (e) { /* the list next time */ } }
+// The job still open behind it, the lists and the Certificates page: they now say which
+// certificate. V184: from the cloud's own answer, which has the jobs in it — nothing is read
+// again (it was every job in the business, twice). on = false: the job is on a newer one that
+// was sent, and goes on naming that (6A).
+let _combineSent = null;   // { id, org, no, jobs } — the one in the preview, for when it is sent
+function _combineTold(d, list, m) {
+  const n = list.length, id = String(d.id), no = _combineTxt(d.no);
+  const jobs = list.filter(j => j.on).map((j) => {
+    const was = (j.doc.combined && typeof j.doc.combined === 'object' && String(j.doc.combined.id) === id) ? j.doc.combined : {};
+    return { u: j.u, id: j.id, doc: Object.assign({}, j.doc, { combined: Object.assign({}, was, { id, no, n }) }) };
+  });
+  _combineSent = { id, org: m.org, no, name: _combineTxt(d.name), jobs };
+  _combineShow(jobs);
+  if (typeof certsTake === 'function') certsTake(m.org, { id, no, site: _combineTxt(list[0].doc.site), sign: m.own ? 'own' : 'business', at: String(d.signed || ''),
+    jobs: list.map(j => ({ u: String(j.u).toLowerCase(), id: j.id, who: j.who, date: typeof j.doc.date === 'string' ? j.doc.date : '' })) });
+}
+function _combineShow(jobs) {
+  const look = state.cloudLook, mine = look && jobs.find(j => String(j.id) === String(look.id) && String(j.u).toLowerCase() === String(look.user).toLowerCase());
+  if (mine && look.doc) { look.doc = mine.doc; if (typeof renderCloudLookBody === 'function') renderCloudLookBody(look); }
+  if (typeof cloudRowsTake === 'function') { try { cloudRowsTake(jobs); } catch (e) { /* the list next time */ } }
 }
 // Downloaded or shared (report.js _reportCloudMade).
 function combineMade(cloud) {
   return _combineCall('combine_made', { cert: cloud.combine, at: cloud.read || null }).then((res) => {
     if (!res.ok) { showToast('Couldn’t mark the jobs as certificated. Share it again when you have signal.'); return false; }
-    _combineLookAgain(state.cloudLook && state.cloudLook.key === cloud.key ? state.cloudLook : null);
+    const s = _combineSent && _combineSent.id === String(cloud.combine) ? _combineSent : null;
+    if (s) {
+      const b = businessList().find(x => x.id === s.org), by = { at: cloud.read || new Date().toISOString(), name: s.name, role: b ? b.role : '' };
+      for (const j of s.jobs) Object.assign(j.doc.combined, by);
+      _combineShow(s.jobs);
+      if (typeof certsTake === 'function') certsTake(s.org, { id: s.id, made: by.at, by: by.name, role: by.role });
+    }
     return true;
   });
 }
