@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v185';",   // V185: re-aimed (130h).
+    from: "const CACHE_VERSION = 'pat-v185-2';",   // V185: re-aimed (130h).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (130h)",
   },
@@ -22134,8 +22134,8 @@ const MUTATIONS = [
   {
     name: "M3140 (V185) a started one can be opened to change",
     file: "assign.js",
-    from: "    return r.st ? `<div class",
-    to:   "    return false ? `<div class",
+    from: "    return r.st ? `<button class",
+    to:   "    return false ? `<button class",
     why:  "V185 — R94 (130a)",
   },
   {
@@ -22347,6 +22347,55 @@ const MUTATIONS = [
     from: "  './assign.js',         // V185\n",
     to:   "",
     why:  "V185 — R94 (130h)",
+  },
+  {
+    name: "M3171 (V185.2) a started one isn't said",
+    file: "assign.js",
+    from: "${r.st ? `<span class=\"export-badge exported\">",
+    to:   "${false ? `<span class=\"export-badge exported\">",
+    why:  "V185.2 (130a)",
+  },
+  {
+    name: "M3172 (V185.2) not started isn't said",
+    file: "assign.js",
+    from: ": (r.u ? '<span class=\"assign-idle\">Not started</span>' : '')",
+    to:   ": ''",
+    why:  "V185.2 (130a)",
+  },
+  {
+    name: "M3173 (V185.2) a started one doesn't open",
+    file: "assign.js",
+    from: "  _cloudLookStart(row, org, 'planned');\n",
+    to:   "  return;\n",
+    why:  "V185.2 (130a)",
+  },
+  {
+    name: "M3174 (V185.2) one not started is opened as a job",
+    file: "assign.js",
+    from: "x.rows.find(v => v.id === id && v.st);\n  if (!r || typeof _cloud",
+    to:   "x.rows.find(v => v.id === id);\n  if (!r || typeof _cloud",
+    why:  "V185.2 (130a)",
+  },
+  {
+    name: "M3175 (V185.2) its photos never offered",
+    file: "assign.js",
+    from: "    look.row.photos = res.photos.length;\n",
+    to:   "",
+    why:  "V185.2 (130a)",
+  },
+  {
+    name: "M3176 (V185.2) no time it was read",
+    file: "assign.js",
+    from: "if (!x.error) x.at = Date.now();",
+    to:   "",
+    why:  "V185.2 (130a)",
+  },
+  {
+    name: "M3177 (V185.2) the planned date shown as the test date",
+    file: "assign.js",
+    from: "client: r.c, date: '', photos: 0,",
+    to:   "client: r.c, date: r.d, photos: 0,",
+    why:  "V185.2 (130a)",
   },
 ];
 
