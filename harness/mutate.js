@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V182';",   // V182: re-aimed.
+    from: "const APP_VERSION = 'V183';",   // V183: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V180</strong> &middot; December 2026</p>',   // V182: re-aimed.
+    from: '        <p><strong>V181</strong> &middot; December 2026</p>',   // V183: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Engineers working for you?</strong>",   // V181: re-aimed.
+    from: "<li><strong>Several engineers at one site?</strong>",   // V183: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (125h)",
+    why:  "11A: the welcome says plainly what changed on screen (128h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V182';",   // V182: re-aimed.
+    from: "const WELCOME_VERSION = 'V183';",   // V183: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (126j)",
+    why:  "What's new is rolled on a feature release (128h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8638,7 +8638,7 @@ const MUTATIONS = [
     // V155: two lines — re-aimed at the second's end; still caught by the count.
     from: "Working on your own, nothing changes.</li>",   // V179: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (125h)",
+    why:  "one line (128h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "certificates can be signed by the engineer who tested. The Owner",   // V182: re-aimed.
+    from: "can go on one combined certificate. The Owner",   // V183: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (126j)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (128h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "An Engineer or Team leader works for the business that pays for their seat",   // V182: re-aimed at V180's, the oldest now.
+    from: "A business can make PATGo simpler for its engineers",   // V183: re-aimed at V181's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (122j)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (125h)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "A business can make PATGo simpler for its engineers",   // V182: re-aimed.
+    from: "certificates can be signed by the engineer who tested. The Owner",   // V183: re-aimed at V182's.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (125h)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (126j)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v182-1';",   // V182.1: re-aimed (127h).
+    from: "const CACHE_VERSION = 'pat-v183';",   // V183: re-aimed (128h).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (126j)",
+    why:  "a release needs its cache bump or phones never get it (128h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -14822,8 +14822,8 @@ const MUTATIONS = [
   {
     name: "M2096 (V167) the list doesn't read the two picks",
     file: "sync.js",
-    from: "n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt';",
-    to:   "n_items,n_fails';",
+    from: "n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt,comb",   // V183: re-aimed.
+    to:   "n_items,n_fails,comb",
     why:  "the row's make-again comes from them (106e)",
   },
   {
@@ -16089,8 +16089,8 @@ const MUTATIONS = [
   {
     name: "M2276 (V171) no Finish & lock",
     file: "render-review.js",
-    from: "  if (!team) return '';\n  if (sess.locked)",
-    to:   "  return '';\n  if (sess.locked)",
+    from: "  if (!team) return '';\n  if (sess.locked && combinedAtMs",   // V183: re-aimed.
+    to:   "  return '';\n  if (sess.locked && combinedAtMs",
     why:  "8A (112e)",
   },
   {
@@ -16180,8 +16180,8 @@ const MUTATIONS = [
   {
     name: "M2289 (V171) Needs certificate misses a corrected job",
     file: "settings-actions.js",
-    from: "    if (lockf === 'cert' && !(j.locked === true && (!j.certNo || j.redo))) continue;",
-    to:   "    if (lockf === 'cert' && !(j.locked === true && !j.certNo)) continue;",
+    from: "    if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone) || j.redo || j.combRedo))) continue;",   // V183: re-aimed.
+    to:   "    if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone) || j.combRedo))) continue;",
     why:  "6B: corrected since (112f)",
   },
   {
@@ -20220,7 +20220,7 @@ const MUTATIONS = [
   {
     name: "M2868 (V182) closing the pad says nothing",
     file: "sign.js",
-    from: "  if (go) showToast('The job isn’t locked yet');",
+    from: "  if (go) showToast(_signNo);",   // V183: re-aimed.
     to:   "",
     why:  "V182 — R91 (126c)",
   },
@@ -20902,6 +20902,434 @@ const MUTATIONS = [
     from: "  if (!sess || typeof businessOfJob !== 'function' || sess[",
     to:   "  if (!sess || sess[",
     why:  "V182 — R91 (126j)",
+  },
+  // ---- V183 (R92): the combined certificate. Group 128. ----
+  {
+    name: "M2965 (V183) a gap is hidden in a run",
+    file: "combine.js",
+    from: "b.n === a.n + 1",
+    to:   "b.n > a.n",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2966 (V183) a run crosses the letters",
+    file: "combine.js",
+    from: "a.pre === b.pre && b.n",
+    to:   "b.n",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2967 (V183) 0100 runs into 101",
+    file: "combine.js",
+    from: "    && (a.len === b.len || (String(a.n).length === a.len && String(b.n).length === b.len));",
+    to:   "    ;",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2968 (V183) an item with no number is left out",
+    file: "combine.js",
+    from: "    if (!a.raw) { end(); out.push(`${_combineTxt(it.itemType) || 'Item'} (no number)`); continue; }",
+    to:   "    if (!a.raw) { end(); continue; }",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2969 (V183) numbers sort as words",
+    file: "combine.js",
+    from: "  if (a.n !== b.n) return (a.n === null ? -1 : a.n) - (b.n === null ? -1 : b.n);",
+    to:   "  if (a.raw !== b.raw) return a.raw < b.raw ? -1 : 1;",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2970 (V183) no number counts as the same number",
+    file: "combine.js",
+    from: "      if (!k) continue;\n",
+    to:   "",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2971 (V183) capitals make it a different number",
+    file: "combine.js",
+    from: "k = raw.toLowerCase();",
+    to:   "k = raw;",
+    why:  "V183 — R92 (128a)",
+  },
+  {
+    name: "M2972 (V183) offered for an open job",
+    file: "combine.js",
+    from: "  if (typeof cloudLookFixState !== 'function' || !cloudLookFixState(look).can) return false;",
+    to:   "",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2973 (V183) offered to a business of one",
+    file: "combine.js",
+    from: "  return businessCertModeOrg(cloudLookFixOrg(look)).kind === 'cloud';",
+    to:   "  return true;",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2974 (V183) the job opened comes off",
+    file: "combine.js",
+    from: "if (!r || !r.locked || r.key === m.first) return;",
+    to:   "if (!r || !r.locked) return;",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2975 (V183) an open job goes on",
+    file: "combine.js",
+    from: "if (!r || !r.locked || r.key === m.first) return;",
+    to:   "if (!r || r.key === m.first) return;\n    if (!r.locked) r.locked = true;",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2976 (V183) one job is enough",
+    file: "combine.js",
+    from: "${m.busy || on.length < 2 || on.length > COMBINE_MAX ? 'disabled' : ''}",
+    to:   "${m.busy ? 'disabled' : ''}",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2977 (V183) its jobs aren't ticked again",
+    file: "combine.js",
+    from: "    for (const r of me.rows) if (r.locked && me.cert.keys.includes(r.key)) me.on[r.key] = true;\n",
+    to:   "",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2978 (V183) other jobs said to be the same certificate",
+    file: "combine.js",
+    from: "on.length === m.cert.keys.length && on.every(k => m.cert.keys.includes(k))",
+    to:   "on.length > 1",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2979 (V183) a job gone from it isn't said",
+    file: "combine.js",
+    from: "const gone = m.cert ? m.cert.keys.filter(k => !m.rows.some(r => r.key === k && r.locked)).length : 0;",
+    to:   "const gone = 0;",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2980 (V183) signed by the person to start",
+    file: "combine.js",
+    from: "cert: null, on: {}, own: false,",
+    to:   "cert: null, on: {}, own: true,",
+    why:  "V183 — R92 (128b)",
+  },
+  {
+    name: "M2981 (V183) numbers switched off are taken anyway",
+    file: "combine.js",
+    from: "numbered: m.rs.certEnabled === true",
+    to:   "numbered: true",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2982 (V183) the prefix keeps a digit",
+    file: "combine.js",
+    from: "{ date: last }, 0).slice(0, -1)",
+    to:   "{ date: last }, 0)",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2983 (V183) item ids not kept apart",
+    file: "combine.js",
+    from: "{ id: `${k}:${it.id}` }",
+    to:   "{ id: it.id }",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2984 (V183) the list in the order of the jobs",
+    file: "combine.js",
+    from: "  items.sort((a, b) => combineOrder(order.get(a), order.get(b)));\n",
+    to:   "",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2985 (V183) a line for every job",
+    file: "combine.js",
+    from: "let g = groups.find(x => x.key === key);",
+    to:   "let g = null;",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2986 (V183) two testers on one line",
+    file: "combine.js",
+    from: "JSON.stringify([j.u, j.who.toLowerCase(), tester])",
+    to:   "JSON.stringify([j.u, j.who.toLowerCase()])",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2987 (V183) told it was made now, not when read",
+    file: "combine.js",
+    from: "{ cert: cloud.combine, at: cloud.read || null }",
+    to:   "{ cert: cloud.combine, at: new Date().toISOString() }",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2988 (V183) sending it marks an ordinary job",
+    file: "report.js",
+    from: "  if (cloud && cloud.combine) return (typeof combineMade === 'function') ? combineMade(cloud) : Promise.resolve(false);   // V183\n",
+    to:   "",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2989 (V183) only the first job's photos",
+    file: "report.js",
+    from: "for (let k = 0; k < cloud.parts.length; k++) {",
+    to:   "for (let k = 0; k < 1; k++) {",
+    why:  "V183 — R92 (128c)",
+  },
+  {
+    name: "M2990 (V183) the refusal doesn't name the job",
+    file: "combine.js",
+    from: "const r = rows && res.n ? rows[res.n - 1] : null;",
+    to:   "const r = null;",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2991 (V183) twice: the items aren't listed",
+    file: "combine.js",
+    from: "    m.twice = got;\n",
+    to:   "",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2992 (V183) the look for doubles writes",
+    file: "combine.js",
+    from: "Object.assign({}, args, { looking: true })",
+    to:   "Object.assign({}, args)",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2993 (V183) the number is taken before the engine",
+    file: "combine.js",
+    from: "  if (!reportEngineReady()) {   // before the number is taken",
+    to:   "  if (!reportEngineReady() && state.zz) {",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2994 (V183) the role isn't the cloud's word",
+    file: "combine.js",
+    from: "    else if (!set.canMake) me.error = _COMBINE_WHY.not_allowed();\n",
+    to:   "",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2995 (V183) made while certificates are off",
+    file: "combine.js",
+    from: "      if (!me.rs.enabled) me.error = ",
+    to:   "      if (state.zz) me.error = ",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2996 (V183) left set after a failed build",
+    file: "combine.js",
+    from: "    _reportRsUse = null; _reportCloud = null;\n    say(`Something",
+    to:   "    say(`Something",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2997 (V183) closed half way, it still opens",
+    file: "combine.js",
+    from: "  const res = await _combineCall('combine_save', args);\n  if (_combine !== m) return false;",
+    to:   "  const res = await _combineCall('combine_save', args);\n  _combine = m;",
+    why:  "V183 — R92 (128d)",
+  },
+  {
+    name: "M2998 (V183) the business's signature under their name",
+    file: "combine.js",
+    from: "sig: own ? safePicture(state.mySignature) :",
+    to:   "sig: !own ? safePicture(state.mySignature) :",
+    why:  "V183 — R92 (128e)",
+  },
+  {
+    name: "M2999 (V183) no signature: made without asking",
+    file: "combine.js",
+    from: "  if (m.own && !safePicture(state.mySignature)) {",
+    to:   "  if (m.own && state.zz) {",
+    why:  "V183 — R92 (128e)",
+  },
+  {
+    name: "M3000 (V183) cancelled in a lock's words",
+    file: "sign.js",
+    from: "  _signNo = cancelled || 'The job isn’t locked yet';",
+    to:   "  _signNo = 'The job isn’t locked yet';",
+    why:  "V183 — R92 (128e)",
+  },
+  {
+    name: "M3001 (V183) a correction since isn't noticed",
+    file: "session.js",
+    from: "(Number.isFinite(co) && co > at) || ",
+    to:   "",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3002 (V183) a lock since isn't noticed",
+    file: "session.js",
+    from: " || (lk !== null && lk > at);",
+    to:   ";",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3003 (V183) an open job is still certificated",
+    file: "session.js",
+    from: "  if (!sess.locked) return true;\n  const co",
+    to:   "  const co",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3004 (V183) paperwork never done by it",
+    file: "session.js",
+    from: "  if (combinedAtMs(sess) !== null && !jobCombinedStale(sess) && !jobCorrectedSinceCertificate(sess)) return true;   // V183\n",
+    to:   "",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3005 (V183) the line isn't escaped",
+    file: "combine.js",
+    from: "<span>${escapeHTML(w)}</span></p>` : '';",
+    to:   "<span>${w}</span></p>` : '';",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3006 (V183) Needs certificate lists it",
+    file: "settings-actions.js",
+    from: "(!j.certNo && !j.combDone)",
+    to:   "!j.certNo",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3007 (V183) Needs certificate misses a changed one",
+    file: "settings-actions.js",
+    from: "j.redo || j.combRedo)",
+    to:   "j.redo)",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3008 (V183) not found by its number",
+    file: "settings-actions.js",
+    from: "j.certNo, j.comb, j.date,",
+    to:   "j.certNo, j.date,",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3009 (V183) the engineer is told twice",
+    file: "render-review.js",
+    from: "  if (sess.locked && combinedAtMs(sess) !== null) return '';   // V183: its own line says so\n",
+    to:   "",
+    why:  "V183 — R92 (128f)",
+  },
+  {
+    name: "M3010 (V183) the retest from the last date",
+    file: "combine.js",
+    from: "retestMonthLabel(c.from, rs.retestMonths)",
+    to:   "retestMonthLabel('2028-01-01', rs.retestMonths)",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3011 (V183) only one date",
+    file: "combine.js",
+    from: "_combineDates(c.from, c.to)]);",
+    to:   "formatDate(c.from)]);",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3012 (V183) a signature alone on a page",
+    file: "combine.js",
+    from: "      if (!tail && rows.length) return { doc, alone: true };\n",
+    to:   "",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3013 (V183) the rows held back are printed twice",
+    file: "combine.js",
+    from: "first = rows.slice(0, rows.length - keep)",
+    to:   "first = rows",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3014 (V183) the long list is never printed",
+    file: "combine.js",
+    from: "  if (long.length) {\n",
+    to:   "  if (state.zz) {\n",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3015 (V183) too many runs in the table",
+    file: "combine.js",
+    from: "g.runs.length > COMBINE_RUNS_MAX",
+    to:   "g.runs.length > 9999",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3016 (V183) no client and number on later pages",
+    file: "combine.js",
+    from: "for (let p = 2; p <= doc.internal",
+    to:   "for (let p = 99; p <= doc.internal",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3017 (V183) no page numbers",
+    file: "combine.js",
+    from: "  _drawReportFooter(doc, margin, pageW);\n",
+    to:   "",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3018 (V183) the engineer whatever the settings",
+    file: "combine.js",
+    from: "const eng = rs.showEngineer !== false,",
+    to:   "const eng = true,",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3019 (V183) the job notes are lost",
+    file: "combine.js",
+    from: "    if (s(doc.notes)) notes.push(",
+    to:   "    if (state.zz) notes.push(",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3020 (V183) signed the day it's made again",
+    file: "combine.js",
+    from: "isNaN(Date.parse(c.signed)) ? new Date()",
+    to:   "true ? new Date(0)",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3021 (V183) fails left in when the settings leave them out",
+    file: "combine.js",
+    from: "const rows = rs.showFails ? session.items",
+    to:   "const rows = true ? session.items",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3022 (V183) an ordinary builder gets it",
+    file: "report.js",
+    from: "  if (session && session.combo && typeof combineBuildDoc === 'function') return combineBuildDoc(session, photoData);   // V183\n",
+    to:   "",
+    why:  "V183 — R92 (128g)",
+  },
+  {
+    name: "M3023 (V183) not precached",
+    file: "sw.js",
+    from: "  './combine.js',        // V183\n",
+    to:   "",
+    why:  "V183 — R92 (128h)",
+  },
+  {
+    name: "M3024 (V183) the look needs it",
+    file: "render-review.js",
+    from: "${typeof combineLookHTML === 'function' ? combineLookHTML(look) : ''}",
+    to:   "${combineLookHTML(look)}",
+    why:  "V183 — R92 (128h)",
+  },
+  {
+    name: "M3025 (V183) the Overview needs it",
+    file: "render-review.js",
+    from: "${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}",
+    to:   "${combineOverviewHTML(sess)}",
+    why:  "V183 — R92 (128h)",
   },
 ];
 
