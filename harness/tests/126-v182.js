@@ -321,7 +321,7 @@ module.exports = async function run() {
     t.includes(bk, "if (typeof data.mySignature === 'string') state.mySignature = safePicture(data.mySignature);", '…a picture or nothing; an older backup leaves it alone');
     t.excludes(read('setup.js'), 'mySignature', '⚠ never in a setup file, which is given to other engineers');
     t.eq(app.run("RESET_HANDOVER_KEEP.indexOf('MY_SIGNATURE_KEY')"), -1, 'another account on this phone: not kept');
-    t.eq(app.run("JSON.stringify(RESET_KEY_PLAN.filter(r => /SIGN/.test(r[0])).map(r => r[2]))"), J(['work', 'settings']), 'Reset: with the rules, and with the engineer name');
+    t.eq(app.run("JSON.stringify(RESET_KEY_PLAN.filter(r => /^(MY_)?SIGN/.test(r[0])).map(r => r[2]))"), J(['work', 'settings']), 'Reset: with the rules, and with the engineer name');
   });
 
   /* ------------------------------------------------------------------ 126g */
@@ -367,7 +367,7 @@ module.exports = async function run() {
     t.eq(J(stored().orgs), J([]), 'switched off: heard');
     await app.run("_bizClient().then((c) => signRead(c, 'someone-else'))");
     t.eq(stored().u, O.id, 'another account’s read: nothing kept');
-    t.includes(read('business.js'), "signRead(c, uid).then(() => ok, () => ok)", 'read with the businesses; a failure never stops the list');
+    t.includes(read('business.js'), "? signRead(c, uid).then(() => ok, () => ok)", 'read with the businesses; a failure never stops the list');
     app.run("localStorage.setItem('pat:signing', '[1')");
     t.eq(J(app.run('JSON.stringify(signLoad())')), J(J({ u: '', orgs: [] })), 'unreadable: nothing');
     // The job's pages.
@@ -398,14 +398,14 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 126j */
-  await t.group('126j — V182’s About line; sign.js wired in (V183: the release checks → 128h)', () => {
+  await t.group('126j — sign.js wired in (V183: the release checks → 128h)', () => {
     const sw = read('sw.js');
     t.includes(sw, "  './sign.js',           // V182", 'sign.js precached');
     const idx = read('index.html');
     t.ok(idx.indexOf('src="simple.js"') < idx.indexOf('src="sign.js"') && idx.indexOf('src="sign.js"') < idx.indexOf('src="scanner.js"'), 'sign.js after simple.js, before the input files');
     t.includes(read('sign.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     const help = read('render-help.js');
-    t.includes(help, 'certificates can be signed by the engineer who tested. The Owner', 'About: V182’s line');
+    t.excludes(help, '<strong>V182</strong> &middot;', 'About: V182 rolled off at V185');
     for (const skip of ['sign.js', 'business.js', 'rules.js']) {
       const none = freshApp({ skip: [skip], tolerateLoadErrors: true });
       let out = '';

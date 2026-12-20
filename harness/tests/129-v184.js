@@ -11,7 +11,7 @@
      129e  changed since; on a newer one; a job gone, or the list cut short (6A 7A).
      129f  one certificate: its details, who made it, why it can't be made, its jobs (3A).
      129g  Make it again: from the cloud, from this phone, a combined one; an older one leaves its
-           jobs on the newer (6A). No signal, no SQL. The SQL in step; release V184; optional.
+           jobs on the newer (6A). No signal, no SQL. The SQL in step; optional (V185: the release checks → 130h).
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
    schema.sql twice; V183's schema + the migration twice; 30 scenario checks each way; fourteen
@@ -249,7 +249,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 129g */
-  await t.group('129g — Make it again; no signal, no SQL; the SQL in step; release V184, optional', async () => {
+  await t.group('129g — Make it again; no signal, no SQL; the SQL in step; optional (V185: the release checks → 130h)', async () => {
     let srv = cloud([A, B]), app = await page(srv);
     app.made = []; app.sandbox.produceCloudReport = (l) => { app.made.push(['cloud', l.user, l.id, l.org, !!l.doc]); return Promise.resolve(); };
     app.sandbox.produceReport = (id) => { app.made.push(['phone', id]); return Promise.resolve(); };
@@ -298,22 +298,15 @@ module.exports = async function () {
 
     const mig = read('supabase/v184-certificates-page.sql'), end = '-- ================================================================ end V184\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V184\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 8000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 8000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V185’s section follows it)');
     for (let k = 1; k <= 5; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check Z${k}`);
     t.includes(read('supabase/isolation-test.sql'), "array['48a|", 'isolation 48a');
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V184V184', 'APP_VERSION, and What’s new rolled (a feature release)');
     const sw = read('sw.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v184';", 'cache key pat-v184');
     t.includes(sw, "  './certs.js',          // V184", 'certs.js precached');
     const idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
     t.ok(at('combine.js') < at('certs.js') && at('certs.js') < at('scanner.js'), 'after combine.js, before the input files');
     t.includes(read('certs.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>Looking for an old certificate?</strong>', '…this one');
-    t.includes(copy, 'then make it again from there.</li>', '…to its end');
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V184', 'V183', 'V182']), 'About: three versions');
     t.includes(help, 'Every certificate is in one place', 'About: V184’s line');
     const none = freshApp({ skip: ['certs.js'], tolerateLoadErrors: true });
     none.run("syncActive = () => true; _cloudReset(); state.cloudJobs.ok = true; state.jobsTab = 'cloud'; state.view = 'certificates'; render()");

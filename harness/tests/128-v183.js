@@ -319,7 +319,7 @@ module.exports = async function () {
     tap(p, 'cloud-lockf', 'cert'); p.run("cloudJobsSearch('bc-7')");
     t.eq(p.run('cloudJobsModel().shown'), 2, 'found by its number');
     t.includes(read('render-review.js'), "${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}", 'on the engineer’s Overview');
-    t.includes(read('sync.js'), 'sig: 1, combined: 1 }', 'two phones: not listed as a difference');
+    t.includes(read('sync.js'), 'sig: 1, combined: 1, given: 1 }', 'two phones: not listed as a difference');
   });
 
   /* ------------------------------------------------------------------ 128g */
