@@ -4833,7 +4833,10 @@ li.cloud-redo { font-size: 0.875rem; }
 .assign-card .cloud-tags, .assign-card .cloud-title { display: flex; }
 .assign-screen .certs-card .cloud-title { display: flex; }
 .assign-screen #assign-new { margin: 4px 0 8px; }
-.assign-done { cursor: default; }
+.assign-done { display: flex; align-items: center; gap: 8px; }
+.assign-done .session-info { flex: 1; }
+.assign-done .ic-trail { flex: none; color: var(--text-muted); }
+.assign-idle { font-size: 0.75rem; font-weight: 600; }
 .assign-tag { font-weight: 700; color: var(--accent-text); }
 .assign-sheet .label { margin-top: 12px; }
 .assign-sheet #assign-body { padding-bottom: 14px; }

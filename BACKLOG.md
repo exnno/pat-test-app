@@ -61,7 +61,7 @@ time (the last job's items, no results). Give it to someone else, take it back, 
 - Given to someone else while the first engineer was already working with no signal: both have a job for that site. Nothing is lost; the
   office deletes one, or combines them.
 - Opened with nothing logged, it is on that phone only. The office still sees Not started.
-- A started one isn't a link: it is found in the Cloud tab.
+- V185.2 (Peter, 20 Dec): a started one has a green Started badge and opens the look-only job; the others say Not started; Refresh on the page. M3171–M3177.
 - Choosing a preset needs the business to share its presets (V177). One taken off since is ignored.
 - Cancelled ones are kept in the cloud (who, when), for V190's history. Nothing shows them yet.
 - Two accounts' worth of one id: an engineer whose job was swapped away keeps the old id; the new engineer's has a new one, so they never meet.

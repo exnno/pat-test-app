@@ -299,7 +299,8 @@ function assignOverviewHTML(sess) {
 function assignLookLine(doc) {
   if (!assignGiven(doc)) return '';
   const by = _assignText(doc.given.by, 80), n = _assignText(doc.given.n, ASSIGN_NOTE_MAX);
-  return (by ? `<li>Given out by ${escapeHTML(by)}</li>` : '') + (n ? `<li>Note to the engineer: ${escapeHTML(n)}</li>` : '');
+  const day = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? formatDate(v) : '', on = day(doc.date), plan = day(doc.given.d);
+  return (on ? `<li>Test date ${escapeHTML(on)}${plan && plan !== on ? ` (planned for ${escapeHTML(plan)})` : ''}</li>` : '') + (by ? `<li>Given out by ${escapeHTML(by)}</li>` : '') + (n ? `<li>Note to the engineer: ${escapeHTML(n)}</li>` : '');
 }
 
 // ============================================================================
@@ -320,7 +321,7 @@ function assignOrg() {
 }
 function _assignOf(org) {
   const st = _assignState();
-  return st.by[org] || (st.by[org] = { ok: false, loading: false, error: '', stamp: '', rows: [], people: [] });
+  return st.by[org] || (st.by[org] = { ok: false, loading: false, error: '', stamp: '', rows: [], people: [], at: 0 });
 }
 function assignLineHTML() {
   return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned jobs ${icon('chevron-right', 'ic-trail')}</button>` : '';
@@ -343,7 +344,7 @@ function assignListRead() {
         people: (Array.isArray(d.people) ? d.people : []).filter(p => p && businessValidId(p.u)).map(p => ({ u: p.u, n: _assignText(p.n, 80) || 'Someone', r: _assignText(p.r, 20) })) });
     } else if (d) x.stamp = '';   // changed here while it was being read: what is held is right
     else x.error = assignErrorWords(_assignErr(res && res.error)) || 'Couldn’t read the planned jobs.';
-  }, () => { x.error = 'Couldn’t read the planned jobs.'; }).then(() => { x.loading = false; assignPaint(); return !x.error; });
+  }, () => { x.error = 'Couldn’t read the planned jobs.'; }).then(() => { x.loading = false; if (!x.error) x.at = Date.now(); assignPaint(); return !x.error; });
 }
 function _assignErr(e) { return [e && e.message, e && e.code, e && e.hint, e && e.details].map(v => String(v || '')).join(' '); }
 // The database's refusals in plain words (business.js businessTeamError). '' = not ours.
@@ -396,17 +397,36 @@ function _assignAreaHTML(org) {
     const inner = `<span class="session-info">
           <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</span></span>
           <span class="session-meta">${escapeHTML([r.c, who, r.f ? `from ${r.f}` : ''].filter(Boolean).join(' · '))}</span>
-          ${late || r.st || r.n ? `<span class="session-meta cloud-tags">${r.st ? `<span class="cloud-cert">Started ${escapeHTML(_bizDay(r.st))}</span>` : ''}${late ? '<span class="cloud-redo">Planned date has passed</span>' : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}</span>` : ''}
+          ${r.u || late || r.n ? `<span class="session-meta cloud-tags">${r.st ? `<span class="export-badge exported">${icon('check')} Started ${escapeHTML(_bizDay(r.st))}</span>` : (r.u ? '<span class="assign-idle">Not started</span>' : '')}${late ? '<span class="cloud-redo">Planned date has passed</span>' : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}</span>` : ''}
         </span>`;
-    return r.st ? `<div class="session-card cloud-card certs-card assign-done">${inner}</div>`
+    // V185.2 (Peter: "maybe we need to make it clear whats started"): a started one opens the job itself.
+    return r.st ? `<button class="session-card cloud-card certs-card assign-done" data-action="assign-job" data-arg="${escapeHTML(r.id)}">${inner}${icon('chevron-right', 'ic-trail')}</button>`
       : `<button class="session-card cloud-card certs-card" data-action="assign-edit" data-arg="${escapeHTML(r.id)}">${inner}</button>`;
   };
+  if (x.at) out.push(`<p class="muted pm-note" id="assign-checked">Checked at ${new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · <button class="pm-look-link" data-action="assign-refresh">Refresh</button></p>`);
   const part = (id, title, rows, note) => rows.length ? `<h3 class="cloud-month" id="assign-${id}">${title} (${rows.length})</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${rows.map(card).join('')}` : '';
   out.push(part('none', 'To assign', open.filter(r => !r.u)));
   out.push(part('wait', 'Not started', open.filter(r => r.u), 'An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet.'));
-  out.push(part('done', 'Started in the last 30 days', x.rows.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)), 'See or correct these in the Cloud tab.'));
+  out.push(part('done', 'Started in the last 30 days', x.rows.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)), 'The engineer has these now, so the plan can’t be changed. Tap one to see the job so far.'));
   if (!x.rows.length) out.push('<p class="muted pm-note" id="assign-empty">Nothing planned. Plan a job and it goes to the engineer’s phone, or keep it here until you know who’s doing it.</p>');
   return out.join('');
+}
+
+// V185.2: a started one is a job now: the Cloud tab's look-only sheet, read on the tap. Its photos
+// are counted by their ids alone, as the job list that usually says how many may not be held.
+function assignJobLook(id) {
+  const org = assignOrg(), x = _assignOf(org), r = x.rows.find(v => v.id === id && v.st);
+  if (!r || typeof _cloudLookStart !== 'function') return;
+  const me = _bizUid(), row = { key: cloudRowKey({ user: r.u, id: r.j }, org), user: r.u, id: r.j, title: r.s, client: r.c, date: '', photos: 0,   // the test date is the job's to say (below), never the planned one
+    mine: r.u === me,
+    onPhone: r.u === me && (state.sessions || []).some(s => String(s && s.id) === r.j), who: { user: r.u, name: _assignName(x, r.u), left: !x.people.some(p => p.u === r.u), you: r.u === me } };
+  _cloudLookStart(row, org, 'planned');
+  const look = state.cloudLook;
+  return syncCloudJobPhotos(r.u, r.j).then((res) => {
+    if (state.cloudLook !== look || !res.ok || !res.photos.length) return;
+    look.row.photos = res.photos.length;
+    renderCloudLookBody(look);
+  });
 }
 
 // ---- planning or changing one -------------------------------------------------------------------
