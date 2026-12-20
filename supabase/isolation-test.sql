@@ -9,6 +9,9 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V184: CHECK 48a NEEDS supabase/v184-certificates-page.sql RUN FIRST (48a names it if
+-- not). With 47a's certificate there: B outside A's business, then an Engineer there, can't
+-- look up its combined certificates; made Office, B can, and hears "same" when nothing changed.
 -- V183: CHECK 47a NEEDS supabase/v183-combined-certificates.sql RUN FIRST (47a names it if
 -- not). Two locked jobs of A's and B's at one site: B outside A's business, then an Engineer
 -- there, can't see or make their combined certificate; made Office, B can, with one number; then B's
@@ -197,6 +200,7 @@ declare
   c182 text; m182 public.memberships; r182 jsonb; -- V182
   c1821 text; m1821 public.memberships; -- V182.1
   c183 text; m183 public.memberships; n183 integer; had183 boolean; l183 jsonb; r183 jsonb; -- V183
+  c184 text;                                                                                  -- V184
   c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
   select id into a from auth.users where lower(email) = lower(email_a);
@@ -2434,7 +2438,7 @@ begin
   if to_regprocedure('public.combine_made(uuid, timestamptz)') is null then
     res := res || array['47a|only the Owner, a Team leader or the Office make a combined certificate; one number, on each job|FAIL|run supabase/v183-combined-certificates.sql first'];
   else
-    c183 := '';
+    c183 := ''; c184 := case when to_regprocedure('public.certs_combined(uuid, text)') is null then ' run supabase/v184-certificates-page.sql first' else '' end;
     select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
     if own_a is null or not public.can_upload(own_a) then
       res := res || array['47a|only the Owner, a Team leader or the Office make a combined certificate; one number, on each job|INCONCLUSIVE|A needs a business that may upload'];
@@ -2454,6 +2458,10 @@ begin
         execute 'set local role authenticated';
         begin perform public.combine_list(a, 'iso-test-v183-1', own_a); c183 := c183 || ' listed as ' || i;
         exception when others then if sqlerrm <> 'patgo_combine_not_allowed' then c183 := c183 || ' ' || sqlerrm; end if; end;
+        if c184 = '' then   -- 48a
+          begin perform public.certs_combined(own_a); c184 := ' looked up as ' || i;
+          exception when others then if sqlerrm <> 'patgo_combine_not_allowed' then c184 := ' ' || sqlerrm; end if; end;
+        end if;
         begin perform public.combine_save(own_a, l183, 'ISO-', 1, true); c183 := c183 || ' made as ' || i;
         exception when others then if sqlerrm <> 'patgo_combine_not_allowed' then c183 := c183 || ' ' || sqlerrm; end if; end;
         begin perform count(*) from public.combined_certs; c183 := c183 || ' table open';
@@ -2466,6 +2474,10 @@ begin
         r183 := public.combine_save(own_a, l183, 'ISO-', 1, true);
         if r183 ->> 'no' is distinct from 'ISO-' || n183 or public.combine_save(own_a, l183, 'ISO-', 1, true) ->> 'no' is distinct from r183 ->> 'no' then c183 := c183 || ' number'; end if;
         perform public.combine_made((r183 ->> 'id')::uuid, now());
+        if c184 = '' then   -- 48a
+          if not exists (select 1 from jsonb_array_elements(public.certs_combined(own_a) -> 'rows') x where x ->> 'id' = r183 ->> 'id' and x ->> 'made' is not null) then c184 := c184 || ' the Office can''t look it up'; end if;
+          if public.certs_combined(own_a, public.certs_combined(own_a) ->> 'stamp') is distinct from '{"same":true}'::jsonb then c184 := c184 || ' sent again though nothing changed'; end if;
+        end if;
       exception when others then c183 := c183 || ' ' || sqlerrm; end;
       execute 'reset role';
       select count(*) into k from public.sessions where user_id = a and id like 'iso-test-v183-%' and doc -> 'combined' ->> 'no' = 'ISO-' || n183 and doc -> 'combined' ? 'at';
@@ -2479,6 +2491,8 @@ begin
       if public.member_role(own_a, b) is distinct from m183.role then c183 := c183 || ' not put back'; end if;
       res := res || array['47a|only the Owner, a Team leader or the Office make a combined certificate; one number, on each job|'
         || case when c183 = '' then 'PASS|' else 'FAIL|' || c183 end];
+      res := res || array['48a|only the Owner, a Team leader or the Office look up the combined certificates|'
+        || case when c184 = '' then 'PASS|' else 'FAIL|' || c184 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
