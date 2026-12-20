@@ -326,13 +326,11 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 125h */
-  await t.group('125h — V181’s About line; simple.js wired in (V182: the release checks → 126j)', () => {
+  await t.group('125h — simple.js wired in (V182: the release checks → 126j; V184: its About line rolled off)', () => {
     const sw = read('sw.js'), idx = read('index.html');
     t.includes(sw, "  './simple.js',         // V181", 'simple.js precached');
     t.ok(idx.indexOf('src="rules.js"') < idx.indexOf('src="simple.js"') && idx.indexOf('src="simple.js"') < idx.indexOf('src="scanner.js"'), 'simple.js after rules.js, before the input files');
     t.includes(read('simple.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
-    const help = read('render-help.js');
-    t.includes(help, 'A business can make PATGo simpler for its engineers', 'About: V181’s line');
     for (const skip of ['simple.js', 'rules.js', 'business.js', 'kit.js']) {
       const none = freshApp({ skip: [skip], tolerateLoadErrors: true });
       let drew = '';

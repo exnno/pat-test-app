@@ -15,7 +15,7 @@
      128f  on the jobs: the line, out of date when corrected, relocked or unlocked; the cloud rows;
            Needs certificate; paperwork done.
      128g  the PDF, from the real engine; the SQL in step, Y1–Y6, isolation 47a.
-     128h  release: V183, cache, What's new, About; without combine.js everything else works.
+     128h  V183's About line; without combine.js everything else works (V184: the release checks → 129g).
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
    schema.sql twice; V182.1's schema + the migration twice; a scenario each way; broken copies;
@@ -57,11 +57,12 @@ function cloud() {
       return b.looking ? { jobs } : { id: 'c0c0c0c0-0000-4000-8000-000000000001', no: b.numbered ? b.prefix + '041' : null, signed: '2026-12-20T10:00:00+00:00', read: '2026-12-20T10:00:01.5+00:00', name: 'Olive', jobs };
     },
     combine_made: () => true,
+    certs_combined: () => ({ stamp: 's0', rows: [], more: false }),   // V184 (129)
     business_cert: () => [{ settings: srv.rs, next_no: 41, updated_at: '2026-12-18T10:00:00+00:00', can_edit: true, can_make: srv.canMake, solo: false }],
   };
   const base = srv.fetchImpl;
   srv.fetchImpl = async (url, init = {}) => {
-    const fn = (/\/rest\/v1\/rpc\/(combine_\w+|business_cert)$/.exec(String(url).split('?')[0]) || [])[1];
+    const fn = (/\/rest\/v1\/rpc\/(combine_\w+|business_cert|certs_combined)$/.exec(String(url).split('?')[0]) || [])[1];
     if (!fn) return base(url, init);
     const b = JSON.parse(init.body); srv.rpc.push({ fn, b });
     const f = typeof srv.fail[fn] === 'function' ? srv.fail[fn](b) : srv.fail[fn];
@@ -353,27 +354,19 @@ module.exports = async function () {
     t.includes(rd, '0.1', 'readings, when there are any');
     const mig = read('supabase/v183-combined-certificates.sql'), end = '-- ================================================================ end V183\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V183\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 8000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 8000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V184’s follows it)');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check Y${k}`);
     t.includes(read('supabase/isolation-test.sql'), "['47a|", 'isolation 47a');
   });
 
   /* ------------------------------------------------------------------ 128h */
-  await t.group('128h — release: V183, cache pat-v183, What’s new one line, About V183 / V182 / V181; optional', async () => {
-    const rel = freshApp();
-    t.eq(rel.run('APP_VERSION + WELCOME_VERSION'), 'V183V183', 'APP_VERSION, and What’s new rolled (a feature release)');
+  await t.group('128h — V183’s About line; combine.js wired in, and optional (V184: the release checks → 129g)', async () => {
     const sw = read('sw.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v183';", 'cache key pat-v183');
     t.includes(sw, "  './combine.js',        // V183", 'combine.js precached');
     const idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
     t.ok(at('sign.js') < at('combine.js') && at('report.js') < at('combine.js') && at('combine.js') < at('scanner.js'), 'after report.js and sign.js, before the input files');
     t.includes(read('combine.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
-    const core = read('render-core.js'), a = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(a, core.indexOf('</ul>', a));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line');
-    t.includes(copy, '<li><strong>Several engineers at one site?</strong>', '…this one');
-    t.includes(copy, 'Working on your own, nothing changes.</li>', '…and who it isn’t for');
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V183', 'V182', 'V181']), 'About: three versions');
     t.includes(help, 'can go on one combined certificate. The Owner', 'About: V183’s line');
     // Without it: the look, the Overview and an ordinary certificate all work.
     const none = freshApp({ skip: ['combine.js'], tolerateLoadErrors: true });
@@ -385,4 +378,4 @@ module.exports = async function () {
   });
 };
 
-module.exports.kit = { cloud };
+module.exports.kit = { cloud, phone, part, act, go, snap, it, SITE, T1, PIC };
