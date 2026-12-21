@@ -1,4 +1,4 @@
-# PATGo — Code Map (V186)
+# PATGo — Code Map (V187)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2284,6 +2284,8 @@ saveSessionEdits; render-core.js (fail sheet stage 'missing', readings sheet sta
 
 **V181.** The same row also holds the simpler engineer mode (`simple`, `hide`; RULES_HIDES / RULES_HIDE_START — the database's
 `_rules_doc` says the same list, harness 125f). ⚠ It is not a rule: rulesOf stays null when only the mode is on.
+**V187.** And `also` (teammates' jobs, also.js): on unless `false`, the page's last section. Not a rule either. ⚠ `_rules_doc` and
+`rules_save` were re-made whole in V187's SQL (re-running v179 / v181 puts the older back — run v187 again after).
 
 ### simple.js (~160 ln) — the simpler engineer mode — NEW V181 — OPTIONAL SUBSYSTEM
 What a business hides from its engineers (R90). Nothing stored of its own: worked out from BUSINESSES_KEY and RULES_KEY, kept
@@ -2365,6 +2367,18 @@ places.js, kit.js (`kitPick`), settings-actions.js (`cloudScopeChoices` = who ma
 V186: a NEW plan ticks people (`_assignSaveNew`, one `assign_save` each, ids by `_assignIdFor` so a retry is never a second
 job); a planned one keeps the single choice (`assignSave` → `_assignCall`). Ticks are found by id (`me.people`), never by class:
 the harness DOM can't query classes inside a sheet. `assignGroups` = the page's site groups (client + site + day). No SQL.
+
+### also.js (~200 ln) — teammates' jobs at the same site — NEW V187 — OPTIONAL SUBSYSTEM
+"Also here" on a team job's Overview (R3, R96): who else has a job at this place in the last 30 days (items, fails, runs of asset
+numbers, a number on both), who has one planned; a name opens it look-only. `alsoOverviewHTML` (render-review.js Overview) → `alsoRead`
+(rpc `site_also`, held 10 min in memory per account / business / job / place — `_also`) → `_alsoPaint` fills #also-line in place.
+`alsoOpen` → settings-actions.js `_cloudLookStart(row, org, 'also')`; `_cloudLookRead` reads `from: 'also'` through `alsoReadJob` (rpc
+`site_also_job`); render-review.js `renderCloudLookBody` makes it a pure look (`pure`: no correct, certificate, delete or photos).
+⚠ The place is the job's ONE line, `sess.site` = "Client — Site" (clients.js composeSiteSnapshot); the cloud matches it by
+`_site_key`, like the combined certificate. A planned job's client + site are joined the same way there.
+⚠ A look, never a copy: nothing stored, synced or backed up. The switch is rules.js `also` (on unless false; NOT a rule —
+rulesOf stays null); `alsoOn` reads it. Uses combine.js `combineRuns` when loaded; business.js `_bizClient` / `_bizOffline`.
+Harness 132; M3203–M3243.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

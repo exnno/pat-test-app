@@ -50,6 +50,28 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V187
+V187 = teammates' jobs at the same site (R96: all defaults). also.js (new), rules.js, render-review.js, settings-actions.js, dispatch.js; SQL
+v187-teammates-site.sql (V1–V7). Harness 132 + M3203–M3243, isolation 50a.
+**Next: V188, the retest planner for the whole business.** A short round first (draft in PATGo_Teams_Plan.md).
+
+### V187 residuals (known, accepted)
+- Needs a signal. With none the box isn't shown; it doesn't say why.
+- The job has to have reached the cloud once (its first sync) before the cloud can answer for its place; until then nothing shows and it asks
+  again after a minute.
+- "Same place" is the job's one line, Client — Site, capitals and spacing aside. A site typed differently ("Unit 4" / "Unit Four") isn't the same.
+  The shared site list (V176) makes this rare in a team.
+- The asset numbers come down in full (a few KB for a big job) so the phone can draw the runs and spot a clash. At most 30 jobs.
+- A number on both is pointed out on the job's page only, not while logging (R96 5A: its own release if wanted).
+- An Owner / Team leader opening one from Also here gets the pure look; to correct it they open it from the Cloud tab as before.
+
+- Found by V187's touched-file sweep, pre-existing (survives on V186's code too): M3046 (V184, settings-actions.js — "your own list takes
+  someone else's": 129b doesn't reach the `u === me` branch). A test-only fix of its own, not placed.
+
+### Planned audits — add for V187
+- V187 (teammates' jobs): brief the audit on _also_gate (member check before any job is read; "the same place" is that of a job the CALLER
+  holds), _also_counts (the 30 days by the job's own date text), site_also_job applying the same test, and that no read rule was loosened.
+
 ### Next after V186
 V186 = several engineers on one site (R95: 1A 2A; start from last time dropped, no Seen mark). assign.js, styles.css; no SQL. Harness 131 + M3178–M3201.
 **Next: V187, engineers see teammates' jobs at the same site (R3, look-only).** A short round first (draft in PATGo_Teams_Plan.md).

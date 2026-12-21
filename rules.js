@@ -43,7 +43,10 @@ const _RULES_WORDS = { c: 'readings', e: 'earth reading', i: 'insulation reading
 // ticked until someone changes it — the database's _rules_doc says the same.
 const RULES_HIDES = ['cert', 'reports', 'csv', 'import', 'clients', 'retest', 'lists', 'words', 'setup', 'delete', 'copy', 'renumber', 'calc'];
 const RULES_HIDE_START = ['cert', 'reports', 'import', 'clients', 'retest', 'lists', 'setup', 'delete'];
-const RULES_NONE = { readings: false, need: ['earth', 'insulation'], blank: false, earth: '0.15', photo: false, reason: false, place: false, simple: false, hide: RULES_HIDE_START };
+const RULES_NONE = { readings: false, need: ['earth', 'insulation'], blank: false, earth: '0.15', photo: false, reason: false, place: false, simple: false, hide: RULES_HIDE_START, also: true };
+// V187 (R96 4A): `also` — engineers see teammates' jobs at the same site (also.js). On unless
+// switched off; not a rule (it asks for nothing), so rulesOf stays null when only it is set.
+const ALSO_UPDATE_WORDS = 'The cloud needs updating before this can be switched off (the V187 database update).';
 
 // ---- the stored record -----------------------------------------------------------
 // { u: account, stamp, rows: [{o, d, r, b, a}] }
@@ -56,7 +59,8 @@ function _rulesDoc(d) {
   const earth = normaliseEarthLimit(x.earth);
   return { readings: x.readings === true, need: RULES_READINGS.filter(k => Array.isArray(x.need) && x.need.indexOf(k) !== -1), blank: x.blank === true,
     earth: earth.toFixed(2), photo: x.photo === true, reason: x.reason === true, place: x.place === true,
-    simple: x.simple === true, hide: Array.isArray(x.hide) ? RULES_HIDES.filter(k => x.hide.indexOf(k) !== -1) : RULES_HIDE_START.slice() };
+    simple: x.simple === true, hide: Array.isArray(x.hide) ? RULES_HIDES.filter(k => x.hide.indexOf(k) !== -1) : RULES_HIDE_START.slice(),
+    also: x.also !== false };
 }
 function _rulesRow(r) {
   if (!r || typeof r !== 'object' || !businessValidId(r.o) || !r.d || typeof r.d !== 'object') return null;
@@ -374,10 +378,11 @@ function _rulesSummary(d) {
 // The Business page's card: one that has rules, or one with other people that I can set.
 function rulesBizHTML(b, i) {
   if (!b || !businessList().some(x => x.id === b.id)) return '';
-  const row = _rulesRowOf(b.id), d = row && (_rulesAny(row.d) || row.d.simple) ? row.d : null;
+  const row = _rulesRowOf(b.id), d = row && (_rulesAny(row.d) || row.d.simple || !row.d.also) ? row.d : null;
   if (!d && !(b.n > 1 && rulesMayManage(b.id))) return '';
   const asks = d ? _rulesSummary(d) : '';
-  const words = [asks ? 'Asks for: ' + asks : '', d && d.simple ? 'Simpler PATGo for engineers: on' : ''].filter(Boolean);
+  const words = [asks ? 'Asks for: ' + asks : '', d && d.simple ? 'Simpler PATGo for engineers: on' : '',
+    d && !d.also ? 'Teammates’ jobs at the same site: off' : ''].filter(Boolean);
   return `
         <div class="places-biz" id="biz-rules-${i}">
           <p class="muted">${d ? words.map(escapeHTML).join('<br>') : 'No rules yet. Ask for test readings, a photo on every fail, or a client and site on every job, or make PATGo simpler for engineers.'}</p>
@@ -439,6 +444,10 @@ function renderBusinessRules() {
         ${toggle('place', 'Ask for a client and a site', d.place ? 'Both asked for' : 'One of them is enough', d.place)}
       </div>
       ${typeof simpleRulesHTML === 'function' ? simpleRulesHTML(d, manage, name, off, toggle) : ''}
+      <div class="settings-section" id="rules-also-section">
+        <h2 class="h2">Teammates’ jobs</h2>
+        ${toggle('also', 'See teammates’ jobs at the same site', d.also ? 'On — a job’s page says who else has been there in the last 30 days, look only, no photos' : 'Off — nobody sees anyone else’s jobs from their own', d.also)}
+      </div>
     </div>`;
 }
 
@@ -460,13 +469,15 @@ function _rulesPut(change) {
     }
     // V181: a cloud without its SQL drops the two new keys and answers as if all was well.
     if (r && r.changed === false && ('simple' in change || 'hide' in change) && !(r.row && r.row.d && 'simple' in r.row.d)) { showToast(SIMPLE_UPDATE_WORDS); render(); return false; }
+    // V187: the same for `also`.
+    if (r && r.changed === false && 'also' in change && !(r.row && r.row.d && 'also' in r.row.d)) { showToast(ALSO_UPDATE_WORDS); render(); return false; }
     if (r && r.changed === true) showToast(`${got && got.b ? got.b : 'Someone'} changed the rules just before you — here they are now`);
     render();
     return !!r && r.changed === false;
   }, () => { ui.busy = false; render(); return false; });
 }
 function rulesSet(key, on) {
-  if (['readings', 'blank', 'photo', 'reason', 'place', 'simple'].indexOf(key) === -1) return Promise.resolve(false);
+  if (['readings', 'blank', 'photo', 'reason', 'place', 'simple', 'also'].indexOf(key) === -1) return Promise.resolve(false);
   return _rulesPut({ [key]: on === true });
 }
 function rulesNeed(key, on) {

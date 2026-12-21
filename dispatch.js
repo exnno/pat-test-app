@@ -295,6 +295,7 @@ registerActions({
   'assign-refresh':     () => assignListRead(),
   'assign-edit':        (arg) => assignEdit(arg),
   'assign-look':        (arg) => assignLook(arg),
+  'also-open':          (arg) => { if (typeof alsoOpen === 'function') alsoOpen(arg); },   // V187
   'assign-job':         (arg) => assignJobLook(arg),   // V185.2
   'cs-refresh':         () => cloudStoreLoad(),
   'cs-select-toggle':   () => cloudStoreToggleSelecting(),

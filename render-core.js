@@ -300,7 +300,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Several engineers on one site, in one go.</strong> When you plan a job, tick everyone going: each gets their own job and first asset number. Planned jobs shows them together under the site.</li>
+        <li><strong>See who else has been at this site.</strong> In a business, a job’s page now says which teammates have jobs at the same client and site in the last 30 days, with their asset numbers. Tap a name to look at their job.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

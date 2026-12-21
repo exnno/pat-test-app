@@ -8,6 +8,18 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Teammates' jobs at the same site (V187)
+
+Peter, 20 Dec — R96: the defaults (1A 2A 3A 4A 5A 6A).
+
+- **On a job's page,** in a business with other people, an *Also here* box lists teammates with a job at the same client and site in the last 30 days: their items, fails, whether it's locked, and their runs of asset numbers ("BT-0200 to BT-0202, BT-0650").
+- **A number on both** your job and a teammate's there is pointed out straight away, before the combined certificate would refuse it.
+- **Planned, not started:** anyone given a job there who hasn't begun it.
+- **Tap a name** to look at their job: items and results only — no photos, nothing to correct, certify, delete or bring onto your phone, nothing kept.
+- **Needs a signal;** read once when the job is opened and held for ten minutes. Leavers' jobs count (the work is the business's).
+- **Business → Rules → Teammates' jobs** switches it off for everyone; on to start. The Owner, a Team leader or the Office change it.
+- Working on your own, nothing changes. SQL: `supabase/v187-teammates-site.sql`.
+
 ## Several engineers on one site (V186)
 
 Peter, 20 Dec — R95: 1A 2A ("start from last time" dropped: "I don't work this way and it can lead to you getting blinkered against new items").

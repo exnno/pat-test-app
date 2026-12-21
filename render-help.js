@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V186: rolled forward — V186 on top, V183 dropped. -->
+      <!-- v8: rolling 3-version changelog. V187: rolled forward — V187 on top, V184 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V187</strong> &middot; December 2026</p>
+        <p class="muted">In a business, a job&rsquo;s page says who else has been at the same client and site in the last 30 days: each teammate&rsquo;s items, fails and runs of asset numbers, and anyone with a job planned there. If one of your asset numbers is on a teammate&rsquo;s job too, it says so straight away. Tap a name to look at their job: look only, no photos, nothing kept on your phone. It needs a signal. The Owner, a Team leader or the Office can switch it off under Business &rarr; Rules. Working on your own, nothing changes.</p>
 
         <p><strong>V186</strong> &middot; December 2026</p>
         <p class="muted">Planning a job for several engineers at one site is done in one go: in Planned jobs, tap Plan a job and tick everyone going. Each gets their own job, with their own first asset number if you give one. Planned jobs then shows the jobs at the same client, site and day together under the site, with how many have started. Each can still be changed, handed over or cancelled on its own.</p>
 
         <p><strong>V185</strong> &middot; December 2026</p>
         <p class="muted">In a business, the Owner, a Team leader or the Office can plan a job and give it to an engineer: open the Cloud tab and tap Planned jobs. Choose the client and site, and if you like the day, the preset, the first asset number and a note that is never printed. Not sure who&rsquo;s doing it? Leave it under To assign. The engineer finds it under Jobs for you on the Jobs list the next time PATGo opens with a signal, and can start it without one. Until the first item is logged it can be changed, taken back, given to someone else or cancelled. The certificate shows the day testing started, not the planned day. Working on your own, nothing changes.</p>
-
-        <p><strong>V184</strong> &middot; December 2026</p>
-        <p class="muted">Every certificate is in one place: open the Cloud tab and tap Certificates. Search by number, client, site, engineer or date; tap one to see who made it, when, and the jobs on it, and to make it again with the same number. It says when something has changed since. In a business, the Owner, a Team leader and the Office see everyone&rsquo;s, combined certificates included. An older combined certificate can be made again without moving its jobs off the newer one. Making a certificate from the cloud also uses less data: PATGo no longer downloads the whole job list again afterwards.</p>
       </div>
 
       <div class="info-card">

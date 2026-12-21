@@ -347,6 +347,7 @@ function renderOverview() {
       ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}
       ${typeof rulesOverviewHTML === 'function' ? rulesOverviewHTML(sess) : ''}
       ${(!state.selectionMode && typeof assignOverviewHTML === 'function') ? assignOverviewHTML(sess) : ''}
+      ${typeof alsoOverviewHTML === 'function' ? alsoOverviewHTML(sess) : ''}
       ${siteNotes}
       ${actionRow}
       ${jobDetails}
@@ -1886,6 +1887,9 @@ function renderCloudLookBody(look) {
     return;
   }
   const r = look.row;
+  // V187 (2A 3A): a teammate's job opened from "Also here" — look only: nothing to correct,
+  // certify or delete, and no photos.
+  const pure = look.from === 'also';
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const facts = [];
   if (r.who) facts.push(`<li>${r.who.left ? 'Logged by' : 'By'} <strong>${escapeHTML(r.who.you ? 'you' : r.who.name)}</strong>${r.who.left ? ' (has left the business)' : ''}</li>`);
@@ -1895,7 +1899,7 @@ function renderCloudLookBody(look) {
   const redo = look.doc ? (typeof jobCorrectedSinceCertificate === 'function' && jobCorrectedSinceCertificate(look.doc)) : !!r.redo;
   if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} Corrected since its certificate &mdash; make the certificate again</li>`);
   if (r.onPhone) facts.push(`<li>On this phone too</li>`);
-  if (r.photos && !look.ph) facts.push(`<li>${icon('camera')} ${pl(r.photos, 'photo')} in the cloud</li>`);
+  if (r.photos && !look.ph && !pure) facts.push(`<li>${icon('camera')} ${pl(r.photos, 'photo')} in the cloud</li>`);
   const head = facts.length ? `<ul class="cloud-look-facts">${facts.join('')}</ul>` : '';
   if (look.loading) { body.innerHTML = head + `<p class="muted pm-note" role="status">Reading the job…</p>`; return; }
   if (look.error || !look.doc) { body.innerHTML = head + `<p class="pm-note pm-error" role="status">${escapeHTML(look.error || 'Couldn’t read this job.')}</p>`; return; }
@@ -1903,7 +1907,7 @@ function renderCloudLookBody(look) {
   const items = Array.isArray(doc.items) ? doc.items.filter(it => it && typeof it === 'object') : [];
   const fails = items.filter(it => it.result === 'fail').length;
   // V167: who may correct it, and the trail of what has been.
-  const fx = (typeof cloudLookFixState === 'function') ? cloudLookFixState(look) : { show: false, can: false, why: '' };
+  const fx = (!pure && typeof cloudLookFixState === 'function') ? cloudLookFixState(look) : { show: false, can: false, why: '' };
   const note = document.getElementById('cloud-look-note');
   if (note) note.innerHTML = fx.can
     ? `${icon('pencil')} You can correct this job &mdash; each change is kept with your name. Nothing is kept on this phone.`
@@ -1922,8 +1926,8 @@ function renderCloudLookBody(look) {
   if (doc.engineer && !r.who) extra.push(`<li>Engineer: ${escapeHTML(String(doc.engineer))}</li>`);
   if (typeof assignLookLine === 'function') extra.push(assignLookLine(doc));   // V185 (7A)
   const counts = `<p class="cloud-look-counts" id="cloud-look-counts">${pl(items.length, 'item')}${fails ? ` · <span class="fail-text">${pl(fails, 'fail')}</span>` : ''}</p>`;
-  const photosHTML = renderCloudLookPhotosHTML(look, items);
-  const binHTML = renderCloudLookBinHTML(look);   // V172
+  const photosHTML = pure ? '' : renderCloudLookPhotosHTML(look, items);
+  const binHTML = pure ? '' : renderCloudLookBinHTML(look);   // V172
   if (!items.length) { body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + counts + `<p class="muted pm-note">No items logged in this job.</p>` + photosHTML + trail + binHTML; return; }
   const gaps = (typeof rulesLookParts === 'function') ? rulesLookParts(look) : { head: '', of: () => '' };   // V179 (7A)
   const rows = items.map((it) => {
