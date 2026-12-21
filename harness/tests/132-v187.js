@@ -248,7 +248,7 @@ module.exports = async function () {
     t.ok(at('also.js') > at('assign.js') && at('also.js') > at('combine.js') && at('also.js') < at('dispatch.js'), 'loaded after assign.js and combine.js, before dispatch.js');
     t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'index.html and the precache list agree');
     const help = read('render-help.js');
-    t.includes(help, 'says who else has been at the same client and site', 'About: V187’s line');
+    // V190: V187's About line rolled off.
     t.includes(read('also.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'also.js: copyright');
     // optional: without also.js, the Overview and the look are V186's
     const app = K.phone(cloud());

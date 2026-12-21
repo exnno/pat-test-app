@@ -14,7 +14,7 @@
      134d  the due line (6A): whose; the counts; one read; nothing when it fails; no render
            under an open sheet.
      134e  the SQL: in step with schema.sql; E1–E6; the rules that matter.
-     134f  release V189: one new script (tidy.js), optional; What's new; About.
+     134f  V189: one new script (tidy.js), optional; its About line (V190: the release checks → 135f).
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
    schema.sql twice, and V188's schema + the migration twice, each followed by 50 scenario
@@ -264,7 +264,7 @@ module.exports = async function () {
   await t.group('134e — the SQL: in step with schema.sql; E1–E6; the rules that matter', async () => {
     const mig = read('supabase/v189-site-links.sql'), end = '-- ================================================================ end V189\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V189\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 10000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 10000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte, in schema.sql (V190 follows it)');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check E${k}`);
     t.includes(mig, "to_regprocedure('public.place_details(uuid, uuid, jsonb, jsonb)') is null", 'needs V188 first');
     t.includes(block, "(p.key = ky or ky = any(p.aka))", '2A: a name merged away finds its place (_place_put)');
@@ -284,18 +284,13 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 134f */
-  await t.group('134f — release V189: one new script (tidy.js), optional; What’s new; About', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V189V189', 'APP_VERSION, and What’s new rolled (a feature release)');
+  await t.group('134f — V189: one new script (tidy.js), optional; its About line (V190: the release checks → 135f)', async () => {
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
-    t.includes(sw, "const CACHE_VERSION = 'pat-v189';", 'cache key pat-v189');
     t.includes(sw, "  './tidy.js',           // V189", 'tidy.js precached');
     t.ok(at('tidy.js') > at('places.js') && at('tidy.js') > at('clients.js') && at('tidy.js') > at('business.js') && at('tidy.js') < at('dispatch.js'), 'loaded after clients.js, places.js and business.js, before dispatch.js');
     t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'index.html and the precache list agree');
     t.includes(read('tidy.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'tidy.js: copyright');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Tidy your sites.</strong>', '…this one'); t.includes(copy, 'also shows how many retests are due.</li>', '…to its end');
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V189', 'V188', 'V187']), 'About: three versions');
     t.includes(help, 'Settings &rarr; Clients can tidy up a client or site typed two ways', 'About: V189’s line');
 
     // optional: without tidy.js the Clients page is V188's
