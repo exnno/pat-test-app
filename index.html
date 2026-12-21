@@ -141,6 +141,10 @@
   <!-- V185: the office gives out jobs. Optional subsystem (MAP rule 6): every call into it is
        typeof-guarded; without it nobody can give a job out or start one. After places.js and kit.js. -->
   <script src="assign.js"></script>
+  <!-- V187: teammates' jobs at the same site. Optional subsystem (MAP rule 6): every call into
+       it is typeof-guarded; without it the Overview has no "Also here" line. After assign.js and
+       combine.js (its runs of asset numbers), before dispatch.js. -->
+  <script src="also.js"></script>
   <!-- v65: HID barcode scanner. Placed with the other input-handling files and
        AFTER the render files, because a scan writes into fields those render —
        and before events.js/dispatch.js purely so the three document-level
