@@ -9,6 +9,11 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V187: CHECK 50a NEEDS supabase/v187-teammates-site.sql RUN FIRST (50a names it if not). B
+-- outside A's business can't see who else is at a site; B made an Engineer sees A's job at
+-- the site of B's own (its asset numbers, never the job table), opens it, can't open one at
+-- another site, and is refused once the business switches it off; then B's place, the test
+-- jobs and A's own rules are put back.
 -- V185: CHECK 49a NEEDS supabase/v185-give-out-jobs.sql RUN FIRST (49a names it if not). B
 -- outside A's business, then an Engineer there, can't plan, list or cancel a job; B made an
 -- Engineer sees only one given to B; B starting it marks it started, and it can't then be
@@ -205,6 +210,7 @@ declare
   c1821 text; m1821 public.memberships; -- V182.1
   c183 text; m183 public.memberships; n183 integer; had183 boolean; l183 jsonb; r183 jsonb; -- V183
   c185 text; m185 public.memberships; g185 uuid; h185 uuid; -- V185
+  c187 text; m187 public.memberships; r187 public.business_rules; -- V187
   c184 text;                                                                                  -- V184
   c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
@@ -2555,6 +2561,58 @@ begin
       if public.member_role(own_a, b) is distinct from m185.role then c185 := c185 || ' not put back'; end if;
       res := res || array['49a|only the Owner, a Team leader or the Office give out jobs; an engineer sees their own|'
         || case when c185 = '' then 'PASS|' else 'FAIL|' || c185 end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V187: teammates' jobs at the same site (50a)
+  if to_regprocedure('public.site_also(uuid, text)') is null then
+    res := res || array['50a|an engineer sees teammates'' jobs at the site of their own job, and only that|FAIL|run supabase/v187-teammates-site.sql first'];
+  else
+    c187 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or not public.can_upload(own_a) then
+      res := res || array['50a|an engineer sees teammates'' jobs at the site of their own job, and only that|INCONCLUSIVE|A needs a business that may upload'];
+    else
+      select * into m187 from public.memberships where org_id = own_a and user_id = b;
+      select * into r187 from public.business_rules where org_id = own_a;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      delete from public.business_rules where org_id = own_a;   -- on to start (put back below)
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.site_also(own_a, 'iso-test-v187-b'); c187 := c187 || ' B outside answered';
+      exception when others then if sqlerrm <> 'patgo_also_not_allowed' then c187 := c187 || ' ' || sqlerrm; end if; end;
+      execute 'reset role';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      insert into public.sessions (id, user_id, doc, last_modified, org_id) values
+        ('iso-test-v187-b', b, jsonb_build_object('site', 'iso — 187', 'date', to_char(current_date, 'YYYY-MM-DD'), 'items', '[{"id":"i1","assetNo":"ISO-2"}]'::jsonb), now(), own_a),
+        ('iso-test-v187-a', a, jsonb_build_object('site', 'ISO —  187 ', 'date', to_char(current_date, 'YYYY-MM-DD'), 'items', '[{"id":"i1","assetNo":"ISO-1"}]'::jsonb), now(), own_a),
+        ('iso-test-v187-c', a, jsonb_build_object('site', 'iso — 188', 'date', to_char(current_date, 'YYYY-MM-DD'), 'items', '[{"id":"i1","assetNo":"ISO-3"}]'::jsonb), now(), own_a);
+      execute 'set local role authenticated';
+      begin
+        if not exists (select 1 from jsonb_array_elements(public.site_also(own_a, 'iso-test-v187-b') -> 'rows') x
+                        where x ->> 'id' = 'iso-test-v187-a' and x -> 'assets' = '["ISO-1"]'::jsonb) then c187 := c187 || ' A''s job not on the line'; end if;
+        if exists (select 1 from jsonb_array_elements(public.site_also(own_a, 'iso-test-v187-b') -> 'rows') x
+                    where x ->> 'id' = 'iso-test-v187-c') then c187 := c187 || ' another site on the line'; end if;
+        if jsonb_array_length(public.site_also_job(own_a, 'iso-test-v187-b', a, 'iso-test-v187-a') #> '{doc,items}') <> 1 then c187 := c187 || ' didn''t open'; end if;
+      exception when others then c187 := c187 || ' ' || sqlerrm; end;
+      begin perform public.site_also_job(own_a, 'iso-test-v187-b', a, 'iso-test-v187-c'); c187 := c187 || ' opened another site';
+      exception when others then if sqlerrm <> 'patgo_also_gone' then c187 := c187 || ' ' || sqlerrm; end if; end;
+      if (select count(*) from public.sessions where id like 'iso-test-v187-%' and user_id = a) <> 0 then c187 := c187 || ' job table open'; end if;
+      execute 'reset role';
+      insert into public.business_rules (org_id, doc) values (own_a, public._rules_doc('{"also": false}'));
+      execute 'set local role authenticated';
+      begin perform public.site_also(own_a, 'iso-test-v187-b'); c187 := c187 || ' answered when off';
+      exception when others then if sqlerrm <> 'patgo_also_off' then c187 := c187 || ' ' || sqlerrm; end if; end;
+      execute 'reset role';
+      delete from public.sessions where id like 'iso-test-v187-%' and user_id in (a, b);
+      delete from public.business_rules where org_id = own_a;
+      if r187.org_id is not null then insert into public.business_rules select (r187).*; end if;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m187.org_id is not null then insert into public.memberships select (m187).*; end if;
+      if public.member_role(own_a, b) is distinct from m187.role then c187 := c187 || ' not put back'; end if;
+      res := res || array['50a|an engineer sees teammates'' jobs at the site of their own job, and only that|'
+        || case when c187 = '' then 'PASS|' else 'FAIL|' || c187 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
