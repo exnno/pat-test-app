@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V186';",   // V186: re-aimed.
+    from: "const APP_VERSION = 'V187';",   // V187: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V184</strong> &middot; December 2026</p>',   // V186: re-aimed.
+    from: '        <p><strong>V185</strong> &middot; December 2026</p>',   // V187: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Several engineers on one site, in one go.</strong>",   // V186: re-aimed.
+    from: "<li><strong>See who else has been at this site.</strong>",   // V187: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (131f)",
+    why:  "11A: the welcome says plainly what changed on screen (132f)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V186';",   // V186: re-aimed.
+    from: "const WELCOME_VERSION = 'V187';",   // V187: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (131f)",
+    why:  "What's new is rolled on a feature release (132f)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "together under the site.</li>",   // V186: re-aimed.
+    from: "Tap a name to look at their job.</li>",   // V187: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (131f)",
+    why:  "one line (132f)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Planning a job for several engineers at one site",   // V186: re-aimed (V185's moves to M1259, V184's to M1238).
+    from: "says who else has been at the same client and site",   // V187: re-aimed (V186's moves to M1259, V185's to M1238).
     to:   "Better",
-    why:  "the About page must say what changed in this version (131f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (132f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Every certificate is in one place",   // V186: re-aimed at V184's, the oldest now.
+    from: "can plan a job and give it to an engineer",   // V187: re-aimed at V185's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (129g)",   // V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (130h)",   // V187: 130h now (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "can plan a job and give it to an engineer",   // V186: re-aimed at V185's.
+    from: "Planning a job for several engineers at one site",   // V187: re-aimed at V186's.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (130h)",   // V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (131f)",   // V187: 131f now (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v186';",   // V186: re-aimed (131f).
+    from: "const CACHE_VERSION = 'pat-v187';",   // V187: re-aimed (132f).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (131f)",
+    why:  "a release needs its cache bump or phones never get it (132f)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -19918,8 +19918,8 @@ const MUTATIONS = [
   {
     name: "M2823 (V181) the Business page doesn't say it's on",
     file: "rules.js",
-    from: "&& (_rulesAny(row.d) || row.d.simple) ? row.d : null;",
-    to:   "&& _rulesAny(row.d) ? row.d : null;",
+    from: "&& (_rulesAny(row.d) || row.d.simple || !row.d.also) ? row.d : null;",   // V187: re-aimed (also joined it).
+    to:   "&& (_rulesAny(row.d) || !row.d.also) ? row.d : null;",
     why:  "V181 — R90 (125g)",
   },
   {
@@ -19932,8 +19932,8 @@ const MUTATIONS = [
   {
     name: "M2825 (V181) the switch does nothing",
     file: "rules.js",
-    from: "'place', 'simple'].indexOf(key)",
-    to:   "'place'].indexOf(key)",
+    from: "'place', 'simple', 'also'].indexOf(key)",   // V187: re-aimed.
+    to:   "'place', 'also'].indexOf(key)",
     why:  "V181 — R90 (125g)",
   },
   {
@@ -22571,6 +22571,294 @@ const MUTATIONS = [
     from: "placesLearn(v.o, base.c, base.s);",
     to:   "void 0;",
     why:  "V186 — R95 (131b)",
+  },
+  // ---- V187 (R96 — 1A–6A): teammates' jobs at the same site. Group 132 + M3203–M3243. ----
+  {
+    name: "M3203 (V187) who gets it: a business of one too",
+    file: "also.js",
+    from: "  return b && b.n > 1 ? org : '';",
+    to:   "  return b ? org : '';",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3204 (V187) no place: asked anyway",
+    file: "also.js",
+    from: "  if (!alsoPlaceKey(sess.site)) return '';",
+    to:   "",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3205 (V187) the example job is asked about",
+    file: "also.js",
+    from: "  if (!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut !== 'undefined' && _tut)) return '';",
+    to:   "  if (!sess) return '';",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3206 (V187) signed out: asked anyway",
+    file: "also.js",
+    from: "  if (!uid || !org || !alsoOn(org)) return '';",
+    to:   "  if (!org || !alsoOn(org)) return '';",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3207 (V187) switched off: asked anyway",
+    file: "also.js",
+    from: "  return !row || !row.d || row.d.also !== false;",
+    to:   "  return true;",
+    why:  "V187 — R96 (132d)",
+  },
+  {
+    name: "M3208 (V187) read on every render",
+    file: "also.js",
+    from: "  if (_alsoFresh(key, now)) return Promise.resolve(false);",
+    to:   "",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3209 (V187) never read again after ten minutes",
+    file: "also.js",
+    from: "  return now - _also.at < (_also.none === 'nojob' ? ALSO_RETRY_MS : ALSO_KEEP_MS);",
+    to:   "  return true;",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3210 (V187) not in the cloud yet: held ten minutes",
+    file: "also.js",
+    from: "(_also.none === 'nojob' ? ALSO_RETRY_MS : ALSO_KEEP_MS)",
+    to:   "ALSO_KEEP_MS",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3211 (V187) no signal: asked anyway",
+    file: "also.js",
+    from: "  if (typeof _bizOffline === 'function' && _bizOffline()) return Promise.resolve(false);",
+    to:   "",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3212 (V187) the place isn't part of the key",
+    file: "also.js",
+    from: "  return [uid, org, sess.id, alsoPlaceKey(sess.site)].join('|');",
+    to:   "  return [uid, org, sess.id].join('|');",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3213 (V187) asks for another job",
+    file: "also.js",
+    from: "{ o: key.split('|')[1], mine: String(sess.id) }",
+    to:   "{ o: key.split('|')[1], mine: String(state.activeId || '') + 'x' }",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3214 (V187) a junk row is kept",
+    file: "also.js",
+    from: "&& typeof r.u === 'string' && /^[0-9a-f-]{36}$/i.test(r.u) && typeof r.id === 'string' && r.id && r.id.length <= 120)",
+    to:   "&& typeof r.id === 'string')",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3215 (V187) a junk asset number is kept",
+    file: "also.js",
+    from: ".map(a => _alsoTxt(a, 40)).filter(Boolean).slice(0, 5000)",
+    to:   ".map(a => String(a)).slice(0, 5000)",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3216 (V187) a name reaches the screen as markup",
+    file: "also.js",
+    from: "aria-label=\"Look at ${escapeHTML(r.who)}’s job\">${escapeHTML(r.who)}</button>",
+    to:   "aria-label=\"Look at ${escapeHTML(r.who)}’s job\">${r.who}</button>",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3217 (V187) runs aren't worked out",
+    file: "also.js",
+    from: "  if (typeof combineRuns === 'function') return combineRuns(assets.map(a => ({ assetNo: a })));",
+    to:   "",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3218 (V187) a clash isn't seen in other capitals",
+    file: "also.js",
+    from: "    const k = a.toLowerCase();",
+    to:   "    const k = a;",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3219 (V187) planned jobs left off",
+    file: "also.js",
+    from: "  const plans = d.plans.map(p =>",
+    to:   "  const plans = [].map(p =>",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3220 (V187) the read isn't held while it's on its way",   // (was: the view check in _alsoPaint, then `_also !== mine` — both second guards: a stale read only ever writes its own record, and _alsoPaint draws from the current one)
+    file: "also.js",
+    from: "  _also = mine;\n",
+    to:   "",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3221 (V187) shown while ticking items",
+    file: "also.js",
+    from: "  const key = state.selectionMode ? '' : _alsoAsks(sess);",
+    to:   "  const key = _alsoAsks(sess);",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3222 (V187) the box shown with nothing in it",
+    file: "also.js",
+    from: "el.hidden = !body;",
+    to:   "el.hidden = false;",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3223 (V187) a refusal is said in a toast",
+    file: "also.js",
+    from: "    else mine.none = res.code || 'error';",
+    to:   "    else { mine.none = res.code || 'error'; showToast('Couldn’t read who else is here'); }",
+    why:  "V187 — R96 (132b)",
+  },
+  {
+    name: "M3224 (V187) opens someone else's job by the wrong place",
+    file: "also.js",
+    from: "also: { org: _also.key.split('|')[1], mine: String(sess.id) } };",
+    to:   "also: { org: _also.key.split('|')[1], mine: '' } };",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3225 (V187) opened as the office's ordinary look",
+    file: "also.js",
+    from: "  _cloudLookStart(row, row.also.org, 'also');",
+    to:   "  _cloudLookStart(row, row.also.org, '');",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3226 (V187) switched off since: not said",
+    file: "also.js",
+    from: "    if (res.code === 'off') return { ok: false, error: 'The business has switched off seeing teammates’ jobs.' };",
+    to:   "",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3227 (V187) a teammate's job can be corrected",
+    file: "render-review.js",
+    from: "  const fx = (!pure && typeof cloudLookFixState",
+    to:   "  const fx = (typeof cloudLookFixState",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3228 (V187) a teammate's job offers delete",
+    file: "render-review.js",
+    from: "  const binHTML = pure ? '' : renderCloudLookBinHTML(look);",
+    to:   "  const binHTML = renderCloudLookBinHTML(look);",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3229 (V187) a teammate's job can be brought onto this phone",   // (was: photos — the row's photo count is 0, so the pure guard there is a second one)
+    file: "also.js",
+    from: "client: parts.site ? parts.client : '', date: r.date, mine: false, onPhone: false, photos: 0,",
+    to:   "client: parts.site ? parts.client : '', date: r.date, mine: true, onPhone: false, photos: 0,",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3230 (V187) no line on the Overview",
+    file: "render-review.js",
+    from: "      ${typeof alsoOverviewHTML === 'function' ? alsoOverviewHTML(sess) : ''}\n",
+    to:   "",
+    why:  "V187 — R96 (132a)",
+  },
+  {
+    name: "M3231 (V187) read through the job table",
+    file: "settings-actions.js",
+    from: "  const read = look.from === 'also'\n    ? (typeof alsoReadJob === 'function' ? alsoReadJob : null)",
+    to:   "  const read = false\n    ? (typeof alsoReadJob === 'function' ? alsoReadJob : null)",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3232 (V187) a name does nothing",
+    file: "dispatch.js",
+    from: "  'also-open':          (arg) => { if (typeof alsoOpen === 'function') alsoOpen(arg); },   // V187",
+    to:   "  'also-open':          (arg) => {},",
+    why:  "V187 — R96 (132c)",
+  },
+  {
+    name: "M3233 (V187) a name crashes without also.js",
+    file: "dispatch.js",
+    from: "(arg) => { if (typeof alsoOpen === 'function') alsoOpen(arg); },   // V187",
+    to:   "(arg) => { alsoOpen(arg); },   // V187",
+    why:  "V187 — R96 (132f)",
+  },
+  {
+    name: "M3234 (V187) off to start",
+    file: "rules.js",
+    from: "    also: x.also !== false };",
+    to:   "    also: x.also === true };",
+    why:  "V187 — R96 (132d)",
+  },
+  {
+    name: "M3235 (V187) the switch can't be sent",
+    file: "rules.js",
+    from: "'place', 'simple', 'also'].indexOf(key)",
+    to:   "'place', 'simple'].indexOf(key)",
+    why:  "V187 — R96 (132d)",
+  },
+  {
+    name: "M3236 (V187) no switch on the page",
+    file: "rules.js",
+    from: "        ${toggle('also', 'See teammates’ jobs at the same site',",
+    to:   "        ${'' && toggle('also', 'See teammates’ jobs at the same site',",
+    why:  "V187 — R96 (132d)",
+  },
+  {
+    name: "M3237 (V187) the Business page doesn't say it's off",
+    file: "rules.js",
+    from: "    d && !d.also ? 'Teammates’ jobs at the same site: off' : ''].filter(Boolean);",
+    to:   "    ''].filter(Boolean);",
+    why:  "V187 — R96 (132d)",
+  },
+  {
+    name: "M3238 (V187) an older cloud drops it and nobody is told",
+    file: "rules.js",
+    from: "&& 'also' in change && !(r.row && r.row.d && 'also' in r.row.d)) {",
+    to:   "&& false) {",
+    why:  "V187 — R96 (132d)",
+  },
+  {
+    name: "M3239 (V187) the SQL: anyone may ask",
+    file: "supabase/v187-teammates-site.sql",
+    from: "  if o is null or public.my_role(o) is null then raise exception 'patgo_also_not_allowed'; end if;",
+    to:   "  if o is null then raise exception 'patgo_also_not_allowed'; end if;",
+    why:  "V187 — R96 (132e)",
+  },
+  {
+    name: "M3240 (V187) the SQL: older phones switch it back on",
+    file: "supabase/v187-teammates-site.sql",
+    from: "    if not body ? 'also' and r.doc ? 'also' then body := body || jsonb_build_object('also', r.doc -> 'also'); end if;\n",
+    to:   "",
+    why:  "V187 — R96 (132e)",
+  },
+  {
+    name: "M3241 (V187) the SQL: the signature goes too",
+    file: "supabase/v187-teammates-site.sql",
+    from: "x.doc - 'sig' - 'given'",
+    to:   "x.doc",
+    why:  "V187 — R96 (132e)",
+  },
+  {
+    name: "M3242 (V187) the SQL: older than 30 days",
+    file: "supabase/v187-teammates-site.sql",
+    from: "- 30, 'YYYY-MM-DD')",
+    to:   "- 300, 'YYYY-MM-DD')",
+    why:  "V187 — R96 (132e)",
+  },
+  {
+    name: "M3243 (V187) schema.sql out of step",
+    file: "supabase/schema.sql",
+    from: "     and coalesce(x.n_items, 0) > 0\n",
+    to:   "",
+    why:  "V187 — R96 (132e)",
   },
 ];
 
