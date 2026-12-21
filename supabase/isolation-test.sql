@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V188: CHECK 51a NEEDS supabase/v188-place-details.sql RUN FIRST (51a names it if not). B
+-- outside A's business can't set a contact on A's list; B made an Engineer sets a site's contact
+-- but not a client's, and not Regular or its period. The places it adds are taken off again.
+--
 -- V187: CHECK 50a NEEDS supabase/v187-teammates-site.sql RUN FIRST (50a names it if not). B
 -- outside A's business can't see who else is at a site; B made an Engineer sees A's job at
 -- the site of B's own (its asset numbers, never the job table), opens it, can't open one at
@@ -211,6 +215,7 @@ declare
   c183 text; m183 public.memberships; n183 integer; had183 boolean; l183 jsonb; r183 jsonb; -- V183
   c185 text; m185 public.memberships; g185 uuid; h185 uuid; -- V185
   c187 text; m187 public.memberships; r187 public.business_rules; -- V187
+  c188 text; m188 public.memberships; p188 jsonb; -- V188
   c184 text;                                                                                  -- V184
   c180 text; m180 public.memberships; p180 text; l180 timestamptz; def180 uuid; aside180 boolean := false; s180 jsonb; d180 text; la180 timestamptz; -- V180
 begin
@@ -2561,6 +2566,48 @@ begin
       if public.member_role(own_a, b) is distinct from m185.role then c185 := c185 || ' not put back'; end if;
       res := res || array['49a|only the Owner, a Team leader or the Office give out jobs; an engineer sees their own|'
         || case when c185 = '' then 'PASS|' else 'FAIL|' || c185 end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V188: contacts and Regular on the shared list (51a)
+  if to_regprocedure('public.place_details(uuid, uuid, jsonb, jsonb)') is null then
+    res := res || array['51a|an engineer sets a site''s contact on the business''s list, nothing else; an outsider nothing|FAIL|run supabase/v188-place-details.sql first'];
+  else
+    c188 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null or not public.can_upload(own_a) then
+      res := res || array['51a|an engineer sets a site''s contact on the business''s list, nothing else; an outsider nothing|INCONCLUSIVE|A needs a business that may upload'];
+    else
+      select * into m188 from public.memberships where org_id = own_a and user_id = b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      perform set_config('request.jwt.claims', json_build_object('sub', a::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      p188 := public.place_add(own_a, 'iso client 188', 'iso site 188');
+      execute 'reset role';
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      begin perform public.place_details(own_a, (p188 ->> 'site')::uuid, '{"cn":"iso"}'); c188 := c188 || ' B outside wrote';
+      exception when others then if sqlerrm <> 'patgo_place_role' then c188 := c188 || ' ' || sqlerrm; end if; end;
+      execute 'reset role';
+      insert into public.memberships (org_id, user_id, role, name) values (own_a, b, 'engineer', 'iso B');
+      execute 'set local role authenticated';
+      begin
+        if (public.place_details(own_a, (p188 ->> 'site')::uuid, '{"cn":"iso gate"}') #>> '{row,cn}') is distinct from 'iso gate' then c188 := c188 || ' site contact not set'; end if;
+      exception when others then c188 := c188 || ' ' || sqlerrm; end;
+      begin perform public.place_details(own_a, (p188 ->> 'client')::uuid, '{"cn":"iso"}'); c188 := c188 || ' client contact set';
+      exception when others then if sqlerrm <> 'patgo_place_role' then c188 := c188 || ' ' || sqlerrm; end if; end;
+      begin perform public.place_details(own_a, (p188 ->> 'site')::uuid, '{"r":true}'); c188 := c188 || ' Regular set';
+      exception when others then if sqlerrm <> 'patgo_place_role' then c188 := c188 || ' ' || sqlerrm; end if; end;
+      begin perform count(*) from public.business_places; c188 := c188 || ' table open';
+      exception when others then null; end;
+      execute 'reset role';
+      delete from public.business_places where org_id = own_a and id in ((p188 ->> 'site')::uuid, (p188 ->> 'client')::uuid);
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m188.org_id is not null then insert into public.memberships select (m188).*; end if;
+      if public.member_role(own_a, b) is distinct from m188.role then c188 := c188 || ' not put back'; end if;
+      res := res || array['51a|an engineer sets a site''s contact on the business''s list, nothing else; an outsider nothing|'
+        || case when c188 = '' then 'PASS|' else 'FAIL|' || c188 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
