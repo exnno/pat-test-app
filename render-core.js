@@ -300,7 +300,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Contacts and regular customers.</strong> Each client can now have a contact name, phone and email, and each site a site contact. Tick a site as a Regular customer and set how often it’s retested. All of it is optional: Settings → Clients.</li>
+        <li><strong>Tidy your sites.</strong> If a client or site has been typed two ways (“Acme” and “Acme Ltd”), Settings → Clients offers to merge them or keep them apart. Jobs never change — both names find the one that stays. Settings → Clients also shows how many retests are due.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

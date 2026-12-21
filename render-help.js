@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V188: rolled forward — V188 on top, V185 dropped. -->
+      <!-- v8: rolling 3-version changelog. V189: rolled forward — V189 on top, V186 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V189</strong> &middot; December 2026</p>
+        <p class="muted">Settings &rarr; Clients can tidy up a client or site typed two ways, such as &ldquo;Acme&rdquo; and &ldquo;Acme Ltd&rdquo;: merge them, picking the name to keep, or keep them apart so you&rsquo;re not asked again. Jobs never change &mdash; from then on both names find the one that stays. A business&rsquo;s shared list is tidied by the Owner, a Team leader or the Office; every team now has one, filled from its own jobs. The page also says how many retests are due, worked out in the cloud from each site&rsquo;s latest locked job. It&rsquo;s the last piece before the retest planner.</p>
 
         <p><strong>V188</strong> &middot; December 2026</p>
         <p class="muted">Clients and sites can now hold who to contact: a client gets a contact name, phone number and email, and a site gets its own site contact. A site can be ticked as a Regular customer, with how often it&rsquo;s retested. All of it is optional, under Settings &rarr; Clients, on your own list and on a business&rsquo;s shared list. On a shared list an engineer can add a site&rsquo;s contact; the Owner, a Team leader or the Office set the rest. It&rsquo;s the groundwork for the retest planner. Also: &ldquo;Also here&rdquo; now shows straight after a brand-new job reaches the cloud.</p>
 
         <p><strong>V187</strong> &middot; December 2026</p>
         <p class="muted">In a business, a job&rsquo;s page says who else has been at the same client and site in the last 30 days: each teammate&rsquo;s items, fails and runs of asset numbers, and anyone with a job planned there. If one of your asset numbers is on a teammate&rsquo;s job too, it says so straight away. Tap a name to look at their job: look only, no photos, nothing kept on your phone. It needs a signal. The Owner, a Team leader or the Office can switch it off under Business &rarr; Rules. Working on your own, nothing changes.</p>
-
-        <p><strong>V186</strong> &middot; December 2026</p>
-        <p class="muted">Planning a job for several engineers at one site is done in one go: in Planned jobs, tap Plan a job and tick everyone going. Each gets their own job, with their own first asset number if you give one. Planned jobs then shows the jobs at the same client, site and day together under the site, with how many have started. Each can still be changed, handed over or cancelled on its own.</p>
 
       </div>
 

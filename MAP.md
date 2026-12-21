@@ -1,4 +1,4 @@
-# PATGo — Code Map (V188)
+# PATGo — Code Map (V189)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -357,7 +357,7 @@ is discoverable from the file you happen to be editing.
 → `multipick` → `feedback` → `bugreport` → `photos` → `csv` → `backup`
 → `snapshots` → `reset` → `session` → `settings-actions` → `setup` → `tour` → `onboarding` → `report`
 → `pdfpreview` → `exportall` → `render-core` → `render-review` → `render-settings` → `render-help`
-→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → `scanner` → `events` → `dispatch` → `boot`
+→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → … → `also` → `tidy` (V189) → `scanner` → `events` → `dispatch` → `boot`
 
 ⚠ `data` → `state` is the one adjacency in this chain that is NOT a readability
 choice. `state.js` seeds `itemTypes`/`failReasons` from `DEFAULT_ITEM_TYPES` /
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -663,6 +663,8 @@ list is places.js. ⚠ V176: a job being made gets its client / site links from 
 client, site)` — never call ensureClient / ensureSite / ensureOrphanSite for a job directly, or a
 business's place lands in someone's own list. `siteForSession` may answer a SHARED site (`.shared` = the
 business's id): save its notes with placesSetNotes, never setSiteNotes.
+V189: `withPlaceLinks` (aka / apart, ABSENT when empty) and `placeNameKey` (as the database's _place_key); find*ByName match
+by that key and by aka (`placeFindNamed`) — so a merged-away name never comes back via ensure* (New job, Rebuild, CSV). tidy.js merges.
 **Touch to:** change how clients/sites are stored or managed.
 **Coupling:** `load()`/`save()` in storage.js call in. `splitSiteSnapshot` is
 csv.js's dependency. Delete/rename confirms route through feedback.js sheets.
@@ -2391,6 +2393,19 @@ rulesOf stays null); `alsoOn` reads it. Uses combine.js `combineRuns` when loade
 Harness 132; M3203–M3243.
 V188: `alsoJobsSent(ids)` — sync.js `_syncPushHalf` calls it when jobs land; a `nojob` hold for one of them is let go
 and read again at once (133f).
+
+### tidy.js (~380 ln) — Tidy your sites, and the cloud's due list — NEW V189 — OPTIONAL SUBSYSTEM
+R98 (1A–6A). Near-matches (3A: `tidyNear` / `tidyLoose` / `tidyPairs`) on the list the phone holds — my own (state.clients / state.sites)
+or a business's (places.js `placesOf`); `tidySectionHTML(org)` (due line + "Tidy your sites (N)") and `tidySheetHTML(org)` on
+Settings → Clients (render-settings.js own page, places.js `renderPlacesPage`); `state.tidy` = { org, pick, busy } (buttons only — may render).
+Own list merged HERE (`tidyMergeOwn` / `_tidyFoldOwn`: records + tombstones, synced as ever); a business's via rpc `places_merge` /
+`places_apart` (business.js `_bizCall`, needs a signal; `placesRefresh` after). 4A `tidyMay`: own list anyone; shared `placesMayManage`.
+6A `tidyDueLine` → `tidyDueKick` (rpc `retest_due`, memory only, 5 min) → `_tidyDueRepaint` (in place; never a render under an open sheet).
+⚠ 2A: a merge NEVER writes into a job. The name merged away goes on the place that stays: clients.js `withPlaceLinks` (aka / apart,
+absent when empty — rule 36; carried by loadClients/loadSites, sync.js `_syncRecordDoc`, backup.js restore) and business_places.aka / apart
+(places.js `_placesRow` ak / ap). clients.js find*ByName and places.js `placesFind` / `_placesNamed` look in aka, so old jobs, New job,
+Rebuild and a phone's queued adds land on the place that stayed. The database: `_place_put` (aka), `retest_due` (link, then name / aka).
+Harness 134; M3292–M3333.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

@@ -50,6 +50,23 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V189
+V189 = every job linked to its site + "Tidy your sites" + the cloud's due list (R98 1A–6A). tidy.js (new), clients.js, places.js,
+sync.js, backup.js, bugreport.js, render-settings.js, dispatch.js; SQL v189-site-links.sql (E1–E6). Harness 134 + M3292–M3333.
+**Next: V190 — the retest planner page (R97 18A–23A; the mock-up), then the office layout V191–V193.** Short check against the code
+first: the planner reads retest_due (V189) and adds marks (15A) in their own table — a new SQL file.
+
+### V189 residuals (known, accepted)
+- "Also here" (V187) and the combined certificate (V183) still match jobs by the printed "Client — Site" line, so two names merged
+  by Tidy aren't joined there yet. The due list is. Worth moving both onto retest_due's matching in a later release.
+- Two records on your own list that differ only in spacing aren't joined by themselves — Tidy offers them (25A is kept for new ones).
+- An older PATGo that edits a merged record sends it back without its merged names — the deploy raises the cloud's minimum to V189.
+- A team whose jobs have no place yet stays without a shared list until someone adds a client (as V176).
+- Filling a team's list borrows the Owner's details only where the names match exactly (capitals and spacing aside).
+- A phone holding a note for a site merged away meanwhile is told the site is no longer on the list (V176's words) — the note isn't moved.
+- The due line counts every site; which are "Past customers" vs the main list is V190's page (R97 12A).
+- No isolation-test lines for places_merge / places_apart / retest_due — proved by 50 scenario checks in the stand-in instead.
+
 ### Next after V188
 V188 = contacts, Regular customer and the retest period on clients and sites (R97 10A 11A 12A 13A 26A 27A — the first of the
 split; Peter: "proper business and client management"). clients.js, places.js, sync.js, backup.js, bugreport.js, render-settings.js,

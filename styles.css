@@ -4878,3 +4878,18 @@ li.cloud-redo { font-size: 0.875rem; }
 .client-site-main .client-site-name { max-width: 100%; }
 .place-regular-chip { font-size: 0.6875rem; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .places-clash { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 0.875rem; background: var(--warn-soft-bg); color: var(--warn-soft-text); border: 1px solid var(--warn-soft-border); }
+
+/* ---------- V189: Tidy your sites (tidy.js) ---------- */
+.tidy-pair { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.tidy-pair:last-child { border-bottom: none; }
+.tidy-pair-what { font-size: 0.75rem; margin-bottom: 2px; overflow-wrap: anywhere; }
+.tidy-pair-names { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.tidy-pair-names span { min-width: 0; }
+.tidy-pair-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.tidy-pair-actions .btn-secondary { flex: 0 0 auto; padding-left: 18px; padding-right: 18px; }
+.tidy-choice { margin-top: 12px; }
+.tidy-choice .label { margin: 0 0 6px; }
+.tidy-opt { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 0.875rem;
+  color: var(--text); background: var(--card-bg); border: 1px solid var(--border-strong); overflow-wrap: anywhere; cursor: pointer; }
+.tidy-opt.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.tidy-due { font-size: 0.875rem; }

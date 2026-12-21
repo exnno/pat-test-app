@@ -8,6 +8,17 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Tidy your sites, and the due line (V189)
+
+Peter, 21 Dec — R98 (1A–6A): every job finds its site, ready for the retest planner (V190).
+
+- **Tidy your sites** (Settings → Clients, when there's something to tidy): two clients, or two sites under the same client, that look like the same place typed two ways — the same once punctuation and words like Ltd / The / & are set aside, a letter or two apart (never across numbers: Unit 1 and Unit 2 stay apart), or one name inside the other ("Main" / "Main Building").
+- **Merge:** pick the name to keep; where both have a contact, notes or a retest period, pick which (two notes can be kept together). A client's sites come with it. A Regular tick is never lost. **Keep apart:** never asked again.
+- **Jobs never change.** The name merged away is kept on the place that stays, so old jobs, New job, Rebuild and the cloud all find it.
+- **Who:** your own list — you (works with no signal, synced as ever). A business's shared list — the Owner, a Team leader or the Office, with a signal.
+- **Every team has a shared list** — one with none was filled from the team's own jobs (and the Owner's own notes, contacts and Regular ticks for the same places), now and whenever a second person joins.
+- **The due line:** "Due for retest: N overdue · N this month · N past customers due", worked out in the cloud from each site's latest locked job (the site's own period, else the job's, else the business's certificate period, else 12 months). A site with a newer job, or one given out, is in hand. Owner, Team leader and Office; needs a signal; never kept on the phone.
+
 ## Contacts and regular customers (V188)
 
 Peter, 21 Dec — R97 (10A 11A 12A 13A 26A 27A): the first part of client and site management, ahead of the retest planner.

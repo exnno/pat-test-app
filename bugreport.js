@@ -114,7 +114,8 @@ function _bugSensitiveTerms() {
     // V188: a contact's name, phone and email are scrubbed with the names they sit on.
     (state.clients || []).forEach(c => { add(c && c.name); if (c) { add(c.contactName); add(c.contactPhone); add(c.contactEmail); } });
     (state.sites || []).forEach(s => { add(s && s.name); if (s) { add(s.contactName); add(s.contactPhone); add(s.contactEmail); } });
-    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); });   // V176: the shared lists' names too
+    (state.clients || []).concat(state.sites || []).forEach(x => { if (x && Array.isArray(x.aka)) x.aka.forEach(add); });   // V189: names merged in
+    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); (r.ak || []).forEach(add); });   // V176: the shared lists' names too
     if (typeof kitLoad === 'function') kitLoad().rows.forEach(r => { add(r.n); (r.d.items || r.d.reasons).forEach(add); });   // V177
     if (typeof wordsLoad === 'function') { const w = wordsLoad(); Object.keys(w.orgs).forEach(o => w.orgs[o].rows.forEach(r => { add(r[1]); add(r[2]); })); w.q.forEach(x => add(x.w)); }   // V178
     (state.itemTypes || []).forEach(add);

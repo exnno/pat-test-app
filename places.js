@@ -66,6 +66,11 @@ function _placesRow(r) {
     if (typeof r.db === 'string' && r.db) out.db = r.db.slice(0, 80);
     if (_bizIso(r.da)) out.da = r.da;
   }
+  // V189: the names merged into it (as compared) and the places kept apart from it.
+  const ak = (Array.isArray(r.ak) ? r.ak : []).filter(x => typeof x === 'string').map(_placesKeyOf).filter(Boolean).slice(0, 40);
+  const ap = (Array.isArray(r.ap) ? r.ap : []).filter(businessValidId).slice(0, 200);
+  if (ak.length) out.ak = ak;
+  if (ap.length) out.ap = ap;
   if (r.k === 's') {
     if (r.c != null && !businessValidId(r.c)) return null;
     if (r.c) out.c = r.c;
@@ -143,18 +148,19 @@ function placesOf(org) {
   for (const r of rec.rows) {
     if (r.o !== org) continue;
     const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e }, r.k === 's');   // V188
-    if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det));
-    else sites.push(Object.assign({ id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org, detBy: r.db || '', detAt: r.da || '' }, det));
+    const links = { aka: r.ak || [], apart: r.ap || [] };   // V189
+    if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det, links));
+    else sites.push(Object.assign({ id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org, detBy: r.db || '', detAt: r.da || '' }, det, links));
   }
   for (const q of rec.q) {
     if (q.o !== org) continue;
     if (q.d === 'add') {
       let cid = '';
       if (q.c) {
-        const c = clients.find(x => _placesKeyOf(x.name) === _placesKeyOf(q.c));
+        const c = _placesNamed(clients, _placesKeyOf(q.c));   // V189: a name merged in counts
         if (c) cid = c.id; else { cid = q.ci; clients.push({ id: cid, name: q.c, waiting: true }); }
       }
-      if (q.s && !sites.some(x => x.clientId === cid && _placesKeyOf(x.name) === _placesKeyOf(q.s))) {
+      if (q.s && !_placesNamed(sites.filter(x => x.clientId === cid), _placesKeyOf(q.s))) {
         sites.push({ id: q.si, name: q.s, clientId: cid, notes: '', by: '', at: '', shared: org, waiting: true });
       }
     } else {
@@ -192,12 +198,18 @@ function placesBusinesses() {
 }
 
 // ---- finding a place by what was typed ---------------------------------------------
+// V189 (2A): a name merged into a place finds it — its own name first — so a job that
+// still says the old name, and a phone that still has it, add nothing new.
+function _placesNamed(list, key) {
+  if (!key) return null;
+  return list.find(x => _placesKeyOf(x.name) === key) || list.find(x => Array.isArray(x.aka) && x.aka.indexOf(key) !== -1) || null;
+}
 function placesFind(org, clientName, siteName) {
   const v = placesOf(org);
   const c = _placesKeyOf(clientName), s = _placesKeyOf(siteName);
-  const client = c ? (v.clients.find(x => _placesKeyOf(x.name) === c) || null) : null;
+  const client = c ? _placesNamed(v.clients, c) : null;
   const under = c ? (client ? client.id : null) : '';
-  const site = (s && under !== null) ? (v.sites.find(x => x.clientId === under && _placesKeyOf(x.name) === s) || null) : null;
+  const site = (s && under !== null) ? _placesNamed(v.sites.filter(x => x.clientId === under), s) : null;
   return { client, site };
 }
 
@@ -582,12 +594,14 @@ function renderPlacesPage(org) {
         ${manage ? '<button class="btn-primary" id="places-add-client" data-action="places-add" data-arg="" style="margin-top:4px">+ Add client</button>' : ''}
         ${owner ? `<button class="btn-secondary" id="places-share" data-action="places-share" style="width:100%;margin-top:10px">Share from my own list…</button>` : ''}
       </div>
+      ${typeof tidySectionHTML === 'function' ? tidySectionHTML(org) : ''}
       ${v.on ? '' : emptyStateHTML('building-2', 'Nothing shared yet', owner
         ? 'Tick which of your own clients to share, or add one here. Until then everyone’s New job uses their own list, as before.'
         : 'Add a client here, or ask the owner to share theirs. Until then everyone’s New job uses their own list, as before.')}
       <div class="clients-list">${cards}${looseHTML}</div>
       ${_placesDialogHTML(org)}
       ${_placesShareHTML(org)}
+      ${typeof tidySheetHTML === 'function' ? tidySheetHTML(org) : ''}
     </div>
   `;
 }

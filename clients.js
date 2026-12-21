@@ -1,6 +1,6 @@
 /*!
  * PATGo PWA
- * v22 (June 2026) · V98 site notes · V188 contacts, Regular customer
+ * v22 (June 2026) · V98 site notes · V188 contacts, Regular customer · V189 names merged in
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
@@ -24,14 +24,14 @@ function loadClients() {
   try { raw = JSON.parse(localStorage.getItem(CLIENTS_KEY) || 'null'); } catch {}
   if (!Array.isArray(raw)) return [];
   return raw
-    .map(c => withPlaceDetails({   // V188: the contact rides along (absent when empty)
+    .map(c => withPlaceLinks(withPlaceDetails({   // V188: the contact rides along (absent when empty)
       id: String(c && c.id || ''),
       name: String(c && c.name || '').trim(),
       // v43: cloud prep. Passthrough fields for future sync (userId for ownership,
       // lastModified timestamp). Defensive — old clients without these fields are fine.
       userId: (c && typeof c.userId === 'string') ? c.userId : null,
       lastModified: (c && typeof c.lastModified === 'string') ? c.lastModified : null
-    }, c, false))
+    }, c, false), c))   // V189: + aka / apart
     .filter(c => c.id && c.name);
 }
 
@@ -44,14 +44,14 @@ function loadSites() {
   // we keep them (clientId coerced to '') and surface them in an Unassigned
   // group on the Clients page, where they can be assigned to a client later.
   return raw
-    .map(s => withPlaceDetails(withSiteNotes({   // V188: contact, Regular, period
+    .map(s => withPlaceLinks(withPlaceDetails(withSiteNotes({   // V188: contact, Regular, period
       id: String(s && s.id || ''),
       clientId: String(s && s.clientId || ''),
       name: String(s && s.name || '').trim(),
       // v43: cloud prep. Passthrough fields for future sync.
       userId: (s && typeof s.userId === 'string') ? s.userId : null,
       lastModified: (s && typeof s.lastModified === 'string') ? s.lastModified : null
-    }, s && s.notes), s, true))
+    }, s && s.notes), s, true), s))   // V189: + aka / apart
     .filter(s => s.id && s.name);   // clientId no longer required
 }
 
@@ -165,6 +165,47 @@ function placeDetailsOf(rec) {
 }
 function placeDetailsLong(d) {
   return { contactName: d.cn, contactPhone: d.cp, contactEmail: d.ce, regular: d.r === true, every: d.e };
+}
+
+// ---------- V189: names merged in, and places kept apart ----------
+// Round R98 (Peter, 21 Dec): 2A a merge never writes into a job — the name merged
+// away is kept on the record that stays (`aka`, as compared: placeNameKey), so a job
+// that still says the old name, a New job typed with it, and Rebuild all find the
+// record that stayed. 25A "Keep apart" (`apart`: record ids) is never suggested again.
+// The database does the same for a business's list (business_places aka / apart).
+// ⚠ Both keys ABSENT when empty (rule 36), like notes and the details: a record that
+// was never merged stays byte-for-byte its V188 self. Never store [] here.
+// ⚠ Kept apart from withPlaceDetails on purpose: the forms rebuild the details from
+// what was typed, and must never drop these.
+const PLACE_AKA_MAX = 40, PLACE_APART_MAX = 200;
+function placeNameKey(v) {   // as the database's _place_key: spacing and capitals aside
+  return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 120).trim().toLowerCase();
+}
+function withPlaceLinks(rec, src) {
+  if (!rec) return rec;
+  const s = (src && typeof src === 'object') ? src : {};
+  const own = placeNameKey(rec.name);
+  const aka = [], apart = [];
+  (Array.isArray(s.aka) ? s.aka : []).forEach(v => {
+    const k = typeof v === 'string' ? placeNameKey(v) : '';
+    if (k && k !== own && aka.indexOf(k) === -1 && aka.length < PLACE_AKA_MAX) aka.push(k);
+  });
+  (Array.isArray(s.apart) ? s.apart : []).forEach(v => {
+    const id = typeof v === 'string' ? v.trim().slice(0, 80) : '';
+    if (id && id !== rec.id && apart.indexOf(id) === -1 && apart.length < PLACE_APART_MAX) apart.push(id);
+  });
+  if (aka.length) rec.aka = aka.sort(); else delete rec.aka;
+  if (apart.length) rec.apart = apart; else delete rec.apart;
+  return rec;
+}
+// Is this the record for that name — its own, or one merged into it?
+function placeNamed(rec, key) {
+  return !!rec && !!key && (placeNameKey(rec.name) === key || (Array.isArray(rec.aka) && rec.aka.indexOf(key) !== -1));
+}
+// Its own name before a merged one: "Acme" finds Acme even when another took "acme" in.
+function placeFindNamed(list, key) {
+  if (!key) return null;
+  return list.find(x => placeNameKey(x.name) === key) || list.find(x => placeNamed(x, key)) || null;
 }
 
 // What's wrong with a form's details, in words, or ''. Said before anything is saved.
@@ -325,10 +366,9 @@ function unassignedSites() {
 }
 
 // v26: find an orphan (clientless) site by name, case-insensitive.
+// V189: spacing and capitals aside (25A), and a name merged in counts (2A).
 function findOrphanSiteByName(name) {
-  const n = String(name || '').trim().toLowerCase();
-  if (!n) return null;
-  return state.sites.find(s => !s.clientId && s.name.toLowerCase() === n) || null;
+  return placeFindNamed(state.sites.filter(s => !s.clientId), placeNameKey(name));
 }
 
 // v26: ensure an orphan site exists (no client attached). Returns the existing
@@ -346,16 +386,14 @@ function ensureOrphanSite(name) {
 }
 
 // Find an existing client by name (case-insensitive), or null.
+// V189: spacing and capitals aside (25A), and a name merged in counts (2A).
 function findClientByName(name) {
-  const n = String(name || '').trim().toLowerCase();
-  if (!n) return null;
-  return state.clients.find(c => c.name.toLowerCase() === n) || null;
+  return placeFindNamed(state.clients, placeNameKey(name));
 }
 // Find an existing site by name within a client (case-insensitive), or null.
 function findSiteByName(clientId, name) {
-  const n = String(name || '').trim().toLowerCase();
-  if (!n || !clientId) return null;
-  return state.sites.find(s => s.clientId === clientId && s.name.toLowerCase() === n) || null;
+  if (!clientId) return null;
+  return placeFindNamed(state.sites.filter(s => s.clientId === clientId), placeNameKey(name));
 }
 
 // Add helpers — return the existing record if the name already exists (so the

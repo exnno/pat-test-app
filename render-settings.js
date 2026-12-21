@@ -1549,10 +1549,12 @@ function renderSettingsClients() {
         <p class="muted" style="margin-top:0">Your clients and the sites you test at. These appear as quick picks on the New job screen. Editing or deleting here never changes jobs you've already saved.</p>
         <button class="btn-primary" id="client-add-btn" data-action="client-add" style="margin-top:4px">+ Add client</button>
       </div>
+      ${typeof tidySectionHTML === 'function' ? tidySectionHTML('') : ''}
       ${emptyState}
       <div class="clients-list">${listHtml}${unassignedHtml}</div>
       ${rebuildBlock}
       ${dialog}
+      ${typeof tidySheetHTML === 'function' ? tidySheetHTML('') : ''}
     </div>
   `;
 }

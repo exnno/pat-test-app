@@ -3204,7 +3204,8 @@ function _syncRecordDoc(kind, rec) {
   // (withPlaceDetails), so a record without them hashes exactly as on V187.
   // ⚠ Mixed versions: a V187 phone that edits a record sends it back without them.
   // V188 raises the cloud's minimum version (deploy step) so none is left syncing.
-  if (kind === 'client') return withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false);
+  // V189: names merged in (aka) and places kept apart (apart) the same way — only when set.
+  if (kind === 'client') return withPlaceLinks(withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false), r);
   // V98: a site's notes travel with it, but ONLY when it has some (rule 36): a
   // site without notes projects — and hashes — exactly as on V97, so the upgrade
   // makes no site look edited and nothing is re-sent. One normaliser both ends.
@@ -3215,7 +3216,7 @@ function _syncRecordDoc(kind, rec) {
     const d = { id: String(r.id), clientId: String(r.clientId || ''), name: String(r.name || '').trim() };
     const n = normaliseSiteNotes(r.notes);
     if (n) d.notes = n;
-    return withPlaceDetails(d, r, true);
+    return withPlaceLinks(withPlaceDetails(d, r, true), r);
   }
   // v83. Exactly what makeInstrument() stores, so a stored instrument hashes the
   // same as its own projection and a reload is never a change (the 18b rule).
