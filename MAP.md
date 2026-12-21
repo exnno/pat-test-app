@@ -1,4 +1,4 @@
-# PATGo — Code Map (V187)
+# PATGo — Code Map (V188)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -674,6 +674,11 @@ V98: site notes — `normaliseSiteNotes`/`withSiteNotes` are the ONE normaliser
 (Overview card), render-core.js (New Job form), dispatch.js and session.js
 (`saveSessionEdits` re-links `siteId`). report.js and csv.js must never read notes
 (35k).
+V188: contacts, Regular, period — `cleanContact` / `withPlaceDetails` are the ONE cleaner (load, both sheets,
+backup.js restore, sync.js `_syncRecordDoc`, places.js rows), matched to the SQL's `_place_contact`; limits in
+config.js CONTACT_*_MAX. Keys ABSENT when empty (contactName/Phone/Email; site `regular: true`, `every` only with it).
+`placeDetailsFormHTML` is the ONE form, used by render-settings.js and places.js; `placeDetailSet` writes the open
+sheet's draft (`det`: clientDialog / siteDialog / places dialog) — never a render (the sheets scroll). Harness 133.
 
 ### instruments.js (~665 ln) — test instruments & calibration
 The instrument list, which is active, and **which instrument a given job's
@@ -2232,6 +2237,11 @@ owed), `businessTeamError` → `placesErrorWords`, the card; csv.js; bugreport.j
 ⚠ A list is ON only once it has an entry — off, everything is V175. ⚠ A note is never cut or dropped silently:
 `w` = what it was written over; too long when joined → `hold`. ⚠ Everything answers "off" without business.js.
 SQL: supabase/v176-shared-lists.sql. Harness 120a–120j; M2474–M2531.
+V188: rows carry `cn cp ce r e` (+ `db da`) through clients.js `withPlaceDetails`; the sheet sends changes with rpc
+`place_details` (`placesDetailDiff` → `{d, was}`; a clash puts theirs back in the sheet); an Engineer sets a site's contact
+only (26A — the form gets `regular = manage`). Details need a signal; notes still don't. Share carries them.
+SQL: supabase/v188-place-details.sql (re-makes `business_places()` and `places_share` — re-running v176 puts the old back).
+Harness 133c–133d.
 
 ### kit.js (~550 ln) — a business's shared presets, fail reasons and multi-picks — NEW V177 — OPTIONAL SUBSYSTEM
 The lists as last read (KIT_KEY `{u, stamp, rows, pick}`; parsed once per stored string), one business's setup
@@ -2379,6 +2389,8 @@ numbers, a number on both), who has one planned; a name opens it look-only. `als
 ⚠ A look, never a copy: nothing stored, synced or backed up. The switch is rules.js `also` (on unless false; NOT a rule —
 rulesOf stays null); `alsoOn` reads it. Uses combine.js `combineRuns` when loaded; business.js `_bizClient` / `_bizOffline`.
 Harness 132; M3203–M3243.
+V188: `alsoJobsSent(ids)` — sync.js `_syncPushHalf` calls it when jobs land; a `nojob` hold for one of them is let go
+and read again at once (133f).
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

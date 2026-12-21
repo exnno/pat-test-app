@@ -50,6 +50,21 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V188
+V188 = contacts, Regular customer and the retest period on clients and sites (R97 10A 11A 12A 13A 26A 27A — the first of the
+split; Peter: "proper business and client management"). clients.js, places.js, sync.js, backup.js, bugreport.js, render-settings.js,
+dispatch.js; SQL v188-place-details.sql (D1–D6). Harness 133 + M3244–M3291, isolation 51a. Carries the V187 "Also here" fix.
+**Next: V189 — link every job to its site record + "Tidy your sites" (25A) + the cloud's due list; then V190 the planner page.**
+Its own short round first: what the due list reads for a business of one (the owner's records) vs a team (business_places).
+
+### V188 residuals (known, accepted)
+- On a business's list the contact, Regular and period need a signal (notes still don't). Said plainly when there's none.
+- An older PATGo that edits a client sends it back without its contact — the deploy raises the cloud's minimum to V188 once both
+  phones are updated (app_settings.min_version), so none is left syncing.
+- Merging a moved site (Assign → Merge) keeps the standing site's details and fills only what it lacks — not covered by a test.
+- A clash on the shared sheet shows theirs and asks you to change it again; it doesn't keep both (contacts aren't free text).
+- A phone number isn't checked for being real — only digits, spaces and + ( ) - . (the cloud checks the same).
+
 ### Next after V187
 V187 = teammates' jobs at the same site (R96: all defaults). also.js (new), rules.js, render-review.js, settings-actions.js, dispatch.js; SQL
 v187-teammates-site.sql (V1–V7). Harness 132 + M3203–M3243, isolation 50a.

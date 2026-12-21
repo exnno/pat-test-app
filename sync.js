@@ -2574,7 +2574,12 @@ function _syncPushHalf(c, uid, st, force) {
       st.lastPushAt = now;
       _syncSave(st);
       return _syncConfirmPushed(c, uid, st, work.filter(w => !w.gone && landed.has(w.id)).map(w => w.id));
-    }).then(() => ({ sent, deleted, refused }));
+    }).then(() => {
+      // V188 (the V187 fix): a job open on its page whose "Also here" was waiting for
+      // it to reach the cloud asks again now, not a minute later (also.js, optional).
+      if (typeof alsoJobsSent === 'function') { try { alsoJobsSent(Array.from(landed)); } catch (e) { /* never stops a sync */ } }
+      return { sent, deleted, refused };
+    });
   });
 }
 
@@ -3194,7 +3199,12 @@ function _syncRecordSetList(kind, list) {
 function _syncRecordDoc(kind, rec) {
   const r = rec || {};
   const t = (v) => typeof v === 'string' ? v.trim() : '';
-  if (kind === 'client') return { id: String(r.id), name: String(r.name || '').trim() };
+  // V188: a client's contact, and a site's contact, Regular tick and period, travel the
+  // same way as V98's notes — ONLY when set (rule 36), through the one cleaner
+  // (withPlaceDetails), so a record without them hashes exactly as on V187.
+  // ⚠ Mixed versions: a V187 phone that edits a record sends it back without them.
+  // V188 raises the cloud's minimum version (deploy step) so none is left syncing.
+  if (kind === 'client') return withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false);
   // V98: a site's notes travel with it, but ONLY when it has some (rule 36): a
   // site without notes projects — and hashes — exactly as on V97, so the upgrade
   // makes no site look edited and nothing is re-sent. One normaliser both ends.
@@ -3205,7 +3215,7 @@ function _syncRecordDoc(kind, rec) {
     const d = { id: String(r.id), clientId: String(r.clientId || ''), name: String(r.name || '').trim() };
     const n = normaliseSiteNotes(r.notes);
     if (n) d.notes = n;
-    return d;
+    return withPlaceDetails(d, r, true);
   }
   // v83. Exactly what makeInstrument() stores, so a stored instrument hashes the
   // same as its own projection and a reload is never a change (the 18b rule).
@@ -3340,6 +3350,21 @@ function _syncRecordHeldEntry(kind, id, reason, local, doc) {
       const ln = normaliseSiteNotes(local.notes), cn = normaliseSiteNotes(doc.notes);
       if (ln !== cn) e.diffs = [{ label: 'Notes', here: ln ? 'Written' : 'None', cloud: cn ? (ln ? 'Different' : 'Written') : 'None' }];
     }
+  }
+  // V188: details that differ are NAMED too, never copied — a phone number or an
+  // email address is personal, and a held entry never stores the cloud document.
+  if ((kind === 'client' || kind === 'site') && reason === 'both-changed' && local && doc) {
+    const L = placeDetailsOf(_syncRecordDoc(kind, local)), C = placeDetailsOf(_syncRecordDoc(kind, doc));
+    const said = (v) => v ? 'Written' : 'None';
+    const more = [];
+    if (L.cn !== C.cn || L.cp !== C.cp || L.ce !== C.ce) {
+      more.push({ label: kind === 'site' ? 'Site contact' : 'Contact', here: said(L.cn || L.cp || L.ce), cloud: (C.cn || C.cp || C.ce) ? ((L.cn || L.cp || L.ce) ? 'Different' : 'Written') : 'None' });
+    }
+    if (L.r !== C.r || L.e !== C.e) {
+      const r = (d) => d.r ? 'Regular' + (d.e ? ', ' + d.e + ' months' : '') : 'Not regular';
+      more.push({ label: 'Regular customer', here: r(L), cloud: r(C) });
+    }
+    if (more.length) e.diffs = (e.diffs || []).concat(more);
   }
   return e;
 }

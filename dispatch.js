@@ -1141,7 +1141,7 @@ registerActions({
   'client-rename': (arg) => {
     const c = clientById(arg);
     if (!c) return;
-    state.clientsPage.clientDialog = { mode: 'rename', name: c.name, editingId: c.id };
+    state.clientsPage.clientDialog = { mode: 'rename', name: c.name, editingId: c.id, det: placeDetailsOf(c) };   // V188: + contact
     state.clientsPage.siteDialog = { mode: null, name: '', editingId: null, clientId: null };
     render();
   },
@@ -1154,7 +1154,7 @@ registerActions({
   'site-rename': (arg) => {
     const s = siteById(arg);
     if (!s) return;
-    state.clientsPage.siteDialog = { mode: 'rename', name: s.name, editingId: s.id, clientId: s.clientId, notes: siteNotesOf(s) };   // V98: Edit = name + notes
+    state.clientsPage.siteDialog = { mode: 'rename', name: s.name, editingId: s.id, clientId: s.clientId, notes: siteNotesOf(s), det: placeDetailsOf(s) };   // V98: Edit = name + notes; V188: + details
     state.clientsPage.clientDialog = { mode: null, name: '', editingId: null };
     render();
   },
@@ -1356,6 +1356,9 @@ registerInputActions({
   'places-notes': (v) => { if (typeof placesField === 'function') placesField('notes', v); },
   'site-name': (v) => { state.clientsPage.siteDialog.name = v; },
   'site-dialog-notes': (v) => { state.clientsPage.siteDialog.notes = v; },   // V98
+  'pd-cn': (v) => placeDetailSet('cn', v),   // V188: contact, either list (clients.js)
+  'pd-cp': (v) => placeDetailSet('cp', v),
+  'pd-ce': (v) => placeDetailSet('ce', v),
   'site-notes-text': (v) => { if (state.siteNotesSheet) state.siteNotesSheet.text = v; },   // V98
   // V99: the map pin box. Typing clears a "that isn't three words" message.
   'map-pin-text': (v) => {
@@ -1392,6 +1395,8 @@ registerChangeActions({
   'places-scope': (v) => { if (typeof placesOpenList === 'function') placesOpenList(v); },   // V176
   'places-share-tick': (checked, el) => { if (typeof placesShareTick === 'function') placesShareTick(el.dataset.arg, checked); },
   'places-client': (v) => { if (typeof placesField === 'function') placesField('client', v); },
+  'pd-r': (checked) => placeDetailSet('r', checked),   // V188: Regular customer and its period
+  'pd-e': (v) => placeDetailSet('e', v),
   'move-job-field': (v, el) => setMoveJobField(el && el.dataset ? el.dataset.arg : '', v),   // V101 (the tester picker)
   'dup-job-field': (v, el) => setDupJobField(el && el.dataset ? el.dataset.arg : '', v),     // V102 (the tester picker)
   'move-to-choice': (v, el) => setMoveToChoice(el && el.dataset ? el.dataset.arg : '', v),   // V103 (a clash card's radios)

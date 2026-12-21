@@ -535,16 +535,16 @@ function applyBackupData(data, opts) {
     // and there are sessions, so the pickers aren't blank until a reload.
     state.clients = Array.isArray(data.clients)
       ? data.clients
-          .map(c => ({ id: String(c && c.id || ''), name: String(c && c.name || '').trim() }))
+          .map(c => withPlaceDetails({ id: String(c && c.id || ''), name: String(c && c.name || '').trim() }, c, false))   // V188: + contact (additive)
           .filter(c => c.id && c.name)
       : [];
     state.sites = Array.isArray(data.sites)
       ? data.sites
-          .map(s => withSiteNotes({   // V98: notes ride along (additive — no backupVersion bump)
+          .map(s => withPlaceDetails(withSiteNotes({   // V98: notes ride along (additive — no backupVersion bump)
             id: String(s && s.id || ''),
             clientId: String(s && s.clientId || ''),
             name: String(s && s.name || '').trim()
-          }, s && s.notes))
+          }, s && s.notes), s, true))   // V188: contact, Regular, period (additive too)
           .filter(s => s.id && s.name)   // v26: clientId no longer required (orphan sites)
       : [];
     // v78: restore the deletion ledger, purged on the way in on the same rule as

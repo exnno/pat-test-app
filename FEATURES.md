@@ -8,6 +8,17 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Contacts and regular customers (V188)
+
+Peter, 21 Dec — R97 (10A 11A 12A 13A 26A 27A): the first part of client and site management, ahead of the retest planner.
+
+- **A client** can have a contact name, phone and email; **a site** its own site contact. All optional. The Clients list shows who to ring under each client.
+- **Regular customer:** a tick on a site, with how often it's retested (1 to 120 months, starting at the report settings' period). Shown as a small *Regular* tag under the site's name.
+- **Your own list and a business's shared list** both have them. On a shared list an Engineer can add or change a site's contact (they're the one standing there); a client's contact, the Regular tick and the period are for the Owner, a Team leader or the Office.
+- **Nobody's change is lost:** if someone else changed the same details while you were typing, theirs are shown and nothing of yours is written until you save again.
+- **Kept everywhere:** synced to your other phones, in backups, shared with a business when you share a client, and hidden from problem reports.
+- A sole trader's own list is their business's list — nothing to copy.
+
 ## Teammates' jobs at the same site (V187)
 
 Peter, 20 Dec — R96: the defaults (1A 2A 3A 4A 5A 6A).

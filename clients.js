@@ -1,6 +1,6 @@
 /*!
  * PATGo PWA
- * v22 (June 2026) · V98 site notes
+ * v22 (June 2026) · V98 site notes · V188 contacts, Regular customer
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
@@ -24,14 +24,14 @@ function loadClients() {
   try { raw = JSON.parse(localStorage.getItem(CLIENTS_KEY) || 'null'); } catch {}
   if (!Array.isArray(raw)) return [];
   return raw
-    .map(c => ({
+    .map(c => withPlaceDetails({   // V188: the contact rides along (absent when empty)
       id: String(c && c.id || ''),
       name: String(c && c.name || '').trim(),
       // v43: cloud prep. Passthrough fields for future sync (userId for ownership,
       // lastModified timestamp). Defensive — old clients without these fields are fine.
       userId: (c && typeof c.userId === 'string') ? c.userId : null,
       lastModified: (c && typeof c.lastModified === 'string') ? c.lastModified : null
-    }))
+    }, c, false))
     .filter(c => c.id && c.name);
 }
 
@@ -44,14 +44,14 @@ function loadSites() {
   // we keep them (clientId coerced to '') and surface them in an Unassigned
   // group on the Clients page, where they can be assigned to a client later.
   return raw
-    .map(s => withSiteNotes({
+    .map(s => withPlaceDetails(withSiteNotes({   // V188: contact, Regular, period
       id: String(s && s.id || ''),
       clientId: String(s && s.clientId || ''),
       name: String(s && s.name || '').trim(),
       // v43: cloud prep. Passthrough fields for future sync.
       userId: (s && typeof s.userId === 'string') ? s.userId : null,
       lastModified: (s && typeof s.lastModified === 'string') ? s.lastModified : null
-    }, s && s.notes))
+    }, s && s.notes), s, true))
     .filter(s => s.id && s.name);   // clientId no longer required
 }
 
@@ -106,6 +106,156 @@ function siteForNames(clientName, siteName) {
     return client ? findSiteByName(client.id, s) : null;
   }
   return findOrphanSiteByName(s);
+}
+
+// ---------- V188: contacts, Regular customer, the retest period ----------
+// Round R97 (Peter, 21 Dec): 11A a contact name, phone and email on a client,
+// and a site contact on a site — all optional; 12A a "Regular customer" tick
+// on a site, 13A with its own retest period (1–120 months). Kept on the record:
+//   contactName, contactPhone, contactEmail   — client and site
+//   regular: true, every: N                    — site only; `every` only when Regular
+// ⚠ Like V98's notes, every key is ABSENT when empty (withPlaceDetails deletes
+// it), so a record without details stays byte-for-byte its V187 self — the
+// synced row's fingerprint included (sync rule 36). Never store '' or false.
+// ⚠ One cleaner for every way in (typing, load, restore, the sync projection,
+// the shared list), matched to the database's _place_contact (V188 SQL): what
+// one phone keeps, the cloud accepts. The shared list (places.js) uses the
+// same short names in its rows: cn cp ce r e.
+const PLACE_DETAIL_KEYS = [['cn', 'contactName'], ['cp', 'contactPhone'], ['ce', 'contactEmail']];
+
+// A contact field cleaned; null = not acceptable (the cloud would refuse it).
+//   'n' name (80), 'p' phone (40: digits, spaces and + ( ) - . only), 'm' email (120, one @).
+function cleanContact(kind, v) {
+  const t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  if (kind === 'n') return t.length <= CONTACT_NAME_MAX ? t : null;
+  if (kind === 'p') return (t.length <= CONTACT_PHONE_MAX && /^[0-9 +().-]*$/.test(t)) ? t : null;
+  if (kind === 'm') return (t.length <= CONTACT_EMAIL_MAX && (t === '' || /^[^@ ]+@[^@ ]+$/.test(t))) ? t : null;
+  return null;
+}
+
+// A retest period in months, or 0 for none.
+function cleanEvery(v) {
+  const n = Number(v);
+  return (Number.isInteger(n) && n >= 1 && n <= 120) ? n : 0;
+}
+
+// Sets (or removes) the details on a client or site object from `src` (any shape
+// with the long names) and returns it. Anything not acceptable is left off — a
+// corrupt store or backup collapses to "no details", never to bad data.
+function withPlaceDetails(rec, src, isSite) {
+  if (!rec) return rec;
+  const s = (src && typeof src === 'object') ? src : {};
+  [['n', 'contactName'], ['p', 'contactPhone'], ['m', 'contactEmail']].forEach(([k, key]) => {
+    const v = typeof s[key] === 'string' ? cleanContact(k, s[key]) : null;   // only text is a contact (R64)
+    if (v) rec[key] = v; else delete rec[key];
+  });
+  const every = cleanEvery(s.every);
+  if (isSite && s.regular === true) {
+    rec.regular = true;
+    if (every) rec.every = every; else delete rec.every;
+  } else { delete rec.regular; delete rec.every; }
+  return rec;
+}
+
+// The details as the forms hold them: { cn, cp, ce, r, e } ('' / false / 0 when unset).
+function placeDetailsOf(rec) {
+  const r = rec || {};
+  return { cn: r.contactName || '', cp: r.contactPhone || '', ce: r.contactEmail || '',
+           r: r.regular === true, e: r.regular === true ? cleanEvery(r.every) : 0 };
+}
+function placeDetailsLong(d) {
+  return { contactName: d.cn, contactPhone: d.cp, contactEmail: d.ce, regular: d.r === true, every: d.e };
+}
+
+// What's wrong with a form's details, in words, or ''. Said before anything is saved.
+function placeDetailsProblem(d) {
+  if (!d) return '';
+  if (cleanContact('n', d.cn) === null) return `Contact name: ${CONTACT_NAME_MAX} letters at most`;
+  if (cleanContact('p', d.cp) === null) return 'Phone: numbers, spaces and + ( ) - only';
+  if (cleanContact('m', d.ce) === null) return 'Email: that doesn’t look like an email address';
+  return '';
+}
+
+// One line for a list row: "Jo Patel · 0115 496 0123", or ''.
+function placeContactLine(rec) {
+  const d = placeDetailsOf(rec);
+  return [d.cn, d.cp || d.ce].filter(Boolean).join(' · ');
+}
+
+// The retest periods offered. A period already set that isn't one of these is offered too.
+const PLACE_EVERY_CHOICES = [1, 2, 3, 4, 6, 12, 18, 24, 36, 48, 60];
+
+// The details part of an add / edit sheet, the same on your own list and a business's.
+//   d      the draft { cn, cp, ce, r, e }
+//   site   a site (contact, Regular, period) or a client (contact only)
+//   regular may the Regular tick and period be changed here (V188 26A: not an Engineer's)
+function placeDetailsFormHTML(d, site, regular) {
+  const x = d || { cn: '', cp: '', ce: '', r: false, e: 0 };
+  const who = site ? 'Site contact' : 'Contact';
+  const choices = PLACE_EVERY_CHOICES.indexOf(x.e) === -1 && x.e ? PLACE_EVERY_CHOICES.concat([x.e]).sort((a, b) => a - b) : PLACE_EVERY_CHOICES;
+  const every = x.e || (typeof defaultRetestMonths === 'function' ? defaultRetestMonths() : 12);
+  return `
+        <fieldset class="place-details" id="place-details">
+          <legend class="label">${who} <span class="hint">(optional)</span></legend>
+          <label class="label place-detail-label" for="pd-cn">Name</label>
+          <input class="input" id="pd-cn" data-input-action="pd-cn" maxlength="${CONTACT_NAME_MAX}" value="${escapeHTML(x.cn)}" autocomplete="off" placeholder="${site ? 'e.g. Reception, caretaker' : 'e.g. Jo Patel, practice manager'}">
+          <label class="label place-detail-label" for="pd-cp">Phone</label>
+          <input class="input" id="pd-cp" type="tel" inputmode="tel" data-input-action="pd-cp" maxlength="${CONTACT_PHONE_MAX}" value="${escapeHTML(x.cp)}" autocomplete="off">
+          <label class="label place-detail-label" for="pd-ce">Email</label>
+          <input class="input" id="pd-ce" type="email" inputmode="email" data-input-action="pd-ce" maxlength="${CONTACT_EMAIL_MAX}" value="${escapeHTML(x.ce)}" autocomplete="off" autocapitalize="off">
+        </fieldset>
+        ${site && regular ? `
+        <div class="place-regular">
+          <div class="toggle-row">
+            <div class="toggle-row-text"><div class="toggle-row-title">Regular customer</div>
+            <div class="toggle-row-sub">Stays on the retest list until someone decides</div></div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pd-r" aria-label="Regular customer" data-change-action="pd-r"${x.r ? ' checked' : ''}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="pd-e-wrap"${x.r ? '' : ' hidden'}>
+          <label class="label place-detail-label" for="pd-e">Retest every</label>
+          <select class="input" id="pd-e" data-change-action="pd-e">
+            ${choices.map(n => `<option value="${n}"${n === every ? ' selected' : ''}>${n} month${n === 1 ? '' : 's'}</option>`).join('')}
+          </select>
+          </div>
+        </div>` : ''}
+        ${site && !regular && x.r ? `<p class="muted place-regular-said">Regular customer · every ${x.e || every} months</p>` : ''}`;
+}
+
+// A site row's "Regular" chip (both lists), or ''.
+function placeRegularChipHTML(site) {
+  const d = placeDetailsOf(site);
+  return d.r ? `<span class="place-regular-chip" title="Regular customer${d.e ? ' · every ' + d.e + ' months' : ''}">Regular</span>` : '';
+}
+
+// The open sheet's details draft: your own client or site sheet, else the shared list's.
+function placeDetailsDraft() {
+  const cp = state.clientsPage || {};
+  if (cp.clientDialog && cp.clientDialog.mode) return cp.clientDialog.det || (cp.clientDialog.det = placeDetailsOf(null));
+  if (cp.siteDialog && cp.siteDialog.mode) return cp.siteDialog.det || (cp.siteDialog.det = placeDetailsOf(null));
+  const pd = (typeof _placesUI === 'function') ? _placesUI().dialog : null;
+  if (pd) return pd.det || (pd.det = placeDetailsOf(null));
+  return null;
+}
+
+// Typing into the sheet. ⚠ Never a render (the no-render rule): the sheet scrolls, and a
+// repaint would take it back to the top and drop the keyboard. The Regular tick shows or
+// hides the period in place; the period starts at what the select already shows.
+function placeDetailSet(key, v) {
+  const d = placeDetailsDraft();
+  if (!d || ['cn', 'cp', 'ce', 'r', 'e'].indexOf(key) === -1) return;
+  if (key === 'r') {
+    d.r = v === true;
+    const sel = document.getElementById('pd-e'), wrap = document.getElementById('pd-e-wrap');
+    if (d.r && !d.e) d.e = cleanEvery(sel && sel.value) || (typeof defaultRetestMonths === 'function' ? defaultRetestMonths() : 12);
+    if (!d.r) d.e = 0;
+    if (wrap) wrap.hidden = !d.r;
+    return;
+  }
+  if (key === 'e') { d.e = cleanEvery(v); return; }
+  d[key] = String(v == null ? '' : v);
 }
 
 // Write a site's notes from the Overview sheet. Returns true if they changed.
@@ -332,7 +482,11 @@ function addClientFromDialog() {
     showToast('A client with that name already exists');
     return;
   }
+  const det = state.clientsPage.clientDialog.det;   // V188: checked before anything is made
+  const bad = placeDetailsProblem(det);
+  if (bad) { showToast(bad); return; }
   const client = ensureClient(name);
+  if (client && det) withPlaceDetails(client, placeDetailsLong(det), false);
   state.clientsPage.clientDialog = { mode: null, name: '', editingId: null };
   if (client) state.clientsPage.expandedClientId = client.id;
   save();
@@ -349,7 +503,12 @@ function renameClientFromDialog() {
     showToast('A client with that name already exists');
     return;
   }
+  // V188: the sheet edits the contact too. Absent (an older caller) = unchanged.
+  const det = state.clientsPage.clientDialog.det;
+  const bad = placeDetailsProblem(det);
+  if (bad) { showToast(bad); return; }
   client.name = trimmed;
+  if (det) withPlaceDetails(client, placeDetailsLong(det), false);
   state.clientsPage.clientDialog = { mode: null, name: '', editingId: null };
   save();
   render();
@@ -391,8 +550,12 @@ function addSiteFromDialog() {
     showToast('That client already has a site with that name');
     return;
   }
+  const det = state.clientsPage.siteDialog.det;   // V188: checked before anything is made
+  const bad = placeDetailsProblem(det);
+  if (bad) { showToast(bad); return; }
   const added = ensureSite(clientId, trimmed);
   withSiteNotes(added, state.clientsPage.siteDialog.notes);   // V98
+  if (added && det) withPlaceDetails(added, placeDetailsLong(det), true);
   state.clientsPage.siteDialog = { mode: null, name: '', editingId: null, clientId: null };
   state.clientsPage.expandedClientId = clientId;
   save();
@@ -409,10 +572,14 @@ function renameSiteFromDialog() {
     showToast('That client already has a site with that name');
     return;
   }
+  const det = state.clientsPage.siteDialog.det;   // V188: contact, Regular, period
+  const bad = placeDetailsProblem(det);
+  if (bad) { showToast(bad); return; }
   site.name = trimmed;
   // V98: the sheet edits the notes too. Absent (an older caller) = unchanged.
   const notes = state.clientsPage.siteDialog.notes;
   if (typeof notes === 'string') withSiteNotes(site, notes);
+  if (det) withPlaceDetails(site, placeDetailsLong(det), true);
   state.clientsPage.siteDialog = { mode: null, name: '', editingId: null, clientId: null };
   save();
   render();
@@ -502,6 +669,13 @@ function resolveAssignMerge() {
     const theirs = siteNotesOf(keep);
     if (!theirs) withSiteNotes(keep, mine);
     else if (theirs !== mine) withSiteNotes(keep, theirs + '\n\n' + mine);
+  }
+  // V188: nor are its details — each one the standing site hasn't got is filled from
+  // the moving one; one it has is kept. A Regular tick is never lost by merging.
+  if (keep) {
+    const k = placeDetailsOf(keep), m = placeDetailsOf(site);
+    withPlaceDetails(keep, placeDetailsLong({ cn: k.cn || m.cn, cp: k.cp || m.cp, ce: k.ce || m.ce,
+      r: k.r || m.r, e: k.r ? k.e : m.e }), true);
   }
   recordTombstone('site', site.id);
   state.sites = state.sites.filter(s => s.id !== site.id);

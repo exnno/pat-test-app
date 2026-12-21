@@ -200,3 +200,17 @@ function alsoReadJob(look) {
   });
 }
 function alsoForget() { _also = null; }
+
+// V188 (Peter, 21 Dec — "Also here" was slow on the second phone): a brand-new job is
+// refused `nojob` until its first sync, and then waited ALSO_RETRY_MS. When a sync run
+// has just sent the job whose line is waiting for exactly that, the hold is let go and
+// it asks again at once — painting in place when it lands (no render: a sheet may be open).
+function alsoJobsSent(ids) {
+  if (!_also || _also.busy || _also.none !== 'nojob' || !Array.isArray(ids)) return false;
+  const jobId = _also.key.split('|')[2];
+  if (ids.map(String).indexOf(jobId) === -1) return false;
+  _also = null;
+  const sess = (typeof activeSession === 'function') ? activeSession() : null;
+  if (state.view === 'overview' && sess && String(sess.id) === jobId) alsoRead(sess);
+  return true;
+}

@@ -55,6 +55,17 @@ function _placesRow(r) {
   const n = typeof r.n === 'string' ? _placesClean(r.n) : '';
   if (!n) return null;
   const out = { o: r.o, id: r.id, k: r.k, n };
+  // V188: the contact (any place), and a site's Regular tick and period. One cleaner
+  // (clients.js withPlaceDetails) — whatever it wouldn't keep is left off.
+  const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e }, r.k === 's');
+  if (det.contactName) out.cn = det.contactName;
+  if (det.contactPhone) out.cp = det.contactPhone;
+  if (det.contactEmail) out.ce = det.contactEmail;
+  if (det.regular) { out.r = true; if (det.every) out.e = det.every; }
+  if (r.cn || r.cp || r.ce || r.r) {
+    if (typeof r.db === 'string' && r.db) out.db = r.db.slice(0, 80);
+    if (_bizIso(r.da)) out.da = r.da;
+  }
   if (r.k === 's') {
     if (r.c != null && !businessValidId(r.c)) return null;
     if (r.c) out.c = r.c;
@@ -131,8 +142,9 @@ function placesOf(org) {
   const clients = [], sites = [];
   for (const r of rec.rows) {
     if (r.o !== org) continue;
-    if (r.k === 'c') clients.push({ id: r.id, name: r.n });
-    else sites.push({ id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org });
+    const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e }, r.k === 's');   // V188
+    if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det));
+    else sites.push(Object.assign({ id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org, detBy: r.db || '', detAt: r.da || '' }, det));
   }
   for (const q of rec.q) {
     if (q.o !== org) continue;
@@ -511,9 +523,9 @@ function _placesSiteRowHTML(s, manage) {
   const id = escapeHTML(s.id);
   return `
           <div class="client-site-row">
-            <span class="client-site-name">${s.notes ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</span>
+            <span class="client-site-main"><span class="client-site-name">${s.notes ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</span>${placeRegularChipHTML(s)}</span>
             <div class="client-site-actions">
-              <button class="link-btn" data-action="places-edit" data-arg="${id}">${manage && !s.waiting ? 'Edit' : 'Notes'}</button>
+              <button class="link-btn" data-action="places-edit" data-arg="${id}">${manage && !s.waiting ? 'Edit' : (s.waiting ? 'Notes' : 'Notes &amp; contact')}</button>
               ${manage && !s.waiting ? `<button class="link-btn danger" data-action="places-remove" data-arg="${id}">${icon('trash-2')} Remove</button>` : ''}
             </div>
           </div>`;
@@ -531,13 +543,13 @@ function renderPlacesPage(org) {
         <button class="client-head" data-action="client-toggle" data-arg="${id}" aria-expanded="${open}">
           <span class="client-head-text">
             <span class="client-head-name">${escapeHTML(c.name)}</span>
-            <span class="client-head-sub">${sites.length ? _placesPlural(sites.length, 'site') : 'No sites'}</span>
+            <span class="client-head-sub">${escapeHTML([sites.length ? _placesPlural(sites.length, 'site') : 'No sites', placeContactLine(c)].filter(Boolean).join(' · '))}</span>
           </span>
           <span class="client-head-chevron">${icon(open ? 'chevron-down' : 'chevron-right')}</span>
         </button>
         ${manage && !c.waiting ? `
         <div class="client-head-actions">
-          <button class="link-btn" data-action="places-edit" data-arg="${id}">Rename</button>
+          <button class="link-btn" data-action="places-edit" data-arg="${id}">Edit</button>
           <button class="link-btn danger" data-action="places-remove" data-arg="${id}">${icon('trash-2')} Remove</button>
         </div>` : ''}
         ${open ? `
@@ -560,7 +572,7 @@ function renderPlacesPage(org) {
       </div>` : '';
   const intro = manage
     ? `Everyone in ${name} picks from this list when a job is for ${name}. Renaming or removing here never changes a job that’s already been made.`
-    : `Everyone in ${name} picks from this list. Start a job somewhere new and it’s added for everyone. Anyone can update a site’s notes.`;
+    : `Everyone in ${name} picks from this list. Start a job somewhere new and it’s added for everyone. Anyone can update a site’s notes and its contact.`;
   return `
     <div class="screen" id="places-page">
       ${renderSettingsSubHeader('Clients')}
@@ -584,7 +596,7 @@ function renderPlacesPage(org) {
 function placesAdd(clientId) {
   const org = placesScope();
   if (!org || !placesMayManage(org)) return;
-  _placesUI().dialog = { mode: 'add', kind: clientId ? 's' : 'c', id: '', client: clientId || '', name: '', notes: '' };
+  _placesUI().dialog = { mode: 'add', kind: clientId ? 's' : 'c', id: '', client: clientId || '', name: '', notes: '', det: placeDetailsOf(null) };
   render();
 }
 
@@ -592,8 +604,10 @@ function placesEdit(id) {
   const org = placesScope(), v = placesOf(org);
   const s = v.sites.find(x => x.id === id), c = s ? null : v.clients.find(x => x.id === id);
   if (!s && (!c || !placesMayManage(org))) return;
-  _placesUI().dialog = s ? { mode: 'edit', kind: 's', id, client: s.clientId, name: s.name, notes: s.notes }
-    : { mode: 'edit', kind: 'c', id, client: '', name: c.name, notes: '' };
+  // V188: `det` the details as typed, `was` as they were when the sheet opened (the cloud
+  // compares, so nobody's change is written over unseen — as for notes, R87 5A).
+  _placesUI().dialog = s ? { mode: 'edit', kind: 's', id, client: s.clientId, name: s.name, notes: s.notes, det: placeDetailsOf(s), was: placeDetailsOf(s) }
+    : { mode: 'edit', kind: 'c', id, client: '', name: c.name, notes: '', det: placeDetailsOf(c), was: placeDetailsOf(c) };
   render();
 }
 
@@ -609,7 +623,10 @@ function _placesDialogHTML(org) {
   const v = placesOf(org);
   const site = d.kind === 's', held = v.sites.find(s => s.id === d.id);
   const manage = placesMayManage(org) && !(held && held.waiting);
-  const title = d.mode === 'add' ? (site ? 'Add site' : 'Add client') : (site ? (manage ? 'Edit site' : 'Site notes') : 'Rename client');
+  const title = d.mode === 'add' ? (site ? 'Add site' : 'Add client') : (site ? (manage ? 'Edit site' : 'Site notes and contact') : 'Edit client');
+  // V188 26A: anyone may set a site's contact; a client's, and the Regular tick and
+  // period, only the Owner, a Team leader or the Office. Not on one still waiting to send.
+  const details = manage || (site && held && !held.waiting && d.mode === 'edit');
   const parent = v.clients.find(c => c.id === d.client);
   const line = site ? placesNoteLine(held) : '';
   const clientOpts = [{ id: '', name: 'No client' }].concat(v.clients.filter(c => !c.waiting))
@@ -623,6 +640,7 @@ function _placesDialogHTML(org) {
           <h3 class="bulk-sheet-title">${title}</h3>
           <button class="fail-close-btn" data-action="places-cancel" aria-label="Cancel">×</button>
         </div>
+        <div class="sheet-scroll" id="places-sheet-body">
         ${site && !manage ? `<p class="muted" style="margin:0 0 12px">${escapeHTML(d.name)}${parent ? ' · ' + escapeHTML(parent.name) : ''}</p>` : ''}
         ${manage ? `
         <label class="label" for="places-name">${site ? 'Site name' : 'Client name'}</label>
@@ -636,8 +654,47 @@ function _placesDialogHTML(org) {
         <label class="label" for="places-notes" style="margin-top:12px">Site notes <span class="hint">(everyone in the business sees these &mdash; never printed)</span></label>
         <textarea class="textarea" id="places-notes" data-input-action="places-notes" maxlength="${placesNotesLimit(d.notes)}" rows="5" placeholder="Door codes, difficult locations, reminders">${escapeHTML(d.notes)}</textarea>
         ${line ? `<p class="muted places-note-by">${escapeHTML(line)}</p>` : ''}` : ''}
+        ${details ? placeDetailsFormHTML(d.det, site, manage) : ''}
+        ${details && d.clash ? `<p class="places-clash" id="places-clash" role="alert">${escapeHTML(d.clash)}</p>` : ''}
+        </div>
         <button class="btn-primary" id="places-save" data-action="places-save" style="margin-top:14px">${d.mode === 'add' ? 'Add' : 'Save'}</button>
       </div>`;
+}
+
+// V188: what the sheet changes in a place's details, as the cloud takes them —
+// { d: the fields changed, was: those fields as the sheet first showed them } — or
+// null. The Regular tick and period only for the Owner, a Team leader or the Office.
+function placesDetailDiff(d, manage) {
+  if (!d || !d.det) return null;
+  const w = d.was || placeDetailsOf(null), n = d.det, out = {}, was = {};
+  [['cn', 'n'], ['cp', 'p'], ['ce', 'm']].forEach(([k, kind]) => {
+    const v = cleanContact(kind, n[k]) || '';
+    if (v !== (w[k] || '')) { out[k] = v; was[k] = w[k] || null; }
+  });
+  if (manage && d.kind === 's') {
+    if (!!n.r !== !!w.r) { out.r = !!n.r; was.r = w.r ? true : null; }
+    const ne = n.r ? (cleanEvery(n.e) || null) : null, we = w.r ? (cleanEvery(w.e) || null) : null;
+    if (ne !== we) { out.e = ne; was.e = we; }
+  }
+  return Object.keys(out).length ? { d: out, was } : null;
+}
+
+// Sends one place's details. true: saved; 'clash': someone changed them meanwhile —
+// theirs are put in the sheet and said, nothing of ours written (never a silent loss);
+// false: not sent (no signal, refused — _bizCall has said why).
+function _placesDetailsSend(org, id, diff, d) {
+  return _bizCall('place_details', { o: org, place: id, d: diff.d, was: diff.was },
+    'You need a signal to change a contact or a Regular customer on the shared list.').then((r) => {
+    if (r === null || !r || typeof r !== 'object') return false;
+    if (r.changed === true) {
+      const row = _placesRow(Object.assign({ o: org, id, k: d.kind, n: d.name || 'x' }, r.row || {}));
+      const theirs = placeDetailsOf(row ? { contactName: row.cn, contactPhone: row.cp, contactEmail: row.ce, regular: row.r === true, every: row.e } : null);
+      d.det = Object.assign({}, theirs); d.was = Object.assign({}, theirs);
+      d.clash = `${(row && row.db) || 'Someone'} changed these details just now — theirs are shown. Change them again and save if yours should stand.`;
+      return 'clash';
+    }
+    return true;
+  });
 }
 
 // ⚠ The page stays as it is until the cloud has answered: a refusal (a name already
@@ -653,12 +710,33 @@ function placesSave() {
     return placesRefresh().then(() => true);
   };
   const held = d.kind === 's' ? v.sites.find(s => s.id === d.id) : v.clients.find(c => c.id === d.id);
+  const manage = placesMayManage(org) && !(held && held.waiting);
   const renamed = d.mode === 'edit' && held && placesMayManage(org) && !held.waiting
     && (name !== held.name || (d.kind === 's' && (d.client || '') !== held.clientId));
   if (!name) { showToast(d.kind === 's' ? 'Enter a site name' : 'Enter a client name'); return Promise.resolve(false); }
+  // V188: the details are checked before anything is sent.
+  const bad = placeDetailsProblem(d.det);
+  if (bad) { showToast(bad); return Promise.resolve(false); }
+  const diff = (held && held.waiting) ? null : placesDetailDiff(d, manage);
+  // After the place is there: its details (V188), then the sheet closes — or, on a
+  // clash, stays open with theirs.
+  const thenDetails = (id, words) => {
+    if (!diff || !businessValidId(id)) return done(words);
+    d.busy = true;
+    return _placesDetailsSend(org, id, diff, d).then((r) => {
+      d.busy = false;
+      if (r === 'clash') { if (d.mode === 'add') { d.mode = 'edit'; d.id = id; } render(); return placesRefresh().then(() => false); }
+      if (r === false) {
+        if (d.mode === 'add' || renamed) return done(words + ' — the contact wasn’t sent');
+        render(); return false;
+      }
+      return done(words);
+    });
+  };
   // Notes alone work with no signal.
   if (d.mode === 'edit' && !renamed) {
     const changed = d.kind === 's' && placesSetNotes(org, d.id, d.notes);
+    if (diff) return thenDetails(d.id, changed ? 'Saved' : 'Contact saved');
     ui.dialog = null; render();
     if (changed) showToast('Site notes saved');
     return Promise.resolve(changed);
@@ -673,9 +751,11 @@ function placesSave() {
     return _bizCall('place_add', { o: org, client: d.kind === 's' ? (parent ? parent.name : '') : name, site: d.kind === 's' ? name : '', cid: null, sid: null }, need).then((r) => {
       d.busy = false;
       if (r === null) return false;
-      return done(d.kind === 's' ? 'Site added' : 'Client added').then(() => {
-        if (d.kind === 's' && _placesNote(d.notes) && r && businessValidId(r.site)) placesSetNotes(org, r.site, d.notes);
-        return true;
+      const id = d.kind === 's' ? (r && r.site) : (r && r.client);
+      // ⚠ Notes after the list is read again: a site not on it yet can't take a note (V176).
+      return thenDetails(id, d.kind === 's' ? 'Site added' : 'Client added').then((ok) => {
+        if (d.kind === 's' && _placesNote(d.notes) && businessValidId(id)) placesSetNotes(org, id, d.notes);
+        return ok;
       });
     });
   }
@@ -683,7 +763,7 @@ function placesSave() {
     d.busy = false;
     if (r === null) return false;
     if (d.kind === 's') placesSetNotes(org, d.id, d.notes);
-    return done('Saved');
+    return thenDetails(d.id, 'Saved');
   });
 }
 
@@ -744,7 +824,7 @@ function _placesShareHTML(org) {
           <h3 class="bulk-sheet-title">Share clients</h3>
           <button class="fail-close-btn" data-action="places-share-cancel" aria-label="Cancel">×</button>
         </div>
-        <p class="muted" style="margin:0 0 10px">A copy of each client you tick goes to ${escapeHTML(businessLabel(_placesBiz(org)))}, with its sites and <strong>site notes</strong> (door codes and so on). Everyone in the business will see them. Your own list stays as it is.</p>
+        <p class="muted" style="margin:0 0 10px">A copy of each client you tick goes to ${escapeHTML(businessLabel(_placesBiz(org)))}, with its sites, <strong>site notes</strong> (door codes and so on) and <strong>contacts</strong>. Everyone in the business will see them. Your own list stays as it is.</p>
         ${rows.length ? `
         <div class="places-share-list sheet-scroll" id="places-share-list">
           ${rows.map(r => `
@@ -786,7 +866,16 @@ function placesShareGo() {
   if (!sh || sh.busy) return Promise.resolve(false);
   const rows = placesShareRows(org).filter(r => sh.picked[r.key]);
   if (!rows.length) return Promise.resolve(false);
-  const list = rows.map(r => ({ name: r.loose ? '' : r.name, sites: r.sites.map(s => ({ name: s.name, notes: siteNotesOf(s) })) }));
+  // V188: each client's contact, and each site's contact, Regular tick and period, go
+  // with the copy (only what's set; the cloud fills only empty fields on one already there).
+  const det = (rec, site) => {
+    const x = placeDetailsOf(rec), o = {};
+    if (x.cn) o.cn = x.cn; if (x.cp) o.cp = x.cp; if (x.ce) o.ce = x.ce;
+    if (site && x.r) { o.r = true; if (x.e) o.e = x.e; }
+    return o;
+  };
+  const list = rows.map(r => Object.assign({ name: r.loose ? '' : r.name }, r.loose ? {} : det(clientById(r.key), false),
+    { sites: r.sites.map(s => Object.assign({ name: s.name, notes: siteNotesOf(s) }, det(s, true))) }));
   sh.busy = true;
   return _bizCall('places_share', { o: org, list }, 'You need a signal to share your clients.').then((r) => {
     sh.busy = false;

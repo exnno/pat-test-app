@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V187';
+const APP_VERSION = 'V188';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V187';
+const WELCOME_VERSION = 'V188';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1035,6 +1035,11 @@ const SITES_KEY = 'pat:sites';              // v19: JSON [{id,clientId,name}]
 // storage, in backups and in the synced row (sync rule 36). Private to the
 // engineer: never on a certificate or a CSV (4A).
 const SITE_NOTES_MAX = 1000;
+// V188: a client's or site's contact (clients.js cleanContact), the same limits as the
+// database's (_place_contact, supabase/v188-place-details.sql).
+const CONTACT_NAME_MAX = 80;
+const CONTACT_PHONE_MAX = 40;
+const CONTACT_EMAIL_MAX = 120;
 
 // v78: sync prep. THE DELETION LEDGER — a record of what the engineer has
 // deleted, kept after the record itself is gone.

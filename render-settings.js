@@ -1374,7 +1374,7 @@ function renderSettingsClients() {
     const expanded = state.clientsPage.expandedClientId === c.id;
     const sites = sitesForClient(c.id);
     const siteCount = sites.length;
-    const sub = siteCount === 0 ? 'No sites' : `${siteCount} site${siteCount === 1 ? '' : 's'}`;
+    const sub = [siteCount === 0 ? 'No sites' : `${siteCount} site${siteCount === 1 ? '' : 's'}`, placeContactLine(c)].filter(Boolean).join(' · ');   // V188: + the contact
 
     // V98.1: the 📝 goes BEFORE the name — .client-site-name ends in an ellipsis,
     // so a marker after a long name was cut off (found by Peter on a real phone).
@@ -1382,7 +1382,7 @@ function renderSettingsClients() {
       <div class="client-sites">
         ${sites.length ? sites.map(s => `
           <div class="client-site-row">
-            <span class="client-site-name">${siteNotesOf(s) ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</span>
+            <span class="client-site-main"><span class="client-site-name">${siteNotesOf(s) ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</span>${placeRegularChipHTML(s)}</span>
             <div class="client-site-actions">
               <button class="link-btn" data-action="site-assign" data-arg="${escapeHTML(s.id)}">Move</button>
               <button class="link-btn" data-action="site-rename" data-arg="${escapeHTML(s.id)}" data-site-rename="${escapeHTML(s.id)}">Edit</button>
@@ -1404,7 +1404,7 @@ function renderSettingsClients() {
           <span class="client-head-chevron">${icon(expanded ? 'chevron-down' : 'chevron-right')}</span>
         </button>
         <div class="client-head-actions">
-          <button class="link-btn" data-action="client-rename" data-arg="${escapeHTML(c.id)}" data-client-rename="${escapeHTML(c.id)}">Rename</button>
+          <button class="link-btn" data-action="client-rename" data-arg="${escapeHTML(c.id)}" data-client-rename="${escapeHTML(c.id)}">Edit</button>
           <button class="link-btn danger" data-action="client-delete" data-arg="${escapeHTML(c.id)}" data-client-delete="${escapeHTML(c.id)}">${icon('trash-2')} Delete</button>
         </div>
         ${sitesBlock}
@@ -1426,7 +1426,7 @@ function renderSettingsClients() {
       <div class="client-sites">
         ${orphans.map(s => `
           <div class="client-site-row">
-            <span class="client-site-name">${siteNotesOf(s) ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</span>
+            <span class="client-site-main"><span class="client-site-name">${siteNotesOf(s) ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</span>${placeRegularChipHTML(s)}</span>
             <div class="client-site-actions">
               <button class="link-btn" data-action="site-assign" data-arg="${escapeHTML(s.id)}">Assign to client…</button>
               <button class="link-btn" data-action="site-rename" data-arg="${escapeHTML(s.id)}" data-site-rename="${escapeHTML(s.id)}">Edit</button>
@@ -1444,7 +1444,7 @@ function renderSettingsClients() {
   const sd = state.clientsPage.siteDialog;
   const ad = state.clientsPage.assignDialog;
   if (cd.mode) {
-    const title = cd.mode === 'add' ? 'Add client' : 'Rename client';
+    const title = cd.mode === 'add' ? 'Add client' : 'Edit client';   // V188: name + contact
     dialog = `
       <div class="modal-backdrop" id="client-dialog-backdrop" data-action="client-dialog-cancel" style="z-index:300"></div>
       <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="${title}">
@@ -1454,8 +1454,11 @@ function renderSettingsClients() {
           <h3 class="bulk-sheet-title">${title}</h3>
           <button class="fail-close-btn" id="client-dialog-cancel" data-action="client-dialog-cancel" aria-label="Cancel">×</button>
         </div>
+        <div class="sheet-scroll" id="client-dialog-body">
         <label class="label">Client name</label>
         <input aria-label="Client name" class="input" id="client-dialog-input" data-input-action="client-name" value="${escapeHTML(cd.name)}" placeholder="e.g. Acme Ltd" autofocus>
+        ${placeDetailsFormHTML(cd.det, false, true)}
+        </div>
         <button class="btn-primary" id="client-dialog-confirm" data-action="client-dialog-confirm" style="margin-top:14px">${cd.mode === 'add' ? 'Add' : 'Save'}</button>
       </div>
     `;
@@ -1472,11 +1475,14 @@ function renderSettingsClients() {
           <h3 class="bulk-sheet-title">${title}</h3>
           <button class="fail-close-btn" id="site-dialog-cancel" data-action="site-dialog-cancel" aria-label="Cancel">×</button>
         </div>
+        <div class="sheet-scroll" id="site-dialog-body">
         ${parentLine}
         <label class="label">Site name</label>
         <input aria-label="Site name" class="input" id="site-dialog-input" data-input-action="site-name" value="${escapeHTML(sd.name)}" placeholder="e.g. Unit 4, Head Office" autofocus>
         <label class="label" style="margin-top:12px">Site notes <span class="hint">(optional &mdash; only for you, never printed)</span></label>
         <textarea aria-label="Site notes (optional)" class="textarea" id="site-dialog-notes" data-input-action="site-dialog-notes" maxlength="${SITE_NOTES_MAX}" rows="4" placeholder="Door codes, difficult locations, reminders">${escapeHTML(sd.notes || '')}</textarea>
+        ${placeDetailsFormHTML(sd.det, true, true)}
+        </div>
         <button class="btn-primary" id="site-dialog-confirm" data-action="site-dialog-confirm" style="margin-top:14px">${sd.mode === 'add' ? 'Add' : 'Save'}</button>
       </div>
     `;
