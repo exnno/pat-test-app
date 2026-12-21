@@ -142,8 +142,8 @@ language sql stable security definer set search_path = '' as $$
     union all
     select x.id, x.kind, nullif(btrim(coalesce(x.doc ->> 'clientId', '')), ''),
            public._place_key(x.doc ->> 'name'),
-           array(select public._place_key(a) from jsonb_array_elements_text(
-                   case when jsonb_typeof(x.doc -> 'aka') = 'array' then x.doc -> 'aka' else '[]'::jsonb end) a)
+           array(select public._place_key(e.v) from jsonb_array_elements_text(
+                   case when jsonb_typeof(x.doc -> 'aka') = 'array' then x.doc -> 'aka' else '[]'::jsonb end) as e(v))
       from public.records x, sh
      where not sh.on_ and x.user_id = (select user_id from own) and x.kind in ('client', 'site') and not x.deleted
   ),
