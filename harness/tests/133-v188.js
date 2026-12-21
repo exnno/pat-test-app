@@ -14,7 +14,7 @@
            only; exactly the changed fields, with what was seen; a clash keeps theirs, said.
      133d  sharing from your own list carries the details.
      133e  the SQL: in step with schema.sql; D1–D6; the Engineer's rule; isolation 51a.
-     133f  release V188: no new script; What's new; About; the V187 fix.
+     133f  V188: its About line; the V187 fix (V189: the release checks → 134f).
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
    schema.sql twice; V187's schema + the migration twice; 42 scenario checks each way; eleven
@@ -268,7 +268,7 @@ module.exports = async function () {
   await t.group('133e — the SQL: in step with schema.sql; D1–D6; the Engineer’s rule; isolation 51a', async () => {
     const mig = read('supabase/v188-place-details.sql'), end = '-- ================================================================ end V188\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V188\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 6000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 6000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte, in schema.sql (V189 follows it)');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check D${k}`);
     t.includes(read('supabase/isolation-test.sql'), "    res := res || array['51a|an engineer sets a site''s contact on the business''s list, nothing else; an outsider nothing|'\n        || case when c188 = '' then 'PASS|' else 'FAIL|' || c188 end];", 'isolation 51a — the line that reports it');
     t.includes(block, "if role = 'engineer' and (r.kind <> 'site' or d ? 'r' or d ? 'e') then raise exception 'patgo_place_role'", '26A: an Engineer — a site’s contact only');
@@ -282,15 +282,8 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 133f */
-  await t.group('133f — release V188: no new script; What’s new; About; the V187 fix', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V188V188', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const sw = read('sw.js'), idx = read('index.html');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v188';", 'cache key pat-v188');
-    t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'no new script: index.html and the precache list agree');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Contacts and regular customers.</strong>', '…this one'); t.includes(copy, 'All of it is optional: Settings → Clients.</li>', '…to its end');
+  await t.group('133f — V188: its About line; the V187 fix (V189: the release checks → 134f)', async () => {
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V188', 'V187', 'V186']), 'About: three versions');
     t.includes(help, 'Clients and sites can now hold who to contact', 'About: V188’s line');
 
     // the V187 fix: a job waiting for its first sync asks again as soon as it is sent

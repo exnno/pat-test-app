@@ -193,7 +193,7 @@ module.exports = async function () {
   await t.group('131f — V186: no SQL; its About line (V187: the release checks → 132f)', async () => {
     t.ok(!fs.existsSync(path.join(APP_DIR, 'supabase', 'v186-several-engineers.sql')) && !/v186/.test(fs.readdirSync(path.join(APP_DIR, 'supabase')).join(' ')), 'no SQL for V186');
     const help = read('render-help.js');
-    t.includes(help, 'Planning a job for several engineers at one site', 'About: V186’s line');
+    t.excludes(help, 'Planning a job for several engineers at one site', 'About: V186’s line rolled off (V189)');
     t.includes(read('assign.js'), 'V186 (R95', 'assign.js says what V186 added');
   });
 };
