@@ -62,10 +62,6 @@ module.exports = {
   // render-settings.js
   'render-settings.js · renderSettingsItems()':
     'the new / rename preset box: one name input and a button',
-  'render-settings.js · renderSettingsClients()':
-    'the add / rename client box: one name input and a button',
-  'render-settings.js · renderSettingsClients() #2':
-    'the add / edit site box: one line naming the client, a name input, a 4-row notes box (its text scrolls inside it) and a button',
   'render-settings.js · Site name clash':
     'one sentence naming two sites and three buttons',
   'render-settings.js · Assign site to client':
@@ -78,7 +74,4 @@ module.exports = {
   // settings-actions.js
   'settings-actions.js · Name this setup':
     'fixed wording, one name input, a line listing what is included (at most five sections, data.js SETUP_SECTIONS) and Share',
-  // places.js (V176)
-  'places.js · _placesDialogHTML()':
-    'one name box, one client picker, a notes box with a fixed five rows (its text scrolls inside it) and one line saying who last changed it',
 };
