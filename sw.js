@@ -10,7 +10,7 @@
 // when app files are added or removed). The cache key is what pulls a new build
 // onto already-installed PWAs; shipping without bumping it strands users on the
 // old version served from cache.
-const CACHE_VERSION = 'pat-v188';
+const CACHE_VERSION = 'pat-v189';
 const ASSETS = [
   './',
   './index.html',
@@ -68,6 +68,7 @@ const ASSETS = [
   './certs.js',          // V184
   './assign.js',         // V185
   './also.js',           // V187
+  './tidy.js',           // V189
   './scanner.js',
   './events.js',
   './dispatch.js',
