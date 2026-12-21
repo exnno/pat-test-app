@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V189';",   // V189: re-aimed.
+    from: "const APP_VERSION = 'V190';",   // V190: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V187</strong> &middot; December 2026</p>',   // V189: re-aimed.
+    from: '        <p><strong>V188</strong> &middot; December 2026</p>',   // V190: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Tidy your sites.</strong>",   // V189: re-aimed.
+    from: "<li><strong>Retests.</strong>",   // V190: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (133f)",
+    why:  "11A: the welcome says plainly what changed on screen (135f)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V189';",   // V189: re-aimed.
+    from: "const WELCOME_VERSION = 'V190';",   // V190: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (133f)",
+    why:  "What's new is rolled on a feature release (135f)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "also shows how many retests are due.</li>",   // V189: re-aimed.
+    from: "On a computer the site’s page opens beside the list.</li>",   // V190: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (133f)",
+    why:  "one line (135f)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "says who else has been at the same client and site",   // V189: re-aimed at V187's, the oldest now.
+    from: "Clients and sites can now hold who to contact",   // V190: re-aimed at V188's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (132f)",   // V189: 132f now (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (133f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "says who else has been at the same client and site",   // V188: re-aimed at V187's.
+    from: "Settings &rarr; Clients can tidy up a client or site typed two ways",   // V190: re-aimed at V189's. V188: at V187's.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (132f)",   // V188: 132f now (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v189';",   // V189: re-aimed (134f).
+    from: "const CACHE_VERSION = 'pat-v190';",   // V190: re-aimed (135f). V189: (134f).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (132f)",
+    why:  "a release needs its cache bump or phones never get it (135f)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -22316,8 +22316,8 @@ const MUTATIONS = [
   {
     name: "M3166 (V185) no line before the list is read",
     file: "render-review.js",
-    from: "${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${msg}",
-    to:   "${msg}",
+    from: "${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${typeof retestsLineHTML",   // V190: re-aimed (the Retests line follows it)
+    to:   "${typeof retestsLineHTML",
     why:  "V185 — R94 (130a)",
   },
   {
@@ -23491,6 +23491,343 @@ const MUTATIONS = [
     from: "    'ap', case when cardinality(p.apart) > 0 then to_jsonb(p.apart) end))",
     to:   "    'ap', case when cardinality(p.apart) > 0 then to_jsonb(p.apart) end, 'x', 1))",
     why:  "V189 \u2014 R98 (134e)",
+  },
+  // ---- V190 (R99): the retest planner page. Group 135 + M3334–M3381. ----
+  {
+    name: "M3334 (V190) the Retests page for an Engineer too",
+    file: "retests.js",
+    from: "  return list.filter(b => b && ['owner', 'team_leader', 'office'].indexOf(b.role) !== -1",
+    to:   "  return list.filter(b => b && ['owner', 'team_leader', 'office', 'engineer'].indexOf(b.role) !== -1",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3335 (V190) read again every time it is shown",
+    file: "retests.js",
+    from: "  if (!force && x.data && Date.now() - x.at < RETEST_FRESH_MS) return Promise.resolve(true);",
+    to:   "",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3336 (V190) no signal said as a failure",
+    file: "retests.js",
+    from: "x.error = 'No signal, so retests can’t be read just now.';",
+    to:   "x.error = 'Couldn’t read retests. Try again.';",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3337 (V190) a refusal not said",
+    file: "retests.js",
+    from: "x.error = /patgo_retest_role/.test(",
+    to:   "x.error = /patgo_nothing/.test(",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3338 (V190) Lost only in its own cycle",
+    file: "retests.js",
+    from: "  if (m.k === 'lost') return 'lost';\n",
+    to:   "",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3339 (V190) a mark from an earlier cycle still applies",
+    file: "retests.js",
+    from: "  if (m.due !== r.due) return '';\n",
+    to:   "",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3340 (V190) Not now back a day late",
+    file: "retests.js",
+    from: "return (typeof m.on === 'string' && m.on > today) ? 'notnow' : '';",
+    to:   "return (typeof m.on === 'string' && m.on >= today) ? 'notnow' : '';",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3341 (V190) due this month counted as overdue",
+    file: "retests.js",
+    from: "const bucket = regular ? (r0.due < month ? 'overdue'",
+    to:   "const bucket = regular ? (r0.due <= month ? 'overdue'",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3342 (V190) past customers shown before they are due",
+    file: "retests.js",
+    from: "      : (r0.due <= month ? 'past' : '');",
+    to:   "      : 'past';",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3343 (V190) a planned site still counted",
+    file: "retests.js",
+    from: "    const todo = !r0.next && !act;",
+    to:   "    const todo = !act;",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3344 (V190) past customers in the four counts",
+    file: "retests.js",
+    from: "    if (regular && todo && bucket !== 'later') out.counts[bucket]++;",
+    to:   "    if (todo && bucket !== 'later') out.counts[bucket]++;",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3345 (V190) Booked never counted",
+    file: "retests.js",
+    from: "    if (regular && act === 'booked' && !r.next) out.counts.booked++;\n",
+    to:   "",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3346 (V190) declined and lost always shown",
+    file: "retests.js",
+    from: "    if ((act === 'declined' || act === 'lost') && !ui.all) return;\n",
+    to:   "",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3347 (V190) the engineer filter ignored",
+    file: "retests.js",
+    from: "    if (ui.eng && r.who !== ui.eng) return;\n",
+    to:   "",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3348 (V190) Regular only ignored",
+    file: "retests.js",
+    from: "    if (ui.reg && !regular) return;\n",
+    to:   "",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3349 (V190) search misses the contact's phone",
+    file: "retests.js",
+    from: "[r.n, r.c, r.cn, r.cp, r.ce,",
+    to:   "[r.n, r.c, r.cn, r.ce,",
+    why:  "V190 — R99 (135b)",
+  },
+  {
+    name: "M3350 (V190) the line's count is overdue only",
+    file: "retests.js",
+    from: "  return c.overdue + c.month;",
+    to:   "  return c.overdue;",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3351 (V190) the line opens nothing",
+    file: "retests.js",
+    from: "id=\"retests-line\" data-action=\"retests-open\"",
+    to:   "id=\"retests-line\" data-action=\"\"",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3352 (V190) a search redraws the whole page",
+    file: "retests.js",
+    from: "function retestsSearch(v) { _retUI().q = String(v || ''); _retPaint(true); }",
+    to:   "function retestsSearch(v) { _retUI().q = String(v || ''); render(); }",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3353 (V190) the site page asks for the wrong site",
+    file: "retests.js",
+    from: "c.rpc('retest_site', { o: org, site: id })",
+    to:   "c.rpc('retest_site', { o: org, site: '' })",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3354 (V190) Call with the spaces left in",
+    file: "retests.js",
+    from: "escapeHTML(String(p).replace(/[^0-9+]/g, ''))",
+    to:   "escapeHTML(String(p))",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3355 (V190) Email not filled in",
+    file: "retests.js",
+    from: "const subject = `PAT testing retest — ",
+    to:   "const subject = `Retest — ",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3356 (V190) a sole trader offered Plan this",
+    file: "retests.js",
+    from: "${retestsTeam(org) ? 'Plan this' : 'Start a job here'}",
+    to:   "${'Plan this'}",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3357 (V190) Not now saved without a date",
+    file: "retests.js",
+    from: "  if (k === 'notnow' && !/^\\d{4}-\\d{2}-\\d{2}$/.test(on)) return Promise.resolve(_retSay('Pick the date to be reminded on.'));\n",
+    to:   "",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3358 (V190) a mark sent with no signal",
+    file: "retests.js",
+    from: "if (me) return Promise.resolve(_retSay('You need a signal for this. Nothing has been saved.'));",
+    to:   "if (me) { /* sent anyway */ }",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3359 (V190) a mark sent without its cycle",
+    file: "retests.js",
+    from: "c.rpc('retest_mark', { o: org, site: r.id, k, due: r.due, on_d: on, note })",
+    to:   "c.rpc('retest_mark', { o: org, site: r.id, k, due: null, on_d: on, note })",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3360 (V190) the note not tidied",
+    file: "retests.js",
+    from: "String((el('ret-mark-note') && el('ret-mark-note').value) || '').trim().slice(0, RETEST_NOTE_MAX)",
+    to:   "String((el('ret-mark-note') && el('ret-mark-note').value) || '').slice(0, RETEST_NOTE_MAX)",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3361 (V190) a date sent with Lost",
+    file: "retests.js",
+    from: "  const on = (k === 'booked' || k === 'notnow') && el('ret-mark-date')",
+    to:   "  const on = el('ret-mark-date')",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3362 (V190) the count waits for the next read",
+    file: "retests.js",
+    from: "if (k === 'clear') delete x.data.marks[r.id]; else x.data.marks[r.id] = d;",
+    to:   "if (k === 'clear') delete x.data.marks[r.id];",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3363 (V190) Take this mark off leaves it on",
+    file: "retests.js",
+    from: "if (x.data) { if (k === 'clear') delete x.data.marks[r.id]; else",
+    to:   "if (x.data) { if (k === 'clear') {} else",
+    why:  "V190 — R99 (135d)",
+  },
+  {
+    name: "M3364 (V190) Plan this forgets the booked date",
+    file: "retests.js",
+    from: "const go = () => assignEdit('', { c: r.c || '', s: r.n, d: booked });",
+    to:   "const go = () => assignEdit('', { c: r.c || '', s: r.n, d: '' });",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3365 (V190) Start a job here forgets the site",
+    file: "retests.js",
+    from: "  state.newForm.site = r.n;\n",
+    to:   "",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3366 (V190) Settings \u2192 Clients loses its list after an edit here",
+    file: "retests.js",
+    from: "    if (st.edit.scope !== undefined && state.placesUI) state.placesUI.scope = st.edit.scope;\n",
+    to:   "",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3367 (V190) a plan saved: the Retests page not read again",
+    file: "assign.js",
+    from: "  if (state.view === 'retests' && typeof retestsAfterPlan === 'function') retestsAfterPlan();   // V190: the row now says \"Planned\"\n",
+    to:   "",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3368 (V190) Plan a job ignores what Plan this filled in",
+    file: "assign.js",
+    from: "c: String(p0.c || ''), s: String(p0.s || '')",
+    to:   "c: '', s: String(p0.s || '')",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3369 (V190) a past job from Retests read the ordinary way",
+    file: "settings-actions.js",
+    from: "    : (look.from === 'retest' ? (typeof retestsReadJob === 'function' ? retestsReadJob : null)\n      : (typeof syncCloudJob === 'function' ? (l) => syncCloudJob(l.user, l.id, l.org) : null));",
+    to:   "    : ((typeof syncCloudJob === 'function' ? (l) => syncCloudJob(l.user, l.id, l.org) : null));",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3370 (V190) a past job from Retests can be corrected",
+    file: "render-review.js",
+    from: "  const pure = look.from === 'also' || look.from === 'retest';",
+    to:   "  const pure = look.from === 'also';",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3371 (V190) no Retests line on the Cloud tab",
+    file: "render-review.js",
+    from: "      ${(!cj.selecting && typeof retestsLineHTML === 'function') ? retestsLineHTML() : ''}\n",
+    to:   "",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3372 (V190) the page shown to anyone",
+    file: "render-core.js",
+    from: "html = (typeof renderRetests === 'function' && retestsMay()) ? renderRetests() : renderSessions();   // V190",
+    to:   "html = (typeof renderRetests === 'function') ? renderRetests() : renderSessions();   // V190",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3373 (V190) Settings \u2192 Clients draws a different sheet",
+    file: "render-settings.js",
+    from: "  const clientSite = renderClientSiteDialogHTML();   // V190: also drawn over the Retests page (retests.js)",
+    to:   "  const clientSite = '';",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3374 (V190) the due line leads nowhere",
+    file: "tidy.js",
+    from: "id=\"tidy-retests\" data-action=\"retests-open\"",
+    to:   "id=\"tidy-retests\" data-action=\"\"",
+    why:  "V190 — R99 (135a)",
+  },
+  {
+    name: "M3375 (V190) tapping a site opens nothing",
+    file: "dispatch.js",
+    from: "  'retests-site': (arg) => { if (typeof retestsSite === 'function') retestsSite(arg); },\n",
+    to:   "",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3376 (V190) the site page drops below the table",
+    file: "styles.css",
+    from: "  .ret-wrap.has-site .ret-site { position: fixed; top: 0; right: 0; bottom: 0;",
+    to:   "  .ret-wrap.has-site .ret-site { position: static; top: 0; right: 0; bottom: 0;",
+    why:  "V190 — R99 (135c)",
+  },
+  {
+    name: "M3377 (V190) retests.js not loaded",
+    file: "index.html",
+    from: "  <script src=\"retests.js\"></script>\n",
+    to:   "",
+    why:  "V190 — R99 (135f)",
+  },
+  {
+    name: "M3378 (V190) retests.js not precached",
+    file: "sw.js",
+    from: "  './retests.js',        // V190\n",
+    to:   "",
+    why:  "V190 — R99 (135f)",
+  },
+  {
+    name: "M3379 (V190) Not now without a date allowed",
+    file: "supabase/v190-retests.sql",
+    from: "  if k = 'notnow' and on_d is null then raise exception 'patgo_retest_bad'; end if;",
+    to:   "  if false then raise exception 'patgo_retest_bad'; end if;",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3380 (V190) a cleared mark still shown",
+    file: "supabase/schema.sql",
+    from: "   where z.k <> 'clear';",
+    to:   "   where true;",
+    why:  "V190 — R99 (135e)",
+  },
+  {
+    name: "M3381 (V190) a job looked at with its signature",
+    file: "supabase/schema.sql",
+    from: "  return jsonb_build_object('doc', x.doc - 'sig' - 'given', 'org', x.org_id);\nend;\n$$;\n\nrevoke all on function public._retest_gate",
+    to:   "  return jsonb_build_object('doc', x.doc - 'given', 'org', x.org_id);\nend;\n$$;\n\nrevoke all on function public._retest_gate",
+    why:  "V190 — R99 (135e)",
   },
 ];
 
