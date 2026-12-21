@@ -352,7 +352,7 @@ module.exports = async function () {
     t.ok(at('kit.js') < at('assign.js') && at('assign.js') < at('scanner.js'), 'after places.js and kit.js, before the input files');
     t.includes(read('assign.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     const help = read('render-help.js');
-    t.includes(help, 'can plan a job and give it to an engineer', 'About: V185’s line');
+    t.excludes(help, '<strong>V185</strong> &middot;', 'About: V185 rolled off at V188');
     const none = freshApp({ skip: ['assign.js'], tolerateLoadErrors: true });
     none.run("syncActive = () => true; _cloudReset(); state.cloudJobs.ok = true; state.jobsTab = 'cloud'; state.view = 'plannedJobs'; render()");
     t.includes(none.doc.getElementById('app').innerHTML, 'cloud-tab', 'without assign.js: the Cloud tab, with no line'); t.excludes(none.doc.getElementById('app').innerHTML, 'assign-line', '…none');

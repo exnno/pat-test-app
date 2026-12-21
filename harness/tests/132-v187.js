@@ -8,7 +8,7 @@
      132c  opening one: the look-only sheet, read through site_also_job — nothing to change, no photos (2A 3A).
      132d  the switch: Business → Rules, on to start; off, nothing is read; an older cloud said (4A).
      132e  the SQL: in step with schema.sql, matched on the job's place, never the job table; isolation 50a.
-     132f  release V187: one SQL file, one new script; optional.
+     132f  V187: one new script; optional; its About line (V188: the release checks → 133f).
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
    schema.sql twice; V186's schema + the migration twice; 29 scenario checks each way; sixteen
@@ -224,7 +224,7 @@ module.exports = async function () {
   await t.group('132e — the SQL: in step, matched on the job’s place, never the job table; isolation 50a', async () => {
     const mig = read('supabase/v187-teammates-site.sql'), end = '-- ================================================================ end V187\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V187\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 8000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 8000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte, in schema.sql (V188 follows it)');
     for (let k = 1; k <= 7; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check V${k}`);
     t.includes(read('supabase/isolation-test.sql'), "array['50a|", 'isolation 50a');
     t.includes(block, "if o is null or public.my_role(o) is null then raise exception 'patgo_also_not_allowed'", 'a member of the business, asked before any job is read');
@@ -242,17 +242,12 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 132f */
-  await t.group('132f — release V187: one SQL file, one new script; optional', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V187V187', 'APP_VERSION, and What’s new rolled (a feature release)');
+  await t.group('132f — V187: one new script; optional; its About line (V188: the release checks → 133f)', async () => {
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
-    t.includes(sw, "const CACHE_VERSION = 'pat-v187';", 'cache key pat-v187');
     t.includes(sw, "  './also.js',           // V187", 'also.js precached');
     t.ok(at('also.js') > at('assign.js') && at('also.js') > at('combine.js') && at('also.js') < at('dispatch.js'), 'loaded after assign.js and combine.js, before dispatch.js');
     t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'index.html and the precache list agree');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>See who else has been at this site.</strong>', '…this one'); t.includes(copy, 'Tap a name to look at their job.</li>', '…to its end');
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V187', 'V186', 'V185']), 'About: three versions');
     t.includes(help, 'says who else has been at the same client and site', 'About: V187’s line');
     t.includes(read('also.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'also.js: copyright');
     // optional: without also.js, the Overview and the look are V186's

@@ -563,3 +563,6 @@ module.exports = async function () {
     t.includes(read('places.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
   });
 };
+
+// V188: group 133 builds on this cloud and phone (contacts and Regular on the shared list).
+module.exports.kit = { cloud, phone, readAll, sendNow, online, change, input, page, sheetText, calls, id, ACME, UNIT1, UNIT2, LOOSE, BETA, AT };
