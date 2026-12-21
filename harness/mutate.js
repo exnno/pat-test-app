@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V188';",   // V188: re-aimed.
+    from: "const APP_VERSION = 'V189';",   // V189: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V186</strong> &middot; December 2026</p>',   // V188: re-aimed.
+    from: '        <p><strong>V187</strong> &middot; December 2026</p>',   // V189: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
   },
@@ -1495,7 +1495,7 @@ const MUTATIONS = [
   {
     name: 'M198 (V82) the record fingerprint hashes the stored object, not the projection',
     file: 'sync.js',
-    from: "  if (kind === 'client') return withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false);",   // V188: re-aimed (the contact rides along)
+    from: "  if (kind === 'client') return withPlaceLinks(withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false), r);",   // V189: re-aimed (+ aka / apart)
     to:   "  if (kind === 'client') return Object.assign({}, r);",
     why:  'loadClients() adds userId and lastModified on every reload, so a client nobody touched looks changed after a close and reopen: re-sent every time, and seen as a clash the moment the other phone renames it (18a)',
   },
@@ -3855,8 +3855,8 @@ const MUTATIONS = [
   },  {
     name: "M529 (V98) the site row always carries notes",
     file: "sync.js",
-    from: "    const n = normaliseSiteNotes(r.notes);\n    if (n) d.notes = n;\n    return withPlaceDetails(d, r, true);",   // V188: re-aimed
-    to:   "    const n = normaliseSiteNotes(r.notes);\n    d.notes = n;\n    return withPlaceDetails(d, r, true);",
+    from: "    const n = normaliseSiteNotes(r.notes);\n    if (n) d.notes = n;\n    return withPlaceLinks(withPlaceDetails(d, r, true), r);",   // V189: re-aimed
+    to:   "    const n = normaliseSiteNotes(r.notes);\n    d.notes = n;\n    return withPlaceLinks(withPlaceDetails(d, r, true), r);",
     why:  "rule 36: every site would look edited on upgrade and be re-sent; a V97 phone sees a stray field (35b)",
   },
   {
@@ -3876,8 +3876,8 @@ const MUTATIONS = [
   {
     name: "M532 (V98) restore drops site notes",
     file: "backup.js",
-    from: "          }, s && s.notes), s, true))   // V188",   // V188: re-aimed
-    to:   "          }, ''), s, true))   // V188",
+    from: "          }, s && s.notes), s, true), s))   // V188",   // V189: re-aimed
+    to:   "          }, ''), s, true), s))   // V188",
     why:  "a restore would silently lose every site's notes (35d)",
   },
   {
@@ -3939,8 +3939,8 @@ const MUTATIONS = [
   {
     name: "M541 (V98) a reload drops site notes",
     file: "clients.js",
-    from: "    }, s && s.notes), s, true))\n    .filter(s => s.id && s.name);   // clientId no longer required",   // V188: re-aimed
-    to:   "    }, ''), s, true))\n    .filter(s => s.id && s.name);   // clientId no longer required",
+    from: "    }, s && s.notes), s, true), s))   // V189: + aka / apart\n    .filter(s => s.id && s.name);   // clientId no longer required",   // V189: re-aimed
+    to:   "    }, ''), s, true), s))   // V189: + aka / apart\n    .filter(s => s.id && s.name);   // clientId no longer required",
     why:  "notes survive only until the app is next opened (35a)",
   },
   {
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Contacts and regular customers.</strong>",   // V188: re-aimed.
+    from: "<li><strong>Tidy your sites.</strong>",   // V189: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (133f)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V188';",   // V188: re-aimed.
+    from: "const WELCOME_VERSION = 'V189';",   // V189: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (133f)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "All of it is optional: Settings → Clients.</li>",   // V188: re-aimed.
+    from: "also shows how many retests are due.</li>",   // V189: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (133f)",
   },
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Planning a job for several engineers at one site",   // V188: re-aimed at V186's, the oldest now.
+    from: "says who else has been at the same client and site",   // V189: re-aimed at V187's, the oldest now.
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (131f)",   // V188: 131f now (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (132f)",   // V189: 132f now (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v188';",   // V188: re-aimed (133f).
+    from: "const CACHE_VERSION = 'pat-v189';",   // V189: re-aimed (134f).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (132f)",
   },
@@ -17819,7 +17819,7 @@ const MUTATIONS = [
   {
     name: "M2524 (V176) the problem report shows shared names",
     file: "bugreport.js",
-    from: "    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); });",   // V188: re-aimed
+    from: "    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); (r.ak || []).forEach(add); });",   // V189: re-aimed
     to:   "    ",
     why:  "V176 \u2014 R87 (120h)",
   },
@@ -22962,15 +22962,15 @@ const MUTATIONS = [
   {
     name: "M3258 (V188) a reload drops a client's contact",
     file: "clients.js",
-    from: "    }, c, false))\n    .filter(c => c.id && c.name);",
-    to:   "    }, null, false))\n    .filter(c => c.id && c.name);",
+    from: "    }, c, false), c))   // V189: + aka / apart\n    .filter(c => c.id && c.name);",   // V189: re-aimed
+    to:   "    }, null, false), c))   // V189: + aka / apart\n    .filter(c => c.id && c.name);",
     why:  "V188 \u2014 R97 (133b)",
   },
   {
     name: "M3259 (V188) a reload drops a site's details",
     file: "clients.js",
-    from: "    }, s && s.notes), s, true))\n    .filter(s => s.id && s.name);   // clientId",
-    to:   "    }, s && s.notes), null, true))\n    .filter(s => s.id && s.name);   // clientId",
+    from: "    }, s && s.notes), s, true), s))   // V189: + aka / apart\n    .filter(s => s.id && s.name);   // clientId",   // V189: re-aimed
+    to:   "    }, s && s.notes), null, true), s))   // V189: + aka / apart\n    .filter(s => s.id && s.name);   // clientId",
     why:  "V188 \u2014 R97 (133b)",
   },
   {
@@ -23018,15 +23018,15 @@ const MUTATIONS = [
   {
     name: "M3266 (V188) restore drops a client's contact",
     file: "backup.js",
-    from: "name: String(c && c.name || '').trim() }, c, false))   // V188",
-    to:   "name: String(c && c.name || '').trim() }, {}, false))   // V188",
+    from: "name: String(c && c.name || '').trim() }, c, false), c))   // V188",   // V189: re-aimed
+    to:   "name: String(c && c.name || '').trim() }, {}, false), c))   // V188",
     why:  "V188 \u2014 R97 (133b)",
   },
   {
     name: "M3267 (V188) the site row loses its details on the way up",
     file: "sync.js",
-    from: "    return withPlaceDetails(d, r, true);",
-    to:   "    return d;",
+    from: "    return withPlaceLinks(withPlaceDetails(d, r, true), r);",   // V189: re-aimed
+    to:   "    return withPlaceLinks(d, r);",
     why:  "V188 \u2014 R97 (133b)",
   },
   {
@@ -23067,7 +23067,7 @@ const MUTATIONS = [
   {
     name: "M3273 (V188) the shared list's clients lose their contact",
     file: "places.js",
-    from: "    if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det));",
+    from: "    if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det, links));",   // V189: re-aimed
     to:   "    if (r.k === 'c') clients.push({ id: r.id, name: r.n });",
     why:  "V188 \u2014 R97 (133c)",
   },
@@ -23196,6 +23196,301 @@ const MUTATIONS = [
     from: "    res := res || array['51a|an engineer sets a site''s contact on the business''s list, nothing else; an outsider nothing|'\n",
     to:   "    res := res || array['51x|an engineer sets a site''s contact on the business''s list, nothing else; an outsider nothing|'\n",
     why:  "V188 \u2014 R97 (133e)",
+  },
+  // ---- V189 (R98): every job linked to its site, Tidy your sites, the due line. Group 134 + M3292–M3333. ----
+  {
+    name: "M3292 (V189) tidyLoose keeps the small words",
+    file: "tidy.js",
+    from: "  const kept = words.filter(w => TIDY_SKIP_WORDS.indexOf(w) === -1);",
+    to:   "  const kept = words;",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3293 (V189) a typo match across numbers",
+    file: "tidy.js",
+    from: "  if (short.length >= 6 && digits(x) === digits(y) && _tidyApart(x, y, 2) <= 2) return true;",
+    to:   "  if (short.length >= 6 && _tidyApart(x, y, 2) <= 2) return true;",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3294 (V189) a typo match on a short name",
+    file: "tidy.js",
+    from: "  if (short.length >= 6 && digits(x) === digits(y) && _tidyApart(x, y, 2) <= 2) return true;",
+    to:   "  if (short.length >= 3 && digits(x) === digits(y) && _tidyApart(x, y, 2) <= 2) return true;",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3295 (V189) contains, not as whole words",
+    file: "tidy.js",
+    from: "  return short.length >= 3 && (' ' + long + ' ').indexOf(' ' + short + ' ') !== -1;",
+    to:   "  return short.length >= 2 && long.indexOf(short) !== -1;",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3296 (V189) a pair kept apart is offered again",
+    file: "tidy.js",
+    from: "        if (!apart(live[i], live[j]) && tidyNear(live[i].name, live[j].name))",
+    to:   "        if (tidyNear(live[i].name, live[j].name))",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3297 (V189) a place still waiting is offered",
+    file: "tidy.js",
+    from: "    const live = rows.filter(r => r && !r.waiting);",
+    to:   "    const live = rows.filter(r => r);",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3298 (V189) sites compared across clients",
+    file: "tidy.js",
+    from: "  list.sites.forEach(s => { (byClient[s.clientId || ''] = byClient[s.clientId || ''] || []).push(s); });",
+    to:   "  list.sites.forEach(s => { (byClient[''] = byClient[''] || []).push(s); });",
+    why:  "V189 \u2014 R98 (134a)",
+  },
+  {
+    name: "M3299 (V189) an Engineer may tidy a business's list",
+    file: "tidy.js",
+    from: "  return typeof placesMayManage === 'function' && placesMayManage(org);",
+    to:   "  return true;",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3300 (V189) Merge asks when only one has a contact",
+    file: "tidy.js",
+    from: "  if (ca && cb && ca !== cb) out.push(",
+    to:   "  if (ca || cb) out.push(",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3301 (V189) a merge loses a Regular tick",
+    file: "tidy.js",
+    from: "  if (g.r && (!k.r || t.regular === 'b')) { d.r = true; d.e = g.e; }",
+    to:   "  if (t.regular === 'b') { d.r = g.r; d.e = g.e; }",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3302 (V189) the name merged away is not kept",
+    file: "tidy.js",
+    from: "    aka: [].concat(keep.aka || [], gone.aka || [], [placeNameKey(oldName), placeNameKey(gone.name)]),",
+    to:   "    aka: [].concat(keep.aka || [], gone.aka || []),",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3303 (V189) a merge leaves no tombstone",
+    file: "tidy.js",
+    from: "  recordTombstone(isSite ? 'site' : 'client', gone.id);\n}",
+    to:   "}",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3304 (V189) a merged client's sites are thrown away",
+    file: "tidy.js",
+    from: "      else s.clientId = keep.id;",
+    to:   "      else state.sites = state.sites.filter(x => x !== s);",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3305 (V189) Keep both is never sent",
+    file: "tidy.js",
+    from: "    else if (k === 'notes' && pk.take[k] === 'both') take.push('both-notes');\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3306 (V189) the name picked is not the one sent",
+    file: "tidy.js",
+    from: "name: pk.name === 'b' ? p.b.name : p.a.name, take }",
+    to:   "name: p.a.name, take }",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3307 (V189) Keep apart remembered on one side only",
+    file: "tidy.js",
+    from: "  withPlaceLinks(b, { aka: b.aka, apart: [].concat(b.apart || [], [a.id]) });\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3308 (V189) a site in hand still counts as due",
+    file: "tidy.js",
+    from: "    if (!r || r.next || typeof r.due !== 'string') return;",
+    to:   "    if (!r || typeof r.due !== 'string') return;",
+    why:  "V189 \u2014 R98 (134d)",
+  },
+  {
+    name: "M3309 (V189) past customers counted as regular",
+    file: "tidy.js",
+    from: "    if (r.r === true) { if (r.due < data.month)",
+    to:   "    if (true) { if (r.due < data.month)",
+    why:  "V189 \u2014 R98 (134d)",
+  },
+  {
+    name: "M3310 (V189) an Engineer gets the due line",
+    file: "tidy.js",
+    from: "  if (org) return tidyMay(org) ? org : '';",
+    to:   "  if (org) return org;",
+    why:  "V189 \u2014 R98 (134d)",
+  },
+  {
+    name: "M3311 (V189) the due list read on every paint",
+    file: "tidy.js",
+    from: "  if (!d || (!d.busy && Date.now() - d.at > TIDY_DUE_FRESH_MS)) tidyDueKick(o);",
+    to:   "  if (!d || !d.busy) tidyDueKick(o);",
+    why:  "V189 \u2014 R98 (134d)",
+  },
+  {
+    name: "M3312 (V189) the due line paints under an open sheet",
+    file: "tidy.js",
+    from: "  if (!open) render();",
+    to:   "  render();",
+    why:  "V189 \u2014 R98 (134d)",
+  },
+  {
+    name: "M3313 (V189) a failed read says Checking for ever",
+    file: "tidy.js",
+    from: "  if (!d || !d.data) return (d && d.failed) ? '' : 'Checking retests\u2026';",
+    to:   "  if (!d || !d.data) return 'Checking retests\u2026';",
+    why:  "V189 \u2014 R98 (134d)",
+  },
+  {
+    name: "M3314 (V189) aka stored empty",
+    file: "clients.js",
+    from: "  if (aka.length) rec.aka = aka.sort(); else delete rec.aka;",
+    to:   "  rec.aka = aka.sort();",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3315 (V189) a record's own name kept in its aka",
+    file: "clients.js",
+    from: "    if (k && k !== own && aka.indexOf(k) === -1 && aka.length < PLACE_AKA_MAX) aka.push(k);",
+    to:   "    if (k && aka.indexOf(k) === -1 && aka.length < PLACE_AKA_MAX) aka.push(k);",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3316 (V189) a merged name doesn't find its record",
+    file: "clients.js",
+    from: "  return list.find(x => placeNameKey(x.name) === key) || list.find(x => placeNamed(x, key)) || null;",
+    to:   "  return list.find(x => placeNameKey(x.name) === key) || null;",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3317 (V189) names compared with their spacing",
+    file: "clients.js",
+    from: "  return String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, 120).trim().toLowerCase();",
+    to:   "  return String(v == null ? '' : v).trim().slice(0, 120).trim().toLowerCase();",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3318 (V189) aka not carried up",
+    file: "sync.js",
+    from: "  if (kind === 'client') return withPlaceLinks(withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false), r);",
+    to:   "  if (kind === 'client') return withPlaceDetails({ id: String(r.id), name: String(r.name || '').trim() }, r, false);",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3319 (V189) restore drops aka",
+    file: "backup.js",
+    from: "}, c, false), c))   // V188: + contact; V189",
+    to:   "}, c, false), {}))   // V188: + contact; V189",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3320 (V189) the problem report shows names merged in",
+    file: "bugreport.js",
+    from: "    (state.clients || []).concat(state.sites || []).forEach(x => { if (x && Array.isArray(x.aka)) x.aka.forEach(add); });   // V189: names merged in\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134b)",
+  },
+  {
+    name: "M3321 (V189) the shared list's ak not kept",
+    file: "places.js",
+    from: "  if (ak.length) out.ak = ak;\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3322 (V189) a merged name doesn't find its shared place",
+    file: "places.js",
+    from: "  return list.find(x => _placesKeyOf(x.name) === key) || list.find(x => Array.isArray(x.aka) && x.aka.indexOf(key) !== -1) || null;",
+    to:   "  return list.find(x => _placesKeyOf(x.name) === key) || null;",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3323 (V189) the shared view drops aka / apart",
+    file: "places.js",
+    from: "    const links = { aka: r.ak || [], apart: r.ap || [] };   // V189",
+    to:   "    const links = {};   // V189",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3324 (V189) no Tidy on the shared page",
+    file: "places.js",
+    from: "      ${typeof tidySectionHTML === 'function' ? tidySectionHTML(org) : ''}",
+    to:   "",
+    why:  "V189 \u2014 R98 (134c)",
+  },
+  {
+    name: "M3325 (V189) no Tidy on my own page",
+    file: "render-settings.js",
+    from: "      ${typeof tidySectionHTML === 'function' ? tidySectionHTML('') : ''}\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134f)",
+  },
+  {
+    name: "M3326 (V189) tidy-go not guarded",
+    file: "dispatch.js",
+    from: "  'tidy-go': () => { if (typeof tidyMergeGo === 'function') tidyMergeGo(); },",
+    to:   "  'tidy-go': () => { tidyMergeGo(); },",
+    why:  "V189 \u2014 R98 (134f)",
+  },
+  {
+    name: "M3327 (V189) tidy.js not loaded",
+    file: "index.html",
+    from: "  <script src=\"tidy.js\"></script>\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134f)",
+  },
+  {
+    name: "M3328 (V189) tidy.js not precached",
+    file: "sw.js",
+    from: "  './tidy.js',           // V189\n",
+    to:   "",
+    why:  "V189 \u2014 R98 (134f)",
+  },
+  {
+    name: "M3329 (V189) the SQL: a merged name adds a new place",
+    file: "supabase/v189-site-links.sql",
+    from: "(p.key = ky or ky = any(p.aka))",
+    to:   "(p.key = ky)",
+    why:  "V189 \u2014 R98 (134e)",
+  },
+  {
+    name: "M3330 (V189) the SQL: anyone in the business may merge",
+    file: "supabase/v189-site-links.sql",
+    from: "  who := public._place_gate(o, true);\n  if keep is null",
+    to:   "  who := public._place_gate(o, false);\n  if keep is null",
+    why:  "V189 \u2014 R98 (134e)",
+  },
+  {
+    name: "M3331 (V189) the SQL: an Engineer reads the due list",
+    file: "supabase/v189-site-links.sql",
+    from: "coalesce(public.my_role(o) in ('owner','team_leader','office'), false) is not true",
+    to:   "public.my_role(o) is null",
+    why:  "V189 \u2014 R98 (134e)",
+  },
+  {
+    name: "M3332 (V189) the SQL: the list not filled on joining",
+    file: "supabase/v189-site-links.sql",
+    from: "create trigger places_seed_on_join after insert on public.memberships",
+    to:   "create trigger places_seed_on_join after delete on public.memberships",
+    why:  "V189 \u2014 R98 (134e)",
+  },
+  {
+    name: "M3333 (V189) schema.sql out of step with the migration",
+    file: "supabase/schema.sql",
+    from: "    'ap', case when cardinality(p.apart) > 0 then to_jsonb(p.apart) end))",
+    to:   "    'ap', case when cardinality(p.apart) > 0 then to_jsonb(p.apart) end, 'x', 1))",
+    why:  "V189 \u2014 R98 (134e)",
   },
 ];
 
