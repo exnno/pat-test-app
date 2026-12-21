@@ -50,6 +50,26 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V190
+V190 = the retest planner page (R97 18A–23A, R99 1A–7A). retests.js (new), assign.js (Plan a job filled in; the hook), settings-actions.js
+and render-review.js (a past job looked at, look only), render-settings.js (the client / site sheets as a function), render-core.js, tidy.js
+(Open Retests), dispatch.js, styles.css; SQL v190-retests.sql (F1–F6). Harness 135 + M3334–M3381.
+**Next: V191 — the phone side of the planner (R99 1A): the Jobs list's retest banner and the Retest reminders screen become the planner
+seen from the phone, its last copy kept for no signal, marks sent later; the phone's own reminders leave business jobs (R97 7A 9A).**
+Then the office layout V192–V194. Short check against the code first: today's reminders are per-job (retestTrack / retestMonths in
+the job doc, session.js retestStatus, render-review.js renderRetestReminders, render-core.js renderRetestBanner).
+
+### V190 residuals (known, accepted)
+- _retest_links (the site page's jobs) repeats retest_due's own matching (harness 135e compares the key line). One shared function
+  would be tidier: a later SQL release could make retest_due use it.
+- A mark belongs to the cycle it was made in (`due`); Booked / Not now / Declined lapse when a newer job moves the due month on —
+  by design. Lost applies until taken off.
+- The site page's "Change the client's contact" edits the client; everything else (rename, move, delete) stays on Settings → Clients.
+- On a business's shared list, editing from the site page needs the list on the phone (Settings → Clients opened once); it says so.
+- A sole trader's "Start a job here" fills New job's client and site; it doesn't carry a Booked date (New job has no planned date).
+- The Jobs list's retest banner and Settings → Retest reminders are unchanged until V191.
+- No isolation-test lines for the four retest_* functions — proved by 23 scenario checks in the stand-in instead.
+
 ### Next after V189
 V189 = every job linked to its site + "Tidy your sites" + the cloud's due list (R98 1A–6A). tidy.js (new), clients.js, places.js,
 sync.js, backup.js, bugreport.js, render-settings.js, dispatch.js; SQL v189-site-links.sql (E1–E6). Harness 134 + M3292–M3333.

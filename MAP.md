@@ -1,4 +1,4 @@
-# PATGo — Code Map (V189)
+# PATGo — Code Map (V190)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -357,7 +357,7 @@ is discoverable from the file you happen to be editing.
 → `multipick` → `feedback` → `bugreport` → `photos` → `csv` → `backup`
 → `snapshots` → `reset` → `session` → `settings-actions` → `setup` → `tour` → `onboarding` → `report`
 → `pdfpreview` → `exportall` → `render-core` → `render-review` → `render-settings` → `render-help`
-→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → … → `also` → `tidy` (V189) → `scanner` → `events` → `dispatch` → `boot`
+→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → … → `also` → `tidy` (V189) → `retests` (V190) → `scanner` → `events` → `dispatch` → `boot`
 
 ⚠ `data` → `state` is the one adjacency in this chain that is NOT a readability
 choice. `state.js` seeds `itemTypes`/`failReasons` from `DEFAULT_ITEM_TYPES` /
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -1472,6 +1472,7 @@ Phone Storage when signed out or missing) and `cloudBytesText(b)` (formatBytes +
 GB; also used by render-settings.js's row subtitle). No inputs — may render.
 
 ### render-settings.js (~1765 ln) — settings screens that own a setting
+V190: `renderClientSiteDialogHTML()` — the client / site add & edit sheets, drawn by Settings → Clients AND retests.js (7A); one copy.
 The two-level Settings hub, its search, every `renderSettings*` sub-page with a
 write handler behind it, `renderSettingsSubHeader()`, the earth-resistance
 calculator, `renderPhotoBackupSection()` (photo FILES, inside Backup & Restore)
@@ -2379,6 +2380,7 @@ places.js, kit.js (`kitPick`), settings-actions.js (`cloudScopeChoices` = who ma
 V186: a NEW plan ticks people (`_assignSaveNew`, one `assign_save` each, ids by `_assignIdFor` so a retry is never a second
 job); a planned one keeps the single choice (`assignSave` → `_assignCall`). Ticks are found by id (`me.people`), never by class:
 the harness DOM can't query classes inside a sheet. `assignGroups` = the page's site groups (client + site + day). No SQL.
+V190: `assignEdit(id, pre)` — `pre` { c, s, d } fills a NEW plan (retests.js Plan this); `assignPaint` first calls `retestsAfterPlan`.
 
 ### also.js (~200 ln) — teammates' jobs at the same site — NEW V187 — OPTIONAL SUBSYSTEM
 "Also here" on a team job's Overview (R3, R96): who else has a job at this place in the last 30 days (items, fails, runs of asset
@@ -2406,6 +2408,30 @@ absent when empty — rule 36; carried by loadClients/loadSites, sync.js `_syncR
 (places.js `_placesRow` ak / ap). clients.js find*ByName and places.js `placesFind` / `_placesNamed` look in aka, so old jobs, New job,
 Rebuild and a phone's queued adds land on the place that stayed. The database: `_place_put` (aka), `retest_due` (link, then name / aka).
 Harness 134; M3292–M3333.
+V190: under the due line, "Open Retests" (`retests-open`, when retests.js says `retestsMay()`).
+
+### retests.js (~560 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
+R97 18A–23A, R99 1A–7A. View 'retests' (render-core.js routes it, `retestsMay` first, else the Jobs screen); the line in the Cloud tab is
+`retestsLineHTML` (render-review.js renderCloudJobsHTML, both branches), with the overdue + this month count painted in place (#retests-count).
+Who: `retestsOrgs` = Owner / Team leader / Office, never put aside (a business of one: its Owner). One read, rpc `retest_page` (V189's
+retest_due + `marks`), memory only per account (`_ret`, RETEST_FRESH_MS); the site page reads rpc `retest_site` (jobs + marks).
+`retestsModel` is the ONE place the page's rules live: buckets by month, the four counts (3A: Regular, still to do — no `next`, no mark),
+`retestMarkActive` (Lost always; others only in their own `due` cycle; Not now until its date). Painting is in place (`_retPaint`): the
+search box keeps its keyboard; filters and taps may render (buttons only).
+Marks: `retestsMarkOpen` → a DOM sheet (_openSheet, inputs: never a render while open) → rpc `retest_mark` (k, due = the row's cycle,
+on_d, note); `retestsUnmark` sends k 'clear'. The answer is laid into `_ret` at once.
+Plan this (`retestsPlan`): a team (assign.js `assignChoices` has the org) → `assignEdit('', { c, s, d })` after `assignListRead`; a sole
+trader → New job's form filled (`ACTIONS['new-session']`). assign.js `assignPaint` calls `retestsAfterPlan` (read again → "Planned").
+A past job: `retestsJob` → settings-actions.js `_cloudLookStart(row, org, 'retest')`; `_cloudLookRead` reads through `retestsReadJob`
+(rpc retest_job); render-review.js treats `from: 'retest'` as a pure look (like 'also').
+7A edits: `retestsEdit` opens Settings → Clients' own sheets OVER this page — a shared list: places.js `placesEdit` (with
+`_placesUI().scope` set to the org, put back when the sheet closes); your own: dispatch `site-rename` / `client-rename`, drawn by
+render-settings.js `renderClientSiteDialogHTML` (also Settings → Clients' own). renderRetests notices the sheet closed (`_ret.edit`)
+and reads the page again.
+⚠ Layout (5A) is CSS only (styles.css `.ret-*`): ≥1000px side by side (grid, sticky panel); 1000–1279px with the site page, and 700–999px
+always, Items and Contact fold into `.ret-fold` lines; <1000px the panel is a fixed drawer with `.ret-site-backdrop`; <700px cards.
+SQL v190-retests.sql: retest_marks (RLS on, no grants), _retest_gate, _retest_site_ok, retest_mark, retest_page, _retest_links (⚠ repeats
+retest_due's matching), retest_site, retest_job. Harness 135; M3334–M3381.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

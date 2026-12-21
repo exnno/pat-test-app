@@ -8,6 +8,18 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Retests (V190)
+
+Peter, 21 Dec — R97 18A–23A, R99 (1A–7A). Proper client management: every site due a retest, and turning one into a job.
+
+- **Where:** Cloud tab → Retests (with how many are overdue or due this month), or "Open Retests" under the due line on Settings → Clients. The Owner, a Team leader or the Office of a business; someone working on their own sees their own. Never an Engineer. Needs a signal; nothing is kept on the phone.
+- **The list:** worked out in the cloud from each site's latest locked job. Overdue, Due this month, Due next month, then later months and Past customers (not Regular, due by now) folded away. Four counts on top — Overdue, This month, Next month, Booked — are Regular customers still to do; tap one to show just those. Search (client, site, contact), Engineer last there, Regular only, Show declined and lost.
+- **Each site:** due month, last tested (date, engineer, items, fails), contact, status (Not contacted, Booked, Not now, Declined, Lost, Planned · who · when, Started).
+- **The site page** (tap a site): the due box with Plan this and the marks; contacts with Call and Email (the mail app, filled in — PATGo sends nothing); the Regular tick and period; site notes; every job there (tap to look, look only, no photos); the retest history. The Owner, a Team leader or the Office change the site's contact, Regular, period and notes there (Settings → Clients' own sheet), and the client's contact.
+- **Marks:** Booked (an optional date, which Plan this starts on), Not now (hidden until a date), Declined (off until the next retest is due), Lost customer (off for good, the Regular tick left alone). Each with an optional note, who and when; take it off again. A mark never changes a job.
+- **Plan this:** in a team, Plan a job opens with the client, site and booked date filled in, and the row then says Planned. Working on your own, it's "Start a job here" — New job with the client and site filled in.
+- **On a computer:** a table by month with the site page beside it; a little narrower, the table folds Items and Contact into the other columns; narrower still, the site page slides in over the table; on a phone, cards.
+
 ## Tidy your sites, and the due line (V189)
 
 Peter, 21 Dec — R98 (1A–6A): every job finds its site, ready for the retest planner (V190).

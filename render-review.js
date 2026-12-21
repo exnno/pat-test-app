@@ -1651,7 +1651,7 @@ function renderCloudJobsHTML() {
     if (st.loading) msg = `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
     else if (st.error) msg = `<p class="pm-note pm-error">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`;
     else msg = `<p class="muted pm-note">Jobs that aren't on this phone stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
-    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${msg}${binLine}</div>`;
+    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${typeof retestsLineHTML === 'function' ? retestsLineHTML() : ''}${msg}${binLine}</div>`;
   }
   const search = m.total ? `
     <div class="sessions-search-row cloud-search-row">
@@ -1675,6 +1675,7 @@ function renderCloudJobsHTML() {
       <div class="cloud-head">${storageBtn}${selectBtn}</div>
       ${(!cj.selecting && typeof certsLineHTML === 'function') ? certsLineHTML(m.scope) : ''}
       ${(!cj.selecting && typeof assignLineHTML === 'function') ? assignLineHTML() : ''}
+      ${(!cj.selecting && typeof retestsLineHTML === 'function') ? retestsLineHTML() : ''}
       ${search}
       ${busy}
       <div id="cloud-list-area">${renderCloudListAreaHTML(m)}</div>
@@ -1889,7 +1890,7 @@ function renderCloudLookBody(look) {
   const r = look.row;
   // V187 (2A 3A): a teammate's job opened from "Also here" — look only: nothing to correct,
   // certify or delete, and no photos.
-  const pure = look.from === 'also';
+  const pure = look.from === 'also' || look.from === 'retest';   // V190: from the Retests page, the same
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const facts = [];
   if (r.who) facts.push(`<li>${r.who.left ? 'Logged by' : 'By'} <strong>${escapeHTML(r.who.you ? 'you' : r.who.name)}</strong>${r.who.left ? ' (has left the business)' : ''}</li>`);

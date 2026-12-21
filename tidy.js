@@ -274,6 +274,7 @@ function tidySectionHTML(org) {
   return `
       <div class="settings-section" id="tidy-section">
         ${due ? `<p class="muted tidy-due" id="tidy-due" style="margin:0${n ? ' 0 10px' : ''}">${escapeHTML(due)}</p>` : ''}
+        ${due && typeof retestsMay === 'function' && retestsMay() ? `<button class="pm-look-link" id="tidy-retests" data-action="retests-open" style="margin:0 0 10px">${icon('bell')} Open Retests</button>` : ''}
         ${n ? `<button class="btn-secondary" id="tidy-open" data-action="tidy-open" data-arg="${escapeHTML(org || '')}" style="width:100%">Tidy your sites (${n})</button>` : ''}
       </div>`;
 }

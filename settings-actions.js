@@ -2334,9 +2334,11 @@ function _cloudLookRead(look) {
     return;
   }
   // V187 (2A): a teammate's job from "Also here" is read through also.js (site_also_job).
+  // V190: a past job from the Retests page's site page — through retests.js (retest_job).
   const read = look.from === 'also'
     ? (typeof alsoReadJob === 'function' ? alsoReadJob : null)
-    : (typeof syncCloudJob === 'function' ? (l) => syncCloudJob(l.user, l.id, l.org) : null);
+    : (look.from === 'retest' ? (typeof retestsReadJob === 'function' ? retestsReadJob : null)
+      : (typeof syncCloudJob === 'function' ? (l) => syncCloudJob(l.user, l.id, l.org) : null));
   if (!read) return;
   read(look).then((res) => {
     if (state.cloudLook !== look) return;
@@ -2347,7 +2349,7 @@ function _cloudLookRead(look) {
     else if (res.gone) look.error = 'This job isn’t in the cloud any more.';
     else look.error = res.error || 'Couldn’t reach the cloud. Try again.';
     if (typeof renderCloudLookBody === 'function') renderCloudLookBody(look);
-    if ((res.moved || res.gone) && state.cloudJobs && look.from !== 'also') cloudJobsLoad(true);
+    if ((res.moved || res.gone) && state.cloudJobs && look.from !== 'also' && look.from !== 'retest') cloudJobsLoad(true);
     if ((res.moved || res.gone) && look.from === 'store' && state.view === 'cloudStorage') cloudStoreLoad();   // V166
     // V174: a drifted job the cloud no longer has for you leaves the Jobs list's group.
     if ((res.moved || res.gone) && look.from === 'drift' && typeof driftForget === 'function') {

@@ -386,6 +386,7 @@ function renderPlannedJobs() {
   </div>`;
 }
 function assignPaint() {
+  if (state.view === 'retests' && typeof retestsAfterPlan === 'function') retestsAfterPlan();   // V190: the row now says "Planned"
   if (typeof document === 'undefined' || state.view !== 'plannedJobs') return;
   const el = document.getElementById('assign-area');
   if (el) el.innerHTML = _assignAreaHTML(assignOrg());
@@ -469,14 +470,16 @@ function _assignSites(org, client) {
 }
 function _assignOptions(names) { return Array.from(new Set(names)).slice(0, 500).map(n => `<option value="${escapeHTML(n)}"></option>`).join(''); }
 
-function assignEdit(id) {
+// V190: `pre` — { c, s, d } from the Retests page's Plan this (a new plan only).
+function assignEdit(id, pre) {
   const org = assignOrg(), x = _assignOf(org);
   const r = id ? x.rows.find(v => v.id === id && !v.st) : null;
   if (_assignSheet || (id && !r)) return;
   if (!x.ok) { showToast(x.loading ? 'Still reading the cloud.' : 'The planned jobs haven’t been read yet.'); return; }
   const shared = typeof placesOn === 'function' && placesOn(org), clients = shared ? placesClientNames(org) : sortedClients().map(c => c.name);
   const kit = typeof kitOf === 'function' ? kitOf(org) : null, presets = kit ? kit.presets : [];
-  const v = r || { id: _placesNewId(), o: org, v: 0, u: '', c: '', s: '', d: '', p: '', f: '', n: '' };
+  const p0 = (!r && pre && typeof pre === 'object') ? pre : {};
+  const v = r || { id: _placesNewId(), o: org, v: 0, u: '', c: String(p0.c || ''), s: String(p0.s || ''), d: /^\d{4}-\d{2}-\d{2}$/.test(String(p0.d || '')) ? p0.d : '', p: '', f: '', n: '' };
   const opt = (val, label, on) => `<option value="${escapeHTML(val)}"${on ? ' selected' : ''}>${escapeHTML(label)}</option>`;
   const me = _assignOpen(r ? 'Change planned job' : 'Plan a job');
   me.row = v;

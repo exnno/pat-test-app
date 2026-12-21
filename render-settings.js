@@ -1354,6 +1354,59 @@ function renderSettingsReminders() {
   `;
 }
 
+// V190: the client and site add / edit sheets, as a function — Settings → Clients draws it,
+// and so does the Retests page's site page (7A: change them there, the same rules).
+function renderClientSiteDialogHTML() {
+  const cd = state.clientsPage.clientDialog;
+  const sd = state.clientsPage.siteDialog;
+  let dialog = '';
+  if (cd.mode) {
+    const title = cd.mode === 'add' ? 'Add client' : 'Edit client';   // V188: name + contact
+    dialog = `
+      <div class="modal-backdrop" id="client-dialog-backdrop" data-action="client-dialog-cancel" style="z-index:300"></div>
+      <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="${title}">
+        <div class="bulk-sheet-handle"></div>
+        <div class="bulk-sheet-header">
+          <span class="fail-close-spacer"></span>
+          <h3 class="bulk-sheet-title">${title}</h3>
+          <button class="fail-close-btn" id="client-dialog-cancel" data-action="client-dialog-cancel" aria-label="Cancel">×</button>
+        </div>
+        <div class="sheet-scroll" id="client-dialog-body">
+        <label class="label">Client name</label>
+        <input aria-label="Client name" class="input" id="client-dialog-input" data-input-action="client-name" value="${escapeHTML(cd.name)}" placeholder="e.g. Acme Ltd" autofocus>
+        ${placeDetailsFormHTML(cd.det, false, true)}
+        </div>
+        <button class="btn-primary" id="client-dialog-confirm" data-action="client-dialog-confirm" style="margin-top:14px">${cd.mode === 'add' ? 'Add' : 'Save'}</button>
+      </div>
+    `;
+  } else if (sd.mode) {
+    const title = sd.mode === 'add' ? 'Add site' : 'Edit site';   // V98: name + notes
+    const parent = sd.mode === 'add' ? clientById(sd.clientId) : (siteById(sd.editingId) ? clientById(siteById(sd.editingId).clientId) : null);
+    const parentLine = parent ? `<p class="muted" style="margin:0 0 12px">Client: ${escapeHTML(parent.name)}</p>` : '';
+    dialog = `
+      <div class="modal-backdrop" id="site-dialog-backdrop" data-action="site-dialog-cancel" style="z-index:300"></div>
+      <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="${title}">
+        <div class="bulk-sheet-handle"></div>
+        <div class="bulk-sheet-header">
+          <span class="fail-close-spacer"></span>
+          <h3 class="bulk-sheet-title">${title}</h3>
+          <button class="fail-close-btn" id="site-dialog-cancel" data-action="site-dialog-cancel" aria-label="Cancel">×</button>
+        </div>
+        <div class="sheet-scroll" id="site-dialog-body">
+        ${parentLine}
+        <label class="label">Site name</label>
+        <input aria-label="Site name" class="input" id="site-dialog-input" data-input-action="site-name" value="${escapeHTML(sd.name)}" placeholder="e.g. Unit 4, Head Office" autofocus>
+        <label class="label" style="margin-top:12px">Site notes <span class="hint">(optional &mdash; only for you, never printed)</span></label>
+        <textarea aria-label="Site notes (optional)" class="textarea" id="site-dialog-notes" data-input-action="site-dialog-notes" maxlength="${SITE_NOTES_MAX}" rows="4" placeholder="Door codes, difficult locations, reminders">${escapeHTML(sd.notes || '')}</textarea>
+        ${placeDetailsFormHTML(sd.det, true, true)}
+        </div>
+        <button class="btn-primary" id="site-dialog-confirm" data-action="site-dialog-confirm" style="margin-top:14px">${sd.mode === 'add' ? 'Add' : 'Save'}</button>
+      </div>
+    `;
+  }
+  return dialog;
+}
+
 // Lists clients; tapping a client expands it to show its sites with add /
 // rename / delete. Add / rename use a bottom-sheet (the same .bulk-sheet
 // pattern used elsewhere) so the flow matches the rest of the app and works
@@ -1440,52 +1493,10 @@ function renderSettingsClients() {
 
   // Bottom-sheet dialogs (one at a time). Client add/rename, then site add/rename.
   let dialog = '';
-  const cd = state.clientsPage.clientDialog;
-  const sd = state.clientsPage.siteDialog;
   const ad = state.clientsPage.assignDialog;
-  if (cd.mode) {
-    const title = cd.mode === 'add' ? 'Add client' : 'Edit client';   // V188: name + contact
-    dialog = `
-      <div class="modal-backdrop" id="client-dialog-backdrop" data-action="client-dialog-cancel" style="z-index:300"></div>
-      <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="${title}">
-        <div class="bulk-sheet-handle"></div>
-        <div class="bulk-sheet-header">
-          <span class="fail-close-spacer"></span>
-          <h3 class="bulk-sheet-title">${title}</h3>
-          <button class="fail-close-btn" id="client-dialog-cancel" data-action="client-dialog-cancel" aria-label="Cancel">×</button>
-        </div>
-        <div class="sheet-scroll" id="client-dialog-body">
-        <label class="label">Client name</label>
-        <input aria-label="Client name" class="input" id="client-dialog-input" data-input-action="client-name" value="${escapeHTML(cd.name)}" placeholder="e.g. Acme Ltd" autofocus>
-        ${placeDetailsFormHTML(cd.det, false, true)}
-        </div>
-        <button class="btn-primary" id="client-dialog-confirm" data-action="client-dialog-confirm" style="margin-top:14px">${cd.mode === 'add' ? 'Add' : 'Save'}</button>
-      </div>
-    `;
-  } else if (sd.mode) {
-    const title = sd.mode === 'add' ? 'Add site' : 'Edit site';   // V98: name + notes
-    const parent = sd.mode === 'add' ? clientById(sd.clientId) : (siteById(sd.editingId) ? clientById(siteById(sd.editingId).clientId) : null);
-    const parentLine = parent ? `<p class="muted" style="margin:0 0 12px">Client: ${escapeHTML(parent.name)}</p>` : '';
-    dialog = `
-      <div class="modal-backdrop" id="site-dialog-backdrop" data-action="site-dialog-cancel" style="z-index:300"></div>
-      <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="${title}">
-        <div class="bulk-sheet-handle"></div>
-        <div class="bulk-sheet-header">
-          <span class="fail-close-spacer"></span>
-          <h3 class="bulk-sheet-title">${title}</h3>
-          <button class="fail-close-btn" id="site-dialog-cancel" data-action="site-dialog-cancel" aria-label="Cancel">×</button>
-        </div>
-        <div class="sheet-scroll" id="site-dialog-body">
-        ${parentLine}
-        <label class="label">Site name</label>
-        <input aria-label="Site name" class="input" id="site-dialog-input" data-input-action="site-name" value="${escapeHTML(sd.name)}" placeholder="e.g. Unit 4, Head Office" autofocus>
-        <label class="label" style="margin-top:12px">Site notes <span class="hint">(optional &mdash; only for you, never printed)</span></label>
-        <textarea aria-label="Site notes (optional)" class="textarea" id="site-dialog-notes" data-input-action="site-dialog-notes" maxlength="${SITE_NOTES_MAX}" rows="4" placeholder="Door codes, difficult locations, reminders">${escapeHTML(sd.notes || '')}</textarea>
-        ${placeDetailsFormHTML(sd.det, true, true)}
-        </div>
-        <button class="btn-primary" id="site-dialog-confirm" data-action="site-dialog-confirm" style="margin-top:14px">${sd.mode === 'add' ? 'Add' : 'Save'}</button>
-      </div>
-    `;
+  const clientSite = renderClientSiteDialogHTML();   // V190: also drawn over the Retests page (retests.js)
+  if (clientSite) {
+    dialog = clientSite;
   } else if (ad.siteId) {
     // v26 (Q3=B): assign / move a site to a client. Two stages in one sheet:
     // (1) pick/type the target client; (2) if a same-named site already exists

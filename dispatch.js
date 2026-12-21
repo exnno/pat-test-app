@@ -1222,6 +1222,22 @@ registerActions({
   'tidy-take': (arg) => { if (typeof tidyPickTake === 'function') tidyPickTake(arg); },
   'tidy-go': () => { if (typeof tidyMergeGo === 'function') tidyMergeGo(); },
   'tidy-back': () => { if (typeof tidyBack === 'function') tidyBack(); },
+  // V190: the Retests page (retests.js, optional).
+  'retests-open': () => { if (typeof retestsOpen === 'function' && retestsMay()) retestsOpen(); },
+  'retests-back': () => { if (typeof retestsBack === 'function') retestsBack(); },
+  'retests-refresh': () => { if (typeof retestsRefresh === 'function') retestsRefresh(); },
+  'retests-filter': (arg) => { if (typeof retestsFilter === 'function') retestsFilter(arg); },
+  'retests-toggle': (arg) => { if (typeof retestsToggle === 'function') retestsToggle(arg); },
+  'retests-more': (arg) => { if (typeof retestsMore === 'function') retestsMore(arg); },
+  'retests-site': (arg) => { if (typeof retestsSite === 'function') retestsSite(arg); },
+  'retests-site-close': () => { if (typeof retestsSiteClose === 'function') retestsSiteClose(); },
+  'retests-site-again': () => { if (typeof retestsSiteAgain === 'function') retestsSiteAgain(); },
+  'retests-mark': (arg) => { if (typeof retestsMarkOpen === 'function') retestsMarkOpen(arg); },
+  'retests-unmark': () => { if (typeof retestsUnmark === 'function') retestsUnmark(); },
+  'retests-plan': (arg) => { if (typeof retestsPlan === 'function') retestsPlan(arg); },
+  'retests-open-plan': () => { if (typeof retestsOpenPlan === 'function') retestsOpenPlan(); },
+  'retests-job': (arg) => { if (typeof retestsJob === 'function') retestsJob(arg); },
+  'retests-edit': (arg) => { if (typeof retestsEdit === 'function') retestsEdit(arg); },
   'places-remove': (arg) => { if (typeof placesRemove === 'function') placesRemove(arg); },
   'places-save': () => { if (typeof placesSave === 'function') placesSave(); },
   'places-cancel': () => { if (typeof placesDialogClose === 'function') placesDialogClose(); },
@@ -1286,6 +1302,7 @@ registerInputActions({
   // V93: the cloud tab's search — partial refresh so focus is preserved
   'cloud-search': (v) => cloudJobsSearch(v),
   'certs-search': (v) => certsSearch(v),   // V184
+  'retests-search': (v) => { if (typeof retestsSearch === 'function') retestsSearch(v); },   // V190
 
   // v32: Settings hub search — partial refresh so the search box keeps focus
   'settings-search': (v) => {
@@ -1388,6 +1405,8 @@ registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
   'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185
+  'retests-scope': (v) => { if (typeof retestsOrgSet === 'function') retestsOrgSet(v); },   // V190
+  'retests-eng': (v) => { if (typeof retestsEng === 'function') retestsEng(v); },   // V190
   'nf-business': (v) => {   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
     state.newForm.businessId = v;
     // V176 (4A): the suggestions and site notes follow the business — in place.

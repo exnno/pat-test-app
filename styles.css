@@ -4893,3 +4893,130 @@ li.cloud-redo { font-size: 0.875rem; }
   color: var(--text); background: var(--card-bg); border: 1px solid var(--border-strong); overflow-wrap: anywhere; cursor: pointer; }
 .tidy-opt.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .tidy-due { font-size: 0.875rem; }
+
+/* V190: the Retests page (retests.js). 5A: on a computer the site page sits beside the table
+   (1000px and up); from 1000 to 1279px with it open the table folds Items and Contact into the
+   other columns; under 1000px the site page slides in over the table; under 700px the table
+   becomes cards. The page is wider than the usual 560px column. */
+.screen.screen-wide { max-width: 1440px; }
+.retests-count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--fail);
+  color: #fff; font-size: 0.75rem; font-weight: 700; text-align: center; }
+.retests-count[hidden] { display: none; }
+.ret-wrap { position: relative; }
+.ret-main { min-width: 0; }
+.ret-search { margin-bottom: 10px; }
+.ret-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.ret-count { min-height: 44px; padding: 6px 10px; border-radius: 10px; font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--card-bg); color: var(--text); }
+.ret-count strong { font-size: 1.125rem; margin-right: 2px; }
+.ret-count-overdue { background: var(--fail-soft-bg); color: var(--fail-soft-text); border-color: var(--fail-soft-border); }
+.ret-count-month { background: var(--warn-soft-bg); color: var(--warn-soft-text); border-color: var(--warn-soft-border); }
+.ret-count-next { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent-border); }
+.ret-count-booked { background: color-mix(in srgb, var(--pass) 12%, var(--card-bg)); color: var(--pass-word); border-color: color-mix(in srgb, var(--pass) 35%, var(--card-bg)); }
+.ret-count.is-on { outline: 3px solid currentColor; outline-offset: -1px; }
+.ret-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.ret-eng { flex: 1 1 180px; min-width: 0; }
+.ret-select { min-height: 36px; padding: 4px 8px; width: 100%; }
+.ret-h { margin: 14px 0 6px; font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.ret-h-overdue { color: var(--fail-soft-text); }
+.ret-h-month { color: var(--warn-soft-text); }
+.ret-more { width: 100%; margin: 8px 0 0; }
+.ret-fold-btn { margin: 4px 0 0; }
+.ret-table-wrap { overflow-x: auto; }
+.ret-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+  font-size: 0.875rem; table-layout: fixed; }
+.ret-table thead th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.ret-table td { padding: 10px; border-bottom: 1px solid var(--row-separator); vertical-align: middle; overflow-wrap: anywhere; }
+.ret-table tbody tr:last-child td { border-bottom: 0; }
+.ret-row { cursor: pointer; }
+.ret-row:hover td { background: var(--row-active); }
+.ret-row.is-sel td { background: var(--accent-soft); }
+.ret-c-due { width: 92px; } .ret-c-site { width: 30%; } .ret-c-last { width: 16%; } .ret-c-items { width: 10%; }
+.ret-c-contact { width: 16%; } .ret-c-status { width: 16%; } .ret-c-act { width: 132px; }
+.ret-c-due b { white-space: nowrap; }
+.ret-site-btn { display: block; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ret-sub { font-size: 0.75rem; color: var(--text-muted); }
+.ret-reg { color: var(--accent-text); font-weight: 600; }
+.ret-fold { display: none; }
+.ret-chip { display: inline-block; font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--neutral-bg); color: var(--neutral-text); }
+.ret-chip-todo, .ret-chip-lost { background: var(--fail-soft-bg); color: var(--fail-soft-text); }
+.ret-chip-notnow, .ret-chip-declined { background: var(--warn-soft-bg); color: var(--warn-soft-text); }
+.ret-chip-planned, .ret-chip-started { background: var(--accent-soft); color: var(--accent-text); }
+.ret-chip-booked { background: color-mix(in srgb, var(--pass) 14%, var(--card-bg)); color: var(--pass-word); }
+.ret-plan { width: 100%; }
+.ret-plan-sm { min-height: 36px; padding: 0 10px; font-size: 0.8125rem; width: 100%; }
+.ret-site { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.ret-site:focus { outline: none; }
+.ret-site-backdrop { display: none; }
+.ret-site-head { display: flex; align-items: flex-start; gap: 8px; }
+.ret-site-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ret-site-name { margin: 0; font-size: 1.25rem; }
+.ret-due-box { border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ret-due-box.is-late { border: 2px solid var(--fail); }
+.ret-due-box.is-now { border: 2px solid var(--warn-soft-border); }
+.ret-lbl { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ret-due-box.is-late .ret-lbl { color: var(--fail-soft-text); }
+.ret-marks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ret-mark-btn { min-height: 40px; padding: 0 8px; }
+.ret-mark-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.ret-sec { display: flex; flex-direction: column; gap: 6px; }
+.ret-sec.ret-reg-line { display: block; font-size: 0.875rem; }
+.ret-contact { font-size: 0.875rem; overflow-wrap: anywhere; }
+.ret-contact-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
+.ret-contact-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--accent-word); }
+.ret-notes { font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ret-edit { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.ret-edit .btn-secondary { width: 100%; }
+.ret-job { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid var(--row-separator);
+  background: none; font: inherit; font-size: 0.875rem; color: var(--accent-word); text-align: left; cursor: pointer; }
+.ret-job span:first-child { overflow-wrap: anywhere; }
+.ret-job .ret-sub { flex: none; }
+.ret-hist { font-size: 0.8125rem; overflow-wrap: anywhere; }
+@media (min-width: 700px) {
+  .ret-counts { display: flex; flex-wrap: wrap; }
+  .ret-count { flex: 0 0 auto; }
+}
+/* Side by side (1000px and up). */
+@media (min-width: 1000px) {
+  .ret-wrap.has-site { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  .ret-wrap.has-site .ret-site { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+}
+@media (min-width: 1280px) { .ret-wrap.has-site { grid-template-columns: minmax(0, 1fr) 420px; } }
+/* Mid width with the site page open: fold Items and Contact into the other columns. */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .ret-wrap.has-site .ret-c-items, .ret-wrap.has-site .ret-c-contact { display: none; }
+  .ret-wrap.has-site .ret-fold { display: inline; }
+  .ret-wrap.has-site div.ret-fold { display: block; }
+  .ret-wrap.has-site .ret-c-site { width: 38%; } .ret-wrap.has-site .ret-c-last { width: 28%; } .ret-wrap.has-site .ret-c-status { width: 34%; }
+}
+/* A tablet (700–999px): the table is folded the same way, the site page or not. */
+@media (min-width: 700px) and (max-width: 999px) {
+  .ret-c-items, .ret-c-contact { display: none; }
+  .ret-fold { display: inline; }
+  div.ret-fold { display: block; }
+  .ret-c-site { width: 38%; } .ret-c-last { width: 28%; } .ret-c-status { width: 34%; }
+}
+/* Narrower: the site page slides in over the table. */
+@media (max-width: 999px) {
+  .ret-wrap.has-site .ret-site { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); z-index: 210; border-radius: 0; border-width: 0 0 0 1px;
+    overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); box-shadow: -8px 0 24px var(--modal-shadow); }
+  .ret-wrap.has-site .ret-site-backdrop { display: block; position: fixed; inset: 0; z-index: 209; background: var(--backdrop); }
+}
+/* Phone: cards. */
+@media (max-width: 699px) {
+  .ret-table, .ret-table tbody { display: block; border: 0; background: none; }
+  .ret-table thead { display: none; }
+  .ret-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px; margin: 0 0 8px; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .ret-table td { display: block; padding: 0; border: 0; width: auto; }
+  .ret-row:hover td, .ret-row.is-sel td { background: none; }
+  .ret-row.is-sel { border-color: var(--accent); }
+  .ret-c-items, .ret-c-contact { display: none !important; }
+  .ret-fold { display: inline; }
+  div.ret-fold { display: block; }
+  .ret-c-site { grid-column: 1; grid-row: 1; }
+  .ret-c-due { grid-column: 2; grid-row: 1; text-align: right; }
+  .ret-c-last { grid-column: 1 / -1; }
+  .ret-c-status { grid-column: 1; align-self: center; }
+  .ret-c-act { grid-column: 2; }
+}

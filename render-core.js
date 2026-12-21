@@ -198,6 +198,7 @@ function render() {
   // V184: the Certificates page (certs.js, optional) — else the Jobs screen, where it opens from.
   else if (v === 'certificates') html = (typeof renderCertificates === 'function' && certsMay(cloudScope())) ? renderCertificates() : renderSessions();
   // V185: Planned jobs (assign.js, optional) — the same fallback.
+  else if (v === 'retests') html = (typeof renderRetests === 'function' && retestsMay()) ? renderRetests() : renderSessions();   // V190
   else if (v === 'plannedJobs') html = (typeof renderPlannedJobs === 'function' && assignChoices().length) ? renderPlannedJobs() : renderSessions();
   else if (v === 'settingsSetup') html = renderSettingsSetup();   // v33
   // V106 (Stage 10 part 2): Reset This Phone — reset.js is optional, so a stale
@@ -300,7 +301,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Tidy your sites.</strong> If a client or site has been typed two ways (“Acme” and “Acme Ltd”), Settings → Clients offers to merge them or keep them apart. Jobs never change — both names find the one that stays. Settings → Clients also shows how many retests are due.</li>
+        <li><strong>Retests.</strong> The Cloud tab has a Retests page: every site due for a retest, overdue first, with who to ring. Mark one Booked, Not now, Declined or Lost, and Plan this turns it straight into a job. On a computer the site’s page opens beside the list.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
