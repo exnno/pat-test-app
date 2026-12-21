@@ -307,7 +307,7 @@ module.exports = async function () {
     t.ok(at('combine.js') < at('certs.js') && at('certs.js') < at('scanner.js'), 'after combine.js, before the input files');
     t.includes(read('certs.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'the copyright');
     const help = read('render-help.js');
-    t.includes(help, 'Every certificate is in one place', 'About: V184’s line');
+    t.excludes(help, '<strong>V184</strong> &middot;', 'About: V184 rolled off at V187');
     const none = freshApp({ skip: ['certs.js'], tolerateLoadErrors: true });
     none.run("syncActive = () => true; _cloudReset(); state.cloudJobs.ok = true; state.jobsTab = 'cloud'; state.view = 'certificates'; render()");
     t.includes(none.doc.getElementById('app').innerHTML, 'cloud-tab', 'without certs.js: the Cloud tab, with no line');

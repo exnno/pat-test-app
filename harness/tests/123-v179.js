@@ -39,7 +39,7 @@ const read = (f) => fs.readFileSync(path.join(APP_DIR, f), 'utf8');
 const J = JSON.stringify;
 const AT = '2026-12-14T09:00:00.123456+00:00';
 const DOC = (x) => Object.assign({ readings: false, need: [], blank: false, earth: '0.15', photo: false, reason: false, place: false,
-  simple: false, hide: ['cert', 'reports', 'import', 'clients', 'retest', 'lists', 'setup', 'delete'] }, x);   // V181: + the simpler mode (125)
+  simple: false, hide: ['cert', 'reports', 'import', 'clients', 'retest', 'lists', 'setup', 'delete'], also: true }, x);   // V181: + the simpler mode (125); V187: + also (132)
 const ROW = (x, r, b) => ({ o: BIG, d: DOC(x), r: r || 1, b: b || 'Tina', a: AT });
 
 function cloud(rules, role) {
@@ -444,7 +444,7 @@ module.exports = async function () {
     app.run("setView('cloudBusiness')");
     tap(app, 'rules-open', BIG);
     let h = html(app);
-    t.ok(h.includes('Off — everyone uses their own setting') && !h.includes('rules-need-earth') && h.includes('Optional — Add photo is still there on every fail') && !h.includes(' checked'), 'the page: everything off, and off says what it means');
+    t.ok(h.includes('Off — everyone uses their own setting') && !h.includes('rules-need-earth') && h.includes('Optional — Add photo is still there on every fail') && !h.replace(/id="rules-also"[^>]*>/, '').includes(' checked'), 'the page: everything off, and off says what it means (V187: but teammates’ jobs, on to start)');
     await set(app, 'rules-set', true, 'readings'); await tick(3); app.stop();
     t.eq(J(calls(srv, 'rules_save').map(c => c.body)), J([{ o: BIG, doc: DOC({ readings: true, need: ['earth', 'insulation'] }), was: null }]), 'one tap: readings on, earth and insulation ticked to begin with');
     await until(() => !app.state().rulesUI.busy);

@@ -35,7 +35,7 @@ const J = JSON.stringify;
 const AT = '2026-12-18T09:00:00.123456+00:00';
 const ALL = ['cert', 'reports', 'csv', 'import', 'clients', 'retest', 'lists', 'words', 'setup', 'delete', 'copy', 'renumber', 'calc'];
 const START = ['cert', 'reports', 'import', 'clients', 'retest', 'lists', 'setup', 'delete'];
-const DOC = (x) => Object.assign({ readings: false, need: [], blank: false, earth: '0.15', photo: false, reason: false, place: false, simple: false, hide: START }, x);
+const DOC = (x) => Object.assign({ readings: false, need: [], blank: false, earth: '0.15', photo: false, reason: false, place: false, simple: false, hide: START, also: true }, x);   // V187: + also (132)
 const ROW = (o, x, r) => ({ o, d: DOC(x), r: r || 1, b: 'Tina', a: AT });
 // Big Co (x.big: changes), One Ltd (own: its plan; '' not known, null: none of her own).
 const LIST = (own, x = {}) => [Object.assign({ id: BIG, name: 'Big Co', role: 'engineer', def: true, n: 3, p: 'active', te: null, la: null }, x.big)]

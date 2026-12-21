@@ -7,7 +7,7 @@
      131b  saving several: one planned job each, the same details, their own number; said; on the page.
      131c  a refusal or a lost answer half way: who has one is said and fixed; try again sends the rest.
      131d  Planned jobs groups one client, site and day under the site; the rest as before.
-     131f  release V186: no SQL, no new file.
+     131f  V186: no SQL; its About line (V187: the release checks → 132f).
 
    No SQL: every planned job is V185's assign_save (group 130 holds the database side). */
 
@@ -190,16 +190,9 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 131f */
-  await t.group('131f — release V186: no SQL, no new file', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V186V186', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const sw = read('sw.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v186';", 'cache key pat-v186');
-    t.ok(!fs.existsSync(path.join(APP_DIR, 'supabase', 'v186-several-engineers.sql')) && !/v186/.test(fs.readdirSync(path.join(APP_DIR, 'supabase')).join(' ')), 'no SQL this time');
-    t.eq((read('index.html').match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'no new script: index.html and the precache list agree');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Several engineers on one site, in one go.</strong>', '…this one'); t.includes(copy, 'together under the site.</li>', '…to its end');
+  await t.group('131f — V186: no SQL; its About line (V187: the release checks → 132f)', async () => {
+    t.ok(!fs.existsSync(path.join(APP_DIR, 'supabase', 'v186-several-engineers.sql')) && !/v186/.test(fs.readdirSync(path.join(APP_DIR, 'supabase')).join(' ')), 'no SQL for V186');
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V186', 'V185', 'V184']), 'About: three versions');
     t.includes(help, 'Planning a job for several engineers at one site', 'About: V186’s line');
     t.includes(read('assign.js'), 'V186 (R95', 'assign.js says what V186 added');
   });

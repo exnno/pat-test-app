@@ -344,7 +344,7 @@ module.exports = async function () {
 
     const mig = read('supabase/v185-give-out-jobs.sql'), end = '-- ================================================================ end V185\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V185\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 10000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 10000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V187’s section follows it)');
     for (let k = 1; k <= 7; k++) t.ok(new RegExp('^select ' + k + ', ', 'm').test(mig), `self-check A${k}`);
     t.includes(read('supabase/isolation-test.sql'), "array['49a|", 'isolation 49a');
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
