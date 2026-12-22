@@ -210,10 +210,11 @@ function assignGroupHTML() {
     </div>`;
 }
 
-function _assignOpen(label, cls) {
+// `row` (V194): the planned job it is for, 'new' for a new one; none for the engineer's own look.
+function _assignOpen(label, row) {
   const { sheet, backdrop, cleanup } = _openSheet(label);
   const me = { busy: false };
-  me.close = () => { if (_assignSheet === me) _assignSheet = null; cleanup(); };
+  me.close = () => { const d = me.dock; if (_assignSheet === me) _assignSheet = null; if (d) officeDockShut(d); cleanup(); };
   _assignSheet = me;
   backdrop.addEventListener('click', () => { if (_assignSheet === me) _assignSheet = null; });
   sheet.classList.add('assign-sheet');
@@ -227,9 +228,15 @@ function _assignOpen(label, cls) {
     </div>
     <div class="sheet-scroll" id="assign-body">${body}</div>
     <div class="sheet-pin" id="assign-foot">${foot}</div>`;
-    document.body.appendChild(backdrop);
-    document.body.appendChild(sheet);
-    document.getElementById('assign-close').addEventListener('click', () => me.close());
+    // V194: on the office's wide page it sits beside the table (office.js).
+    if (row && typeof officeDocks === 'function' && officeDocks('plannedJobs')) {
+      me.dock = { view: 'plannedJobs', key: row, label, el: sheet, backdrop, me, drop: () => me.close(), dirty: () => !me.busy && !!me.typed && me.typed() };
+      officeDockOpen(me.dock);
+    } else {
+      document.body.appendChild(backdrop);
+      document.body.appendChild(sheet);
+    }
+    document.getElementById('assign-close').addEventListener('click', () => { if (me.dock) officeDockClose(); else me.close(); });
     if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);
   };
   return me;
@@ -331,7 +338,7 @@ function _assignOf(org) {
 function assignLineHTML() {
   return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned jobs ${icon('chevron-right', 'ic-trail')}</button>` : '';
 }
-function assignOpen() { _assignState().org = ''; setView('plannedJobs'); return assignListRead(); }
+function assignOpen() { const st = _assignState(); st.org = ''; st.f = ''; setView('plannedJobs'); return assignListRead(); }
 function assignBack() { state.jobsTab = 'cloud'; setView('sessions'); }
 function assignScopeSet(v) { _assignState().org = v; render(); return assignListRead(); }
 
@@ -368,8 +375,55 @@ function assignErrorWords(t) {
     bad: 'Something in it can’t be saved. Check the client, site and date.' }[m[1]] || 'That didn’t go through — try again with a signal.';
 }
 
+// V194: the office's wide page — the counts beside the title, the table, and a plan beside it.
+function _assignSumText(org) {
+  const x = _assignOf(org), n = (k) => x.rows.filter(r => _assignKind(r) === k).length;
+  if (!x.ok) return '';
+  const none = n('none'), wait = n('wait'), done = n('done');
+  return x.rows.length ? `${none ? `${none} with nobody on ${none === 1 ? 'it' : 'them'}, ` : ''}${wait} not started, ${done} started` : '';
+}
+function _assignKind(r) { return r.st ? 'done' : (r.u ? 'wait' : 'none'); }
+function assignFilter(k) {
+  const st = _assignState();
+  st.f = (st.f === k || ['none', 'wait', 'done'].indexOf(k) === -1) ? '' : k;
+  assignPaint();
+}
+// Nobody on it first, then what isn't started, soonest first, one site's jobs together; then
+// what has been started, latest first.
+function assignTableRows(rows, f) {
+  const rank = { none: 0, wait: 1, done: 2 }, place = (r) => (r.s + ' ' + r.c).toLowerCase();
+  return rows.filter(r => !f || _assignKind(r) === f).map((r, i) => [r, i]).sort(([a, i], [b, j]) => rank[_assignKind(a)] - rank[_assignKind(b)]
+    || (a.st ? b.st.localeCompare(a.st) : (a.d || '9').localeCompare(b.d || '9') || place(a).localeCompare(place(b))) || i - j).map(v => v[0]);
+}
+function _assignTableHTML(org, x) {
+  const f = _assignState().f || '', today = todayISO(), open = officeDockKey('plannedJobs'), look = state.cloudLook;
+  const pill = (k, words) => `<button class="cloud-chip${f === k ? ' is-on' : ''}" data-action="assign-filter" data-arg="${k}" aria-pressed="${f === k ? 'true' : 'false'}">${words}</button>`;
+  const rows = assignTableRows(x.rows, f);
+  const line = (r) => {
+    const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) + (r.u === _bizUid() ? ' (you)' : '') : 'Nobody yet';
+    const sel = r.st ? !!(look && look.panel && look.id === r.j) : open === r.id, id = escapeHTML(r.id), act = r.st ? 'assign-job' : 'assign-edit';
+    const more = [r.f ? `From ${escapeHTML(r.f)}` : '', r.n ? 'Has a note' : ''].filter(Boolean).join(' · ');
+    return `<tr class="oj-row${sel ? ' is-sel' : ''}" data-action="${act}" data-arg="${id}">
+        <td class="oj-date">${escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</td>
+        <td class="oj-site"><button class="oj-open" data-action="${act}" data-arg="${id}">${escapeHTML(r.s)}</button><div class="oj-sub">${escapeHTML(r.c)}</div><div class="oj-sub oj-fold">${escapeHTML(who)}</div>${more ? `<div class="oj-sub">${more}</div>` : ''}</td>
+        <td class="oj-who">${r.u ? escapeHTML(who) : `<b class="fail-text">${who}</b>`}</td>
+        <td class="oj-status"><span class="office-chip ${r.st ? 'is-good' : (r.u ? (late ? 'is-warn' : '') : 'is-bad')}">${r.st ? 'Started' : (r.u ? 'Not started' : 'To assign')}</span>${r.st ? `<div class="oj-sub">${escapeHTML(_bizDay(r.st))}</div>` : ''}${late ? '<div class="oj-sub">Date has passed</div>' : ''}</td>
+      </tr>`;
+  };
+  return `<div class="cloud-chips office-pills" role="group" aria-label="Show">${pill('', 'All')}${pill('none', 'To assign')}${pill('wait', 'Not started')}${pill('done', 'Started')}</div>
+    ${rows.length ? `<table class="oj-table" id="assign-table">${officeThHTML([['oj-date', 'Planned for'], ['oj-site', 'Site'], ['oj-who', 'Engineer'], ['oj-status', 'Status']])}<tbody>${rows.map(line).join('')}</tbody></table>`
+      : `<p class="muted pm-note" id="assign-none">None like that just now.</p>`}
+    <p class="muted pm-note">An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet. Started ones stay here for 30 days.</p>`;
+}
+
 function renderPlannedJobs() {
   const list = assignChoices(), org = assignOrg();
+  if (typeof officeWide === 'function' && officeWide()) {
+    return `<div class="screen screen-wide assign-screen">
+      ${officeHeadHTML('Planned jobs', `<p class="muted" id="assign-sum">${escapeHTML(_assignSumText(org))}</p>`, '<button class="btn-primary office-head-btn" id="assign-new" data-action="assign-edit" data-arg="">Plan a job</button>')}
+      ${officeSplitHTML(`<div id="assign-area">${_assignAreaHTML(org)}</div>`)}
+    </div>`;
+  }
   return `<div class="screen certs-screen assign-screen">
     <header class="header-row">
       <button class="icon-btn" data-action="assign-back" aria-label="Back">${icon('chevron-left')}</button>
@@ -391,6 +445,8 @@ function assignPaint() {
   if (typeof document === 'undefined' || state.view !== 'plannedJobs') return;
   const el = document.getElementById('assign-area');
   if (el) el.innerHTML = _assignAreaHTML(assignOrg());
+  const sum = document.getElementById('assign-sum');
+  if (sum) sum.textContent = _assignSumText(assignOrg());
 }
 function _assignName(x, u) { const p = x.people.find(q => q.u === u); return p ? p.n : 'Someone who has left'; }
 function _assignAreaHTML(org) {
@@ -413,6 +469,7 @@ function _assignAreaHTML(org) {
       : `<button class="session-card cloud-card certs-card" data-action="assign-edit" data-arg="${escapeHTML(r.id)}">${inner}</button>`;
   };
   if (x.at) out.push(`<p class="muted pm-note" id="assign-checked">Checked at ${new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · <button class="pm-look-link" data-action="assign-refresh">Refresh</button></p>`);
+  if (x.rows.length && typeof officeWide === 'function' && officeWide()) { out.push(_assignTableHTML(org, x)); return out.join(''); }   // V194
   const part = (id, title, rows, note) => rows.length ? `<h3 class="cloud-month" id="assign-${id}">${title} (${rows.length})</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${rows.map(r => card(r)).join('')}` : '';
   const { groups, alone } = assignGroups(x.rows);
   if (groups.length) {
@@ -449,6 +506,7 @@ function assignGroups(rows) {
 // V185.2: a started one is a job now: the Cloud tab's look-only sheet, read on the tap. Its photos
 // are counted by their ids alone, as the job list that usually says how many may not be held.
 function assignJobLook(id) {
+  if (_assignSheet && _assignSheet.dock) { officeDockLeave(() => assignJobLook(id)); return; }   // V194: in the place of the plan beside the table
   const org = assignOrg(), x = _assignOf(org), r = x.rows.find(v => v.id === id && v.st);
   if (!r || typeof _cloudLookStart !== 'function') return;
   const me = _bizUid(), row = { key: cloudRowKey({ user: r.u, id: r.j }, org), user: r.u, id: r.j, title: r.s, client: r.c, date: '', photos: 0,   // the test date is the job's to say (below), never the planned one
@@ -475,6 +533,11 @@ function _assignOptions(names) { return Array.from(new Set(names)).slice(0, 500)
 function assignEdit(id, pre) {
   const org = assignOrg(), x = _assignOf(org);
   const r = id ? x.rows.find(v => v.id === id && !v.st) : null;
+  if (_assignSheet && _assignSheet.dock && !(id && !r)) {   // V194: another row, with one open beside the table
+    if (_assignSheet.busy || (id && officeDockKey('plannedJobs') === id)) return;
+    officeDockLeave(() => assignEdit(id, pre));
+    return;
+  }
   if (_assignSheet || (id && !r)) return;
   if (!x.ok) { showToast(x.loading ? 'Still reading the cloud.' : 'The planned jobs haven’t been read yet.'); return; }
   const shared = typeof placesOn === 'function' && placesOn(org), clients = shared ? placesClientNames(org) : sortedClients().map(c => c.name);
@@ -482,7 +545,7 @@ function assignEdit(id, pre) {
   const p0 = (!r && pre && typeof pre === 'object') ? pre : {};
   const v = r || { id: _placesNewId(), o: org, v: 0, u: '', c: String(p0.c || ''), s: String(p0.s || ''), d: /^\d{4}-\d{2}-\d{2}$/.test(String(p0.d || '')) ? p0.d : '', p: '', f: '', n: '' };
   const opt = (val, label, on) => `<option value="${escapeHTML(val)}"${on ? ' selected' : ''}>${escapeHTML(label)}</option>`;
-  const me = _assignOpen(r ? 'Change planned job' : 'Plan a job');
+  const me = _assignOpen(r ? 'Change planned job' : 'Plan a job', r ? r.id : 'new');
   me.row = v;
   me.new = !r;
   me.people = x.people.map(p => p.u);   // V186: the ticks, by id (no class lookups: MAP rule 3's in-place edits find them so)
@@ -524,6 +587,10 @@ function assignEdit(id, pre) {
   };
   me.label = label;
   label();
+  // V194: what is in the boxes, to tell whether anything was typed.
+  const boxes = ['as-client', 'as-site', 'as-date', 'as-preset', 'as-first', 'as-note', 'as-who'].concat(r ? [] : me.people.map(u => 'as-first-' + u));
+  const now = () => JSON.stringify([boxes.map(k => (el(k) ? String(el(k).value || '') : '')), r ? [] : _assignPicked(me)]), was = now();
+  me.typed = () => now() !== was;
   if (r) el('as-who').addEventListener('change', label);
   else for (const u of me.people) { const b = el('as-who-' + u); if (b) b.addEventListener('change', () => _assignPickChanged(u)); }
   el('as-client').addEventListener('input', () => { el('as-sites').innerHTML = _assignOptions(_assignSites(org, el('as-client').value)); });
@@ -656,7 +723,7 @@ function assignCancelAsk() {
   const me = _assignSheet, v = me && me.row;
   if (!v || me.busy) return;
   const x = _assignOf(v.o);
-  me.close();
+  if (!me.dock) me.close();   // V194: beside the table it stays, in case they keep the job
   openConfirmSheet({
     title: 'Cancel this job?',
     message: `“${v.s}” comes off Planned jobs${v.u ? ` and ${v.u === _bizUid() ? 'your' : _assignName(x, v.u) + '’s'} phone` : ''}. If it’s already been started with no signal, the work is kept and it comes back here as started.`,
@@ -664,6 +731,7 @@ function assignCancelAsk() {
     onConfirm: () => _bizCall('assign_cancel', { o: v.o, entry: v.id }, 'You need a signal to cancel a job.').then((r) => {
       if (r === null) return assignListRead().then(() => false);
       x.rows = x.rows.filter(q => q.id !== v.id); x.stamp = '';
+      if (me.dock) me.close();
       assignPaint();
       showToast('Job cancelled');
       if (v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);

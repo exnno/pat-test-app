@@ -2388,6 +2388,7 @@ function renderRecentlyDeleted() {
     </header>`;
   const intro = `<p class="muted pm-note bin-intro">Jobs deleted from the cloud wait here for 30 days. Put one back and it&rsquo;s in the cloud again &mdash; and back on its engineer&rsquo;s phone at their next sync, if it&rsquo;s a recent job. After 30 days it&rsquo;s gone for good, with its photos.</p>`;
   const when = bl.at ? escapeHTML(new Date(bl.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
+  if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl, when);   // V194
   if (!bl.ok) {
     const body = bl.loading
       ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
@@ -2430,6 +2431,34 @@ function renderRecentlyDeleted() {
   return `<div class="screen bin-screen">${header}${intro}${checked}<div class="settings-section" id="bin-list">${cards}</div></div>`;
 }
 
+// V194: the same page with room for a table (office.js officeWide).
+function _binWideHTML(bl, when) {
+  const again = `<button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently deleted again">${icon('refresh-cw')} Refresh</button>`;
+  const head = officeHeadHTML('Recently deleted', `<p class="muted">Jobs deleted from the cloud wait here for 30 days, then go for good with their photos. One put back is in the cloud again, and back on its engineer’s phone at their next sync if it’s a recent job.</p>`, '',
+    { action: 'bin-back', words: bl.ret === 'cloudStorage' ? 'Cloud storage' : (bl.ret === 'sessions' ? 'Jobs' : 'Back') });
+  const page = (body) => `<div class="screen screen-wide bin-screen">${head}${body}</div>`;
+  if (!bl.ok) return page(bl.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
+    : `${bl.error ? `<p class="pm-note pm-error" id="bin-error">${escapeHTML(bl.error)}</p>` : ''}<button class="btn-secondary cloud-retry" data-action="bin-refresh">Try again</button>`);
+  const m = binModel(), rows = officeBinRows(m.rows), st = _officeState();
+  const checked = bl.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>' : `<p class="muted pm-note">Checked ${when} · ${again}</p>`;
+  const others = st.binOther ? `<button class="pm-look-link office-other" id="bin-others" data-action="bin-others">${st.binAll ? 'Hide the ones from your other businesses' : `Show ${st.binOther} more from your other businesses`}</button>` : '';
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const line = (r) => {
+    const n = escapeHTML(String(r.n)), role = (typeof syncBinRoleText === 'function') ? syncBinRoleText(r.byRole) : '';
+    const what = [pl(r.items, 'item'), r.fails ? `<span class="fail-text">${pl(r.fails, 'fail')}</span>` : '', r.photos ? pl(r.photos, 'photo') : '', r.certNo ? `Certificate ${escapeHTML(r.certNo)}` : ''].filter(Boolean).join(' · ');
+    return `<tr id="bin-row-${n}">
+        <td class="oj-date ob-job"><b>${escapeHTML(r.title)}</b><div class="oj-sub">${escapeHTML(r.client || 'No client')}${st.binAll && m.several && r.orgName ? ' · ' + escapeHTML(r.orgName) : ''}</div><div class="oj-sub">${what}</div><div class="oj-sub ob-fold">${escapeHTML(['Tested', r.date ? formatDate(r.date) : '', r.you ? 'by you' : (r.engineer ? 'by ' + r.engineer : '')].filter(Boolean).join(' '))}</div></td>
+        <td class="ob-when">${r.date ? escapeHTML(formatDate(r.date)) : ''}<div class="oj-sub">${r.you ? 'You' : escapeHTML(r.engineer || '')}</div></td>
+        <td class="ob-by">${r.byYou ? 'You' : escapeHTML(r.byName || 'Someone') + (role ? ` (${escapeHTML(role)})` : '')}<div class="oj-sub">${r.at ? escapeHTML(formatDate(r.at.slice(0, 10))) : ''}</div></td>
+        <td class="ob-left">${r.days === null ? '' : (r.days <= 1 ? '<span class="fail-text">Within a day</span>' : `${r.days} days`)}</td>
+        <td class="ob-act">${r.busy ? `<p class="pm-busy" role="status">${escapeHTML(r.busy)}</p>` : `<div class="ob-btns"><button class="btn-secondary bin-restore" data-action="bin-restore" data-arg="${n}" aria-label="Put back ${escapeHTML(r.title)}">Put back</button>
+          <button class="pm-look-link bin-forget" data-action="bin-forget" data-arg="${n}" aria-label="Delete ${escapeHTML(r.title)} now">Delete now…</button></div>`}</td>
+      </tr>`;
+  };
+  return page(checked + (rows.length ? `<table class="oj-table" id="bin-table">${officeThHTML([['oj-date ob-job', 'Job'], ['ob-when', 'Tested'], ['ob-by', 'Deleted by'], ['ob-left', 'Time left'], ['ob-act', '<span class="sr-only">Put back or delete</span>']])}<tbody>${rows.map(line).join('')}</tbody></table>`
+    : '<p class="muted pm-note" id="bin-empty">Nothing here.</p>') + others);
+}
+
 // The cloud search's partial refresh — the input itself is left alone.
 function refreshCloudListAreaOnly() {
   const wrap = document.getElementById('cloud-list-area');
@@ -2452,6 +2481,7 @@ function cloudBytesText(b) {
 
 function renderCloudStorage() {
   const cs = state.cloudStore || {};
+  if (!cs.selecting && typeof officeWide === 'function' && officeWide()) return _storeWideHTML(cs);   // V194 (ticking jobs uses the cards)
   if (cs.org) return renderCloudStorageBusiness(cs);   // V166
   const m = cloudStoreModel();
   const about = (b) => 'about ' + cloudBytesText(b || 0);
@@ -2533,6 +2563,36 @@ function renderCloudStorage() {
       ${top}
     </div>
     ${bar}`;
+}
+
+// V194: Cloud Storage with room for tables, a business's or your own. The same figures, the same
+// actions: your own has Select and Manage Photos; a business's jobs open beside it, look only.
+function _storeWideHTML(cs) {
+  const m = cloudStoreModel(), team = !!cs.org, when = cs.at ? escapeHTML(new Date(cs.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
+  const again = `<button class="pm-look-link" data-action="cs-refresh" aria-label="Read the cloud again">${icon('refresh-cw')} Refresh</button>`;
+  const sub = !cs.ok ? '' : `<p class="muted cs-checked" role="status">${cs.loading ? 'Reading the cloud…' : `Checked ${when} · ${again}`}</p>`;
+  const right = cs.ok && !team ? `<div class="office-links"><button class="pm-look-link" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>${m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>Select</button>` : ''}</div>` : '';
+  const head = officeHeadHTML('Cloud storage', sub, right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
+  const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this ${officeDevice()} is affected.</p>` : ''}` : '';
+  const page = (body) => `<div class="screen screen-wide cs-screen">${head}${cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : ''}${err}${body}</div>`;
+  if (!cs.ok) return page(cs.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
+    : ((typeof cloudStoreScopeOk === 'function' && !cloudStoreScopeOk()) ? '' : '<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>'));
+  const num = (n) => (n || 0).toLocaleString('en-GB'), size = (b) => escapeHTML(cloudBytesText(b || 0));
+  const fig = (b, words) => `<div class="td-fig"><b>${b}</b><span>${words}</span></div>`;
+  const figs = `<section class="td-figs cs-figs" id="cs-totals" aria-label="In the cloud">${fig(num(m.jobs.n), 'jobs, ' + size(m.jobs.bytes))}${fig(num(m.photos.n), 'photos, ' + size(m.photos.bytes))}${fig(size(m.total), 'in the cloud')}</section>
+    ${cs.capped ? `<p class="muted pm-note">Counted from the first ${SYNC_CLOUD_MAX.toLocaleString('en-GB')} jobs — there is more than this.</p>` : ''}`;
+  const look = state.cloudLook, open = look && look.panel ? look.key : '';
+  const people = team && m.people.length ? `<section id="cs-people"><h2 class="h2">People</h2><table class="oj-table">${officeThHTML([['oj-date cs-name', 'Name'], ['', 'Jobs'], ['', 'Photos'], ['', 'Space']])}<tbody>${m.people.map(p =>
+    `<tr><td class="oj-date cs-name"><b>${escapeHTML(p.you ? 'You' : p.name)}</b>${p.left ? '<div class="oj-sub">Left</div>' : ''}</td><td>${num(p.jobs)}</td><td>${num(p.photos)}</td><td>${size(p.total)}</td></tr>`).join('')}</tbody></table></section>` : '';
+  const line = (j) => {
+    const under = [j.client, team ? (j.who.you ? 'You' : j.who.name) + (j.who.left ? ' (left)' : '') : '', formatDate(j.date)].filter(Boolean).map(escapeHTML).join(' · ');
+    const on = j.onPhone ? `<div class="oj-sub">On this ${officeDevice()}</div>` : '', act = team ? ` data-action="cs-look" data-arg="${escapeHTML(j.key)}"` : '';
+    return `<tr class="${team ? 'oj-row' : ''}${team && j.key === open ? ' is-sel' : ''}"${act}><td class="oj-date cs-job">${team ? `<button class="oj-open"${act}>${escapeHTML(j.title)}</button>` : `<b>${escapeHTML(j.title)}</b>`}<div class="oj-sub">${under}</div>${on}</td><td>${num(j.photos)}</td><td>${size(j.total)}</td></tr>`;
+  };
+  const top = m.rows.length ? `<section id="cs-top"><h2 class="h2">Biggest jobs</h2><table class="oj-table">${officeThHTML([['oj-date cs-job', 'Job'], ['cs-n', 'Photos'], ['cs-n', 'Space']])}<tbody>${m.rows.map(line).join('')}</tbody></table>
+      <p class="muted pm-note">${team ? 'Click a job to look at it. Nothing in the business can be deleted from here.' : `Only jobs that aren’t on this ${officeDevice()} can be deleted here: Select, then Delete.`}</p></section>` : `<p class="muted pm-note">No jobs ${team ? 'in this business' : 'in the cloud'} yet.</p>`;
+  return page(`${figs}${officeSplitHTML(`<div class="cs-tables${people ? ' is-two' : ''}">${people}${top}</div>`)}
+    <p class="muted pm-note">Sizes are approximate. Photos are counted at full size.</p>${renderBinLineHTML('store')}`);
 }
 
 // V166 (2A 3A 4A): Cloud Storage for a BUSINESS — opened from the Cloud tab's line

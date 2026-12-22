@@ -466,12 +466,14 @@ function renderRetests() {
   const site = ui.site ? _retRow(org, ui.site) : null;
   const dialogs = st.edit ? ((st.edit.kind === 'places' && typeof _placesDialogHTML === 'function') ? _placesDialogHTML(org)
     : (typeof renderClientSiteDialogHTML === 'function' ? renderClientSiteDialogHTML() : '')) : '';
+  // V194: with a menu there is no Back to press, and the title is the other pages' (office.js).
+  const wide = typeof officeWide === 'function' && officeWide();
   return `<div class="screen screen-wide ret-screen">
-    <header class="header-row">
+    ${wide ? officeHeadHTML('Retests', '', `<button class="icon-btn" data-action="retests-refresh" aria-label="Read again">${icon('refresh-cw')}</button>`) : `<header class="header-row">
       <button class="icon-btn" data-action="retests-back" aria-label="Back">${icon('chevron-left')}</button>
       <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Retests</div>
       <button class="icon-btn" data-action="retests-refresh" aria-label="Read again">${icon('refresh-cw')}</button>
-    </header>
+    </header>`}
     ${picker}
     <div class="ret-wrap${site ? ' has-site' : ''}">
       <div class="ret-main">

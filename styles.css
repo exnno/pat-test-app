@@ -5226,3 +5226,39 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 .office-barred .office-links { margin: 12px 0 0; justify-content: flex-start; }
 @media (min-width: 700px) { .office-tab { font-size: 0.875rem; } .office-tab .ic { width: 24px; height: 24px; } }
 @media (max-width: 699px) { .office-jobs .office-search { flex-wrap: wrap; } .office-jobs .office-person { max-width: none; width: 100%; } }
+
+/* V194: Planned jobs, Certificates, Recently deleted and Cloud storage laid out wide. The tables are the Jobs table (.oj-*). */
+.office-head { align-items: flex-start; gap: 16px; }
+.office-head-btn { width: auto; flex: none; padding-left: 20px; padding-right: 20px; }
+.office-back { margin: 0 0 4px; width: auto; min-height: 44px; }
+.oj-h { display: block; padding: 12px 10px; color: var(--text-muted); font-size: 0.8125rem; font-weight: 600; }
+.oj-date .oj-h { padding-left: 0; }
+.oj-table b { font-weight: 600; }
+.oj-table .btn-secondary { width: auto; margin: 0; }
+#certs-table .oj-date { width: 8.5rem; } .oc-when { width: 8.2rem; }
+#bin-table .ob-job { width: auto; } .ob-when { width: 7.6rem; } .ob-by { width: 20%; } .ob-left { width: 6.4rem; } .ob-act { width: 15.5rem; }
+.ob-btns { display: flex; align-items: center; justify-content: flex-end; gap: 14px; white-space: nowrap; } .ob-btns .pm-look-link { width: auto; margin: 0; color: var(--fail-word, var(--fail)); }
+.screen-wide.bin-screen .pm-note { margin-bottom: 10px; }
+.cs-tables .oj-table .oj-date { width: auto; } .cs-tables .h2 { margin: 0 0 8px; } .cs-tables section { margin: 0 0 16px; min-width: 0; }
+.cs-name { width: 34%; } .cs-n { width: 5.6rem; }
+.td-figs.cs-figs { grid-template-columns: repeat(3, 1fr); }
+.office-warn { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft-bg); color: var(--warn-soft-text); font-size: 0.875rem; font-weight: 500; }
+/* The sheet that sits beside the list: its own markup, without what makes it a sheet. */
+.office-dock .bulk-sheet-handle, .office-dock .fail-close-spacer { display: none; }
+.office-dock .bulk-sheet-title { flex: 1; min-width: 0; text-align: left; font-size: 1.25rem; overflow-wrap: anywhere; }
+.office-dock .sheet-scroll { overflow: visible; max-height: none; }
+.office-dock .sheet-pin { position: sticky; bottom: -16px; margin: 0 -16px -16px; padding: 12px 16px 16px; background: var(--card-bg); border-top: 1px solid var(--row-separator); }
+@media (min-width: 1360px) { .oj-wrap:not(.has-look) .cs-tables.is-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; } }
+@media (max-width: 1359px) { .oj-wrap.has-look .oc-when { display: none; } }
+@media (max-width: 999px) { .office-dock .sheet-pin { bottom: calc(-24px - env(safe-area-inset-bottom)); margin-bottom: calc(-24px - env(safe-area-inset-bottom)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .ob-by { width: 18%; } .ob-act { width: 9rem; } .ob-btns { flex-direction: column; align-items: stretch; gap: 0; } }
+/* Beside the list the buttons at its foot stay in sight, on a laptop too. */
+@media (min-width: 1000px) { .office-dock-slot { max-height: calc(100vh - 168px); } }
+.ob-fold { display: none; }
+/* Larger text with little room: what was tested goes under the name. */
+@media (max-width: 999px) {
+  html.ts-larger .oc-when, html.ts-larger #certs-table .oj-who, html.ts-larger .ob-when { display: none; }
+  html.ts-larger #certs-table .oj-fold, html.ts-larger .ob-fold { display: block; }
+  html.ts-larger .ob-left { width: 5rem; } html.ts-larger #certs-table .oj-status { width: 32%; }
+}
+@media (min-width: 1000px) and (max-width: 1199px) { html.ts-larger .ob-when { display: none; } html.ts-larger .ob-fold { display: block; } html.ts-larger .office-dock-slot { max-height: none; } html.ts-larger .oc-when { display: none; } html.ts-larger .ob-act { width: 9.5rem; } html.ts-larger .ob-btns { flex-direction: column; align-items: stretch; gap: 0; } }

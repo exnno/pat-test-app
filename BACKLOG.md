@@ -50,10 +50,25 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V194
+V194 = the office's other pages laid out wide (R101 8A): office.js (the dock, officeWide), assign.js, certs.js, render-review.js, retests.js (heading).
+No SQL, no new script, no storage. Harness 139 + M3559–M3623.
+**Next: V195 — Business (People), Clients and sites, Rules and setup, Settings and the pop-ups laid out for a computer (R101 8A; drawn and approved).** Model: Opus.
+Then V196 the testing screen on tablets (its own short round first); V197 history; V198 shared testers; V199 certificate styles; V200 PATGuard
+import; V201 lifetime stats.
+
+### V194 residuals (known, accepted)
+- The headings of the new tables don't sort (as drawn); the Jobs table's do.
+- A job opened from a certificate is a sheet over the page, so the certificate stays beside the table. Today's is still a sheet too: V195.
+- That sheet's button still says "Open on this phone" on a computer: the pop-ups' wording is V195.
+- Ticking jobs in Cloud storage (Select) uses the cards, as on Jobs.
+- The number on the Recently deleted line counts every business's; the page shows the picked one's first.
+- Changing business from the menu still goes to Jobs, not the page you were on (V192).
+
 ### Next after V193
 V193 = the Today page (R101 4, 9B, 10A): today.js (new), the bar and More (office.js), jobsBanners (render-core.js), HOME_VIEWS (config.js); SQL
 v193-today.sql (T1–T5). Harness 138 + M3497–M3558.
-**Next: V194 — Planned jobs, Certificates, Recently deleted, Cloud storage laid out wide (R101 8A; the screens are drawn and approved).** Model: Opus.
+**(Done, V194:) Planned jobs, Certificates, Recently deleted, Cloud storage laid out wide.**
 Then V195 Business, Settings, pop-ups; V196 the testing screen on tablets (its own short round first); V197 history; V198 shared testers; V199
 certificate styles; V200 PATGuard import; V201 lifetime stats.
 

@@ -1,4 +1,4 @@
-# PATGo — Code Map (V193)
+# PATGo — Code Map (V194)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2354,7 +2354,7 @@ jobs are ticked, whatever they are on now). ⚠ Nothing is read again after one 
 the look, the lists (settings-actions.js `cloudRowsTake`) and certs.js (`certsTake`) right from combine_save's answer; `on: false`
 on a job there = it stays on a newer certificate.
 
-### certs.js (~385 ln) — the Certificates page — NEW V184 — OPTIONAL SUBSYSTEM
+### certs.js (~430 ln) — the Certificates page — NEW V184 — OPTIONAL SUBSYSTEM
 View 'certificates' (render-core.js routes it, `certsMay` first, else the Jobs screen); the line in the Cloud tab is `certsLineHTML`
 (render-review.js renderCloudJobsHTML); dispatch certs-open / -back / -refresh / -tap / -more, input certs-search, change certs-scope.
 `certsModel()` works it all out: ordinary certificates from the Cloud tab's own lists (state.cloudJobs) with this phone's jobs laid
@@ -2367,7 +2367,7 @@ settings-actions.js cloudScope*, cloudJobsLoad, `_cloudLookStart`, cloudLookFixS
 combine.js `_combineCall`, `combineAgain`. SQL v184-certificates-page.sql (certs_combined; combine_save RE-MADE).
 Harness 129; M3026–M3087.
 
-### assign.js (~670 ln) — the office gives out jobs — NEW V185 (V186: several at once, site groups) — OPTIONAL SUBSYSTEM
+### assign.js (~745 ln) — the office gives out jobs — NEW V185 (V186: several at once, site groups) — OPTIONAL SUBSYSTEM
 Two halves: Jobs for you (the engineer: `assignGroupHTML`, `assignLook`, `assignStart`) and Planned jobs (the office: view
 `plannedJobs`, `assignOpen`, `assignEdit`, `assignSave`). Opened from the Cloud tab (`assignLineHTML`).
 ⚠ A planned job is a cloud row (`assigned_jobs`), NOT a job, until Start makes one under the row's id. `sess.given` marks it; until
@@ -2424,7 +2424,7 @@ waits for "the Jobs list" to be quiet (boot.js update, business.js lines, plan.j
 - The phone's button: `todayLineHTML` in render-review.js `renderCloudPagesHTML` (with it, the Cloud tab's page links are drawn as buttons).
 Harness 138. CSS: the V193 block.
 
-### office.js (~560 ln) — the office layout — NEW V192 — OPTIONAL SUBSYSTEM
+### office.js (~700 ln) — the office layout — NEW V192 — OPTIONAL SUBSYSTEM
 R101. For whoever RUNS a business, by the room on screen (`officeLevel()`: 'full' >= 1000 wide / 'mid' >= 700x600 / 'phone' V193, only for `officeOnly()` / ''). One page of its own, More (view 'officeMore', V193):
 otherwise it frames the pages there are. 'mid' and 'phone' have the bar along the bottom (`officeBarHTML`), not on OFFICE_UNFRAMED or while ticking. render-core.js calls `officeBeforeRender` (tab, business, reads) → `officeFrameHTML` (the menu) → `officeAfterRender`
 (fills the open job). NEVER framed: OFFICE_UNFRAMED (entry, overview, editSession, tour).
@@ -2438,7 +2438,15 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
 - The open job: state.cloudLook with `panel: true`, body = render-review.js renderCloudLookBody, taps = `cloudLookBodyClick` (shared with the
   sheet). `officeTakesLook` says table or sheet; a look with `from` (another page's) keeps its sheet. Leaving the page closes it.
 - "On this phone / tablet / computer": `officeDevice()`.
-CSS: styles.css, the V192 block at the end. Harness 137 (window.innerWidth is 390 by default, so every other group sees a phone).
+- V194 — the other pages, wide: a page asks `officeWide()` ('full' / 'mid', never the testing screens) and draws itself in its OWN file: assign.js
+  `_assignTableHTML`, certs.js `_certsTableHTML`, render-review.js `_binWideHTML` / `_storeWideHTML`, retests.js (its heading only). Shared:
+  `officeHeadHTML`, `officeThHTML`, `officeSplitHTML`, the `.oj-*` table styles (the fold and width rules come with them).
+- V194 — the dock: a sheet drawn beside the list (`officeDockOpen`, _dock = { view, key, label, el, backdrop, me, drop, dirty }). Its live element
+  is MOVED into #office-dock-slot after every render, so its inputs survive (MAP rule 3 doesn't bite there). ⚠ It is NOT `.bulk-sheet`, so the "is a
+  sheet open" checks don't see it: a repaint under it is fine. ⚠ Anything new that replaces it or leaves the page goes through `officeDockLeave`
+  (asks when `dirty()`); one that is closed by the program calls the sheet's own `me.close`. No room now → it turns back into the sheet.
+  A look goes in the same place for OFFICE_LOOK_VIEWS (Planned jobs, Cloud storage); never both.
+CSS: styles.css, the V192 block at the end, then V194's. Harness 137, 139 (window.innerWidth is 390 by default, so every other group sees a phone).
 
 ### retests.js (~900 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
 R97 18A–23A, R99 1A–7A. View 'retests' (render-core.js routes it, `retestsMay` first, else the Jobs screen); the line in the Cloud tab is

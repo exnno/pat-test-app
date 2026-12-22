@@ -8,6 +8,17 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The office's other pages, wide (V194)
+Peter, 22 Dec — R101 (8A). On a computer or a tablet, for whoever runs a business. Phones, Engineers and the testing screen are unchanged.
+
+- **Planned jobs:** a table — planned for, site, engineer, status. Nobody on it first, then the soonest, then what has been started. Show All, To assign, Not started or Started. A date that has passed is amber and says so. Click one and the plan opens beside the table; Plan a job opens there too. A started one opens as the job so far.
+- **Nothing typed is lost by accident:** with something typed and not saved, another row, the menu, another business, Esc or the cross asks first. Making the window narrow turns the panel into the phone's sheet with the words still in it.
+- **Certificates:** a table — number, site, dates tested, engineer, and Sent / Changed since / May have changed / Combined. The open one's details, what has changed, its jobs and Make it again are beside it. Search is as before.
+- **Recently deleted:** a table — the job, when and by whom it was tested, who deleted it, how long is left, Put back and Delete now. The business picked in the menu; those of other businesses are one tap away.
+- **Cloud storage:** jobs, photos and the total across the top; people and the biggest jobs in tables. A business's biggest job opens beside them, look only. Your own has Select and Manage Photos.
+- **Retests** has the same heading as the rest.
+- **A small tablet with Larger text** folds the dates and the engineer under the site.
+
 ## Today (V193)
 Peter, 22 Dec — R101 (4, 9B, 10A). What is going on, for whoever runs a business.
 

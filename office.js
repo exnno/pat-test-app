@@ -1,5 +1,5 @@
 /*!
- * PATGo PWA — the office layout (V192, V193, R101)
+ * PATGo PWA — the office layout (V192–V194, R101)
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
@@ -24,6 +24,10 @@
 // job's Overview, Job settings) are never framed: they use the whole screen.
 // render() asks officeBeforeRender() first, officeFrameHTML() for the page, and
 // officeAfterRender() last. The pages inside are the ones the phone has.
+//
+// V194: a page with room draws itself wide. It asks officeWide(); its table uses the Jobs
+// table's own look (.oj-*), officeSplitHTML() puts what is open beside it, and a sheet that
+// would come up from the bottom sits there instead: officeDockOpen().
 
 const OFFICE_FULL_W = 1000;
 const OFFICE_MID_W = 700;
@@ -93,8 +97,11 @@ function officeTests() {
 
 function officeOrgPick(id) {
   if (!officeOrgs().some(b => b.id === id)) return;
+  officeDockLeave(() => _officeOrgPick(id));   // V194: before anything changes, or a half-typed plan would be left beside another business's list
+}
+function _officeOrgPick(id) {
   const st = _officeState();
-  st.org = id; st.rows = OFFICE_ROWS; st.choosing = false;
+  st.org = id; st.rows = OFFICE_ROWS; st.choosing = false; st.binAll = false;
   try { localStorage.setItem(OFFICE_KEY, JSON.stringify({ u: st.uid, org: id })); } catch (e) { /* no room: this visit only */ }
   if (state.cloudLook) cloudLookClose();
   officeGo(/^(today|officeMore)$/.test(state.view) ? officeAt() : 'jobs');
@@ -140,6 +147,7 @@ function officeKey(e) {
   if (!e || e.key !== 'Escape' || !officeLevel()) return false;
   if (document.querySelector('.bulk-sheet, .fail-sheet, .modal-backdrop')) return false;
   if (_officeState().choosing) { officeChoose(); return true; }
+  if (_dock) { officeDockClose(); return true; }   // V194
   if (state.cloudLook && state.cloudLook.panel) { officeLookClose(); return true; }
   return false;
 }
@@ -152,6 +160,7 @@ function officeBeforeRender() {
   // The job beside the table keeps its place through a repaint.
   const side = (typeof document !== 'undefined') ? document.getElementById('office-side') : null;
   st.lookTop = side ? (side.scrollTop || 0) : 0;
+  _officeDockBefore();   // V194
   if (!st.started && officeOrgs().length) {
     st.started = true;
     // 4: a computer opens on Today (V193), and so does any device of somebody who only does
@@ -178,6 +187,7 @@ function officeBeforeRender() {
   }
   const look = state.cloudLook;
   if (look && look.panel && !officeTakesLook(look)) cloudLookClose();   // moved on, or no room for it now
+  _officeDockSettle();   // V194: the same for a sheet beside the list
   if (lv && officeJobsShown()) {
     const s = cloudScopeStatus();
     if (!s.ok && !s.loading && !s.error) setTimeout(() => { if (officeJobsShown()) cloudJobsLoad(false); }, 0);
@@ -196,6 +206,7 @@ function officeFrameHTML(html) {
 function officeAfterRender() {
   document.body.classList.toggle('office-on', _officeFramed());
   document.body.classList.toggle('office-bar-on', _officeOn() && !_officeFramed());
+  _officeDockAfter();   // V194
   const look = state.cloudLook;
   if (!look || !look.panel) return;
   const body = document.getElementById('cloud-look-body');
@@ -348,7 +359,7 @@ function officeChoose() { const st = _officeState(); st.choosing = !st.choosing;
 
 // Everything in the menu. A page with unsaved changes asks first, as its Back does.
 function officeGo(key) {
-  unsavedLeave(() => _officeGo(key), () => _officeGo(key));
+  officeDockLeave(() => unsavedLeave(() => _officeGo(key), () => _officeGo(key)));   // V194: the plan being typed asks too
 }
 function _officeGo(key) {
   if (key !== 'jobs' && key !== 'more' && !officeMay(key)) return;
@@ -528,19 +539,121 @@ function officeJobsHTML(top) {
     </div>`;
 }
 // The list with the open job beside it ('full'), or over it ('mid' and a narrow 'full').
+// V194: or the page's own sheet (officeDockOpen) — never both.
 function officeSplitHTML(main) {
-  const look = state.cloudLook, on = !!(look && look.panel);
-  return `<div class="oj-wrap${on ? ' has-look' : ''}"><div class="oj-main">${main}</div>${on ? `<div class="oj-backdrop" data-action="office-look-close"></div>${officeLookHTML(look)}` : ''}</div>`;
+  const look = state.cloudLook, dock = _dock && _dock.view === state.view, on = dock || !!(look && look.panel);
+  const side = dock ? `<div class="oj-backdrop" data-action="office-dock-close"></div><aside class="oj-side office-dock-slot" id="office-dock-slot" aria-label="${escapeHTML(_dock.label || 'Details')}"></aside>`
+    : (on ? `<div class="oj-backdrop" data-action="office-look-close"></div>${officeLookHTML(look)}` : '');
+  return `<div class="oj-wrap${on ? ' has-look' : ''}"><div class="oj-main">${main}</div>${side}</div>`;
+}
+
+// ---- V194: the other pages, wide -----------------------------------------------------------------
+
+// Room for a table: the menu down the side, or a tablet held upright. Not a phone, whoever's it is.
+function officeWide() { return _officeOn() && /^(full|mid)$/.test(_officeState().level); }
+// The top of a wide page. `back`: where it was opened from, for a page the menu has no line for.
+function officeHeadHTML(title, sub, right, back) {
+  return `${back ? `<button class="pm-look-link office-back" data-action="${back.action}">${icon('chevron-left')} ${escapeHTML(back.words)}</button>` : ''}
+    <header class="header office-head"><div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">${escapeHTML(title)}</h1>${sub || ''}</div>${right || ''}</header>
+    ${officeChooserBarHTML()}`;
+}
+function officeThHTML(cols) { return `<thead><tr>${cols.map(([cls, words]) => `<th scope="col" class="${cls}"><span class="oj-h">${words}</span></th>`).join('')}</tr></thead>`; }
+
+// A sheet beside the list. The sheet's own element is what is shown — moved into the page, and
+// moved again into each new drawing of it — so a repaint never loses what has been typed in it.
+// { view, key: the row it is for, label, el, backdrop, me: the sheet's own record, drop: shut it,
+//   dirty: () => something typed and not saved }
+let _dock = null;
+function officeDocks(view) { return state.view === view && officeWide(); }
+function officeDockKey(view) { return (_dock && _dock.view === view) ? _dock.key : ''; }
+function officeDockOpen(d) {
+  _officeDockDrop();
+  if (state.cloudLook && state.cloudLook.panel) cloudLookClose();
+  d.el.classList.remove('bulk-sheet');
+  d.el.classList.add('office-dock');
+  d.el.style.zIndex = '';
+  d.el.setAttribute('role', 'group');
+  d.el.removeAttribute('aria-modal');
+  _dock = d;
+  render();
+}
+// The sheet shutting itself: saved, cancelled, or its own cross.
+function officeDockShut(d) {
+  if (_dock !== d) return;
+  _dock = null;
+  render();
+}
+function _officeDockDrop() { const d = _dock; _dock = null; if (d) d.drop(); }
+// Anything that would take its place asks first when something has been typed. `then` repaints.
+function officeDockLeave(then) {
+  const d = _dock;
+  let typed = false;
+  try { typed = !!(d && d.dirty && d.dirty()); } catch (e) { typed = true; }
+  const go = () => { if (_dock === d) _officeDockDrop(); then(); };
+  if (!typed) { go(); return; }
+  openConfirmSheet({ title: 'Leave without saving?', message: 'What you typed here hasn’t been saved.', confirmLabel: 'Leave it', cancelLabel: 'Keep editing', onConfirm: go });
+}
+function officeDockClose() { if (_dock) officeDockLeave(() => render()); }
+
+// Recently deleted holds every business's; the chooser's comes first, the rest one tap away.
+function officeBinRows(rows) {
+  const st = _officeState(), org = officeOrg(), own = rows.filter(r => !r.org || r.org === org);
+  st.binOther = rows.length - own.length;
+  return st.binAll ? rows : own;
+}
+function officeBinToggle() { const st = _officeState(); st.binAll = !st.binAll; render(); }
+
+function _officeDockBefore() {
+  const d = _dock, slot = d ? document.getElementById('office-dock-slot') : null, a = d ? document.activeElement : null;
+  if (!d) return;
+  if (slot) d.top = slot.scrollTop || 0;
+  d.at = null;
+  if (a && typeof d.el.contains === 'function' && d.el.contains(a)) {
+    d.at = { el: a };
+    try { d.at.from = a.selectionStart; d.at.to = a.selectionEnd; } catch (e) { /* a date box has no place to keep */ }
+  }
+}
+// Gone to another page: shut. Same page with no room now (a window made narrow): it becomes the
+// sheet it would have been, with everything typed still in it.
+function _officeDockSettle() {
+  const d = _dock;
+  if (!d) return;
+  if (d.view !== state.view) { _officeDockDrop(); return; }
+  if (officeWide()) return;
+  _dock = null;
+  d.me.dock = null;
+  d.el.classList.remove('office-dock');
+  d.el.classList.add('bulk-sheet');
+  d.el.style.zIndex = '301';
+  d.el.setAttribute('role', 'dialog');
+  d.el.setAttribute('aria-modal', 'true');
+  document.body.appendChild(d.backdrop);
+  document.body.appendChild(d.el);
+}
+function _officeDockAfter() {
+  const d = _dock;
+  if (!d) return;
+  const slot = document.getElementById('office-dock-slot');
+  if (!slot) { _officeDockDrop(); return; }   // the page wasn't drawn after all
+  slot.appendChild(d.el);
+  slot.scrollTop = d.top || 0;
+  if (d.at) {
+    try { d.at.el.focus({ preventScroll: true }); if (typeof d.at.from === 'number') d.at.el.setSelectionRange(d.at.from, d.at.to); } catch (e) { /* it keeps its words */ }
+    d.at = null;
+  }
 }
 
 // ---- the open job, beside the table --------------------------------------------------------------
 // The look-only job (settings-actions.js _cloudLookStart) with the sheet's own body
 // (render-review.js renderCloudLookBody) — the same buttons, the same rules. Only a job opened
-// from the table: a look from any other page keeps its sheet.
+// from the Jobs table, or (V194) from Planned jobs or Cloud Storage: any other keeps its sheet.
+const OFFICE_LOOK_VIEWS = { planned: 'plannedJobs', store: 'cloudStorage' };
 function officeTakesLook(look) {
-  return !!look && !look.from && officeTableOn();
+  if (!look) return false;
+  return look.from ? (OFFICE_LOOK_VIEWS[look.from] === state.view && officeWide()) : officeTableOn();
 }
 function officeLookShow(look) {
+  _officeDockDrop();   // V194
   look.panel = true;
   look.fresh = true;
   render();

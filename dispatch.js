@@ -294,6 +294,7 @@ registerActions({
   'assign-back':        () => assignBack(),
   'assign-refresh':     () => assignListRead(),
   'assign-edit':        (arg) => assignEdit(arg),
+  'assign-filter':      (arg) => assignFilter(arg),   // V194
   'assign-look':        (arg) => assignLook(arg),
   'also-open':          (arg) => { if (typeof alsoOpen === 'function') alsoOpen(arg); },   // V187
   'assign-job':         (arg) => assignJobLook(arg),   // V185.2
@@ -1233,6 +1234,8 @@ registerActions({
   'office-more': () => { if (typeof officeMoreRows === 'function') officeMoreRows(); },
   'office-filter': (arg) => { if (typeof officeFilter === 'function') officeFilter(arg); },
   'office-mine': () => { if (typeof officeMineToggle === 'function') officeMineToggle(); },
+  'office-dock-close': () => { if (typeof officeDockClose === 'function') officeDockClose(); },   // V194
+  'bin-others': () => { if (typeof officeBinToggle === 'function') officeBinToggle(); },   // V194
   'office-look-close': () => { if (typeof officeLookClose === 'function') officeLookClose(); },
   'office-look-bring': () => { if (typeof officeLookBring === 'function') officeLookBring(); },
   // V193: the Today page (today.js, optional)

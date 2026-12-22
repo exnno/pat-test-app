@@ -305,7 +305,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>See what’s going on today.</strong> If you run a business, PATGo on a computer now opens on Today: who is testing and where, what’s been done, what’s waiting for you and what’s coming up. On your phone it’s a button under In the cloud. The testing screen hasn’t changed.</li>
+        <li><strong>More room on a computer.</strong> If you run a business, Planned jobs, Certificates, Recently deleted and Cloud storage now fill the screen as tables, and what you click opens beside the list instead of over it. A tablet gets them too. Phones and the testing screen haven’t changed.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
