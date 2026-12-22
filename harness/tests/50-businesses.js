@@ -140,6 +140,8 @@ module.exports = async function () {
       // V172: + who deleted a job into Recently deleted (doc fields — no column).
       "const _SYNC_JOB_LIST_COLS = 'id,fp,deleted,updated_at,org:org_id,' + _SYNC_JOB_PICKS + ',' + _SYNC_JOB_BIN_PICKS;",
       'if (biz) row.org_id = biz;',
+      // V192: your own cloud list READS whose each job is, for somebody in several businesses.
+      "const many = (typeof businessList === 'function' && businessList().length > 1) ? ',org:org_id' : '';",
       // V164: the business view READS by business (a look, never a write) and the
       // look-only job checks the row is still in that business.
       "let q = client.from('sessions').select(_SYNC_BIZ_JOB_COLS).eq('org_id', res.org).eq('deleted', false);",

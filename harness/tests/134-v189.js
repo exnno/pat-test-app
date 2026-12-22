@@ -291,7 +291,7 @@ module.exports = async function () {
     t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'index.html and the precache list agree');
     t.includes(read('tidy.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'tidy.js: copyright');
     const help = read('render-help.js');
-    t.includes(help, 'Settings &rarr; Clients can tidy up a client or site typed two ways', 'About: V189’s line');
+    t.excludes(help, 'Settings &rarr; Clients can tidy up a client or site typed two ways', 'About: V189’s line rolled off (V192)');
 
     // optional: without tidy.js the Clients page is V188's
     const app = mine();

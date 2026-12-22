@@ -333,15 +333,8 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 136f */
-  await t.group('136f — release V191: no new script; What’s new; About; “Repeat site” everywhere', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V191V191', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const sw = read('sw.js'), idx = read('index.html');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v191';", 'cache key pat-v191');
-    t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'index.html and the precache list agree');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Retests on your phone.</strong>', '…this one'); t.includes(copy, 'due this month and due next month.</li>', '…to its end');
+  await t.group('136f — V191: its About line; “Repeat site” everywhere (V192: the release checks → 137g)', async () => {
     const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V191', 'V190', 'V189']), 'About: three versions');
     t.includes(help, 'The Retests list works from your phone.', 'About: V191’s line');
     for (const f of ['clients.js', 'places.js', 'tidy.js', 'sync.js', 'retests.js', 'render-settings.js']) {
       const said = read(f).split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/^ {3}V191 \(R100/.test(l)).join('\n');

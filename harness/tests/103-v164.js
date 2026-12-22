@@ -122,6 +122,7 @@ function query(rows, qs) {
         if (deep) { const x = r.doc && r.doc[deep[2]] ? r.doc[deep[2]][deep[3]] : undefined; o[deep[1]] = (x === undefined || x === null) ? null : String(x); }
         else if (/^\w+:doc->\w+$/.test(c)) { const [k, f] = c.split(':doc->'); o[k] = (r.doc && r.doc[f] !== undefined) ? r.doc[f] : null; }   // V184: json, not text
         else if (m) { const x = r.doc ? r.doc[m[2]] : undefined; o[m[1]] = (x === undefined || x === null) ? null : String(x); }
+        else if (/^\w+:\w+$/.test(c)) { const [k, f] = c.split(':'); o[k] = r[f]; }   // V192: a renamed column (org:org_id)
         else if (c === 'n_items') o[c] = items.length;
         else if (c === 'n_fails') o[c] = items.filter(i => i && i.result === 'fail').length;
         else o[c] = r[c];
