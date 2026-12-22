@@ -6,7 +6,7 @@
      138d  where PATGo opens; the bar; More; somebody who only does office work.
      138e  a phone's button in the Cloud tab; taps from Today go to the right place, filtered.
      138f  painted in place; the banners; certificates with no number.
-     138g  release V193; without today.js; the SQL in step.
+     138g  V193's script, SQL and About line; without today.js; the SQL in step.
    ⚠ CANNOT PROVE: how it looks (headless Chrome, 320–1500, did) or the database's own rules
    (a real Postgres 16: both load paths, 25 scenario checks each way, 22 broken copies caught). */
 'use strict';
@@ -263,13 +263,10 @@ async function runToday() {
     t.includes(read('session.js'), "if (HOME_VIEWS.indexOf(v) !== -1 && typeof _bizDepTellSoon", 'arriving on Today tells of a business left');
   });
 
-  await t.group('138g — release V193: one new script, one SQL file; What’s new; About; without today.js', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V193V193', 'APP_VERSION, and What’s new rolled (a feature release)');
+  await t.group('138g — V193: one new script, one SQL file; its About line; without today.js (V194: the release checks → 139g)', async () => {
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`), help = read('render-help.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v193';", 'cache key pat-v193'); t.includes(sw, "  './today.js',", 'today.js precached'); t.ok(at('today.js') > at('office.js') && at('today.js') < at('dispatch.js'), 'loaded after office.js, before dispatch.js');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>See what’s going on today.</strong>', '…this one'); t.includes(copy, 'The testing screen hasn’t changed.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V193', 'V192', 'V191']), 'About: three versions'); t.includes(help, 'A Today page for whoever runs a business.', 'About: V193’s line'); t.includes(help, 'The Retests list works from your phone.', '…and V191’s');
+    t.includes(sw, "  './today.js',", 'today.js precached'); t.ok(at('today.js') > at('office.js') && at('today.js') < at('dispatch.js'), 'loaded after office.js, before dispatch.js');
+    t.includes(help, 'A Today page for whoever runs a business.', 'About: V193’s line');
 
     const file = read('supabase/v193-today.sql'), a = file.indexOf('-- ================================================================ V193'), end = '-- ================================================================ end V193', block = file.slice(a, file.indexOf(end) + end.length);
     t.ok(block.length > 6000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section');

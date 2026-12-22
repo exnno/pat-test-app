@@ -333,9 +333,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 136f */
-  await t.group('136f — V191: its About line; “Repeat site” everywhere (V192: the release checks → 137g)', async () => {
-    const help = read('render-help.js');
-    t.includes(help, 'The Retests list works from your phone.', 'About: V191’s line');
+  await t.group('136f — V191: “Repeat site” everywhere (V192: the release checks → 137g)', async () => {
     for (const f of ['clients.js', 'places.js', 'tidy.js', 'sync.js', 'retests.js', 'render-settings.js']) {
       const said = read(f).split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/^ {3}V191 \(R100/.test(l)).join('\n');
       t.excludes(said, 'egular customer', f + ': the old name isn’t on screen');
