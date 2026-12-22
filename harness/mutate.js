@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V191';",   // V190: re-aimed.
+    from: "const APP_VERSION = 'V192';",   // V192: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V189</strong> &middot; December 2026</p>',   // V190: re-aimed.
+    from: '        <p><strong>V190</strong> &middot; December 2026</p>',   // V192: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 95e)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 137h)',
   },
 
   {
@@ -3193,7 +3193,7 @@ const MUTATIONS = [
   {
     name: "M434 (V91, re-anchored V93) the cloud list downloads the jobs",
     file: "sync.js",
-    from: "client.from('sessions').select(_SYNC_CLOUD_JOB_COLS)",
+    from: "client.from('sessions').select(_SYNC_CLOUD_JOB_COLS + many)",
     to:   "client.from('sessions').select('id,doc,' + _SYNC_CLOUD_JOB_COLS)",
     why:  "R17: names only until a job is brought down (28g, 30f)",
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Retests on your phone.</strong>",   // V191: re-aimed.
+    from: "<li><strong>A proper layout on a computer.</strong>",   // V192: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (135f)",
+    why:  "11A: the welcome says plainly what changed on screen (137h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V191';",   // V191: re-aimed.
+    from: "const WELCOME_VERSION = 'V192';",   // V192: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (135f)",
+    why:  "What's new is rolled on a feature release (137h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "due this month and due next month.</li>",   // V191: re-aimed.
+    from: "Phones and the testing screen haven’t changed.</li>",   // V192: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (135f)",
+    why:  "one line (137h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Settings &rarr; Clients can tidy up a client or site typed two ways",   // V191: re-aimed at V189's, the oldest now.
+    from: "The Cloud tab has a Retests page for the Owner, a Team leader or the Office",   // V192: re-aimed at V190's, the oldest now (135f).
     to:   "Better",
-    why:  "the About page keeps the last three versions' lines (133f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v191';",   // V191: re-aimed (136f). V190: (135f). V189: (134f).
+    from: "const CACHE_VERSION = 'pat-v192';",   // V192: re-aimed (137h). V191: (136f). V190: (135f). V189: (134f).
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (135f)",
+    why:  "a release needs its cache bump or phones never get it (137h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -14549,8 +14549,8 @@ const MUTATIONS = [
   {
     name: "M2057 (V165) Show photos isn't wired",
     file: "render-review.js",
-    from: "    if (act === 'photos' && typeof cloudLookPhotosShow === 'function') cloudLookPhotosShow();",
-    to:   "    if (false) cloudLookPhotosShow();",
+    from: "  if (act === 'photos' && typeof cloudLookPhotosShow === 'function') cloudLookPhotosShow();",
+    to:   "  if (false) cloudLookPhotosShow();",
     why:  "2A: the button works through the sheet's own listener (104c)",
   },
   {
@@ -15914,7 +15914,7 @@ const MUTATIONS = [
   {
     name: "M2251 (V171) the sheet's cert button not wired",
     file: "render-review.js",
-    from: "    else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171\n",
+    from: "  else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171\n",
     to:   "",
     why:  "the sheet's listener reaches it (112a)",
   },
@@ -16201,7 +16201,7 @@ const MUTATIONS = [
   {
     name: "M2292 (V171) the chips filter Your jobs",
     file: "settings-actions.js",
-    from: "  const lockf = scope !== 'mine' ? (cj.lockf || '') : '';",
+    from: "  const lockf = (scope !== 'mine' || (typeof officeTableOn === 'function' && officeTableOn() && officeLevel() === 'full')) ? (cj.lockf || '') : '';",
     to:   "  const lockf = cj.lockf || '';",
     why:  "Your jobs: no filter (112f)",
   },
@@ -16542,7 +16542,7 @@ const MUTATIONS = [
   {
     name: "M2340 (V172) the Delete tap goes nowhere",
     file: "render-review.js",
-    from: "    else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172",
+    from: "  else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172",
     to:   "",
     why:  "V172 — 114d",
   },
@@ -21545,7 +21545,7 @@ const MUTATIONS = [
   {
     name: "M3056 (V184) another account sees what is held",
     file: "certs.js",
-    from: "(cj.uid === me ? cj.jobs : [])",
+    from: "(cj.uid === me ? (typeof officeMine === 'function' ? officeMine(cj.jobs || []) : cj.jobs) : [])",
     to:   "(cj.jobs)",
     why:  "V184 — R93 (129c)",
   },
@@ -24179,6 +24179,462 @@ const MUTATIONS = [
     from: "title=\"Repeat site${",
     to:   "title=\"Regular customer${",
     why:  "V191 — R100 (136f)",
+  },
+  // ---- V192 (R101): the office layout. Group 137 + M3432–M3496. ----
+  {
+    name: "M3432 (V192) a wide phone on its side gets the menu",
+    file: "office.js",
+    from: "  if (w < OFFICE_FULL_W && h < OFFICE_MID_H) return '';\n",
+    to:   "",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3433 (V192) full starts too narrow",
+    file: "office.js",
+    from: "const OFFICE_FULL_W = 1000;",
+    to:   "const OFFICE_FULL_W = 900;",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3434 (V192) an Engineer gets the office layout",
+    file: "office.js",
+    from: "const OFFICE_ROLES = ['owner', 'team_leader', 'office'];",
+    to:   "const OFFICE_ROLES = ['owner', 'team_leader', 'office', 'engineer'];",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3435 (V192) the layout stays once signed out",
+    file: "office.js",
+    from: "  if (typeof syncActive !== 'function' || !syncActive()) return [];",
+    to:   "",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3436 (V192) the practice job is framed",
+    file: "office.js",
+    from: "  if (typeof _tut !== 'undefined' && _tut) return [];\n",
+    to:   "",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3437 (V192) an Office person's empty own business is offered",
+    file: "office.js",
+    from: " && !_officeOwnIdle(b, list));",
+    to:   ");",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3438 (V192) a paid-for business of their own is hidden",
+    file: "office.js",
+    from: "  if (b.p === 'active' || b.p === 'comped') return false;\n",
+    to:   "",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3439 (V192) a Team leader's own business is hidden",
+    file: "office.js",
+    from: "  if (!list.some(x => x && x.role === 'office')) return false;\n",
+    to:   "",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3440 (V192) the testing screen gets the menu",
+    file: "office.js",
+    from: "const OFFICE_UNFRAMED = ['entry', 'overview',",
+    to:   "const OFFICE_UNFRAMED = ['overview',",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3441 (V192) the job's Overview gets the menu",
+    file: "office.js",
+    from: "const OFFICE_UNFRAMED = ['entry', 'overview',",
+    to:   "const OFFICE_UNFRAMED = ['entry',",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3442 (V192) the body keeps the menu's room on the testing screen",
+    file: "office.js",
+    from: "document.body.classList.toggle('office-on', _officeFramed());",
+    to:   "document.body.classList.toggle('office-on', true);",
+    why:  "V192 — R101 (137a)",
+  },
+  {
+    name: "M3443 (V192) a computer opens on My testing",
+    file: "office.js",
+    from: "&& !state.sessionsSearchQuery) state.jobsTab = 'cloud';",
+    to:   "&& !state.sessionsSearchQuery) state.jobsTab = 'phone';",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3444 (V192) every repaint goes back to the business's jobs",
+    file: "office.js",
+    from: "    st.started = true;\n",
+    to:   "",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3445 (V192) a tablet upright opens on the cloud",
+    file: "office.js",
+    from: "    if (lv === 'full' && state.view === 'sessions' && !(nf.show",
+    to:   "    if (state.view === 'sessions' && !(nf.show",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3446 (V192) the start jumps away from a half-typed New job",
+    file: "office.js",
+    from: "!(nf.show && (nf.clientId || nf.site || nf.name))",
+    to:   "true",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3447 (V192) an empty New job form counts as work",
+    file: "office.js",
+    from: "!(nf.show && (nf.clientId || nf.site || nf.name))",
+    to:   "!nf.show",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3448 (V192) Carry on offers a locked job",
+    file: "office.js",
+    from: "!x.locked && x.date === day",
+    to:   "x.date === day",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3449 (V192) Carry on offers an old job",
+    file: "office.js",
+    from: "!x.locked && x.date === day",
+    to:   "!x.locked",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3450 (V192) Carry on's site isn't made safe",
+    file: "office.js",
+    from: "${escapeHTML(s.site || s.name || 'your job')}",
+    to:   "${s.site || s.name || 'your job'}",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3451 (V192) the tabs stay beside the menu",
+    file: "render-core.js",
+    from: "(signedIn && office !== 'full') ?",
+    to:   "signedIn ?",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3452 (V192) the cog stays beside the menu",
+    file: "render-core.js",
+    from: "${office === 'full' ? '' : `<button class=\"icon-btn\" id=\"settings-btn\"",
+    to:   "${false ? '' : `<button class=\"icon-btn\" id=\"settings-btn\"",
+    why:  "V192 — R101 (137b)",
+  },
+  {
+    name: "M3453 (V192) Office gets My testing",
+    file: "office.js",
+    from: "  if (key === 'testing') return officeTests();\n",
+    to:   "",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3454 (V192) a sole trader gets Planned jobs",
+    file: "office.js",
+    from: "  if (key === 'planned') return team && typeof",
+    to:   "  if (key === 'planned') return typeof",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3455 (V192) a sole trader gets People",
+    file: "office.js",
+    from: "  if (key === 'people') return team && ",
+    to:   "  if (key === 'people') return ",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3456 (V192) a stray tap opens what the menu doesn't offer",
+    file: "office.js",
+    from: "  if (key !== 'jobs' && !officeMay(key)) return;\n",
+    to:   "",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3457 (V192) the menu throws unsaved changes away",
+    file: "office.js",
+    from: "  unsavedLeave(() => _officeGo(key), () => _officeGo(key));",
+    to:   "  _officeGo(key);",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3458 (V192) the count is every business's",
+    file: "office.js",
+    from: "businessWaiting().filter(w => w.org === org).length",
+    to:   "businessWaiting().length",
+    why:  "V192 — R101 (137c 137d)",
+  },
+  {
+    name: "M3459 (V192) deletes aren't counted",
+    file: "office.js",
+    from: "  return mv + del;",
+    to:   "  return mv;",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3460 (V192) the page you are on isn't marked for a screen reader",
+    file: "office.js",
+    from: "data-arg=\"${key}\"${at === key ? ' aria-current=\"page\"' : ''}>${icon(ic)}",
+    to:   "data-arg=\"${key}\">${icon(ic)}",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3461 (V192) an empty badge is drawn",
+    file: "office.js",
+    from: "${c.n ? '' : ' hidden'}",
+    to:   "",
+    why:  "V192 — R101 (137c)",
+  },
+  {
+    name: "M3462 (V192) the last business's jobs stay on screen",
+    file: "office.js",
+    from: "    if (cj.scope !== want && !cj.busy) {",
+    to:   "    if (false) {",
+    why:  "V192 — R101 (137b 137d)",
+  },
+  {
+    name: "M3463 (V192) the pick isn't kept",
+    file: "office.js",
+    from: "  try { localStorage.setItem(OFFICE_KEY,",
+    to:   "  try { ((k, v) => 0)(OFFICE_KEY,",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3464 (V192) somebody else's pick is used",
+    file: "office.js",
+    from: "(v && uid && v.u === uid && typeof v.org === 'string')",
+    to:   "(v && uid && typeof v.org === 'string')",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3465 (V192) a business they only test for can be picked",
+    file: "office.js",
+    from: "  if (!officeOrgs().some(b => b.id === id)) return;\n",
+    to:   "",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3466 (V192) reset leaves the pick behind",
+    file: "reset.js",
+    from: "['OFFICE_KEY', OFFICE_KEY, 'work']",
+    to:   "['OFFICE_KEY', OFFICE_KEY, 'keep']",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3467 (V192) Planned jobs stays on the last business",
+    file: "office.js",
+    from: "_assignState().org = org;",
+    to:   "_assignState();",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3468 (V192) Retests stays on the last business",
+    file: "office.js",
+    from: "_retUI().org = org;",
+    to:   "_retUI();",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3469 (V192) a business of one shows another's jobs",
+    file: "office.js",
+    from: "  return st.allMine ? jobs : own;",
+    to:   "  return jobs;",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3470 (V192) a phone's Your jobs loses some",
+    file: "office.js",
+    from: "  if (!_officeFramed() || businessList().length < 2) return jobs;",
+    to:   "  if (businessList().length < 2) return jobs;",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3471 (V192) the read names the business for everybody",
+    file: "sync.js",
+    from: "businessList().length > 1) ? ',org:org_id' : '';",
+    to:   "true) ? ',org:org_id' : '';",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3472 (V192) whose each job is gets lost",
+    file: "sync.js",
+    from: "...(many ? { org: str(j.org) } : {})",
+    to:   "...{}",
+    why:  "V192 — R101 (137d)",
+  },
+  {
+    name: "M3473 (V192) numbers sort as words",
+    file: "office.js",
+    from: "['items', 'Items', (r) => Number(r.items) || 0],",
+    to:   "['items', 'Items', (r) => String(r.items)],",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3474 (V192) equal rows turn round",
+    file: "office.js",
+    from: "* st.dir || a[1] - b[1]);",
+    to:   "* st.dir || b[1] - a[1]);",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3475 (V192) a second tap doesn't turn it round",
+    file: "office.js",
+    from: "  if (st.sort === k) st.dir = -st.dir;",
+    to:   "  if (st.sort === k) st.dir = st.dir;",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3476 (V192) sites start at Z",
+    file: "office.js",
+    from: "st.dir = (k === 'site' || ",
+    to:   "st.dir = (",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3477 (V192) an unlocked job says it has its certificate",
+    file: "office.js",
+    from: "  if (r.locked !== true) return { words: 'Not locked', cls: '', rank: 2 };\n",
+    to:   "",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3478 (V192) a certificate to make again looks done",
+    file: "office.js",
+    from: "  if (r.redo || r.combRedo) return { words: 'Certificate to make again', cls: 'is-warn', rank: 0 };\n",
+    to:   "",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3479 (V192) a filter can't be taken off",
+    file: "office.js",
+    from: "cj.lockf = cj.lockf === k ? '' : k;",
+    to:   "cj.lockf = k;",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3480 (V192) All leaves Fails on",
+    file: "office.js",
+    from: "{ cj.lockf = ''; cj.fails = false; }",
+    to:   "{ cj.lockf = ''; }",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3481 (V192) every row drawn at once",
+    file: "office.js",
+    from: "rows = all.slice(0, st.rows);",
+    to:   "rows = all.slice(0);",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3482 (V192) a site's name is drawn as code",
+    file: "office.js",
+    from: "data-arg=\"${escapeHTML(r.key)}\">${escapeHTML(r.title)}</button>",
+    to:   "data-arg=\"${escapeHTML(r.key)}\">${r.title}</button>",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3483 (V192) a status is drawn as code",
+    file: "office.js",
+    from: "${escapeHTML(s.words)}</span>",
+    to:   "${s.words}</span>",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3484 (V192) ticking jobs draws the table",
+    file: "office.js",
+    from: "return officeJobsShown() && !(state.cloudJobs && state.cloudJobs.selecting);",
+    to:   "return officeJobsShown();",
+    why:  "V192 — R101 (137e)",
+  },
+  {
+    name: "M3485 (V192) the cards stay on a computer",
+    file: "render-review.js",
+    from: "  if (typeof officeTableOn === 'function' && officeTableOn()) return head + officeTableHTML(m);",
+    to:   "  if (false) return head;",
+    why:  "V192 — R101 (137b 137e)",
+  },
+  {
+    name: "M3486 (V192) a job opens as a sheet over the table",
+    file: "render-review.js",
+    from: "  if (typeof officeTakesLook === 'function' && officeTakesLook(look)) {",
+    to:   "  if (false) {",
+    why:  "V192 — R101 (137f)",
+  },
+  {
+    name: "M3487 (V192) leaving the page leaves the job behind",
+    file: "office.js",
+    from: "  if (look && look.panel && !officeTakesLook(look)) cloudLookClose();",
+    to:   "",
+    why:  "V192 — R101 (137f)",
+  },
+  {
+    name: "M3488 (V192) Esc leaves the job open",
+    file: "office.js",
+    from: "  if (state.cloudLook && state.cloudLook.panel) { officeLookClose(); return true; }\n",
+    to:   "",
+    why:  "V192 — R101 (137f)",
+  },
+  {
+    name: "M3489 (V192) someone else's job offers Bring",
+    file: "office.js",
+    from: "  const bring = r.mine ? ",
+    to:   "  const bring = true ? ",
+    why:  "V192 — R101 (137f)",
+  },
+  {
+    name: "M3490 (V192) a job from another page is taken by the table",
+    file: "office.js",
+    from: "return !!look && !look.from && officeTableOn();",
+    to:   "return !!look && officeTableOn();",
+    why:  "V192 — R101 (137f)",
+  },
+  {
+    name: "M3491 (V192) a changed window redraws over typing",
+    file: "office.js",
+    from: "  if (typeof _syncSafeToRepaint === 'function' && !_syncSafeToRepaint()) return false;\n",
+    to:   "",
+    why:  "V192 — R101 (137g)",
+  },
+  {
+    name: "M3492 (V192) a changed window redraws the testing screen",
+    file: "office.js",
+    from: "  if (OFFICE_UNFRAMED.indexOf(state.view) !== -1) return false;   // drawn when they come out\n",
+    to:   "",
+    why:  "V192 — R101 (137g)",
+  },
+  {
+    name: "M3493 (V192) every nudge of the window redraws",
+    file: "office.js",
+    from: "  if (now === st.level) return false;\n",
+    to:   "",
+    why:  "V192 — R101 (137g)",
+  },
+  {
+    name: "M3494 (V192) a tap throws without office.js",
+    file: "dispatch.js",
+    from: "  'office-sort': (arg) => { if (typeof officeSort === 'function') officeSort(arg); },",
+    to:   "  'office-sort': (arg) => { officeSort(arg); },",
+    why:  "V192 — R101 (137g)",
+  },
+  {
+    name: "M3495 (V192) the window isn't watched",
+    file: "boot.js",
+    from: "officeWatch()",
+    to:   "void 0",
+    why:  "V192 — R101 (137h)",
+  },
+  {
+    name: "M3496 (V192) office.js isn't kept for offline",
+    file: "sw.js",
+    from: "  './office.js',         // V192\n",
+    to:   "",
+    why:  "V192 — R101 (137h)",
   },
 ];
 
