@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V193';",   // V193: re-aimed.
+    from: "const APP_VERSION = 'V194';",   // V194: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V191</strong> &middot; December 2026</p>',   // V193: re-aimed.
+    from: '        <p><strong>V192</strong> &middot; December 2026</p>',   // V194: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 138g)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 139g)',
   },
 
   {
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>See what’s going on today.</strong>",   // V193: re-aimed
+    from: "<li><strong>More room on a computer.</strong>",   // V194: re-aimed
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (138g)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V193';",   // V193: re-aimed
+    from: "const WELCOME_VERSION = 'V194';",   // V194: re-aimed
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (138g)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "The testing screen hasn’t changed.</li>",   // V193: re-aimed
+    from: "Phones and the testing screen haven’t changed.</li>",   // V194: re-aimed
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (138g)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "The Retests list works from your phone.",   // V191: re-aimed at V191's own.
+    from: "Planned jobs is a table, with nobody on it first and then the soonest",   // V194: re-aimed
     to:   "Better",
     why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The Retests list works from your phone.",   // V193: re-aimed
+    from: "A layout for running the business on a computer, or a tablet on its side",   // V194: re-aimed
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "A Today page for whoever runs a business.",   // V193: re-aimed
+    from: "A Today page for whoever runs a business.",
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v193';",   // V193: re-aimed
+    from: "const CACHE_VERSION = 'pat-v194';",   // V194: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (138g)",
   },
@@ -21580,8 +21580,8 @@ const MUTATIONS = [
   {
     name: "M3061 (V184) every row drawn at once",
     file: "certs.js",
-    from: "m.rows.slice(0, st.shown)",
-    to:   "m.rows",
+    from: "for (const x of m.rows.slice(0, st.shown))",   // V194: re-aimed
+    to:   "for (const x of m.rows)",
     why:  "V184 — R93 (129d)",
   },
   {
@@ -21685,14 +21685,14 @@ const MUTATIONS = [
   {
     name: "M3076 (V184) two sheets at once",
     file: "certs.js",
-    from: "if (!c || _certSheet) return;",
+    from: "if (!c || (_certSheet && !(_certSheet.dock && dock && !_certSheet.busy && _certSheet.key !== c.key))) return;",   // V194: re-aimed
     to:   "if (!c) return;",
     why:  "V184 — R93 (129f)",
   },
   {
     name: "M3077 (V184) one on this phone is read from the cloud",
     file: "certs.js",
-    from: "  if (c.job.onPhone) { me.close(); return produceReport(c.job.id).then(() => true, () => false); }\n",
+    from: "  if (c.job.onPhone) { me.over(); return produceReport(c.job.id).then(() => true, () => false); }\n",
     to:   "",
     why:  "V184 — R93 (129g)",
   },
@@ -22141,8 +22141,8 @@ const MUTATIONS = [
   {
     name: "M3141 (V185) late isn't said",
     file: "assign.js",
-    from: "const late = !r.st && r.d && r.d < today",
-    to:   "const late = false",
+    from: "const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) : ",   // V194: re-aimed
+    to:   "const late = false, who = r.u ? _assignName(x, r.u) : ",
     why:  "V185 — R94 (130a)",
   },
   {
@@ -22218,8 +22218,8 @@ const MUTATIONS = [
   {
     name: "M3152 (V185) Cancel doesn't ask",
     file: "assign.js",
-    from: "  me.close();\n  openConfirmSheet({\n    title: 'Cancel this job?',",
-    to:   "  me.close(); _bizCall('assign_cancel', { o: v.o, entry: v.id }, '');\n  openConfirmSheet({\n    title: 'Cancel this job?',",
+    from: "  openConfirmSheet({\n    title: 'Cancel this job?',",   // V194: re-aimed
+    to:   "  _bizCall('assign_cancel', { o: v.o, entry: v.id }, '');\n  openConfirmSheet({\n    title: 'Cancel this job?',",
     why:  "V185 — R94 (130b)",
   },
   {
@@ -24359,8 +24359,8 @@ const MUTATIONS = [
   {
     name: "M3457 (V192) the menu throws unsaved changes away",
     file: "office.js",
-    from: "  unsavedLeave(() => _officeGo(key), () => _officeGo(key));",
-    to:   "  _officeGo(key);",
+    from: "unsavedLeave(() => _officeGo(key), () => _officeGo(key))",   // V194: re-aimed
+    to:   "_officeGo(key)",
     why:  "V192 — R101 (137c)",
   },
   {
@@ -24590,8 +24590,8 @@ const MUTATIONS = [
   {
     name: "M3490 (V192) a job from another page is taken by the table",
     file: "office.js",
-    from: "return !!look && !look.from && officeTableOn();",
-    to:   "return !!look && officeTableOn();",
+    from: "(OFFICE_LOOK_VIEWS[look.from] === state.view && officeWide())",   // V194: re-aimed
+    to:   "officeTableOn()",
     why:  "V192 — R101 (137f)",
   },
   {
@@ -25070,6 +25070,462 @@ const MUTATIONS = [
     from: "declare d date; a text; since text; mon text; out_ jsonb;\nbegin\n  perform public._today_gate(o);\n",
     to:   "declare d date; a text; since text; mon text; out_ jsonb;\nbegin\n",
     why:  "V193 — R101 (138g)",
+  },
+  // ---- V194 (R101): the office's other pages, wide. Group 139 + M3559–M3623. ----
+  {
+    name: "M3559 (V194) the wide pages reach a phone",
+    file: "office.js",
+    from: "/^(full|mid)$/.test(_officeState().level)",
+    to:   "/^(full|mid|phone)$/.test(_officeState().level)",
+    why:  "V194 — R101 (139a)",
+  },
+  {
+    name: "M3560 (V194) the wide pages frame the testing screen",
+    file: "office.js",
+    from: "function officeWide() { return _officeOn() && ",
+    to:   "function officeWide() { return ",
+    why:  "V194 — R101 (139a)",
+  },
+  {
+    name: "M3561 (V194) Planned jobs stays the phone's on a computer",
+    file: "assign.js",
+    from: "  if (typeof officeWide === 'function' && officeWide()) {\n    return `<div class=\"screen screen-wide assign-screen\">",
+    to:   "  if (false) {\n    return `<div class=\"screen screen-wide assign-screen\">",
+    why:  "V194 — R101 (139a)",
+  },
+  {
+    name: "M3562 (V194) Retests keeps the phone's heading",
+    file: "retests.js",
+    from: "  const wide = typeof officeWide === 'function' && officeWide();\n",
+    to:   "  const wide = false;\n",
+    why:  "V194 — R101 (139a)",
+  },
+  {
+    name: "M3563 (V194) started jobs first",
+    file: "assign.js",
+    from: "const rank = { none: 0, wait: 1, done: 2 }",
+    to:   "const rank = { none: 0, wait: 2, done: 1 }",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3564 (V194) the latest planned first",
+    file: "assign.js",
+    from: "(a.d || '9').localeCompare(b.d || '9') || place(a)",
+    to:   "(b.d || '9').localeCompare(a.d || '9') || place(a)",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3565 (V194) one place's jobs apart",
+    file: "assign.js",
+    from: " || place(a).localeCompare(place(b))) || i - j",
+    to:   ") || i - j",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3566 (V194) the oldest started first",
+    file: "assign.js",
+    from: "(a.st ? b.st.localeCompare(a.st) :",
+    to:   "(a.st ? a.st.localeCompare(b.st) :",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3567 (V194) the filter shows everything",
+    file: "assign.js",
+    from: "rows.filter(r => !f || _assignKind(r) === f)",
+    to:   "rows.filter(r => true)",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3568 (V194) the filter doesn't switch off",
+    file: "assign.js",
+    from: "st.f = (st.f === k || [",
+    to:   "st.f = ([",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3569 (V194) the filter is remembered next time",
+    file: "assign.js",
+    from: "st.org = ''; st.f = ''; setView",
+    to:   "st.org = ''; setView",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3570 (V194) a late one isn't amber",
+    file: "assign.js",
+    from: "(late ? 'is-warn' : '')",
+    to:   "''",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3571 (V194) a planned site's name is markup",
+    file: "assign.js",
+    from: "data-arg=\"${id}\">${escapeHTML(r.s)}</button>",
+    to:   "data-arg=\"${id}\">${r.s}</button>",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3572 (V194) a started one opens the plan",
+    file: "assign.js",
+    from: "act = r.st ? 'assign-job' : 'assign-edit';",
+    to:   "act = 'assign-edit';",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3573 (V194) nothing under a filter says nothing",
+    file: "assign.js",
+    from: "id=\"assign-none\">None like that just now.",
+    to:   "id=\"assign-nun\">",
+    why:  "V194 — R101 (139b)",
+  },
+  {
+    name: "M3574 (V194) the plan is a sheet on a computer",
+    file: "assign.js",
+    from: "if (row && typeof officeDocks === 'function' && officeDocks('plannedJobs')) {",
+    to:   "if (false) {",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3575 (V194) the panel is lost when the page is drawn again",
+    file: "office.js",
+    from: "  slot.appendChild(d.el);\n",
+    to:   "  if (!d.once) slot.appendChild(d.el);\n  d.once = true;\n",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3576 (V194) another row throws typing away",
+    file: "office.js",
+    from: "  if (!typed) { go(); return; }\n",
+    to:   "  if (true) { go(); return; }\n",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3577 (V194) the plan never says it was typed in",
+    file: "assign.js",
+    from: "dirty: () => !me.busy && !!me.typed && me.typed()",
+    to:   "dirty: () => false",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3578 (V194) a tick isn't typing",
+    file: "assign.js",
+    from: "r ? [] : _assignPicked(me)]), was = now();",
+    to:   "[]]), was = now();",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3579 (V194) the menu leaves without asking",
+    file: "office.js",
+    from: "  officeDockLeave(() => unsavedLeave(",
+    to:   "  ((f) => f())(() => unsavedLeave(",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3580 (V194) another business is picked before asking",
+    file: "office.js",
+    from: "  officeDockLeave(() => _officeOrgPick(id));",
+    to:   "  _officeOrgPick(id);",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3581 (V194) Esc leaves the plan open",
+    file: "office.js",
+    from: "  if (_dock) { officeDockClose(); return true; }   // V194\n",
+    to:   "",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3582 (V194) the cross throws typing away",
+    file: "assign.js",
+    from: "if (me.dock) officeDockClose(); else me.close(); });",
+    to:   "me.close(); });",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3583 (V194) Leave it leaves it there",
+    file: "office.js",
+    from: "  const go = () => { if (_dock === d) _officeDockDrop(); then(); };",
+    to:   "  const go = () => { then(); };",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3584 (V194) the same row again starts it afresh",
+    file: "assign.js",
+    from: "if (_assignSheet.busy || (id && officeDockKey('plannedJobs') === id)) return;",
+    to:   "if (_assignSheet.busy) return;",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3585 (V194) another row is ignored",
+    file: "assign.js",
+    from: "    officeDockLeave(() => assignEdit(id, pre));\n    return;",
+    to:   "    return;",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3586 (V194) leaving the page leaves the plan open",
+    file: "office.js",
+    from: "  if (d.view !== state.view) { _officeDockDrop(); return; }\n",
+    to:   "  if (d.view !== state.view) return;\n",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3587 (V194) saved, and the panel stays",
+    file: "office.js",
+    from: "  if (_dock !== d) return;\n  _dock = null;\n  render();",
+    to:   "  if (_dock !== d) return;",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3588 (V194) Cancel shuts the plan before asking",
+    file: "assign.js",
+    from: "  if (!me.dock) me.close();   // V194",
+    to:   "  me.close();   // V194",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3589 (V194) cancelled, and the panel stays",
+    file: "assign.js",
+    from: "      if (me.dock) me.close();\n      assignPaint();",
+    to:   "      assignPaint();",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3590 (V194) a started job replaces typing without asking",
+    file: "assign.js",
+    from: "  if (_assignSheet && _assignSheet.dock) { officeDockLeave(() => assignJobLook(id)); return; }",
+    to:   "  if (false) { return; }",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3591 (V194) a started job comes up as a sheet",
+    file: "office.js",
+    from: "{ planned: 'plannedJobs', store: 'cloudStorage' }",
+    to:   "{ store: 'cloudStorage' }",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3592 (V194) a plan and a job side by side",
+    file: "office.js",
+    from: "  _officeDockDrop();\n  if (state.cloudLook && state.cloudLook.panel) cloudLookClose();\n",
+    to:   "  _officeDockDrop();\n",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3593 (V194) the started job's row isn't marked",
+    file: "assign.js",
+    from: "look.panel && look.id === r.j",
+    to:   "look.panel && look.id === r.id",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3594 (V194) a window made narrow loses the plan",
+    file: "office.js",
+    from: "  document.body.appendChild(d.backdrop);\n  document.body.appendChild(d.el);\n}",
+    to:   "}",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3595 (V194) made narrow it still thinks it is beside a table",
+    file: "office.js",
+    from: "  d.me.dock = null;\n",
+    to:   "",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3596 (V194) the panel says the page is shut off",
+    file: "office.js",
+    from: "  d.el.removeAttribute('aria-modal');\n",
+    to:   "",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3597 (V194) the row isn't marked",
+    file: "assign.js",
+    from: ": open === r.id, id =",
+    to:   ": false, id =",
+    why:  "V194 — R101 (139c)",
+  },
+  {
+    name: "M3598 (V194) Certificates stays cards",
+    file: "certs.js",
+    from: "  if (wide) return head + _certsTableHTML(m, m.rows.slice(0, st.shown)) + more;",
+    to:   "  if (false) return '';",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3599 (V194) a certificate with no time says Sent",
+    file: "certs.js",
+    from: ": { words: '', cls: '', sub: '' };   // a number",
+    to:   ": { words: 'Sent', cls: '', sub: '' };   // a number",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3600 (V194) only perhaps changed is said as changed",
+    file: "certs.js",
+    from: "/may have/.test(c.changed) ? 'May have changed' : 'Changed since'",
+    to:   "'Changed since'",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3601 (V194) a changed combined one says only Combined",
+    file: "certs.js",
+    from: "  if (c.changed) return { words:",
+    to:   "  if (c.changed && c.kind === 'job') return { words:",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3602 (V194) a certificate number is markup",
+    file: "certs.js",
+    from: "data-arg=\"${key}\">${escapeHTML(_certsName(c))}</button></td>",
+    to:   "data-arg=\"${key}\">${_certsName(c)}</button></td>",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3603 (V194) the certificate is a sheet on a computer",
+    file: "certs.js",
+    from: "const dock = typeof officeDocks === 'function' && officeDocks('certificates');",
+    to:   "const dock = false;",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3604 (V194) no warning beside the table",
+    file: "certs.js",
+    from: "${me.dock && c.changed ?",
+    to:   "${false ?",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3605 (V194) another certificate while one is being made",
+    file: "certs.js",
+    from: "dock && !_certSheet.busy && _certSheet.key",
+    to:   "dock && _certSheet.key",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3606 (V194) the certificate shuts when its job is opened",
+    file: "certs.js",
+    from: "  me.over = () => { if (!me.dock) { me.close(); return; }",
+    to:   "  me.over = () => { if (true) { me.close(); return; }",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3607 (V194) made, and it still says it's busy",
+    file: "certs.js",
+    from: "return; } me.busy = false; _certsSheetPaint(); };",
+    to:   "return; } _certsSheetPaint(); };",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3608 (V194) every certificate drawn at once in the table",
+    file: "certs.js",
+    from: "_certsTableHTML(m, m.rows.slice(0, st.shown))",
+    to:   "_certsTableHTML(m, m.rows)",
+    why:  "V194 — R101 (139d)",
+  },
+  {
+    name: "M3609 (V194) Recently deleted stays cards",
+    file: "render-review.js",
+    from: "  if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl, when);",
+    to:   "  if (false) return '';",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3610 (V194) Recently deleted mixes businesses",
+    file: "office.js",
+    from: "  return st.binAll ? rows : own;",
+    to:   "  return rows;",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3611 (V194) the other businesses' can't be reached",
+    file: "office.js",
+    from: "function officeBinToggle() { const st = _officeState(); st.binAll = !st.binAll; render(); }",
+    to:   "function officeBinToggle() { render(); }",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3612 (V194) a deleted job's name is markup",
+    file: "render-review.js",
+    from: "<td class=\"oj-date ob-job\"><b>${escapeHTML(r.title)}</b>",
+    to:   "<td class=\"oj-date ob-job\"><b>${r.title}</b>",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3613 (V194) nearly gone isn't said",
+    file: "render-review.js",
+    from: "r.days <= 1 ? '<span class=\"fail-text\">Within a day</span>'",
+    to:   "r.days <= 0 ? '<span class=\"fail-text\">Within a day</span>'",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3614 (V194) Put back can be pressed twice",
+    file: "render-review.js",
+    from: "<td class=\"ob-act\">${r.busy ?",
+    to:   "<td class=\"ob-act\">${false ?",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3615 (V194) the trouble reading isn't said",
+    file: "render-review.js",
+    from: ": `${bl.error ? `<p class=\"pm-note pm-error\" id=\"bin-error\">${escapeHTML(bl.error)}</p>` : ''}<button class=\"btn-secondary cloud-retry\" data-action=\"bin-refresh\">Try again</button>`);\n  const m = binModel(), rows",
+    to:   ": '');\n  const m = binModel(), rows",
+    why:  "V194 — R101 (139e)",
+  },
+  {
+    name: "M3616 (V194) Cloud storage stays the phone's",
+    file: "render-review.js",
+    from: "  if (!cs.selecting && typeof officeWide",
+    to:   "  if (false && typeof officeWide",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3617 (V194) ticking jobs has no cards",
+    file: "render-review.js",
+    from: "  if (!cs.selecting && typeof officeWide",
+    to:   "  if (typeof officeWide",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3618 (V194) a business's page offers Select",
+    file: "render-review.js",
+    from: "const right = cs.ok && !team ?",
+    to:   "const right = cs.ok ?",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3619 (V194) a big job comes up as a sheet",
+    file: "office.js",
+    from: "{ planned: 'plannedJobs', store: 'cloudStorage' }",
+    to:   "{ planned: 'plannedJobs' }",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3620 (V194) a big job's name is markup",
+    file: "render-review.js",
+    from: "`<button class=\"oj-open\"${act}>${escapeHTML(j.title)}</button>`",
+    to:   "`<button class=\"oj-open\"${act}>${j.title}</button>`",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3621 (V194) a leaver isn't marked",
+    file: "render-review.js",
+    from: "${p.left ? '<div class=\"oj-sub\">Left</div>' : ''}",
+    to:   "",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3622 (V194) your own jobs open a business's look",
+    file: "render-review.js",
+    from: "act = team ? ` data-action=\"cs-look\"",
+    to:   "act = true ? ` data-action=\"cs-look\"",
+    why:  "V194 — R101 (139f)",
+  },
+  {
+    name: "M3623 (V194) a tap throws without office.js",
+    file: "dispatch.js",
+    from: "{ if (typeof officeDockClose === 'function') officeDockClose(); },   // V194",
+    to:   "{ officeDockClose(); },   // V194",
+    why:  "V194 — R101 (139g)",
   },
 ];
 
