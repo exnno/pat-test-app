@@ -257,7 +257,7 @@ module.exports = async function () {
     p3.run("const _g = document.getElementById.bind(document); document.getElementById = (id) => id === 'tidy-due' ? null : _g(id);");
     await tick(3); p3.stop();
     t.eq(p3.run('window.__r'), 0, 'an Add client sheet open: never a render under it (MAP rule 3)');
-    t.eq(p3.fn('tidyDueLine')(''), 'No regular customers due for retest', '…the line waits for the next paint');
+    t.eq(p3.fn('tidyDueLine')(''), 'No repeat sites due for retest', '…the line waits for the next paint');
   });
 
   /* ------------------------------------------------------------------ 134e */

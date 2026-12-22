@@ -49,6 +49,9 @@ function put(app, list, rows, kit) {
 async function phone(list, rows, kit, srv) {
   const app = K.phone(srv || K.cloud(), list);
   await until(() => app.run("(state.cloud && state.cloud.status) || ''") === 'signed-in');
+  // V191: signed in, an Engineer has no reminders at all (136a). What the mode hides is tried here
+  // where they still go by the job — retests.js not loaded.
+  app.run('retestsMode = undefined');
   app.run("planNote({ plan: 'active', trial_ends_at: null, lapsed_at: null }); state.reportSettings.enabled = true; state.retestRemindersEnabled = true; cloudPagesUnlocked = () => true;");
   put(app, list, rows, kit);
   app.run('state.sessions = []');

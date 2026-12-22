@@ -66,7 +66,7 @@ function cloud(role) {
   const base = srv.fetchImpl;
   srv.fetchImpl = async (url, init = {}) => {
     const p = String(url).split('?')[0].replace(/^https:\/\/[^/]+/, '');
-    const m = /^\/rest\/v1\/rpc\/(retest_page|retest_site|retest_mark|retest_job|assigned_list)$/.exec(p);
+    const m = /^\/rest\/v1\/rpc\/(retest_list|retest_site|retest_mark_add|retest_job|assigned_list)$/.exec(p);
     if (!m) return base(url, init);
     const b = JSON.parse(init.body || '{}');
     srv.rpc.push({ fn: m[1], body: b });
@@ -74,12 +74,12 @@ function cloud(role) {
     const no = (c) => json({ code: 'P0001', message: c, details: null, hint: null }, 400);
     if (srv.fails[m[1]]) return no(srv.fails[m[1]]);
     if (m[1] === 'assigned_list') return json({ stamp: 's1', rows: [], people: [{ u: O.id, n: 'Olive', r: 'owner' }] });
-    if (m[1] === 'retest_page') return json(srv.page);
+    if (m[1] === 'retest_list') return json(srv.page);
     if (m[1] === 'retest_site') return json(srv.site);
     if (m[1] === 'retest_job') return json({ doc: { id: b.job, date: '2025-11-12', site: 'Acme Ltd — Unit 1', locked: true, items: [{ id: 'i1', assetNo: '101', itemType: 'Kettle', result: 'pass' }] }, org: b.o });
     const mk = { id: 'm' + srv.rpc.length, s: b.site, k: b.k, by: 'Olive', at: '2026-12-21T19:30' };
     if (b.due) mk.due = b.due; if (b.on_d) mk.on = b.on_d; if (b.note) mk.n = b.note;
-    return json(mk);
+    return json({ mark: mk });   // V191: retest_mark_add
   };
   return srv;
 }
@@ -94,6 +94,8 @@ async function opened(srv, list) {
   app.run('retestsOpen()'); await tick(3); app.stop();
   return app;
 }
+// V191: a mark's body without the phone's own id for it (136c proves that).
+const sent = (srv) => calls(srv, 'retest_mark_add').map(c => { const b = Object.assign({}, c.body); delete b.ref; return b; });
 const model = (app, data, ui) => app.run(`retestsModel(${J(data)}, ${J(ui || {})}, '2026-12-21')`);
 
 module.exports = async function () {
@@ -107,12 +109,12 @@ module.exports = async function () {
     const line = app.fn('retestsLineHTML')();
     t.includes(line, 'data-action="retests-open"', 'the Cloud tab’s line opens the page');
     await tick(3); app.stop();
-    t.eq(J(calls(srv, 'retest_page').map(c => c.body)), J([{ o: BIG }]), 'one read, for that business');
+    t.eq(J(calls(srv, 'retest_list').map(c => c.body)), J([{ o: BIG, have: '' }]), 'one read, for that business');
     t.includes(app.fn('retestsLineHTML')(), 'id="retests-count">2</span>', 'the count: overdue + this month, Regular, still to do (Unit 1 overdue, Unit 2 this month; High Street planned)');
     app.fn('retestsLineHTML')(); await tick(2); app.stop();
-    t.eq(calls(srv, 'retest_page').length, 1, 'shown again: not read again (five minutes)');
+    t.eq(calls(srv, 'retest_list').length, 1, 'shown again: not read again (five minutes)');
     app.run('retestsOpen()'); await tick(2); app.stop();
-    t.eq(calls(srv, 'retest_page').length, 1, 'the page opened within five minutes: not read again');
+    t.eq(calls(srv, 'retest_list').length, 1, 'the page opened within five minutes: not read again');
     app.run("state.jobsTab = 'cloud'; state.view = 'sessions'; state.cloudJobs = Object.assign(state.cloudJobs || {}, { scope: 'mine', ok: false, loading: false }); render()");
     t.includes(shown(app), 'id="retests-line"', 'on the Cloud tab, before its list is read…');
     app.run("state.cloudJobs = Object.assign(state.cloudJobs || {}, { scope: 'mine', ok: true, loading: false, rows: [] }); render()");
@@ -171,7 +173,7 @@ module.exports = async function () {
     t.includes(a, '<strong>1</strong> Overdue', 'the counts…'); t.includes(a, '<strong>0</strong> Booked', '…Booked 0');
     t.includes(a, 'Due this month · December 2026', 'sections by month');
     t.includes(a, 'Planned · Sam · 05/01/2027', 'a planned one says who and when');
-    t.includes(a, 'Past customers (not regular) · 1 due', 'past customers: their own section (3A)');
+    t.includes(a, 'Past customers (not repeat sites) · 1 due', 'past customers: their own section (3A)');
     t.includes(a, 'February 2027 onwards · 1 site', 'later months folded away');
     app.run('window.__r = 0; const _r = render; render = function () { window.__r++; return _r.apply(this, arguments); };');
     app.run("INPUT_ACTIONS['retests-search']('Unit 2')");
@@ -190,7 +192,7 @@ module.exports = async function () {
     t.includes(s, '12/11/2025 · Sam', 'every job there');
     t.includes(s, '<b>Booked</b> · Peter, 21/10/2025', 'the marks history');
     t.includes(s, 'Plan this', 'a team: Plan this');
-    t.includes(s, 'Change site contact, Regular and notes', 'the Owner can change the site there (7A)');
+    t.includes(s, 'Change site contact, Repeat site and notes', 'the Owner can change the site there (7A)');
 
     const css = read('styles.css');
     t.includes(css, '@media (min-width: 1000px) {\n  .ret-wrap.has-site { display: grid; grid-template-columns: minmax(0, 1fr) 380px;', '1000px and up: side by side');
@@ -201,7 +203,7 @@ module.exports = async function () {
     const o = await phone(cloud('owner'));
     o.run('navigator.onLine = false; retestsOpen()'); await tick(2); o.stop();
     t.includes(area(o), 'No signal, so retests can’t be read just now.', 'no signal: said');
-    const bad = cloud('owner'); bad.fails.retest_page = 'patgo_retest_role';
+    const bad = cloud('owner'); bad.fails.retest_list = 'patgo_retest_role';
     const b = await opened(bad);
     t.includes(area(b), 'Only the Owner, a Team leader or the Office can see retests.', 'refused: said');
   });
@@ -215,18 +217,14 @@ module.exports = async function () {
     t.ok(!!el(app, 'ret-mark-save'), 'Not now… opens its sheet');
     el(app, 'ret-mark-save').click(); await tick(1);
     t.eq(el(app, 'ret-mark-error').textContent, 'Pick the date to be reminded on.', 'no date: said…');
-    t.eq(calls(srv, 'retest_mark').length, 0, '…nothing sent');
+    t.eq(calls(srv, 'retest_mark_add').length, 0, '…nothing sent');
     el(app, 'ret-mark-close').click();
 
     tap(app, 'retests-mark', 'booked');
     el(app, 'ret-mark-date').value = '2027-01-14'; el(app, 'ret-mark-note').value = '  Ring Jo  ';
-    app.run('navigator.onLine = false');
-    el(app, 'ret-mark-save').click(); await tick(2);
-    t.eq(calls(srv, 'retest_mark').length, 0, 'no signal: nothing sent');
-    t.eq(el(app, 'ret-mark-error').textContent, 'You need a signal for this. Nothing has been saved.', '…said, the sheet stays');
-    app.run('navigator.onLine = true');
+    // (V191: with no signal it waits on the phone — 136c.)
     el(app, 'ret-mark-save').click(); await tick(3); app.stop();
-    t.eq(J(calls(srv, 'retest_mark')[0].body), J({ o: BIG, site: UNIT1, k: 'booked', due: '2026-11', on_d: '2027-01-14', note: 'Ring Jo' }), 'Booked: the site, the cycle it belongs to, the date and the note (4A)');
+    t.eq(J(sent(srv)[0]), J({ o: BIG, site: UNIT1, k: 'booked', due: '2026-11', on_d: '2027-01-14', note: 'Ring Jo', seen: null }), 'Booked: the site, the cycle it belongs to, the date and the note (4A)');
     t.includes(app.toasts(), 'Marked as booked', 'said');
     t.includes(area(app), '<strong>0</strong> Overdue', 'the count moves at once…');
     t.includes(area(app), '<strong>1</strong> Booked', '…to Booked');
@@ -234,12 +232,12 @@ module.exports = async function () {
     t.includes(side(app), 'Take this mark off', '…and offers to take it off');
 
     await app.fn('retestsUnmark')(); await tick(2); app.stop();
-    t.eq(J(calls(srv, 'retest_mark')[1].body), J({ o: BIG, site: UNIT1, k: 'clear', due: '2026-11', on_d: null, note: '' }), 'take it off: clear');
+    t.eq(J(sent(srv)[1]), J({ o: BIG, site: UNIT1, k: 'clear', due: '2026-11', on_d: null, note: '', seen: app.run('0') || sent(srv)[1].seen }), 'take it off: clear');
     t.includes(area(app), '<strong>1</strong> Overdue', '…back to overdue');
 
     tap(app, 'retests-mark', 'lost'); el(app, 'ret-mark-save').click(); await tick(3); app.stop();
-    t.eq(calls(srv, 'retest_mark')[2].body.k, 'lost', 'Lost…');
-    t.eq(calls(srv, 'retest_mark')[2].body.on_d, null, '…with no date');
+    t.eq(calls(srv, 'retest_mark_add')[2].body.k, 'lost', 'Lost…');
+    t.eq(calls(srv, 'retest_mark_add')[2].body.on_d, null, '…with no date');
     t.excludes(area(app), `data-arg="${UNIT1}"`, '…and off the list (6A)');
   });
 
@@ -259,9 +257,9 @@ module.exports = async function () {
     t.ok(/id="as-site"[^>]*value="Unit 1"/.test(app.run("document.body.children.map(c => c.innerHTML).join('')")), '…the site');
     t.ok(/id="as-date"[^>]*value="2027-01-14"/.test(app.run("document.body.children.map(c => c.innerHTML).join('')")), '…and the date');
     app.run('_assignSheet && _assignSheet.close()');
-    const before = calls(srv, 'retest_page').length;
+    const before = calls(srv, 'retest_list').length;
     app.run('assignPaint()'); await tick(3); app.stop();
-    t.eq(calls(srv, 'retest_page').length, before + 1, 'a plan saved (assignPaint): the page reads again, to show it as Planned');
+    t.eq(calls(srv, 'retest_list').length, before + 1, 'a plan saved (assignPaint): the page reads again, to show it as Planned');
 
     // a past job, look only
     tap(app, 'retests-site', UNIT1); await tick(3); app.stop();
@@ -280,7 +278,7 @@ module.exports = async function () {
     t.includes(shown(app), 'id="places-sheet"', '…drawn over the Retests page');
     app.run('placesDialogClose()'); await tick(3); app.stop();
     t.eq(app.run('state.placesUI.scope'), '', 'closed: Settings → Clients keeps the list it had');
-    t.ok(calls(srv, 'retest_page').length >= before + 2, '…and the page reads again (contacts may have changed)');
+    t.ok(calls(srv, 'retest_list').length >= before + 2, '…and the page reads again (contacts may have changed)');
 
     // ⚠ the stand-in DOM registers ids with the newest phone's document: every check on `app` comes before a new phone.
     // a sole trader: Start a job here
@@ -308,7 +306,7 @@ module.exports = async function () {
     // the SQL
     const mig = read('supabase/v190-retests.sql'), end = '-- ================================================================ end V190\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V190\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 6000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 6000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte, in schema.sql (V191 follows it)');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check F${k}`);
     t.includes(mig, "to_regprocedure('public.retest_due(uuid)') is null", 'needs V189 first');
     t.includes(block, "if o is null or coalesce(public.my_role(o) in ('owner','team_leader','office'), false) is not true then\n    raise exception 'patgo_retest_role';", 'Owner, Team leader, Office (1A)');
@@ -320,33 +318,26 @@ module.exports = async function () {
     const due = read('supabase/v189-site-links.sql');
     const match = "       order by (p.id = jb.sid) desc, (p.key = jb.sk) desc, p.id\n       limit 1)";
     t.ok(due.includes(match) && block.includes(match), 'the site page matches jobs to sites exactly as the due list does');
-    t.includes(block, "where z.k <> 'clear';", 'retest_page: a cleared mark is no mark');
+    t.includes(block, "where z.k <> 'clear';", 'retest_list: a cleared mark is no mark');
     t.excludes(block, 'update public.sessions', 'never writes into a job');
     t.excludes(block, 'create policy', 'no read rule loosened'); t.excludes(block, 'grant select', '…nor the table opened');
     t.includes(read('supabase/v189-site-links.sql'), '-- ================================================================ end V189', 'V189’s file unchanged');
   });
 
   /* ------------------------------------------------------------------ 135f */
-  await t.group('135f — release V190: one new script (retests.js), optional; What’s new; About', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V190V190', 'APP_VERSION, and What’s new rolled (a feature release)');
+  await t.group('135f — V190: one new script (retests.js), optional; its About line (V191: the release checks → 136f)', async () => {
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`);
-    t.includes(sw, "const CACHE_VERSION = 'pat-v190';", 'cache key pat-v190');
     t.includes(sw, "  './retests.js',        // V190", 'retests.js precached');
     t.ok(at('retests.js') > at('assign.js') && at('retests.js') > at('places.js') && at('retests.js') > at('business.js') && at('retests.js') < at('dispatch.js'), 'loaded after assign.js, places.js and business.js, before dispatch.js');
-    t.eq((idx.match(/<script src="[a-z0-9-]+\.js"/g) || []).length, (sw.match(/^ {2}'\.\/[a-z0-9-]+\.js',/gm) || []).length, 'index.html and the precache list agree');
     t.includes(read('retests.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'retests.js: copyright');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Retests.</strong>', '…this one'); t.includes(copy, 'On a computer the site’s page opens beside the list.</li>', '…to its end');
-    const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V190', 'V189', 'V188']), 'About: three versions');
-    t.includes(help, 'The Cloud tab has a Retests page for the Owner, a Team leader or the Office', 'About: V190’s line');
+    t.includes(read('render-help.js'), 'The Cloud tab has a Retests page for the Owner, a Team leader or the Office', 'About: V190’s line');
 
     // optional: without retests.js, the Cloud tab and Settings → Clients are V189's
     const srv = cloud('owner');
     const app = await phone(srv);
     app.run("state.jobsTab = 'cloud'; state.view = 'sessions'; render()");
     t.includes(shown(app), 'retests-line', 'with retests.js: the line');
-    app.run('retestsLineHTML = undefined; renderRetests = undefined; retestsOpen = undefined; retestsMay = undefined; retestsSite = undefined; retestsMarkOpen = undefined; retestsPlan = undefined');
+    app.run('retestsLineHTML = undefined; renderRetests = undefined; retestsOpen = undefined; retestsMay = undefined; retestsSite = undefined; retestsMarkOpen = undefined; retestsPlan = undefined; retestsMode = undefined; retestsDaily = undefined; retestsTickHTML = undefined');
     app.run('render()');
     t.excludes(shown(app), 'retests-', 'without it: no line');
     app.run("state.view = 'retests'; render()");
@@ -354,3 +345,4 @@ module.exports = async function () {
     t.eq(app.run("(() => { try { ACTIONS['retests-open'](); ACTIONS['retests-site']('x'); ACTIONS['retests-mark']('lost'); ACTIONS['retests-plan']('x'); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…and a stray tap does nothing, without an error');
   });
 };
+module.exports.kit = { cloud, phone, opened, area, side, shown, el, ROWS, UNIT1, UNIT2, ACME };

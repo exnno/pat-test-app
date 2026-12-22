@@ -160,7 +160,7 @@ module.exports = async function () {
     t.eq(J(held.diffs), J([{ label: 'Contact', here: 'Written', cloud: 'Different' }]), 'a held client names the contact as different');
     t.excludes(J(held), '07700', '…never copying the number (rule 7)');
     const hs = app.fn('_syncRecordHeldEntry')('site', 's1', 'both-changed', st.sites[0], { id: 's1', clientId: 'c1', name: 'Mapperley', contactEmail: 'gate@oak.example' });
-    t.eq(J(hs.diffs), J([{ label: 'Regular customer', here: 'Regular, 6 months', cloud: 'Not regular' }]), 'a held site says how Regular differs');
+    t.eq(J(hs.diffs), J([{ label: 'Repeat site', here: 'Yes, every 6 months', cloud: 'No' }]), 'a held site says how Regular differs');
 
     const before = J(app.fn('buildBackup')());
     t.ok(before.includes('0115 496 0123') && before.includes('"every":6'), 'the backup carries them');
@@ -233,7 +233,7 @@ module.exports = async function () {
     t.eq(eng.state().placesUI.dialog, null, '…a client’s sheet doesn’t open for them');
     tap(eng, 'places-edit', UNIT1);
     t.ok(!!eng.doc.getElementById('pd-cn') && !eng.doc.getElementById('pd-r'), '…a site’s contact, but no Regular tick');
-    t.includes(page(eng), 'Regular customer · every 12 months', '…which is said, not changed');
+    t.includes(page(eng), 'Repeat site · every 12 months', '…which is said, not changed');
     input(eng, 'pd-cn', 'Caretaker'); input(eng, 'pd-cp', '07700 900456');
     await eng.run('placesSave()');
     t.eq(J(esrv.details.pop().d), J({ cn: 'Caretaker', cp: '07700 900456' }), 'only the contact is sent');
@@ -284,7 +284,8 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 133f */
   await t.group('133f — V188: its About line; the V187 fix (V189: the release checks → 134f)', async () => {
     const help = read('render-help.js');
-    t.includes(help, 'Clients and sites can now hold who to contact', 'About: V188’s line');
+    // V191: V188's About line rolled off.
+    t.excludes(help, 'Clients and sites can now hold who to contact', 'About: V188’s line rolled off');
 
     // the V187 fix: a job waiting for its first sync asks again as soon as it is sent
     const app = freshApp();
