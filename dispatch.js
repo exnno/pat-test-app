@@ -689,7 +689,8 @@ registerActions({
   // v56: Retest reminders nav + chase-list actions. open-retest-reminders is
   // defence-checked against the master switch (entry points are already hidden
   // when off). The action sheet sets/clears a transient session id and re-renders.
-  'open-retest-reminders': () => { if (state.retestRemindersEnabled) setView('retestReminders'); else setView('settings'); },
+  'open-retest-reminders': () => { if (!retestsByJob()) { if (typeof retestsOpen === 'function' && retestsMay()) retestsOpen('phone'); return; }   // V191
+    if (state.retestRemindersEnabled) setView('retestReminders'); else setView('settings'); },
   'retest-action-open': (arg) => { state.retestActionSessionId = arg; render(); },
   'retest-action-close': () => { state.retestActionSessionId = null; render(); },
   'retest-mark-booked': (arg) => { retestSetContact(arg, 'booked'); state.retestActionSessionId = null; render(); },
@@ -1223,7 +1224,10 @@ registerActions({
   'tidy-go': () => { if (typeof tidyMergeGo === 'function') tidyMergeGo(); },
   'tidy-back': () => { if (typeof tidyBack === 'function') tidyBack(); },
   // V190: the Retests page (retests.js, optional).
-  'retests-open': () => { if (typeof retestsOpen === 'function' && retestsMay()) retestsOpen(); },
+  'retests-open': (arg) => { if (typeof retestsOpen === 'function' && retestsMay()) retestsOpen(arg); },
+  'retests-told-ok': () => { if (typeof retestsToldOK === 'function') retestsToldOK(); },   // V191
+  'retests-off-open': (arg) => { if (typeof retestsOffOpen === 'function') retestsOffOpen(arg); },   // V191
+  'retests-off-drop': (arg) => { if (typeof retestsOffDrop === 'function') retestsOffDrop(arg); },   // V191
   'retests-back': () => { if (typeof retestsBack === 'function') retestsBack(); },
   'retests-refresh': () => { if (typeof retestsRefresh === 'function') retestsRefresh(); },
   'retests-filter': (arg) => { if (typeof retestsFilter === 'function') retestsFilter(arg); },
@@ -1406,6 +1410,8 @@ registerChangeActions({
   'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185
   'retests-scope': (v) => { if (typeof retestsOrgSet === 'function') retestsOrgSet(v); },   // V190
+  'retests-tick': (checked) => { if (typeof retestsTickSet === 'function') retestsTickSet(checked === true); },   // V191 (3A)
+  'retests-tick-every': (v) => { if (typeof retestsTickSet === 'function') retestsTickSet(true, v); },   // V191
   'retests-eng': (v) => { if (typeof retestsEng === 'function') retestsEng(v); },   // V190
   'nf-business': (v) => {   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
     state.newForm.businessId = v;
@@ -1423,7 +1429,7 @@ registerChangeActions({
   'places-scope': (v) => { if (typeof placesOpenList === 'function') placesOpenList(v); },   // V176
   'places-share-tick': (checked, el) => { if (typeof placesShareTick === 'function') placesShareTick(el.dataset.arg, checked); },
   'places-client': (v) => { if (typeof placesField === 'function') placesField('client', v); },
-  'pd-r': (checked) => placeDetailSet('r', checked),   // V188: Regular customer and its period
+  'pd-r': (checked) => placeDetailSet('r', checked),   // V188: Repeat site and its period
   'pd-e': (v) => placeDetailSet('e', v),
   'move-job-field': (v, el) => setMoveJobField(el && el.dataset ? el.dataset.arg : '', v),   // V101 (the tester picker)
   'dup-job-field': (v, el) => setDupJobField(el && el.dataset ? el.dataset.arg : '', v),     // V102 (the tester picker)

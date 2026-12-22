@@ -50,6 +50,21 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V191
+V191 = the planner on the phone (R100 1A–7A; "Regular customer" → "Repeat site"). No new script; retests.js and small gates elsewhere (MAP
+"retests.js"); SQL v191-retest-phone.sql (G1–G6). Harness 136 + M3382–M3431.
+**Next: V192–V194, the office layout (tablet and laptop, R97 24A) — its own round first; the Retests page's computer layout is the model.**
+
+### V191 residuals (known, accepted)
+- Business → Rules' simpler mode still lists "Retest reminders": it hides nothing more now (engineers never see them signed in). Its line says so.
+- An Engineer whose own business is put aside (V180) sees no reminders for their own older jobs either.
+- `_retest_carry` runs on each `retest_list` and finds nothing once done; it reads the business's jobs, as retest_due does.
+- A mark sent late carries the time it reached the cloud, not the time it was made.
+- retest_mark and retest_page stay for V190 phones. A V190 phone's marks aren't checked against a newer one.
+- "Stop reminding me" can't be undone; ticking the site as a Repeat site does the same job.
+- No isolation-test lines for the new functions — proved by 34 scenario checks in the stand-in, as V190.
+- Settings → Retest Reminders keeps its old title.
+
 ### Next after V190
 V190 = the retest planner page (R97 18A–23A, R99 1A–7A). retests.js (new), assign.js (Plan a job filled in; the hook), settings-actions.js
 and render-review.js (a past job looked at, look only), render-settings.js (the client / site sheets as a function), render-core.js, tidy.js
@@ -67,7 +82,6 @@ the job doc, session.js retestStatus, render-review.js renderRetestReminders, re
 - The site page's "Change the client's contact" edits the client; everything else (rename, move, delete) stays on Settings → Clients.
 - On a business's shared list, editing from the site page needs the list on the phone (Settings → Clients opened once); it says so.
 - A sole trader's "Start a job here" fills New job's client and site; it doesn't carry a Booked date (New job has no planned date).
-- The Jobs list's retest banner and Settings → Retest reminders are unchanged until V191.
 - No isolation-test lines for the four retest_* functions — proved by 23 scenario checks in the stand-in instead.
 
 ### Next after V189

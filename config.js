@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V190';
+const APP_VERSION = 'V191';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V190';
+const WELCOME_VERSION = 'V191';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1529,6 +1529,10 @@ const ASSIGN_KEY = 'pat:assigned';
 // V182 (3A): this person's own signature — a picture as text, '' = none. Theirs like the
 // engineer name: synced (SYNC_SIGN_ID), in a backup, never in a setup file.
 const MY_SIGNATURE_KEY = 'pat:mySignature';
+// V191: the Retests list as last read, and marks made with no signal (retests.js). JSON {u:
+// account id, orgs: {business: {at, day, stamp, data}}, q: [marks waiting], told: [marks the
+// cloud didn't take]}. Customers' contacts, so Reset: 'work'. Never in a backup or a setup file.
+const RETESTS_KEY = 'pat:retests';
 
 // v56: Retest reminders — the commercial "chase the customer to rebook" tool.
 // This is NOT a compliance due-date display; it's a business-development worklist

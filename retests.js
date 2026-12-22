@@ -1,36 +1,54 @@
-/* PATGo — retests.js: the retest planner page (V190). OPTIONAL SUBSYSTEM.
+/* PATGo — retests.js: the retest planner page (V190) and its phone side (V191). OPTIONAL SUBSYSTEM.
    (c) 2026 Peter Birchley. All rights reserved.
 
    R97 18A–23A (the page) and R99 (21 Dec, Peter: 1A–7A).
    - A "Retests" line in the Cloud tab (with the overdue + this month count) opens the page.
      Owner, Team leader and Office (a business of one: its Owner) — never an Engineer (9A).
-   - One read (rpc retest_page: V189's retest_due + the latest mark per site), held in
-     memory for RETEST_FRESH_MS. Nothing is stored, synced or backed up. Needs a signal.
-   - 3A the four counts (Overdue, This month, Next month, Booked) are Regular customers only,
+   - One read (rpc retest_list: V189's retest_due + the latest mark per site + `off`), fresh
+     for RETEST_FRESH_MS. V191: the last answer is kept on this phone (RETESTS_KEY), so the
+     page opens with no signal and says when it was read.
+   - 3A the four counts (Overdue, This month, Next month, Booked) are Repeat sites only,
      and count what still needs doing: not in hand (a newer job, or one planned) and not
-     marked. Past customers (not Regular, due by now) are their own section with their own count.
+     marked. Past customers (not a Repeat site, due by now) are their own section with their own count.
    - 15A marks: Booked (4A: an optional date, which Plan this then starts on), Not now (a date
      to remind on), Declined (back next cycle), Lost (6A: hidden for good — the switch shows
-     it — and the Regular tick left as it is). A mark belongs to the cycle it was made in
+     it — and the Repeat site tick left as it is). A mark belongs to the cycle it was made in
      (`due`): once a newer job moves the due month on, only Lost still applies.
    - Plan this: a team → V185's Plan a job, client, site and date filled; a sole trader (2A) →
      "Start a job here", New job with the client and site filled.
-   - 7A the site page edits contacts, Regular, period and notes with the same sheets as
+   - 7A the site page edits contacts, Repeat site, period and notes with the same sheets as
      Settings → Clients (a business's list: places.js; your own: render-settings.js).
    - 5A on a computer the site page sits beside the table; narrower, the table folds two
-     columns; narrower still it slides in over the table (styles.css .ret-*). */
+     columns; narrower still it slides in over the table (styles.css .ret-*).
+
+   V191 (R100, 21 Dec, Peter: 1A–7A; "Regular customer" is now "Repeat site" on screen — the
+   stored names, `regular` and `r`, stay):
+   - retestsMode() is the ONE answer to "do reminders go by the site or by the job here?".
+       'local'    signed out, the tutorial, or no list read yet: the per-job tick, as V56 (7A)
+       'planner'  Owner / Team leader / Office with the list on this phone: the site's tick
+       'none'     an Engineer only: neither (R97 9A; 4A: no banner for someone who can't act)
+     ⚠ 'planner' waits for the first good answer, so a phone whose cloud hasn't the V191 SQL
+     keeps its old reminders rather than showing nothing.
+   - 4A the Jobs list's banner: overdue, this month and next month (V87's month before), on
+     the switch each person already has (5A).
+   - 6A a mark made with no signal waits here (`q`) and is sent first at the next run. It
+     names the mark it was looking at (`seen`): someone else's newer one stays, and that is
+     said (`told`) until OK. `ref`, the phone's own id, makes a second try the same mark.
+   - 2A `off`: jobs ticked the old way that the list can't show, and why.
+   - 3A the tick in Job settings is the job's site's (retestsTickHTML / retestsTickSet). */
 
 const RETEST_FRESH_MS = 5 * 60 * 1000;
 const RETEST_NOTE_MAX = 300;
+const RETESTS_KEEP_MAX = 400000;   // characters of the copy kept on this phone
 const RETEST_MARK_KINDS = ['booked', 'notnow', 'declined', 'lost'];
 
-let _ret = null;        // { uid, by: { [org]: { at, busy, data, failed, error } }, site: { key, busy, data, error }, edit }
+let _ret = null;        // { uid, by: { [org]: { at, day, stamp, busy, data, failed, error, none } }, q, told, site: { key, busy, data, error }, edit }
 let _retSheet = null;   // the mark sheet that is open: { close, busy }
 
 function _retUid() { return (typeof _bizUid === 'function') ? _bizUid() : ''; }
 function _retState() {
   const uid = _retUid();
-  if (!_ret || _ret.uid !== uid) _ret = { uid, by: {}, site: null, edit: null };
+  if (!_ret || _ret.uid !== uid) _ret = Object.assign({ uid, by: {}, q: [], told: [], site: null, edit: null }, _retLoad(uid));
   return _ret;
 }
 function _retUI() {
@@ -39,7 +57,88 @@ function _retUI() {
 }
 function _retOf(org) {
   const st = _retState();
-  return st.by[org] || (st.by[org] = { at: 0, busy: false, data: null, failed: false, error: '' });
+  return st.by[org] || (st.by[org] = { at: 0, day: '', stamp: '', busy: false, data: null, failed: false, error: '' });
+}
+function _retToday() { return typeof reminderLocalDay === 'function' ? reminderLocalDay() : ''; }
+
+// ---- kept on this phone (V191) ----------------------------------------------------------
+// RETESTS_KEY { u, orgs: { [business]: { at, day, stamp, data } }, q: [mark waiting], told: [] }.
+// Customers' contacts, so Reset and a handover take it with the work; never in a backup.
+function _retClean(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.rows) || !/^\d{4}-\d{2}$/.test(String(d.month || ''))) return null;
+  return { month: d.month, list: d.list === 'shared' ? 'shared' : 'own', rows: d.rows.filter(r => r && typeof r.id === 'string' && typeof r.due === 'string'),
+    marks: (d.marks && typeof d.marks === 'object' && !Array.isArray(d.marks)) ? d.marks : {},
+    off: (Array.isArray(d.off) ? d.off : []).filter(j => j && typeof j.id === 'string' && typeof j.u === 'string') };
+}
+function _retLoad(uid) {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(RETESTS_KEY) || 'null'); } catch (e) { raw = null; }
+  const out = { by: {}, q: [], told: [] };
+  if (!uid || !raw || typeof raw !== 'object' || raw.u !== uid) return out;
+  const month = _retToday().slice(0, 7), orgs = raw.orgs && typeof raw.orgs === 'object' ? raw.orgs : {};
+  Object.keys(orgs).forEach((org) => {
+    const o = orgs[org], data = _retClean(o && o.data);
+    if (!data) return;
+    if (month > data.month) data.month = month;   // kept since last month: overdue is by today's
+    out.by[org] = { at: Number(o.at) > 0 && Number(o.at) <= Date.now() ? Number(o.at) : 0, day: String(o.day || ''), stamp: typeof o.stamp === 'string' ? o.stamp : '', busy: false, data, failed: false, error: '' };
+  });
+  out.q = (Array.isArray(raw.q) ? raw.q : []).filter(q => q && typeof q.ref === 'string' && typeof q.o === 'string' && typeof q.site === 'string' && RETEST_MARK_KINDS.concat(['clear']).indexOf(q.k) !== -1);
+  out.told = (Array.isArray(raw.told) ? raw.told : []).filter(t => t && typeof t.n === 'string');
+  return out;
+}
+function _retSave() {
+  const st = _retState(), orgs = {};
+  if (!st.uid) return false;
+  Object.keys(st.by).forEach((org) => { const x = st.by[org]; if (x.data) orgs[org] = { at: x.at, day: x.day, stamp: x.stamp, data: x.data }; });
+  const put = (o) => { try { localStorage.setItem(RETESTS_KEY, JSON.stringify({ u: st.uid, orgs: o, q: st.q, told: st.told })); return true; } catch (e) { return false; } };
+  // Room short, or a very long list: the marks waiting matter more than the copy.
+  if (JSON.stringify(orgs).length <= RETESTS_KEEP_MAX && put(orgs)) return true;
+  return put({});
+}
+// The marks still waiting, laid over what the cloud last said.
+function _retOverlay(org) {
+  const x = _retOf(org);
+  if (!x.data) return;
+  _retState().q.forEach((q) => {
+    if (q.o !== org) return;
+    if (q.k === 'clear') { delete x.data.marks[q.site]; return; }
+    const m = { k: q.k, s: q.site, due: q.due, by: 'You', at: q.at, wait: true };
+    if (q.on) m.on = q.on;
+    if (q.note) m.n = q.note;
+    x.data.marks[q.site] = m;
+  });
+}
+// A business left, or no longer one of mine to plan for: its list off this phone.
+function retestsKeep() {
+  const st = _retState(), mine = retestsOrgs().map(b => b.id);
+  if (!st.uid) return false;
+  const gone = Object.keys(st.by).filter(o => st.by[o].data && mine.indexOf(o) === -1), q = st.q.filter(m => mine.indexOf(m.o) !== -1);
+  if (!gone.length && q.length === st.q.length) return false;
+  gone.forEach((o) => { delete st.by[o]; });
+  st.q = q;
+  _retSave();
+  return true;
+}
+
+// ---- by the site, or by the job? (V191) --------------------------------------------------
+let _retModeMemo = null;   // asked for every job card: worked out again only when something it rests on changed
+function retestsMode() {
+  if (typeof _tut !== 'undefined' && _tut) return 'local';
+  if (typeof syncActive !== 'function' || !syncActive() || typeof businessList !== 'function') return 'local';
+  let raw = null;
+  try { raw = localStorage.getItem(BUSINESSES_KEY); } catch (e) { raw = null; }
+  const st = _retState(), have = Object.keys(st.by).filter(o => st.by[o].data).sort().join(',');
+  const key = st.uid + '|' + have + '|' + raw;
+  if (_retModeMemo && _retModeMemo.key === key) return _retModeMemo.mode;
+  let mode = 'local';
+  try {
+    const orgs = retestsOrgs();
+    if (!businessList().length) mode = 'local';
+    else if (!orgs.length) mode = 'none';
+    else mode = orgs.every(b => st.by[b.id] && st.by[b.id].data) ? 'planner' : 'local';
+  } catch (e) { return 'local'; }
+  _retModeMemo = { key, mode };
+  return mode;
 }
 
 // ---- who ------------------------------------------------------------------------------
@@ -67,23 +166,175 @@ function retestsRead(org, force) {
   const x = _retOf(org);
   if (!org || x.busy) return Promise.resolve(false);
   if (!force && x.data && Date.now() - x.at < RETEST_FRESH_MS) return Promise.resolve(true);
-  if (typeof _bizOffline === 'function' && _bizOffline()) { x.error = 'No signal, so retests can’t be read just now.'; x.failed = true; _retPaint(); return Promise.resolve(false); }
+  if (typeof _bizOffline === 'function' && _bizOffline()) { x.error = x.data ? 'No signal.' : 'No signal, so retests can’t be read just now.'; x.failed = true; _retPaint(); return Promise.resolve(false); }
   x.busy = true; x.error = ''; _retPaint();
-  return Promise.resolve(typeof _bizClient === 'function' ? _bizClient() : null)
-    .then((c) => c ? c.rpc('retest_page', { o: org }) : null)
+  return retestsSend().then(() => (typeof _bizClient === 'function' ? _bizClient() : null))   // V191: what's waiting goes first
+    .then((c) => c ? c.rpc('retest_list', { o: org, have: x.data ? x.stamp : '' }) : null)
     .then((res) => {
-      const d = res && !res.error ? res.data : null;
-      if (d && typeof d === 'object' && Array.isArray(d.rows) && typeof d.month === 'string') {
-        Object.assign(x, { at: Date.now(), data: { month: d.month, list: d.list === 'shared' ? 'shared' : 'own', rows: d.rows.filter(r => r && typeof r.id === 'string' && typeof r.due === 'string'),
-          marks: (d.marks && typeof d.marks === 'object' && !Array.isArray(d.marks)) ? d.marks : {} }, failed: false, error: '' });
+      const d = res && !res.error ? res.data : null, data = _retClean(d);
+      if (data || (d && d.same === true && x.data)) {
+        Object.assign(x, { at: Date.now(), day: _retToday(), failed: false, error: '' });
+        if (data) { x.data = data; x.stamp = typeof d.stamp === 'string' ? d.stamp : ''; }
+        _retOverlay(org);
+        _retSave();
       } else {
         x.failed = true;
         x.error = /patgo_retest_role/.test(String((res && res.error && res.error.message) || '')) ? 'Only the Owner, a Team leader or the Office can see retests.'
-          : (/retest_page/.test(String((res && res.error && res.error.message) || '')) ? 'The cloud needs updating for this page.' : 'Couldn’t read retests. Try again.');
+          : (/retest_list/.test(String((res && res.error && res.error.message) || '')) ? 'The cloud needs updating for this page.' : 'Couldn’t read retests. Try again.');
       }
     })
     .catch(() => { x.failed = true; x.error = 'Couldn’t read retests. Try again.'; })
     .then(() => { x.busy = false; _retPaint(); return !x.failed; });
+}
+
+// V191: with the businesses (business.js) — every return to the app, but the list at most
+// once a day by itself, and only for someone who has the banner on (5A).
+function retestsOwed() { return _retState().q.length > 0; }
+function retestsDaily() {
+  retestsKeep();
+  const today = _retToday();
+  let run = retestsSend();
+  if (!state.retestRemindersEnabled) return run;
+  retestsOrgs().forEach((b) => {
+    if (_retOf(b.id).day === today && _retOf(b.id).data) return;
+    run = run.then(() => retestsRead(b.id, true)).then((ok) => { if (ok) _retJobsRepaint(); return ok; });
+  });
+  return run;
+}
+function _retJobsRepaint() {
+  if (state.view === 'sessions' && state.jobsTab !== 'cloud' && !(state.newForm && state.newForm.show) && typeof _syncRepaintApp === 'function') _syncRepaintApp();
+}
+
+// ---- the marks waiting (V191 6A) --------------------------------------------------------
+let _retSending = null;
+function _retTell(st, q, why, m) {
+  st.told = st.told.filter(t => !(t.o === q.o && t.site === q.site)).concat([{ o: q.o, site: q.site, n: q.n || 'A site', k: q.k, why, by: m ? String(m.by || '') : '', tk: m ? String(m.k || '') : '' }]).slice(-20);
+  showToast(_retToldWords(st.told[st.told.length - 1]));
+}
+function _retToldWords(t) {
+  const mine = String(_RET_MARK_WORDS[t.k] || 'mark');
+  if (t.why !== 'changed') return `${t.n}: “${mine}” couldn’t be saved. The site isn’t on the list any more, or your role has changed.`;
+  return t.tk ? `${t.n}: ${t.by || 'Someone'} marked it “${_RET_MARK_WORDS[t.tk] || t.tk}” before yours (“${mine}”) was sent. Theirs stays. Mark it again if yours should stand.`
+    : `${t.n}: the mark you were changing was taken off before yours (“${mine}”) was sent. Mark it again if it should stand.`;
+}
+function _retPut(org, site, m) {
+  const x = _retOf(org);
+  if (!x.data) return;
+  if (m && m.k && m.k !== 'clear') x.data.marks[site] = m; else delete x.data.marks[site];
+  x.stamp = '';   // no longer what the cloud's stamp was for
+}
+function retestsSend() {
+  if (_retSending) return _retSending;
+  const st = _retState();
+  if (!st.q.length || (typeof _bizOffline === 'function' && _bizOffline())) return Promise.resolve(false);
+  let left = 200;
+  const step = (c) => {
+    const q = st.q[0];
+    if (!q || _ret !== st || left-- <= 0) return true;
+    return Promise.resolve(c.rpc('retest_mark_add', { o: q.o, site: q.site, k: q.k, due: q.due, on_d: q.on || null, note: q.note || '', ref: q.ref, seen: q.seen || null })).then((res) => {
+      const d = res && !res.error ? res.data : null, msg = String((res && res.error && res.error.message) || '');
+      const refused = /patgo_retest_(role|site|bad|full)/.test(msg);
+      if (!refused && !(d && (d.mark || d.changed === true))) return false;   // no answer, no V191 SQL, signed out: it waits
+      st.q = st.q.filter(w => w.ref !== q.ref);
+      if (refused) { _retTell(st, q, 'refused', null); _retPut(q.o, q.site, null); _retOf(q.o).day = ''; }
+      else if (d.changed === true) { _retTell(st, q, 'changed', d.mark); _retPut(q.o, q.site, d.mark); }
+      else {
+        // Changed again on this phone while this one was going: the new one follows it.
+        st.q.forEach((w) => { if (w.o === q.o && w.site === q.site) w.seen = d.mark.id || null; });
+        _retPut(q.o, q.site, d.mark);
+      }
+      _retOverlay(q.o);
+      _retSave();
+      return step(c);
+    });
+  };
+  _retSending = Promise.resolve(_bizClient()).then((c) => step(c)).catch(() => false)
+    .then((ok) => { _retSending = null; if (_ret === st) { _retPaint(); _retJobsRepaint(); } return ok; });
+  return _retSending;
+}
+function retestsToldOK() { const st = _retState(); st.told = []; _retSave(); _retPaint(); }
+
+// ---- the Jobs list's banner (V191 4A 5A) -------------------------------------------------
+// Every business planned for, together: Repeat sites still to do, and jobs not on the list.
+function retestsBannerCounts() {
+  const out = { overdue: 0, month: 0, next: 0, off: 0, told: _retState().told.length, org: '' };
+  retestsOrgs().forEach((b) => {
+    const x = _retOf(b.id);
+    if (!x.data) return;
+    const c = retestsModel(x.data, { all: true }, _retToday()).counts, off = x.data.off.length;
+    out.overdue += c.overdue; out.month += c.month; out.next += c.next; out.off += off;
+    if (!out.org && (c.overdue || c.month || c.next || off)) out.org = b.id;
+  });
+  out.due = out.overdue + out.month + out.next;
+  return out;
+}
+function retestsBannerHTML() {
+  if (!state.retestRemindersEnabled || retestsMode() !== 'planner') return '';
+  const c = retestsBannerCounts();
+  if (!c.due && !c.off && !c.told) return '';
+  const words = [c.overdue ? `${c.overdue} overdue` : '', c.month ? `${c.month} this month` : '', c.next ? `${c.next} next month` : '',
+    c.off ? `${c.off} not on the list yet` : '', c.told ? `${c.told} mark${c.told === 1 ? '' : 's'} not saved` : ''].filter(Boolean).map(w => w.replace(/ /g, '\u00a0')).join(' · ');   // a count never splits from its words
+  return `
+    <div class="cal-banner ${c.overdue ? 'cal-overdue' : 'cal-due-soon'}" id="retests-banner" role="status">
+      <span class="cal-banner-text">${icon('bell')} Retests: ${escapeHTML(words)}</span>
+      <button class="cal-banner-action" data-action="retests-open" data-arg="phone">View</button>
+    </div>`;
+}
+
+// ---- Job settings: the job's site (V191 3A) -----------------------------------------------
+// { org, site, shared } — or { why } when there's nothing to tick yet; null: not theirs to set.
+function _retTickSite(sess) {
+  if (!sess || sess[DEMO_SESSION_FLAG] || typeof businessOfJob !== 'function') return null;
+  const org = businessOfJob(sess);
+  if (!retestsOrgs().some(b => b.id === org)) return null;
+  const site = siteForSession(sess), shared = typeof placesOn === 'function' && placesOn(org);
+  if (!site) return { why: splitSiteSnapshot(sess.site).site && (sess.siteId || splitSiteSnapshot(sess.site).client) ? 'This job’s site isn’t on your Clients list yet. Add it in Settings → Clients.' : 'Add a site to this job first. Retests go by the site.' };
+  if (shared && site.shared !== org) return { why: 'This job’s site isn’t on the business’s list yet. Add it in Settings → Clients.' };
+  if (site.waiting) return { why: 'This site is new and hasn’t reached the cloud yet. It can be ticked once it has.' };
+  return { org, site, shared };
+}
+function retestsTickHTML(sess) {
+  const t = _retTickSite(sess);
+  if (!t) return '';
+  if (t.why) return `
+        <div class="lock-toggle-row" id="retests-tick">
+          <div class="lock-toggle-text"><div class="lock-toggle-title">${icon('bell')} Repeat site</div>
+            <div class="lock-toggle-sub">${escapeHTML(t.why)}</div></div>
+        </div>`;
+  const d = placeDetailsOf(t.site), every = d.e || defaultRetestMonths();
+  const due = d.r ? retestMonthLabel(sess.date, every) : '';
+  const choices = PLACE_EVERY_CHOICES.indexOf(every) === -1 ? PLACE_EVERY_CHOICES.concat([every]).sort((a, b) => a - b) : PLACE_EVERY_CHOICES;
+  return `
+        <div class="lock-toggle-row" id="retests-tick">
+          <div class="lock-toggle-text"><div class="lock-toggle-title">${icon('bell')} Repeat site</div>
+            <div class="lock-toggle-sub">${d.r ? `${escapeHTML(t.site.name)} stays on the Retests list${due ? `. From this job, it’s due <strong>${escapeHTML(due)}</strong>` : ''}.` : `Keeps ${escapeHTML(t.site.name)} on the Retests list, so you’re reminded when it’s due.`}</div></div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="retests-tick-on" aria-label="Repeat site" data-change-action="retests-tick"${d.r ? ' checked' : ''}>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        ${d.r ? `<label class="label" for="retests-tick-every">Retest every</label>
+        <select class="input" id="retests-tick-every" data-change-action="retests-tick-every">${choices.map(n => `<option value="${n}"${n === every ? ' selected' : ''}>${n} month${n === 1 ? '' : 's'}</option>`).join('')}</select>
+        <p class="muted" style="margin:6px 0 0;font-size:0.75rem">For the site, so every job there goes by it.</p>` : ''}`;
+}
+let _retTickBusy = false;
+function retestsTickSet(on, months) {
+  const sess = activeSession(), t = _retTickSite(sess);
+  if (!t || t.why || _retTickBusy) { render(); return Promise.resolve(false); }
+  const was = placeDetailsOf(t.site), e = on ? (cleanEvery(months) || was.e || (sess.retestTrack ? cleanEvery(sess.retestMonths) : 0) || defaultRetestMonths()) : 0;
+  const stale = () => { const x = _retOf(t.org); x.at = 0; x.day = ''; x.failed = false; const r = x.data && x.data.rows.find(v => v.id === t.site.id); if (r) { if (on) { r.r = true; r.e = e; } else { delete r.r; delete r.e; } x.stamp = ''; } _retSave(); };
+  if (!t.shared) {
+    withPlaceDetails(t.site, placeDetailsLong(Object.assign({}, was, { r: on, e })), true);
+    save(); stale(); render();
+    return Promise.resolve(true);
+  }
+  _retTickBusy = true;
+  const d = { r: on, e: on ? e : null }, seen = { r: was.r ? true : null, e: was.r ? (was.e || null) : null };
+  return _bizCall('place_details', { o: t.org, place: t.site.id, d, was: seen }, 'You need a signal to change a Repeat site on the shared list.').then((r) => {
+    if (r && r.changed === true) showToast(`${(r.row && r.row.db) || 'Someone'} changed this site just now. Theirs is shown.`);
+    if (r) stale();
+    return (r ? placesRefresh() : Promise.resolve(false)).then(() => !!r && r.changed !== true);
+  }).then((ok) => { _retTickBusy = false; render(); return ok; }, () => { _retTickBusy = false; render(); return false; });
 }
 
 // ---- months ------------------------------------------------------------------------------
@@ -160,13 +411,15 @@ function retestsLineHTML() {
   return `<button class="pm-look-link bin-line certs-line" id="retests-line" data-action="retests-open">${icon('bell')} Retests<span class="retests-count" id="retests-count"${n ? '' : ' hidden'}>${n || ''}</span> ${icon('chevron-right', 'ic-trail')}</button>`;
 }
 
-function retestsOpen() {
+function retestsOpen(from) {
   const ui = _retUI();
+  ui.from = from === 'phone' ? 'phone' : '';   // V191: Back goes where it was opened from
+  if (ui.from) ui.org = retestsBannerCounts().org || ui.org;
   ui.q = ''; ui.f = ''; ui.site = ''; ui.more = {};
   setView('retests');
   retestsRead(retestsOrg(), false);
 }
-function retestsBack() { _retUI().site = ''; state.jobsTab = 'cloud'; setView('sessions'); }
+function retestsBack() { const ui = _retUI(); ui.site = ''; state.jobsTab = ui.from === 'phone' ? 'phone' : 'cloud'; setView('sessions'); }
 function retestsOrgSet(v) { const ui = _retUI(); ui.org = v; ui.site = ''; ui.eng = ''; render(); retestsRead(retestsOrg(), false); }
 function retestsRefresh() { const org = retestsOrg(); _retOf(org).failed = false; retestsRead(org, true); }
 function retestsFilter(k) { const ui = _retUI(); ui.f = ui.f === k ? '' : (['overdue', 'month', 'next', 'booked'].indexOf(k) !== -1 ? k : ''); _retPaint(true); }
@@ -251,12 +504,19 @@ function _retAreaHTML(org) {
   const engs = m.engineers.length > 1 ? `<label class="ret-eng"><span class="sr-only">Engineer last there</span><select class="input ret-select" id="retests-eng" data-change-action="retests-eng" aria-label="Engineer last there">
       <option value="">Engineer: anyone</option>${m.engineers.map(e => `<option value="${escapeHTML(e)}"${e === ui.eng ? ' selected' : ''}>${escapeHTML(e)}</option>`).join('')}</select></label>` : '';
   const chip = (k, label, on) => `<button class="cloud-chip${on ? ' is-on' : ''}" data-action="retests-toggle" data-arg="${k}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
-  const note = x.error ? `<p class="pm-note pm-error" role="status">${escapeHTML(x.error)}</p>` : (x.busy ? '<p class="muted pm-note" role="status">Reading again…</p>' : '');
+  // V191: the kept copy says when it was read; what's waiting, and what couldn't be saved.
+  const read = x.at ? ` This is the list as read on ${formatDate(_retDay(x.at))} at ${_retTime(x.at)}.` : '';
+  const waits = _retState().q.filter(q => q.o === org).length;
+  const told = _retState().told.filter(t => t.o === org);
+  const said = (told.length ? `<div class="ret-told" id="retests-told" role="status">${told.map(t => `<p>${escapeHTML(_retToldWords(t))}</p>`).join('')}<button class="btn-secondary" data-action="retests-told-ok">OK</button></div>` : '')
+    + (waits ? `<p class="muted pm-note" id="retests-waits" role="status">${waits} mark${waits === 1 ? '' : 's'} waiting for a signal.</p>` : '');
+  const trouble = x.error || (typeof _bizOffline === 'function' && _bizOffline() ? 'No signal.' : '');
+  const note = trouble ? `<p class="pm-note pm-error" role="status">${escapeHTML(trouble + read)}</p>` : (x.busy ? '<p class="muted pm-note" role="status">Reading again…</p>' : '');
   const head = `
     <div class="ret-counts" role="group" aria-label="Filter by">
       ${_retCount('overdue', c.overdue, 'Overdue', ui.f === 'overdue')}${_retCount('month', c.month, 'This month', ui.f === 'month')}${_retCount('next', c.next, 'Next month', ui.f === 'next')}${_retCount('booked', c.booked, 'Booked', ui.f === 'booked')}
     </div>
-    <div class="ret-filters">${engs}${chip('reg', 'Regular only', ui.reg)}${chip('all', 'Show declined and lost', ui.all)}</div>${note}`;
+    <div class="ret-filters">${engs}${chip('reg', 'Repeat sites only', ui.reg)}${chip('all', 'Show declined and lost', ui.all)}</div>${note}${said}`;
   const sec = (k, title, cls) => m.groups[k].length ? `<h2 class="ret-h ret-h-${cls || k}">${escapeHTML(title)}</h2>${_retTableHTML(org, m.groups[k])}` : '';
   const fold = (k, title) => {
     const n = m.groups[k].length;
@@ -264,15 +524,57 @@ function _retAreaHTML(org) {
     return ui.more[k] ? sec(k, title) + `<button class="pm-look-link ret-fold-btn" data-action="retests-more" data-arg="${k}">Hide ${escapeHTML(title.toLowerCase())}</button>`
       : `<button class="btn-secondary ret-more" data-action="retests-more" data-arg="${k}">${escapeHTML(title)} · ${n} site${n === 1 ? '' : 's'}</button>`;
   };
+  const off = (ui.f || ui.reg || ui.eng || ui.q || !x.data.off.length) ? '' : _retOffHTML(x.data.off);
   const body = [
+    off,
     sec('overdue', 'Overdue'),
     sec('month', 'Due this month · ' + retestsMonthName(m.month)),
     sec('next', 'Due next month · ' + retestsMonthName(m.next)),
     fold('later', retestsMonthName(retestsMonthAdd(m.month, 2)) + ' onwards'),
-    fold('past', `Past customers (not regular)${c.past ? ' · ' + c.past + ' due' : ''}`)
+    fold('past', `Past customers (not repeat sites)${c.past ? ' · ' + c.past + ' due' : ''}`)
   ].join('');
-  const empty = !m.total ? `<p class="muted pm-note" id="retests-empty">${x.data.rows.length ? 'Nothing matches.' : 'No retests yet. A site shows here once it has a locked job.'}</p>` : '';
+  const empty = !m.total && !off ? `<p class="muted pm-note" id="retests-empty">${x.data.rows.length ? 'Nothing matches.' : 'No retests yet. A site shows here once it has a locked job.'}</p>` : '';
   return head + body + empty;
+}
+
+function _retDay(at) { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function _retTime(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+// V191 (2A): jobs ticked for a reminder before V191 that the list can't show, and why.
+function _retOffHTML(list) {
+  const why = (j) => j.why === 'lock' ? 'Lock the job and its site joins the list.'
+    : (j.why === 'list' ? 'Its site isn’t on the Clients list. Add it in Settings → Clients.'
+      : (j.lk ? 'It has no site. Unlock it, add one in Job settings, then lock it again.' : 'It has no site. Add one in Job settings, then lock the job.'));
+  return `<h2 class="ret-h" id="retests-off">Not on the list yet</h2>
+    <p class="muted pm-note">Jobs you asked to be reminded about that need something first.</p>
+    ${list.map((j, i) => `<div class="ret-off">
+      <div class="ret-off-text"><b>${escapeHTML(j.n || 'No name')}</b>
+        <div class="ret-sub">${escapeHTML(formatDate(j.on))} · ${escapeHTML(j.who || 'Someone')} · due ${escapeHTML(retestsMonthName(j.due))}</div>
+        <div class="ret-sub">${escapeHTML(why(j))}</div></div>
+      <div class="ret-off-btns"><button class="btn-secondary" data-action="retests-off-open" data-arg="${i}">Open</button>
+        <button class="pm-look-link" data-action="retests-off-drop" data-arg="${i}">Stop reminding me</button></div>
+    </div>`).join('')}`;
+}
+function _retOffRow(i) { const x = _retOf(retestsOrg()); return (x.data && x.data.off[Number(i)]) || null; }
+function retestsOffOpen(i) {
+  const j = _retOffRow(i), org = retestsOrg();
+  if (!j) return;
+  if (j.u === _retUid() && state.sessions.some(s => s.id === j.id)) { openSession(j.id); return; }
+  if (typeof _cloudLookStart !== 'function') return;
+  _cloudLookStart({ key: 'retest:' + j.u + '/' + j.id, user: j.u, id: j.id, title: j.n || '', client: '', date: j.on, mine: false, onPhone: false,
+    photos: 0, locked: !!j.lk, who: { name: j.who || 'Someone' }, retest: { org } }, org, 'retest');
+}
+function retestsOffDrop(i) {
+  const j = _retOffRow(i), org = retestsOrg();
+  if (!j) return Promise.resolve(false);
+  return _bizCall('retest_tick_off', { o: org, holder: j.u, job: j.id }, 'You need a signal for this.').then((r) => {
+    if (r === null) return false;
+    const x = _retOf(org);
+    if (x.data) { x.data.off = x.data.off.filter(v => v !== j); x.stamp = ''; _retSave(); }
+    _retPaint();
+    showToast('No more reminders for that job');
+    return true;
+  });
 }
 
 function _retStatus(r) {
@@ -288,7 +590,7 @@ function _retStatus(r) {
   if (r.act === 'lost') return { cls: 'lost', text: 'Lost customer', by: mk };
   return { cls: 'todo', text: 'Not contacted' };
 }
-function _retByLine(mk) { return mk && mk.by ? `${mk.by}${mk.at ? ' · ' + formatDate(String(mk.at).slice(0, 10)) : ''}` : ''; }
+function _retByLine(mk) { return mk && mk.wait ? 'You · waiting for a signal' : mk && mk.by ? `${mk.by}${mk.at ? ' · ' + formatDate(String(mk.at).slice(0, 10)) : ''}` : ''; }
 function _retContact(r) {
   const name = r.cn || r.ccn || '', phone = r.cp || r.ccp || '', mail = r.ce || r.cce || '';
   return { name, phone, mail };
@@ -309,7 +611,7 @@ function _retTableHTML(org, rows) {
     return `<tr class="ret-row${r.id === sel ? ' is-sel' : ''}" data-action="retests-site" data-arg="${escapeHTML(r.id)}">
       <td class="ret-c-due"><b>${escapeHTML(retestsMonthName(r.due, true))}</b></td>
       <td class="ret-c-site"><button class="ret-site-btn" data-action="retests-site" data-arg="${escapeHTML(r.id)}">${escapeHTML(r.n)}</button>
-        <div class="ret-sub">${escapeHTML(r.c || 'No client')}${r.r === true ? ' · <span class="ret-reg">Regular</span>' : ''}</div>
+        <div class="ret-sub">${escapeHTML(r.c || 'No client')}${r.r === true ? ' · <span class="ret-reg">Repeat</span>' : ''}</div>
         <div class="ret-sub ret-fold">${escapeHTML([ct.name, ct.phone || ct.mail].filter(Boolean).join(' · ') || 'No contact')}</div></td>
       <td class="ret-c-last"><div>${escapeHTML(formatDate(r.on))}</div><div class="ret-sub">${escapeHTML(r.who || '')}<span class="ret-fold"> · ${r.items || 0} items · ${fails}</span></div></td>
       <td class="ret-c-items"><div>${r.items || 0}</div><div class="ret-sub">${fails}</div></td>
@@ -399,9 +701,9 @@ function _retSiteBodyHTML(org) {
       ${act ? '<button class="pm-look-link" data-action="retests-unmark">Take this mark off</button>' : ''}
     </div>
     <div class="ret-sec"><p class="ret-lbl">Contacts</p>${contacts || '<p class="muted pm-note">No contact yet.</p>'}</div>
-    <div class="ret-sec ret-reg-line"><b>${r.r === true ? 'Regular customer' : 'Not a regular customer'}</b>${r.r === true && r.e ? ` · every ${r.e} month${r.e === 1 ? '' : 's'}` : ''}</div>
+    <div class="ret-sec ret-reg-line"><b>${r.r === true ? 'Repeat site' : 'Not a repeat site'}</b>${r.r === true && r.e ? ` · every ${r.e} month${r.e === 1 ? '' : 's'}` : ''}</div>
     <div class="ret-sec"><p class="ret-lbl">Site notes</p>${notes ? `<div class="ret-notes">${escapeHTML(notes)}</div>` : '<p class="muted pm-note">None.</p>'}</div>
-    ${edit ? `<div class="ret-edit"><button class="btn-secondary" data-action="retests-edit" data-arg="s">${icon('pencil')} Change site contact, Regular and notes</button>${r.cid ? '<button class="pm-look-link" data-action="retests-edit" data-arg="c">Change the client’s contact</button>' : ''}</div>` : ''}
+    ${edit ? `<div class="ret-edit"><button class="btn-secondary" data-action="retests-edit" data-arg="s">${icon('pencil')} Change site contact, Repeat site and notes</button>${r.cid ? '<button class="pm-look-link" data-action="retests-edit" data-arg="c">Change the client’s contact</button>' : ''}</div>` : ''}
     <div class="ret-sec"><p class="ret-lbl">Jobs here</p>${jobs}</div>
     ${history ? `<div class="ret-sec"><p class="ret-lbl">Retest history</p>${history}</div>` : ''}`;
 }
@@ -475,23 +777,56 @@ function retestsUnmark() {
   return _retMarkCall(null, org, r, 'clear', null, '').then((ok) => { if (ok) showToast('Mark taken off'); return ok; });
 }
 
+// V191 6A: `seen` is the cloud's mark this phone is looking at. Someone else's newer one is
+// never gone over unseen: it comes back, is shown, and Save again then goes over it.
+// With no signal the mark waits (q) — one per site: a second change replaces the first.
 function _retMarkCall(me, org, r, k, on, note) {
-  if (typeof _bizOffline === 'function' && _bizOffline()) { if (me) return Promise.resolve(_retSay('You need a signal for this. Nothing has been saved.')); showToast('You need a signal for this.'); return Promise.resolve(false); }
+  const st = _retState(), x = _retOf(org), cur = x.data ? x.data.marks[r.id] : null;
+  const held = st.q.find(q => q.o === org && q.site === r.id) || null;
+  const seen = held ? (held.seen || null) : ((cur && cur.id) || null);
+  const what = JSON.stringify([k, on, note, seen]);
+  if (me && me.what !== what) { me.what = what; me.ref = newId(); }   // the same thing tried again: the same mark
+  const ref = me ? me.ref : newId();
+  if (held || (typeof _bizOffline === 'function' && _bizOffline())) {
+    const before = st.q, marked = x.data ? x.data.marks[r.id] : undefined;
+    st.q = st.q.filter(q => q !== held);
+    // Nothing the cloud knows of to take off: the waiting one just goes — unless it is on its way.
+    if (k !== 'clear' || seen || _retSending) st.q = st.q.concat([{ ref, o: org, site: r.id, n: r.n, k, due: r.due, on, note, seen, at: _retToday() }]);
+    if (k === 'clear' && x.data) delete x.data.marks[r.id];
+    x.stamp = '';
+    _retOverlay(org);
+    if (!_retSave()) {   // no room on the phone: never say it was kept
+      st.q = before;
+      if (x.data) { if (marked) x.data.marks[r.id] = marked; else delete x.data.marks[r.id]; }
+      if (me) return Promise.resolve(_retSay('This phone is out of space. Nothing has been saved.'));
+      showToast('This phone is out of space. Nothing has been saved.');
+      return Promise.resolve(false);
+    }
+    _retPaint();
+    retestsSend();
+    return Promise.resolve(true);
+  }
+  const undo = () => { me.busy = false; const b = document.getElementById('ret-mark-save'); if (b) { b.disabled = false; b.textContent = 'Save'; } };
   if (me) { me.busy = true; _retSay(''); const b = document.getElementById('ret-mark-save'); if (b) { b.disabled = true; b.textContent = 'Saving…'; } }
-  return Promise.resolve(_bizClient()).then((c) => c.rpc('retest_mark', { o: org, site: r.id, k, due: r.due, on_d: on, note })).then((res) => {
+  return Promise.resolve(_bizClient()).then((c) => c.rpc('retest_mark_add', { o: org, site: r.id, k, due: r.due, on_d: on, note, ref, seen })).then((res) => {
     const d = res && !res.error ? res.data : null;
-    if (!d || d.k !== k) throw (res && res.error) || new Error('no answer');
-    const x = _retOf(org);
-    if (x.data) { if (k === 'clear') delete x.data.marks[r.id]; else x.data.marks[r.id] = d; }
-    const st = _retState();
-    if (st.site && st.site.key === org + '|' + r.id && st.site.data) st.site.data.marks.unshift(d);
+    if (d && d.changed === true) {
+      _retPut(org, r.id, d.mark || null); _retSave(); _retPaint();
+      const said = d.mark ? `${d.mark.by || 'Someone'} marked this “${_RET_MARK_WORDS[d.mark.k] || d.mark.k}” just now. ` : 'That mark was taken off just now. ';
+      if (me) { undo(); return _retSay(said + 'Save again if yours should stand.'); }
+      showToast(said + 'Nothing has been changed.');
+      return false;
+    }
+    if (!d || !d.mark || d.mark.k !== k) throw (res && res.error) || new Error('no answer');
+    _retPut(org, r.id, d.mark); _retSave();
+    if (st.site && st.site.key === org + '|' + r.id && st.site.data) st.site.data.marks.unshift(d.mark);
     _retPaint();
     return true;
   }).catch((e) => {
     const msg = String((e && e.message) || '');
     const words = /patgo_retest_role/.test(msg) ? 'Only the Owner, a Team leader or the Office can do this.'
       : (/patgo_retest_site/.test(msg) ? 'This site isn’t on the list any more. Read the page again.' : 'Couldn’t save. Try again.');
-    if (me) { me.busy = false; const b = document.getElementById('ret-mark-save'); if (b) { b.disabled = false; b.textContent = 'Save'; } return _retSay(words); }
+    if (me) { undo(); return _retSay(words); }
     showToast(words);
     return false;
   });
@@ -505,6 +840,7 @@ function retestsPlan(id) {
   const act = _retOf(org).data ? retestMarkActive(_retOf(org).data.marks[r.id], r, today) : '';
   const booked = act === 'booked' ? (_retOf(org).data.marks[r.id].on || '') : '';
   if (retestsTeam(org) && typeof assignEdit === 'function') {
+    if (typeof _bizOffline === 'function' && _bizOffline()) { showToast('You need a signal to plan a job for someone.'); return Promise.resolve(false); }   // V191
     _assignState().org = org;
     const go = () => assignEdit('', { c: r.c || '', s: r.n, d: booked });
     if (_assignOf(org).ok) { go(); return Promise.resolve(true); }
@@ -567,4 +903,4 @@ function retestsEdit(kind) {
   ACTIONS[action](id);
 }
 
-function retestsForget() { _ret = null; }
+function retestsForget() { _ret = null; _retModeMemo = null; }

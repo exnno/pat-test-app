@@ -136,7 +136,7 @@ function _tidyFind(org, ids) {
 // ---- 5A: what the two have that differs -------------------------------------------------
 function _tidyContact(x) { return [x.contactName || x.cn, x.contactPhone || x.cp, x.contactEmail || x.ce].filter(Boolean).join(' · '); }
 function _tidyNotes(x) { return String(x.notes || ''); }
-function _tidyRegular(x) { return x.regular === true ? 'Regular' + (cleanEvery(x.every) ? ', every ' + cleanEvery(x.every) + ' months' : '') : ''; }
+function _tidyRegular(x) { return x.regular === true ? 'Repeat site' + (cleanEvery(x.every) ? ', every ' + cleanEvery(x.every) + ' months' : '') : ''; }
 
 // The choices worth asking: only where BOTH have one and they differ.
 function tidyChoices(p) {
@@ -374,7 +374,7 @@ function tidyDueLine(org) {
   if (!d || !d.data) return (d && d.failed) ? '' : 'Checking retests…';
   const n = tidyDueCounts(d.data);
   const p = (k, one) => k + ' ' + one + (k === 1 ? '' : 's');
-  const head = (n.overdue || n.month) ? `Due for retest: ${n.overdue} overdue · ${n.month} this month` : 'No regular customers due for retest';
+  const head = (n.overdue || n.month) ? `Due for retest: ${n.overdue} overdue · ${n.month} this month` : 'No repeat sites due for retest';
   return head + (n.past ? ` · ${p(n.past, 'past customer')} due` : '');
 }
 

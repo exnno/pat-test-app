@@ -8,15 +8,26 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Retests on the phone (V191)
+
+Peter, 21 Dec — R100 (1A–7A). "Regular customer" is now **Repeat site** everywhere on screen.
+
+- **By the site, not the job:** signed in, the reminder is a site's Repeat site tick. Jobs ticked before V191 made their sites Repeat sites once, with the job's period, and Booked / Declined on a site's latest job came across as its mark. A site unticked afterwards stays unticked. Signed out, reminders go by the job as they did (V56).
+- **Not on the list yet:** jobs ticked before that the list can't show — not locked, no site, or a site that isn't on the Clients list — with what each needs, Open, and Stop reminding me.
+- **The Jobs list's banner:** overdue, this month and next month, and anything not on the list yet. Only for those who can open Retests — never an Engineer — and only with the switch on (Settings → Retest Reminders, as each person had it). View opens Retests; Back returns to the phone's list.
+- **No signal:** the list opens as last read and says when. Marks wait on the phone and are sent first when there's a signal. If someone else has marked the site meanwhile theirs stays, and it says so until OK.
+- **Job settings:** a Repeat site tick for the job's site, with how often (Owner, Team leader, Office; working on your own, your own list). Needs a signal on a business's shared list.
+- **Data:** read by itself once a day at most, and nothing is sent when nothing has changed. An old job no longer stays on the phone, or is fetched to it, just because it's due.
+
 ## Retests (V190)
 
 Peter, 21 Dec — R97 18A–23A, R99 (1A–7A). Proper client management: every site due a retest, and turning one into a job.
 
-- **Where:** Cloud tab → Retests (with how many are overdue or due this month), or "Open Retests" under the due line on Settings → Clients. The Owner, a Team leader or the Office of a business; someone working on their own sees their own. Never an Engineer. Needs a signal; nothing is kept on the phone.
-- **The list:** worked out in the cloud from each site's latest locked job. Overdue, Due this month, Due next month, then later months and Past customers (not Regular, due by now) folded away. Four counts on top — Overdue, This month, Next month, Booked — are Regular customers still to do; tap one to show just those. Search (client, site, contact), Engineer last there, Regular only, Show declined and lost.
+- **Where:** Cloud tab → Retests (with how many are overdue or due this month), or "Open Retests" under the due line on Settings → Clients. The Owner, a Team leader or the Office of a business; someone working on their own sees their own. Never an Engineer. (V191: kept on the phone as last read.)
+- **The list:** worked out in the cloud from each site's latest locked job. Overdue, Due this month, Due next month, then later months and Past customers (not a Repeat site, due by now) folded away. Four counts on top — Overdue, This month, Next month, Booked — are Repeat sites still to do; tap one to show just those. Search (client, site, contact), Engineer last there, Repeat sites only, Show declined and lost.
 - **Each site:** due month, last tested (date, engineer, items, fails), contact, status (Not contacted, Booked, Not now, Declined, Lost, Planned · who · when, Started).
-- **The site page** (tap a site): the due box with Plan this and the marks; contacts with Call and Email (the mail app, filled in — PATGo sends nothing); the Regular tick and period; site notes; every job there (tap to look, look only, no photos); the retest history. The Owner, a Team leader or the Office change the site's contact, Regular, period and notes there (Settings → Clients' own sheet), and the client's contact.
-- **Marks:** Booked (an optional date, which Plan this starts on), Not now (hidden until a date), Declined (off until the next retest is due), Lost customer (off for good, the Regular tick left alone). Each with an optional note, who and when; take it off again. A mark never changes a job.
+- **The site page** (tap a site): the due box with Plan this and the marks; contacts with Call and Email (the mail app, filled in — PATGo sends nothing); the Repeat site tick and period; site notes; every job there (tap to look, look only, no photos); the retest history. The Owner, a Team leader or the Office change the site's contact, Repeat site, period and notes there (Settings → Clients' own sheet), and the client's contact.
+- **Marks:** Booked (an optional date, which Plan this starts on), Not now (hidden until a date), Declined (off until the next retest is due), Lost customer (off for good, the Repeat site tick left alone). Each with an optional note, who and when; take it off again. A mark never changes a job.
 - **Plan this:** in a team, Plan a job opens with the client, site and booked date filled in, and the row then says Planned. Working on your own, it's "Start a job here" — New job with the client and site filled in.
 - **On a computer:** a table by month with the site page beside it; a little narrower, the table folds Items and Contact into the other columns; narrower still, the site page slides in over the table; on a phone, cards.
 
@@ -36,7 +47,7 @@ Peter, 21 Dec — R98 (1A–6A): every job finds its site, ready for the retest 
 Peter, 21 Dec — R97 (10A 11A 12A 13A 26A 27A): the first part of client and site management, ahead of the retest planner.
 
 - **A client** can have a contact name, phone and email; **a site** its own site contact. All optional. The Clients list shows who to ring under each client.
-- **Regular customer:** a tick on a site, with how often it's retested (1 to 120 months, starting at the report settings' period). Shown as a small *Regular* tag under the site's name.
+- **Repeat site** (called Regular customer until V191): a tick on a site, with how often it's retested (1 to 120 months, starting at the report settings' period). Shown as a small *Repeat* tag under the site's name.
 - **Your own list and a business's shared list** both have them. On a shared list an Engineer can add or change a site's contact (they're the one standing there); a client's contact, the Regular tick and the period are for the Owner, a Team leader or the Office.
 - **Nobody's change is lost:** if someone else changed the same details while you were typing, theirs are shown and nothing of yours is written until you save again.
 - **Kept everywhere:** synced to your other phones, in backups, shared with a business when you share a client, and hidden from problem reports.

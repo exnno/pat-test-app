@@ -301,7 +301,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Retests.</strong> The Cloud tab has a Retests page: every site due for a retest, overdue first, with who to ring. Mark one Booked, Not now, Declined or Lost, and Plan this turns it straight into a job. On a computer the site’s page opens beside the list.</li>
+        <li><strong>Retests on your phone.</strong> The Retests list opens with no signal, and marks you make are sent later. Reminders now go by the site: jobs you’d ticked have made their sites Repeat sites (was “Regular customer”), and the Jobs list says what’s overdue, due this month and due next month.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -881,6 +881,8 @@ function renderCalWarningBanner() {
 // the calibration banner styling/pattern. The count separates overdue from the
 // rest so the urgency reads at a glance.
 function renderRetestBanner() {
+  // V191 (4A): signed in, the banner is the Retests page's (retests.js) — never an Engineer's.
+  if (!retestsByJob()) return typeof retestsBannerHTML === 'function' ? retestsBannerHTML() : '';
   if (!retestShown()) return '';
   const due = activeRetestReminders();
   if (due.length === 0) return '';
@@ -988,6 +990,7 @@ function renderSessions() {
   // v56: retest reminders chase banner — only present when the feature is on and
   // a tracked job is due. Sits below the calibration warning.
   const retestBanner = renderRetestBanner();
+  if (state.sessionFilter === 'retestdue' && !retestShown()) state.sessionFilter = 'all';   // V191: that filter isn't offered any more
 
   // V87 (S13): storage getting full — at STORAGE_BANNER_PCT, once a day.
   const storageBanner = renderStorageBanner();

@@ -698,7 +698,7 @@ function placesDetailDiff(d, manage) {
 // false: not sent (no signal, refused — _bizCall has said why).
 function _placesDetailsSend(org, id, diff, d) {
   return _bizCall('place_details', { o: org, place: id, d: diff.d, was: diff.was },
-    'You need a signal to change a contact or a Regular customer on the shared list.').then((r) => {
+    'You need a signal to change a contact or a Repeat site on the shared list.').then((r) => {
     if (r === null || !r || typeof r !== 'object') return false;
     if (r.changed === true) {
       const row = _placesRow(Object.assign({ o: org, id, k: d.kind, n: d.name || 'x' }, r.row || {}));

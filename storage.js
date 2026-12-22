@@ -329,6 +329,7 @@ const STORE_JSON = [
   ['RULES_KEY', RULES_KEY, 'object', 'your businesses\u2019 rules'],   // V179
   ['SIGN_KEY', SIGN_KEY, 'object', 'which businesses you sign for'],   // V182
   ['ASSIGN_KEY', ASSIGN_KEY, 'object', 'the jobs you\u2019ve been given'],   // V185
+  ['RETESTS_KEY', RETESTS_KEY, 'object', 'the Retests list and marks waiting to be sent'],   // V191
 ];
 const STORE_TEXT = [
   'ACTIVE_KEY', 'SQP_RESET_KEY', 'LAST_BACKUP_KEY', 'BACKUP_SNOOZE_KEY', 'STORAGE_BANNER_KEY',

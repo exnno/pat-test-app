@@ -1016,6 +1016,7 @@ function _syncWindowStart(now) {
 // is the one rule, so the banner and the cloud never disagree (R15).
 function _syncRetestDue(p, now) {
   if (!p || p.rt !== true || typeof retestStatus !== 'function') return false;
+  if (typeof retestsByJob === 'function' && !retestsByJob()) return false;   // V191: chased by the site, from the Retests list
   const st = retestStatus({ retestTrack: true, retestMonths: p.rm, date: p.date,
     retestContact: p.rc ? { status: p.rc } : null }, now);
   return st === 'upcoming' || st === 'duesoon' || st === 'overdue';
@@ -3362,8 +3363,8 @@ function _syncRecordHeldEntry(kind, id, reason, local, doc) {
       more.push({ label: kind === 'site' ? 'Site contact' : 'Contact', here: said(L.cn || L.cp || L.ce), cloud: (C.cn || C.cp || C.ce) ? ((L.cn || L.cp || L.ce) ? 'Different' : 'Written') : 'None' });
     }
     if (L.r !== C.r || L.e !== C.e) {
-      const r = (d) => d.r ? 'Regular' + (d.e ? ', ' + d.e + ' months' : '') : 'Not regular';
-      more.push({ label: 'Regular customer', here: r(L), cloud: r(C) });
+      const r = (d) => d.r ? 'Yes' + (d.e ? ', every ' + d.e + ' months' : '') : 'No';
+      more.push({ label: 'Repeat site', here: r(L), cloud: r(C) });
     }
     if (more.length) e.diffs = (e.diffs || []).concat(more);
   }
@@ -6419,6 +6420,7 @@ function _syncTakeRows(st, rows, want) {
 const _SYNC_RETEST_COLS = 'id,' + _SYNC_JOB_PICKS;
 function _syncRetestLook(c, uid, st, out) {
   if (typeof currentMonthIndex !== 'function') return Promise.resolve();
+  if (typeof retestsByJob === 'function' && !retestsByJob()) return Promise.resolve();   // V191: nothing old is fetched just because it's due (the month isn't stamped)
   const now = new Date();
   const month = currentMonthIndex(now);
   if (st.rtMonth === month) return Promise.resolve();

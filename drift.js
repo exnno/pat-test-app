@@ -88,6 +88,7 @@ function driftFinished(s) {
 
 function _driftChased(s, now) {
   if (!s || !s.retestTrack || typeof retestStatus !== 'function') return false;
+  if (!retestsByJob()) return false;   // V191: the Retests list chases the site; the old job needn't stay
   const st = retestStatus(s, now);
   return st === 'upcoming' || st === 'duesoon' || st === 'overdue';
 }

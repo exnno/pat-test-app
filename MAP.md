@@ -1,4 +1,4 @@
-# PATGo — Code Map (V190)
+# PATGo — Code Map (V191)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2410,7 +2410,7 @@ Rebuild and a phone's queued adds land on the place that stayed. The database: `
 Harness 134; M3292–M3333.
 V190: under the due line, "Open Retests" (`retests-open`, when retests.js says `retestsMay()`).
 
-### retests.js (~560 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
+### retests.js (~900 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
 R97 18A–23A, R99 1A–7A. View 'retests' (render-core.js routes it, `retestsMay` first, else the Jobs screen); the line in the Cloud tab is
 `retestsLineHTML` (render-review.js renderCloudJobsHTML, both branches), with the overdue + this month count painted in place (#retests-count).
 Who: `retestsOrgs` = Owner / Team leader / Office, never put aside (a business of one: its Owner). One read, rpc `retest_page` (V189's
@@ -2432,6 +2432,19 @@ and reads the page again.
 always, Items and Contact fold into `.ret-fold` lines; <1000px the panel is a fixed drawer with `.ret-site-backdrop`; <700px cards.
 SQL v190-retests.sql: retest_marks (RLS on, no grants), _retest_gate, _retest_site_ok, retest_mark, retest_page, _retest_links (⚠ repeats
 retest_due's matching), retest_site, retest_job. Harness 135; M3334–M3381.
+**V191 (R100) — the phone side, in the same file.** `retestsMode()` is the ONE answer to "by the site or by the job?": 'local' (signed out,
+tutorial, or no list on this phone yet), 'planner', 'none' (an Engineer only). session.js `retestsByJob()` wraps it (safe without retests.js) —
+ask that before showing or acting on `retestTrack`: `retestShown`, the two job copies, drift.js `_driftChased`, sync.js `_syncRetestDue` /
+`_syncRetestLook`, render-core.js `renderRetestBanner`, render-review.js Job settings, render-settings.js `renderSettingsRetest`.
+Kept: RETESTS_KEY { u, orgs: { id: { at, day, stamp, data } }, q, told } (`_retLoad` / `_retSave`; Reset 'work'; never backed up). The page's read is
+now rpc `retest_list` (retest_page + `off` + stamp; same stamp → { same }). `retestsDaily` runs at the end of business.js businessRead (once a
+day, switch on); `retestsOwed` / `retestsSend` in businessMaybeRead.
+Marks: rpc `retest_mark_add` with `ref` (the phone's id) and `seen` (the cloud's mark it was looking at). No signal → `q`, one per site, laid over
+the data by `_retOverlay` with `wait: true`. ⚠ `_retPut` clears the stamp: what's held is no longer what the cloud's stamp was for.
+Job settings: `retestsTickHTML` / `retestsTickSet` (own list: withPlaceDetails; shared: rpc place_details).
+⚠ On screen it is "Repeat site"; stored names (`regular`, `every`, r, e) are V188's.
+SQL v191-retest-phone.sql: retest_marks.ref, retest_ticks (which old ticks were carried or taken off), _retest_ticked, _retest_carry, retest_list,
+retest_tick_off, retest_mark_add. Harness 136; M3382–M3431.
 
 ### scanner.js (~470 ln) — HID barcode scanner
 A wedge scanner pairs as a Bluetooth **keyboard** and types the barcode. This

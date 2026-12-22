@@ -4964,6 +4964,13 @@ li.cloud-redo { font-size: 0.875rem; }
 .ret-contact { font-size: 0.875rem; overflow-wrap: anywhere; }
 .ret-contact-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
 .ret-contact-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--accent-word); }
+.ret-off { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 0; border-bottom: 1px solid var(--row-separator); }   /* V191 */
+.ret-off-text { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.ret-off-btns { display: flex; align-items: center; gap: 12px; }
+.ret-off-btns .btn-secondary { width: auto; }
+.ret-told { border: 1px solid var(--accent-border); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.ret-told p { margin: 0 0 8px; font-size: 0.875rem; overflow-wrap: anywhere; }
+.ret-told .btn-secondary { width: auto; }
 .ret-notes { font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ret-edit { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .ret-edit .btn-secondary { width: 100%; }

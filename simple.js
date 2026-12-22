@@ -34,7 +34,7 @@ const SIMPLE_THINGS = [
   { k: 'csv',      t: 'CSV', s: 'Copy CSV, Share CSV and the CSV Columns page' },
   { k: 'import',   t: 'Import a job from CSV', s: '' },
   { k: 'clients',  t: 'Clients page', s: '' },
-  { k: 'retest',   t: 'Retest reminders', s: '' },
+  { k: 'retest',   t: 'Retest reminders', s: 'engineers don’t see these now, ticked or not' },
   { k: 'lists',    t: 'Quick Pick, Fail Reasons and Multi Pick pages', s: 'each one only while the business shares its own' },
   { k: 'words',    t: 'Descriptions page', s: '' },
   { k: 'setup',    t: 'Export / Import Setup', s: '' },

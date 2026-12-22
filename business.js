@@ -405,7 +405,8 @@ function businessRead(c, uid) {
         .then(() => (typeof wordsRead === 'function' ? wordsRead(c, uid).then(() => ok, () => ok) : ok))   // V178: the shared descriptions
         .then(() => (typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok))   // V179: the rules
         .then(() => (typeof signRead === 'function' ? signRead(c, uid).then(() => ok, () => ok) : ok))   // V182: who signs
-        .then(() => (typeof assignRead === 'function' ? assignRead(c, uid).then(() => ok, () => ok) : ok));   // V185: jobs given to me (after the presets they may name)
+        .then(() => (typeof assignRead === 'function' ? assignRead(c, uid).then(() => ok, () => ok) : ok))   // V185: jobs given to me (after the presets they may name)
+        .then(() => (typeof retestsDaily === 'function' ? retestsDaily().then(() => ok, () => ok) : ok));   // V191: marks waiting; the Retests list, once a day
     });
 }
 
@@ -429,7 +430,8 @@ function businessMaybeRead(c, uid) {
   if (!_bizReadOwed && !businessReadDue(businessLoad(), uid, Date.now())) {
     // V176: places and notes added with no signal go with the first run that has one.
     const places = (typeof placesOwed === 'function' && placesOwed()) ? placesSend(c, uid) : Promise.resolve(false);
-    return places.then((sent) => ((typeof wordsOwed === 'function' && wordsOwed()) ? wordsSend(c, uid) : sent));   // V178: and new descriptions
+    return places.then((sent) => ((typeof wordsOwed === 'function' && wordsOwed()) ? wordsSend(c, uid) : sent))   // V178: and new descriptions
+      .then((sent) => ((typeof retestsOwed === 'function' && retestsOwed()) ? retestsSend() : sent));   // V191: and retest marks
   }
   return businessRead(c, uid).catch((e) => {
     console.error('Business: list not read this time (non-fatal).', e);

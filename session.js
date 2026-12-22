@@ -879,8 +879,13 @@ function isRetestActive(sess) {
 
 // V181: retest reminders show — switched on, and not hidden by the business (simple.js,
 // optional): on the whole phone, or on this job. The chase itself is kept either way.
+// V191 (R100): signed in, retests go by the SITE (retests.js — the Retests page, its banner,
+// the tick in Job settings), or not at all for an Engineer. The per-job tick is the signed-out way.
+function retestsByJob() { return typeof retestsMode !== 'function' || retestsMode() === 'local'; }
+
 function retestShown(sess) {
   if (!state.retestRemindersEnabled) return false;
+  if (!retestsByJob()) return false;
   if (typeof simpleHides === 'function' && simpleHides('retest')) return false;
   return !(sess && typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'retest'));
 }
@@ -3958,7 +3963,8 @@ function moveItemsToNewJob() {
     job.instrumentSnapshot = JSON.parse(JSON.stringify(sess.instrumentSnapshot));
   }
   // Retest tracking and interval carry; the contact status starts fresh.
-  if (sess.retestTrack) { job.retestTrack = true; job.retestMonths = sess.retestMonths; job.retestContact = null; }
+  // V191: …only where reminders go by the job; a site's own tick isn't put back by a copy.
+  if (sess.retestTrack && retestsByJob()) { job.retestTrack = true; job.retestMonths = sess.retestMonths; job.retestContact = null; }
   normaliseSessionRetest(job);
 
   // The original: fewer items, and a note of where they went (8A). An id that has
@@ -4623,7 +4629,8 @@ function _dupJobBuild(m, src, jobId, items) {
   if (src.instrumentSnapshot && job.instrumentId === String(src.instrumentId || '')) {
     job.instrumentSnapshot = JSON.parse(JSON.stringify(src.instrumentSnapshot));
   }
-  if (src.retestTrack) { job.retestTrack = true; job.retestMonths = src.retestMonths; job.retestContact = null; }
+  if (src.retestTrack && retestsByJob()) { job.retestTrack = true;   // V191: as above
+    job.retestMonths = src.retestMonths; job.retestContact = null; }
   normaliseSessionRetest(job);
   return job;
 }

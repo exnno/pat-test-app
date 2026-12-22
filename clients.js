@@ -108,7 +108,8 @@ function siteForNames(clientName, siteName) {
   return findOrphanSiteByName(s);
 }
 
-// ---------- V188: contacts, Regular customer, the retest period ----------
+// ---------- V188: contacts, Repeat site, the retest period ----------
+// (V191: "Regular customer" is "Repeat site" on screen — Peter, 21 Dec. The stored name, `regular`, stays.)
 // Round R97 (Peter, 21 Dec): 11A a contact name, phone and email on a client,
 // and a site contact on a site — all optional; 12A a "Regular customer" tick
 // on a site, 13A with its own retest period (1–120 months). Kept on the record:
@@ -248,10 +249,10 @@ function placeDetailsFormHTML(d, site, regular) {
         ${site && regular ? `
         <div class="place-regular">
           <div class="toggle-row">
-            <div class="toggle-row-text"><div class="toggle-row-title">Regular customer</div>
+            <div class="toggle-row-text"><div class="toggle-row-title">Repeat site</div>
             <div class="toggle-row-sub">Stays on the retest list until someone decides</div></div>
             <label class="toggle-switch">
-              <input type="checkbox" id="pd-r" aria-label="Regular customer" data-change-action="pd-r"${x.r ? ' checked' : ''}>
+              <input type="checkbox" id="pd-r" aria-label="Repeat site" data-change-action="pd-r"${x.r ? ' checked' : ''}>
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -262,13 +263,13 @@ function placeDetailsFormHTML(d, site, regular) {
           </select>
           </div>
         </div>` : ''}
-        ${site && !regular && x.r ? `<p class="muted place-regular-said">Regular customer · every ${x.e || every} months</p>` : ''}`;
+        ${site && !regular && x.r ? `<p class="muted place-regular-said">Repeat site · every ${x.e || every} months</p>` : ''}`;
 }
 
 // A site row's "Regular" chip (both lists), or ''.
 function placeRegularChipHTML(site) {
   const d = placeDetailsOf(site);
-  return d.r ? `<span class="place-regular-chip" title="Regular customer${d.e ? ' · every ' + d.e + ' months' : ''}">Regular</span>` : '';
+  return d.r ? `<span class="place-regular-chip" title="Repeat site${d.e ? ' · every ' + d.e + ' months' : ''}">Repeat</span>` : '';
 }
 
 // The open sheet's details draft: your own client or site sheet, else the shared list's.

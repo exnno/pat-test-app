@@ -89,7 +89,7 @@ function settingsPageSubtitle(pageId) {
     }
     case 'settingsRetest': {
       if (!state.retestRemindersEnabled) return 'Off';
-      const n = activeRetestCount();
+      const n = (!retestsByJob() && typeof retestsBannerCounts === 'function') ? retestsBannerCounts().due : activeRetestCount();   // V191
       return n === 0 ? 'On · nothing due' : `On · ${n} due`;
     }
     case 'settingsBackup':  return 'Back up and restore your jobs, settings and photos';
@@ -199,6 +199,8 @@ function settingsCategoriesInOrder() {
 // is a cloud screen (V91 5A) — the Backup page shows its button only while
 // syncing, and so does the row. Manage photos is there whenever photos.js is.
 function settingsPageVisible(pageId) {
+  // V191: an Engineer has no retests to be reminded of (R97 9A) — the business plans them.
+  if (pageId === 'settingsRetest' && typeof retestsMode === 'function' && retestsMode() === 'none') return false;
   // V181: hidden by the business this person is an engineer for (simple.js, optional).
   if (typeof simplePageHidden === 'function' && simplePageHidden(pageId)) return false;
   if (pageId === 'jobManager') {
@@ -1252,8 +1254,37 @@ function renderSettingsCsv() {
 // When on, the per-session flag appears under each session's Edit screen, the
 // "Retest due" filter appears on the Sessions list, and a banner surfaces due
 // jobs. The active count is shown so the user can jump straight to the list.
+// V191 (5A 7A): signed in, the same switch decides whether the Jobs list shows what's due from
+// the Retests page; the per-job words below are for a phone that isn't signed in.
 function renderSettingsRetest() {
   const on = state.retestRemindersEnabled;
+  if (!retestsByJob()) {
+    const may = typeof retestsMay === 'function' && retestsMay();
+    return `
+    <div class="screen">
+      ${renderSettingsSubHeader('Retest Reminders')}
+      ${may ? `<div class="settings-section">
+        <h2 class="h2">Retests</h2>
+        <p class="muted">PATGo works out when each site is due from its latest locked job. Tick a site as a <strong>Repeat site</strong> and it stays on the Retests list until you book it or say otherwise.</p>
+        <div class="toggle-row">
+          <div class="toggle-row-text">
+            <div class="toggle-row-title">Show retests that are due</div>
+            <div class="toggle-row-sub">${on ? 'On — on the Jobs list: overdue, this month and next month' : 'Off — Retests is still in the Cloud tab'}</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="retest-reminders-toggle" aria-label="Show retests that are due" data-change-action="retest-reminders-toggle" ${on ? 'checked' : ''}>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="btn-primary" data-action="retests-open" data-arg="phone" style="width:100%;margin-top:12px">Open Retests</button>
+      </div>
+      <div class="settings-section">
+        <h2 class="h2">How it works</h2>
+        <p class="muted">Tick Repeat site in Settings &rarr; Clients, on the site’s page in Retests, or in a job’s settings while this switch is on. A retest is due for a whole month, and shows from the 1st of the month before.</p>
+        <p class="muted" style="margin-top:8px">With no signal you see the list as it was last read, and any marks you make are sent when there’s a signal.</p>
+      </div>` : `<div class="settings-section"><p class="muted" style="margin:0">Your business looks after retests. The work comes to you as planned jobs.</p></div>`}
+    </div>`;
+  }
   const activeCount = on ? activeRetestCount() : 0;
   const defMonths = defaultRetestMonths();
   const viewLink = (on && activeCount > 0) ? `

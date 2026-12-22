@@ -716,7 +716,9 @@ function renderEditSession() {
   }
 
   let retestBlock = '';
-  if (sess && retestShown(sess)) {
+  if (sess && state.retestRemindersEnabled && !retestsByJob()) {
+    retestBlock = typeof retestsTickHTML === 'function' ? retestsTickHTML(sess) : '';   // V191 (3A): the site's tick
+  } else if (sess && retestShown(sess)) {
     const tracked = !!sess.retestTrack;
     if (!tracked) {
       retestBlock = `

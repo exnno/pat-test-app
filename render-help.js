@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V190: rolled forward — V190 on top, V187 dropped. -->
+      <!-- v8: rolling 3-version changelog. V191: rolled forward — V191 on top, V188 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
 
+        <p><strong>V191</strong> &middot; December 2026</p>
+        <p class="muted">The Retests list works from your phone. It&rsquo;s kept as last read, so it opens with no signal and says when that was; marks you make then are sent later, and if someone else has marked the site meanwhile theirs stays and you&rsquo;re told. Reminders now go by the site instead of the job: a job you&rsquo;d ticked has made its site a Repeat site (the new name for Regular customer), with its period and anything you&rsquo;d marked, and any that need something first are listed under Not on the list yet. With reminders switched on, the Jobs list says what&rsquo;s overdue, due this month and due next month, and Job settings has the Repeat site tick. Engineers don&rsquo;t see any of it: the business plans the work. Signed out, reminders work as before.</p>
+
         <p><strong>V190</strong> &middot; December 2026</p>
-        <p class="muted">The Cloud tab has a Retests page for the Owner, a Team leader or the Office (and anyone working on their own): every site due for a retest, worked out from its latest locked job &mdash; overdue first, then this month and next month, with past customers in a section of their own. Each site has its page: who to ring or email, the Regular tick and period, site notes, every job there and what&rsquo;s been said. Mark a retest Booked, Not now, Declined or Lost; Plan this opens Plan a job with the client and site filled in (working on your own, it starts the job). On a computer the site&rsquo;s page sits beside the list. It needs a signal.</p>
+        <p class="muted">The Cloud tab has a Retests page for the Owner, a Team leader or the Office (and anyone working on their own): every site due for a retest, worked out from its latest locked job &mdash; overdue first, then this month and next month, with past customers in a section of their own. Each site has its page: who to ring or email, the Repeat site tick and period, site notes, every job there and what&rsquo;s been said. Mark a retest Booked, Not now, Declined or Lost; Plan this opens Plan a job with the client and site filled in (working on your own, it starts the job). On a computer the site&rsquo;s page sits beside the list. It needs a signal.</p>
 
         <p><strong>V189</strong> &middot; December 2026</p>
         <p class="muted">Settings &rarr; Clients can tidy up a client or site typed two ways, such as &ldquo;Acme&rdquo; and &ldquo;Acme Ltd&rdquo;: merge them, picking the name to keep, or keep them apart so you&rsquo;re not asked again. Jobs never change &mdash; from then on both names find the one that stays. A business&rsquo;s shared list is tidied by the Owner, a Team leader or the Office; every team now has one, filled from its own jobs. The page also says how many retests are due, worked out in the cloud from each site&rsquo;s latest locked job. It&rsquo;s the last piece before the retest planner.</p>
-
-        <p><strong>V188</strong> &middot; December 2026</p>
-        <p class="muted">Clients and sites can now hold who to contact: a client gets a contact name, phone number and email, and a site gets its own site contact. A site can be ticked as a Regular customer, with how often it&rsquo;s retested. All of it is optional, under Settings &rarr; Clients, on your own list and on a business&rsquo;s shared list. On a shared list an engineer can add a site&rsquo;s contact; the Owner, a Team leader or the Office set the rest. It&rsquo;s the groundwork for the retest planner. Also: &ldquo;Also here&rdquo; now shows straight after a brand-new job reaches the cloud.</p>
 
       </div>
 
@@ -161,7 +161,8 @@ const GLOSSARY_GROUPS = [
       ['Site', 'The building or address you are testing at. A site can sit under a client, or stand on its own if you have not assigned it to one.'],
       ['Overview', 'The list of everything logged in the current job, where you can review, edit, select and bulk-edit items.'],
       ['Locked job', 'A finished job. It is read-only so you cannot change it by accident. Unlock it if you genuinely need to edit it.'],
-      ['Retest reminder', 'An optional feature, off by default. Flags a job for a retest a set number of months out, and lists the ones coming due so you can chase the repeat work.'],
+      ['Repeat site', 'A site you go back to. Tick it and it stays on the Retests list, due a set number of months after its latest locked job, until you book it or say otherwise.'],
+      ['Retest reminder', 'An optional feature, off by default. Shows what’s due for a retest on the Jobs list. Signed in it goes by the site (see Repeat site); signed out, you tick each job you want to chase.'],
       ['Calibration', 'Your tester\'s calibration due date. Set it and the app warns you when it is close or overdue. The warning covers every instrument you have saved, and names the one that is due.'],
       ['Test instrument', 'The PAT tester itself. You can save up to five under Settings → Engineer & Tester, each with its own calibration details, and mark one as In use. Every job you start is recorded against the instrument in use at that moment, so its certificate keeps naming that tester even after you recalibrate or switch to another one. Change it for a single job under Job settings.']
     ]
