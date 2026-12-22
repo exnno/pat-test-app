@@ -7,7 +7,7 @@
      137e  the table: sort, filters, rows at a time, status, safe text.
      137f  the open job beside it: open, buttons, close, moved on.
      137g  resize; the page works without office.js; phones and engineers unchanged.
-     137h  release V192.
+     137h  V192's About line.
    ⚠ CANNOT PROVE: how it looks. Real Chrome screenshots at 1440–390 did that. */
 'use strict';
 const fs = require('fs');
@@ -15,17 +15,24 @@ const path = require('path');
 const t = require('../assert');
 const { APP_DIR } = require('../load');
 const { freshApp } = require('../fixture');
-const { cloud, phone, localJob, tap, until, seedBig, html, O, ED, BIG, TWO, ONE } = require('./103-v164.js').kit;
+const { cloud, phone, localJob, tap, until, seedBig, html, json, O, ED, BIG, TWO, ONE } = require('./103-v164.js').kit;
 const read = (f) => fs.readFileSync(path.join(APP_DIR, f), 'utf8');
 const J = JSON.stringify;
 const biz = (id, role, n, o) => ({ id, name: { [BIG]: 'Big Co', [TWO]: 'Other Co', [ONE]: 'One Ltd' }[id], role, def: false, n, p: 'active', ...o });
 const size = (app, w, h) => app.run(`window.innerWidth = ${w}; window.innerHeight = ${h};`);
 const row = (o) => ({ id: 'x', user: ED, site: 'S', name: '', date: '2026-11-01', clientId: '', engineer: 'Ed', items: 1, fails: 0, photos: 0, locked: true, certNo: '', redo: false, rep: '', cor: '', lk: '', comb: '', combAt: '', ...o });
 
+// The business list the cloud gives is the test's own (a sync run reads it again).
+function own(srv, list) {
+  const was = srv.fetchImpl;
+  if (list) srv.fetchImpl = async (u, i) => /\/rpc\/my_businesses$/.test(String(u)) ? json(list.map(b => ({ id: b.id, name: b.name, role: b.role, is_default: !!b.def, members: b.n })))
+    : /\/rpc\/my_business_plans$/.test(String(u)) ? json(list.filter(b => b.p).map(b => ({ id: b.id, plan: b.p }))) : was(u, i);
+  return srv;
+}
 // A device of w × h, with the business list given.
 function dev(w, h, list, srv) {
   if (!srv) { srv = cloud(); seedBig(srv); }
-  const app = phone(srv, list);
+  const app = phone(own(srv, list), list);
   size(app, w, h);
   return app;
 }
@@ -33,6 +40,7 @@ const ready = (app) => until(() => app.fn('cloudScopeStatus')().ok);
 async function office(list, srv) {
   const app = dev(1440, 900, list, srv);
   app.run('_office = null; state.view = "sessions"; state.jobsTab = "phone"; render();');
+  tap(app, 'office-go', 'jobs');   // V193: it opens on Today
   await ready(app); app.run('render()');
   return app;
 }
@@ -105,21 +113,21 @@ module.exports = async function () {
     const d = await office(); t.excludes(html(d), 'office-carry', 'nothing under way: no line');
     localJob(d, 'ZZTODAY', 'Today Site <b>');
     const day = d.fn('reminderLocalDay')();
-    d.run(`state.sessions.find(s => s.id === 'ZZTODAY').date = '${day}'; state.view = 'sessions'; render();`);
+    d.run(`state.sessions.find(s => s.id === 'ZZTODAY').date = '${day}'; state.view = 'today'; render();`);   // V193: the line is Today's
     t.includes(html(d), 'Today Site &lt;b&gt;</b><br>', 'today’s unfinished job: one tap back');
     d.run("state.sessions.find(s => s.id === 'ZZTODAY').locked = true; render();"); t.excludes(html(d), 'office-carry', '…not once locked');
     d.run("Object.assign(state.sessions.find(s => s.id === 'ZZTODAY'), { locked: false, date: '2026-01-02' }); render();"); t.excludes(html(d), 'office-carry', '…nor an old one');
   });
 
   await t.group('137c — the menu: what each person gets, where each line goes, its counts', async () => {
-    const team = ['jobs', 'planned', 'retests', 'certs', 'clients', 'people', 'rules', 'settings', 'testing'];
+    const team = ['today', 'jobs', 'planned', 'retests', 'certs', 'clients', 'people', 'rules', 'settings', 'testing'];
     const app = await office();
     t.deepEq(links(app), team, 'an Owner of a team: every line, My testing last');
     const only = await office([biz(BIG, 'office', 3, { def: true })]);
     t.ok(!links(only).includes('testing'), 'Office: no My testing'); t.ok(links(only).includes('planned'), '…but Planned jobs');
-    tap(only, 'office-go', 'testing'); t.eq(only.state().jobsTab, 'cloud', '…nor by a stray tap');
+    tap(only, 'office-go', 'testing'); t.eq(only.state().jobsTab, 'cloud', '…nor by a stray tap'); only.run('went = []; viewWas = setView; setView = (v) => { went.push(v); }'); tap(only, 'office-go', 'testing'); t.eq(only.run('went.join()'), '', '…which goes nowhere at all'); only.run('setView = viewWas');
     const solo = await office([biz(ONE, 'owner', 1, { def: true })]);
-    t.deepEq(links(solo), ['jobs', 'retests', 'certs', 'clients', 'settings', 'testing'], 'a sole trader: no Planned jobs, People or Rules and setup');
+    t.deepEq(links(solo), ['today', 'jobs', 'retests', 'certs', 'clients', 'settings', 'testing'], 'a sole trader: no Planned jobs, People or Rules and setup');
 
     const at = (key) => { tap(app, 'office-go', key); return [app.state().view, app.fn('officeAt')()]; };
     t.deepEq(at('planned'), ['plannedJobs', 'planned'], 'Planned jobs'); t.includes(html(app), 'id="office-nav"', '…framed');
@@ -174,7 +182,7 @@ module.exports = async function () {
     size(app, 390, 844); app.run('_officeState().allMine = false; render()'); t.includes(html(app), 'Olive Works', 'a phone’s Your jobs: all of them, as ever');
 
     const s1 = cloud(); seedBig(s1); await office([biz(ONE, 'owner', 1, { def: true })], s1);
-    t.excludes(J(s1.calls), 'org:org_id', 'one business: the read is as it was');
+    t.excludes(J(s1.calls), 'lockedAt,org:org_id', 'one business: the read is as it was');
   });
 
   await t.group('137e — the table: sort, filters, rows at a time, one status each, safe text', async () => {
@@ -207,7 +215,7 @@ module.exports = async function () {
     const solo = await office([biz(ONE, 'owner', 1, { def: true })]);
     t.excludes(html(solo), 'class="oj-who"', 'a sole trader: no Engineer column'); solo.run('state.cloudJobs.selecting = true; render()'); t.excludes(html(solo), 'oj-table', 'ticking: the cards');
     const mid = dev(820, 1180); mid.run("_office = null; state.view = 'sessions'; state.jobsTab = 'cloud'; render()"); await ready(mid); mid.run('render()');
-    t.includes(html(mid), 'oj-table', 'a tablet upright: the table'); t.excludes(html(mid), 'office-nav', '…no menu'); t.includes(html(mid), 'data-action="jobs-tab"', '…its tabs');
+    t.includes(html(mid), 'oj-table', 'a tablet upright: the table'); t.excludes(html(mid), 'office-nav', '…no side menu'); t.excludes(html(mid), 'data-action="jobs-tab"', '…nor tabs (V193: the bar along the bottom)');
   });
 
   await t.group('137f — the open job beside the table: opens, same buttons, closes, never left behind', async () => {
@@ -240,7 +248,7 @@ module.exports = async function () {
     app.run('_syncSafeToRepaint = () => false'); size(app, 1440, 900); t.eq(app.fn('officeResized')(), false, 'never over typing or a sheet');
     app.run("_syncSafeToRepaint = () => true; state.view = 'entry'"); t.eq(app.fn('officeResized')(), false, 'nor the testing screen');
 
-    const shot = (w, h, list, off) => { const a = dev(w, h, list); if (off) a.run("for (const k of ['officeLevel','officeBeforeRender','officeFrameHTML','officeAfterRender','officeTableOn','officeTakesLook','officeMine','officeDevice','officeCountsPaint','officeWatch','officeGo','officeChoose','officeOrgPick','officeSetupGo','officeSort','officeMoreRows','officeFilter','officeMineToggle','officeLookClose','officeLookBring']) globalThis[k] = undefined;");
+    const shot = (w, h, list, off) => { const a = dev(w, h, list); a.run('todayLineHTML = undefined'); if (off) a.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined;");   // V193: Today's button is 138's
       const out = []; for (const v of ["state.view='sessions';state.jobsTab='phone'", "state.view='sessions';state.jobsTab='cloud'", "state.view='settings'"]) { a.run(v + ';render()'); out.push(html(a)); } a.out = out; return a; };
     const eng = [biz(BIG, 'engineer', 3, { def: true })];
     t.eq(J(shot(390, 844).out), J(shot(390, 844, undefined, true).out), 'a phone draws exactly what it did without office.js');
@@ -249,15 +257,11 @@ module.exports = async function () {
     t.eq(none.run("(() => { try { for (const k of ['go','choose','pick','setup','sort','more','filter','mine','look-close','look-bring']) ACTIONS['office-' + k]('x'); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…and a stray tap does nothing');
   });
 
-  await t.group('137h — release V192: one new script; What’s new; About', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V192V192', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`), help = read('render-help.js');
-    t.includes(sw, "const CACHE_VERSION = 'pat-v192';", 'cache key pat-v192'); t.includes(sw, "  './office.js',", 'office.js precached');
+  await t.group('137h — V192: its About line (V193: the release checks → 138g)', async () => {
+    const idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`), help = read('render-help.js');
+    t.includes(read('sw.js'), "  './office.js',", 'office.js precached');
     t.ok(at('office.js') > at('retests.js') && at('office.js') < at('dispatch.js'), 'loaded after retests.js, before dispatch.js');
     t.includes(read('boot.js'), 'officeWatch()', 'boot listens for a changed window');
-    const core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>A proper layout on a computer.</strong>', '…this one'); t.includes(copy, 'Phones and the testing screen haven’t changed.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V192', 'V191', 'V190']), 'About: three versions');
     t.includes(help, 'A layout for running the business on a computer, or a tablet on its side', 'About: V192’s line');
   });
 };

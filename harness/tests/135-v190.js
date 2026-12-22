@@ -330,7 +330,7 @@ module.exports = async function () {
     t.includes(sw, "  './retests.js',        // V190", 'retests.js precached');
     t.ok(at('retests.js') > at('assign.js') && at('retests.js') > at('places.js') && at('retests.js') > at('business.js') && at('retests.js') < at('dispatch.js'), 'loaded after assign.js, places.js and business.js, before dispatch.js');
     t.includes(read('retests.js'), '(c) 2026 Peter Birchley. All rights reserved.', 'retests.js: copyright');
-    t.includes(read('render-help.js'), 'The Cloud tab has a Retests page for the Owner, a Team leader or the Office', 'About: V190’s line');
+    t.excludes(read('render-help.js'), 'The Cloud tab has a Retests page for the Owner, a Team leader or the Office', 'About: V190’s line rolled off (V193)');
 
     // optional: without retests.js, the Cloud tab and Settings → Clients are V189's
     const srv = cloud('owner');

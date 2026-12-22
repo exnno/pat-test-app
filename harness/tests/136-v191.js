@@ -321,7 +321,7 @@ module.exports = async function () {
 
     const mig = read('supabase/v191-retest-phone.sql'), end = '-- ================================================================ end V191\n';
     const block = mig.slice(mig.indexOf('-- ================================================================ V191\n'), mig.indexOf(end) + end.length);
-    t.ok(block.length > 8000 && read('supabase/schema.sql').trimEnd().endsWith(block.trimEnd()), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 8000 && read('supabase/schema.sql').includes(block.trimEnd()), 'a new project gets the SQL byte for byte, in schema.sql (V193: no longer the last section)');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check G${k}`);
     t.includes(mig, "to_regprocedure('public.retest_page(uuid)') is null", 'needs V190 first');
     t.includes(block, "from public._retest_ticked(o) t where t.locked and t.site is not null", '1A: a locked job at a site on the list');
