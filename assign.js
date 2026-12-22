@@ -386,6 +386,7 @@ function renderPlannedJobs() {
   </div>`;
 }
 function assignPaint() {
+  if (typeof officeCountsPaint === 'function') officeCountsPaint();   // V192: the office menu's
   if (state.view === 'retests' && typeof retestsAfterPlan === 'function') retestsAfterPlan();   // V190: the row now says "Planned"
   if (typeof document === 'undefined' || state.view !== 'plannedJobs') return;
   const el = document.getElementById('assign-area');

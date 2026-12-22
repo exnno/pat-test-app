@@ -130,7 +130,7 @@ function certsModel() {
   const biz = scope !== 'mine' && cj.biz && cj.biz.org === scope ? cj.biz : null;
   const status = cloudScopeStatus(), comb = scope === 'mine' ? null : st.comb[scope] || null;
   const local = _certsLocal(scope), people = new Map(((biz && biz.people) || []).map(p => [p.user, p.name]));
-  const source = (scope === 'mine' ? (cj.uid === me ? cj.jobs : []) : (biz && biz.uid === me ? biz.jobs : [])) || [];
+  const source = (scope === 'mine' ? (cj.uid === me ? (typeof officeMine === 'function' ? officeMine(cj.jobs || []) : cj.jobs) : []) : (biz && biz.uid === me ? biz.jobs : [])) || [];
   const jobs = new Map();
   for (const j of source) {
     const mine = scope === 'mine' || j.user === me, here = mine ? local.get(String(j.id)) : null;

@@ -8,6 +8,18 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The office layout (V192)
+Peter, 22 Dec — R101. PATGo laid out for running the business, on a computer or a tablet.
+
+- **Who:** anyone who runs a business — the Owner, a Team leader, the Office, or somebody working on their own. An Engineer sees the phone's screens on any device. A sign-up's own business with no jobs and no plan isn't offered to somebody who only does a firm's office work.
+- **When:** a screen at least 1000 wide (a computer, or most tablets on their side) gets the side menu. A tablet held upright gets the jobs table with no menu. Phones are unchanged, either way up.
+- **Side menu:** Jobs, Planned jobs, Retests, Certificates; Clients and sites, People, Rules and setup, Settings; My testing at the bottom (not for Office). Retests, Planned jobs and People show how many need attention.
+- **Several businesses:** the name at the top opens a list of those you run, with how many things wait in each. One is shown at a time, on every page, and the device remembers which. Ones you only test for are named there; those jobs are in My testing.
+- **Jobs:** opens first on a computer. A table — date, site, engineer, items, fails, status. Click a heading to sort, again to turn it round. Search, engineer, and Needs certificate / Not locked / With fails. 200 rows at a time.
+- **The open job:** beside the table (over it on an upright tablet, or a small screen with Larger text), with the same buttons as on the phone. Close it with the cross or Esc.
+- **Carry on:** a job started today on this device and not locked has a button at the top of Jobs.
+- **The testing screen** is the whole screen, exactly as before.
+
 ## Retests on the phone (V191)
 
 Peter, 21 Dec — R100 (1A–7A). "Regular customer" is now **Repeat site** everywhere on screen.

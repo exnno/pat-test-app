@@ -2197,7 +2197,7 @@ function cloudJobsModel() {
   const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
   const local = new Set((state.sessions || []).map(s => String(s && s.id)));
   const biz = scope !== 'mine' && cj.biz && cj.biz.org === scope ? cj.biz : null;
-  const source = scope === 'mine' ? (cj.jobs || []) : (biz ? (biz.jobs || []) : []);
+  const source = scope === 'mine' ? (typeof officeMine === 'function' ? officeMine(cj.jobs || []) : (cj.jobs || [])) : (biz ? (biz.jobs || []) : []);
   const names = new Map(((biz && biz.people) || []).map(p => [p.user, p]));
   const personOf = (j) => {
     if (scope === 'mine') return null;
@@ -2225,7 +2225,7 @@ function cloudJobsModel() {
   const inScope = source.filter(j => !person || j.user === person);
   const q = String(cj.q || '').trim().toLowerCase();
   const rows = [];
-  const lockf = scope !== 'mine' ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only
+  const lockf = (scope !== 'mine' || (typeof officeTableOn === 'function' && officeTableOn() && officeLevel() === 'full')) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too
   for (const j of inScope) {
     if (cj.fails && !(j.fails > 0)) continue;
     if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)

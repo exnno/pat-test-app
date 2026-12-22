@@ -5442,10 +5442,12 @@ function syncCloudList() {
   res.uid = uid;
   const str = (v) => (typeof v === 'string') ? v : '';
   const num = (v) => (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.round(v) : null;
+  // V192: whose each job is, only for somebody in several businesses (the office layout shows one at a time).
+  const many = (typeof businessList === 'function' && businessList().length > 1) ? ',org:org_id' : '';
   const counts = new Map();
   let client = null;
   function jobsPage(after) {
-    let q = client.from('sessions').select(_SYNC_CLOUD_JOB_COLS).eq('user_id', uid).eq('deleted', false);
+    let q = client.from('sessions').select(_SYNC_CLOUD_JOB_COLS + many).eq('user_id', uid).eq('deleted', false);
     if (after) q = q.gt('id', after);
     return q.order('id', { ascending: true }).limit(SYNC_CLOUD_PAGE).then((r) => {
       if (r && r.error) throw r.error;
@@ -5454,7 +5456,7 @@ function syncCloudList() {
         const id = String(j && j.id != null ? j.id : '');
         if (!id) continue;
         res.jobs.push({ id, site: str(j.site), name: str(j.name), date: str(j.date), clientId: str(j.clientId),
-          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ..._syncCertBits(j) });
+          items: num(j.n_items), fails: num(j.n_fails), photos: 0, ...(many ? { org: str(j.org) } : {}), ..._syncCertBits(j) });
       }
       if (rows.length < SYNC_CLOUD_PAGE) return;
       if (res.jobs.length >= SYNC_CLOUD_MAX) { res.capped = true; return; }

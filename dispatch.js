@@ -1224,6 +1224,17 @@ registerActions({
   'tidy-go': () => { if (typeof tidyMergeGo === 'function') tidyMergeGo(); },
   'tidy-back': () => { if (typeof tidyBack === 'function') tidyBack(); },
   // V190: the Retests page (retests.js, optional).
+  // V192: the office layout (office.js, optional)
+  'office-go': (arg) => { if (typeof officeGo === 'function') officeGo(arg); },
+  'office-choose': () => { if (typeof officeChoose === 'function') officeChoose(); },
+  'office-pick': (arg) => { if (typeof officeOrgPick === 'function') officeOrgPick(arg); },
+  'office-setup': (arg) => { if (typeof officeSetupGo === 'function') officeSetupGo(arg); },
+  'office-sort': (arg) => { if (typeof officeSort === 'function') officeSort(arg); },
+  'office-more': () => { if (typeof officeMoreRows === 'function') officeMoreRows(); },
+  'office-filter': (arg) => { if (typeof officeFilter === 'function') officeFilter(arg); },
+  'office-mine': () => { if (typeof officeMineToggle === 'function') officeMineToggle(); },
+  'office-look-close': () => { if (typeof officeLookClose === 'function') officeLookClose(); },
+  'office-look-bring': () => { if (typeof officeLookBring === 'function') officeLookBring(); },
   'retests-open': (arg) => { if (typeof retestsOpen === 'function' && retestsMay()) retestsOpen(arg); },
   'retests-told-ok': () => { if (typeof retestsToldOK === 'function') retestsToldOK(); },   // V191
   'retests-off-open': (arg) => { if (typeof retestsOffOpen === 'function') retestsOffOpen(arg); },   // V191
@@ -1407,6 +1418,7 @@ registerInputActions({
 // ===========================================================================
 registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
+  'office-person': (v) => cloudPersonSet(v),   // V192
   'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185
   'retests-scope': (v) => { if (typeof retestsOrgSet === 'function') retestsOrgSet(v); },   // V190

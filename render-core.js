@@ -87,6 +87,8 @@ function render() {
     ).forEach(el => el.remove());
   }
 
+  // V192: the office layout (office.js, optional) — its business and tab, before the view is read.
+  if (typeof officeBeforeRender === 'function') { try { officeBeforeRender(); } catch (e) { console.error('officeBeforeRender failed (non-fatal).', e); } }
   const v = state.view;
 
   // v46 (fix): scroll-on-navigation lives HERE, not in setView. The app changes
@@ -301,7 +303,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Retests on your phone.</strong> The Retests list opens with no signal, and marks you make are sent later. Reminders now go by the site: jobs you’d ticked have made their sites Repeat sites (was “Regular customer”), and the Jobs list says what’s overdue, due this month and due next month.</li>
+        <li><strong>A proper layout on a computer.</strong> If you run a business, PATGo on a computer or a tablet on its side now has a menu down the left and your jobs in a table you can sort. Click a job and it opens beside the list. Phones and the testing screen haven’t changed.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -553,6 +555,8 @@ function render() {
     if (here && typeof renderRenumberSheet === 'function') renumberModal = renderRenumberSheet();
     else if (typeof renumberClosed === 'function') state.renumber = renumberClosed();
   }
+  // V192: the menu down the left, for whoever runs a business, on a screen with room (office.js).
+  if (typeof officeFrameHTML === 'function') { try { html = officeFrameHTML(html); } catch (e) { console.error('The office menu failed to draw (non-fatal).', e); } }
   const finalHTML = cloudStrip + banner + html + migrationModal + welcomeModal + wizardModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
   app.innerHTML = finalHTML;
   // v24 (E4): record whether THIS render put any modal/sheet into the DOM, so the
@@ -598,6 +602,7 @@ function render() {
   // Record the view actually committed this render, for next render's comparison.
   _lastRenderedView = state.view;
   bindFocusFields();
+  if (typeof officeAfterRender === 'function') { try { officeAfterRender(); } catch (e) { console.error('officeAfterRender failed (non-fatal).', e); } }   // V192: fills the open job's panel
   // V112: the unsaved-changes guard reads what this paint put on the page
   // (settings-actions.js). After the DOM is in, before anything focuses.
   if (typeof unsavedAfterRender === 'function') { try { unsavedAfterRender(); } catch (e) {} }
@@ -1037,25 +1042,30 @@ function renderSessions() {
   // Settings. Signed out there is no tab and nothing here changes.
   const signedIn = typeof syncActive === 'function' && syncActive();
   const cloudTab = signedIn && state.jobsTab === 'cloud' && typeof renderCloudJobsHTML === 'function';
-  const tabs = signedIn ? `
+  // V192 (office.js): 'full' — the menu has Jobs and My testing, so no tabs; 'mid' — a tablet upright.
+  const office = (typeof officeLevel === 'function') ? officeLevel() : '';
+  const tabs = (signedIn && office !== 'full') ? `
       <div class="jobs-tabs" role="tablist">
-        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">On this phone</button>
+        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">On this ${office ? officeDevice() : 'phone'}</button>
         <button class="jobs-tab${cloudTab ? ' is-on' : ''}" role="tab" aria-selected="${cloudTab ? 'true' : 'false'}" data-action="jobs-tab" data-arg="cloud">${icon('cloud')} In the cloud</button>
       </div>` : '';
   const header = `
       <header class="header">
-        <h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>
+        ${office === 'full' && !cloudTab ? '<h1 class="h1" id="screen-title" tabindex="-1">My testing</h1>' : '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>'}
         ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'))) ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}
-        <button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>
+        ${office === 'full' ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}
       </header>`;
+  if (cloudTab && office === 'full' && !(state.cloudJobs && state.cloudJobs.selecting)) {
+    return officeJobsHTML(versionBanner + planBanner + inviteBanner + waitBanner + decidedBanner + leftBanner + seatBanner + unreadableBanner + storageBanner);
+  }
   if (cloudTab) {
     return `
-    <div class="screen">
+    <div class="screen${office ? ' screen-wide' : ''}">
       ${header}
       ${versionBanner}
       ${planBanner}
       ${tabs}
-      ${renderCloudJobsHTML()}
+      ${office === 'mid' ? officeSplitHTML(renderCloudJobsHTML()) : renderCloudJobsHTML()}
     </div>
   `;
   }

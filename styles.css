@@ -5027,3 +5027,124 @@ li.cloud-redo { font-size: 0.875rem; }
   .ret-c-status { grid-column: 1; align-self: center; }
   .ret-c-act { grid-column: 2; }
 }
+
+/* V192: the office layout (office.js). 'full' (1000px and up): .office = the menu and the page.
+   The page keeps its own column inside; Jobs and Retests fill the room. The open job sits beside
+   the Jobs table; upright tablets have no menu and it slides in over the table instead. */
+.office { display: flex; align-items: flex-start; }
+.office-nav { position: sticky; top: 0; flex: none; width: 236px; height: 100vh; overflow-y: auto; padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
+  background: var(--card-bg); border-right: 1px solid var(--border); }
+body.has-update-banner .office-nav { padding-top: 4rem; }
+.office-main { flex: 1; min-width: 0; }
+.office-main > .screen { padding: 20px 24px 32px; }
+.office-logo { margin: 0 12px 10px; font-size: 1.25rem; font-weight: 700; }
+.office-logo span:first-child { color: var(--accent-word); } .office-logo span:last-child { color: var(--pass-word); }
+.office-biz { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; margin: 0 0 8px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 10px;
+  background: var(--card-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.office-biz.is-one { border-color: transparent; padding-top: 0; min-height: 0; cursor: default; }
+.office-biz-text { flex: 1; min-width: 0; display: block; overflow-wrap: anywhere; }
+.office-biz-text b { display: block; font-size: 0.875rem; font-weight: 600; }
+.office-biz-text span { font-size: 0.8125rem; color: var(--text-muted); }
+.office-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--fail); }
+.office-chooser { margin: 0 0 8px; padding: 0 0 8px; border: 1px solid var(--border-strong); border-radius: 10px; }
+.office-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.office-pick:hover, .office-link:hover { background: var(--row-active); }
+.office-pick.is-on { background: var(--accent-soft); }
+.office-for { margin: 0 12px; font-size: 0.875rem; overflow-wrap: anywhere; }
+.office-h { margin: 12px 12px 4px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.office-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; flex: none; padding: 4px 12px; border: 0; border-radius: 10px; background: none; color: var(--neutral-text);
+  font: inherit; font-size: 0.9375rem; font-weight: 500; text-align: left; cursor: pointer; }
+.office-link .ic { flex: none; }
+.office-link.is-on { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.office-count { margin-left: auto; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: var(--neutral-bg-hover); color: var(--neutral-text); font-size: 0.75rem; font-weight: 700; text-align: center; }
+.office-count.is-bad { background: var(--fail); color: #fff; }
+.office-count[hidden] { display: none; }
+.office-testing-link { margin-top: auto; border: 1px solid var(--border-strong); }
+.office-tabs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px; margin: 0 auto; padding: 20px 24px 0; }
+.office .cloud-scope { display: none; }   /* the menu's chooser says which business */
+.office-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--neutral-bg); color: var(--neutral-text); font-size: 0.75rem; font-weight: 600; }
+.office-chip.is-warn { background: var(--warn-soft-bg); color: var(--warn-soft-text); }
+.office-chip.is-accent { background: var(--accent-soft); color: var(--accent-text); }
+.office-chip.is-bad { background: var(--fail-soft-bg); color: var(--fail-soft-text); }
+.office-jobs .header { flex-wrap: wrap; gap: 4px 16px; }
+.office-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
+.office-links .pm-look-link { margin: 0; width: auto; }
+.office-search { display: flex; gap: 10px; margin: 0 0 10px; }
+.office-search .search-input { flex: 1; min-width: 0; margin: 0; }
+.office-person { width: auto; max-width: 14rem; flex: none; }
+.office-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.office-pills { flex-wrap: wrap; overflow: visible; }
+.office-carry { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-soft); overflow-wrap: anywhere; }
+.office-carry .btn-primary { width: auto; flex: none; padding-left: 20px; padding-right: 20px; }
+.office-other { margin-top: 10px; }
+.oj-wrap { position: relative; }
+.oj-main { min-width: 0; }
+.oj-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; font-size: 0.9375rem; }
+.oj-table th { padding: 0; border-bottom: 1px solid var(--border); text-align: left; }
+.oj-table td { padding: 9px 10px; border-bottom: 1px solid var(--row-separator); vertical-align: middle; overflow-wrap: anywhere; }
+.oj-table tbody tr:last-child td { border-bottom: 0; }
+.oj-table th.oj-date, .oj-table td.oj-date { padding-left: 14px; }
+.oj-sort { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.oj-date .oj-sort { padding-left: 0; }
+.oj-sort.is-on { color: var(--text); }
+.oj-row { cursor: pointer; }
+.oj-row:hover td { background: var(--row-active); }
+.oj-row.is-sel td { background: var(--accent-soft); }
+.oj-open { display: block; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.oj-sub { font-size: 0.8125rem; color: var(--text-muted); }
+.oj-fold { display: none; }
+.oj-date { width: 7.4rem; } .oj-who { width: 17%; } .oj-items { width: 4.6rem; } .oj-fails { width: 4.4rem; } .oj-status { width: 24%; }
+.oj-more { margin: 10px 0 0; }
+.oj-backdrop { display: none; }
+.oj-side { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.oj-side-head { display: flex; align-items: flex-start; gap: 8px; }
+.oj-side-head > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.oj-side-title { margin: 0; font-size: 1.25rem; } .oj-side-title:focus { outline: none; }
+.oj-side-sub { margin: 2px 0 0; font-size: 0.875rem; }
+/* Beside the table (1000px and up): the table folds who, items and fails under the site until there is room. */
+@media (min-width: 1000px) {
+  .oj-wrap.has-look { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+  .oj-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+}
+@media (min-width: 1360px) { .oj-wrap.has-look { grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; } }
+@media (max-width: 1359px) {
+  .oj-wrap.has-look .oj-who, .oj-wrap.has-look .oj-items, .oj-wrap.has-look .oj-fails { display: none; }
+  .oj-wrap.has-look .oj-fold { display: block; }
+  .oj-wrap.has-look .oj-status { width: 36%; }
+}
+@media (max-width: 1199px) { .office-nav { width: 204px; padding-left: 8px; padding-right: 8px; } .office-main > .screen { padding-left: 16px; padding-right: 16px; } }
+/* A tablet upright: over the table. */
+@media (max-width: 999px) {
+  .oj-side { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); z-index: 90; border-radius: 0; border-width: 0 0 0 1px; overflow-y: auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); box-shadow: -8px 0 24px var(--modal-shadow); }
+  .oj-backdrop { display: block; position: fixed; inset: 0; z-index: 89; background: var(--backdrop); }
+}
+/* Retests beside the menu: V190's side-by-side needs the menu's width as well. */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .office .ret-wrap.has-site { display: block; }
+  .office .ret-wrap.has-site .ret-site { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-height: none; z-index: 90; border-radius: 0; border-width: 0 0 0 1px; overflow-y: auto; box-shadow: -8px 0 24px var(--modal-shadow); }
+  .office .ret-wrap.has-site .ret-site-backdrop { display: block; position: fixed; inset: 0; z-index: 89; background: var(--backdrop); }
+}
+@media (min-width: 1000px) and (max-width: 1515px) {
+  .office .ret-c-items, .office .ret-c-contact { display: none; }
+  .office .ret-fold { display: inline; } .office div.ret-fold { display: block; }
+  .office .ret-c-site { width: 38%; } .office .ret-c-last { width: 28%; } .office .ret-c-status { width: 34%; }
+}
+@media (min-width: 1280px) and (max-width: 1515px) { .office .ret-wrap.has-site { grid-template-columns: minmax(0, 1fr) 380px; } }
+/* On a computer a sheet sits in the middle of the page, not the menu's width to the left of it. */
+body.office-on .selection-bar { left: 236px; }
+@media (max-width: 1199px) { body.office-on .selection-bar { left: 204px; } }
+/* The lines above the list, across a wide page: words left, button right. */
+.office-jobs .backup-banner-body { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.office-jobs .backup-banner-text { flex: 1 1 260px; }
+.office-jobs .backup-banner-actions { flex: none; margin: 0; }
+.office-jobs .backup-banner-action { width: auto; padding-left: 20px; padding-right: 20px; }
+.oj-main .cloud-count { margin-bottom: 8px; }
+/* Larger text on a small wide screen: no room for both, so the job slides over. */
+@media (min-width: 1000px) and (max-width: 1199px) {
+  html.ts-larger .oj-who, html.ts-larger .oj-items, html.ts-larger .oj-fails { display: none; }
+  html.ts-larger .oj-fold { display: block; }
+  html.ts-larger .oj-wrap.has-look { display: block; }
+  html.ts-larger .oj-side { position: fixed; top: 0; right: 0; bottom: 0; width: 480px; max-height: none; z-index: 90; border-radius: 0; box-shadow: -8px 0 24px var(--modal-shadow); }
+  html.ts-larger .oj-backdrop { display: block; position: fixed; inset: 0; z-index: 89; background: var(--backdrop); }
+}

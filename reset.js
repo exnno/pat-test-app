@@ -77,6 +77,7 @@ const RESET_KEY_PLAN = [
   ['SIGN_KEY', SIGN_KEY, 'work'],                     // V182: which businesses ask for a signature — the same
   ['ASSIGN_KEY', ASSIGN_KEY, 'work'],                 // V185: jobs given to me — the same
   ['RETESTS_KEY', RETESTS_KEY, 'work'],               // V191: the Retests list and marks waiting — customers' contacts
+  ['OFFICE_KEY', OFFICE_KEY, 'work'],                 // V192: the business picked in the office layout
   ['TOMBSTONES_KEY', TOMBSTONES_KEY, 'work'],         // ⚠ or a delete could be sent up
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'work'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'work'],

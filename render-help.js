@@ -65,14 +65,14 @@ function renderSettingsAbout() {
       <div class="info-card">
         <h3>What's new</h3>
 
+        <p><strong>V192</strong> &middot; December 2026</p>
+        <p class="muted">A layout for running the business on a computer, or a tablet on its side: a menu down the left (Jobs, Planned jobs, Retests, Certificates, Clients and sites, People, Rules and setup, Settings), and the jobs in a table &mdash; click a heading to sort, click a job to open it beside the list. It&rsquo;s for the Owner, a Team leader or the Office, and anyone working on their own. In more than one business? Choose which at the top of the menu; the others say when something is waiting. Your own jobs are under My testing. A tablet held upright gets the table too. Phones, engineers and the testing screen are as they were.</p>
+
         <p><strong>V191</strong> &middot; December 2026</p>
         <p class="muted">The Retests list works from your phone. It&rsquo;s kept as last read, so it opens with no signal and says when that was; marks you make then are sent later, and if someone else has marked the site meanwhile theirs stays and you&rsquo;re told. Reminders now go by the site instead of the job: a job you&rsquo;d ticked has made its site a Repeat site (the new name for Regular customer), with its period and anything you&rsquo;d marked, and any that need something first are listed under Not on the list yet. With reminders switched on, the Jobs list says what&rsquo;s overdue, due this month and due next month, and Job settings has the Repeat site tick. Engineers don&rsquo;t see any of it: the business plans the work. Signed out, reminders work as before.</p>
 
         <p><strong>V190</strong> &middot; December 2026</p>
         <p class="muted">The Cloud tab has a Retests page for the Owner, a Team leader or the Office (and anyone working on their own): every site due for a retest, worked out from its latest locked job &mdash; overdue first, then this month and next month, with past customers in a section of their own. Each site has its page: who to ring or email, the Repeat site tick and period, site notes, every job there and what&rsquo;s been said. Mark a retest Booked, Not now, Declined or Lost; Plan this opens Plan a job with the client and site filled in (working on your own, it starts the job). On a computer the site&rsquo;s page sits beside the list. It needs a signal.</p>
-
-        <p><strong>V189</strong> &middot; December 2026</p>
-        <p class="muted">Settings &rarr; Clients can tidy up a client or site typed two ways, such as &ldquo;Acme&rdquo; and &ldquo;Acme Ltd&rdquo;: merge them, picking the name to keep, or keep them apart so you&rsquo;re not asked again. Jobs never change &mdash; from then on both names find the one that stays. A business&rsquo;s shared list is tidied by the Owner, a Team leader or the Office; every team now has one, filled from its own jobs. The page also says how many retests are due, worked out in the cloud from each site&rsquo;s latest locked job. It&rsquo;s the last piece before the retest planner.</p>
 
       </div>
 

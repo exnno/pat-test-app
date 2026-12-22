@@ -50,10 +50,26 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V192
+V192 = the office layout, part 1 (R101): office.js (new; side menu, Jobs table, the open job beside it); small gates elsewhere (MAP "office.js"). No SQL.
+Harness 137 + M3432–M3496.
+**Next: V193 — the Today page (R101 4, 9B, 10A): a computer opens on it for whoever runs a business; Carry on at the top; "testing now" = heard from
+within 1 HOUR; one SQL file; a Today button in the Cloud tab on a phone. With it: the Office-only person's phone (bottom bar Today / Jobs / Planned /
+Retests / More), and that same bar on an upright tablet.** Model: Opus.
+Then V194 Planned jobs, Certificates, Recently deleted, Cloud storage laid out wide; V195 Business, Settings, pop-ups; V196 the testing screen on
+tablets (its own short round first); V197 history; V198 shared testers; V199 certificate styles; V200 PATGuard import; V201 lifetime stats.
+
+### V192 residuals (known, accepted)
+- The pages inside the menu (Planned jobs, Certificates, Clients, People, Settings) are the phone's, in a middle column with their Back arrow: V194, V195.
+- An upright tablet keeps the phone's tabs and business picker until V193's bottom bar.
+- Many "on this phone" wordings elsewhere (Settings, notices) still say phone on a computer: V195.
+- A row isn't refreshed after a correction made in the open job until Refresh — as the cards were.
+- A job sent before its business was recorded has no `org`, so it shows under whichever business of one is picked.
+- The menu's pop-ups are still the phone's bottom sheets: V195.
+
 ### Next after V191
 V191 = the planner on the phone (R100 1A–7A; "Regular customer" → "Repeat site"). No new script; retests.js and small gates elsewhere (MAP
 "retests.js"); SQL v191-retest-phone.sql (G1–G6). Harness 136 + M3382–M3431.
-**Next: V192–V194, the office layout (tablet and laptop, R97 24A) — its own round first; the Retests page's computer layout is the model.**
 
 ### V191 residuals (known, accepted)
 - Business → Rules' simpler mode still lists "Retest reminders": it hides nothing more now (engineers never see them signed in). Its line says so.

@@ -1764,6 +1764,7 @@ function renderCloudListAreaHTML(model) {
       : (cj.fails && !String(cj.q || '').trim()) ? 'No jobs with fails.' : 'No cloud jobs match.';
     return head + `<p class="muted pm-note">${none}</p>`;
   }
+  if (typeof officeTableOn === 'function' && officeTableOn()) return head + officeTableHTML(m);   // V192: room for a table
   const groups = m.groups.map((g) => {
     const n = g.rows.length;
     return `<h3 class="cloud-month">${escapeHTML(g.label)} <span class="cloud-month-n">· ${pl(n)}</span></h3>` + g.rows.map(j => renderCloudRowHTML(j, cj)).join('');
@@ -1777,6 +1778,7 @@ function renderCloudListAreaHTML(model) {
 // underneath can't hurt it. Nothing read here is kept: closing forgets it.
 function openCloudLookSheet(look) {
   if (typeof _openSheet !== 'function' || !look || !look.row) return;
+  if (typeof officeTakesLook === 'function' && officeTakesLook(look)) { officeLookShow(look); return; }   // V192: beside the table
   const old = document.getElementById('cloud-look-sheet');
   if (old && old.parentNode) { const b = old.previousElementSibling; old.remove(); if (b && b.classList.contains('modal-backdrop')) b.remove(); }
   const r = look.row;
@@ -1819,23 +1821,26 @@ function openCloudLookSheet(look) {
   // V165: the photo buttons live in the body, which is rebuilt as things land —
   // one listener on the body itself (the sheet is outside #app's dispatcher).
   const bodyEl = document.getElementById('cloud-look-body');
-  if (bodyEl) bodyEl.addEventListener('click', (e) => {
-    let el = e && e.target;
-    if (el && !(el.dataset && el.dataset.look) && typeof el.closest === 'function') el = el.closest('[data-look]');
-    const act = el && el.dataset ? el.dataset.look : '';
-    if (act === 'photos' && typeof cloudLookPhotosShow === 'function') cloudLookPhotosShow();
-    else if (act === 'photo' && typeof cloudLookPhotoOpen === 'function') cloudLookPhotoOpen(el.dataset.arg);
-    else if (act === 'photo-back' && typeof cloudLookPhotoBack === 'function') cloudLookPhotoBack();
-    else if (act === 'fix' && typeof cloudFixOpen === 'function') cloudFixOpen(el.dataset.arg);   // V167
-    else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
-    else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
-    else if (act === 'combine' && typeof combineOpen === 'function') combineOpen(look);   // V183
-    else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172
-    else if (act === 'ask-cancel' && typeof cloudLookAskCancel === 'function') cloudLookAskCancel();   // V173 (3A)
-    else if (act === 'del-refuse' && typeof cloudLookDelRefuse === 'function') cloudLookDelRefuse();   // V173 (2A)
-  });
+  if (bodyEl) bodyEl.addEventListener('click', cloudLookBodyClick);
   renderCloudLookBody(look);
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);
+}
+
+// A tap inside the job's body — the sheet's, and V192's panel beside the table (office.js).
+function cloudLookBodyClick(e) {
+  let el = e && e.target;
+  if (el && !(el.dataset && el.dataset.look) && typeof el.closest === 'function') el = el.closest('[data-look]');
+  const act = el && el.dataset ? el.dataset.look : '';
+  if (act === 'photos' && typeof cloudLookPhotosShow === 'function') cloudLookPhotosShow();
+  else if (act === 'photo' && typeof cloudLookPhotoOpen === 'function') cloudLookPhotoOpen(el.dataset.arg);
+  else if (act === 'photo-back' && typeof cloudLookPhotoBack === 'function') cloudLookPhotoBack();
+  else if (act === 'fix' && typeof cloudFixOpen === 'function') cloudFixOpen(el.dataset.arg);   // V167
+  else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
+  else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
+  else if (act === 'combine' && typeof combineOpen === 'function') combineOpen(state.cloudLook);   // V183
+  else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172
+  else if (act === 'ask-cancel' && typeof cloudLookAskCancel === 'function') cloudLookAskCancel();   // V173 (3A)
+  else if (act === 'del-refuse' && typeof cloudLookDelRefuse === 'function') cloudLookDelRefuse();   // V173 (2A)
 }
 
 // The readings of one item, as words — only the ones it has.
@@ -1862,7 +1867,7 @@ function renderCloudLookPhotosHTML(look, items) {
     const err = look.phError ? `<p class="pm-note pm-error" role="status">${escapeHTML(look.phError)}</p>` : '';
     return `<div class="cloud-look-photos" id="cloud-look-photos">${err}
       <button class="btn-secondary cloud-look-show" data-look="photos">${icon('camera')} Show photos (${r.photos})</button>
-      <p class="muted cloud-look-photos-note">They load from the cloud when you tap, and aren&rsquo;t kept on this phone.</p></div>`;
+      <p class="muted cloud-look-photos-note">They load from the cloud when you tap, and aren&rsquo;t kept on this ${typeof officeDevice === 'function' ? officeDevice() : 'phone'}.</p></div>`;
   }
   if (ph.loading) return `<div class="cloud-look-photos" id="cloud-look-photos"><p class="muted pm-note" role="status">Reading the photos\u2026</p></div>`;
   if (!ph.list.length) return `<div class="cloud-look-photos" id="cloud-look-photos"><p class="muted pm-note">No photos in the cloud for this job.</p></div>`;
@@ -1901,7 +1906,7 @@ function renderCloudLookBody(look) {
   // V167 (4A / 8A): corrected after its certificate was made.
   const redo = look.doc ? (typeof jobCorrectedSinceCertificate === 'function' && jobCorrectedSinceCertificate(look.doc)) : !!r.redo;
   if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} Corrected since its certificate &mdash; make the certificate again</li>`);
-  if (r.onPhone) facts.push(`<li>On this phone too</li>`);
+  if (r.onPhone) facts.push(`<li>On this ${typeof officeDevice === 'function' ? officeDevice() : 'phone'} too</li>`);
   if (r.photos && !look.ph && !pure) facts.push(`<li>${icon('camera')} ${pl(r.photos, 'photo')} in the cloud</li>`);
   const head = facts.length ? `<ul class="cloud-look-facts">${facts.join('')}</ul>` : '';
   if (look.loading) { body.innerHTML = head + `<p class="muted pm-note" role="status">Reading the job…</p>`; return; }

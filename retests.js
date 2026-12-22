@@ -432,6 +432,7 @@ function retestsMore(k) { const ui = _retUI(); ui.more[k] = !ui.more[k]; _retPai
 // In place (the search box keeps its keyboard). The line's count in the Cloud tab too.
 function _retPaint(listOnly) {
   if (typeof document === 'undefined') return;
+  if (!listOnly && typeof officeCountsPaint === 'function') officeCountsPaint();   // V192: the office menu's
   const org = retestsOrg();
   if (state.view === 'sessions') {
     const el = document.getElementById('retests-count');

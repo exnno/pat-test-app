@@ -681,6 +681,9 @@ try {
     }
   }
 }
+// V192: a window widened or a tablet turned changes the office layout (office.js, optional).
+try { if (typeof officeWatch === 'function') officeWatch(); } catch (e) { console.error('officeWatch failed (non-fatal).', e); }
+
 // v62: build the in-memory photo count index from IndexedDB, then repaint so
 // the Overview's photo chips appear. Deliberately placed AFTER the first
 // render(), not before it:

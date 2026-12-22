@@ -1,4 +1,4 @@
-# PATGo — Code Map (V191)
+# PATGo — Code Map (V192)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -357,7 +357,7 @@ is discoverable from the file you happen to be editing.
 → `multipick` → `feedback` → `bugreport` → `photos` → `csv` → `backup`
 → `snapshots` → `reset` → `session` → `settings-actions` → `setup` → `tour` → `onboarding` → `report`
 → `pdfpreview` → `exportall` → `render-core` → `render-review` → `render-settings` → `render-help`
-→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → … → `also` → `tidy` (V189) → `retests` (V190) → `scanner` → `events` → `dispatch` → `boot`
+→ `cloud` → `sync` → `plan` → `business` → `drift` → `places` → … → `also` → `tidy` (V189) → `retests` (V190) → `office` (V192) → `scanner` → `events` → `dispatch` → `boot`
 
 ⚠ `data` → `state` is the one adjacency in this chain that is NOT a readability
 choice. `state.js` seeds `itemTypes`/`failReasons` from `DEFAULT_ITEM_TYPES` /
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2409,6 +2409,22 @@ absent when empty — rule 36; carried by loadClients/loadSites, sync.js `_syncR
 Rebuild and a phone's queued adds land on the place that stayed. The database: `_place_put` (aka), `retest_due` (link, then name / aka).
 Harness 134; M3292–M3333.
 V190: under the due line, "Open Retests" (`retests-open`, when retests.js says `retestsMay()`).
+
+### office.js (~480 ln) — the office layout — NEW V192 — OPTIONAL SUBSYSTEM
+R101. For whoever RUNS a business, by the room on screen (`officeLevel()`: 'full' >= 1000 wide / 'mid' >= 700x600 / ''). No page of its own:
+it frames the pages there are. render-core.js calls `officeBeforeRender` (tab, business, reads) → `officeFrameHTML` (the menu) → `officeAfterRender`
+(fills the open job). NEVER framed: OFFICE_UNFRAMED (entry, overview, editSession, tour).
+- Menu lines: OFFICE_MENU, who gets each `officeMay`, which is lit OFFICE_VIEW_KEYS. ⚠ a new view needs a line there or it lights Settings.
+  Counts: `officeCount`; retests.js `_retPaint` and assign.js `assignPaint` call `officeCountsPaint`.
+- One business at a time: `officeOrg()`, picked in OFFICE_KEY 'pat:office' { u, org } (reset.js 'work'). Every full render points cloudJobs.scope,
+  `_retUI().org` and `_assignState().org` at it. A business of one is the Cloud tab's 'mine' — `officeMine` drops other businesses' jobs from it
+  (settings-actions.js cloudJobsModel AND certs.js both go through it); it needs `org` on each row (sync.js syncCloudList, only with 2+ businesses).
+- The Jobs table: `officeTableHTML`, drawn by render-review.js renderCloudListAreaHTML when `officeTableOn()` (not while ticking jobs). Its rows come
+  from cloudJobsModel, so filters and search are the cards' own.
+- The open job: state.cloudLook with `panel: true`, body = render-review.js renderCloudLookBody, taps = `cloudLookBodyClick` (shared with the
+  sheet). `officeTakesLook` says table or sheet; a look with `from` (another page's) keeps its sheet. Leaving the page closes it.
+- "On this phone / tablet / computer": `officeDevice()`.
+CSS: styles.css, the V192 block at the end. Harness 137 (window.innerWidth is 390 by default, so every other group sees a phone).
 
 ### retests.js (~900 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
 R97 18A–23A, R99 1A–7A. View 'retests' (render-core.js routes it, `retestsMay` first, else the Jobs screen); the line in the Cloud tab is
