@@ -21,6 +21,7 @@ const t    = require('./assert');
 const TEST_DIR = path.join(__dirname, 'tests');
 
 async function main() {
+  const REAL_DATE_NOW = Date.now;
   const filter = process.argv.slice(2);
   const files = fs.readdirSync(TEST_DIR)
     .filter(f => f.endsWith('.js'))
@@ -43,6 +44,13 @@ async function main() {
   for (const f of files) {
     const mod = require(path.join(TEST_DIR, f));
     await mod();
+    // V193: the app under test shares the HOST's Date (stubs.js), so a test file that stops the clock and doesn't start it again
+    // stops it for every file after it. Twice so far (V125, V193): the second time the suite was red for a while, and a red suite
+    // scores every mutation as caught. Put right, and said as a failure against the file that did it.
+    if (Date.now !== REAL_DATE_NOW) {
+      Date.now = REAL_DATE_NOW;
+      await t.group(`${f} — leaves the clock as it found it`, async () => { t.ok(false, 'Date.now was left replaced: put it back when the file ends (see 138)'); });
+    }
     if (bail && t.failures.length) break;
   }
 
