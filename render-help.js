@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V191: rolled forward — V191 on top, V188 dropped. -->
+      <!-- v8: rolling 3-version changelog. V193: rolled forward — V193 on top, V190 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V193</strong> &middot; December 2026</p>
+        <p class="muted">A Today page for whoever runs a business. A computer opens on it: who is testing now and where, with items and fails so far; who has finished, and who hasn&rsquo;t started; what&rsquo;s waiting for you, each with a button that takes you there; and the next days with work planned. Testing now means PATGo has heard from that phone within the last hour &mdash; with no signal it says when it last heard. It reads again by itself every minute while it&rsquo;s open. Working on your own, it&rsquo;s your day, your month and the retests you&rsquo;ve booked. On a phone, Today is a button under In the cloud. If you only do office work, your phone now opens on Today too, with a menu along the bottom and without the pages for testing; a tablet held upright has the same menu. Certificates made with numbering switched off no longer show as Needs certificate.</p>
 
         <p><strong>V192</strong> &middot; December 2026</p>
         <p class="muted">A layout for running the business on a computer, or a tablet on its side: a menu down the left (Jobs, Planned jobs, Retests, Certificates, Clients and sites, People, Rules and setup, Settings), and the jobs in a table &mdash; click a heading to sort, click a job to open it beside the list. It&rsquo;s for the Owner, a Team leader or the Office, and anyone working on their own. In more than one business? Choose which at the top of the menu; the others say when something is waiting. Your own jobs are under My testing. A tablet held upright gets the table too. Phones, engineers and the testing screen are as they were.</p>
 
         <p><strong>V191</strong> &middot; December 2026</p>
         <p class="muted">The Retests list works from your phone. It&rsquo;s kept as last read, so it opens with no signal and says when that was; marks you make then are sent later, and if someone else has marked the site meanwhile theirs stays and you&rsquo;re told. Reminders now go by the site instead of the job: a job you&rsquo;d ticked has made its site a Repeat site (the new name for Regular customer), with its period and anything you&rsquo;d marked, and any that need something first are listed under Not on the list yet. With reminders switched on, the Jobs list says what&rsquo;s overdue, due this month and due next month, and Job settings has the Repeat site tick. Engineers don&rsquo;t see any of it: the business plans the work. Signed out, reminders work as before.</p>
-
-        <p><strong>V190</strong> &middot; December 2026</p>
-        <p class="muted">The Cloud tab has a Retests page for the Owner, a Team leader or the Office (and anyone working on their own): every site due for a retest, worked out from its latest locked job &mdash; overdue first, then this month and next month, with past customers in a section of their own. Each site has its page: who to ring or email, the Repeat site tick and period, site notes, every job there and what&rsquo;s been said. Mark a retest Booked, Not now, Declined or Lost; Plan this opens Plan a job with the client and site filled in (working on your own, it starts the job). On a computer the site&rsquo;s page sits beside the list. It needs a signal.</p>
 
       </div>
 

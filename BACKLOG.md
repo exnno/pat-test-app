@@ -50,10 +50,26 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V193
+V193 = the Today page (R101 4, 9B, 10A): today.js (new), the bar and More (office.js), jobsBanners (render-core.js), HOME_VIEWS (config.js); SQL
+v193-today.sql (T1–T5). Harness 138 + M3497–M3558.
+**Next: V194 — Planned jobs, Certificates, Recently deleted, Cloud storage laid out wide (R101 8A; the screens are drawn and approved).** Model: Opus.
+Then V195 Business, Settings, pop-ups; V196 the testing screen on tablets (its own short round first); V197 history; V198 shared testers; V199
+certificate styles; V200 PATGuard import; V201 lifetime stats.
+
+### V193 residuals (known, accepted)
+- "Needs a certificate" on Today counts jobs locked in the last 30 days; the page it opens lists every one. Corrected ones: touched in the last 90 days.
+- An item with no logged time (an import, or from before V61) never counts as today's.
+- A job opened from Today is still the phone's sheet, not the panel beside a list: V195.
+- Back on Settings and the pages under More goes to Jobs, not More.
+- today_counts reads the business's last 90 days of jobs, every 5 minutes while the page is open: about 1 second for 1,500 big jobs (timed locally).
+- No isolation-test lines for the two functions — proved by 25 scenario checks each way in the stand-in, as V190 and V191.
+- A person with two jobs today has two lines.
+
 ### Next after V192
 V192 = the office layout, part 1 (R101): office.js (new; side menu, Jobs table, the open job beside it); small gates elsewhere (MAP "office.js"). No SQL.
 Harness 137 + M3432–M3496.
-**Next: V193 — the Today page (R101 4, 9B, 10A): a computer opens on it for whoever runs a business; Carry on at the top; "testing now" = heard from
+**(Done, V193:) the Today page (R101 4, 9B, 10A): a computer opens on it for whoever runs a business; Carry on at the top; "testing now" = heard from
 within 1 HOUR; one SQL file; a Today button in the Cloud tab on a phone. With it: the Office-only person's phone (bottom bar Today / Jobs / Planned /
 Retests / More), and that same bar on an upright tablet.** Model: Opus.
 Then V194 Planned jobs, Certificates, Recently deleted, Cloud storage laid out wide; V195 Business, Settings, pop-ups; V196 the testing screen on
@@ -61,7 +77,6 @@ tablets (its own short round first); V197 history; V198 shared testers; V199 cer
 
 ### V192 residuals (known, accepted)
 - The pages inside the menu (Planned jobs, Certificates, Clients, People, Settings) are the phone's, in a middle column with their Back arrow: V194, V195.
-- An upright tablet keeps the phone's tabs and business picker until V193's bottom bar.
 - Many "on this phone" wordings elsewhere (Settings, notices) still say phone on a computer: V195.
 - A row isn't refreshed after a correction made in the open job until Refresh — as the cards were.
 - A job sent before its business was recorded has no `org`, so it shows under whichever business of one is picked.

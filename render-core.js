@@ -201,6 +201,8 @@ function render() {
   else if (v === 'certificates') html = (typeof renderCertificates === 'function' && certsMay(cloudScope())) ? renderCertificates() : renderSessions();
   // V185: Planned jobs (assign.js, optional) — the same fallback.
   else if (v === 'retests') html = (typeof renderRetests === 'function' && retestsMay()) ? renderRetests() : renderSessions();   // V190
+  else if (v === 'today') html = (typeof renderToday === 'function' && todayMay()) ? renderToday() : renderSessions();   // V193
+  else if (v === 'officeMore') html = (typeof renderOfficeMore === 'function' && officeLevel()) ? renderOfficeMore() : renderSessions();   // V193
   else if (v === 'plannedJobs') html = (typeof renderPlannedJobs === 'function' && assignChoices().length) ? renderPlannedJobs() : renderSessions();
   else if (v === 'settingsSetup') html = renderSettingsSetup();   // v33
   // V106 (Stage 10 part 2): Reset This Phone — reset.js is optional, so a stale
@@ -303,7 +305,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A proper layout on a computer.</strong> If you run a business, PATGo on a computer or a tablet on its side now has a menu down the left and your jobs in a table you can sort. Click a job and it opens beside the list. Phones and the testing screen haven’t changed.</li>
+        <li><strong>See what’s going on today.</strong> If you run a business, PATGo on a computer now opens on Today: who is testing and where, what’s been done, what’s waiting for you and what’s coming up. On your phone it’s a button under In the cloud. The testing screen hasn’t changed.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -997,9 +999,6 @@ function renderSessions() {
   const retestBanner = renderRetestBanner();
   if (state.sessionFilter === 'retestdue' && !retestShown()) state.sessionFilter = 'all';   // V191: that filter isn't offered any more
 
-  // V87 (S13): storage getting full — at STORAGE_BANNER_PCT, once a day.
-  const storageBanner = renderStorageBanner();
-  const unreadableBanner = renderUnreadableBanner();   // V152
   // V91 (Stage 4, 8A): the tidy-up offer — signed in, once a month at most.
   const tidyBanner = renderTidyBanner();
   // V174 (6A): how many older jobs drifted to the cloud, until × (drift.js, optional).
@@ -1007,31 +1006,8 @@ function renderSessions() {
   try { driftBanner = (typeof driftNoteHTML === 'function') ? driftNoteHTML() : ''; } catch (e) { driftBanner = ''; }
   // V100 (Stage 8 part 3): the two in-app reminders — not exported, unlocked.
   const reminderBanners = renderReminderBanners();
-  // V127: the plan line — the trial ending (4A), the countdown, the lock (6b).
-  // Above the tabs, so it shows on both. plan.js is optional (MAP rule 6).
-  let planBanner = '';
-  try { planBanner = (typeof planBannerHTML === 'function') ? planBannerHTML() : ''; } catch (e) { planBanner = ''; }
-  // V148 (4A): signed out on a phone that has an owner, where an account is
-  // required — it keeps working, and says so. The plan line, when there is one,
-  // speaks first and carries Sign in itself (plan.js).
-  if (!planBanner) {
-    try { planBanner = (typeof cloudSignedOutBannerHTML === 'function') ? cloudSignedOutBannerHTML() : ''; } catch (e) { planBanner = ''; }
-  }
-  // V151 (2A 3A): this PATGo is older than the cloud now needs — syncing has
-  // stopped until it is updated. First, above the plan line (sync.js, optional).
-  let versionBanner = '';
-  try { versionBanner = (typeof syncVersionBannerHTML === 'function') ? syncVersionBannerHTML('jobs') : ''; } catch (e) { versionBanner = ''; }
-  // V155 (1A): an invite waiting for this account (business.js, optional).
-  let inviteBanner = '';
-  try { inviteBanner = (typeof businessInviteBannerHTML === 'function') ? businessInviteBannerHTML() : ''; } catch (e) { inviteBanner = ''; }
-  // V157 (1A 4A): moves waiting for this approver; the asker's decided request, once.
-  let waitBanner = '', decidedBanner = '';
-  try { waitBanner = (typeof businessWaitingBannerHTML === 'function') ? businessWaitingBannerHTML() : ''; } catch (e) { waitBanner = ''; }
-  try { decidedBanner = (typeof businessDecidedBannerHTML === 'function') ? businessDecidedBannerHTML() : ''; } catch (e) { decidedBanner = ''; }
-  let leftBanner = '';   // V163 (5B): removed from / left a business
-  try { leftBanner = (typeof businessDepartedBannerHTML === 'function') ? businessDepartedBannerHTML() : ''; } catch (e) { leftBanner = ''; }
-  let seatBanner = '';   // V169 (4B): a paid seat changed by someone else, until Got it
-  try { seatBanner = (typeof businessSeatNewsBannerHTML === 'function') ? businessSeatNewsBannerHTML() : ''; } catch (e) { seatBanner = ''; }
+  // The lines the Today page shows as well (V193): jobsBanners, below.
+  const { version: versionBanner, plan: planBanner, invite: inviteBanner, wait: waitBanner, decided: decidedBanner, left: leftBanner, seat: seatBanner, unreadable: unreadableBanner, storage: storageBanner } = jobsBanners();
 
   let givenGroup = '';   // V185: what this person has been given and not started, above New job (assign.js)
   try { givenGroup = (typeof assignGroupHTML === 'function') ? assignGroupHTML() : ''; } catch (e) { givenGroup = ''; }
@@ -1042,20 +1018,20 @@ function renderSessions() {
   // Settings. Signed out there is no tab and nothing here changes.
   const signedIn = typeof syncActive === 'function' && syncActive();
   const cloudTab = signedIn && state.jobsTab === 'cloud' && typeof renderCloudJobsHTML === 'function';
-  // V192 (office.js): 'full' — the menu has Jobs and My testing, so no tabs; 'mid' — a tablet upright.
+  // V192 (office.js): not '' — its menu (the side menu, or V193's bar) has Jobs and My testing, so no tabs.
   const office = (typeof officeLevel === 'function') ? officeLevel() : '';
-  const tabs = (signedIn && office !== 'full') ? `
+  const tabs = (signedIn && !office) ? `
       <div class="jobs-tabs" role="tablist">
-        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">On this ${office ? officeDevice() : 'phone'}</button>
+        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">On this phone</button>
         <button class="jobs-tab${cloudTab ? ' is-on' : ''}" role="tab" aria-selected="${cloudTab ? 'true' : 'false'}" data-action="jobs-tab" data-arg="cloud">${icon('cloud')} In the cloud</button>
       </div>` : '';
   const header = `
       <header class="header">
-        ${office === 'full' && !cloudTab ? '<h1 class="h1" id="screen-title" tabindex="-1">My testing</h1>' : '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>'}
+        ${office && !cloudTab ? '<h1 class="h1" id="screen-title" tabindex="-1">My testing</h1>' : '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>'}
         ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'))) ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}
-        ${office === 'full' ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}
+        ${office ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}
       </header>`;
-  if (cloudTab && office === 'full' && !(state.cloudJobs && state.cloudJobs.selecting)) {
+  if (cloudTab && office && !(state.cloudJobs && state.cloudJobs.selecting)) {
     return officeJobsHTML(versionBanner + planBanner + inviteBanner + waitBanner + decidedBanner + leftBanner + seatBanner + unreadableBanner + storageBanner);
   }
   if (cloudTab) {
@@ -1098,6 +1074,40 @@ function renderSessions() {
       ${importSummary}
     </div>
   `;
+}
+
+// V193: the lines above the jobs that must be seen wherever PATGo opens — the Jobs screen, and
+// the Today page (today.js), which a computer opens on. Moved out of renderSessions unchanged.
+function jobsBanners() {
+  // V87 (S13): storage getting full — at STORAGE_BANNER_PCT, once a day.
+  const storageBanner = renderStorageBanner();
+  const unreadableBanner = renderUnreadableBanner();   // V152
+  // V127: the plan line — the trial ending (4A), the countdown, the lock (6b).
+  // Above the tabs, so it shows on both. plan.js is optional (MAP rule 6).
+  let planBanner = '';
+  try { planBanner = (typeof planBannerHTML === 'function') ? planBannerHTML() : ''; } catch (e) { planBanner = ''; }
+  // V148 (4A): signed out on a phone that has an owner, where an account is
+  // required — it keeps working, and says so. The plan line, when there is one,
+  // speaks first and carries Sign in itself (plan.js).
+  if (!planBanner) {
+    try { planBanner = (typeof cloudSignedOutBannerHTML === 'function') ? cloudSignedOutBannerHTML() : ''; } catch (e) { planBanner = ''; }
+  }
+  // V151 (2A 3A): this PATGo is older than the cloud now needs — syncing has
+  // stopped until it is updated. First, above the plan line (sync.js, optional).
+  let versionBanner = '';
+  try { versionBanner = (typeof syncVersionBannerHTML === 'function') ? syncVersionBannerHTML('jobs') : ''; } catch (e) { versionBanner = ''; }
+  // V155 (1A): an invite waiting for this account (business.js, optional).
+  let inviteBanner = '';
+  try { inviteBanner = (typeof businessInviteBannerHTML === 'function') ? businessInviteBannerHTML() : ''; } catch (e) { inviteBanner = ''; }
+  // V157 (1A 4A): moves waiting for this approver; the asker's decided request, once.
+  let waitBanner = '', decidedBanner = '';
+  try { waitBanner = (typeof businessWaitingBannerHTML === 'function') ? businessWaitingBannerHTML() : ''; } catch (e) { waitBanner = ''; }
+  try { decidedBanner = (typeof businessDecidedBannerHTML === 'function') ? businessDecidedBannerHTML() : ''; } catch (e) { decidedBanner = ''; }
+  let leftBanner = '';   // V163 (5B): removed from / left a business
+  try { leftBanner = (typeof businessDepartedBannerHTML === 'function') ? businessDepartedBannerHTML() : ''; } catch (e) { leftBanner = ''; }
+  let seatBanner = '';   // V169 (4B): a paid seat changed by someone else, until Got it
+  try { seatBanner = (typeof businessSeatNewsBannerHTML === 'function') ? businessSeatNewsBannerHTML() : ''; } catch (e) { seatBanner = ''; }
+  return { version: versionBanner, plan: planBanner, invite: inviteBanner, wait: waitBanner, decided: decidedBanner, left: leftBanner, seat: seatBanner, unreadable: unreadableBanner, storage: storageBanner };
 }
 
 // ============== PATGo PWA — v61 — Asset history sheet ==============

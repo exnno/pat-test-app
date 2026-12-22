@@ -1235,6 +1235,15 @@ registerActions({
   'office-mine': () => { if (typeof officeMineToggle === 'function') officeMineToggle(); },
   'office-look-close': () => { if (typeof officeLookClose === 'function') officeLookClose(); },
   'office-look-bring': () => { if (typeof officeLookBring === 'function') officeLookBring(); },
+  // V193: the Today page (today.js, optional)
+  'today-open': () => { if (typeof todayOpen === 'function') todayOpen(); },
+  'today-back': () => { if (typeof todayBack === 'function') todayBack(); },
+  'today-refresh': () => { if (typeof todayRefresh === 'function') todayRefresh(); },
+  'today-wait': (arg) => { if (typeof todayWait === 'function') todayWait(arg); },
+  'today-row': (arg) => { if (typeof todayRow === 'function') todayRow(arg); },
+  'today-site': (arg) => { if (typeof todaySite === 'function') todaySite(arg); },
+  'today-plan': () => { if (typeof todayPlan === 'function') todayPlan(); },
+  'today-new': () => { if (typeof todayNew === 'function') todayNew(); },
   'retests-open': (arg) => { if (typeof retestsOpen === 'function' && retestsMay()) retestsOpen(arg); },
   'retests-told-ok': () => { if (typeof retestsToldOK === 'function') retestsToldOK(); },   // V191
   'retests-off-open': (arg) => { if (typeof retestsOffOpen === 'function') retestsOffOpen(arg); },   // V191
@@ -1419,6 +1428,7 @@ registerInputActions({
 registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
   'office-person': (v) => cloudPersonSet(v),   // V192
+  'today-scope': (v) => { if (typeof todayOrgSet === 'function') todayOrgSet(v); },   // V193
   'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185
   'retests-scope': (v) => { if (typeof retestsOrgSet === 'function') retestsOrgSet(v); },   // V190

@@ -1955,6 +1955,7 @@ function jobsTabSet(tab) {
   const t = tab === 'cloud' ? 'cloud' : 'phone';
   if (state.jobsTab === t) return;
   state.jobsTab = t;
+  if (state.cloudJobs) state.cloudJobs.lockMine = false;   // V193
   if (t === 'cloud') cloudJobsLoad(false);
   else if (state.cloudJobs) { state.cloudJobs.selecting = false; state.cloudJobs.selected = {}; }
   render();
@@ -2005,6 +2006,7 @@ function cloudScopeSet(v) {
   const next = (want !== 'mine' && cloudScopeChoices().some(c => c.id === want)) ? want : 'mine';
   if (cj.busy) return;
   cj.scope = next;
+  cj.lockMine = false;   // V193
   cj.person = '';
   cj.selecting = false;
   cj.selected = {};
@@ -2032,6 +2034,7 @@ function cloudLockFilter(v) {
   if (!state.cloudJobs) _cloudReset();
   const want = (v === 'cert' || v === 'open') ? v : '';
   state.cloudJobs.lockf = (state.cloudJobs.lockf === want) ? '' : want;
+  if (!state.cloudJobs.lockf) state.cloudJobs.lockMine = false;   // V193
   render();
 }
 
@@ -2188,6 +2191,14 @@ function cloudRowsTake(list) {
 // person and id in a business (ids are unique per person only).
 function cloudRowKey(j, scope) { return scope === 'mine' ? String(j.id) : String(j.user) + '|' + String(j.id); }
 
+// V193: a list row whose certificate has been made since it was locked. With certificate
+// numbers switched off a made one has no number, and used to read as "Needs certificate" for
+// ever. supabase today_counts goes by the same rule.
+function jobRowCertDone(r) {
+  const rp = Date.parse((r && r.rep) || ''), lk = Date.parse((r && r.lk) || '');
+  return Number.isFinite(rp) && !(lk > rp);
+}
+
 // What the tab shows — pure; render-review draws it, tour draws the practice's.
 // Every job in the scope (2A: those on this phone too, `onPhone`), filtered by
 // the person (business), Fails only and the search, newest first, by month.
@@ -2225,10 +2236,10 @@ function cloudJobsModel() {
   const inScope = source.filter(j => !person || j.user === person);
   const q = String(cj.q || '').trim().toLowerCase();
   const rows = [];
-  const lockf = (scope !== 'mine' || (typeof officeTableOn === 'function' && officeTableOn() && officeLevel() === 'full')) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too
+  const lockf = (scope !== 'mine' || cj.lockMine || (typeof officeFiltersOn === 'function' && officeFiltersOn())) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too; V193: and from Today on a phone (lockMine), until it's tapped off
   for (const j of inScope) {
     if (cj.fails && !(j.fails > 0)) continue;
-    if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
+    if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone && !jobRowCertDone(j)) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
     if (lockf === 'open' && j.locked === true) continue;
     const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.site) : { client: '', site: j.site || '' };
     const client = clientName(j, split);

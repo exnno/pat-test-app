@@ -186,7 +186,7 @@ function updateSafeMoment() {
   if (!_updateState()) return false;
   if (!state.updateAvailable || !state.pendingWorker) return false;
   try { if (document.visibilityState === 'hidden') return false; } catch (e) { /* showing */ }
-  if (state.view !== 'sessions') return false;                    // the Jobs list only
+  if (HOME_VIEWS.indexOf(state.view) === -1) return false;           // the Jobs list, or Today (V193)
   if (_updateNewFormTyped()) return false;                        // a New job half filled in
   if (state.tourOpen) return false;
   // V148: on the launch wall, only its start screen is a safe moment — past it

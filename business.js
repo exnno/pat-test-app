@@ -1065,7 +1065,7 @@ function businessMyInvitesRead(c, uid) {
 // The Jobs list line appears (or goes) when the read finishes — never under a
 // sheet or the cursor (MAP rules 2/3; the new job form has boxes).
 function _bizJobsRepaint() {
-  if (state.view !== 'sessions') return;
+  if (HOME_VIEWS.indexOf(state.view) === -1) return;
   try {
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return;
@@ -2263,7 +2263,7 @@ function businessDepartedSee(id) {
 // nothing being typed); otherwise the Jobs list line (below) waits with See.
 function _bizDepTellSoon() {
   try {
-    if (!_bizDepUntold().length || state.view !== 'sessions') return;
+    if (!_bizDepUntold().length || HOME_VIEWS.indexOf(state.view) === -1) return;
     if (typeof _syncSafeToRepaint === 'function' && !_syncSafeToRepaint()) return;
     businessDepartedSee('');
   } catch (e) { /* the line says it instead */ }

@@ -752,7 +752,7 @@ function _planShowLastDay() {
 // A sheet only on the Jobs list with nothing else going on — the same quiet
 // moment the self-update waits for, minus the idle wait (boot.js helpers).
 function _planCanPrompt() {
-  if (state.view !== 'sessions') return false;
+  if (HOME_VIEWS.indexOf(state.view) === -1) return false;
   try { if (document.visibilityState === 'hidden') return false; } catch (e) { /* showing */ }
   if (state.newForm && state.newForm.show) return false;
   if (state.tourOpen) return false;
@@ -831,7 +831,7 @@ function _planMaybePromptFor() {
 // Redraw the Jobs list or the Account page with the new line — never under a
 // sheet or the cursor (MAP rules 2/3, as _cloudRepaint).
 function _planRepaint() {
-  if (state.view !== 'sessions' && state.view !== 'cloudAccount' && state.view !== 'cloudSubscription') return;   // V142: + Subscription
+  if (HOME_VIEWS.indexOf(state.view) === -1 && state.view !== 'cloudAccount' && state.view !== 'cloudSubscription') return;   // V142: + Subscription
   try {
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return;
@@ -948,7 +948,7 @@ function _billOffline() {
 }
 
 function _billRepaint() {
-  if (state.view === 'cloudSubscription' || state.view === 'cloudAccount' || state.view === 'sessions') _planRepaint();
+  if (state.view === 'cloudSubscription' || state.view === 'cloudAccount' || HOME_VIEWS.indexOf(state.view) !== -1) _planRepaint();
 }
 
 // Read the business's plan (my_billing — the signed-in person's own default

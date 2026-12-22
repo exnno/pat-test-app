@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V192';
+const APP_VERSION = 'V193';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -133,7 +133,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V192';
+const WELCOME_VERSION = 'V193';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1535,6 +1535,9 @@ const MY_SIGNATURE_KEY = 'pat:mySignature';
 const RETESTS_KEY = 'pat:retests';
 // V192: the business being shown in the office layout on this device { u, org } (office.js).
 const OFFICE_KEY = 'pat:office';
+// V193: the screens PATGo opens on. What waits for "the Jobs list" to be quiet (an update going in,
+// a line appearing) is as welcome on Today, which has nothing to type in.
+const HOME_VIEWS = ['sessions', 'today'];
 
 // v56: Retest reminders — the commercial "chase the customer to rebook" tool.
 // This is NOT a compliance due-date display; it's a business-development worklist

@@ -3331,7 +3331,7 @@ function setView(v) {
   // V156 (3A): Your devices reads the account's signed-in devices on every open.
   if (v === 'cloudDevices' && typeof businessDevicesRefresh === 'function') businessDevicesRefresh();
   // V163 (5B): back on the Jobs list with a leaving not yet told — the sheet.
-  if (v === 'sessions' && typeof _bizDepTellSoon === 'function') _bizDepTellSoon();
+  if (HOME_VIEWS.indexOf(v) !== -1 && typeof _bizDepTellSoon === 'function') _bizDepTellSoon();
 }
 
 // ---------- Bulk-edit (v7, extended in v11) ----------

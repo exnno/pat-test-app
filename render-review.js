@@ -1631,6 +1631,16 @@ function renderCloudScopeHTML(m) {
   return picker + chips;
 }
 
+// The pages opened from here: a line each — or, for whoever runs a business (V193, R101 10A),
+// Today first and all of them as buttons, two to a row. `scope` '': the list isn't read yet.
+function renderCloudPagesHTML(scope) {
+  const today = (typeof todayLineHTML === 'function') ? todayLineHTML() : '';
+  const certs = (scope && typeof certsLineHTML === 'function') ? certsLineHTML(scope) : '';
+  const plan = (typeof assignLineHTML === 'function') ? assignLineHTML() : '';
+  const ret = (typeof retestsLineHTML === 'function') ? retestsLineHTML() : '';
+  return today ? `<div class="cloud-pages">${today}${plan}${ret}${certs}</div>` : certs + plan + ret;
+}
+
 function renderCloudJobsHTML() {
   const cj = state.cloudJobs || {};
   const busy = cj.busy ? `<p class="pm-busy" id="cloud-busy" role="status">${escapeHTML(cj.busy)}</p>` : '';
@@ -1653,13 +1663,13 @@ function renderCloudJobsHTML() {
     if (st.loading) msg = `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
     else if (st.error) msg = `<p class="pm-note pm-error">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`;
     else msg = `<p class="muted pm-note">Jobs that aren't on this phone stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
-    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${typeof assignLineHTML === 'function' ? assignLineHTML() : ''}${typeof retestsLineHTML === 'function' ? retestsLineHTML() : ''}${msg}${binLine}</div>`;
+    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${renderCloudPagesHTML('')}${msg}${binLine}</div>`;
   }
   const search = m.total ? `
     <div class="sessions-search-row cloud-search-row">
       <input aria-label="Search jobs in the cloud" type="search" class="search-input" id="cloud-search" data-input-action="cloud-search" placeholder="Search client, site or certificate…" value="${escapeHTML(cj.q || '')}" autocomplete="off">
       <button class="cloud-chip cloud-fails${cj.fails ? ' is-on' : ''}" data-action="cloud-fails" aria-pressed="${cj.fails ? 'true' : 'false'}">Fails only</button>
-    </div>${m.scope !== 'mine' ? renderCloudLockChipsHTML(m.lockf) : ''}` : '';
+    </div>${m.scope !== 'mine' || m.lockf ? renderCloudLockChipsHTML(m.lockf) : ''}` : '';
   const selectBtn = (m.scope === 'mine' && m.cloudOnly) ? `<button class="pm-select-btn cloud-select-btn" data-action="cloud-select-toggle" ${cj.busy ? 'disabled' : ''}>${cj.selecting ? 'Done' : 'Select'}</button>` : '';
   let bar = '';
   if (cj.selecting) {
@@ -1675,9 +1685,7 @@ function renderCloudJobsHTML() {
     <div class="cloud-tab">
       ${scopeHTML}
       <div class="cloud-head">${storageBtn}${selectBtn}</div>
-      ${(!cj.selecting && typeof certsLineHTML === 'function') ? certsLineHTML(m.scope) : ''}
-      ${(!cj.selecting && typeof assignLineHTML === 'function') ? assignLineHTML() : ''}
-      ${(!cj.selecting && typeof retestsLineHTML === 'function') ? retestsLineHTML() : ''}
+      ${cj.selecting ? '' : renderCloudPagesHTML(m.scope)}
       ${search}
       ${busy}
       <div id="cloud-list-area">${renderCloudListAreaHTML(m)}</div>

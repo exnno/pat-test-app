@@ -1,5 +1,5 @@
 /*!
- * PATGo PWA — the office layout (V192, R101)
+ * PATGo PWA — the office layout (V192, V193, R101)
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
@@ -12,10 +12,13 @@
 //
 //   officeLevel()  'full'  1000px wide and up: the menu down the left, the Jobs table,
 //                          the open job beside it.
-//                  'mid'   a tablet held upright: no menu; the Jobs table, and the open
-//                          job slides in over it.
-//                  ''      everything else — phones (either way up), an Engineer, signed
-//                          out, the practice job. Nothing here draws anything.
+//                  'mid'   a tablet held upright: the menu is a bar along the bottom
+//                          (V193); the Jobs table, and the open job slides in over it.
+//                  'phone' V193: the phone of somebody who ONLY does office work. The same
+//                          bar; cards; a job opens as a sheet. No New job, none of the
+//                          pages for testing.
+//                  ''      everything else — a tester's phone (either way up), an Engineer,
+//                          signed out, the practice job. Nothing here draws anything.
 //
 // Decided by the ROOM and the person, never the device. The testing screens (entry, the
 // job's Overview, Job settings) are never framed: they use the whole screen.
@@ -85,7 +88,7 @@ function officeTests() {
   const all = (typeof businessList === 'function') ? businessList() : [];
   const run = officeOrgs();
   return all.some(b => b && (b.role === 'engineer' || b.role === 'team_leader')) || run.some(b => b.role === 'owner')
-    || (state.sessions || []).some(s => s && !s[DEMO_SESSION_FLAG]);
+    || (state.sessions || []).some(s => s && !s[DEMO_SESSION_FLAG] && !s.locked);   // V193: work still to finish; finished jobs are under Jobs
 }
 
 function officeOrgPick(id) {
@@ -94,7 +97,7 @@ function officeOrgPick(id) {
   st.org = id; st.rows = OFFICE_ROWS; st.choosing = false;
   try { localStorage.setItem(OFFICE_KEY, JSON.stringify({ u: st.uid, org: id })); } catch (e) { /* no room: this visit only */ }
   if (state.cloudLook) cloudLookClose();
-  officeGo('jobs');
+  officeGo(/^(today|officeMore)$/.test(state.view) ? officeAt() : 'jobs');
 }
 
 // ---- how much room ---------------------------------------------------------------------
@@ -102,14 +105,17 @@ function officeOrgPick(id) {
 function officeLevel() {
   const w = (typeof window !== 'undefined' && window.innerWidth) || 0;
   const h = (typeof window !== 'undefined' && window.innerHeight) || 0;
-  if (w < OFFICE_MID_W) return '';
-  if (w < OFFICE_FULL_W && h < OFFICE_MID_H) return '';
   if (!officeOrgs().length) return '';
+  if (w < OFFICE_MID_W || (w < OFFICE_FULL_W && h < OFFICE_MID_H)) return officeOnly() ? 'phone' : '';
   return w >= OFFICE_FULL_W ? 'full' : 'mid';
 }
+// Somebody who runs a business from the office and never tests: no pages for testing (V193).
+function officeOnly() { return officeOrgs().length > 0 && !officeTests(); }
+const OFFICE_ONLY_HIDES = ['settingsItems', 'settingsFails', 'settingsDescriptions', 'settingsMultiPick', 'settingsReadings', 'settingsScanner', 'settingsCalculator', 'settingsLogging'];
+function officePageHidden(pageId) { return OFFICE_ONLY_HIDES.indexOf(pageId) !== -1 && officeOnly(); }
 // The word for what they are holding.
 function officeDevice() {
-  if (officeLevel() === '') return 'phone';
+  if (/^(phone)?$/.test(officeLevel())) return 'phone';
   try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return 'tablet'; } catch (e) { /* a computer */ }
   return 'computer';
 }
@@ -148,13 +154,21 @@ function officeBeforeRender() {
   st.lookTop = side ? (side.scrollTop || 0) : 0;
   if (!st.started && officeOrgs().length) {
     st.started = true;
-    // 4A: a computer opens on the business's jobs. Once, as PATGo starts, and only from an
-    // untouched Jobs screen (a device with no jobs of its own starts with New job's form open,
-    // empty); a tablet turned round later stays where it was.
+    // 4: a computer opens on Today (V193), and so does any device of somebody who only does
+    // office work. Once, as PATGo starts, and only from an untouched Jobs screen (a device with
+    // no jobs of its own starts with New job's form open, empty); a tablet turned round later
+    // stays where it was.
     const nf = state.newForm;
-    if (lv === 'full' && state.view === 'sessions' && !(nf.show && (nf.clientId || nf.site || nf.name)) && !state.sessionsSearchQuery) state.jobsTab = 'cloud';
+    if ((lv === 'full' || (lv && officeOnly())) && state.view === 'sessions' && !(nf.show && (nf.clientId || nf.site || nf.name)) && !state.sessionsSearchQuery) {
+      state.jobsTab = 'cloud';
+      if (officeMay('today')) state.view = 'today';
+    }
   }
-  if (lv === 'full') {
+  // A page this layout hasn't got, after a turn of the tablet or a change of role.
+  if (state.view === 'officeMore' && (!lv || lv === 'full')) state.view = officeMay('today') ? 'today' : 'sessions';
+  if (state.view === 'today' && !officeMay('today')) state.view = 'sessions';
+  if (lv && state.view === 'sessions' && officeOnly()) state.jobsTab = 'cloud';
+  if (lv) {
     // One business at a time: every page that can show several is on the one picked.
     if (!state.cloudJobs) _cloudReset();
     const cj = state.cloudJobs, want = officeScope(), org = officeOrg();
@@ -170,14 +184,18 @@ function officeBeforeRender() {
   }
 }
 
-function _officeFramed() { return _officeState().level === 'full' && OFFICE_UNFRAMED.indexOf(state.view) === -1; }
+function _officeOn() { return !!_officeState().level && OFFICE_UNFRAMED.indexOf(state.view) === -1; }
+function _officeFramed() { return _officeState().level === 'full' && _officeOn(); }
 function officeFrameHTML(html) {
-  if (!_officeFramed()) return html;
+  if (!_officeOn()) return html;
+  // While jobs are being ticked their own bar is at the bottom, not this one.
+  if (!_officeFramed()) return `<div class="office-barred">${officeSetupTabsHTML()}${html}</div>${html.indexOf('selection-bar') === -1 ? officeBarHTML() : ''}`;
   return `<div class="office">${officeNavHTML()}<div class="office-main">${officeSetupTabsHTML()}${html}</div></div>`;
 }
 
 function officeAfterRender() {
   document.body.classList.toggle('office-on', _officeFramed());
+  document.body.classList.toggle('office-bar-on', _officeOn() && !_officeFramed());
   const look = state.cloudLook;
   if (!look || !look.panel) return;
   const body = document.getElementById('cloud-look-body');
@@ -193,6 +211,7 @@ function officeAfterRender() {
 
 // [key, words, icon, heading above it]
 const OFFICE_MENU = [
+  ['today', 'Today', 'activity', ''],
   ['jobs', 'Jobs', 'briefcase', 'Work'],
   ['planned', 'Planned jobs', 'clipboard-list', ''],
   ['retests', 'Retests', 'bell', ''],
@@ -206,6 +225,8 @@ const OFFICE_VIEW_KEYS = { plannedJobs: 'planned', retests: 'retests', retestRem
   recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', cloudBusiness: 'people',
   businessRules: 'rules', businessKit: 'rules', businessWords: 'rules', reports: 'testing' };
 function officeAt() {
+  if (state.view === 'today') return 'today';
+  if (state.view === 'officeMore') return 'more';
   if (state.view === 'sessions') return state.jobsTab === 'cloud' ? 'jobs' : 'testing';
   return OFFICE_VIEW_KEYS[state.view] || 'settings';
 }
@@ -213,6 +234,7 @@ function officeMay(key) {
   const b = _officeBiz();
   if (!b) return false;
   const team = officeScope() !== 'mine';
+  if (key === 'today') return typeof renderToday === 'function';
   if (key === 'planned') return team && typeof assignOpen === 'function';
   if (key === 'retests') return typeof retestsOpen === 'function' && retestsMay();
   if (key === 'certs') return typeof certsOpen === 'function' && certsMay(officeScope());
@@ -244,9 +266,10 @@ function _officeCountHTML(key) {
   const c = officeCount(key);
   return `<span class="office-count${c.bad ? ' is-bad' : ''}" id="office-count-${key}"${c.n ? '' : ' hidden'}>${c.n || ''}</span>`;
 }
-// A count that lands after the page was drawn (retests.js, assign.js).
+// A count that lands after the page was drawn (retests.js, assign.js) — Today shows them too.
 function officeCountsPaint() {
   if (typeof document === 'undefined') return;
+  if (typeof todayPaint === 'function') todayPaint();
   for (const key of ['retests', 'planned', 'people']) {
     const el = document.getElementById('office-count-' + key);
     if (!el) continue;
@@ -280,6 +303,31 @@ function officeNavHTML() {
     </nav>`;
 }
 
+// ---- V193: the bar along the bottom, and More -------------------------------------------------
+// An upright tablet's menu, and the phone's of somebody who only does office work (R101 3, 6A).
+const OFFICE_BAR = [['today', 'Today', 'activity'], ['jobs', 'Jobs', 'briefcase'], ['planned', 'Planned', 'clipboard-list'], ['retests', 'Retests', 'bell'],
+  ['testing', 'My testing', 'zap'], ['more', 'More', 'menu']];
+function officeBarHTML() {
+  const here = officeAt(), at = OFFICE_BAR.some(b => b[0] === here) ? here : 'more';
+  const count = { planned: 'planned', retests: 'retests', more: 'people' };
+  return `<nav class="office-bar" id="office-bar" aria-label="Main menu">${OFFICE_BAR.filter(([k]) => k === 'more' || officeMay(k)).map(([k, words, ic]) =>
+    `<button class="office-tab${at === k ? ' is-on' : ''}" id="office-go-${k}" data-action="office-go" data-arg="${k}"${at === k ? ' aria-current="page"' : ''}>${icon(ic)}<span>${words}</span>${count[k] ? _officeCountHTML(count[k]) : ''}</button>`).join('')}</nav>`;
+}
+// Which business, on the pages with no side menu: only for somebody who runs more than one.
+function officeChooserBarHTML() {
+  const lv = _officeState().level, list = officeOrgs();
+  if (!lv || lv === 'full' || list.length < 2) return '';
+  const b = _officeBiz(), st = _officeState(), others = list.filter(x => x.id !== b.id).reduce((n, x) => n + _officeWaiting(x.id), 0);
+  return `<div class="office-pickbar"><button class="office-biz" id="office-biz" data-action="office-choose" aria-expanded="${st.choosing ? 'true' : 'false'}"><span class="office-biz-text"><b>${escapeHTML(businessLabel(b))}</b></span>${others ? '<span class="office-dot" role="img" aria-label="Something is waiting in another business"></span>' : ''}${icon('chevron-down')}</button>${st.choosing ? officeChooserHTML(list, b) : ''}</div>`;
+}
+function renderOfficeMore() {
+  const b = _officeBiz(), role = b ? correctionRoleText(b.role).replace(/^ \(|\)$/g, '') : '';
+  const line = ([key, words, ic]) => `<button class="office-more-line" id="office-more-${key}" data-action="office-go" data-arg="${key}">${icon(ic)}<span>${words}</span>${key === 'people' ? _officeCountHTML('people').replace('id="office-count-people"', '') : ''}${icon('chevron-right', 'ic-trail')}</button>`;
+  const lines = (keys) => { const rows = OFFICE_MENU.filter(m => keys.indexOf(m[0]) !== -1 && officeMay(m[0])); return rows.length ? `<div class="office-more">${rows.map(line).join('')}</div>` : ''; };
+  return `<div class="screen"><header class="header"><div><h1 class="h1" id="screen-title" tabindex="-1">More</h1><p class="muted office-more-sub">${escapeHTML(b ? [role, businessLabel(b)].filter(Boolean).join(' at ') : '')}</p></div></header>
+    ${officeChooserBarHTML()}${lines(['certs', 'clients', 'people', 'rules'])}${lines(['settings'])}</div>`;
+}
+
 // The chooser: the businesses they run, with what waits in each; and, to say where that work
 // is, the ones they only test for.
 function officeChooserHTML(list, cur) {
@@ -303,14 +351,16 @@ function officeGo(key) {
   unsavedLeave(() => _officeGo(key), () => _officeGo(key));
 }
 function _officeGo(key) {
-  if (key !== 'jobs' && !officeMay(key)) return;
+  if (key !== 'jobs' && key !== 'more' && !officeMay(key)) return;
   const st = _officeState(), org = officeOrg();
   st.choosing = false;
   if (key === 'jobs' || key === 'testing') {
     state.jobsTab = key === 'jobs' ? 'cloud' : 'phone';
     if (state.cloudJobs) { state.cloudJobs.selecting = false; state.cloudJobs.selected = {}; }
     setView('sessions');
-  } else if (key === 'planned') assignOpen();
+  } else if (key === 'today') setView('today');
+  else if (key === 'more') setView('officeMore');
+  else if (key === 'planned') assignOpen();
   else if (key === 'retests') retestsOpen('');
   else if (key === 'certs') certsOpen();
   else if (key === 'clients') {
@@ -346,7 +396,9 @@ function officeSetupTabsHTML() {
 function officeJobsShown() {
   return state.view === 'sessions' && cloudTabActive() && !!officeLevel();
 }
-function officeTableOn() { return officeJobsShown() && !(state.cloudJobs && state.cloudJobs.selecting); }
+// Its search and filters are the office's (settings-actions.js cloudJobsModel asks).
+function officeFiltersOn() { return officeJobsShown() && !(state.cloudJobs && state.cloudJobs.selecting); }
+function officeTableOn() { return officeFiltersOn() && officeLevel() !== 'phone'; }
 
 const OFFICE_COLS = [
   ['date', 'Date', (r) => r.date || ''],
@@ -362,6 +414,7 @@ function officeStatus(r) {
   if (r.locked !== true) return { words: 'Not locked', cls: '', rank: 2 };
   if (r.redo || r.combRedo) return { words: 'Certificate to make again', cls: 'is-warn', rank: 0 };
   if (r.certNo) return { words: 'Certificate ' + r.certNo, cls: 'is-accent', rank: 3 };
+  if (jobRowCertDone(r)) return { words: 'Certificate made', cls: 'is-accent', rank: 3 };   // V193: numbering switched off
   if (r.combDone || r.comb) return { words: 'Combined ' + (r.comb || 'certificate'), cls: 'is-accent', rank: 3 };
   return { words: 'Needs certificate', cls: 'is-warn', rank: 1 };
 }
@@ -370,7 +423,7 @@ function officeStatus(r) {
 function officeMine(jobs) {
   const st = _officeState();
   st.other = 0;
-  if (!_officeFramed() || businessList().length < 2) return jobs;
+  if (!_officeOn() || businessList().length < 2) return jobs;
   const org = officeOrg(), own = jobs.filter(j => !j.org || j.org === org);
   st.other = jobs.length - own.length;
   return st.allMine ? jobs : own;
@@ -449,9 +502,10 @@ function officeCarryHTML() {
       <button class="btn-primary" data-action="open-session" data-arg="${escapeHTML(s.id)}">Carry on</button></div>`;
 }
 
-// The whole Jobs page, 'full'. `top`: the lines that go above everything (render-core.js).
+// The whole Jobs page. `top`: the lines that go above everything (render-core.js).
 function officeJobsHTML(top) {
   const cj = state.cloudJobs || {}, m = cloudJobsModel(), st = cloudScopeStatus();
+  const low = officeLevel() === 'phone';   // V193: a phone's links go under the list
   const links = `<div class="office-links">${renderBinLineHTML('tab')}${typeof cloudStoreOpen === 'function' ? `<button class="pm-look-link bin-line" id="office-storage" data-action="cs-open" data-arg="${escapeHTML(m.scope)}">${icon('cloud')} Cloud storage ${icon('chevron-right', 'ic-trail')}</button>` : ''}</div>`;
   let main;
   if (!st.ok) {
@@ -468,9 +522,9 @@ function officeJobsHTML(top) {
       ${m.scope === 'mine' && _officeState().other ? `<button class="pm-look-link office-other" data-action="office-mine">${_officeState().allMine ? 'Hide the jobs you tested for other businesses' : `Show ${_officeState().other} more you tested for other businesses`}</button>` : ''}`;
   }
   return `<div class="screen screen-wide office-jobs">
-      <header class="header"><h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>${links}</header>
-      ${top || ''}${officeCarryHTML()}
-      ${officeSplitHTML(main)}
+      <header class="header"><h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>${low ? '' : links}</header>
+      ${officeChooserBarHTML()}${top || ''}${officeMay('today') ? '' : officeCarryHTML()}
+      ${officeSplitHTML(main)}${low ? links : ''}
     </div>`;
 }
 // The list with the open job beside it ('full'), or over it ('mid' and a narrow 'full').

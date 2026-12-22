@@ -203,6 +203,7 @@ function settingsPageVisible(pageId) {
   if (pageId === 'settingsRetest' && typeof retestsMode === 'function' && retestsMode() === 'none') return false;
   // V181: hidden by the business this person is an engineer for (simple.js, optional).
   if (typeof simplePageHidden === 'function' && simplePageHidden(pageId)) return false;
+  if (typeof officePageHidden === 'function' && officePageHidden(pageId)) return false;   // V193: somebody who only does office work
   if (pageId === 'jobManager') {
     return typeof syncActive === 'function' && syncActive() && typeof renderJobManager === 'function';
   }

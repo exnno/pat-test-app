@@ -8,16 +8,30 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Today (V193)
+Peter, 22 Dec — R101 (4, 9B, 10A). What is going on, for whoever runs a business.
+
+- **Who and where:** the Owner, a Team leader, the Office, or somebody working on their own. A computer (or a tablet on its side) opens on it. An Owner's or Team leader's phone still opens on their own jobs, with Today as a button under In the cloud. Engineers don't have it.
+- **Figures:** testing now, finished today, items today, fails today. On your own: items and fails, today and this month.
+- **Who is where:** a line for each job worked on today — who, the site, items, fails, and Testing now / Not locked / Not started / Finished. Click one to look at the job. Anyone with nothing today is named underneath.
+- **Testing now** means PATGo has heard from that phone within the last hour. After that it says when it last heard. No signal looks the same as stopped. Nobody's location is tracked.
+- **Waiting for you:** jobs needing a certificate (locked in the last 30 days), requests to approve, planned jobs with nobody on them or past their date, certificates to make again, repeat sites overdue. Each opens the right page, already filtered.
+- **Coming up:** the next four days with planned work, and who. On your own: the retests you've booked.
+- **Carry on:** a job started today on this computer or tablet and not locked.
+- **It keeps itself up to date** once a minute while it's on screen, and stops when it isn't. With no signal it shows what it last read, and when.
+- **Only office work?** That phone opens on Today with a menu along the bottom (Today, Jobs, Planned, Retests, More), no New job, and no testing pages in Settings. A job still to finish on the phone brings the testing screens back until it's locked. A tablet held upright has the same menu, with My testing.
+- **Certificates with numbering off** now say Certificate made, not Needs certificate.
+
 ## The office layout (V192)
 Peter, 22 Dec — R101. PATGo laid out for running the business, on a computer or a tablet.
 
 - **Who:** anyone who runs a business — the Owner, a Team leader, the Office, or somebody working on their own. An Engineer sees the phone's screens on any device. A sign-up's own business with no jobs and no plan isn't offered to somebody who only does a firm's office work.
-- **When:** a screen at least 1000 wide (a computer, or most tablets on their side) gets the side menu. A tablet held upright gets the jobs table with no menu. Phones are unchanged, either way up.
+- **When:** a screen at least 1000 wide (a computer, or most tablets on their side) gets the side menu. A tablet held upright gets the jobs table, with the menu along the bottom (V193). Phones are unchanged, either way up.
 - **Side menu:** Jobs, Planned jobs, Retests, Certificates; Clients and sites, People, Rules and setup, Settings; My testing at the bottom (not for Office). Retests, Planned jobs and People show how many need attention.
 - **Several businesses:** the name at the top opens a list of those you run, with how many things wait in each. One is shown at a time, on every page, and the device remembers which. Ones you only test for are named there; those jobs are in My testing.
-- **Jobs:** opens first on a computer. A table — date, site, engineer, items, fails, status. Click a heading to sort, again to turn it round. Search, engineer, and Needs certificate / Not locked / With fails. 200 rows at a time.
+- **Jobs:** a table — date, site, engineer, items, fails, status. Click a heading to sort, again to turn it round. Search, engineer, and Needs certificate / Not locked / With fails. 200 rows at a time.
 - **The open job:** beside the table (over it on an upright tablet, or a small screen with Larger text), with the same buttons as on the phone. Close it with the cross or Esc.
-- **Carry on:** a job started today on this device and not locked has a button at the top of Jobs.
+- **Carry on:** a job started today on this device and not locked has a button at the top of Today (V193).
 - **The testing screen** is the whole screen, exactly as before.
 
 ## Retests on the phone (V191)
