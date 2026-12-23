@@ -363,14 +363,17 @@ function _rulesUI() {
   if (!state.rulesUI || typeof state.rulesUI !== 'object') state.rulesUI = { org: '', from: '', busy: false };
   return state.rulesUI;
 }
-function rulesOpen(org) {
+function rulesOpen(org, part) {
   const ui = _rulesUI();
   if (!businessValidId(org)) return;
   if (state.view !== 'businessRules') ui.from = state.view;
-  ui.org = org;
+  ui.org = org; ui.part = part === 'screens' ? 'screens' : '';
   setView('businessRules');
 }
 function rulesBack() { const from = _rulesUI().from; setView(from === 'settingsReadings' || from === 'settings' ? from : 'cloudBusiness'); }   // V181: + the Settings note
+
+// V195 (office.js): with room, the simpler PATGo for engineers is a tab of its own. '' = the whole page.
+function rulesPart() { return _rulesUI().part || ''; }
 
 function _rulesSummary(d) {
   return [d.readings ? 'test readings' : '', d.photo ? 'a photo on every fail' : '', d.reason ? 'a reason on every fail' : '', d.place ? 'a client and site on every job' : ''].filter(Boolean).join(' · ');
@@ -415,6 +418,15 @@ function renderBusinessRules() {
           </label>
         </div>`;
   const day = row ? _bizDay(row.a) : '';
+  // V195: two columns where there is room, and Engineer screens on its own tab.
+  const wide = typeof officeWide === 'function' && officeWide(), screens = wide && rulesPart() === 'screens';
+  const col = (n) => wide ? (n ? '</div><div class="rules-col">' : '<div class="rules-cols"><div class="rules-col">') : '';
+  const simple = typeof simpleRulesHTML === 'function' ? simpleRulesHTML(d, manage, name, off, toggle) : '';
+  if (screens) return `
+    <div class="screen" id="rules-page">
+      ${renderSettingsSubHeader('Rules')}
+      ${simple}
+    </div>`;
   return `
     <div class="screen" id="rules-page">
       ${renderSettingsSubHeader('Rules')}
@@ -422,7 +434,7 @@ function renderBusinessRules() {
         <p class="muted" style="margin-top:0" id="rules-intro">What jobs for ${name} ask for. PATGo asks once and ${manage ? 'the engineer' : 'you'} can always carry on — the item is then marked, and locking the job lists what’s missing. Items already logged aren’t marked.</p>
         ${row && row.b ? `<p class="muted rules-by" id="rules-by">Last changed by ${escapeHTML(row.b)}${day ? ' · ' + escapeHTML(day) : ''}</p>` : ''}
       </div>
-      <div class="settings-section">
+      ${col(0)}<div class="settings-section">
         <h2 class="h2">Test readings</h2>
         ${toggle('readings', 'Readings on every item', d.readings ? 'On for everyone' : 'Off — everyone uses their own setting', d.readings)}
         ${d.readings ? `
@@ -434,7 +446,7 @@ function renderBusinessRules() {
         <input class="input" id="rules-earth" data-change-action="rules-earth" value="${escapeHTML(d.earth)}" inputmode="decimal" autocomplete="off"${off}>
         <p class="muted">Used on these jobs in place of each person’s own, to point out a PASS reading that’s over. Between 0.10 and 0.50.</p>` : ''}
       </div>
-      <div class="settings-section">
+      ${col(1)}<div class="settings-section">
         <h2 class="h2">Fails</h2>
         ${toggle('photo', 'Ask for a photo on every fail', d.photo ? 'Asked for on every fail' : 'Optional — Add photo is still there on every fail', d.photo)}
         ${toggle('reason', 'Ask for a reason on every fail', d.reason ? 'Asked for on every fail' : 'Optional', d.reason)}
@@ -443,11 +455,11 @@ function renderBusinessRules() {
         <h2 class="h2">New jobs</h2>
         ${toggle('place', 'Ask for a client and a site', d.place ? 'Both asked for' : 'One of them is enough', d.place)}
       </div>
-      ${typeof simpleRulesHTML === 'function' ? simpleRulesHTML(d, manage, name, off, toggle) : ''}
+      ${wide ? '' : simple}
       <div class="settings-section" id="rules-also-section">
         <h2 class="h2">Teammates’ jobs</h2>
         ${toggle('also', 'See teammates’ jobs at the same site', d.also ? 'On — a job’s page says who else has been there in the last 30 days, look only, no photos' : 'Off — nobody sees anyone else’s jobs from their own', d.also)}
-      </div>
+      </div>${wide ? '</div></div>' : ''}
     </div>`;
 }
 

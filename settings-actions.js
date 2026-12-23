@@ -240,6 +240,7 @@ function settingsBackNav() {
     setView(back);
     return;
   }
+  if (typeof officeSetupCert === 'function' && officeSetupCert()) { render(); return; }   // V195: saved on Rules and setup's own tab: it stays there
   if (state.view === 'businessKit' && typeof kitBack === 'function') { kitBack(); return; }   // V177
   if (state.view === 'businessWords' && typeof wordsBack === 'function') { wordsBack(); return; }   // V178
   if (state.view === 'businessRules' && typeof rulesBack === 'function') { rulesBack(); return; }   // V179
@@ -2751,7 +2752,7 @@ function cloudLookBinState(look) {
   if (typeof _tut !== 'undefined' && _tut) return no;
   if (!look || !look.doc || !look.row) return no;
   if (look.row.mine) {
-    if (look.row.onPhone) return { show: true, can: false, own: true, why: 'It’s on this phone — delete it from the phone tab.' };
+    if (look.row.onPhone) return { show: true, can: false, own: true, why: thisDevice() === 'phone' ? 'It’s on this phone — delete it from the phone tab.' : `It’s on this ${thisDevice()} — delete it from My testing.` };
     const b = _cloudBizEntry(String(look.jobOrg || ''));
     if (!b) return no;
     if (CLOUD_SCOPE_ROLES.includes(b.role) || !(Number(b.n) >= 2)) return { show: true, can: true, own: true, why: '' };
@@ -2920,7 +2921,7 @@ function _cloudBring(ids, open) {
     showToast('No signal \u2014 try again when you\u2019re connected');
     return;
   }
-  cj.busy = ids.length === 1 ? 'Bringing it onto this phone\u2026' : `Bringing ${ids.length} jobs onto this phone\u2026`;
+  cj.busy = ids.length === 1 ? `Bringing it onto this ${thisDevice()}\u2026` : `Bringing ${ids.length} jobs onto this ${thisDevice()}\u2026`;
   render();
   syncBringBack(ids).then((res) => {
     if (state.cloudJobs === cj) {
@@ -2931,7 +2932,7 @@ function _cloudBring(ids, open) {
       // On the phone tab underneath, so Back from the job lands on the phone
       // list where it now is. requestOpenSession keeps V10's reopen warning.
       state.jobsTab = 'phone';
-      showToast('On this phone now \u2014 its photos download when you tap them');
+      showToast(`On this ${thisDevice()} now \u2014 its photos download when you tap them`);
       requestOpenSession(ids[0]);
       return;
     }

@@ -515,6 +515,7 @@ function businessOfficeLine() {
 }
 
 function renderCloudBusiness() {
+  if (typeof officeWide === 'function' && officeWide() && officeAt() === 'people') return renderPeopleWide();   // V195
   const signedIn = !!(state.cloud && state.cloud.status === 'signed-in');
   const b = _biz();
   let body;
@@ -529,8 +530,8 @@ function renderCloudBusiness() {
     const uid = typeof cloudUserId === 'function' ? cloudUserId() : '';
     const list = rec.u === uid ? rec.list.filter(x => !businessIsAside(x)) : [];   // V180: not the one put aside
     const status = b.reading ? 'Checking your businesses…'
-      : b.error === 'offline' ? 'No signal — showing what this phone last knew.'
-      : b.error ? 'Couldn’t check just now — showing what this phone last knew.' : '';
+      : b.error === 'offline' ? `No signal — showing what this ${thisDevice()} last knew.`
+      : b.error ? `Couldn’t check just now — showing what this ${thisDevice()} last knew.` : '';
     const cards = list.map((x, i) => {
       const who = BUSINESS_ROLE_WORDS[x.role] || 'Member';
       const people = x.n > 1 ? `${x.n} people` : 'Just you';
@@ -1503,6 +1504,95 @@ function businessInviteBannerHTML() {
 }
 
 // The Business page's invites to me.
+// ---- V195 (R101): People, where there is room (office.js) --------------------------------
+// The business picked in the menu and nobody else's: who is in it, what waits, the invites and
+// the plan. Every button is the phone page's own. The rest of the phone's card (clients, the
+// shared setup, rules) has lines of its own in the menu.
+//
+// Last used: member_devices (V163) — the same people Remove is offered for, so nothing new is
+// said to anyone. One small call each when the page is first shown, held 5 minutes, memory only.
+const PEOPLE_FRESH_MS = 5 * 60 * 1000;
+let _bizHeard = { u: '', by: {} };   // { 'org:user': { at, busy, ms } }
+function _bizHeardOf(b, p) {
+  const uid = _bizUid();
+  if (_bizHeard.u !== uid) _bizHeard = { u: uid, by: {} };
+  const k = b.id + ':' + p.user, x = _bizHeard.by[k];
+  if (!x || (!x.busy && Date.now() - x.at > PEOPLE_FRESH_MS)) {
+    const was = x || { ms: null }, me = _bizHeard.by[k] = { at: Date.now(), busy: true, ms: was.ms };
+    setTimeout(() => {
+      if (_bizOffline()) { me.busy = false; return; }
+      Promise.resolve().then(() => _bizClient()).then((c) => c.rpc('member_devices', { o: b.id, u: p.user })).then((res) => {
+        if (!res || res.error || !Array.isArray(res.data)) return;
+        me.ms = res.data.reduce((n, d) => Math.max(n, Date.parse(String((d && d.last_used) || '').replace(/(\.\d{3})\d+/, '$1')) || 0), 0);
+      }).catch(() => null).then(() => { me.busy = false; _bizHeardPaint(); });
+    }, 0);
+  }
+  return _bizHeard.by[k];
+}
+// Only the cells: an answer landing never redraws the page under anybody.
+function _bizHeardPaint() {
+  if (state.view !== 'cloudBusiness' || typeof document === 'undefined') return;
+  for (const k of Object.keys(_bizHeard.by)) {
+    const el = document.getElementById('people-used-' + k.replace(':', '-'));
+    if (el) el.textContent = businessUsedWords(_bizHeard.by[k]);
+  }
+}
+function businessUsedWords(x) {
+  if (!x || x.ms === null) return x && x.busy ? '…' : '–';
+  if (!x.ms) return 'Not signed in';
+  const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const n = Math.round((day(new Date()) - day(new Date(x.ms))) / 86400000);
+  return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : _bizDay(x.ms);
+}
+
+function renderPeopleWide() {
+  const b = _bizOrg(officeOrg()), st = _biz(), team = businessTeam(), org = escapeHTML(b.id);
+  const people = team.people.filter(p => p.org === b.id), invites = team.invites.filter(v => v.org === b.id);
+  const others = businessList().filter(x => x.id !== b.id && !businessIsAside(x));
+  const sub = `${BUSINESS_ROLE_WORDS[b.role]} at ${businessLabel(b)}. ${b.n} people.`;
+  const status = st.reading ? 'Checking…' : st.error === 'offline' ? `No signal — showing what this ${thisDevice()} last knew.` : st.error ? `Couldn’t check just now — showing what this ${thisDevice()} last knew.` : '';
+  const used = people.some(p => businessMayRemove(b, p));
+  const row = (p, k) => {
+    const nm = p.name || (p.you ? 'Add your name' : 'No name yet'), arg = escapeHTML(b.id + ':' + p.user);
+    const may = businessMayRemove(b, p), heard = p.you ? 'Now' : may ? businessUsedWords(_bizHeardOf(b, p)) : '–';
+    const seat = businessPaidRole(p.role) ? 'Paid seat' : 'Free';
+    const btns = p.you ? `<button class="link-btn" id="biz-myname-0" data-action="biz-myname" data-arg="${org}">${p.name ? 'Change your name' : 'Add your name'}</button>`
+      : (b.role === 'owner' && p.role !== 'owner' ? `<button class="link-btn" id="biz-role-0-${k}" data-action="biz-role" data-arg="${arg}">Change role</button>` : '')
+        + (may ? `<button class="link-btn danger" id="biz-remove-0-${k}" data-action="biz-remove" data-arg="${arg}">Remove</button>` : '');
+    return `<tr id="biz-person-0-${k}"><td class="op-name"><b>${escapeHTML(nm)}${p.you && p.name ? ' (you)' : ''}</b>${p.email ? `<div class="oj-sub">${escapeHTML(p.email)}</div>` : ''}<div class="oj-sub op-fold">${seat}</div></td>
+        <td class="op-role">${escapeHTML(BUSINESS_ROLE_WORDS[p.role])}</td><td class="op-seat">${seat}</td>${used ? `<td class="op-used" id="people-used-${escapeHTML(b.id + '-' + p.user)}">${escapeHTML(heard)}</td>` : ''}<td class="op-act">${btns}</td></tr>`;
+  };
+  const cols = [['op-name', 'Name'], ['op-role', 'Role'], ['op-seat', 'Seat']].concat(used ? [['op-used', 'Last used PATGo']] : [], [['op-act', '']]);
+  const table = people.length ? `<table class="oj-table" id="people-table">${officeThHTML(cols)}<tbody>${people.map(row).join('')}</tbody></table>`
+    : `<p class="muted pm-note" id="people-none">${st.reading ? 'Reading who’s here…' : 'Couldn’t read who’s here. Check again with a signal.'}</p>`;
+  const inv = invites.map((v, k) => {
+    const when = v.st === 'waiting' ? (_bizUntil(v.until) ? ' until ' + _bizUntil(v.until) : '') : (_bizUntil(v.at) ? ' ' + _bizUntil(v.at) : '');
+    return `<div class="op-line" id="biz-inv-0-${k}"><b>${escapeHTML(v.name)}, ${escapeHTML(BUSINESS_ROLE_WORDS[v.role])}</b><div class="oj-sub">${escapeHTML(v.email)}. ${escapeHTML(BUSINESS_INVITE_WORDS[v.st] + when)}</div>
+        ${v.st === 'waiting' && v.cancel ? `<div class="op-btns"><button class="link-btn" data-action="biz-invite-share" data-arg="${escapeHTML(v.id)}">Share again</button><button class="link-btn danger" data-action="biz-invite-cancel" data-arg="${escapeHTML(v.id)}">Cancel invite</button></div>` : ''}</div>`;
+  }).join('');
+  const mainBtn = (x) => !x.def && x.role !== 'office' ? `<button class="link-btn" data-action="biz-main" data-arg="${escapeHTML(x.id)}">Make this my main business</button>` : '';
+  const leave = (x) => x.role !== 'owner' ? `<button class="link-btn danger" data-action="biz-leave" data-arg="${escapeHTML(x.id)}">Leave ${escapeHTML(businessLabel(x))}</button>` : '';
+  const card = (id, title, body) => body ? `<section class="td-card set-card" id="${id}"><h2 class="set-card-h">${title}</h2>${body}</section>` : '';
+  const line = (x) => `<div class="op-line"><b>${escapeHTML(businessLabel(x))}</b><div class="oj-sub">${escapeHTML(BUSINESS_ROLE_WORDS[x.role])}${x.def ? '. Your main business' : ''}</div><div class="op-btns">${mainBtn(x)}${leave(x)}</div></div>`;
+  const plan = businessSeatsHTML(b, 0);
+  return `
+    <div class="screen screen-wide" id="cloud-business-page">
+      ${officeHeadHTML('People', `<p class="muted office-more-sub" id="biz-role-0">${escapeHTML(sub)}</p>`, businessMayInvite(b) ? `<button class="btn-primary office-head-btn" id="biz-invite-0" data-action="biz-invite" data-arg="${org}">Invite someone</button>` : '')}
+      ${status ? `<p class="muted cloud-msg" id="biz-status" role="status">${escapeHTML(status)}</p>` : ''}
+      ${businessMyInvitesHTML()}
+      ${businessWaitingHTML(b, 0)}
+      ${table}
+      <div class="op-cards">
+        ${card('people-invites', 'Invites', inv)}
+        ${card('people-plan', 'Your plan', plan ? `<div class="op-line">${plan}<div class="op-btns"><button class="link-btn" data-action="office-settings-page" data-arg="cloudSubscription">See your subscription</button></div></div>` : '')}
+        ${card('people-this', 'This business', `<div class="op-line"><b id="biz-name-0">${escapeHTML(businessLabel(b))}</b><div class="oj-sub">${b.role === 'office' ? escapeHTML(businessOfficeLine()) : b.def ? 'Your main business. New jobs go here unless you choose another.' : ''}</div>
+          <div class="op-btns">${b.role === 'owner' ? `<button class="link-btn" id="biz-rename-0" data-action="biz-rename" data-arg="${org}">${b.name ? 'Rename' : 'Name your business'}</button>` : ''}${mainBtn(b)}${leave(b)}</div></div>`)}
+        ${card('people-others', 'Your other businesses', others.map(line).join(''))}
+      </div>
+      <button class="pm-look-link" id="biz-refresh" data-action="biz-refresh"${st.reading ? ' disabled' : ''}>${icon('refresh-cw')} Check again</button>
+    </div>`;
+}
+
 function businessMyInvitesHTML() {
   return businessMyInvites().map((v, i) => `
       <div class="info-card biz-invite" id="biz-invite-${i}">

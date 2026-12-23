@@ -253,12 +253,18 @@ function _kitUI() {
   return state.kitUI;
 }
 
-function kitOpen(org) {
+function kitOpen(org, part) {
   const ui = _kitUI();
   if (!businessValidId(org)) return;
   if (state.view !== 'businessKit') ui.from = state.view;
-  ui.org = org;
+  ui.org = org; ui.part = part || '';
   setView('businessKit');
+}
+// V195 (office.js): with room, each kind is a tab of its own. Opened without saying which, it is
+// the kind whose page it was opened from.
+function kitPart() {
+  const ui = _kitUI();
+  return ['qp', 'fails', 'multi'].indexOf(ui.part) !== -1 ? ui.part : { settingsFails: 'fails', settingsMultiPick: 'multi' }[ui.from] || 'qp';
 }
 
 // Back (settings-actions.js settingsBackNav): where it was opened from.
@@ -315,6 +321,7 @@ function renderBusinessKit() {
         ${manage && add ? `<button class="btn-secondary kit-add" id="kit-add-${k}" data-action="kit-add" data-arg="${k}">+ ${add}</button>` : ''}
       </div>`;
   const own = 'Not shared — everyone uses their own.';
+  const only = typeof officeWide === 'function' && officeWide() ? kitPart() : '';   // V195
   return `
     <div class="screen" id="kit-page">
       ${renderSettingsSubHeader('Shared setup')}
@@ -324,9 +331,9 @@ function renderBusinessKit() {
     : `What you see on jobs for ${escapeHTML(name)}, in place of your own. You can still type any item or fail reason. Your own come back on your other jobs.`}</p>
         ${b.role === 'owner' ? '<button class="btn-primary" id="kit-share" data-action="kit-share">Share from my own…</button>' : ''}
       </div>
-      ${section('Quick Pick presets', kit.presets, own, 'Add preset', 'p')}
-      ${section('Fail reasons', kit.fails ? [kit.fails] : [], own, kit.fails ? '' : 'Add fail reasons', 'f')}
-      ${section('Multi Pick', kit.multi, own, kit.multi.length < MULTIPICK_MAX_SLOTS ? 'Add multi-pick' : '', 'm')}
+      ${only && only !== 'qp' ? '' : section('Quick Pick presets', kit.presets, own, 'Add preset', 'p')}
+      ${only && only !== 'fails' ? '' : section('Fail reasons', kit.fails ? [kit.fails] : [], own, kit.fails ? '' : 'Add fail reasons', 'f')}
+      ${only && only !== 'multi' ? '' : section('Multi Pick', kit.multi, own, kit.multi.length < MULTIPICK_MAX_SLOTS ? 'Add multi-pick' : '', 'm')}
       ${_kitEditHTML(org)}
       ${_kitShareHTML(org)}
     </div>`;

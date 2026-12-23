@@ -480,7 +480,7 @@ function placesNoteLine(site) {
 // Settings → Clients: whose list, and the business's
 // ============================================================================
 function _placesUI() {
-  if (!state.placesUI || typeof state.placesUI !== 'object') state.placesUI = { scope: '', dialog: null, share: null };
+  if (!state.placesUI || typeof state.placesUI !== 'object') state.placesUI = { scope: '', dialog: null, share: null, find: '' };
   return state.placesUI;
 }
 
@@ -492,6 +492,7 @@ function placesScope() {
 
 function placesOpenList(org) {
   _placesUI().scope = businessValidId(org) ? org : '';
+  _placesUI().find = '';   // V195
   if (state.clientsPage) state.clientsPage.expandedClientId = null;
   if (state.view !== 'settingsClients') setView('settingsClients'); else render();
 }
@@ -541,6 +542,90 @@ function _placesSiteRowHTML(s, manage) {
               ${manage && !s.waiting ? `<button class="link-btn danger" data-action="places-remove" data-arg="${id}">${icon('trash-2')} Remove</button>` : ''}
             </div>
           </div>`;
+}
+
+// ---- V195 (R101): Clients and sites, where there is room (office.js) ------------------------
+// A table of clients; the one clicked has its sites beside it (state.clientsPage.expandedClientId,
+// as the phone's list). `org` '' = your own list. The sheets are the phone's, and the buttons call
+// what they always have. When each site was last tested is the due list's own read (tidy.js, V189).
+const PLACES_NO_CLIENT = '-';   // the row for sites with no client: never an id (a record's or the cloud's)
+function _placesWideModel(org) {
+  const v = org ? placesOf(org) : null, due = typeof tidyDueBySite === 'function' ? tidyDueBySite(org) : null;
+  const clients = org ? v.clients : sortedClients(), all = (org ? v.sites : state.sites).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base', numeric: true }));
+  const rows = clients.map(c => ({ id: c.id, c, name: c.name, contact: placeContactLine(c), sites: all.filter(s => s.clientId === c.id) }));
+  const loose = all.filter(s => !s.clientId || !clients.some(c => c.id === s.clientId));
+  if (loose.length) rows.push({ id: PLACES_NO_CLIENT, c: null, name: 'No client', contact: '', sites: loose });
+  for (const r of rows) {
+    r.last = '';
+    if (due) for (const s of r.sites) { const d = due.by.get(String(s.id)); if (d && typeof d.on === 'string' && d.on > r.last) r.last = d.on; }
+  }
+  const q = String(_placesUI().find || '').trim().toLowerCase();
+  const has = (r) => [r.name, r.contact].concat(r.sites.map(s => s.name)).some(w => String(w).toLowerCase().includes(q));
+  return { due, all: rows, rows: q ? rows.filter(has) : rows, sites: all.length, clients: clients.length, q };
+}
+function placesSearch(v) { _placesUI().find = String(v == null ? '' : v); placesWidePaint(); }
+// The table and the client beside it, in place: never the search box, nor a sheet that is open.
+function placesWidePaint() {
+  if (typeof officeWide !== 'function' || !officeWide() || state.view !== 'settingsClients') return false;
+  const org = placesScope(), m = _placesWideModel(org), area = document.getElementById('places-area'), side = document.getElementById('places-side');
+  if (area) area.innerHTML = _placesTableHTML(m, org);
+  if (side) { const r = m.all.find(x => x.id === state.clientsPage.expandedClientId); if (r) side.innerHTML = _placesSideHTML(org, m, r); }
+  return true;
+}
+function _placesTableHTML(m, org) {
+  if (!m.all.length) return emptyStateHTML('building-2', org ? 'Nothing shared yet' : 'No clients yet', 'Add a client, then the sites you test at. They’re offered when a job is started.');
+  if (!m.rows.length) return `<p class="muted pm-note" id="places-none">Nothing matches “${escapeHTML(m.q)}”.</p>`;
+  const on = state.clientsPage.expandedClientId, cols = [['op-name', 'Client'], ['op-sites', 'Sites'], ['op-contact', 'Contact']].concat(m.due ? [['op-last', 'Last tested']] : []);
+  return `<table class="oj-table" id="places-table">${officeThHTML(cols)}<tbody>${m.rows.map(r => {
+    const id = escapeHTML(r.id);
+    return `<tr class="oj-row${r.id === on ? ' is-sel' : ''}" data-action="client-toggle" data-arg="${id}"><td class="op-name"><button class="oj-open" id="places-open-${id}" data-action="client-toggle" data-arg="${id}" aria-expanded="${r.id === on}">${escapeHTML(r.name)}</button><div class="oj-sub op-fold">${escapeHTML(r.contact)}</div></td>
+        <td class="op-sites">${r.sites.length}</td><td class="op-contact">${r.contact ? escapeHTML(r.contact) : r.c ? '<span class="muted">No contact yet</span>' : ''}</td>${m.due ? `<td class="op-last">${r.last ? escapeHTML(formatDate(r.last)) : '<span class="muted">Not yet</span>'}</td>` : ''}</tr>`;
+  }).join('')}</tbody></table>`;
+}
+// One thing said about a site: what it needs, else that it's a repeat one.
+function _placesSiteState(s, due) {
+  const d = due ? due.by.get(String(s.id)) : null, det = placeDetailsOf(s);
+  const next = d && d.next && typeof d.next === 'object' ? d.next : null;
+  const sub = next && next.k === 'started' ? 'Started' + (next.who ? ' by ' + next.who : '') : next && next.k === 'planned' ? 'Planned' + (next.who ? ' for ' + next.who : '')
+    : d ? 'Tested ' + formatDate(d.on) : due ? 'Not tested yet' : '';
+  const chip = det.r && d && !next && d.due < due.month ? ['Overdue', 'is-bad'] : det.r && d && !next && d.due === due.month ? ['Due this month', 'is-warn']
+    : det.r ? ['Repeat' + (det.e ? `, ${det.e} month${det.e === 1 ? '' : 's'}` : ''), 'is-accent'] : null;
+  return { sub, chip };
+}
+function _placesSideHTML(org, m, r) {
+  const manage = org ? placesMayManage(org) : true, id = escapeHTML(r.id), real = !!r.c && !r.c.waiting;
+  const site = (s) => {
+    const x = _placesSiteState(s, m.due), sid = escapeHTML(s.id), mine = manage && !s.waiting;
+    const btns = org ? `<button class="link-btn" data-action="places-edit" data-arg="${sid}">${mine ? 'Edit' : s.waiting ? 'Notes' : 'Notes and contact'}</button>${mine ? `<button class="link-btn danger" data-action="places-remove" data-arg="${sid}">Remove</button>` : ''}`
+      : `<button class="link-btn" data-action="site-rename" data-arg="${sid}">Edit</button><button class="link-btn" data-action="site-assign" data-arg="${sid}">${r.c ? 'Move' : 'Choose a client'}</button><button class="link-btn danger" data-action="site-delete" data-arg="${sid}">Delete</button>`;
+    return `<div class="op-site"><div class="op-site-top"><span><b>${s.notes || (!org && siteNotesOf(s)) ? `<span class="site-notes-mark" title="Has site notes">${icon('list')}</span> ` : ''}${escapeHTML(s.name)}</b>${x.sub ? `<div class="oj-sub">${escapeHTML(x.sub)}</div>` : ''}</span>${x.chip ? `<span class="office-chip ${x.chip[1]}">${escapeHTML(x.chip[0])}</span>` : ''}</div><div class="op-btns">${btns}</div></div>`;
+  };
+  const edit = org ? ['places-edit', 'places-remove', 'Remove'] : ['client-rename', 'client-delete', 'Delete'];
+  return `<div class="oj-side-head"><div><h2 class="oj-side-title" id="places-side-title" tabindex="-1">${escapeHTML(r.name)}</h2><p class="muted oj-side-sub">${_placesPlural(r.sites.length, 'site')}. ${r.c ? escapeHTML(r.contact || 'No contact yet') : 'Not under any client'}</p></div>
+        <button class="icon-btn-sm" id="places-side-close" data-action="client-toggle" data-arg="${id}" aria-label="Close client">${icon('x')}</button></div>
+      ${real && manage ? `<div class="op-pair"><button class="btn-secondary" id="places-side-edit" data-action="${edit[0]}" data-arg="${id}">${r.contact ? 'Edit client' : 'Name and contact'}</button><button class="btn-secondary op-danger" data-action="${edit[1]}" data-arg="${id}">${edit[2]}</button></div>` : ''}
+      <div class="op-site-list">${r.sites.length ? r.sites.map(site).join('') : '<p class="muted">No sites for this client yet.</p>'}</div>
+      ${real && manage ? `<button class="btn-secondary" id="places-side-add" data-action="${org ? 'places-add' : 'site-add'}" data-arg="${id}">Add a site</button>` : ''}`;
+}
+function renderPlacesWide(org) {
+  const m = _placesWideModel(org), b = org ? _placesBiz(org) : null, manage = org ? placesMayManage(org) : true;
+  const on = m.all.find(r => r.id === state.clientsPage.expandedClientId);
+  const pairs = typeof tidyPairsFor === 'function' ? tidyPairsFor(org).length : 0, line = typeof tidyDueLine === 'function' ? tidyDueLine(org) : '';
+  const lists = placesBusinesses();
+  const pick = lists.length ? `<select class="input op-scope" id="places-scope" data-change-action="places-scope" aria-label="Whose list"><option value=""${org ? '' : ' selected'}>My own list</option>${lists.map(x => `<option value="${escapeHTML(x.id)}"${x.id === org ? ' selected' : ''}>${escapeHTML(businessLabel(x))}, shared</option>`).join('')}</select>` : '';
+  const sub = `${_placesPlural(m.clients, 'client')}, ${_placesPlural(m.sites, 'site')}. ${org ? `Shared with everyone in ${businessLabel(b)}.` : 'Your own list.'} Changing it never changes a job already made.`;
+  return `
+    <div class="screen screen-wide" id="places-page">
+      ${officeHeadHTML('Clients and sites', `<p class="muted office-more-sub" id="places-intro">${escapeHTML(sub)}</p>`, manage ? `<button class="btn-primary office-head-btn" id="places-add-client" data-action="${org ? 'places-add' : 'client-add'}" data-arg="">Add a client</button>` : '')}
+      ${pairs ? `<div class="office-warn op-warn"><span>${pairs === 1 ? 'Two names look' : `${pairs} pairs of names look`} like the same place.</span><button class="btn-secondary" id="tidy-open" data-action="tidy-open" data-arg="${escapeHTML(org || '')}">Tidy your sites</button></div>` : ''}
+      <div class="office-search"><input aria-label="Search client or site" type="search" class="search-input" id="places-find" data-input-action="places-search" placeholder="Search client, site or contact…" value="${escapeHTML(_placesUI().find || '')}" autocomplete="off">${pick}</div>
+      <div class="oj-wrap${on ? ' has-look' : ''}"><div class="oj-main"><div id="places-area">${_placesTableHTML(m, org)}</div>
+          ${line ? `<p class="muted tidy-due" id="tidy-due">${escapeHTML(line)}</p>` : ''}
+          <div class="op-foot">${b && b.role === 'owner' ? '<button class="pm-look-link" id="places-share" data-action="places-share">Share from my own list…</button>' : ''}${!org && state.sessions.length ? '<button class="pm-look-link" id="clients-rebuild-btn" data-action="clients-rebuild">Add any missing from my jobs</button>' : ''}</div></div>
+        ${on ? `<div class="oj-backdrop" data-action="client-toggle" data-arg="${escapeHTML(on.id)}"></div><aside class="oj-side" id="places-side" aria-labelledby="places-side-title">${_placesSideHTML(org, m, on)}</aside>` : ''}</div>
+      ${org ? _placesDialogHTML(org) + _placesShareHTML(org) : renderClientsDialogHTML()}
+      ${typeof tidySheetHTML === 'function' ? tidySheetHTML(org) : ''}
+    </div>`;
 }
 
 function renderPlacesPage(org) {

@@ -50,10 +50,24 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V195
+V195 = the last of the office layout (R101 8A): office.js, business.js, places.js, rules.js, kit.js, render-settings.js, styles.css. No SQL, no new script,
+no storage. Harness 140 + M3624–M3675.
+**Next: V196 — the testing screen on tablets, using more of the screen (R101 7B). Its own short round first.**
+Then V197 history; V198 shared testers; V199 certificate styles; V200 PATGuard import; V201 lifetime stats.
+
+### V195 residuals (known, accepted)
+- "Last used PATGo" goes by when a device's sign-in was last refreshed, so it says the day, not the minute. The drawing had "2 min ago".
+- It costs one small call for each person, once per visit (held 5 minutes).
+- A job opened from Today is a pop-up in the middle, not a panel beside the page: Today's columns need the width.
+- Words inside the ordinary Settings pages still say "phone" on a computer (Phone & Display, Backup, Sync); V199's polish list.
+- The certificate tabs aren't offered for a business that isn't your main one: this device holds only the main one's settings (V170).
+- Kit, descriptions and certificate pages keep their single column under the tabs.
+
 ### Next after V194
 V194 = the office's other pages laid out wide (R101 8A): office.js (the dock, officeWide), assign.js, certs.js, render-review.js, retests.js (heading).
 No SQL, no new script, no storage. Harness 139 + M3559–M3623.
-**Next: V195 — Business (People), Clients and sites, Rules and setup, Settings and the pop-ups laid out for a computer (R101 8A; drawn and approved).** Model: Opus.
+**(Done, V195:) Business (People), Clients and sites, Rules and setup, Settings and the pop-ups laid out for a computer.**
 Then V196 the testing screen on tablets (its own short round first); V197 history; V198 shared testers; V199 certificate styles; V200 PATGuard
 import; V201 lifetime stats.
 

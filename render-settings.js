@@ -257,6 +257,7 @@ function renderSettingsHubBodyHTML() {
       ? `<div class="settings-list">${results.map(r => settingsPageRowHTML(r.pageId, r.cat.title)).join('')}</div>`
       : `<p class="muted settings-empty-search">No settings match "${escapeHTML(state.settingsSearchQuery.trim())}".</p>${typeof simpleNoteHTML === 'function' ? simpleNoteHTML() : ''}`;
   }
+  if (settingsWideOn()) return settingsPaneHTML(settingsWideCategory());   // V195: the groups are down the side already
   return `<div class="settings-list">${settingsCategoriesInOrder().map(cat => `
       <button class="settings-row" data-action="settings-category" data-arg="${cat.id}">
         <span class="settings-row-icon">${icon(cat.icon)}</span>
@@ -293,11 +294,82 @@ function renderSettingsHub() {
   `;
 }
 
+// ---- V195 (R101): Settings where there is room -------------------------------------------
+// The groups stay down the side; the one picked, or the page open from it, is beside them.
+// office.js officeFrameHTML hands over every Settings page as the phone draws it, so a page is
+// the same page, with the same boxes, buttons and questions, whichever way it is shown.
+function settingsWideOn() { return typeof officeWide === 'function' && officeWide() && officeAt() === 'settings'; }
+const SETTINGS_PAGE_PARENTS = { settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount' };
+function settingsWideCategory() {
+  const shown = settingsCategoriesInOrder(), v = SETTINGS_PAGE_PARENTS[state.view] || state.view;
+  if (state.view === 'settings' || state.view === 'settingsCategory') return shown.find(c => c.id === state.settingsCategory) || shown[0];
+  return shown.find(c => c.pages.indexOf(v) !== -1) || shown.find(c => c.id === state.settingsCategory) || null;
+}
+function _settingsCardHTML(title, rows, buttons) {
+  return `
+      <section class="td-card set-card"><h2 class="set-card-h">${title}</h2>
+        ${rows.filter(r => r[1]).map(([k, v]) => `<div class="set-line"><span>${k}</span><span>${escapeHTML(v)}</span></div>`).join('')}
+        <div class="set-btns">${buttons.join('')}</div>
+      </section>`;
+}
+// Account & Sync says how things stand, with the page behind each one tap away.
+function _settingsAccountPaneHTML() {
+  const c = state.cloud || {}, open = (page, words) => settingsPageVisible(page) ? `<button class="btn-secondary" id="set-open-${page}" data-action="office-settings-page" data-arg="${page}">${words}</button>` : '';
+  let sync = {};
+  try { sync = typeof syncStatusSummary === 'function' ? syncStatusSummary() : {}; } catch (e) { sync = {}; }
+  const when = (v) => v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';
+  const plan = settingsPageSubtitle('cloudSubscription'), biz = typeof _officeBiz === 'function' ? _officeBiz() : null;
+  const s = biz && typeof businessSeatsFor === 'function' ? businessSeatsFor(biz.id) : null;
+  const team = typeof officeMay === 'function' && officeMay('people');
+  return _settingsCardHTML('Account', [['Signed in as', c.email || '(unknown)']],
+    [open('cloudAccount', 'Account and password'), typeof renderCloudDevices === 'function' ? '<button class="btn-secondary" id="set-devices" data-action="office-settings-page" data-arg="cloudDevices">Your devices</button>' : '',
+      '<button class="btn-secondary" id="set-signout" data-action="office-sign-out">Sign out</button>'])
+    + _settingsCardHTML('Sync', [['Last sent', when(sync.lastPushAt)], ['Last checked', when(sync.lastPullAt)], ['Now', settingsPageSubtitle('cloudSync')]],
+      [`<button class="btn-secondary" id="set-sync" data-action="sync-push"${state.sync && state.sync.busy ? ' disabled' : ''}>${state.sync && state.sync.busy ? 'Working…' : 'Sync now'}</button>`, open('cloudSync', 'See more')])
+    + (settingsPageVisible('cloudSubscription') ? _settingsCardHTML('Subscription', [['Plan', plan === 'Your plan' ? '' : plan], ['Price', s && s.owner && s.billed ? businessBillWords(s.seats, s.every) : '']], [open('cloudSubscription', 'See your subscription')]) : '')
+    + (settingsPageVisible('cloudBusiness') ? _settingsCardHTML('Business', [['Name', biz ? businessLabel(biz) : '']], [open('cloudBusiness', team ? 'People' : 'Your business')]) : '');
+}
+function settingsPaneHTML(cat) {
+  if (!cat) return '';
+  if (cat.id === 'catCloud') return _settingsAccountPaneHTML();   // only ever drawn signed in (officeOrgs)
+  return `<h2 class="h2 set-pane-h">${escapeHTML(cat.title)}</h2>
+      <p class="settings-category-blurb">${escapeHTML(settingsCategoryBlurb(cat))}</p>
+      <div class="settings-list">${settingsCategoryPages(cat).map(id => settingsPageRowHTML(id)).join('')}</div>`;
+}
+function renderSettingsWideHTML(html) {
+  const cat = settingsWideCategory(), hub = state.view === 'settings' || state.view === 'settingsCategory';
+  const row = (c) => `<button class="set-nav-row${cat && c.id === cat.id ? ' is-on' : ''}" id="set-nav-${escapeHTML(c.id)}" data-action="office-settings-group" data-arg="${escapeHTML(c.id)}"${cat && c.id === cat.id ? ' aria-current="true"' : ''}>${icon(c.icon)}<span>${escapeHTML(c.title)}</span></button>`;
+  return `<div class="screen screen-wide set-wide">
+      <header class="header office-head">${hub ? '<h1 class="h1" id="screen-title" tabindex="-1">Settings</h1>' : '<p class="h1">Settings</p>'}</header>
+      ${officeChooserBarHTML()}
+      <div class="settings-search"><input aria-label="Search settings" type="search" id="settings-search-input" class="input settings-search-input" placeholder="Search settings" value="${escapeHTML(state.settingsSearchQuery)}" data-input-action="settings-search" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="set-grid"><nav class="set-nav" aria-label="Settings">${settingsCategoriesInOrder().map(row).join('')}
+          <p class="set-foot">PATGo ${APP_VERSION}<br>${settingsWhereDataLives()}</p></nav>
+        <div class="set-main">${hub ? `<div id="settings-hub-body">${renderSettingsHubBodyHTML()}</div>` : html}</div></div>
+    </div>`;
+}
+// A group from the side. Asks first when the page open has something not saved (V112).
+function settingsWideGroup(id) {
+  const go = () => { state.settingsSearchQuery = ''; settingsOpenCategory(id); };
+  unsavedLeave(go, go);
+}
+// Typing in the box from a page beside it: the results take the page's place, the cursor stays.
+function settingsWideSearch(v) {
+  if (!settingsWideOn() || state.view === 'settings' || state.view === 'settingsCategory') return false;
+  unsavedLeave(() => {
+    state.settingsCategory = null; state.settingsSearchQuery = v;
+    setView('settings');
+    const box = document.getElementById('settings-search-input');
+    if (box && typeof box.focus === 'function') { box.focus(); try { box.setSelectionRange(v.length, v.length); } catch (e) { /* it keeps its words */ } }
+  });
+  return true;
+}
+
 // V96: the footer said "Data stored on this device only" even while signed in
 // and syncing — wrong, and the first thing a paying customer would notice.
 function settingsWhereDataLives() {
   const syncing = typeof syncActive === 'function' && syncActive();
-  return syncing ? 'Saved on this phone and in your cloud account' : 'Saved on this phone only';
+  return syncing ? `Saved on this ${thisDevice()} and in your cloud account` : 'Saved on this phone only';
 }
 
 // v59: the lifetime stats line, under the existing footer in the same muted
@@ -351,6 +423,8 @@ function settingsHowToHTML(view) {
 }
 
 function renderSettingsSubHeader(title) {
+  // V195: the business's own pages share one heading, with their tabs, where there is room (office.js).
+  if (typeof officeWide === 'function' && officeWide() && officeAt() === 'rules') return officeSetupHeadHTML('');
   return `
     <header class="header-row">
       <button class="icon-btn" id="back-to-settings-btn" data-action="back-to-settings" aria-label="Back">${icon('chevron-left')}</button>
@@ -1439,6 +1513,61 @@ function renderClientSiteDialogHTML() {
   return dialog;
 }
 
+// Bottom-sheet dialogs (one at a time). Client add/rename, then site add/rename, then Move.
+// V195: a function of its own — the wide page (places.js renderPlacesWide) draws them too.
+function renderClientsDialogHTML() {
+  let dialog = '';
+  const ad = state.clientsPage.assignDialog;
+  const clientSite = renderClientSiteDialogHTML();   // V190: also drawn over the Retests page (retests.js)
+  if (clientSite) {
+    dialog = clientSite;
+  } else if (ad.siteId) {
+    // v26 (Q3=B): assign / move a site to a client. Two stages in one sheet:
+    // (1) pick/type the target client; (2) if a same-named site already exists
+    // under that client, a Merge / Keep both / Cancel choice (Q14=B).
+    const movingSite = siteById(ad.siteId);
+    const movingName = movingSite ? movingSite.name : '';
+    if (ad.clash) {
+      const target = clientById(ad.clash.targetClientId);
+      const keepName = movingSite ? nextFreeSiteName(ad.clash.targetClientId, movingSite.name) : '';
+      dialog = `
+        <div class="modal-backdrop" id="assign-dialog-backdrop" data-action="site-assign-cancel" style="z-index:300"></div>
+        <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Site name clash">
+          <div class="bulk-sheet-handle"></div>
+          <div class="bulk-sheet-header">
+            <span class="fail-close-spacer"></span>
+            <h3 class="bulk-sheet-title">Name already used</h3>
+            <button class="fail-close-btn" data-action="site-assign-cancel" aria-label="Cancel">×</button>
+          </div>
+          <p class="muted" style="margin:0 0 14px">${escapeHTML(target ? target.name : 'That client')} already has a site called "${escapeHTML(movingName)}". What would you like to do?</p>
+          <button class="btn-primary" data-action="site-assign-merge" style="margin-bottom:10px">Merge into the existing site</button>
+          <button class="btn-secondary" data-action="site-assign-keepboth" style="margin-bottom:10px">Keep both — rename to "${escapeHTML(keepName)}"</button>
+          <button class="link-btn" data-action="site-assign-cancel">Cancel</button>
+        </div>
+      `;
+    } else {
+      dialog = `
+        <div class="modal-backdrop" id="assign-dialog-backdrop" data-action="site-assign-cancel" style="z-index:300"></div>
+        <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Assign site to client">
+          <div class="bulk-sheet-handle"></div>
+          <div class="bulk-sheet-header">
+            <span class="fail-close-spacer"></span>
+            <h3 class="bulk-sheet-title">Assign "${escapeHTML(movingName)}"</h3>
+            <button class="fail-close-btn" data-action="site-assign-cancel" aria-label="Cancel">×</button>
+          </div>
+          <label class="label">Client</label>
+          <input aria-label="Client" class="input" id="assign-dialog-input" value="${escapeHTML(ad.name)}" placeholder="Type or pick a client" list="assign-client-list" autofocus>
+          <datalist id="assign-client-list">
+            ${sortedClients().map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('')}
+          </datalist>
+          <button class="btn-primary" data-action="site-assign-confirm" style="margin-top:14px">Assign</button>
+        </div>
+      `;
+    }
+  }
+  return dialog;
+}
+
 // Lists clients; tapping a client expands it to show its sites with add /
 // rename / delete. Add / rename use a bottom-sheet (the same .bulk-sheet
 // pattern used elsewhere) so the flow matches the rest of the app and works
@@ -1447,6 +1576,7 @@ function renderClientSiteDialogHTML() {
 function renderSettingsClients() {
   // V176: a business's shared list, when that is the one picked (places.js, optional).
   const shared = (typeof placesScope === 'function') ? placesScope() : '';
+  if (typeof officeWide === 'function' && officeWide() && typeof renderPlacesWide === 'function') return renderPlacesWide(shared);   // V195: a table
   if (shared) return renderPlacesPage(shared);
   const clients = sortedClients();
 
@@ -1523,56 +1653,7 @@ function renderSettingsClients() {
     </div>
   ` : '';
 
-  // Bottom-sheet dialogs (one at a time). Client add/rename, then site add/rename.
-  let dialog = '';
-  const ad = state.clientsPage.assignDialog;
-  const clientSite = renderClientSiteDialogHTML();   // V190: also drawn over the Retests page (retests.js)
-  if (clientSite) {
-    dialog = clientSite;
-  } else if (ad.siteId) {
-    // v26 (Q3=B): assign / move a site to a client. Two stages in one sheet:
-    // (1) pick/type the target client; (2) if a same-named site already exists
-    // under that client, a Merge / Keep both / Cancel choice (Q14=B).
-    const movingSite = siteById(ad.siteId);
-    const movingName = movingSite ? movingSite.name : '';
-    if (ad.clash) {
-      const target = clientById(ad.clash.targetClientId);
-      const keepName = movingSite ? nextFreeSiteName(ad.clash.targetClientId, movingSite.name) : '';
-      dialog = `
-        <div class="modal-backdrop" id="assign-dialog-backdrop" data-action="site-assign-cancel" style="z-index:300"></div>
-        <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Site name clash">
-          <div class="bulk-sheet-handle"></div>
-          <div class="bulk-sheet-header">
-            <span class="fail-close-spacer"></span>
-            <h3 class="bulk-sheet-title">Name already used</h3>
-            <button class="fail-close-btn" data-action="site-assign-cancel" aria-label="Cancel">×</button>
-          </div>
-          <p class="muted" style="margin:0 0 14px">${escapeHTML(target ? target.name : 'That client')} already has a site called "${escapeHTML(movingName)}". What would you like to do?</p>
-          <button class="btn-primary" data-action="site-assign-merge" style="margin-bottom:10px">Merge into the existing site</button>
-          <button class="btn-secondary" data-action="site-assign-keepboth" style="margin-bottom:10px">Keep both — rename to "${escapeHTML(keepName)}"</button>
-          <button class="link-btn" data-action="site-assign-cancel">Cancel</button>
-        </div>
-      `;
-    } else {
-      dialog = `
-        <div class="modal-backdrop" id="assign-dialog-backdrop" data-action="site-assign-cancel" style="z-index:300"></div>
-        <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Assign site to client">
-          <div class="bulk-sheet-handle"></div>
-          <div class="bulk-sheet-header">
-            <span class="fail-close-spacer"></span>
-            <h3 class="bulk-sheet-title">Assign "${escapeHTML(movingName)}"</h3>
-            <button class="fail-close-btn" data-action="site-assign-cancel" aria-label="Cancel">×</button>
-          </div>
-          <label class="label">Client</label>
-          <input aria-label="Client" class="input" id="assign-dialog-input" value="${escapeHTML(ad.name)}" placeholder="Type or pick a client" list="assign-client-list" autofocus>
-          <datalist id="assign-client-list">
-            ${sortedClients().map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('')}
-          </datalist>
-          <button class="btn-primary" data-action="site-assign-confirm" style="margin-top:14px">Assign</button>
-        </div>
-      `;
-    }
-  }
+  const dialog = renderClientsDialogHTML();
 
   // v20: rebuild-from-sessions action. Only worth showing when there are
   // sessions to scan. Non-destructive (adds missing clients/sites; never edits

@@ -8,6 +8,15 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## People, Clients and sites, Rules and setup, Settings, and pop-ups, wide (V195)
+Peter, 22 Dec — R101 (8A). On a computer or a tablet, for whoever runs a business. Phones, Engineers and the testing screen are unchanged.
+
+- **People:** a table of the business picked — name, role, paid seat or free, and when each last used PATGo (Today, Yesterday or a date), with Change role and Remove as before. "Last used" is only shown to somebody who could remove that person. What waits for approval is above; the invites, your plan, this business and your other businesses are below.
+- **Clients and sites:** a table — client, sites, contact, last tested — with a search across client, site and contact. Click a client: its sites are beside it, each with when it was last tested, Overdue or Due this month, or how often it's repeated. A site already planned or started says so instead. The sheets for adding, editing and moving are the phone's. The same for your own list.
+- **Rules and setup:** a tab each for Rules, Quick Pick, Fail reasons, Descriptions, Multi Pick, Certificates, Certificate content and Engineer screens. The certificate tabs are there only for the Owner or Office, and only when the business picked is your main one (those are the settings this device holds).
+- **Settings:** the groups stay down the side with the open page next to them. Account & Sync shows the account, sync, subscription and business at a glance. Choosing a group or typing in the search asks first when something isn't saved.
+- **Pop-ups** open in the middle of the screen, not from the bottom. Making the window narrow gives the phone's sheet back, words kept. A job opened from Today or a certificate says "computer" or "tablet", not "phone".
+
 ## The office's other pages, wide (V194)
 Peter, 22 Dec — R101 (8A). On a computer or a tablet, for whoever runs a business. Phones, Engineers and the testing screen are unchanged.
 

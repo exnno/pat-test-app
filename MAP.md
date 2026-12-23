@@ -1,4 +1,4 @@
-# PATGo — Code Map (V194)
+# PATGo — Code Map (V195)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2446,7 +2446,16 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   sheet open" checks don't see it: a repaint under it is fine. ⚠ Anything new that replaces it or leaves the page goes through `officeDockLeave`
   (asks when `dirty()`); one that is closed by the program calls the sheet's own `me.close`. No room now → it turns back into the sheet.
   A look goes in the same place for OFFICE_LOOK_VIEWS (Planned jobs, Cloud storage); never both.
-CSS: styles.css, the V192 block at the end, then V194's. Harness 137, 139 (window.innerWidth is 390 by default, so every other group sees a phone).
+- V195 — the last pages, wide: business.js `renderPeopleWide` (last used = member_devices, `_bizHeard`, memory), places.js `renderPlacesWide` ('' = your own
+  list; open client = state.clientsPage.expandedClientId; `placesWidePaint` repaints the table and side only; dates from tidy.js `tidyDueBySite`; own-list
+  sheets = render-settings.js `renderClientsDialogHTML`), rules.js / kit.js (one tab's worth: `rulesPart`, `kitPart`).
+- V195 — Rules and setup: tabs `_officeSetup`, heading `officeSetupHeadHTML`, put in by render-settings.js `renderSettingsSubHeader` for any page whose
+  `officeAt()` is 'rules'. ⚠ settingsReport / settingsReportContent are under it only while `_officeState().cert` (opened from the tab); `_officeGo` clears it.
+- V195 — Settings: `officeFrameHTML` hands every page that lights Settings to render-settings.js `renderSettingsWideHTML`, which draws the phone's page
+  beside the groups. ⚠ A page opened from another page needs a line in SETTINGS_PAGE_PARENTS, or no group is lit.
+- V195 — pop-ups: `body.office-wide-on` (officeAfterRender) puts .bulk-sheet / .fail-sheet in the middle, CSS only, from 700px. Off on testing screens.
+- "this phone" in words a computer may show: utils.js `thisDevice()`.
+CSS: styles.css, the V192 block at the end, then V194's, V195's. Harness 137, 139, 140 (window.innerWidth is 390 by default, so every other group sees a phone).
 
 ### retests.js (~900 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
 R97 18A–23A, R99 1A–7A. View 'retests' (render-core.js routes it, `retestsMay` first, else the Jobs screen); the line in the Cloud tab is

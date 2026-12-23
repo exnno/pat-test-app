@@ -1799,8 +1799,8 @@ function openCloudLookSheet(look) {
   let action = '';
   if (r.mine) {
     action = r.onPhone
-      ? `<button class="btn-primary" id="cloud-look-bring" style="flex:1">Open on this phone</button>`
-      : `<button class="btn-primary" id="cloud-look-bring" style="flex:1">${icon('download')} Bring onto this phone</button>`;
+      ? `<button class="btn-primary" id="cloud-look-bring" style="flex:1">Open on this ${thisDevice()}</button>`
+      : `<button class="btn-primary" id="cloud-look-bring" style="flex:1">${icon('download')} Bring onto this ${thisDevice()}</button>`;
   }
   sheet.innerHTML = `
     <div class="bulk-sheet-handle"></div>
@@ -1812,7 +1812,7 @@ function openCloudLookSheet(look) {
     <p class="muted cloud-look-sub">${sub}</p>
     <div class="sheet-scroll cloud-look-body" id="cloud-look-body"></div>
     <div class="sheet-pin">
-      <p class="muted cloud-look-note" id="cloud-look-note">${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this phone.</p>
+      <p class="muted cloud-look-note" id="cloud-look-note">${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this ${thisDevice()}.</p>
       <div style="display:flex;gap:10px;margin-top:8px">
         <button class="btn-secondary" id="cloud-look-done"${action ? '' : ' style="flex:1"'}>Close</button>
         ${action}
@@ -1926,8 +1926,8 @@ function renderCloudLookBody(look) {
   const fx = (!pure && typeof cloudLookFixState === 'function') ? cloudLookFixState(look) : { show: false, can: false, why: '' };
   const note = document.getElementById('cloud-look-note');
   if (note) note.innerHTML = fx.can
-    ? `${icon('pencil')} You can correct this job &mdash; each change is kept with your name. Nothing is kept on this phone.`
-    : `${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this phone.`;
+    ? `${icon('pencil')} You can correct this job &mdash; each change is kept with your name. Nothing is kept on this ${thisDevice()}.`
+    : `${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this ${thisDevice()}.`;
   // V171 (1A 2A): the same people, the same locked jobs, make its certificate.
   const madeLine = certMadeLineText(doc, '');
   const certBtn = `<button class="btn-primary cloud-cert-btn" id="cloud-cert-btn" data-look="cert">${icon('file-text')} ${doc.certNo ? 'Make the certificate again' : 'Make certificate'}</button>` +

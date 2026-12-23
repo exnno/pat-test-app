@@ -366,6 +366,13 @@ function tidyDueCounts(data) {
   return out;
 }
 
+// V195: the same read as rows by site id, for the wide page. null = not known (yet, or not theirs to know).
+function tidyDueBySite(org) {
+  const o = tidyDueOrg(org), d = o ? _tidyDue[o] : null;
+  if (!o || !d || !d.data || !Array.isArray(d.data.rows)) return null;
+  return { month: String(d.data.month || ''), by: new Map(d.data.rows.filter(r => r && typeof r === 'object').map(r => [String(r.id), r])) };
+}
+
 function tidyDueLine(org) {
   const o = tidyDueOrg(org);
   if (!o) return '';
@@ -398,6 +405,7 @@ function tidyDueKick(o) {
 // The line in place — never a render under an open sheet (MAP rule 3).
 function _tidyDueRepaint() {
   if (state.view !== 'settingsClients' || typeof document === 'undefined') return;
+  if (typeof placesWidePaint === 'function' && placesWidePaint()) return;   // V195: the table, never an open sheet
   const org = (typeof placesScope === 'function') ? placesScope() : '';
   const line = tidyDueLine(org);
   const el = document.getElementById('tidy-due');

@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V194: rolled forward — V194 on top, V191 dropped. -->
+      <!-- v8: rolling 3-version changelog. V195: rolled forward — V195 on top, V192 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V195</strong> &middot; December 2026</p>
+        <p class="muted">The rest of the office has the room of the screen, on a computer or a tablet. People is a table &mdash; name, role, seat and when each person last used PATGo &mdash; with the invites and your plan under it. Clients and sites is a table you can search; click a client to see its sites beside it, when each was last tested and which are due. Rules and setup has a tab for each thing: rules, Quick Pick, fail reasons, descriptions, Multi Pick, certificates and what engineers see. Settings keeps its groups down the side with the page you opened next to them. Pop-ups sit in the middle of the screen instead of at the bottom. Phones, engineers and the testing screen are as they were.</p>
 
         <p><strong>V194</strong> &middot; December 2026</p>
         <p class="muted">The rest of the office&rsquo;s job pages have the room of the screen, on a computer or a tablet. Planned jobs is a table, with nobody on it first and then the soonest; show only those to assign, not started or started. A plan opens beside the table to change or give out, and if you&rsquo;ve typed something it asks before you leave it. A started one opens as the job so far. Certificates is a table too &mdash; number, site, dates, engineer, and whether anything has changed since &mdash; with the open one&rsquo;s details and Make it again beside it. Recently deleted shows who deleted each job and how long is left, and Cloud storage shows people and the biggest jobs side by side. Phones, engineers and the testing screen are as they were.</p>
 
         <p><strong>V193</strong> &middot; December 2026</p>
         <p class="muted">A Today page for whoever runs a business. A computer opens on it: who is testing now and where, with items and fails so far; who has finished, and who hasn&rsquo;t started; what&rsquo;s waiting for you, each with a button that takes you there; and the next days with work planned. Testing now means PATGo has heard from that phone within the last hour &mdash; with no signal it says when it last heard. It reads again by itself every minute while it&rsquo;s open. Working on your own, it&rsquo;s your day, your month and the retests you&rsquo;ve booked. On a phone, Today is a button under In the cloud. If you only do office work, your phone now opens on Today too, with a menu along the bottom and without the pages for testing; a tablet held upright has the same menu. Certificates made with numbering switched off no longer show as Needs certificate.</p>
-
-        <p><strong>V192</strong> &middot; December 2026</p>
-        <p class="muted">A layout for running the business on a computer, or a tablet on its side: a menu down the left (Jobs, Planned jobs, Retests, Certificates, Clients and sites, People, Rules and setup, Settings), and the jobs in a table &mdash; click a heading to sort, click a job to open it beside the list. It&rsquo;s for the Owner, a Team leader or the Office, and anyone working on their own. In more than one business? Choose which at the top of the menu; the others say when something is waiting. Your own jobs are under My testing. A tablet held upright gets the table too. Phones, engineers and the testing screen are as they were.</p>
 
       </div>
 

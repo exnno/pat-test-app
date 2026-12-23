@@ -1,5 +1,5 @@
 /*!
- * PATGo PWA — the office layout (V192–V194, R101)
+ * PATGo PWA — the office layout (V192–V195, R101)
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
@@ -28,6 +28,9 @@
 // V194: a page with room draws itself wide. It asks officeWide(); its table uses the Jobs
 // table's own look (.oj-*), officeSplitHTML() puts what is open beside it, and a sheet that
 // would come up from the bottom sits there instead: officeDockOpen().
+// V195: any other sheet is a pop-up in the middle of the page (styles.css, body.office-wide-on),
+// the business's own pages share one heading (officeSetupHeadHTML), and Settings keeps its
+// groups beside the page that is open (render-settings.js renderSettingsWideHTML).
 
 const OFFICE_FULL_W = 1000;
 const OFFICE_MID_W = 700;
@@ -149,6 +152,7 @@ function officeKey(e) {
   if (_officeState().choosing) { officeChoose(); return true; }
   if (_dock) { officeDockClose(); return true; }   // V194
   if (state.cloudLook && state.cloudLook.panel) { officeLookClose(); return true; }
+  if (state.view === 'settingsClients' && officeWide() && state.clientsPage.expandedClientId) { state.clientsPage.expandedClientId = null; render(); return true; }   // V195
   return false;
 }
 
@@ -198,6 +202,7 @@ function _officeOn() { return !!_officeState().level && OFFICE_UNFRAMED.indexOf(
 function _officeFramed() { return _officeState().level === 'full' && _officeOn(); }
 function officeFrameHTML(html) {
   if (!_officeOn()) return html;
+  if (officeWide() && officeAt() === 'settings' && typeof renderSettingsWideHTML === 'function') html = renderSettingsWideHTML(html);   // V195
   // While jobs are being ticked their own bar is at the bottom, not this one.
   if (!_officeFramed()) return `<div class="office-barred">${officeSetupTabsHTML()}${html}</div>${html.indexOf('selection-bar') === -1 ? officeBarHTML() : ''}`;
   return `<div class="office">${officeNavHTML()}<div class="office-main">${officeSetupTabsHTML()}${html}</div></div>`;
@@ -206,6 +211,7 @@ function officeFrameHTML(html) {
 function officeAfterRender() {
   document.body.classList.toggle('office-on', _officeFramed());
   document.body.classList.toggle('office-bar-on', _officeOn() && !_officeFramed());
+  document.body.classList.toggle('office-wide-on', officeWide());   // V195: pop-ups in the middle
   _officeDockAfter();   // V194
   const look = state.cloudLook;
   if (!look || !look.panel) return;
@@ -239,6 +245,8 @@ function officeAt() {
   if (state.view === 'today') return 'today';
   if (state.view === 'officeMore') return 'more';
   if (state.view === 'sessions') return state.jobsTab === 'cloud' ? 'jobs' : 'testing';
+  if (officeSetupCert()) return 'rules';   // V195: opened from Rules and setup, it stays there
+  if (state.view === 'cloudBusiness' && !officeMay('people')) return 'settings';   // V195: a business of one has no People line
   return OFFICE_VIEW_KEYS[state.view] || 'settings';
 }
 function officeMay(key) {
@@ -364,7 +372,7 @@ function officeGo(key) {
 function _officeGo(key) {
   if (key !== 'jobs' && key !== 'more' && !officeMay(key)) return;
   const st = _officeState(), org = officeOrg();
-  st.choosing = false;
+  st.choosing = false; st.cert = false;
   if (key === 'jobs' || key === 'testing') {
     state.jobsTab = key === 'jobs' ? 'cloud' : 'phone';
     if (state.cloudJobs) { state.cloudJobs.selecting = false; state.cloudJobs.selected = {}; }
@@ -386,19 +394,47 @@ function _officeGo(key) {
 // Rules and setup: the business's own pages, side by side as tabs. [key, words, view, open]
 function _officeSetup() {
   const org = officeOrg(), out = [];
-  if (typeof rulesOpen === 'function' && rulesMayManage(org)) out.push(['rules', 'Rules', 'businessRules', () => rulesOpen(org)]);
-  if (typeof kitOpen === 'function' && kitBusinesses().some(b => b.id === org)) out.push(['kit', 'Quick Pick, fail reasons and Multi Pick', 'businessKit', () => kitOpen(org)]);
+  const wide = officeWide(), rules = typeof rulesOpen === 'function' && rulesMayManage(org);
+  const kit = typeof kitOpen === 'function' && kitBusinesses().some(b => b.id === org);
+  if (rules) out.push(['rules', 'Rules', 'businessRules', () => rulesOpen(org)]);
+  // V195: with room, each thing has a tab of its own; a phone keeps the three pages it had.
+  const part = (k, words) => out.push([k, words, 'businessKit', () => kitOpen(org, k)]);
+  if (kit && wide) { part('qp', 'Quick Pick'); part('fails', 'Fail reasons'); } else if (kit) out.push(['kit', 'Quick Pick, fail reasons and Multi Pick', 'businessKit', () => kitOpen(org)]);
   if (typeof wordsOpen === 'function' && wordsBusinesses().some(b => b.id === org)) out.push(['words', 'Descriptions', 'businessWords', () => wordsOpen(org)]);
+  if (kit && wide) part('multi', 'Multi Pick');
+  if (wide && officeCertMine(org)) for (const [k, words, view] of [['cert', 'Certificates', 'settingsReport'], ['content', 'Certificate content', 'settingsReportContent']]) out.push([k, words, view, () => { _officeState().cert = true; state.settingsCategory = null; setView(view); }]);
+  if (rules && wide && typeof simpleRulesHTML === 'function') out.push(['screens', 'Engineer screens', 'businessRules', () => rulesOpen(org, 'screens')]);
   return out;
+}
+// The certificate settings on this device are the MAIN business's (V170): offered only when that
+// is the one picked, to somebody who may change them.
+function officeCertMine(org) {
+  const b = (typeof businessDefault === 'function') ? businessDefault() : null;
+  return !!b && b.id === org && typeof _bizCertEditor === 'function' && _bizCertEditor(b);
+}
+const OFFICE_CERT_VIEWS = ['settingsReport', 'settingsReportContent'];
+function officeSetupCert() { return OFFICE_CERT_VIEWS.indexOf(state.view) !== -1 && _officeState().cert === true && officeWide() && officeCertMine(officeOrg()); }
+// Which tab is lit.
+function officeSetupAt() {
+  if (state.view === 'businessRules') return rulesPart() === 'screens' ? 'screens' : 'rules';
+  if (state.view === 'businessKit') return officeWide() ? kitPart() : 'kit';
+  return { businessWords: 'words', settingsReport: 'cert', settingsReportContent: 'content' }[state.view] || '';
+}
+// The heading the pages of Rules and setup share where there is room (render-settings.js
+// renderSettingsSubHeader). `sub`: words of the page's own.
+function officeSetupHeadHTML(sub) {
+  const b = _officeBiz();
+  return `<div class="office-setup-head">${officeHeadHTML('Rules and setup', `<p class="muted office-more-sub">${escapeHTML(sub || (b ? 'How everyone works on jobs for ' + businessLabel(b) + '.' : ''))}</p>`)}${officeSetupTabsHTML(true)}</div>`;
 }
 function officeSetupGo(key) {
   const t = _officeSetup().find(x => x[0] === key);
-  if (t) unsavedLeave(t[3], t[3]);
+  if (t) unsavedLeave(() => { _officeState().cert = false; t[3](); }, () => { _officeState().cert = false; t[3](); });
 }
-function officeSetupTabsHTML() {
-  if (officeAt() !== 'rules') return '';
-  return `<div class="office-tabs" role="group" aria-label="Rules and setup">` + _officeSetup().map(([k, words, view]) =>
-    `<button class="cloud-chip${state.view === view ? ' is-on' : ''}" data-action="office-setup" data-arg="${k}" aria-pressed="${state.view === view ? 'true' : 'false'}">${escapeHTML(words)}</button>`).join('') + `</div>`;
+function officeSetupTabsHTML(inPage) {
+  if (officeAt() !== 'rules' || (officeWide() && !inPage)) return '';   // V195: with room they are part of the page's heading
+  const at = officeSetupAt();
+  return `<div class="office-tabs" role="group" aria-label="Rules and setup">` + _officeSetup().map(([k, words]) =>
+    `<button class="cloud-chip${k === at ? ' is-on' : ''}" id="office-tab-${k}" data-action="office-setup" data-arg="${k}" aria-pressed="${k === at ? 'true' : 'false'}">${escapeHTML(words)}</button>`).join('') + `</div>`;
 }
 
 // ---- the Jobs page -------------------------------------------------------------------------------

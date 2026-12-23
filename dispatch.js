@@ -1234,6 +1234,10 @@ registerActions({
   'office-more': () => { if (typeof officeMoreRows === 'function') officeMoreRows(); },
   'office-filter': (arg) => { if (typeof officeFilter === 'function') officeFilter(arg); },
   'office-mine': () => { if (typeof officeMineToggle === 'function') officeMineToggle(); },
+  'office-settings-group': (arg) => settingsWideGroup(arg),   // V195
+  'office-settings-page': (arg) => { state.settingsCategory = 'catCloud'; setView(arg); },
+  // The Account page says how signing out is going, and what it asks, so it is the one on show.
+  'office-sign-out': () => { state.settingsCategory = 'catCloud'; setView('cloudAccount'); ACTIONS['cloud-sign-out'](); },
   'office-dock-close': () => { if (typeof officeDockClose === 'function') officeDockClose(); },   // V194
   'bin-others': () => { if (typeof officeBinToggle === 'function') officeBinToggle(); },   // V194
   'office-look-close': () => { if (typeof officeLookClose === 'function') officeLookClose(); },
@@ -1333,6 +1337,7 @@ registerInputActions({
 
   // v32: Settings hub search — partial refresh so the search box keeps focus
   'settings-search': (v) => {
+    if (typeof settingsWideSearch === 'function' && settingsWideSearch(v)) return;   // V195: from a page beside the groups
     state.settingsSearchQuery = v;
     refreshSettingsHubBodyOnly();
   },
@@ -1340,6 +1345,7 @@ registerInputActions({
   // Entry screen
   'f-asset': (v) => { state.form.assetNo = v; },
   'f-notes': (v) => { state.form.notes = v; },
+  'places-search': (v) => { if (typeof placesSearch === 'function') placesSearch(v); },   // V195
   'words-filter': (v) => { if (typeof wordsFilter === 'function') wordsFilter(v); },   // V178
   'desc-filter': (v) => descFilter(v),   // V95: DOM-only, never renders (keyboard stays up)
 
