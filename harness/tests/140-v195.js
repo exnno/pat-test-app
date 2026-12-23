@@ -6,7 +6,7 @@
      140d  the same for your own list, and its sheets.
      140e  Rules and setup: a tab for each thing; certificates only where they are this business's.
      140f  Settings: the groups beside the page; search and groups ask before losing anything.
-     140g  release V195: What's new, About, cache; no SQL, no new script; the device's word; without office.js.
+     140g  V195's About line; no SQL (V196: the release checks -> 142g); the device's word; without office.js.
    ⚠ CANNOT PROVE: how it looks. Real Chrome did, 1440 to 390, light and dark, Standard and Larger text. */
 'use strict';
 const fs = require('fs');
@@ -156,12 +156,10 @@ module.exports = async function () {
     tap(app, 'office-settings-page', 'cloudSync'); t.eq(app.state().view, 'cloudSync', 'See more: the Sync page');
   });
 
-  await t.group('140g — release V195: What’s new, About, cache; no SQL, no new script; the device’s word; without office.js', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V195V195', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const sw = read('sw.js'), help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.includes(sw, "const CACHE_VERSION = 'pat-v195-1';", 'cache key pat-v195-1');
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>The office, finished on a computer.</strong>', '…this one'); t.includes(copy, 'Phones and the testing screen haven’t changed.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V195', 'V194', 'V193']), 'About: three versions'); t.includes(help, 'click a client to see its sites beside it', 'About: V195’s line');
+  await t.group('140g — V195: its About line; no SQL (V196: the release checks → 142g); the device’s word; without office.js', async () => {
+    const help = read('render-help.js');
+    
+    t.includes(help, 'click a client to see its sites beside it', 'About: V195’s line');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter(f => /^v195/.test(f)).length, 0, 'no SQL');
 
     const app = await dev(1440, 900, TEAM, world([], TEAM)); t.eq(app.fn('thisDevice')(), 'computer', 'a computer'); size(app, 390, 844); t.eq(app.fn('thisDevice')(), 'phone', 'a phone');

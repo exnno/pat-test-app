@@ -266,7 +266,7 @@ async function runToday() {
   await t.group('138g — V193: one new script, one SQL file; its About line; without today.js (V194: the release checks → 139g)', async () => {
     const sw = read('sw.js'), idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`), help = read('render-help.js');
     t.includes(sw, "  './today.js',", 'today.js precached'); t.ok(at('today.js') > at('office.js') && at('today.js') < at('dispatch.js'), 'loaded after office.js, before dispatch.js');
-    t.includes(help, 'A Today page for whoever runs a business.', 'About: V193’s line');
+    
 
     const file = read('supabase/v193-today.sql'), a = file.indexOf('-- ================================================================ V193'), end = '-- ================================================================ end V193', block = file.slice(a, file.indexOf(end) + end.length);
     t.ok(block.length > 6000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
