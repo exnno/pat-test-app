@@ -50,6 +50,10 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### V195.1 (23 Dec, no SQL)
+A banner or sheet already showing slid in again at every redraw (Peter: "very jittery update banners and popups"). render-core.js `overlaysCarryOn`; the
+update banner also stays through a logged item. Harness 141 + M3676–M3686. Not covered: the tutorials' own jitter (their own release).
+
 ### Next after V195
 V195 = the last of the office layout (R101 8A): office.js, business.js, places.js, rules.js, kit.js, render-settings.js, styles.css. No SQL, no new script,
 no storage. Harness 140 + M3624–M3675.

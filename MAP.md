@@ -2453,6 +2453,7 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   `officeAt()` is 'rules'. ⚠ settingsReport / settingsReportContent are under it only while `_officeState().cert` (opened from the tab); `_officeGo` clears it.
 - V195 — Settings: `officeFrameHTML` hands every page that lights Settings to render-settings.js `renderSettingsWideHTML`, which draws the phone's page
   beside the groups. ⚠ A page opened from another page needs a line in SETTINGS_PAGE_PARENTS, or no group is lit.
+- V195.1 — render-core.js `overlaysCarryOn(app)`: after EVERY write of #app's innerHTML (full, wall, after a log), or banners and sheets slide in again. Harness 141.
 - V195 — pop-ups: `body.office-wide-on` (officeAfterRender) puts .bulk-sheet / .fail-sheet in the middle, CSS only, from 700px. Off on testing screens.
 - "this phone" in words a computer may show: utils.js `thisDevice()`.
 CSS: styles.css, the V192 block at the end, then V194's, V195's. Harness 137, 139, 140 (window.innerWidth is 390 by default, so every other group sees a phone).

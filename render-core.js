@@ -77,6 +77,30 @@ function updateBannerHTML() {
   ` : '';
 }
 
+// V195.1: every redraw rebuilds #app, so a banner or a sheet that was already showing came
+// back as a new element and slid in all over again (a background sync was enough). Each
+// one keeps the moment it first appeared; a rebuilt one starts its animation that far
+// along, so it carries on where it was, and one long since in place doesn't move at all.
+// Closed and opened again → not in the last redraw → it slides in as it should.
+// ⚠ A backdrop goes by its place, not its id: one sheet giving way to another keeps the
+// same darkness behind it. Cosmetic — never allowed to break a redraw.
+let _overlayShown = {};
+function overlaysCarryOn(root) {
+  try {
+    const now = Date.now(), seen = {};
+    let backs = 0;
+    root.querySelectorAll('.update-banner, .modal-backdrop, .fail-sheet, .bulk-sheet').forEach((el) => {
+      const cls = String(el.className || '');
+      const key = cls.indexOf('modal-backdrop') !== -1 ? 'back' + (backs++)
+        : (cls.indexOf('update-banner') !== -1 ? 'banner' : 'sheet ' + (el.id || el.getAttribute('aria-label') || cls));
+      const at = _overlayShown[key];
+      seen[key] = at === undefined ? now : at;
+      if (at !== undefined) el.style.animationDelay = Math.min(0, at - now) + 'ms';
+    });
+    _overlayShown = seen;
+  } catch (e) { _overlayShown = {}; }
+}
+
 function render() {
   // V123: note what holds focus BEFORE anything is torn down — the modal sweep
   // below and the innerHTML rewrite both destroy it (feedback.js).
@@ -161,6 +185,7 @@ function render() {
   } catch (e) { console.error('The account wall failed to draw (non-fatal).', e); wallHTML = ''; }
   if (wallHTML) {
     app.innerHTML = wallHTML;
+    overlaysCarryOn(app);   // V195.1
     _lastRenderHadModal = false;
     _lastRenderedView = 'wall';   // leaving the wall is a new screen: the app starts at the top
     if (typeof focusAfterRender === 'function') { try { focusAfterRender(); } catch (e) {} }   // V123
@@ -561,6 +586,7 @@ function render() {
   if (typeof officeFrameHTML === 'function') { try { html = officeFrameHTML(html); } catch (e) { console.error('The office menu failed to draw (non-fatal).', e); } }
   const finalHTML = cloudStrip + banner + html + migrationModal + welcomeModal + wizardModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
   app.innerHTML = finalHTML;
+  overlaysCarryOn(app);   // V195.1
   // v24 (E4): record whether THIS render put any modal/sheet into the DOM, so the
   // next render knows whether the orphan-sweep above could find anything. Cheap
   // substring checks against the same classes the sweep targets — far cheaper
@@ -735,7 +761,10 @@ function refreshEntryAfterLog() {
   document.body.classList.remove('has-selection-bar');
   document.body.classList.remove('view-entry');
   if (typeof focusBeforeRender === 'function') { try { focusBeforeRender(); } catch (e) {} }   // V123
-  app.innerHTML = renderEntry();
+  // V195.1: the update banner stays put — it was dropped after every item logged, and
+  // slid back in at the next full redraw.
+  app.innerHTML = updateBannerHTML() + renderEntry();
+  overlaysCarryOn(app);
   // v24 (E4): the entry screen used to contain no modal/sheet at all, so this
   // was hard-coded false. v62 put the photo strip sheet on this screen, so the
   // flag must now tell the truth or a subsequent render() won't sweep it.
