@@ -1,10 +1,10 @@
-/* Standing test — V172: Recently deleted; the Owner deletes a business's job.
+/* Standing test — V172: Recently Deleted; the Owner deletes a business's job.
    (c) 2026 Peter Birchley. All rights reserved.
 
    NOT shipped. Excluded from index.html and from sw.js ASSETS.
 
    Round R83 (19 Nov, Peter — "1A 2C 3B 4A 5A 6A+B 7A", then "0 defaults, 8A 9B 10A
-   11A 12 both"): a job deleted from the cloud waits in Recently deleted for 30 days
+   11A 12 both"): a job deleted from the cloud waits in Recently Deleted for 30 days
    (6B) — the Owner puts it back (10A) or deletes it for good sooner (11A) — then it
    is gone with its photos (5A). Every delete from the Cloud tab and Cloud Storage
    goes this way, solo too (8A); a phone's own Delete job is unchanged (9B). The
@@ -15,7 +15,7 @@
    brings it back like any job from the cloud (O-g). The way in: the Cloud tab and
    Cloud Storage (12 — both).
 
-     114a  THE PULL (4A O-e). A clean copy of a job deleted into Recently deleted
+     114a  THE PULL (4A O-e). A clean copy of a job deleted into Recently Deleted
            comes off the phone with no session tombstone and no "gone" mark (which
            would delete its photo files), nothing asked; the phone says who; the
            Sync line says so. An ordinary delete is unchanged (tombstone, gone).
@@ -27,7 +27,7 @@
            cloud (the V93 window).
      114d  THE OWNER'S DELETE (2C 3B 6A 7A). Olive (Owner) on Eddie's job: Delete this
            job…; the sheet names it, Eddie, items, photos, the certificate (word
-           needed), Recently deleted for 30 days; an unlocked job warns; bin_job with
+           needed), Recently Deleted for 30 days; an unlocked job warns; bin_job with
            exactly holder / job / org; it leaves the lists; a toast. Office / Team
            leader / an Engineer: no button and the action does nothing. Your own job
            only in the cloud: Delete through syncCloudDelete; on this phone: none.
@@ -151,7 +151,7 @@ const storageSnap = (app) => { const o = {}; for (let i = 0; i < app.storage.len
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 114a */
-  await t.group('114a — the pull: a clean copy deleted into Recently deleted comes off, no tombstone, no gone mark, nothing asked; the phone says who (4A O-e)', async () => {
+  await t.group('114a — the pull: a clean copy deleted into Recently Deleted comes off, no tombstone, no gone mark, nothing asked; the phone says who (4A O-e)', async () => {
     const app = await D.signedIn();
     const id = D.plainJob(app, 'ZZBINNED'); D.away(app);
     const other = D.plainJob(app, 'ZZPLAIN'); D.away(app);
@@ -242,7 +242,7 @@ module.exports = async function () {
     // A locked job with a certificate and photos.
     await lookAt(app, ED + '|ZZBL');
     t.includes(lookBody(app), 'id="cloud-bin-btn"', 'Delete this job… at the foot of the look');
-    t.includes(lookBody(app), 'Recently deleted for 30 days', '…saying where it goes');
+    t.includes(lookBody(app), 'Recently Deleted for 30 days', '…saying where it goes');
     clickLook(app, 'bin');
     let sh = sheetHTML(app);
     t.includes(sh, 'ZZ Locked Site', 'the sheet names the job');
@@ -250,7 +250,7 @@ module.exports = async function () {
     t.includes(sh, '2 items', '…its items');
     t.includes(sh, '2 photos', '…its photos');
     t.includes(sh, 'Certificate BC-2026-009', '…its certificate');
-    t.includes(sh, 'Recently deleted for 30 days', '…where it goes');
+    t.includes(sh, 'Recently Deleted for 30 days', '…where it goes');
     t.excludes(sh, 'cloud-del-open', 'locked: no "still being worked on" warning');
     t.includes(sh, 'cloud-del-input', 'a certificate: the word is needed');
     app.doc.getElementById('cloud-del-yes').click();
@@ -262,7 +262,7 @@ module.exports = async function () {
     t.eq(J(jobCalls(srv).map(c => c.body)), J([{ holder: ED, job: 'ZZBL', org: BIG }]), 'bin_job with exactly holder, job and business');
     t.eq(app.state().cloudLook, null, 'the look closes');
     t.notOk(app.state().cloudJobs.biz.jobs.some(j => j.id === 'ZZBL'), 'it leaves the business list');
-    t.ok(app.toasts.some(x => /in Recently deleted for 30 days/.test(x)), 'a toast says where it went');
+    t.ok(app.toasts.some(x => /in Recently Deleted for 30 days/.test(x)), 'a toast says where it went');
 
     // An unlocked job: the stronger warning (3B), no word for a plain job.
     await lookAt(app, ED + '|ZZE1');
@@ -282,7 +282,7 @@ module.exports = async function () {
     clickLook(app, 'bin');
     app.doc.getElementById('cloud-del-yes').click();
     await until(() => app.toasts.some(x => /V172 database update/.test(x)));
-    t.ok(app.toasts.some(x => /The cloud needs updating before jobs can go to Recently deleted/.test(x)), 'no V172 SQL: said, nothing deleted');
+    t.ok(app.toasts.some(x => /The cloud needs updating before jobs can go to Recently Deleted/.test(x)), 'no V172 SQL: said, nothing deleted');
     srv.noV172 = false;
     app.run('cloudLookClose()');
 
@@ -337,7 +337,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 114e */
-  await t.group('114e — Recently deleted: the way in, the page, Put back, Delete now; refusals; no V172 SQL hides it (6B 10A 11A 12)', async () => {
+  await t.group('114e — Recently Deleted: the way in, the page, Put back, Delete now; refusals; no V172 SQL hides it (6B 10A 11A 12)', async () => {
     const srv = cloud();
     const app = K.phone(srv);
     await openCloud(app);
@@ -398,7 +398,7 @@ module.exports = async function () {
     srv.refuse = 'gone';
     tap(app, 'bin-restore', '3');
     await until(() => !html(app).includes('ZZ Binned 3'));
-    t.ok(app.toasts.some(x => /isn’t in Recently deleted any more/.test(x)), 'gone: said…');
+    t.ok(app.toasts.some(x => /isn’t in Recently Deleted any more/.test(x)), 'gone: said…');
     t.excludes(html(app), 'ZZ Binned 3', '…and it leaves the list');
     srv.refuse = '';
     // Back returns to the Cloud tab.
@@ -421,7 +421,7 @@ module.exports = async function () {
     t.excludes(html(app), 'bin-line', 'no V172 SQL: no link');
     tap(app, 'bin-open');
     await until(() => app.state().binList && !app.state().binList.loading);
-    t.includes(html(app), 'The cloud needs updating before jobs can go to Recently deleted', 'the page says why');
+    t.includes(html(app), 'The cloud needs updating before jobs can go to Recently Deleted', 'the page says why');
   });
 
   /* ------------------------------------------------------------------ 114f */
@@ -447,7 +447,7 @@ module.exports = async function () {
     const before = srv.calls.length;
     const cd = await app.fn('syncCloudDelete')(['ZZO1']);
     t.ok(cd.needsUpdate && !cd.deleted && !cd.ok, 'syncCloudDelete without V172: needsUpdate, nothing deleted');
-    t.includes(cd.error, 'The cloud needs updating before jobs can go to Recently deleted', '…in words');
+    t.includes(cd.error, 'The cloud needs updating before jobs can go to Recently Deleted', '…in words');
     t.eq(srv.calls.slice(before).filter(c => c.method === 'PATCH').length, 0, '…and no old-style update sent');
     srv.noV172 = false;
     t.eq(app.fn('binDaysLeft')('nonsense'), null, 'an unreadable date: no days');
@@ -518,6 +518,6 @@ module.exports = async function () {
   // V173: the release checks moved to 115j. V175: V172's About line rolled off (117j checks it's gone); this keeps the check that it went cleanly.
   await t.group('114j — V172’s About line (rolled off at V175)', () => {
     const help = read('render-help.js');
-    t.excludes(help, 'Recently deleted: a job deleted from the cloud waits there for 30 days', 'About: V172’s line rolled off');
+    t.excludes(help, 'Recently Deleted: a job deleted from the cloud waits there for 30 days', 'About: V172’s line rolled off');
   });
 };

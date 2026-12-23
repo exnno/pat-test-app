@@ -1,11 +1,11 @@
 /* PATGo — Copyright (c) 2026 Peter Birchley. All rights reserved.
-   139 — V194: Planned jobs, Certificates, Recently deleted and Cloud storage laid out wide (R101 8A).
+   139 — V194: Planned Jobs, Certificates, Recently Deleted and Cloud Storage laid out wide (R101 8A).
      139a  who gets them: room and person, as the Jobs table; phones and Engineers keep theirs.
-     139b  Planned jobs: the order, the filter, what each row says, safe text.
+     139b  Planned Jobs: the order, the filter, what each row says, safe text.
      139c  the plan beside it: opens, keeps its words, asks before it is lost, saves, cancels.
      139d  Certificates: the table, what each says, the open one beside it and what opens over it.
-     139e  Recently deleted: the table, one business at a time, its buttons.
-     139f  Cloud storage: a business's (look only, the job beside it) and your own (Select, Photos).
+     139e  Recently Deleted: the table, one business at a time, its buttons.
+     139f  Cloud Storage: a business's (look only, the job beside it) and your own (Select, Photos).
      139g  V194's About line; no SQL; without office.js (V195: the release checks -> 140g).
    ⚠ CANNOT PROVE: how it looks, or that a box keeps its cursor through a repaint. Real Chrome did
    both, 1440 to 700 wide, light and dark, Standard and Larger text. */
@@ -69,14 +69,14 @@ module.exports = async function () {
     t.deepEq([await wide(1440, 900, TEAM), await wide(820, 1180, TEAM), await wide(1440, 900, SOLO)], [true, true, true], 'a computer, an upright tablet, a sole trader');
     t.deepEq([await wide(390, 844, TEAM), await wide(390, 844, [biz(BIG, 'office', 3, { def: true })]), await wide(1440, 900, [biz(BIG, 'engineer', 3, { def: true })])], [false, false, false], 'not a phone, not the Office’s phone, not an Engineer');
     const app = await planned();
-    t.includes(html(app), 'id="assign-table"', 'Planned jobs is a table'); t.excludes(html(app), 'header-row', '…with a title, not the phone’s bar'); t.excludes(html(app), 'data-action="assign-back"', '…and no Back: the menu is there');
+    t.includes(html(app), 'id="assign-table"', 'Planned Jobs is a table'); t.excludes(html(app), 'header-row', '…with a title, not the phone’s bar'); t.excludes(html(app), 'data-action="assign-back"', '…and no Back: the menu is there');
     app.run("state.view = 'entry'"); t.eq(app.fn('officeWide')(), false, 'the testing screen is never wide');
     const ph = await planned(390, 844, PLANS(), [biz(BIG, 'office', 3, { def: true })]);
     t.excludes(html(ph), 'oj-table', 'the Office’s phone: cards'); t.includes(html(ph), 'data-action="assign-back"', '…with Back');
     tap(app, 'office-go', 'retests'); t.includes(html(app), '<h1 class="h1" id="screen-title" tabindex="-1">Retests</h1>', 'Retests has the same heading'); t.excludes(html(app), 'data-action="retests-back"', '…and no Back');
   });
 
-  await t.group('139b — Planned jobs: nobody on it first, then the soonest, then started; the filter; each row', async () => {
+  await t.group('139b — Planned Jobs: nobody on it first, then the soonest, then started; the filter; each row', async () => {
     const app = await planned(), h = html(app);
     t.deepEq(order(app), [8, 3, 2, 6, 1, 5, 7, 4], 'to assign, soonest first; not started, soonest first, one place together, any day last; started, latest first');
     t.eq(app.run('_assignSumText(assignOrg())'), '2 with nobody on them, 4 not started, 2 started', 'the counts beside the title');
@@ -170,7 +170,7 @@ module.exports = async function () {
     app.run('certsSearch(""); _certsState().shown = 2; certsPaint()'); t.eq(cells(area(app, 'certs-area'), 'certs-tap').length, 2, 'so many at a time'); t.includes(area(app, 'certs-area'), 'id="certs-more"', '…and Show more');
   });
 
-  await t.group('139e — Recently deleted: a table; one business at a time; its buttons', async () => {
+  await t.group('139e — Recently Deleted: a table; one business at a time; its buttons', async () => {
     const b = (n, org, x) => Object.assign({ n, id: 'b' + n, user_id: ED, org_id: org, org_name: org === BIG ? 'Big Co' : 'One Ltd', site: 'Acme — Unit ' + n, job_date: '2026-12-15', engineer: 'Eddie', items: 22, fails: 1, photos: 4, cert_no: '1037', binned_at: '2026-12-20T10:00:00Z', binned_name: 'Tom', binned_role: 'team_leader', purge_at: new Date(Date.now() + 20.5 * 86400000).toISOString() }, x);
     const srv = world([], BOTH, { bin_list: () => [b(1, BIG), b(2, ONE), b(3, BIG, { site: '<img src=x>', purge_at: new Date(Date.now() + 3600000).toISOString() })] });
     const app = await dev(1440, 900, BOTH, srv);
@@ -184,7 +184,7 @@ module.exports = async function () {
     tap(app, 'bin-open'); await until(() => (app.state().binList || {}).ok); app.run('state.binList.rows = []; render()'); t.includes(html(app), 'id="bin-empty"', 'nothing: said'); app.run("Object.assign(state.binList, { ok: false, loading: false, error: 'No signal <b>' }); render()"); t.includes(html(app), 'No signal &lt;b&gt;', 'trouble: said'); t.includes(html(app), 'Try again', '…with Try again');
   });
 
-  await t.group('139f — Cloud storage: a business’s, look only, the job beside it; your own, with Select and Manage Photos', async () => {
+  await t.group('139f — Cloud Storage: a business’s, look only, the job beside it; your own, with Select and Manage Photos', async () => {
     const srv = world([], BOTH, { business_storage: () => [{ user_id: ED, engineer: 'Eddie', jobs: 1214, job_bytes: 1048576, photos: 20, photo_bytes: 1048576 }, { user_id: '1ee1ee1e-0000-4000-8000-00000000001e', engineer: 'Lee', jobs: 1, job_bytes: 10, photos: 0, photo_bytes: 0 }],
       business_biggest_jobs: () => [{ id: 'ZZE1', user_id: ED, site: 'Acme — <b>HQ', date: '2026-12-01', engineer: 'Eddie', locked: true, items: 3, fails: 0, photos: 9, job_bytes: 0, photo_bytes: 2097152 }] });
     const app = await dev(1440, 900, BOTH, srv);

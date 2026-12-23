@@ -257,7 +257,7 @@ module.exports = async function () {
     t.eq(calls(srv, 'bin_job').length, 0, 'no word, nothing sent');
     typeIn(app, 'cloud-del-input', 'DELETE');
     app.doc.getElementById('cloud-del-yes').click();
-    await until(() => calls(srv, 'bin_job').length && app.toasts.some(x => /Recently deleted/.test(x)));
+    await until(() => calls(srv, 'bin_job').length && app.toasts.some(x => /Recently Deleted/.test(x)));
     await tick(20);
     t.eq(J(calls(srv, 'bin_job').map(c => c.body)), J([{ holder: ED, job: 'ZZBL', org: BIG }]), 'bin_job with exactly holder, job and business');
     t.eq(app.fn('businessDelDecide')().length, 0, 'read again: answered');

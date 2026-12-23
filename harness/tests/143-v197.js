@@ -7,7 +7,7 @@
      143e  the same site under another business: said once, never in the way.
      143f  the Jobs list by business.
      143g  the testing screen, a certificate and a CSV are left alone.
-     143h  release V197: What's new, About, cache; no SQL, no new script; the storage key.
+     143h  its About line; no SQL; the storage key (V198: the release checks -> 144h).
    ⚠ CANNOT PROVE: how it looks. Real Chrome did. */
 'use strict';
 const fs = require('fs');
@@ -163,17 +163,13 @@ module.exports = async function run() {
     const app = phone(); app.state().activeId = 'b'; app.state().view = 'entry'; app.fn('loadFormForCursor')(); app.fn('render')();
     const h = html(app); t.includes(h, 'entry-screen', 'set-up'); t.excludes(h, 'Big &amp; Co', 'not named there'); t.excludes(h, 'biz-', '…nor marked');
     const core = read('render-core.js'), entry = core.slice(core.indexOf('function renderEntry()'), core.indexOf('function mapPinNoAppHTML')); t.excludes(entry, 'businessJob', 'nothing of it in its code'); t.excludes(entry, 'businessTag', '…at all');
-    const css = read('styles.css'), block = css.slice(css.indexOf('@@ V197')); t.excludes(block, 'entry', 'nor its styles'); t.excludes(block, 'body', '…');
+    const css = read('styles.css'), block = css.slice(css.indexOf('@@ V197'), css.indexOf('/* ================= @@ V198')); t.excludes(block, 'entry', 'nor its styles'); t.excludes(block, 'body', '…');
     t.excludes(read('report.js') + read('csv.js') + read('combine.js'), 'businessTag', 'never printed or exported');
     const tagCss = (block.match(/\n\.biz-tag \{([^}]*)\}/) || [])[1] || ''; t.ok(tagCss.includes('color: var(--bz)') && !/border|background|padding/.test(tagCss), 'the name in its colour, with no bubble round it (Peter)');
     for (const k of app.run('BIZ_COLOURS.join()').split(',')) t.eq((block.match(new RegExp('\\.biz-c-' + k + ' \\{', 'g')) || []).length, 3, k + ': light, dark by the device, dark picked');
   });
-  await t.group('143h — release V197: What’s new, About, cache; no SQL, no new script', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V197V197', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v197';", 'cache key pat-v197');
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>See which business each job is for.</strong>', '…this one'); t.includes(copy, 'under another one.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V197', 'V196', 'V195']), 'About: three versions'); t.includes(help, 'every job shows which one it&rsquo;s for', 'About: V197’s line');
+  await t.group('143h — V197: its About line; no SQL; the storage key (V198: the release checks → 144h)', async () => {
+    t.includes(read('render-help.js'), 'every job shows which one it&rsquo;s for', 'About: V197’s line');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v197/.test(f)).length, 0, 'no SQL');
     const app = freshApp(); t.eq(app.run("RESET_HANDOVER_KEEP.indexOf('BIZ_COLOUR_KEY')"), -1, 'colours go with the account');
     t.excludes(read('backup.js') + read('setup.js') + read('sync.js'), 'BIZ_COLOUR', 'not in a backup, a setup file or the cloud');

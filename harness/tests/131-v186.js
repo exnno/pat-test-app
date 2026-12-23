@@ -6,7 +6,7 @@
      131a  a new plan ticks people, each with their own first number; a planned one keeps one choice.
      131b  saving several: one planned job each, the same details, their own number; said; on the page.
      131c  a refusal or a lost answer half way: who has one is said and fixed; try again sends the rest.
-     131d  Planned jobs groups one client, site and day under the site; the rest as before.
+     131d  Planned Jobs groups one client, site and day under the site; the rest as before.
      131f  V186: no SQL; its About line (V187: the release checks → 132f).
 
    No SQL: every planned job is V185's assign_save (group 130 holds the database side). */
@@ -166,7 +166,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 131d */
-  await t.group('131d — Planned jobs groups one client, site and day under the site (2A)', async () => {
+  await t.group('131d — Planned Jobs groups one client, site and day under the site (2A)', async () => {
     const D2 = day(5);
     const srv = cloud2([
       row(1, { s: 'Unit 9', d: D, u: ED, f: 'E-1' }), row(2, { c: ' acme  LTD', s: 'UNIT 9', d: D, u: TOM }), row(3, { s: 'Unit 9', d: D, u: undefined }),

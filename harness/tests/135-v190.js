@@ -248,7 +248,7 @@ module.exports = async function () {
     const app = await opened(srv);
     app.run("window.__pre = null; const _ae = assignEdit; assignEdit = function (id, pre) { window.__pre = pre; };");
     await app.fn('retestsPlan')(UNIT1); await tick(3); app.stop();
-    t.eq(J(calls(srv, 'assigned_list').map(c => c.body.o)), J([BIG]), 'a team: Planned jobs read first…');
+    t.eq(J(calls(srv, 'assigned_list').map(c => c.body.o)), J([BIG]), 'a team: Planned Jobs read first…');
     t.eq(J(app.run('window.__pre')), J({ c: 'Acme Ltd', s: 'Unit 1', d: '2027-01-14' }), '…then Plan a job with the client, the site and the booked date (4A)');
     app.run('assignEdit = _ae');
     // the sheet itself takes them

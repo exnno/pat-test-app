@@ -220,6 +220,7 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 94b */
   await t.group('94b — on screen: People, Invite someone, invites, Change role, your name, Make main; invites to me; the Jobs line', async () => {
     const app = await signedIn();
+    app.run('peopleMay = () => false; peopleChoices = () => []');   // V198: the cards as they are without people.js; the page is 144's
     let h = await openPage(app);
     t.includes(h, 'id="biz-people-head-0">People</h4>', 'Owner: People');
     t.includes(h, 'You — add your name</span>', 'your own row, unnamed');

@@ -96,7 +96,7 @@ module.exports = async function () {
     const app = await office();
     t.eq(app.state().jobsTab, 'cloud', 'opened on the business’s jobs'); t.includes(html(app), 'id="office-jobs"', '…drawn as the table');
     tap(app, 'office-go', 'testing');
-    t.eq(app.state().jobsTab, 'phone', 'My testing'); t.includes(html(app), '>My testing</h1>', '…its heading');
+    t.eq(app.state().jobsTab, 'phone', 'My Testing'); t.includes(html(app), '>My Testing</h1>', '…its heading');
     app.run('render()'); t.eq(app.state().jobsTab, 'phone', '…and it stays: the start is once');
     t.excludes(html(app), 'data-action="jobs-tab"', 'no tabs: the menu has both'); t.excludes(html(app), 'id="settings-btn"', '…nor the cog');
 
@@ -122,18 +122,18 @@ module.exports = async function () {
   await t.group('137c — the menu: what each person gets, where each line goes, its counts', async () => {
     const team = ['today', 'jobs', 'planned', 'retests', 'certs', 'clients', 'people', 'rules', 'settings', 'testing'];
     const app = await office();
-    t.deepEq(links(app), team, 'an Owner of a team: every line, My testing last');
+    t.deepEq(links(app), team, 'an Owner of a team: every line, My Testing last');
     const only = await office([biz(BIG, 'office', 3, { def: true })]);
-    t.ok(!links(only).includes('testing'), 'Office: no My testing'); t.ok(links(only).includes('planned'), '…but Planned jobs');
+    t.ok(!links(only).includes('testing'), 'Office: no My Testing'); t.ok(links(only).includes('planned'), '…but Planned Jobs');
     tap(only, 'office-go', 'testing'); t.eq(only.state().jobsTab, 'cloud', '…nor by a stray tap'); only.run('went = []; viewWas = setView; setView = (v) => { went.push(v); }'); tap(only, 'office-go', 'testing'); t.eq(only.run('went.join()'), '', '…which goes nowhere at all'); only.run('setView = viewWas');
     const solo = await office([biz(ONE, 'owner', 1, { def: true })]);
-    t.deepEq(links(solo), ['today', 'jobs', 'retests', 'certs', 'clients', 'settings', 'testing'], 'a sole trader: no Planned jobs, People or Rules and setup');
+    t.deepEq(links(solo), ['today', 'jobs', 'retests', 'certs', 'clients', 'settings', 'testing'], 'a sole trader: no Planned Jobs, People or Rules and setup');
 
     const at = (key) => { tap(app, 'office-go', key); return [app.state().view, app.fn('officeAt')()]; };
-    t.deepEq(at('planned'), ['plannedJobs', 'planned'], 'Planned jobs'); t.includes(html(app), 'id="office-nav"', '…framed');
+    t.deepEq(at('planned'), ['plannedJobs', 'planned'], 'Planned Jobs'); t.includes(html(app), 'id="office-nav"', '…framed');
     t.ok(/office-link is-on" id="office-go-planned"[^>]*aria-current="page"/.test(html(app)), '…and marked');
     t.deepEq(at('retests'), ['retests', 'retests'], 'Retests'); t.deepEq(at('certs'), ['certificates', 'certs'], 'Certificates');
-    t.deepEq(at('clients'), ['settingsClients', 'clients'], 'Clients and sites'); t.deepEq(at('people'), ['cloudBusiness', 'people'], 'People');
+    t.deepEq(at('clients'), ['settingsClients', 'clients'], 'Clients and sites'); t.deepEq(at('people'), ['people', 'people'], 'People (V198: a page of its own)');
     app.run(`kitBusinesses = () => [{ id: '${BIG}' }]`);
     t.deepEq(at('settings'), ['settings', 'settings'], 'Settings'); t.deepEq(at('rules'), ['businessRules', 'rules'], 'Rules and setup opens on Rules');
     t.includes(html(app), 'class="office-tabs"', '…with its tabs'); tap(app, 'office-setup', 'qp'); t.eq(app.state().view, 'businessKit', '…to Quick Pick');
@@ -170,7 +170,7 @@ module.exports = async function () {
     t.eq(app.run("(RESET_KEY_PLAN.find(r => r[1] === OFFICE_KEY) || [])[2]"), 'work', 'reset clears it');
 
     // every page follows
-    tap(app, 'office-pick', TWO); tap(app, 'office-go', 'planned'); t.eq(app.run('_assignState().org'), TWO, 'Planned jobs: the one picked');
+    tap(app, 'office-pick', TWO); tap(app, 'office-go', 'planned'); t.eq(app.run('_assignState().org'), TWO, 'Planned Jobs: the one picked');
     tap(app, 'office-go', 'retests'); t.eq(app.run('_retUI().org'), TWO, 'Retests too');
 
     // a business of one: only its own jobs, the rest one tap away
@@ -248,7 +248,7 @@ module.exports = async function () {
     app.run('_syncSafeToRepaint = () => false'); size(app, 1440, 900); t.eq(app.fn('officeResized')(), false, 'never over typing or a sheet');
     app.run("_syncSafeToRepaint = () => true; state.view = 'entry'"); t.eq(app.fn('officeResized')(), false, 'nor the testing screen');
 
-    const shot = (w, h, list, off) => { const a = dev(w, h, list); a.run('todayLineHTML = undefined'); if (off) a.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined;");   // V193: Today's button is 138's
+    const shot = (w, h, list, off) => { const a = dev(w, h, list); a.run('todayLineHTML = undefined; peopleLineHTML = undefined'); if (off) a.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined;");   // V193: Today's button is 138's
       const out = []; for (const v of ["state.view='sessions';state.jobsTab='phone'", "state.view='sessions';state.jobsTab='cloud'", "state.view='settings'"]) { a.run(v + ';render()'); out.push(html(a)); } a.out = out; return a; };
     const eng = [biz(BIG, 'engineer', 3, { def: true })];
     t.eq(J(shot(390, 844).out), J(shot(390, 844, undefined, true).out), 'a phone draws exactly what it did without office.js');

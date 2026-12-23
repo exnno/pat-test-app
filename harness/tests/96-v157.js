@@ -223,6 +223,7 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 96b */
   await t.group('96b — on screen: the Business page section, approvers only; the Jobs list line; nothing waiting', async () => {
     const app = await signedIn();
+    app.run('peopleMay = () => false; peopleChoices = () => []');   // V198: the cards as they are without people.js; the page is 144's
     const h = await openBusiness(app);
     t.ok(app.srv.rpcs('business_waiting_moves').length >= 1, '1A: read with the businesses');
     t.includes(h, 'id="biz-wait-title-0">Waiting for your approval</h4>', 'my business’s card: Waiting for your approval');

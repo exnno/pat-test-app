@@ -126,14 +126,14 @@ async function runToday() {
     t.eq(k.team, false, 'on your own'); t.deepEq(k.fig.map(f => f[0] + ' ' + f[1]), ['4 items today', '0 fails today', '1212 items this month', '4 fails this month'], 'your day and your month');
     t.deepEq(k.wait.map(w => w.go), ['cert', 'retests', 'open'], 'waiting: with your own unlocked jobs'); t.excludes(h, 'Who is where', 'no Who is where'); t.excludes(h, 'Coming up', '…nor Coming up');
     t.deepEq(k.booked.map(b => b.id + b.on), ['s42027-01-06', 's32027-01-11'], 'the retests booked, soonest first'); t.includes(h, '1,212', 'thousands read as such');
-    t.eq(s2.asked('assigned_list').length, 0, 'and Planned jobs isn’t asked for'); t.includes(html(solo), 'data-action="today-new"', 'New job, not Plan a job');
+    t.eq(s2.asked('assigned_list').length, 0, 'and Planned Jobs isn’t asked for'); t.includes(html(solo), 'data-action="today-new"', 'New job, not Plan a job');
   });
 
   await t.group('138c — reading: what, how often, “same”, no signal, no SQL, a bad answer', async () => {
     const srv = sky(); srv.board.jobs = [job({}), job({ id: '<bad>' }), job({ u: 'nobody' }), null, job({ id: 'J2', n: 'x', ti: -4 })];
     const app = await open(srv);
     t.deepEq(srv.asked('today_board').map(r => [r.o, r.have]), [[BIG, '']], 'one read of the board, for the business shown');
-    t.eq(srv.asked('today_counts').length, 1, '…and the counts'); t.eq(srv.asked('assigned_list').length, 1, 'Planned jobs'); t.eq(srv.asked('retest_list').length, 1, 'Retests');
+    t.eq(srv.asked('today_counts').length, 1, '…and the counts'); t.eq(srv.asked('assigned_list').length, 1, 'Planned Jobs'); t.eq(srv.asked('retest_list').length, 1, 'Retests');
     t.deepEq(app.run('_todayOf(todayOrg()).board.jobs.map(j => [j.id, j.n, j.ti])'), [['J1', 10, 10], ['J2', 0, 0]], 'nothing PATGo couldn’t have made; odd numbers are 0');
     t.ok(app.run('ticks').includes(60000), 'the clock: once a minute');
 
@@ -169,7 +169,7 @@ async function runToday() {
     t.eq(start(1440, 900, undefined, "state.newForm.show = true; state.newForm.site = 'Half typed'").state().view, 'sessions', 'never over a New job half typed');
     const off = start(390, 844, OFF);
     t.eq(off.state().view, 'today', 'the Office’s phone opens on Today'); t.eq(off.fn('officeLevel')(), 'phone', '…its own layout');
-    t.deepEq(bar(off), ['today', 'jobs', 'planned', 'retests', 'more'], 'its bar: no My testing'); t.ok(off.doc.body.classList.contains('office-bar-on') && !off.doc.body.classList.contains('office-on'), '…and room for it');
+    t.deepEq(bar(off), ['today', 'jobs', 'planned', 'retests', 'more'], 'its bar: no My Testing'); t.ok(off.doc.body.classList.contains('office-bar-on') && !off.doc.body.classList.contains('office-on'), '…and room for it');
     t.excludes(html(off), 'data-action="today-back"', 'no Back: it’s home'); t.eq(off.fn('officeDevice')(), 'phone', 'it’s still a phone');
     tap(off, 'office-go', 'jobs'); await until(() => off.fn('cloudScopeStatus')().ok); off.run('render()');
     t.excludes(html(off), 'data-action="jobs-tab"', 'Jobs: no On this phone'); t.excludes(html(off), 'new-session', '…no New job'); t.includes(html(off), 'data-action="office-filter"', '…the office’s filters'); t.excludes(html(off), 'oj-table', '…as cards');
@@ -189,8 +189,8 @@ async function runToday() {
     t.eq(start(390, 844, OFF.concat(biz(ONE, 'owner', 1))).state().view, 'sessions', 'Office who pays for their own PATGo: a tester’s phone');
 
     // an upright tablet
-    const mid = start(820, 1180); t.deepEq(bar(mid), ['today', 'jobs', 'planned', 'retests', 'testing', 'more'], 'a tablet held up: the bar, with My testing');
-    t.includes(html(mid), '>My testing</h1>', 'its own jobs'); t.excludes(html(mid), 'id="settings-btn"', '…no cog: More has Settings');
+    const mid = start(820, 1180); t.deepEq(bar(mid), ['today', 'jobs', 'planned', 'retests', 'testing', 'more'], 'a tablet held up: the bar, with My Testing');
+    t.includes(html(mid), '>My Testing</h1>', 'its own jobs'); t.excludes(html(mid), 'id="settings-btn"', '…no cog: More has Settings');
     localJob(mid, 'ZZOPEN', 'Open'); mid.run("state.activeId = 'ZZOPEN'; state.view = 'entry'; render()"); t.excludes(html(mid), 'office-bar', 'never on the testing screen'); t.ok(!mid.doc.body.classList.contains('office-bar-on'), '…nor room for it');
     tap(mid, 'office-go', 'more'); mid.run('window.innerWidth = 1180; window.innerHeight = 820; render()'); t.eq(mid.state().view, 'today', 'More, turned on its side: Today (there’s a menu)');
     t.deepEq(bar(start(820, 1180, [biz(ONE, 'owner', 1, { def: true })])), ['today', 'jobs', 'retests', 'testing', 'more'], 'a sole trader: no Planned');
@@ -209,7 +209,7 @@ async function runToday() {
     app.run(`businessWaiting = () => [{ org: '${BIG}' }, { org: '${ONE}' }]; businessDelDecide = () => []; state.view = 'sessions'; state.jobsTab = 'cloud'; render()`);
     await until(() => { app.fn('cloudJobsLoad')(false); return app.fn('cloudScopeStatus')().ok; }); app.run('render()');
     const h = html(app), at = (id) => h.indexOf(`id="${id}"`);
-    t.ok(h.includes('class="cloud-pages"') && at('today-line') > 0 && at('today-line') < at('assign-line') && at('assign-line') < at('retests-line') && at('retests-line') < at('certs-line'), 'Today, Planned jobs, Retests, Certificates');
+    t.ok(h.includes('class="cloud-pages"') && at('today-line') > 0 && at('today-line') < at('assign-line') && at('assign-line') < at('retests-line') && at('retests-line') < at('certs-line'), 'Today, Planned Jobs, Retests, Certificates');
     t.ok(/id="today-count">2</.test(h), 'its number: what waits for approval'); t.eq(srv.asked('today_board').length, 0, '…and no read for it');
     const eng = dev(390, 844, [biz(BIG, 'engineer', 3, { def: true })]); eng.run("state.view = 'sessions'; state.jobsTab = 'cloud'; render()"); t.excludes(html(eng), 'today-line', 'an Engineer has none'); tap(eng, 'today-open'); t.eq(eng.state().view, 'sessions', '…nor by a stray tap');
 
@@ -224,13 +224,13 @@ async function runToday() {
     app.run("state.cloudJobs.lockf = 'open'"); t.eq(app.fn('cloudJobsModel')().lockf, '', 'a business’s filter never carries over to Your jobs');
     app.fn('todayOpen')(); app.fn('todayOrgSet')(BIG); tap(app, 'today-wait', 'retests'); t.deepEq([app.state().view, app.run('_retUI().f'), app.fn('retestsOrg')()], ['retests', 'overdue', BIG], 'retests: the overdue ones');
     app.fn('todayOpen')(); tap(app, 'today-wait', 'planned'); t.deepEq([app.state().view, app.fn('assignOrg')()], ['plannedJobs', BIG], 'planned');
-    app.fn('todayOpen')(); tap(app, 'today-wait', 'people'); t.eq(app.state().view, 'cloudBusiness', 'approvals: People');
+    app.fn('todayOpen')(); tap(app, 'today-wait', 'people'); t.eq(app.state().view, 'people', 'approvals: People');
 
     app.fn('todayOpen')(); app.fn('todayOrgSet')(BIG); await settle(app);
     let look = null; app.sandbox._cloudLookStart = (row, scope, from) => { look = { row, scope, from }; };
     tap(app, 'today-row', ED + '|J1'); t.deepEq([look.row.user, look.row.id, look.scope, look.from, look.row.mine, look.row.title], [ED, 'J1', BIG, 'today', false, 'Head Office'], 'a teammate’s job: looked at, by its own person and id');
     tap(app, 'today-row', O.id + '|ZZO1'); t.eq(look.row.mine, true, 'your own is yours'); look = null; tap(app, 'today-row', 'nope'); t.eq(look, null, 'a stray tap: nothing');
-    tap(app, 'today-row', 'plan|' + plan(1).id); t.eq(app.state().view, 'plannedJobs', 'one not started: Planned jobs');
+    tap(app, 'today-row', 'plan|' + plan(1).id); t.eq(app.state().view, 'plannedJobs', 'one not started: Planned Jobs');
     app.fn('todayOpen')(); let asked = null; app.sandbox.assignEdit = (id) => { asked = id; }; tap(app, 'today-plan'); await tick(5); t.eq(asked, '', 'Plan a job opens here');
     app.run('navigator.onLine = false'); asked = null; tap(app, 'today-plan'); await tick(2); t.eq(asked, null, '…never with no signal'); app.run('navigator.onLine = true');
     app.sandbox._cloudLookStart = undefined;
@@ -242,7 +242,7 @@ async function runToday() {
     t.excludes(html(app), 'id="wait-banner"', 'approvals are in Waiting, not said twice');
     app.run('todayPaint(); renders = 0; renderWas = render; render = () => { renders++; }');
     t.eq(app.fn('todayPaint')(), false, 'nothing new: nothing touched'); app.run(`_todayOf('${BIG}').board.jobs[0].n = 11; _todayOf('${BIG}').board.jobs[0].ti = 11`); t.eq(app.fn('todayPaint')(), true, 'news: painted'); t.includes(area(app), '11 items', '…it’s there'); t.eq(app.run('renders'), 0, '…without redrawing the screen');
-    app.run('render = renderWas'); app.run(`_todayOf('${BIG}').board.jobs[0].n = 12`); app.fn('officeCountsPaint')(); t.includes(area(app), '12 items', 'a list landing (Planned jobs, Retests) paints it');
+    app.run('render = renderWas'); app.run(`_todayOf('${BIG}').board.jobs[0].n = 12`); app.fn('officeCountsPaint')(); t.includes(area(app), '12 items', 'a list landing (Planned Jobs, Retests) paints it');
     app.run(`_todayOf('${BIG}').board.jobs[0].n = 13; state.view = 'settings'`); t.eq(app.fn('todayPaint')(), false, 'another page is left alone, with news waiting'); app.run("state.view = 'today'"); t.eq(app.fn('todayPaint')(), true, '…and it’s painted when Today is back');
     // carry on
     app.run("state.view = 'today'"); localJob(app, 'ZZTODAY', 'Mine'); app.run("state.sessions.find(s => s.id === 'ZZTODAY').date = reminderLocalDay(); state.view = 'today'; render()"); t.includes(html(app), 'id="office-carry"', 'today’s unfinished job here: Carry on');
@@ -269,7 +269,7 @@ async function runToday() {
     
 
     const file = read('supabase/v193-today.sql'), a = file.indexOf('-- ================================================================ V193'), end = '-- ================================================================ end V193', block = file.slice(a, file.indexOf(end) + end.length);
-    t.ok(block.length > 6000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section');
+    t.ok(block.length > 6000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V198: no longer the last section)');
     t.ok(!/create (temp |temporary )?table|\b(insert into|update|delete from) public\./i.test(file.replace(/--.*$/gm, '')), 'it makes no table (no RLS question) and changes nothing'); t.eq((file.match(/^(select|union all\nselect) 'T\d'/gm) || []).length, 5, 'five checks');
     t.eq((block.match(/perform public\._today_gate\(o\);/g) || []).length, 2, 'both ask who it is');
 

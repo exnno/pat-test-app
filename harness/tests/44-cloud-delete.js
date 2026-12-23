@@ -16,7 +16,7 @@
    photos made known and tombstoned (the V89 ledger deletes rows and files on
    the next run), and this phone's copies swept. All under the run lock.
 
-   V172 (R83, 8A): the delete now goes to Recently deleted — rpc bin_job, one per
+   V172 (R83, 8A): the delete now goes to Recently Deleted — rpc bin_job, one per
    job (the fake mirrors supabase/v172-recently-deleted.sql as proved in PGlite,
    harness 114): the row becomes the deleted marker naming who, the whole job and
    its photo files are kept, no photo tombstones; a phone with unsent work sends it
@@ -110,7 +110,7 @@ function fakeServer() {
   const stamp = () => { stampN++; return '2026-10-08T11:' + String(Math.floor(stampN / 60) % 60).padStart(2, '0') + ':' + String(stampN % 60).padStart(2, '0') + '.' + String(stampN).padStart(3, '0') + 'Z'; };
   const srv = { calls, tables, files, stamp, failPatch: 0, onCall: null, bins: [] };
   // V172: supabase bin_job / bin_catch, as proved in PGlite (114) — the job kept
-  // whole in Recently deleted, its photo rows marked (files kept), the row left as
+  // whole in Recently Deleted, its photo rows marked (files kept), the row left as
   // the deleted marker naming who; a push onto it lands in the kept copy.
   const live = (u, id) => srv.bins.find(b => b.user_id === u && b.id === id && !b.restored && !b.gone);
   srv.binJob = (b) => {
@@ -195,7 +195,7 @@ function fakeServer() {
       for (const row of (Array.isArray(body) ? body : [])) {
         const i = tables.sessions.findIndex(r => String(r.id) === String(row.id));
         const old = i === -1 ? null : tables.sessions[i];
-        // V172 (O-d): bin_catch — work sent for a job in Recently deleted goes into the kept copy.
+        // V172 (O-d): bin_catch — work sent for a job in Recently Deleted goes into the kept copy.
         const kept = old && old.deleted && row.deleted === false ? live(old.user_id, String(old.id)) : null;
         if (kept) { kept.doc = row.doc; kept.fp = row.fp; old.updated_at = st; continue; }
         const stored = Object.assign(guard(old, row), { updated_at: st });
@@ -330,9 +330,9 @@ async function openCloud(app) {
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 44a */
-  // V172 (8A): the delete now goes to Recently deleted (rpc bin_job): the row is the
+  // V172 (8A): the delete now goes to Recently Deleted (rpc bin_job): the row is the
   // deleted marker naming who, the whole job and its photo FILES are kept.
-  await t.group('44a — a cloud-only job: to Recently deleted — its row the deleted marker, its photo rows marked, the files kept (V172)', async () => {
+  await t.group('44a — a cloud-only job: to Recently Deleted — its row the deleted marker, its photo rows marked, the files kept (V172)', async () => {
     const app = await signedIn();
     await run(app);
     seed(app, 'ZZA1', { certNo: 'ZZC-001', locked: true });
@@ -347,7 +347,7 @@ module.exports = async function () {
     const row = app.srv.row('ZZA1');
     t.eq(row.deleted, true, 'the row is marked deleted');
     t.eq(J(Object.keys(row.doc).sort()), J(['binnedAt', 'binnedBy', 'binnedRole']), 'its contents are gone from the row — only who deleted it (V172)');
-    t.eq(app.srv.bin('ZZA1').doc.certNo, 'ZZC-001', 'the whole job is kept in Recently deleted');
+    t.eq(app.srv.bin('ZZA1').doc.certNo, 'ZZC-001', 'the whole job is kept in Recently Deleted');
     t.eq(J(app.srv.calls.filter(c => c.url.includes('/rest/v1/rpc/bin_job')).map(c => c.body)), J([{ holder: UID, job: 'ZZA1', org: null }]), 'one bin_job, for this account’s own job');
     t.eq(row.fp, null, 'no fingerprint');
     t.eq(app.srv.row('ZZA2').deleted, false, 'the other job is untouched');
@@ -406,7 +406,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 44d */
-  await t.group('44d — other phones: an unchanged copy goes on its next sync; a changed copy sends its work into Recently deleted first, then goes (V172 O-d)', async () => {
+  await t.group('44d — other phones: an unchanged copy goes on its next sync; a changed copy sends its work into Recently Deleted first, then goes (V172 O-d)', async () => {
     const a = await signedIn();
     const b = await signedIn({ srv: a.srv });
     const same = plainJob(b, 'ZZSAME'); away(b);
@@ -421,7 +421,7 @@ module.exports = async function () {
     await run(b);
     t.notOk(onPhone(b, same), 'phone B: the unchanged job goes');
     t.ok(onPhone(b, changed), 'phone B: the job it changed stays…');
-    t.eq(b.fn('_syncHeldLoad')().length, 0, '…without a question (V172: it was deleted into Recently deleted)');
+    t.eq(b.fn('_syncHeldLoad')().length, 0, '…without a question (V172: it was deleted into Recently Deleted)');
     t.eq(a.srv.bin(changed).doc.items.length, 2, '…its unsent work went into the kept copy');
     t.eq(a.srv.row(changed).deleted, true, '…and the row stays deleted');
     await run(b);
@@ -570,7 +570,7 @@ module.exports = async function () {
     t.includes(sh, 'Delete from the cloud', 'the review sheet opens');
     t.includes(sh, 'ZZSITE1', 'it names the job');
     t.includes(sh, '2 photos', 'and its photos');
-    t.includes(sh, 'Recently deleted for 30 days', 'says it waits in Recently deleted for 30 days (V172 6B)');
+    t.includes(sh, 'Recently Deleted for 30 days', 'says it waits in Recently Deleted for 30 days (V172 6B)');
     t.includes(sh, 'from any phone that has', 'says other phones lose it too');
     t.includes(sh, 'gone for good, with', 'says after that it’s gone for good, with its photos');
     t.excludes(sh, 'cloud-del-input', 'no word box for one plain job');
@@ -581,7 +581,7 @@ module.exports = async function () {
     t.eq(app.srv.row('ZZI1').deleted, true, 'deleted');
     t.notOk(app.state().cloudJobs.jobs.some(j => j.id === 'ZZI1'), 'it drops off the list without reading it again');
     t.notOk(app.state().cloudJobs.selecting, 'Select mode ends');
-    t.ok(app.toasts.some(x => /Deleted 1 job — in Recently deleted for 30 days/.test(x)), 'a toast says what went, and where (V172)');
+    t.ok(app.toasts.some(x => /Deleted 1 job — in Recently Deleted for 30 days/.test(x)), 'a toast says what went, and where (V172)');
 
     // A certificated job: the warning and the word.
     tap(app, 'cloud-select-toggle');

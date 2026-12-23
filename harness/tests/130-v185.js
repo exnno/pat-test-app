@@ -3,7 +3,7 @@
 
    Round R94 (20 Dec, Peter — 1A 2A 3B 4A 5B 6A 7A 8A).
 
-     130a  Planned jobs: who gets the line and the page; To assign, Not started, Started; what is read.
+     130a  Planned Jobs: who gets the line and the page; To assign, Not started, Started; what is read.
      130b  planning one: what is sent, what is asked for, a lost answer, taken back, cancelled; refusals.
      130c  Jobs for you: the engineer's list, the sheet, Start; the same job New job would make.
      130d  4A 6A: the first item starts it, by every path; the test date is that day.
@@ -102,7 +102,7 @@ const log = (app, no) => app.run(`Object.assign(state.form, { assetNo: ${J(Strin
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 130a */
-  await t.group('130a — Planned jobs: who gets it, what it shows, what it reads (1A 5B)', async () => {
+  await t.group('130a — Planned Jobs: who gets it, what it shows, what it reads (1A 5B)', async () => {
     const srv = cloud([row(1, { d: day(-1), n: 'Gate code' }), row(2, { u: undefined, d: day(3) }), row(3, { u: LEFT, f: 'BT-0100' }), row(4, { d: '2026-12-17', st: '2026-12-19T09:00:00+00:00' })]);
     const app = await phone(srv);
     const line = (role, n) => { app.run(`localStorage.setItem('pat:businesses', ${J(J({ u: O.id, at: 1, list: [{ id: BIG, name: 'Big Co', role, def: true, n }] }))})`); return !!app.run('assignLineHTML()'); };

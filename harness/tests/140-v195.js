@@ -1,7 +1,7 @@
 /* PATGo — Copyright (c) 2026 Peter Birchley. All rights reserved.
    140 — V195: People, Clients and sites, Rules and setup, Settings and the pop-ups laid out wide (R101 8A).
      140a  who gets them; phones and Engineers keep theirs; the testing screen's sheets stay at the bottom.
-     140b  People: the business picked, who is in it, what each may be done to, last used, invites, others.
+     140b  when somebody last used PATGo, in words; a business of one (V198: People is 144's).
      140c  Clients and sites: the table, the search, the client beside it, what each site says.
      140d  the same for your own list, and its sheets.
      140e  Rules and setup: a tab for each thing; certificates only where they are this business's.
@@ -29,7 +29,7 @@ async function people(list, answers, w, h) {
     member_devices: (b) => b.u === ED ? [{ kind: 'iPhone', app_version: 'V195', last_used: '2020-01-02T10:00:00Z' }, { kind: 'Mac', app_version: 'V195', last_used: new Date().toISOString() }] : [] }, answers));
   const app = await dev(w || 1440, h || 900, list || TEAM, srv);
   await app.run(`_bizClient().then(c => businessTeamRead(c, ${J(O.id)}))`);
-  app.run("setView('cloudBusiness')"); await tick(4);
+  app.run("render(); if (officeWide() && peopleMay(officeOrg())) peopleOpen(''); else setView('cloudBusiness')"); await tick(4);   // V198: a page of its own where there is room
   return app;
 }
 const PLACES = [[1, 'c', 'Sample Foods'], [2, 'c', 'Demo Motors', { cn: 'Jo Patel', cp: '0115 000' }], [3, 'c', '<i>Odd'],
@@ -65,24 +65,12 @@ module.exports = async function () {
     t.ok(at > 0 && /@media \(min-width: 700px\) \{\s*$/.test(css.slice(at - 60, at)), 'only from 700 wide, so a window made narrow has its sheet back at once'); t.includes(css.slice(at, at + 260), 'bottom: var(--kb-inset, 0px)', 'a tablet’s keyboard still lifts it');
   });
 
-  await t.group('140b — People: the business picked, what may be done, last used, invites, the others', async () => {
-    const both = BOTH.concat([biz(TWO, 'engineer', 4, { name: 'Third Co' })]), app = await people(both), h = html(app);
-    t.eq((h.match(/id="biz-person-0-\d"/g) || []).length, 4, 'everyone in the business picked'); t.excludes(h, 'Elsewhere', '…nobody from another'); t.excludes(h, '<i>Eddie', 'a name is text');
-    t.includes(h, 'data-action="biz-role" data-arg="' + BIG + ':' + ED, 'the Owner: Change role'); t.includes(h, 'data-action="biz-remove" data-arg="' + BIG + ':' + ED, '…and Remove'); t.excludes(h, 'data-arg="' + BIG + ':' + O.id, '…never on yourself');
-    t.eq((h.match(/class="op-seat">Paid seat/g) || []).length, 2, 'an Engineer and a Team leader are paid seats'); t.eq((h.match(/class="op-seat">Free/g) || []).length, 2, '…the Owner and Office free');
-    t.deepEq(app.srv.asked.filter(x => x.fn === 'member_devices').map(x => x.b.u).sort(), [ED, TOM, OL].sort(), 'last used: asked once for each, never for yourself');
-    const cell = (u) => app.run(`businessUsedWords(_bizHeard.by[${J(BIG + ':' + u)}])`);
-    t.eq(cell(ED), 'Today', 'the latest of their devices'); t.eq(cell(TOM), 'Not signed in', 'no devices: said'); t.eq(el(app, 'people-used-' + BIG + '-' + ED).textContent, 'Today', '…put in the cell without a redraw');
-    app.run('render(); render()'); await tick(3); t.eq(app.srv.asked.filter(x => x.fn === 'member_devices').length, 3, '…and held, not asked again'); 
+  // V198: the page itself is 144's. What is left here: when somebody last used PATGo, and a business of one.
+  await t.group('140b — last used PATGo, in words; on your own, Business is a page of Settings (V198: People → 144)', async () => {
+    const app = await people();
     const w = (ms) => app.run(`businessUsedWords({ ms: ${ms} })`), noon = new Date(); noon.setHours(12, 0, 0, 0); t.eq(w(noon.getTime() - 86400000), 'Yesterday', 'yesterday'); t.ok(/^\d\d\/\d\d\/\d{4}$/.test(w(noon.getTime() - 5 * 86400000)), 'then the date');
     t.eq(app.run('businessUsedWords({ ms: null, busy: true })') + app.run('businessUsedWords({ ms: null, busy: false })'), '…–', 'asking; and not known, claims nothing');
-    t.includes(h, 'Robin1, Engineer', 'an invite'); t.eq((h.match(/data-action="biz-invite-share"/g) || []).length, 1, 'Share again only while it waits'); t.excludes(h, 'Robin3', '…another business’s isn’t here');
-    t.includes(h, 'data-action="biz-invite" data-arg="' + BIG, 'Invite someone'); t.includes(h, 'data-action="biz-rename" data-arg="' + BIG, 'Rename');
-    t.includes(h, 'Your other businesses', 'the rest are listed'); t.includes(h, 'data-action="biz-leave" data-arg="' + TWO, '…one they test for can be left'); t.includes(h, 'data-action="biz-main" data-arg="' + TWO, '…or made the main one'); t.excludes(h, 'data-action="biz-leave" data-arg="' + BIG, 'an Owner can’t leave their own');
-    app.run("_biz().error = 'offline'; render()"); t.includes(html(app), 'No signal — showing what this computer last knew.', 'no signal: said, with the right word'); app.run("_biz().error = ''; _bizTeam = { u: '', people: [], invites: [] }; render()"); t.includes(html(app), 'id="people-none"', 'nobody read: said, no empty table');
-
-    const tl = await people([biz(BIG, 'team_leader', 3, { def: true })]), th = html(tl); t.excludes(th, 'data-action="biz-role"', 'a Team leader changes no role'); t.eq((th.match(/data-action="biz-remove"/g) || []).length, 1, '…removes an Engineer only'); t.deepEq(tl.srv.asked.filter(x => x.fn === 'member_devices').map(x => x.b.u), [ED], '…and asks only about them'); t.includes(th, 'data-action="biz-leave" data-arg="' + BIG, '…and can leave');
-    const solo = await people(SOLO); t.eq(solo.fn('officeAt')(), 'settings', 'on your own, Business is a page of Settings'); t.excludes(html(solo), 'people-table', '…the page as it was'); t.includes(html(solo), 'set-nav', '…beside the groups');
+    const solo = await people(SOLO); t.eq(solo.fn('officeAt')(), 'settings', 'on your own, Business is a page of Settings'); t.excludes(html(solo), 'people-table', '…the page as it was'); t.includes(html(solo), 'set-nav', '…beside the groups'); t.includes(html(solo), 'id="biz-card-0"', '…its card');
   });
 
   await t.group('140c — Clients and sites: the table, the search, the client beside it, what each site says', async () => {
@@ -140,7 +128,7 @@ module.exports = async function () {
   await t.group('140f — Settings: the groups beside the page; nothing typed is lost to them', async () => {
     const app = await dev(1440, 900, TEAM, world([], TEAM)); tap(app, 'office-go', 'settings');
     const on = () => (html(app).match(/set-nav-row is-on" id="set-nav-(\w+)"/) || [])[1];
-    t.eq(on(), 'catCloud', 'opens on Account & Sync'); for (const w of ['id="set-signout"', 'id="set-sync"', 'Signed in as', 'data-arg="cloudDevices"', 'data-arg="cloudSubscription"', 'data-arg="cloudBusiness"']) t.includes(html(app), w, w);
+    t.eq(on(), 'catCloud', 'opens on Account & Sync'); for (const w of ['id="set-signout"', 'id="set-sync"', 'Signed in as', 'data-arg="cloudDevices"', 'data-arg="cloudSubscription"', 'data-action="people-open"']) t.includes(html(app), w, w);
     t.eq((html(app).match(/id="settings-search-input"/g) || []).length, 1, 'one search box'); t.eq((html(app).match(/id="screen-title"/g) || []).length, 1, 'one heading');
     tap(app, 'office-settings-group', 'catData'); t.deepEq([app.state().view, on()], ['settingsCategory', 'catData'], 'a group: its pages'); t.includes(html(app), 'data-page="settingsBackup"', '…listed');
     tap(app, 'settings-page', 'settingsBackup'); t.eq(on(), 'catData', 'a page keeps its group lit'); t.eq((html(app).match(/id="screen-title"/g) || []).length, 1, '…still one heading: the page’s'); t.includes(html(app), 'class="set-nav"', '…beside it');
@@ -157,9 +145,7 @@ module.exports = async function () {
   });
 
   await t.group('140g — V195: its About line; no SQL (V196: the release checks → 142g); the device’s word; without office.js', async () => {
-    const help = read('render-help.js');
-    
-    t.includes(help, 'click a client to see its sites beside it', 'About: V195’s line');
+    t.excludes(read('render-help.js'), 'click a client to see its sites beside it', 'About: V195’s line rolled off (V198)');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter(f => /^v195/.test(f)).length, 0, 'no SQL');
 
     const app = await dev(1440, 900, TEAM, world([], TEAM)); t.eq(app.fn('thisDevice')(), 'computer', 'a computer'); size(app, 390, 844); t.eq(app.fn('thisDevice')(), 'phone', 'a phone');
