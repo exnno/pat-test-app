@@ -1,4 +1,4 @@
-# PATGo — Code Map (V196)
+# PATGo — Code Map (V197)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2457,6 +2457,12 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   resize, no redraw). ⚠ renderEntry's markup is the same for everyone: a new part goes inside .en-det / .en-type / .en-more / .en-act and needs a look in all four
   layouts. ⚠ New CSS must start body.en-fill / en-up / en-side, or it reaches phones (142f). Settings: render-settings.js `renderTabletSettingsHTML`. Harness 142.
 - V195.1 — render-core.js `overlaysCarryOn(app)`: after EVERY write of #app's innerHTML (full, wall, after a log), or banners and sheets slide in again. Harness 141.
+- V197 — which business a job is for: business.js "V197 (R103)". `businessTagHTML(id)` / `businessJobTagHTML(sess)` = the name in its colour (no bubble: Peter), '' when there's nothing to
+  say (one business, the example job, a tutorial, V180's put-aside case): a new place a job shows calls one of them. ⚠ Never on the testing screen (143g), a certificate
+  or a CSV. Colours: `businessColours()` (BIZ_COLOUR_KEY, this device), .biz-c-* at the end of styles.css, each in three places (light, dark by the device, dark picked).
+- V197 — New job's For is buttons: `businessNewJobPicked()` '' = none chosen; `businessNewJobAsk()` = Start must wait. ⚠ `businessNewJobTarget()` still answers with the
+  last used one before a choice (the plan gate needs one): anything that shows a business's data on the form asks `businessNewJobAsk()` first (places.js does).
+  `createSession(without, other)`: second = the same-site question answered. state.bizFilter is never saved. drift.js summaries keep `b`. Harness 143.
 - V195 — pop-ups: `body.office-wide-on` (officeAfterRender) puts .bulk-sheet / .fail-sheet in the middle, CSS only, from 700px. Off on testing screens.
 - "this phone" in words a computer may show: utils.js `thisDevice()`.
 CSS: styles.css, the V192 block at the end, then V194's, V195's. Harness 137, 139, 140 (window.innerWidth is 390 by default, so every other group sees a phone).

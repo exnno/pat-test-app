@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V196: rolled forward — V196 on top, V193 dropped. -->
+      <!-- v8: rolling 3-version changelog. V197: rolled forward — V197 on top, V194 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V197</strong> &middot; December 2026</p>
+        <p class="muted">For anyone who works for two or more businesses: every job shows which one it&rsquo;s for, with the business&rsquo;s name in its own colour. It&rsquo;s on the Jobs list, the job&rsquo;s Overview, Jobs for you, Reports and In the cloud. New job has a button for each business and waits for you to choose, instead of starting on the last one you used. If you already have the same site under another business, it says so before it starts. The Jobs list can show one business at a time. Change a colour in Settings &rarr; Theme &amp; Sound; each device keeps its own. The testing screen, certificates and CSVs haven&rsquo;t changed, and nor has anything if you work for one business.</p>
 
         <p><strong>V196</strong> &middot; December 2026</p>
         <p class="muted">The testing screen fills a tablet. Upright, it&rsquo;s the same screen with everything bigger. On its side it splits in two, and you choose how it sits in Settings &rarr; Theme &amp; Sound: PASS and FAIL along the bottom, tall and side by side, one above the other, or low down with the last items you logged above them. A left-handed switch swaps the sides. The fail reasons, readings, Multi Pick and Log again pop-ups are bigger too. A computer gets the same. Each device keeps its own choice, and you can switch it off. Phones haven&rsquo;t changed. Also fixed: the update banner and pop-ups no longer slide in again and again.</p>
 
         <p><strong>V195</strong> &middot; December 2026</p>
         <p class="muted">The rest of the office has the room of the screen, on a computer or a tablet. People is a table &mdash; name, role, seat and when each person last used PATGo &mdash; with the invites and your plan under it. Clients and sites is a table you can search; click a client to see its sites beside it, when each was last tested and which are due. Rules and setup has a tab for each thing: rules, Quick Pick, fail reasons, descriptions, Multi Pick, certificates and what engineers see. Settings keeps its groups down the side with the page you opened next to them. Pop-ups sit in the middle of the screen instead of at the bottom. Phones, engineers and the testing screen are as they were.</p>
-
-        <p><strong>V194</strong> &middot; December 2026</p>
-        <p class="muted">The rest of the office&rsquo;s job pages have the room of the screen, on a computer or a tablet. Planned jobs is a table, with nobody on it first and then the soonest; show only those to assign, not started or started. A plan opens beside the table to change or give out, and if you&rsquo;ve typed something it asks before you leave it. A started one opens as the job so far. Certificates is a table too &mdash; number, site, dates, engineer, and whether anything has changed since &mdash; with the open one&rsquo;s details and Make it again beside it. Recently deleted shows who deleted each job and how long is left, and Cloud storage shows people and the biggest jobs side by side. Phones, engineers and the testing screen are as they were.</p>
 
       </div>
 

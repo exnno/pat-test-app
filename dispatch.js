@@ -379,6 +379,7 @@ registerActions({
   'clear-session-filters': () => {
     state.sessionFilter = 'all';
     state.lockFilter = 'all';
+    state.bizFilter = 'all';   // V197
     save();
     refreshSessionsListAreaOnly();
   },
@@ -414,9 +415,11 @@ registerActions({
     state.newForm.name = $('nf-name').value;
     state.newForm.prefix = $('nf-prefix').value;
     state.newForm.startNo = $('nf-start').value;
-    if ($('nf-business')) state.newForm.businessId = $('nf-business').value;   // V149 (1A)
     createSession();
   },
+
+  // V197 (5A): New job's For.
+  'nf-business': (arg) => { if (typeof businessForTap === 'function') businessForTap(arg); },
 
   // Quick-pick item-type buttons. data-arg carries the type.
   'quick-pick': (arg, el) => {
@@ -868,6 +871,7 @@ registerActions({
   // Theme (data-set-theme carries the value)
   'set-theme': (arg) => setTheme(arg),
   'set-text-size': (arg) => setTextSize(arg),   // V121
+  'biz-colour': (arg) => { if (typeof businessColourPick === 'function') businessColourPick(arg); },   // V197 (4A)
   'tablet-layout': (arg) => setTablet({ lay: arg }),   // V196
 
   // Backup & Restore + prune + about
@@ -1445,12 +1449,6 @@ registerChangeActions({
   'retests-tick': (checked) => { if (typeof retestsTickSet === 'function') retestsTickSet(checked === true); },   // V191 (3A)
   'retests-tick-every': (v) => { if (typeof retestsTickSet === 'function') retestsTickSet(true, v); },   // V191
   'retests-eng': (v) => { if (typeof retestsEng === 'function') retestsEng(v); },   // V190
-  'nf-business': (v) => {   // V149 (1A): New job's "For:" — no repaint (MAP rule 3)
-    state.newForm.businessId = v;
-    // V176 (4A): the suggestions and site notes follow the business — in place.
-    state.nfSuggestions = []; state.showNfSuggestions = false;
-    if (typeof placesFormRefresh === 'function') placesFormRefresh();
-  },
   'kit-qp': (v) => { if (typeof kitField === 'function') kitField('qp', v); },     // V177
   'kit-reason-tag': (v, el) => { if (typeof kitReasonField === 'function') kitReasonField(el.dataset.arg, 't', v); },
   'kit-share-tick': (checked, el) => { if (typeof kitShareTick === 'function') kitShareTick(el.dataset.arg, checked); },
@@ -1470,6 +1468,7 @@ registerChangeActions({
   // Each persists and refreshes just the list area.
   'sessions-sort': (v) => { state.sort = v; save(); refreshSessionsListAreaOnly(); },
   'status-filter': (v) => { state.sessionFilter = v; save(); refreshSessionsListAreaOnly(); },
+  'biz-filter': (v) => { state.bizFilter = v; refreshSessionsListAreaOnly(); },   // V197 (7A): not saved
   'lock-filter': (v) => { state.lockFilter = v; save(); refreshSessionsListAreaOnly(); },
   'pm-filter': (v) => photoMgrSetFilter(v),   // V90
   'jm-filter': (v) => jobMgrSetFilter(v),     // V91

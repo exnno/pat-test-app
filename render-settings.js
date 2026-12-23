@@ -973,6 +973,7 @@ function renderSettingsDisplay() {
       </div>
 
       ${renderTabletSettingsHTML()}
+      ${typeof businessColoursHTML === 'function' ? businessColoursHTML() : ''}
       <div class="settings-section">
         <h2 class="h2">Haptics</h2>
         <p class="muted">Vibration on pass, fail, and copy actions. Turn off if you find it distracting or if it's too aggressive on your device.</p>

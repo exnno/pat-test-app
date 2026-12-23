@@ -185,7 +185,8 @@ function placesOrgOf(businessId) {
   return id && placesOn(id) ? id : '';
 }
 function placesOrgForJob(sess) { return sess ? placesOrgOf(sess.businessId) : ''; }
-function placesOrgForNew() { return _placesCan() ? placesOrgOf(businessNewJobTarget()) : ''; }
+// V197: no business chosen yet → no business's list (its sites would be offered for another's job).
+function placesOrgForNew() { return _placesCan() && !businessNewJobAsk() ? placesOrgOf(businessNewJobTarget()) : ''; }
 
 // Managers (1A), and who is offered a list at all (2A).
 function _placesBiz(org) { return businessList().find(b => b.id === org) || null; }

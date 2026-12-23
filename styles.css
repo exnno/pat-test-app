@@ -5402,3 +5402,21 @@ body.en-fill #app .fail-sheet .reading-input { font-size: 1.25rem; padding: 14px
 .tab-pic-b { grid-template: "t p" 2.4fr "t f" 1fr / 1fr 1fr; } .tab-pic-b.is-left { grid-template: "p t" 2.4fr "f t" 1fr / 1fr 1fr; }
 .tab-pic-c { grid-template: ". t t" 1.6fr "p p f" 1fr / 1fr 1fr 0.8fr; } .tab-pic-c.is-left { grid-template: "t t ." 1.6fr "p p f" 1fr / 1fr 1fr 0.8fr; }
 .tab-pic-d { grid-template: "t l l" 1fr "t p f" 1fr / 5fr 3fr 1.2fr; } .tab-pic-d.is-left { grid-template: "l l t" 1fr "p f t" 1fr / 3fr 1.2fr 5fr; }
+
+/* ================= @@ V197 — which business a job is for (R103) =================
+   Not on the testing screen. Never green, red or amber: those are pass, fail and warning. */
+.biz-c-blue { --bz: #1d4ed8; --bz-bg: #e8effe; } .biz-c-purple { --bz: #6d28d9; --bz-bg: #f0eafd; } .biz-c-cyan { --bz: #0e6b86; --bz-bg: #e2f4f9; } .biz-c-pink { --bz: #a3198f; --bz-bg: #fce9f9; } .biz-c-brown { --bz: #6f4524; --bz-bg: #f5ede6; } .biz-c-grey { --bz: #475569; --bz-bg: #eceff3; }
+@media (prefers-color-scheme: dark) { :root:not(.theme-force-light) .biz-c-blue { --bz: #a9c4ff; --bz-bg: #1c2c50; } :root:not(.theme-force-light) .biz-c-purple { --bz: #cbb5ff; --bz-bg: #32225a; } :root:not(.theme-force-light) .biz-c-cyan { --bz: #8adcf3; --bz-bg: #123a47; } :root:not(.theme-force-light) .biz-c-pink { --bz: #f6a8ea; --bz-bg: #4a1a44; } :root:not(.theme-force-light) .biz-c-brown { --bz: #dfbd9f; --bz-bg: #402c1e; } :root:not(.theme-force-light) .biz-c-grey { --bz: #c3cddb; --bz-bg: #303a48; } }
+.theme-force-dark .biz-c-blue { --bz: #a9c4ff; --bz-bg: #1c2c50; } .theme-force-dark .biz-c-purple { --bz: #cbb5ff; --bz-bg: #32225a; } .theme-force-dark .biz-c-cyan { --bz: #8adcf3; --bz-bg: #123a47; } .theme-force-dark .biz-c-pink { --bz: #f6a8ea; --bz-bg: #4a1a44; } .theme-force-dark .biz-c-brown { --bz: #dfbd9f; --bz-bg: #402c1e; } .theme-force-dark .biz-c-grey { --bz: #c3cddb; --bz-bg: #303a48; }
+.biz-tag { color: var(--bz); font-size: 0.8125rem; font-weight: 600; overflow-wrap: anywhere; }   /* just the name in its colour: no bubble (Peter, 23 Dec) */
+.biz-for .biz-tag { font-size: inherit; }
+.biz-for { margin: 0 0 4px; font-size: 0.875rem; color: var(--text-muted); }
+.nf-biz-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.nf-biz { min-height: 48px; padding: 8px 12px; border: 2px solid var(--border-strong); border-radius: 10px; background: var(--card-bg); color: var(--text); font: inherit; font-weight: 600; overflow-wrap: anywhere; }
+.nf-biz[aria-pressed="true"] { border-color: var(--bz); background: var(--bz-bg); color: var(--bz); }
+.nf-biz:disabled { opacity: 0.55; }
+.biz-colour-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.biz-swatches { display: flex; gap: 0; margin-left: auto; }
+.biz-swatch { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
+.biz-swatch::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--bz); }
+.biz-swatch[aria-pressed="true"]::before { box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--bz); }

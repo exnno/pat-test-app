@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V196';
+const APP_VERSION = 'V197';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -137,7 +137,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V196';
+const WELCOME_VERSION = 'V197';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -428,6 +428,10 @@ const PLAN_KEY = 'pat:plan';
 // this phone's last new job was for (1A — "starting on the last used"), per phone.
 const BUSINESSES_KEY = 'pat:businesses';
 const LAST_BUSINESS_KEY = 'pat:lastBusiness';
+// V197 (R103 4A): each business's colour on this device — JSON { businessId: colour }, never synced
+// or backed up; it goes with the account. Never green, red or amber: those are pass, fail and warning.
+const BIZ_COLOUR_KEY = 'pat:bizColours';
+const BIZ_COLOURS = ['blue', 'purple', 'cyan', 'pink', 'brown', 'grey'];
 // How often a sync run re-reads the list (a reading run; fail-soft). The
 // Business page reads on every open.
 const BUSINESS_READ_MS = 6 * 60 * 60 * 1000;

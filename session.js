@@ -419,6 +419,8 @@ function sessionMatchesControlFilters(s) {
       if (state.sessionFilter === 'modified' && st !== 'modified' && st !== 'reopened' && st !== 'corrected') return false;
     }
   }
+  const forBiz = typeof businessJobFilter === 'function' ? businessJobFilter() : '';   // V197 (7A)
+  if (forBiz && businessOfJob(s) !== forBiz) return false;
   if (state.lockFilter === 'unlocked' && s.locked) return false;
   if (state.lockFilter === 'locked' && !s.locked) return false;
   return true;
@@ -682,6 +684,7 @@ function reviewUnexported() {
   state.sessionsSearchQuery = '';
   state.sessionFilter = 'notdone';
   state.lockFilter = 'all';
+  state.bizFilter = 'all';   // V197: the count was of every business's
 }
 
 // ===== V100: in-app reminders (roadmap Stage 8 part 3) =====
@@ -841,6 +844,7 @@ function unlockedReminderDue(now) {
 // The filter is not one of the saved choices, so a reload returns to All.
 function reviewReminder(which) {
   state.sessionsSearchQuery = '';
+  state.bizFilter = 'all';   // V197
   if (which === 'exp') { state.sessionFilter = 'remindexport'; state.lockFilter = 'all'; }
   else { state.sessionFilter = 'all'; state.lockFilter = 'unlocked'; }
 }
@@ -1330,7 +1334,15 @@ function validateBeforeSave(opts = {}) {
 
 // ---------- Actions ----------
 // `without`: asked already, and starting without a client or a site (V179 6A).
-function createSession(without) {
+// `other`: asked already about the same site under another business (V197 6A).
+function createSession(without, other) {
+  if (typeof businessNewJobAsk === 'function' && businessNewJobAsk()) {   // V197 (5A)
+    state.newFormError = NF_BIZ_ASK;
+    render();
+    const box = document.getElementById('nf-business');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center' });
+    return;
+  }
   // V168: the business the job is being made for decides (plan.js; 5A greys an ended one out).
   if (typeof planGate === 'function' && !planGate({ businessId: typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '' })) return;   // V127: the plan lock (plan.js)
   const { name, engineer, prefix, startNo } = state.newForm;
@@ -1363,6 +1375,19 @@ function createSession(without) {
       message: `${placeGap.business} asks for a client and a site on every job. You can add it later in Job settings.`,
       confirmLabel: 'Start without', cancelLabel: 'Go back', danger: false,
       onConfirm: () => createSession(true),
+    });
+    return;
+  }
+  // V197 (6A): said once, never in the way.
+  const forId = typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '';
+  const same = (other !== true && typeof businessSamePlace === 'function') ? businessSamePlace(composeSiteSnapshot(clientName, siteName), forId) : null;
+  if (same) {
+    const nameOf = (id) => businessTagName(businessList().find(b => b.id === id));
+    openConfirmSheet({
+      title: 'Right business?',
+      message: `You already have ${same.site} under ${nameOf(same.org)}. This job will be for ${nameOf(forId)}.`,
+      confirmLabel: 'Start job', cancelLabel: 'Go back', danger: false,
+      onConfirm: () => createSession(without, true),
     });
     return;
   }

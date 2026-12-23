@@ -50,6 +50,18 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V197
+V197 = which business a job is for (R103): business.js (the tag, colours, For buttons, same-site check, filter), session.js, render-core.js, render-review.js, drift.js, assign.js, styles.css.
+No SQL, no new script; one storage key (BIZ_COLOUR_KEY, this device only). Harness 143 + M3735–M3815.
+**Next: V198, a proper People page** (its own short round first): today's page is really the business's details; tap a person, see their jobs and work.
+
+### V197 residuals (known, accepted)
+- The testing screen doesn't name the business (R103 2B, Peter: it mustn't be affected). Raise it if a job is still done under the wrong one.
+- Not marked: the asset history sheet, Jobs on this phone, Manage photos, Cloud storage, Certificates and the CSV import question.
+- The same-site check knows only this device's jobs, the cloud list once it has been read, the last 30 days and Jobs for you.
+- A job that left the phone before V197 has no tag until the cloud list has been read.
+- Each device picks its own colours; the business can't set them for everyone.
+
 ### Next after V196
 V196 = the testing screen on a big screen (R102): session.js (applyEntryFill), render-core.js (.en-* groups), render-settings.js, styles.css. No SQL, no new
 script; one storage key (TABLET_KEY, this device only). Harness 142 + M3687–M3734.

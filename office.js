@@ -509,7 +509,7 @@ function officeTableHTML(m) {
     const cell = {
       date: escapeHTML(formatDate(r.date)),
       site: `<button class="oj-open" data-action="cloud-tap" data-arg="${escapeHTML(r.key)}">${escapeHTML(r.title)}</button>
-        <div class="oj-sub">${escapeHTML(r.client || '')}</div>
+        <div class="oj-sub">${escapeHTML(r.client || '')}</div>${m.scope === 'mine' && st.allMine && r.org ? `<div class="oj-sub">${businessTagHTML(r.org)}</div>` : ''}
         <div class="oj-sub oj-fold">${[who ? escapeHTML(who) : '', n === '' ? '' : `${n} item${n === 1 ? '' : 's'}`, f ? `<span class="fail-text">${f} fail${f === 1 ? '' : 's'}</span>` : ''].filter(Boolean).join(' · ')}</div>`,
       who: escapeHTML(who),
       items: String(n),
@@ -545,7 +545,7 @@ function officeCarryHTML() {
   const s = (state.sessions || []).filter(x => x && !x[DEMO_SESSION_FLAG] && !x.locked && x.date === day && (x.items || []).length).pop();
   if (!s) return '';
   const n = s.items.length;
-  return `<div class="office-carry" id="office-carry"><span><b>Carry on: ${escapeHTML(s.site || s.name || 'your job')}</b><br><span class="muted">${n} item${n === 1 ? '' : 's'} so far, on this ${officeDevice()}</span></span>
+  return `<div class="office-carry" id="office-carry"><span><b>Carry on: ${escapeHTML(s.site || s.name || 'your job')}</b><br><span class="muted">${n} item${n === 1 ? '' : 's'} so far, on this ${officeDevice()}</span>${businessJobLineHTML(s)}</span>
       <button class="btn-primary" data-action="open-session" data-arg="${escapeHTML(s.id)}">Carry on</button></div>`;
 }
 

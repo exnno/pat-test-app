@@ -339,6 +339,7 @@ function renderOverview() {
   return `
     <div class="screen">
       ${header}
+      ${typeof businessJobLineHTML === 'function' ? businessJobLineHTML(sess) : ''}
       ${stats}
       ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
       ${renderOverviewCorrectedHTML(sess)}
@@ -1118,11 +1119,13 @@ function renderReports() {
       const passes = s.items.filter(i => i.result === 'pass').length;
       const fails = s.items.filter(i => i.result === 'fail').length;
       const lockMark = s.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : '';
+      const biz = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
       return `
         <div class="session-card">
           <div class="session-info" data-action="produce-report" data-arg="${escapeHTML(s.id)}">
             <div class="session-title">${lockMark}${escapeHTML(s.site || s.name)}</div>
             <div class="session-meta">${escapeHTML(formatDate(s.date))} · ${s.items.length} items · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span></div>
+            ${biz ? `<div class="session-meta cloud-tags">${biz}</div>` : ''}
           </div>
           <button class="icon-btn-sm" data-action="produce-report" data-arg="${escapeHTML(s.id)}" aria-label="Produce report">${icon('file-text')}</button>
         </div>
@@ -1728,6 +1731,7 @@ function renderCloudRowHTML(j, cj) {
   if (j.photos) counts.push(`<span class="photo-text">${icon('camera')} ${j.photos}</span>`);
   const meta = [j.client ? escapeHTML(j.client) : ''].concat(counts).filter(Boolean).join(' · ');
   const tags = [];
+  if (j.org && typeof businessTagHTML === 'function') tags.push(businessTagHTML(j.org));   // V197: your own jobs' list; a business's names it above
   if (j.who) tags.push(`<span class="cloud-who${j.who.left ? ' is-left' : ''}">${escapeHTML(j.who.you ? 'You' : j.who.name)}${j.who.left ? ' · left' : ''}</span>`);
   if (j.certNo) tags.push(`<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.certNo)}</span>`);
   else if (j.locked) tags.push(`<span class="cloud-cert">${icon('lock')} Locked</span>`);
@@ -1908,6 +1912,8 @@ function renderCloudLookBody(look) {
   const pure = look.from === 'also' || look.from === 'retest';   // V190: from the Retests page, the same
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const facts = [];
+  const biz = typeof businessTagHTML === 'function' ? businessTagHTML(look.org || look.jobOrg || r.org || '') : '';   // V197
+  if (biz) facts.push(`<li>For ${biz}</li>`);
   if (r.who) facts.push(`<li>${r.who.left ? 'Logged by' : 'By'} <strong>${escapeHTML(r.who.you ? 'you' : r.who.name)}</strong>${r.who.left ? ' (has left the business)' : ''}</li>`);
   if (r.certNo) facts.push(`<li>Certificate ${escapeHTML(r.certNo)}</li>`);
   else if (r.locked) facts.push(`<li>Locked</li>`);

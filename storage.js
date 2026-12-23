@@ -331,6 +331,7 @@ const STORE_JSON = [
   ['ASSIGN_KEY', ASSIGN_KEY, 'object', 'the jobs you\u2019ve been given'],   // V185
   ['RETESTS_KEY', RETESTS_KEY, 'object', 'the Retests list and marks waiting to be sent'],   // V191
   ['OFFICE_KEY', OFFICE_KEY, 'object', 'the business picked in the office layout'],   // V192
+  ['BIZ_COLOUR_KEY', BIZ_COLOUR_KEY, 'object', 'your businesses\u2019 colours'],   // V197
   ['TABLET_KEY', TABLET_KEY, 'object', 'the testing screen\u2019s layout on a big screen'],   // V196
 ];
 const STORE_TEXT = [

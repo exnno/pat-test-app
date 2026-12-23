@@ -138,7 +138,8 @@ function _driftListLoad() {
     if (!v || typeof v !== 'object' || !Array.isArray(v.jobs)) return { u: '', jobs: [] };
     const jobs = v.jobs.filter(j => j && (typeof j.id === 'string' || typeof j.id === 'number') && _DRIFT_DAY.test(String(j.d || '')))
       .map(j => ({ id: String(j.id), at: String(j.at || ''), t: String(j.t || ''), c: String(j.c || ''), d: String(j.d),
-        n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, p: _driftPass(j), cert: String(j.cert || ''), lk: !!j.lk }));
+        n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, p: _driftPass(j), cert: String(j.cert || ''), lk: !!j.lk,
+        b: /^[0-9a-f-]{36}$/i.test(String(j.b || '')) ? String(j.b) : '' }));   // V197: the business it is for
     return { u: String(v.u || ''), jobs };
   } catch (e) { return { u: '', jobs: [] }; }
 }
@@ -165,6 +166,7 @@ function _driftSummary(s, today) {
     d: String(s.date), n: items.length, f: items.filter(i => i && i.result === 'fail').length,
     p: items.filter(i => i && i.result === 'pass').length,   // V175.1: the pass count, as on the phone's card
     cert: String(s.certNo || ''), lk: !!s.locked,
+    b: (typeof businessOfJob === 'function') ? businessOfJob(s) : '',   // V197
   };
 }
 
@@ -178,7 +180,9 @@ function driftShown(now) {
   const today = (now instanceof Date) ? now.toISOString().slice(0, 10) : todayISO();
   const cut = _driftDayMinus(today, DRIFT_SHOW_DAYS);
   const here = new Set((state.sessions || []).map(s => String(s && s.id)));
-  return list.jobs.filter(j => j.d >= cut && !here.has(j.id))
+  // V197: one moved before this release has no business kept — the cloud list says, once read.
+  const cj = state.cloudJobs, orgs = new Map(cj && cj.ok && cj.uid === me ? cj.jobs.map(j => [j.id, j.org || '']) : []);
+  return list.jobs.filter(j => j.d >= cut && !here.has(j.id)).map(j => (j.b ? j : Object.assign(j, { b: orgs.get(j.id) || '' })))
     .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
 }
 
@@ -266,7 +270,7 @@ function driftOpen(id) {
   const j = driftShown().find(x => x.id === String(id));
   if (!j || typeof _cloudLookStart !== 'function') return;
   const row = { key: j.id, id: j.id, mine: true, onPhone: false, title: j.t, client: j.c, date: j.d,
-    items: j.n, fails: j.f, certNo: j.cert, locked: j.lk };
+    items: j.n, fails: j.f, certNo: j.cert, locked: j.lk, org: j.b };
   _cloudLookStart(row, 'mine', 'drift');
 }
 
@@ -288,7 +292,8 @@ function driftNoteHTML() {
 }
 
 function driftGroupHTML() {
-  const jobs = driftShown();
+  const forBiz = typeof businessJobFilter === 'function' ? businessJobFilter() : '';   // V197: one we can't place still shows
+  const jobs = driftShown().filter(j => !forBiz || !j.b || j.b === forBiz);
   if (!jobs.length) return '';
   const cards = jobs.map((j) => {
     // V175.1: the same lines as the phone's card — client; items · pass · fail.
@@ -300,12 +305,13 @@ function driftGroupHTML() {
       `<span class="fail-text">${j.f} fail</span>`].filter(Boolean).join(' · ');
     const tag = j.cert ? `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.cert)}</span>`
       : (j.lk ? `<span class="cloud-cert">${icon('lock')} Locked</span>` : '');
+    const biz = typeof businessTagHTML === 'function' ? businessTagHTML(j.b) : '';   // V197
     return `
         <div class="session-card cloud-card drift-card">
           <div class="session-info" data-action="drift-open" data-arg="${escapeHTML(j.id)}">
             <div class="session-title cloud-title"><span class="drift-cloud" aria-label="In the cloud">${icon('cloud')}</span><span class="cloud-title-text">${escapeHTML(dtitle)}</span><span class="cloud-date">${escapeHTML(formatDate(j.d))}</span></div>
             <div class="session-meta">${meta}</div>
-            ${tag ? `<div class="session-meta cloud-tags">${tag}</div>` : ''}
+            ${biz || tag ? `<div class="session-meta cloud-tags">${biz}${tag}</div>` : ''}
           </div>
         </div>`;
   }).join('');

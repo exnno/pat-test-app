@@ -27,6 +27,7 @@ let state = {
   // v15: Sessions-list filters (persisted). Both combine with Sort + each other.
   sessionFilter: 'all',   // 'all' | 'unexported' | 'exported' | 'modified' | 'retestdue' (v56)
   lockFilter: 'all',      // 'all' | 'unlocked' | 'locked'
+  bizFilter: 'all',       // V197: 'all' | a business's id — never saved, so a restart shows every job
   view: 'sessions',
   // v56: Retest reminders master switch. Loaded from RETEST_REMINDERS_KEY in
   // storage.js (OFF by default). When false, the entire feature is invisible —

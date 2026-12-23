@@ -174,6 +174,7 @@ function _updateNewFormTyped() {
     const v = el ? String(el.value == null ? '' : el.value).trim() : '';
     if (v && v !== start[id]) return true;
   }
+  if (nf.businessId) return true;   // V197: a business chosen
   if (nf.name || nf.site || nf.clientId || nf.siteId || nf.prefix) return true;
   if (nf.startNo && String(nf.startNo).trim() !== '1') return true;
   if (nf.engineer && String(nf.engineer).trim() !== eng) return true;

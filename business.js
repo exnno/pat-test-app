@@ -247,23 +247,48 @@ function businessNewJobTarget() {
   return (businessValidId(v) && list.some(b => b.id === v)) ? v : businessForInitial();
 }
 
-function businessForHTML() {
-  const list = businessNewJobChoices();
-  if (!list.length) return '';
+// V197 (R103 5A): a button for each business with none pressed — starting on the last one used is how
+// a job landed in the wrong one unnoticed. With one left to choose (the others' plans have ended) it
+// is pressed already. The choice as it stands: '' = none made.
+function businessNewJobPicked() {
+  const list = businessNewJobChoices(), v = state.newForm ? state.newForm.businessId : '';
+  const open = list.filter(b => !businessLockedForNew(b.id)), can = open.length ? open : list;
+  if (businessValidId(v) && can.some(b => b.id === v)) return v;
+  return can.length === 1 ? can[0].id : (open.length || !list.length ? '' : businessForInitial());
+}
+// A choice is there to make and hasn't been. Never in a tutorial (its New job shows no For).
+function businessNewJobAsk() {
+  return !(typeof _tut !== 'undefined' && _tut) && businessNewJobChoices().length > 0 && !businessNewJobPicked();
+}
+function _bizForInner() {
+  const list = businessNewJobChoices(), pick = businessNewJobPicked(), now = businessColours();
   // V168 (5A): a business whose plan has ended is greyed out, with one line
   // saying why — unless every one has ended (then Start says so: plan.js).
   const shut = new Set(list.filter(b => businessLockedForNew(b.id)).map(b => b.id));
   const grey = shut.size < list.length ? shut : new Set();
-  const want = (state.newForm && businessValidId(state.newForm.businessId) && list.some(b => b.id === state.newForm.businessId))
-    ? state.newForm.businessId : '';
-  const pick = (want && !grey.has(want)) ? want : businessForInitial();
-  const why = list.filter(b => grey.has(b.id)).map(b => businessLabel(b));
+  const why = list.filter(b => grey.has(b.id)).map(b => businessTagName(b));
+  return `<div class="nf-biz-list">${list.map(b => `<button type="button" class="nf-biz biz-c-${escapeHTML(now[b.id])}" id="nf-biz-${escapeHTML(b.id)}" data-action="nf-business" data-arg="${escapeHTML(b.id)}" aria-pressed="${b.id === pick ? 'true' : 'false'}"${grey.has(b.id) ? ' disabled' : ''}>${escapeHTML(businessTagName(b))}${grey.has(b.id) ? ' — plan ended' : ''}</button>`).join('')}</div>${why.length ? `
+      <p class="muted nf-business-shut" id="nf-business-shut">${escapeHTML(why.join(', '))} — ${why.length > 1 ? 'their plans have' : 'its plan has'} ended, so new jobs can’t start there until ${why.length > 1 ? 'they’re' : 'it’s'} renewed.</p>` : ''}${state.newFormError === NF_BIZ_ASK ? `
+      <p class="nf-error" role="alert">${escapeHTML(NF_BIZ_ASK)}</p>` : ''}`;
+}
+function businessForHTML() {
+  if ((typeof _tut !== 'undefined' && _tut) || !businessNewJobChoices().length) return '';
   return `
-      <label class="label" for="nf-business">For</label>
-      <select class="input" id="nf-business" data-change-action="nf-business" aria-label="Which business this job is for">
-        ${list.map(b => `<option value="${escapeHTML(b.id)}"${b.id === pick ? ' selected' : ''}${grey.has(b.id) ? ' disabled' : ''}>${escapeHTML(businessLabel(b))}${b.role !== 'owner' ? ` (${escapeHTML(BUSINESS_ROLE_WORDS[b.role])})` : ''}${grey.has(b.id) ? ' — plan ended' : ''}</option>`).join('')}
-      </select>${why.length ? `
-      <p class="muted nf-business-shut" id="nf-business-shut">${escapeHTML(why.join(', '))} — ${why.length > 1 ? 'their plans have' : 'its plan has'} ended, so new jobs can’t start there until ${why.length > 1 ? 'they’re' : 'it’s'} renewed.</p>` : ''}`;
+      <span class="label" id="nf-business-label">For</span>
+      <div id="nf-business" role="group" aria-labelledby="nf-business-label">${_bizForInner()}</div>`;
+}
+// A tap: painted in place, never render() (MAP rule 3 — the form is half typed).
+function businessForTap(id) {
+  if (!businessNewJobChoices().some(b => b.id === id) || !state.newForm) return;
+  state.newForm.businessId = id;
+  if (state.newFormError === NF_BIZ_ASK) state.newFormError = '';
+  const box = document.getElementById('nf-business');
+  if (box) box.innerHTML = _bizForInner();
+  const btn = document.getElementById('nf-biz-' + id);
+  if (btn && btn.focus) btn.focus({ preventScroll: true });
+  // V176 (4A): the suggestions and site notes follow the business — in place.
+  state.nfSuggestions = []; state.showNfSuggestions = false;
+  if (typeof placesFormRefresh === 'function') placesFormRefresh();
 }
 
 // On Start: the business picked (or '' when there was no choice). Remembered as
@@ -274,6 +299,113 @@ function businessNewJobPick(value) {
   const v = businessValidId(value) && list.some(b => b.id === value) ? value : businessForInitial();
   if (v) { try { localStorage.setItem(LAST_BUSINESS_KEY, v); } catch (e) { /* the choice still stands */ } }
   return v;
+}
+
+// ---- V197 (R103): which business a job is for ------------------------------------
+// A coloured tag with the business's own name, wherever a job is listed or opened — not on the
+// testing screen (2B, Peter: it mustn't be affected), a certificate or a CSV. Only for someone in
+// two or more businesses (3A).
+const NF_BIZ_ASK = 'Choose which business this job is for.';
+// 1A, Peter: always the business's name, never "Your business".
+function businessTagName(b) { return (b && String(b.name || '').trim()) || 'Unnamed business'; }
+
+// { id: colour } for every business here: what was given or picked, then the first one nobody has.
+function businessColours() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(BIZ_COLOUR_KEY) || 'null'); } catch (e) { raw = null; }
+  const kept = _storePlainObject(raw) ? raw : {}, out = {}, list = businessList();
+  for (const b of list) if (Object.prototype.hasOwnProperty.call(kept, b.id) && BIZ_COLOURS.indexOf(kept[b.id]) !== -1) out[b.id] = kept[b.id];
+  list.forEach((b, i) => {
+    if (out[b.id]) return;
+    const used = Object.keys(out).map(id => out[id]);
+    out[b.id] = BIZ_COLOURS.find(c => used.indexOf(c) === -1) || BIZ_COLOURS[i % BIZ_COLOURS.length];
+  });
+  return out;
+}
+function _bizColoursKeep(map) {
+  try { localStorage.setItem(BIZ_COLOUR_KEY, JSON.stringify(map)); return true; } catch (e) { return false; }
+}
+// Written down when the list is read, so joining or leaving one never changes another's.
+function businessColoursSettle() { if (businessList().length >= 2) _bizColoursKeep(businessColours()); }
+function businessColourPick(arg) {
+  const [id, colour] = String(arg || '').split('|');
+  if (BIZ_COLOURS.indexOf(colour) === -1 || !businessList().some(b => b.id === id)) return;
+  if (!_bizColoursKeep(Object.assign(businessColours(), { [id]: colour }))) showToast('The colour couldn’t be saved. This phone’s storage is full.');
+  render();
+}
+
+// '' for nothing to show. V180: purely a firm's engineer, their own business put aside — only a job
+// of that own one is marked; everything else is the firm's.
+function businessTagHTML(id) {
+  const list = businessList(), b = list.find(x => x.id === id);
+  if (!b || list.length < 2) return '';
+  if (businessAside() && businessHoldable().length < 2 && !businessIsAside(b)) return '';
+  return `<span class="biz-tag biz-c-${escapeHTML(businessColours()[b.id])}">${escapeHTML(businessTagName(b))}</span>`;
+}
+function businessJobTagHTML(sess) {
+  return (!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut !== 'undefined' && _tut)) ? '' : businessTagHTML(businessOfJob(sess));
+}
+function businessJobLineHTML(sess) {
+  const tag = businessJobTagHTML(sess);
+  return tag ? `<p class="biz-for" id="job-biz">For ${tag}</p>` : '';
+}
+
+// 7A: the Jobs list by business. '' = every one: not offered, or the one picked has gone.
+function businessJobFilter() {
+  const list = businessNewJobChoices();
+  return list.some(b => b.id === state.bizFilter) ? state.bizFilter : '';
+}
+function businessJobFilterHTML() {
+  const list = businessNewJobChoices(), on = businessJobFilter();
+  if (!list.length) return '';
+  return `
+      <label class="control-field biz-filter">
+        <span class="control-label">For</span>
+        <select id="biz-filter" class="sort-select" data-change-action="biz-filter">
+          <option value="all"${on ? '' : ' selected'}>All businesses</option>
+          ${list.map(b => `<option value="${escapeHTML(b.id)}"${b.id === on ? ' selected' : ''}>${escapeHTML(businessTagName(b))}</option>`).join('')}
+        </select>
+      </label>`;
+}
+
+// 6A: the same client and site already has a job under another business, and none under this one —
+// from what this device knows (its jobs, the cloud list if read, the last 30 days, Jobs for you).
+// { org, site } or null. Once there is a job there under both, nobody is asked again.
+function _bizPlaceOf(line) {
+  const p = splitSiteSnapshot(line || ''), k = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return { c: k(p.client), s: k(p.site) };
+}
+function businessSamePlace(line, target) {
+  if (!businessNewJobChoices().length) return null;
+  const want = _bizPlaceOf(line), rows = [];
+  if (!want.s) return null;
+  for (const s of (state.sessions || [])) if (s && !s[DEMO_SESSION_FLAG]) rows.push([businessOfJob(s), s.site]);
+  const cj = state.cloudJobs;
+  if (cj && cj.ok && cj.uid && cj.uid === _bizUid()) for (const j of cj.jobs) rows.push([j.org, j.site]);
+  if (typeof driftShown === 'function') for (const j of driftShown()) rows.push([j.b, j.t]);
+  if (typeof assignMine === 'function') for (const r of assignMine()) rows.push([r.o, composeSiteSnapshot(r.c, r.s)]);
+  let hit = null;
+  for (const [org, site] of rows) {
+    const p = _bizPlaceOf(site);
+    if (p.s !== want.s || (p.c && want.c && p.c !== want.c)) continue;
+    if (org === target) return null;
+    if (!hit && businessList().some(b => b.id === org)) hit = { org, site: String(site) };
+  }
+  return hit;
+}
+
+// Settings → Theme & Sound: each business's colour, this device only.
+function businessColoursHTML() {
+  const list = businessList(), now = businessColours();
+  if (list.length < 2) return '';
+  return `
+      <div class="settings-section" id="biz-colours">
+        <h2 class="h2">Business colours</h2>
+        <p class="muted">Each job shows which business it’s for, in that business’s colour. This device only.</p>
+        ${list.map(b => `<div class="biz-colour-row"><span class="biz-tag biz-c-${escapeHTML(now[b.id])}">${escapeHTML(businessTagName(b))}</span>
+          <div class="biz-swatches" role="group" aria-label="Colour for ${escapeHTML(businessTagName(b))}">${BIZ_COLOURS.map(c =>
+    `<button class="biz-swatch biz-c-${c}" data-action="biz-colour" data-arg="${escapeHTML(b.id)}|${c}" aria-label="${c.charAt(0).toUpperCase() + c.slice(1)}" aria-pressed="${now[b.id] === c ? 'true' : 'false'}"></button>`).join('')}</div></div>`).join('')}
+      </div>`;
 }
 
 // ---- reading the cloud --------------------------------------------------------
@@ -308,6 +440,7 @@ function businessFromRows(uid, rows) {
   }
   const moved = old.u === uid ? _bizMainMoved(old.list, list) : 0;   // V180
   businessSave({ u: uid, at: Date.now(), list });
+  businessColoursSettle();   // V197
   if (moved && typeof saveSessions === 'function') saveSessions();
   return businessLoad();
 }

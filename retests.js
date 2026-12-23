@@ -854,6 +854,7 @@ function retestsPlan(id) {
   _retUI().site = '';
   state.newForm.clientId = r.c || '';
   state.newForm.site = r.n;
+  state.newForm.businessId = org;   // V197: the page's own business, chosen already
   state.jobsTab = 'phone';
   setView('sessions');
   ACTIONS['new-session']();

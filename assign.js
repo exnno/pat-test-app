@@ -198,12 +198,12 @@ function assignGroupHTML() {
     <div class="assign-group" id="assign-group">
       <h2 class="drift-head">Jobs for you</h2>
       ${rows.map((r) => {
-    const tag = !seen[r.id] ? 'New' : (seen[r.id] !== r.v ? 'Changed' : '');
+    const tag = !seen[r.id] ? 'New' : (seen[r.id] !== r.v ? 'Changed' : ''), biz = businessTagHTML(r.o);   // V197
     return `<button class="session-card cloud-card assign-card" data-action="assign-look" data-arg="${escapeHTML(r.id)}">
         <span class="session-info">
           <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : '')}</span></span>
           <span class="session-meta">${escapeHTML([r.c, r.b ? `from ${r.b}` : ''].filter(Boolean).join(' · '))}</span>
-          ${tag || r.n || (r.d && r.d < todayISO()) ? `<span class="session-meta cloud-tags">${tag ? `<span class="assign-tag">${tag}</span>` : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}${r.d && r.d < todayISO() ? '<span class="cloud-redo">Planned date has passed</span>' : ''}</span>` : ''}
+          ${biz || tag || r.n || (r.d && r.d < todayISO()) ? `<span class="session-meta cloud-tags">${biz}${tag ? `<span class="assign-tag">${tag}</span>` : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}${r.d && r.d < todayISO() ? '<span class="cloud-redo">Planned date has passed</span>' : ''}</span>` : ''}
         </span>
       </button>`;
   }).join('')}
@@ -249,11 +249,11 @@ function assignLook(id) {
   if (!r || _assignSheet) return;
   const rec = assignLoad();
   if (rec.seen[r.id] !== r.v) { _assignKeep(Object.assign({}, rec, { seen: Object.assign({}, rec.seen, { [r.id]: r.v }) })); _bizJobsRepaint(); }
-  const b = _bizOrg(r.o), many = businessList().length > 1;
+  const biz = businessTagHTML(r.o);   // V197: a line of its own, in its colour
   const kit = typeof kitOf === 'function' ? kitOf(r.o) : null, preset = kit && r.p ? kit.presets.find(p => p.id === r.p) : null;
   const me = _assignOpen('Job for you');
   me.show(r.s, `
-      <dl class="certs-facts">${_assignFact('Client', r.c)}${_assignFact('Site', r.s)}${_assignFact('When', _assignWhen(r))}${_assignFact('From', r.b + (many && b ? ` (${businessLabel(b)})` : ''))}${_assignFact('Preset', preset ? preset.n : '')}</dl>
+      <dl class="certs-facts">${_assignFact('Client', r.c)}${_assignFact('Site', r.s)}${_assignFact('When', _assignWhen(r))}${biz ? `<div class="certs-fact"><dt>For</dt><dd>${biz}</dd></div>` : ''}${_assignFact('From', r.b)}${_assignFact('Preset', preset ? preset.n : '')}</dl>
       ${r.n ? `<div class="site-notes-card site-notes-card-static"><span class="site-notes-head">${icon('list')} Note from the office</span><span class="site-notes-text site-notes-text-full" id="assign-note-text">${escapeHTML(r.n)}</span></div>` : ''}
       <label class="label" for="assign-first">First asset number</label>
       <input class="input" id="assign-first" value="${escapeHTML(r.f)}" maxlength="${ASSIGN_FIRST_MAX}" placeholder="1" autocomplete="off" autocapitalize="characters">

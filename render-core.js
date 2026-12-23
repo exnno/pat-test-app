@@ -332,7 +332,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A testing screen that fills a tablet.</strong> Everything is bigger, and on its side it splits in two, on a computer as well. Choose from four layouts, swap them over if you’re left-handed, or switch it off in Settings → Theme &amp; Sound. Phones haven’t changed.</li>
+        <li><strong>See which business each job is for.</strong> If you work for two or more, every job shows the business’s name in its own colour. New job asks you to choose the business, and tells you if you already have that site under another one.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -943,7 +943,7 @@ function renderRetestBanner() {
 }
 
 function renderSessions() {
-  const nfError = state.newFormError ? `
+  const nfError = state.newFormError && !(typeof NF_BIZ_ASK === 'string' && state.newFormError === NF_BIZ_ASK) ? `
       <p class="nf-error" role="alert">${escapeHTML(state.newFormError)}</p>
   ` : '';
   const newForm = state.newForm.show ? `
@@ -1421,7 +1421,7 @@ function renderSessionsListAreaHTML() {
   // v15: control filters (Status + Lock) apply ONLY when not searching — an
   // active search dominates the list, and the sort/filter controls are hidden
   // in that mode anyway. When searching, the search runs over the full set.
-  const filtersActive = !queryTrimmed && (state.sessionFilter !== 'all' || state.lockFilter !== 'all');
+  const filtersActive = !queryTrimmed && (state.sessionFilter !== 'all' || state.lockFilter !== 'all' || !!(typeof businessJobFilter === 'function' && businessJobFilter()));
   const controlFiltered = queryTrimmed
     ? sortedAll
     : sortedAll.filter(sessionMatchesControlFilters);
@@ -1497,7 +1497,7 @@ function renderSessionsListAreaHTML() {
           <option value="unlocked"${state.lockFilter === 'unlocked' ? ' selected' : ''}>Unlocked</option>
           <option value="locked"${state.lockFilter === 'locked' ? ' selected' : ''}>Locked</option>
         </select>
-      </label>
+      </label>${typeof businessJobFilterHTML === 'function' ? businessJobFilterHTML() : ''}
     </div>
   ` : '';
 
@@ -1591,7 +1591,8 @@ function renderSessionsListAreaHTML() {
         .filter(Boolean).join(' · ') + photoMeta;
       const lockTag = s.certNo ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Certificate ${escapeHTML(s.certNo)}</span>`
         : (s.locked ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Locked</span>` : '');
-      const tags = [lockTag, exportBadge].filter(Boolean).join('');
+      const bizTag = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
+      const tags = [bizTag, lockTag, exportBadge].filter(Boolean).join('');
       const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
       const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);
       const btns = (noCsv ? 0 : 2) + (noBin ? 0 : 1);

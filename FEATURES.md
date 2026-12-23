@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Which business a job is for (V197)
+Peter, 23 Dec — R103. Only for someone in two or more businesses; purely a firm's engineer (V180) sees it only on a job of their own put-aside business. The
+business's own name in its colour, no bubble round it ("Unnamed business" when it has none, never "Your business") on the Jobs list, the job's Overview, Reports, Jobs for you, In the cloud (your own jobs), a job opened
+to look at, the last 30 days, and the office's Jobs table when it shows the other businesses' too. Not on the testing screen, a certificate or a CSV.
+**New job:** a button for each business with none pressed; Start waits for one. A business whose plan has ended is greyed; one left is pressed already. **Same site:** if that client and
+site has a job under another business and none under the one chosen, Start says so once; Start job carries on. It goes by what the device knows. **Jobs list:** a "For" filter, not
+remembered after a restart. **Colours:** six, given automatically, changed in Settings → Theme & Sound; this device only; never green, red or amber.
+
 ## The testing screen on a tablet or a computer (V196)
 Fills the screen where there is room (upright from 700 x 900, on its side from 900 x 600), for everyone who tests; a phone is unchanged. Upright: the phone's order,
 bigger. On its side, a choice of four (Settings → Theme & Sound → Testing screen): PASS and FAIL along the bottom (to start), tall side by side, PASS above FAIL, or low down

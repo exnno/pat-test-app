@@ -165,6 +165,7 @@ const RESET_KEY_PLAN = [
   // account (a takeover clears both: neither is in RESET_HANDOVER_KEEP).
   ['BUSINESSES_KEY', BUSINESSES_KEY, 'account'],
   ['LAST_BUSINESS_KEY', LAST_BUSINESS_KEY, 'account'],
+  ['BIZ_COLOUR_KEY', BIZ_COLOUR_KEY, 'account'],   // V197
   // V150: the moves Job settings shows follow the account too.
   ['JOB_MOVES_KEY', JOB_MOVES_KEY, 'account'],
   // V170: where this phone stands with the business's certificate — the account's.
