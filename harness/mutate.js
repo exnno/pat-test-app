@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V196';",   // V196: re-aimed.
+    from: "const APP_VERSION = 'V197';",   // V197: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V194</strong> &middot; December 2026</p>',   // V196: re-aimed.
+    from: '        <p><strong>V195</strong> &middot; December 2026</p>',   // V197: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 140g)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>A testing screen that fills a tablet.</strong>",   // V196: re-aimed
+    from: "<li><strong>See which business each job is for.</strong>",   // V197: re-aimed
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (138g)",
+    why:  "11A: the welcome says plainly what changed on screen (143h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -7689,8 +7689,8 @@ const MUTATIONS = [
     name: "M1083 (V127) createSession is not gated",
     file: "session.js",
     // V168: re-pointed (the gate names the business).
-    from: "function createSession(without) {\n  // V168: the business the job is being made for decides (plan.js; 5A greys an ended one out).\n  if (typeof planGate === 'function' && !planGate({ businessId: typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '' })) return;   // V127: the plan lock (plan.js)\n",   // V179: re-aimed.
-    to:   "function createSession(without) {\n",
+    from: "  // V168: the business the job is being made for decides (plan.js; 5A greys an ended one out).\n  if (typeof planGate === 'function' && !planGate({ businessId: typeof businessNewJobTarget === 'function' ? businessNewJobTarget() : '' })) return;   // V127: the plan lock (plan.js)\n",   // V179: re-aimed.
+    to:   "",
     why:  "the backstop for a new job (65b)",
   },
   {
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V196';",   // V196: re-aimed
+    from: "const WELCOME_VERSION = 'V197';",   // V197: re-aimed
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (138g)",
+    why:  "What's new is rolled on a feature release (143h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Phones haven’t changed.</li>",   // V196: re-aimed
+    from: "under another one.</li>",   // V197: re-aimed
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (138g)",
+    why:  "one line (143h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Planned jobs is a table, with nobody on it first and then the soonest",   // V194: re-aimed
+    from: "every job shows which one it&rsquo;s for",   // V197: re-aimed
     to:   "Better",
     why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Planned jobs is a table, with nobody on it first and then the soonest",   // V196: re-aimed
+    from: "click a client to see its sites beside it",   // V197: re-aimed
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Planned jobs is a table, with nobody on it first and then the soonest",
+    from: "low down with the last items you logged above them",
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v196';",   // V196: re-aimed
+    from: "const CACHE_VERSION = 'pat-v197';",   // V197: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (138g)",
+    why:  "a release needs its cache bump or phones never get it (143h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -11831,15 +11831,15 @@ const MUTATIONS = [
   {
     name: "M1670 (V149) Start doesn't read For:",
     file: "dispatch.js",
-    from: "    if ($('nf-business')) state.newForm.businessId = $('nf-business').value;   // V149 (1A)\n",
-    to:   "",
+    from: "  'nf-business': (arg) => { if (typeof businessForTap === 'function') businessForTap(arg); },\n",   // V197: re-aimed (For is buttons)
+    to:   "  'nf-business': () => {},\n",
     why:  "the box shows one business, the job gets another (88b)",
   },
   {
     name: "M1671 (V149) a change to For: isn't kept",
-    file: "dispatch.js",
-    from: "    state.newForm.businessId = v;\n    // V176 (4A)",   // V176: re-aimed (88b).
-    to:   "    // V176 (4A)",
+    file: "business.js",
+    from: "  state.newForm.businessId = id;\n  if (state.newFormError",   // V197: re-aimed (For is buttons)
+    to:   "  if (state.newFormError",
     why:  "a repaint (a suggestion tap) resets the choice (88b)",
   },
   {
@@ -15053,8 +15053,8 @@ const MUTATIONS = [
   {
     name: "M2129 (V168) New job doesn't grey an ended business",
     file: "business.js",
-    from: "        ${list.map(b => `<option value=\"${escapeHTML(b.id)}\"${b.id === pick ? ' selected' : ''}${grey.has(b.id) ? ' disabled' : ''}>",
-    to:   "        ${list.map(b => `<option value=\"${escapeHTML(b.id)}\"${b.id === pick ? ' selected' : ''}>",
+    from: "${grey.has(b.id) ? ' disabled' : ''}>${escapeHTML(businessTagName(b))}",   // V197: re-aimed (For is buttons)
+    to:   ">${escapeHTML(businessTagName(b))}",
     why:  "5A: an ended business is greyed out (108b)",
   },
   {
@@ -17173,8 +17173,8 @@ const MUTATIONS = [
   {
     name: "M2431 (V175) the export badge leaves the tag line",
     file: "render-core.js",
-    from: "[lockTag, exportBadge].filter(Boolean)",
-    to:   "[lockTag].filter(Boolean)",
+    from: "[bizTag, lockTag, exportBadge].filter(Boolean)",
+    to:   "[bizTag, lockTag].filter(Boolean)",
     why:  "V175 \u2014 R86 1B: the export status is one of the tags (117b)",
   },
   {
@@ -17545,16 +17545,16 @@ const MUTATIONS = [
   },
   {
     name: "M2485 (V176) the words don't follow For:",
-    file: "dispatch.js",
-    from: "    if (typeof placesFormRefresh === 'function') placesFormRefresh();\n",
+    file: "business.js",
+    from: "  if (typeof placesFormRefresh === 'function') placesFormRefresh();\n",   // V197: re-aimed (For is buttons)
     to:   "",
     why:  "V176 \u2014 R87 (120a)",
   },
   {
     name: "M2486 (V176) the old business's suggestions stay up",
-    file: "dispatch.js",
-    from: "    state.nfSuggestions = []; state.showNfSuggestions = false;\n    if (typeof placesFormRefresh",
-    to:   "    if (typeof placesFormRefresh",
+    file: "business.js",
+    from: "  state.nfSuggestions = []; state.showNfSuggestions = false;\n  if (typeof placesFormRefresh",   // V197: re-aimed (For is buttons)
+    to:   "  if (typeof placesFormRefresh",
     why:  "V176 \u2014 R87 (120a)",
   },
   {
@@ -24263,7 +24263,7 @@ const MUTATIONS = [
     file: "office.js",
     from: "      state.jobsTab = 'cloud';\n      if (officeMay('today'))",   // V193: re-aimed
     to:   "      state.jobsTab = 'phone';\n      if (officeMay('today'))",
-    why:  "V192 — R101 (138g)",
+    why:  "V192 — R101 (143h)",
   },
   {
     name: "M3444 (V192) every repaint goes back to the business's jobs",
@@ -25048,28 +25048,28 @@ const MUTATIONS = [
     file: "sw.js",
     from: "  './today.js',          // V193\n",
     to:   "",
-    why:  "V193 — R101 (138g)",
+    why:  "V193 — R101 (143h)",
   },
   {
     name: "M3556 (V193) a tap throws without today.js",
     file: "dispatch.js",
     from: "  'today-row': (arg) => { if (typeof todayRow === 'function') todayRow(arg); },",
     to:   "  'today-row': (arg) => { todayRow(arg); },",
-    why:  "V193 — R101 (138g)",
+    why:  "V193 — R101 (143h)",
   },
   {
     name: "M3557 (V193) the schema and the file part ways",
     file: "supabase/schema.sql",
     from: "-- \"Today\" is the day in the UK.",
     to:   "-- \"Today\" is the day in Paris.",
-    why:  "V193 — R101 (138g)",
+    why:  "V193 — R101 (143h)",
   },
   {
     name: "M3558 (V193) anyone may read the counts",
     file: "supabase/v193-today.sql",
     from: "declare d date; a text; since text; mon text; out_ jsonb;\nbegin\n  perform public._today_gate(o);\n",
     to:   "declare d date; a text; since text; mon text; out_ jsonb;\nbegin\n",
-    why:  "V193 — R101 (138g)",
+    why:  "V193 — R101 (143h)",
   },
   // ---- V194 (R101): the office's other pages, wide. Group 139 + M3559–M3623. ----
   {
@@ -26306,6 +26306,574 @@ const MUTATIONS = [
     from: "'fill=' + ",
     to:   "'' + ",
     why:  "V196 — R102 (142g)",
+  },
+  // ---- V197 (R103): which business a job is for. Group 143 + M3735–M3815. ----
+  {
+    name: "M3735 (V197) a blank name is Your business again",
+    file: "business.js",
+    from: "(b && String(b.name || '').trim()) || 'Unnamed business'",
+    to:   "(b && String(b.name || '').trim()) || businessLabel(b)",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3736 (V197) the name goes in unescaped",
+    file: "business.js",
+    from: "\">${escapeHTML(businessTagName(b))}</span>`;\n}\nfunction businessJobTagHTML",
+    to:   "\">${businessTagName(b)}</span>`;\n}\nfunction businessJobTagHTML",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3737 (V197) one business gets tags too",
+    file: "business.js",
+    from: "if (!b || list.length < 2) return '';",
+    to:   "if (!b) return '';",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3738 (V197) a firm's engineer sees every job marked",
+    file: "business.js",
+    from: "  if (businessAside() && businessHoldable().length < 2 && !businessIsAside(b)) return '';\n",
+    to:   "",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3739 (V197) two firms' engineer sees none marked",
+    file: "business.js",
+    from: "businessAside() && businessHoldable().length < 2 && !b",
+    to:   "businessAside() && !b",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3740 (V197) the example job is marked",
+    file: "business.js",
+    from: "(!sess || sess[DEMO_SESSION_FLAG] || (typeof _tut",
+    to:   "(!sess || (typeof _tut",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3741 (V197) a tutorial is marked",
+    file: "business.js",
+    from: " || (typeof _tut !== 'undefined' && _tut)) ? '' : businessTagHTML",
+    to:   ") ? '' : businessTagHTML",
+    why:  "V197 — R103 (143a)",
+  },
+  {
+    name: "M3742 (V197) a kept colour that isn't one is used",
+    file: "business.js",
+    from: " && BIZ_COLOURS.indexOf(kept[b.id]) !== -1) out",
+    to:   ") out",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3743 (V197) two businesses given the same colour",
+    file: "business.js",
+    from: "BIZ_COLOURS.find(c => used.indexOf(c) === -1) || ",
+    to:   "",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3744 (V197) more businesses than colours get none",
+    file: "business.js",
+    from: " || BIZ_COLOURS[i % BIZ_COLOURS.length];",
+    to:   ";",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3745 (V197) garbage breaks the colours",
+    file: "business.js",
+    from: "_storePlainObject(raw) ? raw : {}, out",
+    to:   "raw, out",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3746 (V197) colours aren't written down when the list is read",
+    file: "business.js",
+    from: "  businessColoursSettle();   // V197\n",
+    to:   "",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3747 (V197) a colour there isn't can be picked",
+    file: "business.js",
+    from: "if (BIZ_COLOURS.indexOf(colour) === -1 || !",
+    to:   "if (!",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3748 (V197) a colour kept for a business that isn't yours",
+    file: "business.js",
+    from: " || !businessList().some(b => b.id === id)) return;\n  if (!_biz",
+    to:   ") return;\n  if (!_biz",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3749 (V197) a pick loses the others' colours",
+    file: "business.js",
+    from: "Object.assign(businessColours(), { [id]: colour })",
+    to:   "{ [id]: colour }",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3750 (V197) storage full isn't said",
+    file: "business.js",
+    from: "showToast('The colour couldn’t be saved. This phone’s storage is full.')",
+    to:   "void 0",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3751 (V197) the colour picked isn't shown",
+    file: "business.js",
+    from: "aria-pressed=\"${now[b.id] === c ? 'true' : 'false'}\"",
+    to:   "aria-pressed=\"false\"",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3752 (V197) the colours aren't in Settings",
+    file: "render-settings.js",
+    from: "      ${typeof businessColoursHTML === 'function' ? businessColoursHTML() : ''}\n",
+    to:   "",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3753 (V197) a colour tap does nothing",
+    file: "dispatch.js",
+    from: "if (typeof businessColourPick === 'function') businessColourPick(arg);",
+    to:   "",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3754 (V197) red is one of the colours",
+    file: "config.js",
+    from: "'pink', 'brown', 'grey'",
+    to:   "'pink', 'brown', 'red'",
+    why:  "V197 — R103 (143b)",
+  },
+  {
+    name: "M3755 (V197) the Jobs list doesn't say",
+    file: "render-core.js",
+    from: "[bizTag, lockTag, exportBadge]",
+    to:   "[lockTag, exportBadge]",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3756 (V197) the Overview doesn't say",
+    file: "render-review.js",
+    from: "      ${typeof businessJobLineHTML === 'function' ? businessJobLineHTML(sess) : ''}\n",
+    to:   "",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3757 (V197) Reports doesn't say",
+    file: "render-review.js",
+    from: "            ${biz ? `<div class=\"session-meta cloud-tags\">${biz}</div>` : ''}\n",
+    to:   "",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3758 (V197) the cloud list doesn't say",
+    file: "render-review.js",
+    from: "  if (j.org && typeof businessTagHTML === 'function') tags.push(businessTagHTML(j.org));",
+    to:   "  ",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3759 (V197) a look doesn't say",
+    file: "render-review.js",
+    from: "  if (biz) facts.push(`<li>For ${biz}</li>`);\n",
+    to:   "",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3760 (V197) a look at your own job doesn't say",
+    file: "render-review.js",
+    from: "look.org || look.jobOrg || r.org || ''",
+    to:   "look.org || look.jobOrg || ''",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3761 (V197) Jobs for you doesn't say",
+    file: "assign.js",
+    from: "cloud-tags\">${biz}${tag ?",
+    to:   "cloud-tags\">${tag ?",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3762 (V197) a job you've been given doesn't say when opened",
+    file: "assign.js",
+    from: "${biz ? `<div class=\"certs-fact\"><dt>For</dt><dd>${biz}</dd></div>` : ''}",
+    to:   "",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3763 (V197) a job that leaves the phone forgets its business",
+    file: "drift.js",
+    from: "(typeof businessOfJob === 'function') ? businessOfJob(s) : ''",
+    to:   "''",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3764 (V197) a damaged business is kept",
+    file: "drift.js",
+    from: "/^[0-9a-f-]{36}$/i.test(String(j.b || '')) ? String(j.b) : ''",
+    to:   "String(j.b || '')",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3765 (V197) an older one never learns its business",
+    file: "drift.js",
+    from: "{ b: orgs.get(j.id) || '' }",
+    to:   "{ b: '' }",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3766 (V197) …or learns it from another account's list",
+    file: "drift.js",
+    from: "cj && cj.ok && cj.uid === me ?",
+    to:   "cj && cj.ok ?",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3767 (V197) the last 30 days don't say",
+    file: "drift.js",
+    from: "cloud-tags\">${biz}${tag}</div>",
+    to:   "cloud-tags\">${tag}</div>",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3768 (V197) the look at one doesn't know",
+    file: "drift.js",
+    from: "locked: j.lk, org: j.b };",
+    to:   "locked: j.lk };",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3769 (V197) the office's table doesn't say",
+    file: "office.js",
+    from: "m.scope === 'mine' && st.allMine && r.org",
+    to:   "false && r.org",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3770 (V197) …or says it on every row",
+    file: "office.js",
+    from: "m.scope === 'mine' && st.allMine && r.org",
+    to:   "m.scope === 'mine' && r.org",
+    why:  "V197 — R103 (143c)",
+  },
+  {
+    name: "M3771 (V197) New job starts on the last one used again",
+    file: "business.js",
+    from: "(open.length || !list.length ? '' : businessForInitial())",
+    to:   "businessForInitial()",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3772 (V197) the only one open isn't pressed",
+    file: "business.js",
+    from: "can.length === 1 ? can[0].id : (",
+    to:   "(can.length === 1 && false) ? '' : (",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3773 (V197) an ended business counts as chosen",
+    file: "business.js",
+    from: "businessValidId(v) && can.some(b => b.id === v)",
+    to:   "businessValidId(v) && list.some(b => b.id === v)",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3774 (V197) a tutorial asks",
+    file: "business.js",
+    from: "  return !(typeof _tut !== 'undefined' && _tut) && businessNewJobChoices()",
+    to:   "  return businessNewJobChoices()",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3775 (V197) a tutorial shows For",
+    file: "business.js",
+    from: "  if ((typeof _tut !== 'undefined' && _tut) || !businessNewJobChoices().length) return '';",
+    to:   "  if (!businessNewJobChoices().length) return '';",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3776 (V197) the one pressed isn't shown",
+    file: "business.js",
+    from: "aria-pressed=\"${b.id === pick ? 'true' : 'false'}\"",
+    to:   "aria-pressed=\"false\"",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3777 (V197) a tap isn't painted",
+    file: "business.js",
+    from: "  if (box) box.innerHTML = _bizForInner();\n",
+    to:   "",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3778 (V197) a tap redraws the page",
+    file: "business.js",
+    from: "  if (box) box.innerHTML = _bizForInner();\n",
+    to:   "  render();\n",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3779 (V197) a business that isn't there can be chosen",
+    file: "business.js",
+    from: "  if (!businessNewJobChoices().some(b => b.id === id) || !state.newForm) return;",
+    to:   "  if (!state.newForm) return;",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3780 (V197) the message stays after choosing",
+    file: "business.js",
+    from: "  if (state.newFormError === NF_BIZ_ASK) state.newFormError = '';\n",
+    to:   "",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3781 (V197) the message isn't beside the buttons",
+    file: "business.js",
+    from: "${state.newFormError === NF_BIZ_ASK ? `",
+    to:   "${false ? `",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3782 (V197) the message shows twice",
+    file: "render-core.js",
+    from: "state.newFormError && !(typeof NF_BIZ_ASK === 'string' && state.newFormError === NF_BIZ_ASK) ?",
+    to:   "state.newFormError ?",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3783 (V197) Start doesn't wait for a business",
+    file: "session.js",
+    from: "if (typeof businessNewJobAsk === 'function' && businessNewJobAsk()) {",
+    to:   "if (false) {",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3784 (V197) the last business's sites are offered before one is chosen",
+    file: "places.js",
+    from: "_placesCan() && !businessNewJobAsk() ?",
+    to:   "_placesCan() ?",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3785 (V197) an update reloads over a business chosen",
+    file: "boot.js",
+    from: "  if (nf.businessId) return true;   // V197: a business chosen\n",
+    to:   "",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3786 (V197) Start a job here asks again",
+    file: "retests.js",
+    from: "  state.newForm.businessId = org;   // V197: the page's own business, chosen already\n",
+    to:   "",
+    why:  "V197 — R103 (143d)",
+  },
+  {
+    name: "M3787 (V197) the same site isn't said",
+    file: "session.js",
+    from: "  if (same) {\n    const nameOf",
+    to:   "  if (false) {\n    const nameOf",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3788 (V197) Start job asks for ever",
+    file: "session.js",
+    from: "onConfirm: () => createSession(without, true),",
+    to:   "onConfirm: () => createSession(without),",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3789 (V197) asked though both have a job there",
+    file: "business.js",
+    from: "    if (org === target) return null;\n",
+    to:   "",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3790 (V197) capitals and spacing hide it",
+    file: "business.js",
+    from: ".toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim()",
+    to:   "",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3791 (V197) another client's site counts",
+    file: "business.js",
+    from: "if (p.s !== want.s || (p.c && want.c && p.c !== want.c)) continue;",
+    to:   "if (p.s !== want.s) continue;",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3792 (V197) a job with no client typed never matches",
+    file: "business.js",
+    from: "(p.c && want.c && p.c !== want.c)",
+    to:   "(p.c !== want.c)",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3793 (V197) nothing typed matches everything",
+    file: "business.js",
+    from: "  if (!want.s) return null;\n",
+    to:   "",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3794 (V197) the example job counts",
+    file: "business.js",
+    from: "if (s && !s[DEMO_SESSION_FLAG]) rows.push([businessOfJob(s), s.site]);",
+    to:   "if (s) rows.push([businessOfJob(s), s.site]);",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3795 (V197) the cloud list isn't looked at",
+    file: "business.js",
+    from: "for (const j of cj.jobs) rows.push([j.org, j.site]);",
+    to:   ";",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3796 (V197) another account's list is looked at",
+    file: "business.js",
+    from: "cj && cj.ok && cj.uid && cj.uid === _bizUid()",
+    to:   "cj && cj.ok",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3797 (V197) the last 30 days aren't looked at",
+    file: "business.js",
+    from: "for (const j of driftShown()) rows.push([j.b, j.t]);",
+    to:   ";",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3798 (V197) Jobs for you isn't looked at",
+    file: "business.js",
+    from: "for (const r of assignMine()) rows.push([r.o, composeSiteSnapshot(r.c, r.s)]);",
+    to:   ";",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3799 (V197) a business you've left is named",
+    file: "business.js",
+    from: "if (!hit && businessList().some(b => b.id === org)) hit",
+    to:   "if (!hit) hit",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3800 (V197) asked with one business",
+    file: "business.js",
+    from: "  if (!businessNewJobChoices().length) return null;\n",
+    to:   "",
+    why:  "V197 — R103 (143e)",
+  },
+  {
+    name: "M3801 (V197) the filter does nothing",
+    file: "session.js",
+    from: "  if (forBiz && businessOfJob(s) !== forBiz) return false;\n",
+    to:   "",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3802 (V197) a filtered list doesn't say how many",
+    file: "render-core.js",
+    from: " || !!(typeof businessJobFilter === 'function' && businessJobFilter()));",
+    to:   ");",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3803 (V197) the filter isn't offered",
+    file: "render-core.js",
+    from: "${typeof businessJobFilterHTML === 'function' ? businessJobFilterHTML() : ''}",
+    to:   "",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3804 (V197) stuck on a business that has gone",
+    file: "business.js",
+    from: "  return list.some(b => b.id === state.bizFilter) ? state.bizFilter : '';",
+    to:   "  return state.bizFilter === 'all' ? '' : state.bizFilter;",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3805 (V197) the one picked isn't shown",
+    file: "business.js",
+    from: "${b.id === on ? ' selected' : ''}>${escapeHTML(businessTagName(b))}</option>",
+    to:   ">${escapeHTML(businessTagName(b))}</option>",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3806 (V197) picking one isn't kept",
+    file: "dispatch.js",
+    from: "state.bizFilter = v; refresh",
+    to:   "refresh",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3807 (V197) Show all jobs leaves it on",
+    file: "dispatch.js",
+    from: "    state.bizFilter = 'all';   // V197\n",
+    to:   "",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3808 (V197) the not-exported line hides some",
+    file: "session.js",
+    from: "  state.bizFilter = 'all';   // V197: the count was of every business's\n",
+    to:   "",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3809 (V197) a reminder hides some",
+    file: "session.js",
+    from: "  state.sessionsSearchQuery = '';\n  state.bizFilter = 'all';   // V197\n",
+    to:   "  state.sessionsSearchQuery = '';\n",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3810 (V197) the last 30 days ignore it",
+    file: "drift.js",
+    from: "!forBiz || !j.b || j.b === forBiz",
+    to:   "true",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3811 (V197) one it can't place is hidden",
+    file: "drift.js",
+    from: "!forBiz || !j.b || j.b === forBiz",
+    to:   "!forBiz || j.b === forBiz",
+    why:  "V197 — R103 (143f)",
+  },
+  {
+    name: "M3812 (V197) the testing screen names it",
+    file: "render-core.js",
+    from: "aria-level=\"1\" tabindex=\"-1\">${escapeHTML(sess.site || sess.name)}</div>",
+    to:   "aria-level=\"1\" tabindex=\"-1\">${escapeHTML(sess.site || sess.name)}${businessJobTagHTML(sess)}</div>",
+    why:  "V197 — R103 (143g)",
+  },
+  {
+    name: "M3813 (V197) a colour has no dark version",
+    file: "styles.css",
+    from: ".theme-force-dark .biz-c-cyan {",
+    to:   ".theme-force-dark .biz-c-cyanx {",
+    why:  "V197 — R103 (143g)",
+  },
+  {
+    name: "M3814 (V197) colours stay for the next account",
+    file: "reset.js",
+    from: "'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY',",
+    to:   "'THEME_KEY', 'TEXT_SIZE_KEY', 'BIZ_COLOUR_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY',",
+    why:  "V197 — R103 (143h)",
+  },
+  {
+    name: "M3815 (V197) the bubble comes back",
+    file: "styles.css",
+    from: ".biz-tag { color: var(--bz);",
+    to:   ".biz-tag { border: 1px solid var(--bz); color: var(--bz);",
+    why:  "V197 — R103 (143g)",
   },
 ];
 

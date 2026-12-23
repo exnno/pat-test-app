@@ -80,7 +80,10 @@ function withSession(app, o = {}) {
   st.newForm.name     = o.name ?? '';
   st.newForm.prefix   = o.prefix ?? '';
   st.newForm.startNo  = o.startNo ?? '';
-  app.fn('createSession')();
+  // V197: in two or more businesses New job waits for one to be chosen — the one it used to start on,
+  // already asked about the same site under another.
+  app.run("typeof businessNewJobAsk === 'function' && businessNewJobAsk() && (state.newForm.businessId = businessForInitial())");
+  app.fn('createSession')(undefined, true);
   return app.fn('activeSession')();
 }
 
