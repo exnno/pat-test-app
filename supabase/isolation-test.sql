@@ -9,6 +9,10 @@
 -- email addresses on the next two lines → Run. Every row of the result must
 -- say PASS. Any FAIL: do not promote, and bring the output to the next chat.
 --
+-- V198: CHECK 52a NEEDS supabase/v198-people.sql RUN FIRST (52a names it if not). B outside
+-- A's business, then an Engineer there, can't read its people's work; made Office, B can; then
+-- B's place is put back.
+--
 -- V188: CHECK 51a NEEDS supabase/v188-place-details.sql RUN FIRST (51a names it if not). B
 -- outside A's business can't set a contact on A's list; B made an Engineer sets a site's contact
 -- but not a client's, and not Regular or its period. The places it adds are taken off again.
@@ -2566,6 +2570,43 @@ begin
       if public.member_role(own_a, b) is distinct from m185.role then c185 := c185 || ' not put back'; end if;
       res := res || array['49a|only the Owner, a Team leader or the Office give out jobs; an engineer sees their own|'
         || case when c185 = '' then 'PASS|' else 'FAIL|' || c185 end];
+    end if;
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+
+  -- ------------------------------------------------- V198: the People page (52a)
+  if to_regprocedure('public.people_summary(uuid, text)') is null then
+    res := res || array['52a|only the Owner, a Team leader or the Office see people''s work|FAIL|run supabase/v198-people.sql first'];
+  else
+    c188 := '';
+    select m.org_id into own_a from public.memberships m where m.user_id = a and m.role = 'owner' order by m.created_at limit 1;
+    if own_a is null then
+      res := res || array['52a|only the Owner, a Team leader or the Office see people''s work|INCONCLUSIVE|A needs a business'];
+    else
+      select * into m188 from public.memberships where org_id = own_a and user_id = b;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      perform set_config('request.jwt.claims', json_build_object('sub', b::text, 'role', 'authenticated')::text, true);
+      for i in 1..3 loop
+        if i > 1 then
+          delete from public.memberships where org_id = own_a and user_id = b;
+          insert into public.memberships (org_id, user_id, role, name) values (own_a, b, case i when 2 then 'engineer' else 'office' end, 'iso B');
+        end if;
+        execute 'set local role authenticated';
+        begin
+          k := jsonb_array_length(public.people_summary(own_a) -> 'people');
+          if i < 3 then c188 := c188 || ' people read as ' || i; elsif k < 2 then c188 := c188 || ' the Office saw ' || k; end if;
+        exception when others then if i = 3 or sqlerrm <> 'patgo_people_role' then c188 := c188 || ' ' || sqlerrm; end if; end;
+        begin
+          perform public.people_jobs(own_a, a);
+          if i < 3 then c188 := c188 || ' jobs read as ' || i; end if;
+        exception when others then if i = 3 or sqlerrm <> 'patgo_people_role' then c188 := c188 || ' ' || sqlerrm; end if; end;
+        execute 'reset role';
+      end loop;
+      delete from public.memberships where org_id = own_a and user_id = b;
+      if m188.org_id is not null then insert into public.memberships select (m188).*; end if;
+      if public.member_role(own_a, b) is distinct from m188.role then c188 := c188 || ' not put back'; end if;
+      res := res || array['52a|only the Owner, a Team leader or the Office see people''s work|'
+        || case when c188 = '' then 'PASS|' else 'FAIL|' || c188 end];
     end if;
   end if;
   perform set_config('request.jwt.claims', '', true);
