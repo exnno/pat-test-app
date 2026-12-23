@@ -202,7 +202,11 @@ module.exports = async function () {
   await t.group('11h — the CSS actually reads every property that is published', () => {
     // Publishing a property nothing consumes is a silent no-op, and the JS half
     // of this release cannot detect it. This is the seam.
-    t.includes(css, 'bottom: var(--kb-inset, 0px)', 'the shell is anchored by --kb-inset');
+    // V195: read the shell's OWN rule. The pop-ups' rule (V195) names --kb-inset as well, so looking
+    // anywhere in the file would pass with the phone's sheets cut off from it (M93).
+    const shellAt = css.indexOf('\n.fail-sheet, .bulk-sheet {'), shell = css.slice(shellAt, css.indexOf('}', shellAt));
+    t.ok(shellAt > 0, 'the shell rule was found');
+    t.includes(shell, 'bottom: var(--kb-inset, 0px)', 'the shell is anchored by --kb-inset');
     t.includes(css, 'max-height: var(--sheet-max, 85dvh)', 'the shell cap reads --sheet-max');
     t.includes(css, 'var(--sheet-pad,', 'the shell padding reads --sheet-pad');
     t.includes(css, 'max-height: var(--sheet-max, 88vh)', 'the bug sheet cap participates');

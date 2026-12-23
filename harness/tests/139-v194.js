@@ -6,7 +6,7 @@
      139d  Certificates: the table, what each says, the open one beside it and what opens over it.
      139e  Recently deleted: the table, one business at a time, its buttons.
      139f  Cloud storage: a business's (look only, the job beside it) and your own (Select, Photos).
-     139g  release V194: What's new, About, cache; no SQL, no new script; without office.js.
+     139g  V194's About line; no SQL; without office.js (V195: the release checks -> 140g).
    ⚠ CANNOT PROVE: how it looks, or that a box keeps its cursor through a repaint. Real Chrome did
    both, 1440 to 700 wide, light and dark, Standard and Larger text. */
 'use strict';
@@ -202,12 +202,8 @@ module.exports = async function () {
     tap(solo, 'cs-select-toggle'); t.includes(html(solo), 'data-action="cs-tap"', 'ticking uses the cards'); t.excludes(html(solo), 'cs-figs', '…as before');
   });
 
-  await t.group('139g — release V194: What’s new, About, cache; no SQL, no new script; without office.js', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V194V194', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const sw = read('sw.js'), help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.includes(sw, "const CACHE_VERSION = 'pat-v194';", 'cache key pat-v194');
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>More room on a computer.</strong>', '…this one'); t.includes(copy, 'Phones and the testing screen haven’t changed.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V194', 'V193', 'V192']), 'About: three versions'); t.includes(help, 'Planned jobs is a table, with nobody on it first and then the soonest', 'About: V194’s line');
+  await t.group('139g — V194: its About line; no SQL; without office.js (V195: the release checks → 140g)', async () => {
+    t.includes(read('render-help.js'), 'Planned jobs is a table, with nobody on it first and then the soonest', 'About: V194’s line');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter(f => /^v194/.test(f)).length, 0, 'no SQL');
 
     const srv = world(PLANS(), TEAM), app = await dev(1440, 900, TEAM, srv);
@@ -217,3 +213,4 @@ module.exports = async function () {
     t.eq(app.run("(() => { try { ACTIONS['office-dock-close'](); ACTIONS['bin-others'](); for (const v of ['certificates', 'recentlyDeleted', 'cloudStorage', 'retests']) { state.view = v; render(); } return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…every page still opens');
   });
 };
+module.exports.kit = { biz, TEAM, BOTH, SOLO, world, dev, area, size, el, asks, sheets };   // V195: group 140

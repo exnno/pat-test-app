@@ -136,7 +136,7 @@ module.exports = async function () {
     t.deepEq(at('clients'), ['settingsClients', 'clients'], 'Clients and sites'); t.deepEq(at('people'), ['cloudBusiness', 'people'], 'People');
     app.run(`kitBusinesses = () => [{ id: '${BIG}' }]`);
     t.deepEq(at('settings'), ['settings', 'settings'], 'Settings'); t.deepEq(at('rules'), ['businessRules', 'rules'], 'Rules and setup opens on Rules');
-    t.includes(html(app), 'class="office-tabs"', '…with its tabs'); tap(app, 'office-setup', 'kit'); t.eq(app.state().view, 'businessKit', '…to Quick Pick');
+    t.includes(html(app), 'class="office-tabs"', '…with its tabs'); tap(app, 'office-setup', 'qp'); t.eq(app.state().view, 'businessKit', '…to Quick Pick');
     t.deepEq(at('jobs'), ['sessions', 'jobs'], 'Jobs'); t.excludes(html(app), 'office-tabs', '…no tabs there');
 
     // unsaved changes ask first
@@ -262,6 +262,6 @@ module.exports = async function () {
     t.includes(read('sw.js'), "  './office.js',", 'office.js precached');
     t.ok(at('office.js') > at('retests.js') && at('office.js') < at('dispatch.js'), 'loaded after retests.js, before dispatch.js');
     t.includes(read('boot.js'), 'officeWatch()', 'boot listens for a changed window');
-    t.includes(help, 'A layout for running the business on a computer, or a tablet on its side', 'About: V192’s line');
+    t.excludes(help, 'A layout for running the business on a computer, or a tablet on its side', 'About: V192’s line rolled off (V195)');
   });
 };
