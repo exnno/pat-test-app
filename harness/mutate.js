@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v195';",   // V195: re-aimed
+    from: "const CACHE_VERSION = 'pat-v195-1';",   // V195: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (138g)",
   },
@@ -25891,6 +25891,84 @@ const MUTATIONS = [
     from: "@media (min-width: 700px) {\n  body.office-wide-on .bulk-sheet,",
     to:   "@media (min-width: 0px) {\n  body.office-wide-on .bulk-sheet,",
     why:  "V195 — R101 (140a)",
+  },
+  // ---- V195.1: a banner or sheet already showing slides in once. Group 141 + M3676–M3686. ----
+  {
+    name: "M3676 (V195.1) a rebuilt sheet slides in again",
+    file: "render-core.js",
+    from: "      if (at !== undefined) el.style.animationDelay = Math.min(0, at - now) + 'ms';",
+    to:   "      ;",
+    why:  "V195.1 — jitter (141a)",
+  },
+  {
+    name: "M3677 (V195.1) counted from the last redraw",
+    file: "render-core.js",
+    from: "seen[key] = at === undefined ? now : at;",
+    to:   "seen[key] = now;",
+    why:  "V195.1 — jitter (141a)",
+  },
+  {
+    name: "M3678 (V195.1) a sheet shut and opened again doesn't slide",
+    file: "render-core.js",
+    from: "    _overlayShown = seen;",
+    to:   "    Object.assign(_overlayShown, seen);",
+    why:  "V195.1 — jitter (141a)",
+  },
+  {
+    name: "M3679 (V195.1) a new sheet takes the last one's place",
+    file: "render-core.js",
+    from: "'sheet ' + (el.id || el.getAttribute('aria-label') || cls)",
+    to:   "'sheet '",
+    why:  "V195.1 — jitter (141b)",
+  },
+  {
+    name: "M3680 (V195.1) the darkness flashes between two sheets",
+    file: "render-core.js",
+    from: "'back' + (backs++)",
+    to:   "'back' + (backs++) + el.id",
+    why:  "V195.1 — jitter (141b)",
+  },
+  {
+    name: "M3681 (V195.1) two backdrops share one",
+    file: "render-core.js",
+    from: "'back' + (backs++)",
+    to:   "'back'",
+    why:  "V195.1 — jitter (141b)",
+  },
+  {
+    name: "M3682 (V195.1) a clock put back holds a sheet off the screen",
+    file: "render-core.js",
+    from: "Math.min(0, at - now)",
+    to:   "(at - now)",
+    why:  "V195.1 — jitter (141b)",
+  },
+  {
+    name: "M3683 (V195.1) it can break a redraw",
+    file: "render-core.js",
+    from: "  } catch (e) { _overlayShown = {}; }",
+    to:   "  } catch (e) { throw e; }",
+    why:  "V195.1 — jitter (141b)",
+  },
+  {
+    name: "M3684 (V195.1) the banner goes after every item",
+    file: "render-core.js",
+    from: "app.innerHTML = updateBannerHTML() + renderEntry();",
+    to:   "app.innerHTML = renderEntry();",
+    why:  "V195.1 — jitter (141c)",
+  },
+  {
+    name: "M3685 (V195.1) the full redraw doesn't ask",
+    file: "render-core.js",
+    from: "  app.innerHTML = finalHTML;\n  overlaysCarryOn(app);",
+    to:   "  app.innerHTML = finalHTML;",
+    why:  "V195.1 — jitter (141c)",
+  },
+  {
+    name: "M3686 (V195.1) the wall doesn't ask",
+    file: "render-core.js",
+    from: "    app.innerHTML = wallHTML;\n    overlaysCarryOn(app);",
+    to:   "    app.innerHTML = wallHTML;",
+    why:  "V195.1 — jitter (141c)",
   },
 ];
 
