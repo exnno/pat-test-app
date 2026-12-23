@@ -159,7 +159,7 @@ module.exports = async function () {
   await t.group('140g — release V195: What’s new, About, cache; no SQL, no new script; the device’s word; without office.js', async () => {
     t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V195V195', 'APP_VERSION, and What’s new rolled (a feature release)');
     const sw = read('sw.js'), help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.includes(sw, "const CACHE_VERSION = 'pat-v195';", 'cache key pat-v195');
+    t.includes(sw, "const CACHE_VERSION = 'pat-v195-1';", 'cache key pat-v195-1');
     t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>The office, finished on a computer.</strong>', '…this one'); t.includes(copy, 'Phones and the testing screen haven’t changed.</li>', '…to its end');
     t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map(x => x.slice(11, 15))), J(['V195', 'V194', 'V193']), 'About: three versions'); t.includes(help, 'click a client to see its sites beside it', 'About: V195’s line');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter(f => /^v195/.test(f)).length, 0, 'no SQL');
