@@ -89,6 +89,7 @@ const bizOf = (app, id) => app.run(`(state.sessions.find(s => s.id === '${id}') 
 function newJob(app, site) {
   app.run(`state.newForm = { name: '', site: '${site}', engineer: 'A', prefix: '', startNo: '1', show: true, clientId: '', siteId: '' };`);
   const form = page(app, 'sessions');
+  app.run('businessNewJobAsk() && businessForTap(businessForInitial())');   // V197
   app.run('createSession()'); app.stop();
   const s = app.run('JSON.stringify(activeSession() || null)');
   return { form, s: JSON.parse(s) };
@@ -133,7 +134,7 @@ module.exports = async function run() {
     // Paying: as before.
     const c = await phone(LIST('active'));
     r = newJob(c, 'N3');
-    t.ok(r.form.includes('id="nf-business"') && r.form.includes('One Ltd</option>') && r.form.includes('Big Co (Engineer)</option>'), 'paying for their own: For, with both');
+    t.ok(r.form.includes('id="nf-business"') && r.form.includes('>One Ltd</button>') && r.form.includes('>Big Co</button>'), 'paying for their own: For, with both');
     // Office elsewhere, own on trial: as before.
     const d = await phone(LIST('trial', { big: { role: 'office', def: false }, one: { def: true } }));
     r = newJob(d, 'N4');

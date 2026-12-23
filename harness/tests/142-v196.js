@@ -6,7 +6,7 @@
      142d  the screen's parts keep the phone's order; D's last items, safe text.
      142e  its settings: only where there is room; saved, read back, garbage; not in a backup; kept on a handover.
      142f  the styles never reach a phone.
-     142g  release V196: What's new, About, cache; no SQL, no new script.
+     142g  its About line; no SQL (V197: the release checks -> 143h).
    ⚠ CANNOT PROVE: how it looks or that it fits. Real Chrome did: 14 sizes from 960x600 to 1920x950, four layouts,
    Standard and Larger text; five phone sizes pixel for pixel the same as V195.1. */
 'use strict';
@@ -105,7 +105,7 @@ module.exports = async function run() {
     const full = testing(1180, 820); full.run("showToast = (m) => { said = m; }; localStorage.setItem = () => { throw new Error('full'); }; ACTIONS['tablet-layout']('a')"); t.includes(full.run('said'), 'couldn’t be saved', 'storage full: said'); t.eq(full.state().tablet.lay, 'a', '…and used until PATGo is closed');
   });
   await t.group('142f — V196: the styles never reach a phone', async () => {
-    const css = read('styles.css'), block = css.slice(css.indexOf('@@ V196')).replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = read('styles.css'), block = css.slice(css.indexOf('@@ V196'), css.indexOf('/* ================= @@ V197')).replace(/\/\*[\s\S]*?\*\//g, '');
     const sels = (block.slice(block.indexOf('*/') + 2).match(/[^{}]+(?=\{)/g) || []).join(',').split(',').map((x) => x.trim()).filter(Boolean);
     t.ok(sels.length > 60, 'the block was read');
     t.deepEq(sels.filter((x) => !/^body\.en-(fill|up|side)/.test(x) && !/^\.tab-/.test(x)), ['.en-last'], 'all but one wait for a class a phone never gets');
@@ -113,12 +113,8 @@ module.exports = async function run() {
     t.includes(block, 'body.en-fill #app { min-height:', 'a least height, so more on it scrolls');
     t.ok(/body\.en-side\.en-hand-l \.en-cols \{[^}]*"act form"/.test(block), 'left-handed: the halves swap'); t.ok(/en-c\.en-hand-l \.en-cols \{[^}]*"type det" "type more" "act act"/.test(block), '…and in the first layout');
   });
-  await t.group('142g — release V196: What’s new, About, cache; no SQL, no new script', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V196V196', 'APP_VERSION, and What’s new rolled (a feature release)');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v196';", 'cache key pat-v196');
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>A testing screen that fills a tablet.</strong>', '…this one'); t.includes(copy, 'Phones haven’t changed.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V196', 'V195', 'V194']), 'About: three versions'); t.includes(help, 'low down with the last items you logged above them', 'About: V196’s line');
+  await t.group('142g — V196: its About line; no SQL (V197: the release checks → 143h)', async () => {
+    t.includes(read('render-help.js'), 'low down with the last items you logged above them', 'About: V196’s line');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v196/.test(f)).length, 0, 'no SQL');
     t.includes(read('bugreport.js'), "'fill='", 'a bug report says which layout');
   });

@@ -322,9 +322,9 @@ module.exports = async function () {
     app.run("ACTIONS['new-session']()");
     t.eq(sheets(app).length, 0, 'New job opens (the team is open)');
     const h = html(app);
-    t.includes(h, `<option value="${OWN}" disabled>Your business — plan ended</option>`, 'the own business greyed out, said why');
-    t.includes(h, `<option value="${TEAM}" selected>Acme Testing Ltd (Engineer)</option>`, '…the team picked');
-    t.includes(h, 'id="nf-business-shut">Your business — its plan has ended, so new jobs can’t start there until it’s renewed.</p>', '…and one line');
+    t.includes(h, `aria-pressed="false" disabled>Unnamed business — plan ended</button>`, 'the own business greyed out, said why');
+    t.includes(h, `data-arg="${TEAM}" aria-pressed="true">Acme Testing Ltd</button>`, '…the team picked');
+    t.includes(h, 'id="nf-business-shut">Unnamed business — its plan has ended, so new jobs can’t start there until it’s renewed.</p>', '…and one line');
     t.eq(app.fn('businessNewJobTarget')(), TEAM, 'the target: the team');
     app.state().newForm.businessId = OWN;   // a stale pick
     t.eq(app.fn('businessForInitial')(), TEAM, 'never an ended one first');
@@ -353,7 +353,7 @@ module.exports = async function () {
     app.state().newForm.show = true;
     app.fn('render')();
     t.includes(html(app), 'id="nf-business"', 'set-up: New job on screen');
-    t.excludes(html(app), '— plan ended</option>', 'all ended: nothing greyed — Start explains');
+    t.excludes(html(app), '— plan ended</button>', 'all ended: nothing greyed — Start explains');
     // One business only: no For list at all (as before).
     setPlans(app, { [OWN]: ACTIVE() }, { list: [{ id: OWN, role: 'owner', def: true, n: 1 }] });
     app.fn('render')();

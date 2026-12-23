@@ -203,7 +203,7 @@ module.exports = async function () {
   });
 
   await t.group('139g — V194: its About line; no SQL; without office.js (V195: the release checks → 140g)', async () => {
-    t.includes(read('render-help.js'), 'Planned jobs is a table, with nobody on it first and then the soonest', 'About: V194’s line');
+    // V197: V194's About line rolled off.
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter(f => /^v194/.test(f)).length, 0, 'no SQL');
 
     const srv = world(PLANS(), TEAM), app = await dev(1440, 900, TEAM, srv);

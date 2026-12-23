@@ -165,8 +165,10 @@ function newJob(app, o = {}) {
   const set = (id, v) => { const el = d.getElementById(id); if (el) el.value = v; };
   set('nf-client', o.client || 'Client Ltd'); set('nf-site', o.site || 'Unit 1');
   set('nf-engineer', 'Pat'); set('nf-name', ''); set('nf-prefix', ''); set('nf-start', '1');
-  if (o.business !== undefined) set('nf-business', o.business);
+  if (o.business !== undefined) tap(app, 'nf-business', o.business);   // V197: a button each
+  else app.run("typeof businessNewJobAsk === 'function' && businessNewJobAsk() && businessForTap(businessForInitial())");
   tap(app, 'nf-submit');
+  { const y = d.getElementById('confirm-sheet-yes'); if (y) y.click(); }   // V197 (6A): the same site under another
   return app.fn('activeSession')();
 }
 
@@ -238,31 +240,30 @@ module.exports = async function () {
     app.state().welcomeSeen = true;
     tap(app, 'new-session');
     const h = html(app);
-    t.includes(h, '<label class="label" for="nf-business">For</label>', 'two businesses: For: is drawn');
-    t.includes(h, 'data-change-action="nf-business"', '…wired as a change, no repaint');
-    t.includes(h, `<option value="${OWN}" selected>Your business</option>`, '…starting on your own (unnamed, yours: "Your business")');
-    t.includes(h, `<option value="${TEAM}">Acme Testing Ltd (Engineer)</option>`, '…the team with your role in it');
+    t.includes(h, 'id="nf-business" role="group"', 'two businesses: For: is drawn');
+    t.includes(h, 'data-action="nf-business"', '…wired');
+    t.includes(h, `data-arg="${OWN}" aria-pressed="false">Unnamed business</button>`, '…neither chosen (V197 5A); never "Your business"');
+    t.includes(h, `data-arg="${TEAM}" aria-pressed="false">Acme Testing Ltd</button>`, '…the team by its name');
     t.ok(h.indexOf('id="nf-business"') < h.indexOf('id="nf-client"'), '…above Client');
 
     // A change, as the browser sends it, survives a repaint.
-    choose(app, 'nf-business', TEAM);
+    tap(app, 'nf-business', TEAM);
     app.fn('render')();
-    t.includes(html(app), `<option value="${TEAM}" selected>`, 'the choice survives a repaint');
+    t.includes(html(app), `data-arg="${TEAM}" aria-pressed="true"`, 'the choice survives a repaint');
     const j2 = newJob(app, { business: TEAM });
     t.eq(j2.businessId, TEAM, 'Start records the business on the job');
     t.eq(app.storage.getItem('pat:lastBusiness'), TEAM, '…and remembers it as the last used');
     t.ok(JSON.stringify(JSON.parse(app.storage.getItem('pat:sessions') || '[]')).includes(TEAM) ||
          String(app.storage.getItem('pat:sessions') || '').includes(TEAM), 'the business is saved with the job');
 
-    // Next New job starts on the last used.
+    // V197 (5A): the next New job starts on none — not the last used.
     app.fn('setView')('sessions');
     tap(app, 'new-session');
-    t.includes(html(app), `<option value="${TEAM}" selected>`, 'the next New job starts on the last used');
+    t.excludes(html(app), 'aria-pressed="true"', 'the next New job starts on none');
     tap(app, 'nf-cancel');
 
     // A value that isn't one of yours (a stale form) → the starting choice.
-    const j3 = newJob(app, { business: 'aaaaaaaa-0000-4000-8000-00000000dead' });
-    t.eq(j3.businessId, TEAM, 'a business that isn’t yours is never recorded — the starting choice is');
+    t.eq(app.run("businessNewJobPick('aaaaaaaa-0000-4000-8000-00000000dead')"), TEAM, 'a business that isn’t yours is never recorded — the starting choice is');
     const j4 = newJob(app, { business: OWN });
     t.eq(j4.businessId, OWN, 'choosing your own records it explicitly');
   });

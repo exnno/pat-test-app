@@ -156,8 +156,10 @@ function newJob(app, o = {}) {
   const set = (id, v) => { const el = d.getElementById(id); if (el) el.value = v; };
   set('nf-client', o.client || 'Client Ltd'); set('nf-site', o.site || 'Unit 1');
   set('nf-engineer', 'Pat'); set('nf-name', ''); set('nf-prefix', ''); set('nf-start', '1');
-  if (o.business !== undefined) set('nf-business', o.business);
+  if (o.business !== undefined) tap(app, 'nf-business', o.business);   // V197: a button each
+  else app.run("typeof businessNewJobAsk === 'function' && businessNewJobAsk() && businessForTap(businessForInitial())");
   tap(app, 'nf-submit');
+  { const y = d.getElementById('confirm-sheet-yes'); if (y) y.click(); }   // V197 (6A): the same site under another
   return app.fn('activeSession')();
 }
 const formHTML = (app) => { app.fn('setView')('sessions'); tap(app, 'new-session'); return html(app); };
@@ -176,9 +178,9 @@ module.exports = async function () {
     t.eq(app.run('businessChoices().length'), 3, 'the Job settings card still knows all three');
 
     let h = formHTML(app);
-    t.includes(h, '<label class="label" for="nf-business">For</label>', 'For: drawn');
-    t.includes(h, `value="${TEAM}"`, '…with the Engineer business');
-    t.excludes(h, `value="${OFF}"`, '…never the Office one');
+    t.includes(h, 'id="nf-business" role="group"', 'For: drawn');
+    t.includes(h, `data-arg="${TEAM}"`, '…with the Engineer business');
+    t.excludes(h, `data-arg="${OFF}"`, '…never the Office one');
     t.excludes(h, 'Smith Electrical', '…not even by name');
 
     // Last used / stale main: never the starting choice.
@@ -191,7 +193,8 @@ module.exports = async function () {
 
     // The real taps: a form forced to the Office id.
     app.storage.setItem('pat:businesses', stored(THREE));
-    const j = newJob(app, { business: OFF, client: 'Forced' });
+    app.run(`state.newForm.businessId = ${JSON.stringify(OFF)}`); t.eq(app.run('businessNewJobPicked()'), '', 'the Office id counts as none chosen');
+    const j = newJob(app, { client: 'Forced' });
     t.ok(j && /Forced/.test(String(j.site)), 'the job was made');
     t.ok(j && j.businessId !== OFF, '…never for the Office business');
     const j2 = newJob(app, { business: TEAM, client: 'Team job' });

@@ -132,7 +132,7 @@ function newForm(app, biz, client, site) {
 }
 function startJob(app, biz, client, site) {
   newForm(app, biz, client, site);
-  app.fn('createSession')(); app.stop();
+  app.fn('createSession')(undefined, true); app.stop();   // V197: asked about the same site already
   return app.state().sessions[0];
 }
 const own = (app) => J([app.state().clients, app.state().sites]);
@@ -169,7 +169,7 @@ module.exports = async function () {
     const before = app.run('window.__r = 0; const _r0 = render; render = function () { window.__r++; return _r0.apply(this, arguments); }; 1');
     t.eq(before, 1, 'counting paints');
     app.run("state.nfSuggestions = ['Acme Ltd']; state.showNfSuggestions = true;");
-    change(app, 'nf-business', ONE);
+    app.run(`ACTIONS['nf-business'](${J(ONE)})`);
     t.eq(app.run('window.__r'), 0, 'For: changed without a repaint (MAP rule 3)');
     t.eq(app.state().showNfSuggestions, false, '…the old business’s suggestions put away');
     t.includes(app.doc.getElementById('nf-place-hint').textContent, 'pick from your saved list', '…and the words follow');
