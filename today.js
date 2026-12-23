@@ -18,7 +18,7 @@
 //   when it last heard and never guesses. Nobody's location is asked for or shown.
 // ⚠ WHAT IT DOWNLOADS (Peter: always the concern). today_board: once a minute, only while the
 //   page is on screen; the same as last time is about 60 bytes, else about 200 a job worked on
-//   today. today_counts and the lists other pages already have (Planned jobs, Retests, what
+//   today. today_counts and the lists other pages already have (Planned Jobs, Retests, what
 //   waits for approval): on opening, and every TODAY_SLOW_MS. Memory only: nothing is stored.
 //
 // The rules are all in todayModel(), which draws nothing. Painted in place (#today-area), so a
@@ -247,7 +247,7 @@ function _todayAreaHTML(org) {
   const own = m.team ? '' : (m.rows.length ? card('who', 'Your jobs today', m.rows.map((r, i) => _todayRowHTML(r, i, now)).join('')) : '');
   const planned = (typeof _assignOf === 'function' && m.team) ? _assignOf(org) : null;
   const coming = !m.team || !planned ? '' : card('coming', 'Coming up', !planned.ok ? note(planned.error ? 'Not read yet.' : 'Reading the cloud…')
-    : m.coming.length ? `<div class="td-days">${m.coming.map((d, i) => `<button class="td-day" id="td-day-${i}" data-action="today-wait" data-arg="planned"><b>${_todayDate(d.d, true)}</b><span>${d.n} job${d.n === 1 ? '' : 's'}</span>${d.who.length ? `<span class="td-sub">${escapeHTML(d.who.join(', '))}</span>` : ''}${d.nobody ? `<span class="td-sub fail-text">${d.who.length ? 'One with nobody yet' : 'Nobody yet'}</span>` : ''}</button>`).join('')}</div>${m.later ? note(`And ${m.later} more after that, in Planned jobs.`) : ''}`
+    : m.coming.length ? `<div class="td-days">${m.coming.map((d, i) => `<button class="td-day" id="td-day-${i}" data-action="today-wait" data-arg="planned"><b>${_todayDate(d.d, true)}</b><span>${d.n} job${d.n === 1 ? '' : 's'}</span>${d.who.length ? `<span class="td-sub">${escapeHTML(d.who.join(', '))}</span>` : ''}${d.nobody ? `<span class="td-sub fail-text">${d.who.length ? 'One with nobody yet' : 'Nobody yet'}</span>` : ''}</button>`).join('')}</div>${m.later ? note(`And ${m.later} more after that, in Planned Jobs.`) : ''}`
       : note('Nothing planned after today.'));
   const booked = m.team ? '' : card('booked', 'Retests booked', m.booked.length
     ? m.booked.slice(0, 5).map((r, i) => `<button class="td-book" id="td-book-${i}" data-action="today-site" data-arg="${escapeHTML(r.id)}"><span class="td-place"><span class="td-site">${escapeHTML(r.n)}</span><span class="td-sub">${escapeHTML(r.c)}</span></span><span>${r.on ? _todayDate(r.on, true) : 'No date'}</span></button>`).join('') + (m.booked.length > 5 ? note(`And ${m.booked.length - 5} more, in Retests.`) : '')
@@ -312,7 +312,7 @@ function todayWait(go) {
     state.jobsTab = 'cloud';
     setView('sessions');
     cloudJobsLoad(false);
-  } else if (go === 'people') { state.settingsCategory = null; setView('cloudBusiness'); }
+  } else if (go === 'people') { if (typeof peopleMay === 'function' && peopleMay(org)) peopleOpen(org); else { state.settingsCategory = null; setView('cloudBusiness'); } }   // V198
   else if (go === 'planned' && typeof assignOpen === 'function') { assignOpen(); if (!officeLevel()) assignScopeSet(org); }
   else if (go === 'retests' && typeof retestsOpen === 'function') { retestsOpen(''); if (!officeLevel()) retestsOrgSet(org); retestsFilter('overdue'); }
 }
@@ -333,7 +333,7 @@ function todayRow(key) {
   _cloudLookStart(row, org, 'today');
   const look = state.cloudLook;
   if (typeof syncCloudJobPhotos !== 'function') return;
-  return syncCloudJobPhotos(r.u, r.id).then((res) => {   // counted by their ids, as Planned jobs does (assign.js assignJobLook)
+  return syncCloudJobPhotos(r.u, r.id).then((res) => {   // counted by their ids, as Planned Jobs does (assign.js assignJobLook)
     if (state.cloudLook !== look || !res.ok || !res.photos.length) return;
     look.row.photos = res.photos.length;
     renderCloudLookBody(look);
@@ -345,7 +345,7 @@ function todayPlan() {
   if (_bizOffline()) { showToast('You need a signal to plan a job for someone.'); return Promise.resolve(false); }
   _assignState().org = org;
   if (_assignOf(org).ok) { assignEdit(''); return Promise.resolve(true); }
-  return assignListRead().then((ok) => { if (ok && state.view === 'today') assignEdit(''); else if (!ok) showToast('Couldn’t read Planned jobs. Try again.'); return !!ok; });
+  return assignListRead().then((ok) => { if (ok && state.view === 'today') assignEdit(''); else if (!ok) showToast('Couldn’t read Planned Jobs. Try again.'); return !!ok; });
 }
 function todayNew() {
   state.jobsTab = 'phone';

@@ -847,7 +847,7 @@ function retestsPlan(id) {
     _assignState().org = org;
     const go = () => assignEdit('', { c: r.c || '', s: r.n, d: booked });
     if (_assignOf(org).ok) { go(); return Promise.resolve(true); }
-    return assignListRead().then((ok) => { if (ok && state.view === 'retests') go(); else if (!ok) showToast('Couldn’t read Planned jobs. Try again.'); return !!ok; });
+    return assignListRead().then((ok) => { if (ok && state.view === 'retests') go(); else if (!ok) showToast('Couldn’t read Planned Jobs. Try again.'); return !!ok; });
   }
   // 2A: a sole trader starts the job — New job with the client and site filled in.
   if (!state.newForm || !ACTIONS['new-session']) return Promise.resolve(false);

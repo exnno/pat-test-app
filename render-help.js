@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V197: rolled forward — V197 on top, V194 dropped. -->
+      <!-- v8: rolling 3-version changelog. V198: rolled forward — V198 on top, V195 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V198</strong> &middot; December 2026</p>
+        <p class="muted">A People page for whoever runs a business: the Owner, a Team leader or the Office. Everyone is listed by name, with who is testing now and where, and this month&rsquo;s jobs, items and fails. Open a person to see this month and last month, what is planned for them and their newest jobs, plan a job for them, change their role or remove them. People who have left stay listed while the business has jobs of theirs. On a phone it opens from the Cloud tab. Your business&rsquo;s name, seats and other businesses are now at the top of Settings &rarr; Account &amp; Sync on a computer or a tablet. An engineer&rsquo;s PATGo hasn&rsquo;t changed.</p>
 
         <p><strong>V197</strong> &middot; December 2026</p>
         <p class="muted">For anyone who works for two or more businesses: every job shows which one it&rsquo;s for, with the business&rsquo;s name in its own colour. It&rsquo;s on the Jobs list, the job&rsquo;s Overview, Jobs for you, Reports and In the cloud. New job has a button for each business and waits for you to choose, instead of starting on the last one you used. If you already have the same site under another business, it says so before it starts. The Jobs list can show one business at a time. Change a colour in Settings &rarr; Theme &amp; Sound; each device keeps its own. The testing screen, certificates and CSVs haven&rsquo;t changed, and nor has anything if you work for one business.</p>
 
         <p><strong>V196</strong> &middot; December 2026</p>
         <p class="muted">The testing screen fills a tablet. Upright, it&rsquo;s the same screen with everything bigger. On its side it splits in two, and you choose how it sits in Settings &rarr; Theme &amp; Sound: PASS and FAIL along the bottom, tall and side by side, one above the other, or low down with the last items you logged above them. A left-handed switch swaps the sides. The fail reasons, readings, Multi Pick and Log again pop-ups are bigger too. A computer gets the same. Each device keeps its own choice, and you can switch it off. Phones haven&rsquo;t changed. Also fixed: the update banner and pop-ups no longer slide in again and again.</p>
-
-        <p><strong>V195</strong> &middot; December 2026</p>
-        <p class="muted">The rest of the office has the room of the screen, on a computer or a tablet. People is a table &mdash; name, role, seat and when each person last used PATGo &mdash; with the invites and your plan under it. Clients and sites is a table you can search; click a client to see its sites beside it, when each was last tested and which are due. Rules and setup has a tab for each thing: rules, Quick Pick, fail reasons, descriptions, Multi Pick, certificates and what engineers see. Settings keeps its groups down the side with the page you opened next to them. Pop-ups sit in the middle of the screen instead of at the bottom. Phones, engineers and the testing screen are as they were.</p>
 
       </div>
 

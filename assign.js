@@ -3,7 +3,7 @@
 //
 // assign.js — V185 (roadmap Stage 17; R94 — Peter, 20 Dec: 1A 2A 3B 4A 5B 6A 7A 8A).
 // The office gives out jobs. Two halves:
-//   Planned jobs (opened from the Cloud tab) — the Owner, a Team leader or the Office plan a
+//   Planned Jobs (opened from the Cloud tab) — the Owner, a Team leader or the Office plan a
 //     job for an engineer, or leave it under To assign, change it, take it back or cancel it.
 //   Jobs for you (top of the Jobs list) — what an engineer has been given and not started.
 //
@@ -22,7 +22,7 @@
 //
 // V186 (R95 — Peter, 20 Dec: 1A 2A; "start from last time" dropped): a new plan can tick several
 //   engineers — one planned job each, made in one go, each with its own first asset number — and
-//   Planned jobs groups the jobs at one client, site and day under that site. No SQL: each is
+//   Planned Jobs groups the jobs at one client, site and day under that site. No SQL: each is
 //   V185's assign_save, one call per person.
 //
 // DATA: the phone's read carries the stamp of what it holds; nothing changed = 14 bytes. The
@@ -316,7 +316,7 @@ function assignLookLine(doc) {
 }
 
 // ============================================================================
-// Planned jobs — the office's page
+// Planned Jobs — the office's page
 // ============================================================================
 function assignChoices() { return (typeof syncActive === 'function' && syncActive() && typeof cloudScopeChoices === 'function') ? cloudScopeChoices() : []; }
 function _assignState() {
@@ -336,7 +336,7 @@ function _assignOf(org) {
   return st.by[org] || (st.by[org] = { ok: false, loading: false, error: '', stamp: '', rows: [], people: [], at: 0 });
 }
 function assignLineHTML() {
-  return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned jobs ${icon('chevron-right', 'ic-trail')}</button>` : '';
+  return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned Jobs ${icon('chevron-right', 'ic-trail')}</button>` : '';
 }
 function assignOpen() { const st = _assignState(); st.org = ''; st.f = ''; setView('plannedJobs'); return assignListRead(); }
 function assignBack() { state.jobsTab = 'cloud'; setView('sessions'); }
@@ -420,14 +420,14 @@ function renderPlannedJobs() {
   const list = assignChoices(), org = assignOrg();
   if (typeof officeWide === 'function' && officeWide()) {
     return `<div class="screen screen-wide assign-screen">
-      ${officeHeadHTML('Planned jobs', `<p class="muted" id="assign-sum">${escapeHTML(_assignSumText(org))}</p>`, '<button class="btn-primary office-head-btn" id="assign-new" data-action="assign-edit" data-arg="">Plan a job</button>')}
+      ${officeHeadHTML('Planned Jobs', `<p class="muted" id="assign-sum">${escapeHTML(_assignSumText(org))}</p>`, '<button class="btn-primary office-head-btn" id="assign-new" data-action="assign-edit" data-arg="">Plan a job</button>')}
       ${officeSplitHTML(`<div id="assign-area">${_assignAreaHTML(org)}</div>`)}
     </div>`;
   }
   return `<div class="screen certs-screen assign-screen">
     <header class="header-row">
       <button class="icon-btn" data-action="assign-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Planned jobs</div>
+      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Planned Jobs</div>
       <span style="width:40px"></span>
     </header>
     ${list.length > 1 ? `
@@ -442,6 +442,7 @@ function renderPlannedJobs() {
 function assignPaint() {
   if (typeof officeCountsPaint === 'function') officeCountsPaint();   // V192: the office menu's
   if (state.view === 'retests' && typeof retestsAfterPlan === 'function') retestsAfterPlan();   // V190: the row now says "Planned"
+  if (state.view === 'people' && typeof peoplePaint === 'function') peoplePaint();   // V198: what is planned for them
   if (typeof document === 'undefined' || state.view !== 'plannedJobs') return;
   const el = document.getElementById('assign-area');
   if (el) el.innerHTML = _assignAreaHTML(assignOrg());
@@ -591,6 +592,8 @@ function assignEdit(id, pre) {
   const boxes = ['as-client', 'as-site', 'as-date', 'as-preset', 'as-first', 'as-note', 'as-who'].concat(r ? [] : me.people.map(u => 'as-first-' + u));
   const now = () => JSON.stringify([boxes.map(k => (el(k) ? String(el(k).value || '') : '')), r ? [] : _assignPicked(me)]), was = now();
   me.typed = () => now() !== was;
+  // V198: opened from a person — their box is ticked, and can be unticked like any other.
+  if (!r && p0.u && el('as-who-' + p0.u)) { el('as-who-' + p0.u).checked = true; _assignPickChanged(p0.u); }
   if (r) el('as-who').addEventListener('change', label);
   else for (const u of me.people) { const b = el('as-who-' + u); if (b) b.addEventListener('change', () => _assignPickChanged(u)); }
   el('as-client').addEventListener('input', () => { el('as-sites').innerHTML = _assignOptions(_assignSites(org, el('as-client').value)); });
@@ -682,7 +685,7 @@ function _assignSaveNew(me, v) {
       showToast(jobs.length > 1 ? `Given to ${jobs.length} engineers` : (!one ? 'Saved under To assign' : `Given to ${one === mine ? 'you' : _assignName(x, one)}`));
       return true;
     }
-    if (_assignSheet !== me) { showToast('Not every planned job was saved. Check Planned jobs.'); return false; }
+    if (_assignSheet !== me) { showToast('Not every planned job was saved. Check Planned Jobs.'); return false; }
     // Saved ones are fixed in place (the sheet has inputs: no render, MAP rule 3).
     for (const j of got) {
       const b = j.u && document.getElementById('as-who-' + j.u);
@@ -726,7 +729,7 @@ function assignCancelAsk() {
   if (!me.dock) me.close();   // V194: beside the table it stays, in case they keep the job
   openConfirmSheet({
     title: 'Cancel this job?',
-    message: `“${v.s}” comes off Planned jobs${v.u ? ` and ${v.u === _bizUid() ? 'your' : _assignName(x, v.u) + '’s'} phone` : ''}. If it’s already been started with no signal, the work is kept and it comes back here as started.`,
+    message: `“${v.s}” comes off Planned Jobs${v.u ? ` and ${v.u === _bizUid() ? 'your' : _assignName(x, v.u) + '’s'} phone` : ''}. If it’s already been started with no signal, the work is kept and it comes back here as started.`,
     confirmLabel: 'Cancel the job', cancelLabel: 'Keep it',
     onConfirm: () => _bizCall('assign_cancel', { o: v.o, entry: v.id }, 'You need a signal to cancel a job.').then((r) => {
       if (r === null) return assignListRead().then(() => false);

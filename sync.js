@@ -981,7 +981,7 @@ function _syncValidDoc(doc, id) {
 // this phone hasn't got comes down — its date and its retest reminder — picked
 // out of the doc by the database (~40 bytes), never the doc itself.
 const _SYNC_JOB_PICKS = 'date:doc->>date,rt:doc->>retestTrack,rm:doc->>retestMonths,rc:doc->retestContact->>status';
-// V172: a deleted marker made by Recently deleted (supabase bin_job) names who
+// V172: a deleted marker made by Recently Deleted (supabase bin_job) names who
 // deleted it — null on every other row. Doc fields, so no new column: any cloud
 // answers this select, with or without the V172 SQL.
 const _SYNC_JOB_BIN_PICKS = 'binBy:doc->>binnedBy,binRole:doc->>binnedRole';
@@ -1144,7 +1144,7 @@ function syncBoot() {
 // object has no cached encoding and so cannot be written back from a stale one.
 // The outgoing object is invalidated too, because activeSession()'s memo and any
 // closure taken before this run may still be holding that exact reference.
-// V172 (O-e): the marker a job in Recently deleted leaves — { by, role } from the
+// V172 (O-e): the marker a job in Recently Deleted leaves — { by, role } from the
 // list's picks (binBy / binRole) or a fetched doc; null for any other delete.
 function _syncBinOf(row) {
   if (!row || row.deleted !== true) return null;
@@ -1171,7 +1171,7 @@ function _syncReplaceSession(id, oldSess, doc) {
 // runs inside a promise, where render() would tear down a focused field (MAP
 // rules 2/3). The duplication is the point of harness 17f: if deleteSession
 // ever grows a fourth sweep, that test fails until this grows it too.
-// V172 (O-g): `binned` — the job went to Recently deleted. No session tombstone
+// V172 (O-g): `binned` — the job went to Recently Deleted. No session tombstone
 // then: it may be restored, and a restored job must come back here like any job
 // from the cloud (a tombstone would make it a "deleted here" question instead).
 function _syncApplyRemoteDelete(id, binned) {
@@ -1387,7 +1387,7 @@ function _syncPull(c, uid, st, out, chk) {
 
     if (row.deleted === true) {
       delete st.conf[id];   // V91: nothing in the cloud to vouch for it
-      const bin = _syncBinOf(row);   // V172: deleted into Recently deleted, and by whom
+      const bin = _syncBinOf(row);   // V172: deleted into Recently Deleted, and by whom
       if (!local) {
         // Already gone here. Record that the cloud knows, so the push does not
         // send our own tombstone for it a second time.
@@ -1402,7 +1402,7 @@ function _syncPull(c, uid, st, out, chk) {
         _syncApplyRemoteDelete(id, !!bin);
         delete st.sent[id];
         // ⚠ V172: never st.gone for a binned job — the photo half deletes the
-        // FILES of jobs in st.gone, and Recently deleted keeps them to restore.
+        // FILES of jobs in st.gone, and Recently Deleted keeps them to restore.
         if (bin) {
           if (Array.isArray(out.binned)) out.binned.push({ id, name, by: bin.by, role: bin.role });
         } else {
@@ -1413,9 +1413,9 @@ function _syncPull(c, uid, st, out, chk) {
         _syncHeldClear(id);
         return;
       }
-      // V172 (O-d): deleted into Recently deleted while this phone still has work
+      // V172 (O-d): deleted into Recently Deleted while this phone still has work
       // the cloud hasn't got. Not a question: the push half of this run sends it
-      // as usual — the cloud keeps it in the Recently deleted copy (bin_catch) and
+      // as usual — the cloud keeps it in the Recently Deleted copy (bin_catch) and
       // the row stays deleted — and the next read takes the job off, nothing lost.
       if (bin) { _syncHeldClear(id); return; }
       // Deleted on the other phone, edited on this one. The edit exists nowhere
@@ -1630,7 +1630,7 @@ function _syncPull(c, uid, st, out, chk) {
               if (d.want.has(id)) { if (d.got.has(id)) decide(d.got.get(id)); else blocked = true; }
               // V93: a light row keeps the list's picks (date, retest) — decide's
               // window check reads them (harness 30a found them dropped here).
-              // V172: and who deleted it into Recently deleted (binBy / binRole).
+              // V172: and who deleted it into Recently Deleted (binBy / binRole).
               else decide({ id: row.id, fp: row.fp, deleted: row.deleted, updated_at: row.updated_at,
                 date: row.date, rt: row.rt, rm: row.rm, rc: row.rc, binBy: row.binBy, binRole: row.binRole });
             }
@@ -5688,8 +5688,8 @@ function syncCorrectJob(holder, id, org, changes, reason) {
     });
 }
 
-// ---- V172 (R83 — 6B 8A 10A 11A, O-d O-e O-g): Recently deleted --------------------
-// A job deleted from the cloud goes to Recently deleted for 30 days (supabase
+// ---- V172 (R83 — 6B 8A 10A 11A, O-d O-e O-g): Recently Deleted --------------------
+// A job deleted from the cloud goes to Recently Deleted for 30 days (supabase
 // v172-recently-deleted.sql): bin_job keeps it whole and leaves the ordinary
 // deleted marker (naming who — _syncBinOf), so every phone takes it off (4A);
 // the Owner of its business restores it (bin_restore — it comes back to its
@@ -5697,7 +5697,7 @@ function syncCorrectJob(holder, id, org, changes, reason) {
 // (bin_forget, 11A); after 30 days it goes by itself, its photos with it (5A).
 // Calls only: nothing here is stored. Each resolves, never rejects.
 const SYNC_BIN_CODES = ['signed_out', 'bad', 'gone', 'moved', 'not_allowed'];
-const SYNC_BIN_UPDATE_WORDS = 'The cloud needs updating before jobs can go to Recently deleted (the V172 database update).';
+const SYNC_BIN_UPDATE_WORDS = 'The cloud needs updating before jobs can go to Recently Deleted (the V172 database update).';
 function _syncBinCode(e) {
   const msg = String((e && (e.message || e.details || e.hint)) || '');
   const m = /patgo_bin_([a-z_]+)/.exec(msg);
@@ -5744,7 +5744,7 @@ function _syncBinNotice(list) {
 }
 
 // The Owner (or, for their own job, whoever the cloud's delete rule allows)
-// deletes ONE job into Recently deleted. For a job held by someone else; your own
+// deletes ONE job into Recently Deleted. For a job held by someone else; your own
 // goes through syncCloudDelete (which also settles this phone's bookkeeping).
 // Resolves { ok, photos, code, offline, needsUpdate, error }.
 function syncBinJob(holder, id, org) {
@@ -6255,7 +6255,7 @@ function syncBringBack(ids) {
 // In this order, holding the run lock (_syncRunning) so no pull or push starts
 // in between — a run holds its own copy of the sync state and would overwrite
 // what this writes (the reason syncWhenIdle exists):
-//   1. (V172) each job to Recently deleted — rpc bin_job, one at a time: the
+//   1. (V172) each job to Recently Deleted — rpc bin_job, one at a time: the
 //      cloud keeps the job and its photos, marks the photo rows deleted, and
 //      leaves the ordinary deleted marker. Other phones learn of it as they learn
 //      of any delete; one with unsent work sends it first, into the kept copy
@@ -6276,7 +6276,7 @@ function syncBringBack(ids) {
 // for an id this phone doesn't know changes nothing here.
 // Lifetime stats are untouched: a cleared job's tallies stay archived (no delete
 // lowers the counter, v59), and a job never on this phone was never counted.
-// ⚠ V172 (8A): the jobs now go to Recently deleted (bin_job, one each) — kept
+// ⚠ V172 (8A): the jobs now go to Recently Deleted (bin_job, one each) — kept
 // whole for 30 days with their photo files, which nothing here deletes any more.
 // Without the V172 SQL nothing is deleted (needsUpdate) — never the old way.
 // Resolves { ok, offline, error, deleted, photos, skipped, missing, ids, needsUpdate } —
@@ -6316,7 +6316,7 @@ function _syncCloudDeleteRun(uid, want, res) {
   if (!ids.length) { res.ok = true; return Promise.resolve(res); }
   const done = [];
   let failed = null;
-  // V172 (8A): each job goes to Recently deleted — one bin_job each (the cloud
+  // V172 (8A): each job goes to Recently Deleted — one bin_job each (the cloud
   // checks it, keeps the whole job and its photos for 30 days, and leaves the
   // ordinary deleted marker every phone obeys). No photo rows read, no photo
   // tombstones: the files stay for a restore (and a binned file can't be deleted

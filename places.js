@@ -617,7 +617,7 @@ function renderPlacesWide(org) {
   const sub = `${_placesPlural(m.clients, 'client')}, ${_placesPlural(m.sites, 'site')}. ${org ? `Shared with everyone in ${businessLabel(b)}.` : 'Your own list.'} Changing it never changes a job already made.`;
   return `
     <div class="screen screen-wide" id="places-page">
-      ${officeHeadHTML('Clients and sites', `<p class="muted office-more-sub" id="places-intro">${escapeHTML(sub)}</p>`, manage ? `<button class="btn-primary office-head-btn" id="places-add-client" data-action="${org ? 'places-add' : 'client-add'}" data-arg="">Add a client</button>` : '')}
+      ${officeHeadHTML('Clients & Sites', `<p class="muted office-more-sub" id="places-intro">${escapeHTML(sub)}</p>`, manage ? `<button class="btn-primary office-head-btn" id="places-add-client" data-action="${org ? 'places-add' : 'client-add'}" data-arg="">Add a client</button>` : '')}
       ${pairs ? `<div class="office-warn op-warn"><span>${pairs === 1 ? 'Two names look' : `${pairs} pairs of names look`} like the same place.</span><button class="btn-secondary" id="tidy-open" data-action="tidy-open" data-arg="${escapeHTML(org || '')}">Tidy your sites</button></div>` : ''}
       <div class="office-search"><input aria-label="Search client or site" type="search" class="search-input" id="places-find" data-input-action="places-search" placeholder="Search client, site or contact…" value="${escapeHTML(_placesUI().find || '')}" autocomplete="off">${pick}</div>
       <div class="oj-wrap${on ? ' has-look' : ''}"><div class="oj-main"><div id="places-area">${_placesTableHTML(m, org)}</div>

@@ -1641,7 +1641,8 @@ function renderCloudPagesHTML(scope) {
   const certs = (scope && typeof certsLineHTML === 'function') ? certsLineHTML(scope) : '';
   const plan = (typeof assignLineHTML === 'function') ? assignLineHTML() : '';
   const ret = (typeof retestsLineHTML === 'function') ? retestsLineHTML() : '';
-  return today ? `<div class="cloud-pages">${today}${plan}${ret}${certs}</div>` : certs + plan + ret;
+  const ppl = (typeof peopleLineHTML === 'function') ? peopleLineHTML() : '';   // V198 (5A)
+  return today ? `<div class="cloud-pages">${today}${plan}${ret}${certs}${ppl}</div>` : certs + plan + ret + ppl;
 }
 
 function renderCloudJobsHTML() {
@@ -1659,7 +1660,7 @@ function renderCloudJobsHTML() {
   const m = cloudJobsModel();
   const st = (typeof cloudScopeStatus === 'function') ? cloudScopeStatus() : { ok: !!cj.ok, loading: !!cj.loading, error: cj.error || '' };
   const storageBtn = (cj.selecting || typeof cloudStoreOpen !== 'function') ? '' : renderCloudStorageLineHTML(m.scope);
-  const binLine = cj.selecting ? '' : renderBinLineHTML('tab');   // V172 (12): Recently deleted
+  const binLine = cj.selecting ? '' : renderBinLineHTML('tab');   // V172 (12): Recently Deleted
   const scopeHTML = renderCloudScopeHTML(m);
   if (!st.ok) {
     let msg;
@@ -1969,7 +1970,7 @@ function renderCloudLookBody(look) {
 
 // V172 (2C 3B 7A): Delete, at the foot of the look-only job — for the Owner (anyone's
 // job in the business) or for your own job held only in the cloud. It goes to
-// Recently deleted for 30 days. Nothing for anyone else.
+// Recently Deleted for 30 days. Nothing for anyone else.
 // V173 (R84): a Team leader or the Office asks instead (the request's state shown,
 // with Take back while it waits); the Owner sees a waiting request — who, when, why —
 // with Refuse beside the delete (which approves it).
@@ -2012,12 +2013,12 @@ function renderCloudLookBinHTML(look) {
         <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" style="flex:1" ${look.binBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.binBusy ? 'Deleting\u2026' : 'Approve\u2026'}</button>
         <button class="btn-secondary" id="cloud-req-refuse" data-look="del-refuse" style="flex:1">Refuse</button>
       </div>
-      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}Approved, it goes to Recently deleted for 30 days, where you can put it back.</p>
+      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}Approved, it goes to Recently Deleted for 30 days, where you can put it back.</p>
     </div>`;
   }
   return `<div class="cloud-bin-row" id="cloud-bin-row">
       <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" ${look.binBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.binBusy ? 'Deleting\u2026' : 'Delete this job\u2026'}</button>
-      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}It goes to Recently deleted for 30 days, where the business owner can put it back.</p>
+      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}It goes to Recently Deleted for 30 days, where the business owner can put it back.</p>
     </div>`;
 }
 
@@ -2317,14 +2318,14 @@ function openCloudDeleteSheet(o, onYes) {
     </div>
     <div class="sheet-scroll reset-overview">
       ${reqLine}${o.ask ? '' : openLine}${certLine}
-      <h4 class="reset-h reset-h-gone">${o.ask ? 'Asking about' : 'To Recently deleted'} &mdash; ${escapeHTML(totals.join(' \u00b7 '))}</h4>
+      <h4 class="reset-h reset-h-gone">${o.ask ? 'Asking about' : 'To Recently Deleted'} &mdash; ${escapeHTML(totals.join(' \u00b7 '))}</h4>
       <ul class="reset-list reset-list-gone cloud-del-list" id="cloud-del-jobs">${rows}</ul>
       ${o.ask ? '' : `<p class="reset-note">${o.n === 1 ? 'It goes' : 'They go'} from the cloud list and from any phone that has ${o.n === 1 ? 'it' : 'them'}, at ${o.n === 1 ? 'its' : 'their'} next sync &mdash; with ${o.photosKnown ? 'the photos' : 'any photos'}.</p>
-      <p class="reset-note" id="cloud-del-bin">${o.n === 1 ? 'It waits' : 'They wait'} in Recently deleted for 30 days, where the business owner can put ${o.n === 1 ? 'it' : 'them'} back.</p>
+      <p class="reset-note" id="cloud-del-bin">${o.n === 1 ? 'It waits' : 'They wait'} in Recently Deleted for 30 days, where the business owner can put ${o.n === 1 ? 'it' : 'them'} back.</p>
       <p class="reset-final" id="cloud-del-final">After 30 days ${o.n === 1 ? 'it&rsquo;s' : 'they&rsquo;re'} gone for good, with ${o.n === 1 ? 'its' : 'their'} photos.</p>`}
     </div>
     <div class="sheet-pin">
-      ${o.ask ? `<p class="reset-note" id="cloud-ask-note">Nothing changes until the business owner decides. If they approve, it goes to Recently deleted for 30 days.</p>
+      ${o.ask ? `<p class="reset-note" id="cloud-ask-note">Nothing changes until the business owner decides. If they approve, it goes to Recently Deleted for 30 days.</p>
       <label class="label" for="cloud-ask-reason-input">Why? (optional)</label>
       <input class="input" id="cloud-ask-reason-input" autocomplete="off" maxlength="${(typeof BUSINESS_DEL_REASON_MAX === 'number') ? BUSINESS_DEL_REASON_MAX : 120}" placeholder="e.g. a duplicate job">` : ''}
       ${o.needWord ? `<label class="label" for="cloud-del-input">Type ${word} to confirm</label>
@@ -2358,7 +2359,7 @@ function openCloudDeleteSheet(o, onYes) {
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);   // V123 (3A)
 }
 
-// ---- V172 (12 — both): the way to Recently deleted ----------------------------------
+// ---- V172 (12 — both): the way to Recently Deleted ----------------------------------
 // On the Cloud tab only while something is in it (no clutter — R74); on Cloud
 // Storage always. Hidden when the cloud has no V172 SQL yet. Repainted in place
 // when the count lands (_binLinePaint) — never render(): the search box may be up.
@@ -2367,7 +2368,7 @@ function renderBinLineHTML(where) {
   if (!f.show || typeof binOpen !== 'function') return '';
   if (where === 'tab' && !(f.n > 0)) return `<span id="bin-line" data-where="tab" hidden></span>`;
   const n = (f.n > 0) ? ` <span class="bin-count">${escapeHTML(String(f.n))}</span>` : '';
-  return `<button class="pm-look-link bin-line" id="bin-line" data-where="${where === 'tab' ? 'tab' : 'store'}" data-action="bin-open" aria-label="Recently deleted${f.n > 0 ? ', ' + f.n + (f.n === 1 ? ' job' : ' jobs') : ''}">${icon('trash-2')} Recently deleted${n} ${icon('chevron-right', 'ic-trail')}</button>`;
+  return `<button class="pm-look-link bin-line" id="bin-line" data-where="${where === 'tab' ? 'tab' : 'store'}" data-action="bin-open" aria-label="Recently Deleted${f.n > 0 ? ', ' + f.n + (f.n === 1 ? ' job' : ' jobs') : ''}">${icon('trash-2')} Recently Deleted${n} ${icon('chevron-right', 'ic-trail')}</button>`;
 }
 function _binLinePaint() {
   if (typeof document === 'undefined') return;
@@ -2381,7 +2382,7 @@ function _binLinePaint() {
   if (fresh && el.parentNode) el.parentNode.replaceChild(fresh, el);
 }
 
-// ---- V172 (6B 10A 11A): the Recently deleted page ------------------------------------
+// ---- V172 (6B 10A 11A): the Recently Deleted page ------------------------------------
 // Markup only; settings-actions.js binModel() works it out, sync.js syncBinList()
 // reads it. No inputs — render() may run while it is up (MAP rule 3).
 function renderRecentlyDeleted() {
@@ -2389,7 +2390,7 @@ function renderRecentlyDeleted() {
   const header = `
     <header class="header-row">
       <button class="icon-btn" data-action="bin-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Recently deleted</div>
+      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Recently Deleted</div>
       <span style="width:40px"></span>
     </header>`;
   const intro = `<p class="muted pm-note bin-intro">Jobs deleted from the cloud wait here for 30 days. Put one back and it&rsquo;s in the cloud again &mdash; and back on its engineer&rsquo;s phone at their next sync, if it&rsquo;s a recent job. After 30 days it&rsquo;s gone for good, with its photos.</p>`;
@@ -2404,7 +2405,7 @@ function renderRecentlyDeleted() {
   const m = binModel();
   const checked = bl.loading
     ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
-    : `<p class="muted pm-note">Checked ${when} · <button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently deleted again">${icon('refresh-cw')} Refresh</button></p>`;
+    : `<p class="muted pm-note">Checked ${when} · <button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently Deleted again">${icon('refresh-cw')} Refresh</button></p>`;
   if (!m.rows.length) return `<div class="screen bin-screen">${header}${intro}${checked}<p class="muted pm-note" id="bin-empty">Nothing here.</p></div>`;
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const cards = m.rows.map((r) => {
@@ -2439,9 +2440,9 @@ function renderRecentlyDeleted() {
 
 // V194: the same page with room for a table (office.js officeWide).
 function _binWideHTML(bl, when) {
-  const again = `<button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently deleted again">${icon('refresh-cw')} Refresh</button>`;
-  const head = officeHeadHTML('Recently deleted', `<p class="muted">Jobs deleted from the cloud wait here for 30 days, then go for good with their photos. One put back is in the cloud again, and back on its engineer’s phone at their next sync if it’s a recent job.</p>`, '',
-    { action: 'bin-back', words: bl.ret === 'cloudStorage' ? 'Cloud storage' : (bl.ret === 'sessions' ? 'Jobs' : 'Back') });
+  const again = `<button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently Deleted again">${icon('refresh-cw')} Refresh</button>`;
+  const head = officeHeadHTML('Recently Deleted', `<p class="muted">Jobs deleted from the cloud wait here for 30 days, then go for good with their photos. One put back is in the cloud again, and back on its engineer’s phone at their next sync if it’s a recent job.</p>`, '',
+    { action: 'bin-back', words: bl.ret === 'cloudStorage' ? 'Cloud Storage' : (bl.ret === 'sessions' ? 'Jobs' : 'Back') });
   const page = (body) => `<div class="screen screen-wide bin-screen">${head}${body}</div>`;
   if (!bl.ok) return page(bl.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
     : `${bl.error ? `<p class="pm-note pm-error" id="bin-error">${escapeHTML(bl.error)}</p>` : ''}<button class="btn-secondary cloud-retry" data-action="bin-refresh">Try again</button>`);
@@ -2578,7 +2579,7 @@ function _storeWideHTML(cs) {
   const again = `<button class="pm-look-link" data-action="cs-refresh" aria-label="Read the cloud again">${icon('refresh-cw')} Refresh</button>`;
   const sub = !cs.ok ? '' : `<p class="muted cs-checked" role="status">${cs.loading ? 'Reading the cloud…' : `Checked ${when} · ${again}`}</p>`;
   const right = cs.ok && !team ? `<div class="office-links"><button class="pm-look-link" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>${m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>Select</button>` : ''}</div>` : '';
-  const head = officeHeadHTML('Cloud storage', sub, right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
+  const head = officeHeadHTML('Cloud Storage', sub, right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this ${officeDevice()} is affected.</p>` : ''}` : '';
   const page = (body) => `<div class="screen screen-wide cs-screen">${head}${cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : ''}${err}${body}</div>`;
   if (!cs.ok) return page(cs.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'

@@ -2065,7 +2065,7 @@ function cloudJobsLoad(force) {
   cj.loading = true;
   cj.error = '';
   _cloudLineLoad(cj, '');   // V166 (1A): the line's figures, read with the list
-  binCountLoad(!!force);   // V172: Recently deleted's count, with the list
+  binCountLoad(!!force);   // V172: Recently Deleted's count, with the list
   _cloudListPaint();
   syncCloudList().then((res) => {
     if (state.cloudJobs !== cj) return;
@@ -2177,11 +2177,13 @@ function _cloudLinePaint() {
 // twice for a combined one). A job not on a list is left alone.
 function cloudRowsTake(list) {
   const cj = state.cloudJobs;
-  if (!cj || typeof _syncCertBits !== 'function') return;
+  if (typeof _syncCertBits !== 'function') return;
   const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
   for (const j of (list || [])) {
     if (!j || !j.doc) continue;
     const bits = _syncCertBits(_syncCertPicks(j.doc)), u = String(j.u || '').toLowerCase(), id = String(j.id);
+    if (typeof peopleJobTake === 'function') peopleJobTake(u, id, bits);   // V198
+    if (!cj) continue;   // V198: a person's job, with the Jobs page never opened
     if (u === me.toLowerCase()) for (const r of (cj.jobs || [])) if (String(r.id) === id) Object.assign(r, bits);
     for (const r of ((cj.biz && cj.biz.jobs) || [])) if (String(r.id) === id && String(r.user).toLowerCase() === u) Object.assign(r, bits);
   }
@@ -2740,7 +2742,7 @@ function cloudLookCert() {
 // through V107's own delete (syncCloudDelete — this phone's bookkeeping too). A
 // job of yours that is ON this phone is deleted from the phone tab, as always.
 // Locked or not (3B — an open job gets the stronger warning). Either way it goes
-// to Recently deleted for 30 days (6B). { show, can, own, why }.
+// to Recently Deleted for 30 days (6B). { show, can, own, why }.
 function _cloudBizEntry(org) {
   if (!org || typeof businessList !== 'function') return null;
   let list = [];
@@ -2752,7 +2754,7 @@ function cloudLookBinState(look) {
   if (typeof _tut !== 'undefined' && _tut) return no;
   if (!look || !look.doc || !look.row) return no;
   if (look.row.mine) {
-    if (look.row.onPhone) return { show: true, can: false, own: true, why: thisDevice() === 'phone' ? 'It’s on this phone — delete it from the phone tab.' : `It’s on this ${thisDevice()} — delete it from My testing.` };
+    if (look.row.onPhone) return { show: true, can: false, own: true, why: thisDevice() === 'phone' ? 'It’s on this phone — delete it from the phone tab.' : `It’s on this ${thisDevice()} — delete it from My Testing.` };
     const b = _cloudBizEntry(String(look.jobOrg || ''));
     if (!b) return no;
     if (CLOUD_SCOPE_ROLES.includes(b.role) || !(Number(b.n) >= 2)) return { show: true, can: true, own: true, why: '' };
@@ -2833,10 +2835,10 @@ function _cloudLookBinGo(look, own) {
         if (sh) { const b = sh.previousElementSibling; sh.remove(); if (b && b.classList && b.classList.contains('modal-backdrop')) b.remove(); }
         cloudLookClose();
       }
-      showToast('Deleted — it’s in Recently deleted for 30 days');
+      showToast('Deleted — it’s in Recently Deleted for 30 days');
       binCountLoad(true);
       if (typeof businessDelRefresh === 'function') businessDelRefresh();   // V173: a request it answered
-      if (state.view === 'sessions') render();
+      if (state.view === 'sessions' || state.view === 'people') render();   // V198: a person's job
       return true;
     }
     let msg;
@@ -2868,8 +2870,9 @@ function cloudLookDelRefuse() {
   return r ? businessDelRefuse(r.id) : false;
 }
 
-// A job gone to Recently deleted leaves every list this phone holds in memory.
+// A job gone to Recently Deleted leaves every list this phone holds in memory.
 function _cloudBinDrop(user, id) {
+  if (typeof peopleJobGone === 'function') peopleJobGone(String(user || ''), id);   // V198
   const cj = state.cloudJobs;
   const sid = String(id);
   if (cj) {
@@ -2893,7 +2896,7 @@ function cloudLookBring() {
   if (look.from === 'drift' && !state.cloudJobs) _cloudReset();
   // V166: from Cloud Storage, back to the Jobs screen first — Back from the job
   // then lands on the Jobs list, as it does from the Cloud tab.
-  if (look.from === 'store') {
+  if (look.from === 'store' || look.from === 'people') {   // V198: and from a person
     if (!state.cloudJobs) _cloudReset();
     state.jobsTab = 'cloud';
     setView('sessions');
@@ -3025,7 +3028,7 @@ function _cloudDelete(ids) {
     }
     const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const bits = [];
-    if (res.deleted) bits.push(`Deleted ${pl(res.deleted, 'job')} — in Recently deleted for 30 days`);   // V172
+    if (res.deleted) bits.push(`Deleted ${pl(res.deleted, 'job')} — in Recently Deleted for 30 days`);   // V172
     if (res.missing) bits.push(`${res.missing} ${res.missing === 1 ? 'was' : 'were'} already gone`);
     if (res.skipped) bits.push(`${res.skipped} ${res.skipped === 1 ? 'is' : 'are'} on this phone now — delete ${res.skipped === 1 ? 'it' : 'them'} from the phone tab`);
     if (res.offline) showToast('No signal — nothing was deleted');
@@ -3036,7 +3039,7 @@ function _cloudDelete(ids) {
     else if (bits.length) showToast(bits.join(' · '));
     // Something changed that the list didn't know: read it again.
     if ((res.missing || res.error) && state.cloudJobs === cj) cloudJobsLoad(true);
-    if (res.deleted) binCountLoad(true);   // V172: Recently deleted's count
+    if (res.deleted) binCountLoad(true);   // V172: Recently Deleted's count
     // V166: the line's figures, again — after the run that removes the photo
     // rows (as Cloud Storage's own delete waits for it).
     if (res.deleted) {
@@ -3283,7 +3286,7 @@ function _cloudStoreDelete(ids) {
     }
     const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const bits = [];
-    if (res.deleted) bits.push(`Deleted ${pl(res.deleted, 'job')} — in Recently deleted for 30 days`);   // V172
+    if (res.deleted) bits.push(`Deleted ${pl(res.deleted, 'job')} — in Recently Deleted for 30 days`);   // V172
     if (res.missing) bits.push(`${res.missing} ${res.missing === 1 ? 'was' : 'were'} already gone`);
     if (res.skipped) bits.push(`${res.skipped} ${res.skipped === 1 ? 'is' : 'are'} on this phone now`);
     if (res.offline) showToast('No signal — nothing was deleted');
@@ -3295,14 +3298,14 @@ function _cloudStoreDelete(ids) {
     // The totals and the biggest jobs have changed: read them again — AFTER the
     // run syncCloudDelete starts, which is the one that removes the photo rows
     // (V107); read before it and the photos are still counted.
-    if (res.deleted) binCountLoad(true);   // V172: Recently deleted's count
+    if (res.deleted) binCountLoad(true);   // V172: Recently Deleted's count
     if (state.view === 'cloudStorage') render();
     const again = () => { if (state.cloudStore === cs && state.view === 'cloudStorage') cloudStoreLoad(); };
     if (typeof syncWhenIdle === 'function') syncWhenIdle(again); else again();
   });
 }
 
-// ---- V172 (R83 — 6B 10A 11A 12 both): Recently deleted ----------------------------
+// ---- V172 (R83 — 6B 10A 11A 12 both): Recently Deleted ----------------------------
 // The page, reached from the Cloud tab and from Cloud Storage (12 — both). What
 // the cloud says this account may restore — the Owner of each business; a business
 // of one is its own Owner. Each job: Put back (10A) or Delete now (11A — a confirm,
@@ -3353,7 +3356,7 @@ function binLoad() {
   const bl = state.binList || (state.binList = { loading: false, ok: false, error: '', needsUpdate: false, uid: '', rows: [], busy: {}, ret: 'settingsStorage', at: '' });
   if (bl.loading || typeof syncBinList !== 'function') return;
   if (typeof _syncOffline === 'function' && _syncOffline()) {
-    bl.error = 'No signal — Recently deleted needs a connection.';
+    bl.error = 'No signal — Recently Deleted needs a connection.';
     if (state.view === 'recentlyDeleted') render();
     return;
   }
@@ -3369,7 +3372,7 @@ function binLoad() {
       state.binCount = { n: res.rows.length, ok: true, uid, at: Date.now(), loading: false, missing: false };
     } else {
       bl.needsUpdate = !!res.needsUpdate;
-      bl.error = res.offline ? 'No signal — Recently deleted needs a connection.'
+      bl.error = res.offline ? 'No signal — Recently Deleted needs a connection.'
         : res.needsUpdate ? ((typeof SYNC_BIN_UPDATE_WORDS === 'string') ? SYNC_BIN_UPDATE_WORDS : 'The cloud needs updating.')
         : (res.error || 'Couldn’t reach the cloud. Try again.');
     }
@@ -3464,7 +3467,7 @@ function _binAfter(bl, row, res, what) {
       showToast('Deleted for good');
     }
   } else if (res.code === 'gone') {
-    showToast(what === 'restore' ? 'It isn’t in Recently deleted any more.' : 'It was already gone.');
+    showToast(what === 'restore' ? 'It isn’t in Recently Deleted any more.' : 'It was already gone.');
   } else if (res.offline) {
     showToast('No signal — nothing changed');
   } else if (res.needsUpdate) {

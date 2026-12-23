@@ -4676,7 +4676,7 @@ li.cloud-redo { font-size: 0.875rem; }
 .cert-made-line { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 0.875rem; }
 .cloud-lockf-row { margin-top: 2px; }
 .cloud-lockf-note { margin: 0 0 8px; }
-/* V172 (R83): Recently deleted — the Delete at the foot of the look-only job, the
+/* V172 (R83): Recently Deleted — the Delete at the foot of the look-only job, the
    way in (Cloud tab, Cloud Storage) and the page's cards. */
 .cloud-bin-row { margin: 16px 0 4px; padding-top: 12px; border-top: 1px solid var(--border); }
 .cloud-bin-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--fail-word); }
@@ -4843,7 +4843,7 @@ li.cloud-redo { font-size: 0.875rem; }
 #assign-area > .pm-note { margin-bottom: 10px; }
 .assign-sheet #assign-body > .label:first-child { margin-top: 0; }
 .assign-group .drift-head { margin-bottom: 6px; }
-/* V186: several engineers in one go; a site's group on Planned jobs */
+/* V186: several engineers in one go; a site's group on Planned Jobs */
 .assign-picks { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; }
 .assign-pick-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; cursor: pointer; }
 .assign-pick-row input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
@@ -5227,7 +5227,7 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 @media (min-width: 700px) { .office-tab { font-size: 0.875rem; } .office-tab .ic { width: 24px; height: 24px; } }
 @media (max-width: 699px) { .office-jobs .office-search { flex-wrap: wrap; } .office-jobs .office-person { max-width: none; width: 100%; } }
 
-/* V194: Planned jobs, Certificates, Recently deleted and Cloud storage laid out wide. The tables are the Jobs table (.oj-*). */
+/* V194: Planned Jobs, Certificates, Recently Deleted and Cloud Storage laid out wide. The tables are the Jobs table (.oj-*). */
 .office-head { align-items: flex-start; gap: 16px; }
 .office-head-btn { width: auto; flex: none; padding-left: 20px; padding-right: 20px; }
 .office-back { margin: 0 0 4px; width: auto; min-height: 44px; }
@@ -5420,3 +5420,28 @@ body.en-fill #app .fail-sheet .reading-input { font-size: 1.25rem; padding: 14px
 .biz-swatch { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
 .biz-swatch::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--bz); }
 .biz-swatch[aria-pressed="true"]::before { box-shadow: 0 0 0 3px var(--card-bg), 0 0 0 5px var(--bz); }
+
+/* ================= @@ V198 — the People page (R104) =================
+   The table is the Jobs table (.oj-*); a person sits beside it, over it, or on a page of their own. */
+.pp-table .td-face, .pp-who .td-face { display: flex; align-items: center; justify-content: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--neutral-bg); color: var(--neutral-text); font-size: 0.8125rem; font-weight: 600; }
+.pp-who { display: flex; align-items: center; gap: 12px; } .pp-who > div { min-width: 0; }
+.oj-table .pp-name .oj-h, .oj-table td.pp-name { padding-left: 14px; }
+.pp-now { width: 36%; } .oj-table .pp-n { width: 5.2rem; text-align: right; } .oj-table td.pp-n:last-child, .pp-n:last-child .oj-h { padding-right: 14px; } #cloud-business-page > .cloud-msg { margin-bottom: 10px; } .pp-n .oj-h { text-align: right; }
+.pp-status { margin: 0 0 8px; font-size: 0.875rem; } .pp-h { margin: 20px 0 8px; } .pp-invites { max-width: 520px; margin: 0; }
+.pp-list { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 0 0 16px; } .pp-invite { margin: 0 0 14px; }
+.pp-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--row-separator); background: var(--card-bg); color: var(--text); font: inherit; text-align: left; }
+.pp-card:last-child { border-bottom: 0; } .pp-card .ic { flex: none; color: var(--text-muted); } .pp-card-body { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pp-card-body > * { display: block; }
+.pp-live { color: var(--pass-word, var(--text)); font-weight: 600; }
+.pp-page { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; } .pp-plan { margin: 0; flex: none; }
+.pp-figs { width: 100%; border-collapse: collapse; font-size: 0.9375rem; } .pp-figs th { padding: 4px 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); text-align: right; }
+.pp-figs td { padding: 8px 0; border-top: 1px solid var(--row-separator); text-align: right; } .pp-figs th + th, .pp-figs td + td { padding-left: 14px; } .pp-figs td:first-child { text-align: left; } .pp-figs td > b { font-size: 1.125rem; } .pp-figs .oj-sub { display: inline-block; } #people-page .td-title { min-width: 0; } #people-page .td-title .h1 { overflow-wrap: anywhere; }
+.pp-sec { margin: 8px 0 0; font-size: 0.9375rem; font-weight: 600; } .pp-note { margin: 0; font-size: 0.875rem; }
+.pp-job { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 9px 0; border: 0; border-top: 1px solid var(--row-separator); background: none; color: var(--text); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer; }
+.pp-job > span:first-child { min-width: 0; overflow-wrap: anywhere; } .pp-job b, .pp-job .oj-sub { display: block; } .pp-job .office-chip { flex: none; max-width: 46%; } .pp-when { flex: none; }
+.pp-job:hover { background: var(--row-active); }
+.pp-all { flex: none; } .pp-foot { border-top: 1px solid var(--row-separator); padding-top: 10px; } .pp-foot .op-btns { margin-top: 4px; }
+.set-note { margin: 0 18px; padding: 12px 0 0; font-size: 0.875rem; } .set-leave { min-height: 44px; }
+@media (max-width: 1199px) { .oj-wrap.has-look .pp-n { width: 4.2rem; } }
+@media (min-width: 1000px) and (max-width: 1199px) { .oj-wrap.has-look .pp-table .td-face { display: none; } .oj-wrap.has-look .pp-n:nth-child(3) { display: none; } }
+@media (max-width: 360px) { #people-page .td-title .h1 { font-size: 1.375rem; } .pp-figs th + th, .pp-figs td + td { padding-left: 8px; } }
+@media (max-width: 1199px) { html.ts-larger .pp-table .td-face { display: none; } html.ts-larger .oj-table .pp-n { width: 4.6rem; } }

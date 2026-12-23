@@ -1,4 +1,4 @@
-# PATGo — Code Map (V197)
+# PATGo — Code Map (V198)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2424,6 +2424,19 @@ waits for "the Jobs list" to be quiet (boot.js update, business.js lines, plan.j
 - The phone's button: `todayLineHTML` in render-review.js `renderCloudPagesHTML` (with it, the Cloud tab's page links are drawn as buttons).
 Harness 138. CSS: the V193 block.
 
+### people.js (~410 ln) — the People page — NEW V198 — OPTIONAL SUBSYSTEM (needs office.js)
+R104. View 'people' (render-core.js; `peopleMay(peopleOrg())`). Who: `peopleChoices()` = businesses they RUN (officeOrgs) with people in them (cloudScopeChoices); never an Engineer.
+- The rules are in `peopleModel(org)`, which draws nothing: names, roles and emails from business.js `businessTeam()`, figures from rpc `people_summary`; someone not in the team
+  is under Left while the business holds jobs of theirs. Listed by name, never by a figure. "Testing now" goes by the cloud's clock (`skew`), as Today's.
+- Reads: on opening (held a minute; stamp → "same"), Read again, never on a clock; `people_jobs` and member_devices for a person when they are opened. Memory only.
+- A person (`_peopleState().sel`): `_peoplePersonHTML`, drawn in .oj-side on a wide screen, as a page otherwise. Buttons are business.js's own (biz-role, biz-remove, biz-myname, biz-invite…).
+- Their jobs: rows made like the Jobs list's (`_peopleJobRow`), opened by `_cloudLookStart(row, org, 'people')` → the panel (OFFICE_LOOK_VIEWS). Put right by settings-actions.js
+  `cloudRowsTake` → `peopleJobTake` and `_cloudBinDrop` → `peopleJobGone`; assign.js `assignPaint` and business.js `_bizRepaint` redraw the page.
+- ⚠ With no office.js there is no officeLevel: ask `peopleChoices()` first (137g, 139g, 144a).
+- The business's OWN details are business.js `businessDetailsHTML(b)` (V198): cards at the top of Settings → Account & Sync (render-settings.js `_settingsAccountPaneHTML`), and by
+  themselves on view 'cloudBusiness' on a wide screen (`renderBusinessDetails`). A phone, or a business of one, keeps renderCloudBusiness's cards; its people and approvals are
+  drawn there only when `peopleMay` is false. Harness 144. CSS: the V198 block.
+
 ### office.js (~700 ln) — the office layout — NEW V192 — OPTIONAL SUBSYSTEM
 R101. For whoever RUNS a business, by the room on screen (`officeLevel()`: 'full' >= 1000 wide / 'mid' >= 700x600 / 'phone' V193, only for `officeOnly()` / ''). One page of its own, More (view 'officeMore', V193):
 otherwise it frames the pages there are. 'mid' and 'phone' have the bar along the bottom (`officeBarHTML`), not on OFFICE_UNFRAMED or while ticking. render-core.js calls `officeBeforeRender` (tab, business, reads) → `officeFrameHTML` (the menu) → `officeAfterRender`
@@ -2446,7 +2459,7 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   sheet open" checks don't see it: a repaint under it is fine. ⚠ Anything new that replaces it or leaves the page goes through `officeDockLeave`
   (asks when `dirty()`); one that is closed by the program calls the sheet's own `me.close`. No room now → it turns back into the sheet.
   A look goes in the same place for OFFICE_LOOK_VIEWS (Planned jobs, Cloud storage); never both.
-- V195 — the last pages, wide: business.js `renderPeopleWide` (last used = member_devices, `_bizHeard`, memory), places.js `renderPlacesWide` ('' = your own
+- V195 — the last pages, wide: (People: people.js since V198; last used = business.js `_bizHeard`, memory), places.js `renderPlacesWide` ('' = your own
   list; open client = state.clientsPage.expandedClientId; `placesWidePaint` repaints the table and side only; dates from tidy.js `tidyDueBySite`; own-list
   sheets = render-settings.js `renderClientsDialogHTML`), rules.js / kit.js (one tab's worth: `rulesPart`, `kitPart`).
 - V195 — Rules and setup: tabs `_officeSetup`, heading `officeSetupHeadHTML`, put in by render-settings.js `renderSettingsSubHeader` for any page whose

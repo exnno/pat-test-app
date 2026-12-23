@@ -278,7 +278,7 @@ registerActions({
   'cs-look':            (arg) => cloudStoreLook(arg),   // V166 (3A): a business's biggest job, look-only
   'corrections-open':   () => openCorrectionsSheet(),   // V167 (5A): the job's trail, read-only
   'cs-back':            () => cloudStoreBack(),
-  'bin-open':           () => binOpen(),                        // V172 (12): Recently deleted
+  'bin-open':           () => binOpen(),                        // V172 (12): Recently Deleted
   'bin-back':           () => binBack(),
   'bin-refresh':        () => binLoad(),
   'bin-restore':        (arg) => binRestore(arg),               // V172 (10A)
@@ -1247,6 +1247,16 @@ registerActions({
   'bin-others': () => { if (typeof officeBinToggle === 'function') officeBinToggle(); },   // V194
   'office-look-close': () => { if (typeof officeLookClose === 'function') officeLookClose(); },
   'office-look-bring': () => { if (typeof officeLookBring === 'function') officeLookBring(); },
+  // V198: the People page (people.js, optional)
+  'people-open': (arg) => { if (typeof peopleOpen === 'function') peopleOpen(arg); },
+  'people-back': () => { if (typeof peopleBack === 'function') peopleBack(); },
+  'people-refresh': () => { if (typeof peopleRefresh === 'function') peopleRefresh(); },
+  'people-pick': (arg) => { if (typeof peoplePick === 'function') peoplePick(arg); },
+  'people-close': () => { if (typeof peopleClose === 'function') peopleClose(); },
+  'people-job': (arg) => { if (typeof peopleJob === 'function') peopleJob(arg); },
+  'people-all': (arg) => { if (typeof peopleAll === 'function') peopleAll(arg); },
+  'people-plan': (arg) => { if (typeof peoplePlan === 'function') peoplePlan(arg); },
+  'people-planned': (arg) => { if (typeof peoplePlanned === 'function') peoplePlanned(arg); },
   // V193: the Today page (today.js, optional)
   'today-open': () => { if (typeof todayOpen === 'function') todayOpen(); },
   'today-back': () => { if (typeof todayBack === 'function') todayBack(); },
@@ -1442,6 +1452,7 @@ registerInputActions({
 registerChangeActions({
   'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
   'office-person': (v) => cloudPersonSet(v),   // V192
+  'people-scope': (v) => { if (typeof peopleOrgSet === 'function') peopleOrgSet(v); },   // V198
   'today-scope': (v) => { if (typeof todayOrgSet === 'function') todayOrgSet(v); },   // V193
   'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185

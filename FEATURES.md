@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The People page (V198)
+Peter, 23 Dec — R104. For whoever runs a business with people in it: the Owner, a Team leader, the Office. Never an Engineer (they keep names and roles on the Business page). In the menu on
+a computer or tablet, a button in the Cloud tab on a phone. **The list**, by name: role; testing now and where, last heard, or last tested; this month's jobs, items and fails. Those who have
+left are listed below while the business holds jobs of theirs; then the invites. What waits for approval is at the top. **A person**, beside the list, over it on an upright tablet, a page on
+a phone: this month and last, what is planned for them, their ten newest jobs (each opens as on the Jobs page), See all in Jobs, Plan a job with them ticked, when they last used PATGo,
+Change role, Remove. Items count in the month they were logged. **The business's own details** (name, role, people, paid seats, main business, leaving, other businesses) are at the top of
+Settings → Account & Sync on a computer; on a phone they stay in Settings → Business. Page names are in capitals: Planned Jobs, Clients & Sites, Rules & Setup, My Testing, Recently Deleted, Cloud Storage.
+
 ## Which business a job is for (V197)
 Peter, 23 Dec — R103. Only for someone in two or more businesses; purely a firm's engineer (V180) sees it only on a job of their own put-aside business. The
 business's own name in its colour, no bubble round it ("Unnamed business" when it has none, never "Your business") on the Jobs list, the job's Overview, Reports, Jobs for you, In the cloud (your own jobs), a job opened

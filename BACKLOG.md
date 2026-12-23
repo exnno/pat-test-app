@@ -50,6 +50,19 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V198
+V198 = the People page (R104): people.js (new), business.js (the details cards), office.js, render-settings.js, render-core.js, render-review.js, settings-actions.js, assign.js, styles.css; page names in
+capitals across the app. One SQL file (v198-people.sql — P1–P5), no storage key. Harness 144 + M3816–M3915.
+**Next: V199, the phone's Cloud tab redesigned** (mock-ups first: Peter, 23 Dec, "a bit cluttered and needs rethinking"). Its own short round.
+
+### V198 residuals (known, accepted)
+- People has no clock: "Testing now" is as it was when the page was read (it says when). Today is the page that watches.
+- "Last tested" looks at the twenty of a person's jobs the cloud heard about last: twenty old jobs corrected in a row would hide a newer one.
+- A person's jobs are the ten newest; the rest are on the Jobs page. Taking one away by deleting doesn't bring the eleventh up until they are next opened.
+- Paid seats in Settings say who only once the people have been read (People, or the Business page); until then the number alone.
+- An Engineer who has never been given a name shows as "No name yet"; only they can add it.
+- Retired with V195's page: M3455, M3627, M3651–M3653, M3657–M3660 (V198's own cover the same ground).
+
 ### Next after V197
 V197 = which business a job is for (R103): business.js (the tag, colours, For buttons, same-site check, filter), session.js, render-core.js, render-review.js, drift.js, assign.js, styles.css.
 No SQL, no new script; one storage key (BIZ_COLOUR_KEY, this device only). Harness 143 + M3735–M3815.

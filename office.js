@@ -28,6 +28,7 @@
 // V194: a page with room draws itself wide. It asks officeWide(); its table uses the Jobs
 // table's own look (.oj-*), officeSplitHTML() puts what is open beside it, and a sheet that
 // would come up from the bottom sits there instead: officeDockOpen().
+// V198: People is a page of its own (people.js); what is the business's own is in Settings.
 // V195: any other sheet is a pop-up in the middle of the page (styles.css, body.office-wide-on),
 // the business's own pages share one heading (officeSetupHeadHTML), and Settings keeps its
 // groups beside the page that is open (render-settings.js renderSettingsWideHTML).
@@ -90,7 +91,7 @@ function officeScope() {
   const id = officeOrg();
   return (typeof cloudScopeChoices === 'function' && cloudScopeChoices().some(c => c.id === id)) ? id : 'mine';
 }
-// My testing: everyone but somebody who only does office work.
+// My Testing: everyone but somebody who only does office work.
 function officeTests() {
   const all = (typeof businessList === 'function') ? businessList() : [];
   const run = officeOrgs();
@@ -152,6 +153,7 @@ function officeKey(e) {
   if (_officeState().choosing) { officeChoose(); return true; }
   if (_dock) { officeDockClose(); return true; }   // V194
   if (state.cloudLook && state.cloudLook.panel) { officeLookClose(); return true; }
+  if (state.view === 'people' && officeWide() && typeof peopleClose === 'function') return peopleClose();   // V198
   if (state.view === 'settingsClients' && officeWide() && state.clientsPage.expandedClientId) { state.clientsPage.expandedClientId = null; render(); return true; }   // V195
   return false;
 }
@@ -213,6 +215,7 @@ function officeAfterRender() {
   document.body.classList.toggle('office-bar-on', _officeOn() && !_officeFramed());
   document.body.classList.toggle('office-wide-on', officeWide());   // V195: pop-ups in the middle
   _officeDockAfter();   // V194
+  if (typeof peopleAfterRender === 'function') peopleAfterRender();   // V198
   const look = state.cloudLook;
   if (!look || !look.panel) return;
   const body = document.getElementById('cloud-look-body');
@@ -230,23 +233,22 @@ function officeAfterRender() {
 const OFFICE_MENU = [
   ['today', 'Today', 'activity', ''],
   ['jobs', 'Jobs', 'briefcase', 'Work'],
-  ['planned', 'Planned jobs', 'clipboard-list', ''],
+  ['planned', 'Planned Jobs', 'clipboard-list', ''],
   ['retests', 'Retests', 'bell', ''],
   ['certs', 'Certificates', 'file-text', ''],
-  ['clients', 'Clients and sites', 'building-2', 'Business'],
+  ['clients', 'Clients &amp; Sites', 'building-2', 'Business'],
   ['people', 'People', 'user', ''],
-  ['rules', 'Rules and setup', 'shield-check', ''],
+  ['rules', 'Rules &amp; Setup', 'shield-check', ''],
   ['settings', 'Settings', 'settings', ''],
 ];
 const OFFICE_VIEW_KEYS = { plannedJobs: 'planned', retests: 'retests', retestReminders: 'retests', certificates: 'certs',
-  recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', cloudBusiness: 'people',
+  recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', people: 'people',   // V198: the business's own details are Settings'
   businessRules: 'rules', businessKit: 'rules', businessWords: 'rules', reports: 'testing' };
 function officeAt() {
   if (state.view === 'today') return 'today';
   if (state.view === 'officeMore') return 'more';
   if (state.view === 'sessions') return state.jobsTab === 'cloud' ? 'jobs' : 'testing';
   if (officeSetupCert()) return 'rules';   // V195: opened from Rules and setup, it stays there
-  if (state.view === 'cloudBusiness' && !officeMay('people')) return 'settings';   // V195: a business of one has no People line
   return OFFICE_VIEW_KEYS[state.view] || 'settings';
 }
 function officeMay(key) {
@@ -257,7 +259,7 @@ function officeMay(key) {
   if (key === 'planned') return team && typeof assignOpen === 'function';
   if (key === 'retests') return typeof retestsOpen === 'function' && retestsMay();
   if (key === 'certs') return typeof certsOpen === 'function' && certsMay(officeScope());
-  if (key === 'people') return team && settingsPageVisible('cloudBusiness');
+  if (key === 'people') return typeof peopleMay === 'function' && peopleMay(officeOrg());   // V198: it knows a business of one has none
   if (key === 'rules') return team && _officeSetup().length > 0;
   if (key === 'testing') return officeTests();
   return true;
@@ -313,7 +315,7 @@ function officeNavHTML() {
     return `${head ? `<p class="office-h">${head}</p>` : ''}<button class="office-link${at === key ? ' is-on' : ''}" id="office-go-${key}" data-action="office-go" data-arg="${key}"${at === key ? ' aria-current="page"' : ''}>${icon(ic)}<span>${words}</span>${/^(retests|planned|people)$/.test(key) ? _officeCountHTML(key) : ''}</button>`;
   };
   const mine = officeMay('testing')
-    ? `<button class="office-link office-testing-link${at === 'testing' ? ' is-on' : ''}" id="office-go-testing" data-action="office-go" data-arg="testing"${at === 'testing' ? ' aria-current="page"' : ''}>${icon('zap')}<span>My testing</span></button>` : '';
+    ? `<button class="office-link office-testing-link${at === 'testing' ? ' is-on' : ''}" id="office-go-testing" data-action="office-go" data-arg="testing"${at === 'testing' ? ' aria-current="page"' : ''}>${icon('zap')}<span>My Testing</span></button>` : '';
   return `<nav class="office-nav" id="office-nav" aria-label="Main menu">
       <p class="office-logo" aria-label="PATGo"><span>PAT</span><span>Go</span></p>
       ${chooser}${st.choosing && more ? officeChooserHTML(list, b) : ''}
@@ -325,7 +327,7 @@ function officeNavHTML() {
 // ---- V193: the bar along the bottom, and More -------------------------------------------------
 // An upright tablet's menu, and the phone's of somebody who only does office work (R101 3, 6A).
 const OFFICE_BAR = [['today', 'Today', 'activity'], ['jobs', 'Jobs', 'briefcase'], ['planned', 'Planned', 'clipboard-list'], ['retests', 'Retests', 'bell'],
-  ['testing', 'My testing', 'zap'], ['more', 'More', 'menu']];
+  ['testing', 'My Testing', 'zap'], ['more', 'More', 'menu']];
 function officeBarHTML() {
   const here = officeAt(), at = OFFICE_BAR.some(b => b[0] === here) ? here : 'more';
   const count = { planned: 'planned', retests: 'retests', more: 'people' };
@@ -360,7 +362,7 @@ function officeChooserHTML(list, cur) {
   const tests = businessList().filter(b => b && b.role === 'engineer');
   return `<div class="office-chooser" id="office-chooser">
       <p class="office-h">Businesses you run</p>${rows}
-      ${tests.length ? `<p class="office-h">Businesses you test for</p><p class="office-for">${tests.map(b => escapeHTML(businessLabel(b))).join(', ')}<br><span class="muted">Their jobs are in My testing.</span></p>` : ''}
+      ${tests.length ? `<p class="office-h">Businesses you test for</p><p class="office-for">${tests.map(b => escapeHTML(businessLabel(b))).join(', ')}<br><span class="muted">Their jobs are in My Testing.</span></p>` : ''}
     </div>`;
 }
 function officeChoose() { const st = _officeState(); st.choosing = !st.choosing; render(); }
@@ -386,7 +388,7 @@ function _officeGo(key) {
     const shared = typeof placesBusinesses === 'function' && placesBusinesses().some(b => b.id === org);
     state.settingsCategory = null;
     if (typeof placesOpenList === 'function') { placesOpenList(shared ? org : ''); } else setView('settingsClients');
-  } else if (key === 'people') { state.settingsCategory = null; setView('cloudBusiness'); }
+  } else if (key === 'people') peopleOpen(org);   // V198
   else if (key === 'rules') officeSetupGo(_officeSetup()[0][0]);
   else { state.settingsCategory = null; state.settingsSearchQuery = ''; setView('settings'); }
 }
@@ -424,7 +426,7 @@ function officeSetupAt() {
 // renderSettingsSubHeader). `sub`: words of the page's own.
 function officeSetupHeadHTML(sub) {
   const b = _officeBiz();
-  return `<div class="office-setup-head">${officeHeadHTML('Rules and setup', `<p class="muted office-more-sub">${escapeHTML(sub || (b ? 'How everyone works on jobs for ' + businessLabel(b) + '.' : ''))}</p>`)}${officeSetupTabsHTML(true)}</div>`;
+  return `<div class="office-setup-head">${officeHeadHTML('Rules & Setup', `<p class="muted office-more-sub">${escapeHTML(sub || (b ? 'How everyone works on jobs for ' + businessLabel(b) + '.' : ''))}</p>`)}${officeSetupTabsHTML(true)}</div>`;
 }
 function officeSetupGo(key) {
   const t = _officeSetup().find(x => x[0] === key);
@@ -433,7 +435,7 @@ function officeSetupGo(key) {
 function officeSetupTabsHTML(inPage) {
   if (officeAt() !== 'rules' || (officeWide() && !inPage)) return '';   // V195: with room they are part of the page's heading
   const at = officeSetupAt();
-  return `<div class="office-tabs" role="group" aria-label="Rules and setup">` + _officeSetup().map(([k, words]) =>
+  return `<div class="office-tabs" role="group" aria-label="Rules &amp; Setup">` + _officeSetup().map(([k, words]) =>
     `<button class="cloud-chip${k === at ? ' is-on' : ''}" id="office-tab-${k}" data-action="office-setup" data-arg="${k}" aria-pressed="${k === at ? 'true' : 'false'}">${escapeHTML(words)}</button>`).join('') + `</div>`;
 }
 
@@ -553,7 +555,7 @@ function officeCarryHTML() {
 function officeJobsHTML(top) {
   const cj = state.cloudJobs || {}, m = cloudJobsModel(), st = cloudScopeStatus();
   const low = officeLevel() === 'phone';   // V193: a phone's links go under the list
-  const links = `<div class="office-links">${renderBinLineHTML('tab')}${typeof cloudStoreOpen === 'function' ? `<button class="pm-look-link bin-line" id="office-storage" data-action="cs-open" data-arg="${escapeHTML(m.scope)}">${icon('cloud')} Cloud storage ${icon('chevron-right', 'ic-trail')}</button>` : ''}</div>`;
+  const links = `<div class="office-links">${renderBinLineHTML('tab')}${typeof cloudStoreOpen === 'function' ? `<button class="pm-look-link bin-line" id="office-storage" data-action="cs-open" data-arg="${escapeHTML(m.scope)}">${icon('cloud')} Cloud Storage ${icon('chevron-right', 'ic-trail')}</button>` : ''}</div>`;
   let main;
   if (!st.ok) {
     main = st.error ? `<p class="pm-note pm-error" role="status">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`
@@ -631,7 +633,7 @@ function officeDockLeave(then) {
 }
 function officeDockClose() { if (_dock) officeDockLeave(() => render()); }
 
-// Recently deleted holds every business's; the chooser's comes first, the rest one tap away.
+// Recently Deleted holds every business's; the chooser's comes first, the rest one tap away.
 function officeBinRows(rows) {
   const st = _officeState(), org = officeOrg(), own = rows.filter(r => !r.org || r.org === org);
   st.binOther = rows.length - own.length;
@@ -682,8 +684,8 @@ function _officeDockAfter() {
 // ---- the open job, beside the table --------------------------------------------------------------
 // The look-only job (settings-actions.js _cloudLookStart) with the sheet's own body
 // (render-review.js renderCloudLookBody) — the same buttons, the same rules. Only a job opened
-// from the Jobs table, or (V194) from Planned jobs or Cloud Storage: any other keeps its sheet.
-const OFFICE_LOOK_VIEWS = { planned: 'plannedJobs', store: 'cloudStorage' };
+// from the Jobs table, (V194) from Planned Jobs or Cloud Storage, or (V198) from a person: any other keeps its sheet.
+const OFFICE_LOOK_VIEWS = { planned: 'plannedJobs', store: 'cloudStorage', people: 'people' };   // V198: a person's job
 function officeTakesLook(look) {
   if (!look) return false;
   return look.from ? (OFFICE_LOOK_VIEWS[look.from] === state.view && officeWide()) : officeTableOn();

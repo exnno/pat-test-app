@@ -222,13 +222,14 @@ function render() {
   // V108 (Stage 5 part 3): Cloud Storage — signed in only; signed out (or its
   // markup missing) it falls back to Phone Storage, never a blank screen.
   else if (v === 'cloudStorage') html = (typeof renderCloudStorage === 'function' && typeof syncActive === 'function' && syncActive()) ? renderCloudStorage() : renderSettingsStorage();
-  // V172 (12): Recently deleted — signed in only, the same fallback.
+  // V172 (12): Recently Deleted — signed in only, the same fallback.
   else if (v === 'recentlyDeleted') html = (typeof renderRecentlyDeleted === 'function' && typeof syncActive === 'function' && syncActive()) ? renderRecentlyDeleted() : renderSettingsStorage();
   // V184: the Certificates page (certs.js, optional) — else the Jobs screen, where it opens from.
   else if (v === 'certificates') html = (typeof renderCertificates === 'function' && certsMay(cloudScope())) ? renderCertificates() : renderSessions();
-  // V185: Planned jobs (assign.js, optional) — the same fallback.
+  // V185: Planned Jobs (assign.js, optional) — the same fallback.
   else if (v === 'retests') html = (typeof renderRetests === 'function' && retestsMay()) ? renderRetests() : renderSessions();   // V190
   else if (v === 'today') html = (typeof renderToday === 'function' && todayMay()) ? renderToday() : renderSessions();   // V193
+  else if (v === 'people') html = (typeof renderPeople === 'function' && peopleMay(peopleOrg())) ? renderPeople() : renderSessions();   // V198
   else if (v === 'officeMore') html = (typeof renderOfficeMore === 'function' && officeLevel()) ? renderOfficeMore() : renderSessions();   // V193
   else if (v === 'plannedJobs') html = (typeof renderPlannedJobs === 'function' && assignChoices().length) ? renderPlannedJobs() : renderSessions();
   else if (v === 'settingsSetup') html = renderSettingsSetup();   // v33
@@ -332,7 +333,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>See which business each job is for.</strong> If you work for two or more, every job shows the business’s name in its own colour. New job asks you to choose the business, and tells you if you already have that site under another one.</li>
+        <li><strong>A People page.</strong> If you run a business, see who is testing now, what each person has done this month, and open anyone to see their jobs or plan one for them. It’s in the menu on a computer, and in the Cloud tab on a phone.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1050,7 +1051,7 @@ function renderSessions() {
   // Settings. Signed out there is no tab and nothing here changes.
   const signedIn = typeof syncActive === 'function' && syncActive();
   const cloudTab = signedIn && state.jobsTab === 'cloud' && typeof renderCloudJobsHTML === 'function';
-  // V192 (office.js): not '' — its menu (the side menu, or V193's bar) has Jobs and My testing, so no tabs.
+  // V192 (office.js): not '' — its menu (the side menu, or V193's bar) has Jobs and My Testing, so no tabs.
   const office = (typeof officeLevel === 'function') ? officeLevel() : '';
   const tabs = (signedIn && !office) ? `
       <div class="jobs-tabs" role="tablist">
@@ -1059,7 +1060,7 @@ function renderSessions() {
       </div>` : '';
   const header = `
       <header class="header">
-        ${office && !cloudTab ? '<h1 class="h1" id="screen-title" tabindex="-1">My testing</h1>' : '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>'}
+        ${office && !cloudTab ? '<h1 class="h1" id="screen-title" tabindex="-1">My Testing</h1>' : '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>'}
         ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'))) ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}
         ${office ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}
       </header>`;

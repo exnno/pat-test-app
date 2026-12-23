@@ -305,11 +305,11 @@ function settingsWideCategory() {
   if (state.view === 'settings' || state.view === 'settingsCategory') return shown.find(c => c.id === state.settingsCategory) || shown[0];
   return shown.find(c => c.pages.indexOf(v) !== -1) || shown.find(c => c.id === state.settingsCategory) || null;
 }
-function _settingsCardHTML(title, rows, buttons) {
+function _settingsCardHTML(title, rows, buttons, more) {   // more: V198, words under the rows
   return `
       <section class="td-card set-card"><h2 class="set-card-h">${title}</h2>
         ${rows.filter(r => r[1]).map(([k, v]) => `<div class="set-line"><span>${k}</span><span>${escapeHTML(v)}</span></div>`).join('')}
-        <div class="set-btns">${buttons.join('')}</div>
+        ${more || ''}<div class="set-btns">${buttons.join('')}</div>
       </section>`;
 }
 // Account & Sync says how things stand, with the page behind each one tap away.
@@ -320,14 +320,17 @@ function _settingsAccountPaneHTML() {
   const when = (v) => v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';
   const plan = settingsPageSubtitle('cloudSubscription'), biz = typeof _officeBiz === 'function' ? _officeBiz() : null;
   const s = biz && typeof businessSeatsFor === 'function' ? businessSeatsFor(biz.id) : null;
-  const team = typeof officeMay === 'function' && officeMay('people');
-  return _settingsCardHTML('Account', [['Signed in as', c.email || '(unknown)']],
+  // V198 (R104): the business's own details first — they had a page to themselves for three small boxes.
+  const alone = biz && !(typeof peopleMay === 'function' && peopleMay(biz.id));
+  const details = !settingsPageVisible('cloudBusiness') ? '' : alone ? _settingsCardHTML('Your Business', [['Name', businessLabel(biz)]], [open('cloudBusiness', 'See your business')])
+    : (biz ? businessDetailsHTML(biz) : '');
+  const account = _settingsCardHTML('Account', [['Signed in as', c.email || '(unknown)']],
     [open('cloudAccount', 'Account and password'), typeof renderCloudDevices === 'function' ? '<button class="btn-secondary" id="set-devices" data-action="office-settings-page" data-arg="cloudDevices">Your devices</button>' : '',
       '<button class="btn-secondary" id="set-signout" data-action="office-sign-out">Sign out</button>'])
     + _settingsCardHTML('Sync', [['Last sent', when(sync.lastPushAt)], ['Last checked', when(sync.lastPullAt)], ['Now', settingsPageSubtitle('cloudSync')]],
-      [`<button class="btn-secondary" id="set-sync" data-action="sync-push"${state.sync && state.sync.busy ? ' disabled' : ''}>${state.sync && state.sync.busy ? 'Working…' : 'Sync now'}</button>`, open('cloudSync', 'See more')])
-    + (settingsPageVisible('cloudSubscription') ? _settingsCardHTML('Subscription', [['Plan', plan === 'Your plan' ? '' : plan], ['Price', s && s.owner && s.billed ? businessBillWords(s.seats, s.every) : '']], [open('cloudSubscription', 'See your subscription')]) : '')
-    + (settingsPageVisible('cloudBusiness') ? _settingsCardHTML('Business', [['Name', biz ? businessLabel(biz) : '']], [open('cloudBusiness', team ? 'People' : 'Your business')]) : '');
+      [`<button class="btn-secondary" id="set-sync" data-action="sync-push"${state.sync && state.sync.busy ? ' disabled' : ''}>${state.sync && state.sync.busy ? 'Working…' : 'Sync now'}</button>`, open('cloudSync', 'See more')]);
+  const subs = (settingsPageVisible('cloudSubscription') ? _settingsCardHTML('Subscription', [['Plan', plan === 'Your plan' ? '' : plan], ['Price', s && s.owner && s.billed ? businessBillWords(s.seats, s.every) : '']], [open('cloudSubscription', 'See your subscription')]) : '');
+  return (typeof businessMyInvitesHTML === 'function' ? businessMyInvitesHTML() : '') + details + subs + account;
 }
 function settingsPaneHTML(cat) {
   if (!cat) return '';
