@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V194';",   // V194: re-aimed.
+    from: "const APP_VERSION = 'V195';",   // V195: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V192</strong> &middot; December 2026</p>',   // V194: re-aimed.
+    from: '        <p><strong>V193</strong> &middot; December 2026</p>',   // V195: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 139g)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 140g)',
   },
 
   {
@@ -3773,7 +3773,7 @@ const MUTATIONS = [
   {
     name: "M517 (V96) the hub footer says 'this phone only' while syncing",
     file: "render-settings.js",
-    from: "  return syncing ? 'Saved on this phone and in your cloud account' : 'Saved on this phone only';",
+    from: "  return syncing ? `Saved on this ${thisDevice()} and in your cloud account` : 'Saved on this phone only';",
     to:   "  return 'Saved on this phone only';",
     why:  "wrong for every signed-in customer (33g)",
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>More room on a computer.</strong>",   // V194: re-aimed
+    from: "<li><strong>The office, finished on a computer.</strong>",   // V195: re-aimed
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (138g)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V194';",   // V194: re-aimed
+    from: "const WELCOME_VERSION = 'V195';",   // V195: re-aimed
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (138g)",
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A layout for running the business on a computer, or a tablet on its side",   // V194: re-aimed
+    from: "A Today page for whoever runs a business.",   // V195: re-aimed
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v194';",   // V194: re-aimed
+    from: "const CACHE_VERSION = 'pat-v195';",   // V195: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (138g)",
   },
@@ -16443,7 +16443,7 @@ const MUTATIONS = [
   {
     name: "M2326 (V172) a job on this phone deleted from the look",
     file: "settings-actions.js",
-    from: "    if (look.row.onPhone) return { show: true, can: false, own: true, why: 'It’s on this phone — delete it from the phone tab.' };",
+    from: "    if (look.row.onPhone) return { show: true, can: false, own: true, why: thisDevice() === 'phone' ? 'It’s on this phone — delete it from the phone tab.' : `It’s on this ${thisDevice()} — delete it from My testing.` };",
     to:   "    if (look.row.onPhone) return { show: true, can: true, own: true, why: '' };",
     why:  "V172 — 114d",
   },
@@ -25526,6 +25526,371 @@ const MUTATIONS = [
     from: "{ if (typeof officeDockClose === 'function') officeDockClose(); },   // V194",
     to:   "{ officeDockClose(); },   // V194",
     why:  "V194 — R101 (139g)",
+  },
+  // ---- V195 (R101): People, Clients and sites, Rules and setup, Settings, the pop-ups. Group 140 + M3624–M3675. ----
+  {
+    name: "M3624 (V195) a phone's pages are framed as Settings",
+    file: "office.js",
+    from: "  if (officeWide() && officeAt() === 'settings' && typeof",
+    to:   "  if (officeAt() === 'settings' && typeof",
+    why:  "V195 — R101 (140a)",
+  },
+  {
+    name: "M3625 (V195) pop-ups stay in the middle on the testing screen",
+    file: "office.js",
+    from: "classList.toggle('office-wide-on', officeWide());",
+    to:   "classList.toggle('office-wide-on', !!_officeState().level);",
+    why:  "V195 — R101 (140a)",
+  },
+  {
+    name: "M3626 (V195) Esc doesn't shut the open client",
+    file: "office.js",
+    from: "if (state.view === 'settingsClients' && officeWide() && state.clientsPage.expandedClientId)",
+    to:   "if (false)",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3627 (V195) a sole trader's Business lights People",
+    file: "office.js",
+    from: "if (state.view === 'cloudBusiness' && !officeMay('people')) return 'settings';",
+    to:   "",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3628 (V195) Certificates leaves Rules and setup",
+    file: "office.js",
+    from: "  if (officeSetupCert()) return 'rules';",
+    to:   "",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3629 (V195) the certificate tab is never let go",
+    file: "office.js",
+    from: "st.choosing = false; st.cert = false;",
+    to:   "st.choosing = false;",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3630 (V195) anyone who runs a business gets the certificate tab",
+    file: "office.js",
+    from: "&& typeof _bizCertEditor === 'function' && _bizCertEditor(b);",
+    to:   "&& typeof _bizCertEditor === 'function';",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3631 (V195) another business's certificate settings are offered",
+    file: "office.js",
+    from: "return !!b && b.id === org && typeof _bizCertEditor",
+    to:   "return !!b && typeof _bizCertEditor",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3632 (V195) the tabs are drawn twice",
+    file: "office.js",
+    from: "if (officeAt() !== 'rules' || (officeWide() && !inPage)) return '';",
+    to:   "if (officeAt() !== 'rules') return '';",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3633 (V195) Engineer screens lights Rules",
+    file: "office.js",
+    from: "return rulesPart() === 'screens' ? 'screens' : 'rules';",
+    to:   "return 'rules';",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3634 (V195) Quick Pick's tabs aren't told apart",
+    file: "office.js",
+    from: "return officeWide() ? kitPart() : 'kit';",
+    to:   "return 'qp';",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3635 (V195) a phone gets a tab for each",
+    file: "office.js",
+    from: "const wide = officeWide(), rules = typeof",
+    to:   "const wide = true, rules = typeof",
+    why:  "V195 — R101 (137c)",
+  },
+  {
+    name: "M3636 (V195) a tab shows every kind",
+    file: "kit.js",
+    from: "officeWide() ? kitPart() : '';   // V195",
+    to:   "false ? kitPart() : '';   // V195",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3637 (V195) a phone's page is cut to one kind",
+    file: "kit.js",
+    from: "const only = typeof officeWide === 'function' && officeWide() ? kitPart() : '';",
+    to:   "const only = kitPart();",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3638 (V195) opened from Fail reasons it shows Quick Pick",
+    file: "kit.js",
+    from: "{ settingsFails: 'fails', settingsMultiPick: 'multi' }[ui.from] || 'qp'",
+    to:   "'qp'",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3639 (V195) Engineer screens shows the rules too",
+    file: "rules.js",
+    from: "screens = wide && rulesPart() === 'screens';",
+    to:   "screens = false;",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3640 (V195) a phone loses the rest of the Rules page",
+    file: "rules.js",
+    from: "screens = wide && rulesPart() === 'screens';",
+    to:   "screens = rulesPart() === 'screens';",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3641 (V195) Rules still has Engineer screens on it",
+    file: "rules.js",
+    from: "${wide ? '' : simple}",
+    to:   "${simple}",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3642 (V195) Save on the certificate tab leaves it",
+    file: "settings-actions.js",
+    from: "if (typeof officeSetupCert === 'function' && officeSetupCert()) { render(); return; }",
+    to:   "",
+    why:  "V195 — R101 (140e)",
+  },
+  {
+    name: "M3643 (V195) a group is opened over something not saved",
+    file: "render-settings.js",
+    from: "  unsavedLeave(go, go);\n}\n// Typing",
+    to:   "  go();\n}\n// Typing",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3644 (V195) the search is opened over something not saved",
+    file: "render-settings.js",
+    from: "  unsavedLeave(() => {\n    state.settingsCategory = null; state.settingsSearchQuery = v;",
+    to:   "  ((f) => f())(() => {\n    state.settingsCategory = null; state.settingsSearchQuery = v;",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3645 (V195) a group keeps the old search",
+    file: "render-settings.js",
+    from: "const go = () => { state.settingsSearchQuery = ''; settingsOpenCategory(id); };",
+    to:   "const go = () => { settingsOpenCategory(id); };",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3646 (V195) a page inside a page lights no group",
+    file: "render-settings.js",
+    from: "{ settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount' }",
+    to:   "{}",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3647 (V195) two headings on a Settings page",
+    file: "render-settings.js",
+    from: "${hub ? '<h1 class=\"h1\" id=\"screen-title\" tabindex=\"-1\">Settings</h1>' : '<p class=\"h1\">Settings</p>'}",
+    to:   "<h1 class=\"h1\" id=\"screen-title\" tabindex=\"-1\">Settings</h1>",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3648 (V195) typing from a page goes nowhere",
+    file: "render-settings.js",
+    from: "  if (!settingsWideOn() || state.view === 'settings' || state.view === 'settingsCategory') return false;",
+    to:   "  return false;",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3649 (V195) the phone's list has lost Move",
+    file: "render-settings.js",
+    from: "  const dialog = renderClientsDialogHTML();",
+    to:   "  const dialog = renderClientSiteDialogHTML();",
+    why:  "V195 — R101 (140d)",
+  },
+  {
+    name: "M3650 (V195) Sign out doesn't show how it's going",
+    file: "dispatch.js",
+    from: "{ state.settingsCategory = 'catCloud'; setView('cloudAccount'); ACTIONS['cloud-sign-out'](); }",
+    to:   "{ ACTIONS['cloud-sign-out'](); }",
+    why:  "V195 — R101 (140f)",
+  },
+  {
+    name: "M3651 (V195) People shows another business's people",
+    file: "business.js",
+    from: "const people = team.people.filter(p => p.org === b.id), invites = team.invites.filter(v => v.org === b.id);",
+    to:   "const people = team.people, invites = team.invites;",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3652 (V195) a person's name is markup",
+    file: "business.js",
+    from: "<b>${escapeHTML(nm)}${p.you && p.name ? ' (you)' : ''}</b>${p.email ? `<div class=\"oj-sub\">",
+    to:   "<b>${nm}${p.you && p.name ? ' (you)' : ''}</b>${p.email ? `<div class=\"oj-sub\">",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3653 (V195) last used is asked about those it may not be",
+    file: "business.js",
+    from: "p.you ? 'Now' : may ? businessUsedWords(_bizHeardOf(b, p)) : '–'",
+    to:   "p.you ? 'Now' : businessUsedWords(_bizHeardOf(b, p))",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3654 (V195) last used is asked on every repaint",
+    file: "business.js",
+    from: "if (!x || (!x.busy && Date.now() - x.at > PEOPLE_FRESH_MS)) {",
+    to:   "if (!x || !x.busy) {",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3655 (V195) last used is their oldest device",
+    file: "business.js",
+    from: "res.data.reduce((n, d) => Math.max(n, ",
+    to:   "res.data.slice(0, 1).reduce((n, d) => Math.max(n, ",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3656 (V195) not known reads as not signed in",
+    file: "business.js",
+    from: "if (!x || x.ms === null) return x && x.busy ? '…' : '–';",
+    to:   "if (!x) return '–';",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3657 (V195) the Office is a paid seat",
+    file: "business.js",
+    from: "const seat = businessPaidRole(p.role) ? 'Paid seat' : 'Free';",
+    to:   "const seat = p.role !== 'owner' ? 'Paid seat' : 'Free';",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3658 (V195) a Team leader is offered Change role",
+    file: "business.js",
+    from: ": (b.role === 'owner' && p.role !== 'owner' ? `<button class=\"link-btn\" id=\"biz-role-0-",
+    to:   ": (p.role !== 'owner' ? `<button class=\"link-btn\" id=\"biz-role-0-",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3659 (V195) an answered invite can be shared",
+    file: "business.js",
+    from: "${v.st === 'waiting' && v.cancel ? `<div class=\"op-btns\">",
+    to:   "${v.cancel ? `<div class=\"op-btns\">",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3660 (V195) the other businesses can't be reached",
+    file: "business.js",
+    from: "${card('people-others', 'Your other businesses', others.map(line).join(''))}",
+    to:   "",
+    why:  "V195 — R101 (140b)",
+  },
+  {
+    name: "M3661 (V195) sites in letter order",
+    file: "places.js",
+    from: "undefined, { sensitivity: 'base', numeric: true }));\n  const rows",
+    to:   "undefined, { sensitivity: 'base' }));\n  const rows",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3662 (V195) sites under no client are lost",
+    file: "places.js",
+    from: "  if (loose.length) rows.push({ id: PLACES_NO_CLIENT",
+    to:   "  if (false) rows.push({ id: PLACES_NO_CLIENT",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3663 (V195) search looks at the client's name only",
+    file: "places.js",
+    from: "[r.name, r.contact].concat(r.sites.map(s => s.name)).some",
+    to:   "[r.name].some",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3664 (V195) a client's name is markup",
+    file: "places.js",
+    from: "aria-expanded=\"${r.id === on}\">${escapeHTML(r.name)}</button>",
+    to:   "aria-expanded=\"${r.id === on}\">${r.name}</button>",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3665 (V195) a site in hand is called overdue",
+    file: "places.js",
+    from: "const chip = det.r && d && !next && d.due < due.month",
+    to:   "const chip = det.r && d && d.due < due.month",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3666 (V195) due this month isn't said",
+    file: "places.js",
+    from: "det.r && d && !next && d.due === due.month ?",
+    to:   "false ?",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3667 (V195) an unread due list says not tested",
+    file: "places.js",
+    from: ": due ? 'Not tested yet' : '';",
+    to:   ": 'Not tested yet';",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3668 (V195) last tested is the first site's",
+    file: "places.js",
+    from: "&& d.on > r.last) r.last = d.on;",
+    to:   "&& !r.last) r.last = d.on;",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3669 (V195) No client can be edited",
+    file: "places.js",
+    from: "real = !!r.c && !r.c.waiting;",
+    to:   "real = true;",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3670 (V195) your own list calls the business's buttons",
+    file: "places.js",
+    from: "const edit = org ? ['places-edit', 'places-remove', 'Remove'] : ['client-rename', 'client-delete', 'Delete'];",
+    to:   "const edit = ['places-edit', 'places-remove', 'Remove'];",
+    why:  "V195 — R101 (140d)",
+  },
+  {
+    name: "M3671 (V195) the search is kept when the page is opened again",
+    file: "places.js",
+    from: "  _placesUI().find = '';   // V195\n",
+    to:   "",
+    why:  "V195 — R101 (140c)",
+  },
+  {
+    name: "M3672 (V195) a computer is called a phone",
+    file: "utils.js",
+    from: "? officeDevice() : 'phone'; }",
+    to:   "? 'phone' : 'phone'; }",
+    why:  "V195 — R101 (140g)",
+  },
+  {
+    name: "M3673 (V195) a job in a pop-up says phone",
+    file: "render-review.js",
+    from: "${icon('download')} Bring onto this ${thisDevice()}</button>`;",
+    to:   "${icon('download')} Bring onto this phone</button>`;",
+    why:  "V195 — R101 (140g)",
+  },
+  {
+    name: "M3674 (V195) a tap throws without office.js",
+    file: "render-settings.js",
+    from: "  if (typeof officeWide === 'function' && officeWide() && officeAt() === 'rules') return officeSetupHeadHTML('');",
+    to:   "  if (officeWide() && officeAt() === 'rules') return officeSetupHeadHTML('');",
+    why:  "V195 — R101 (140g)",
+  },
+  {
+    name: "M3675 (V195) pop-ups in the middle of a narrow window",
+    file: "styles.css",
+    from: "@media (min-width: 700px) {\n  body.office-wide-on .bulk-sheet,",
+    to:   "@media (min-width: 0px) {\n  body.office-wide-on .bulk-sheet,",
+    why:  "V195 — R101 (140a)",
   },
 ];
 
