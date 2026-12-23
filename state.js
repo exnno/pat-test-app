@@ -176,6 +176,7 @@ let state = {
   // v7
   theme: 'system',                  // 'system' | 'light' | 'dark'
   textSize: 'standard',             // V121: 'standard' | 'large' | 'larger'
+  tablet: { on: true, lay: 'c', left: false },   // V196: session.js normaliseTablet
   hapticsEnabled: true,
   selectionMode: false,
   selectedIndices: [],              // absolute indices into sess.items

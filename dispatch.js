@@ -868,6 +868,7 @@ registerActions({
   // Theme (data-set-theme carries the value)
   'set-theme': (arg) => setTheme(arg),
   'set-text-size': (arg) => setTextSize(arg),   // V121
+  'tablet-layout': (arg) => setTablet({ lay: arg }),   // V196
 
   // Backup & Restore + prune + about
   'backup-export': () => downloadBackup(),
@@ -1565,6 +1566,8 @@ registerChangeActions({
 
   // Display settings toggles — each re-renders to refresh its On/Off sub-text
   'haptics': (checked) => { setHaptics(checked); render(); },
+  'tablet-on': (checked) => setTablet({ on: !!checked }),   // V196
+  'tablet-left': (checked) => setTablet({ left: !!checked }),
   'sound': (checked) => { setSound(checked); render(); },
   'undo': (checked) => { setUndo(checked); render(); },   // V94
   'map-pin-enabled': (checked) => { setMapPinEnabled(checked); render(); },   // V99

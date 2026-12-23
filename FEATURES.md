@@ -8,6 +8,12 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The testing screen on a tablet or a computer (V196)
+Fills the screen where there is room (upright from 700 x 900, on its side from 900 x 600), for everyone who tests; a phone is unchanged. Upright: the phone's order,
+bigger. On its side, a choice of four (Settings → Theme & Sound → Testing screen): PASS and FAIL along the bottom (to start), tall side by side, PASS above FAIL, or low down
+with the last eight items logged above. Left-handed swaps the sides. One switch turns it off. Each device keeps its own; not in backups or the cloud. Its pop-ups are
+bigger too. Large and Larger text still count. A turn of the tablet keeps what is being typed; an Android keyboard doesn't move the layout.
+
 ## People, Clients and sites, Rules and setup, Settings, and pop-ups, wide (V195)
 Peter, 22 Dec — R101 (8A). On a computer or a tablet, for whoever runs a business. Phones, Engineers and the testing screen are unchanged.
 

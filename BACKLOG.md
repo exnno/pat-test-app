@@ -50,6 +50,20 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V196
+V196 = the testing screen on a big screen (R102): session.js (applyEntryFill), render-core.js (.en-* groups), render-settings.js, styles.css. No SQL, no new
+script; one storage key (TABLET_KEY, this device only). Harness 142 + M3687–M3734.
+**Next: V197, which business a job is for, shown wherever a job is** (Peter, 23 Dec: "you could work on the wrong one"). Its own short round first. Then V198 the People
+page: tap a person, see their jobs and work; V199 the phone's Cloud tab redesigned; V200 Overview, New job and Job settings on tablets; then history, shared
+testers, certificate styles with a live sample, PATGuard import, lifetime stats, tutorials.
+
+### V196 residuals (known, accepted)
+- On the smallest tablets on their side (960 x 600) Larger text scrolls a little; so does a saved fail with Multi Pick on, on some sizes.
+- With fewer than nine item types the buttons stop growing at a limit, leaving room under them.
+- The testing screen in the tutorials is still the phone's.
+- Overview, New job and Job settings are still phone width: V200.
+- The business can't set the layout for its engineers: each device picks its own.
+
 ### V195.1 (23 Dec, no SQL)
 A banner or sheet already showing slid in again at every redraw (Peter: "very jittery update banners and popups"). render-core.js `overlaysCarryOn`; the
 update banner also stays through a logged item. Harness 141 + M3676–M3686. Not covered: the tutorials' own jitter (their own release).
@@ -57,7 +71,7 @@ update banner also stays through a logged item. Harness 141 + M3676–M3686. Not
 ### Next after V195
 V195 = the last of the office layout (R101 8A): office.js, business.js, places.js, rules.js, kit.js, render-settings.js, styles.css. No SQL, no new script,
 no storage. Harness 140 + M3624–M3675.
-**Next: V196 — the testing screen on tablets, using more of the screen (R101 7B). Its own short round first.**
+**(Done, V196:) the testing screen on tablets.**
 Then V197 history; V198 shared testers; V199 certificate styles; V200 PATGuard import; V201 lifetime stats.
 
 ### V195 residuals (known, accepted)

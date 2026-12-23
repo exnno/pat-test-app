@@ -163,6 +163,7 @@ function render() {
   // no banner, no stacked modals. Short-circuit before the normal screen build.
   // V134: it is the practice job now (tour.js), drawn with the real screens.
   if (v === 'tour' && state.tourOpen) {
+    applyEntryFill();   // V196: takes the testing screen's classes off
     app.innerHTML = renderTour();
     _lastRenderHadModal = false;
     _lastRenderedView = v;   // v46: keep the view tracker honest across the early return
@@ -184,6 +185,7 @@ function render() {
     }
   } catch (e) { console.error('The account wall failed to draw (non-fatal).', e); wallHTML = ''; }
   if (wallHTML) {
+    applyEntryFill();   // V196: takes the testing screen's classes off
     app.innerHTML = wallHTML;
     overlaysCarryOn(app);   // V195.1
     _lastRenderHadModal = false;
@@ -330,7 +332,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>The office, finished on a computer.</strong> People, Clients and sites, Rules and setup, and Settings now use the whole screen, and pop-ups open in the middle of it. A tablet gets them too. Phones and the testing screen haven’t changed.</li>
+        <li><strong>A testing screen that fills a tablet.</strong> Everything is bigger, and on its side it splits in two, on a computer as well. Choose from four layouts, swap them over if you’re left-handed, or switch it off in Settings → Theme &amp; Sound. Phones haven’t changed.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -585,6 +587,7 @@ function render() {
   // V192: the menu down the left, for whoever runs a business, on a screen with room (office.js).
   if (typeof officeFrameHTML === 'function') { try { html = officeFrameHTML(html); } catch (e) { console.error('The office menu failed to draw (non-fatal).', e); } }
   const finalHTML = cloudStrip + banner + html + migrationModal + welcomeModal + wizardModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
+  applyEntryFill();   // V196: before the paint, so the testing screen never shows small first
   app.innerHTML = finalHTML;
   overlaysCarryOn(app);   // V195.1
   // v24 (E4): record whether THIS render put any modal/sheet into the DOM, so the
@@ -2301,8 +2304,10 @@ function renderEntry() {
     `;
   }
 
+  // V196: .en-* only group what was already here, in the order it was in; with no en-fill on
+  // <body> they do nothing at all (session.js applyEntryFill, styles.css).
   return `
-    <div class="screen">
+    <div class="screen entry-screen">
       <header class="header-row">
         <button class="icon-btn" id="sessions-btn" data-action="go-sessions" aria-label="Back to jobs">${icon('chevron-left')}</button>
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(sess.site || sess.name)}</div>
@@ -2314,6 +2319,7 @@ function renderEntry() {
       ${progressRow}
       ${(isExisting && typeof rulesEntryHTML === 'function') ? rulesEntryHTML(sess, existing) : ''}
 
+      <div class="en-cols"><div class="en-form"><div class="en-det">
       <label class="label">Asset number</label>
       ${assetFieldHTML()}${renumberLink}
 
@@ -2322,16 +2328,18 @@ function renderEntry() {
         <input aria-label="Location" class="input-big" id="f-location" value="${escapeHTML(state.form.location)}" placeholder="e.g. Office 1">
         ${locationSuggestionsBlock}
       </div>
-
+      </div><div class="en-type">
       <label class="label">Item type</label>
       <div class="quick-grid" id="quick-grid">${quickButtons}</div>
+      </div><div class="en-more">
       <div class="custom-type-wrap">
         <input aria-label="Item type, or type your own" class="input" id="f-type" value="${escapeHTML(state.form.itemType)}" placeholder="…or type custom" autocomplete="off" style="margin-top:8px">
         ${suggestionsBlock}
       </div>
 
       ${notesBlock}
-
+      </div></div><div class="en-act">
+      ${entryLastHTML(sess)}
       <div class="pass-fail-row">
         <button class="pass-btn" id="pass-btn" data-action="log-pass" ${passFailDisabled}><span class="icon">${icon('check')}</span>PASS</button>
         <button class="fail-btn" id="fail-btn" data-action="log-fail" ${failDisabled}><span class="icon">${icon('x')}</span>FAIL</button>
@@ -2348,6 +2356,7 @@ function renderEntry() {
       </div>
 
       ${multiPickButton}
+      </div></div>
 
       ${failModal}
       ${multiPickSheet}

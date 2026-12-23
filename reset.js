@@ -111,6 +111,7 @@ const RESET_KEY_PLAN = [
   ['SORT_KEY', SORT_KEY, 'settings'],
   ['THEME_KEY', THEME_KEY, 'settings'],
   ['TEXT_SIZE_KEY', TEXT_SIZE_KEY, 'settings'],
+  ['TABLET_KEY', TABLET_KEY, 'settings'],   // V196
   ['HAPTICS_KEY', HAPTICS_KEY, 'settings'],
   ['ITEM_PRESETS_KEY', ITEM_PRESETS_KEY, 'settings'],
   ['ACTIVE_PRESET_KEY', ACTIVE_PRESET_KEY, 'settings'],
@@ -178,7 +179,7 @@ const RESET_KEY_PLAN = [
 // sync, so clearing them would lose them for good. Everything else of ours goes
 // (the What's-new markers stay too: they are this phone's, not the account's).
 const RESET_HANDOVER_KEEP = [
-  'THEME_KEY', 'TEXT_SIZE_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
+  'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
   'SCAN_SPEED_KEY', 'SORT_KEY', 'UNDO_KEY', 'MAP_PIN_KEY', 'REMINDERS_KEY', 'PRUNE_AGE_KEY',
   'PHOTO_AGE_KEY', 'DRIFT_ON_KEY', 'SNAPSHOTS_KEY', 'ONBOARD_KEY', 'REPAIR_DONE_KEY',
   'CLOUD_UNLOCK_KEY', 'PHONE_KEY', 'OWNER_STATS_KEY', 'WALL_TEST_KEY',

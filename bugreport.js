@@ -253,6 +253,7 @@ function collectDiagnostics() {
     'haptics=' + (state.hapticsEnabled ? 'on' : 'off'),
     'theme=' + (state.theme || 'system'),
     'text=' + normaliseTextSize(state.textSize),
+    'fill=' + (normaliseTablet(state.tablet).on ? normaliseTablet(state.tablet).lay + (normaliseTablet(state.tablet).left ? '-left' : '') : 'off'),   // V196
     'simple=' + (typeof simpleNoteHTML === 'function' && simpleNoteHTML() ? 'on' : 'off'),   // V181: some settings are hidden
     'signature=' + (state.mySignature ? 'yes' : 'no')   // V182: their own, for a business that asks
   ].join(' ');

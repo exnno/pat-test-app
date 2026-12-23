@@ -509,6 +509,79 @@ function applyTextSize(size) {
   const s = normaliseTextSize(size);
   if (s !== 'standard') html.classList.add('ts-' + s);
 }
+
+// ---------- V196 (R102): the testing screen on a big screen ----------
+// Classes on <body>, never markup: renderEntry draws the same screen for everyone, and a
+// tablet turned round changes at once with nothing redrawn (typing is safe). No class →
+// the phone's screen exactly. By the room there is, never the device or the person.
+//   en-fill + en-up     taller than wide: one column, bigger
+//   en-fill + en-side   wider than tall: two halves, sitting as en-a / en-b / en-c / en-d
+//   en-hand-l           the halves swapped
+// --en-h is the height to fill and --en-u how much bigger than the drawing (820 x 1180, or
+// 1180 x 820) everything is, so it fits a small tablet and fills a large one (styles.css).
+const ENTRY_ROOM = { upW: 700, upH: 900, sideW: 900, sideH: 600 };
+const ENTRY_CLASSES = ['en-fill', 'en-up', 'en-side', 'en-a', 'en-b', 'en-c', 'en-d', 'en-hand-l'];
+let _entrySeen = { w: 0, h: 0 };
+
+function normaliseTablet(v) {
+  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  return { on: o.on !== false, lay: TABLET_LAYOUTS.indexOf(o.lay) !== -1 ? o.lay : TABLET_LAYOUTS[0], left: o.left === true };
+}
+// 'up', 'side', or '' for a screen that keeps the phone's (a phone on its side is too short).
+function entryRoom(w, h) {
+  if (h >= w) return (w >= ENTRY_ROOM.upW && h >= ENTRY_ROOM.upH) ? 'up' : '';
+  return (w >= ENTRY_ROOM.sideW && h >= ENTRY_ROOM.sideH) ? 'side' : '';
+}
+// ⚠ An Android keyboard makes the window itself shorter. The same width and less height, on
+// a touch screen, is the keyboard: hold the layout, or it would jump at every tap in a box.
+function entrySize() {
+  const w = window.innerWidth || 0;
+  let h = window.innerHeight || 0, touch = false;
+  try { touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { touch = false; }
+  if (touch && w === _entrySeen.w && h < _entrySeen.h) h = _entrySeen.h;
+  _entrySeen = { w, h };
+  return { w, h };
+}
+// Could this device ever show it, whichever way up? Its settings, and D's list, are drawn only then.
+function entryBigDevice() {
+  const s = (typeof window !== 'undefined' && window.screen) || {};
+  const fits = (w, h) => !!entryRoom(w, h) || !!entryRoom(h, w);
+  return fits(window.innerWidth || 0, window.innerHeight || 0) || fits(s.width || 0, s.height || 0);
+}
+function applyEntryFill() {
+  if (typeof document === 'undefined' || !document.body) return '';
+  const body = document.body, tab = normaliseTablet(state.tablet), size = entrySize();
+  const room = (state.view === 'entry' && tab.on) ? entryRoom(size.w, size.h) : '';
+  ENTRY_CLASSES.forEach((c) => body.classList.remove(c));
+  if (!room) return '';
+  body.classList.add('en-fill'); body.classList.add('en-' + room);
+  if (room === 'side') {
+    body.classList.add('en-' + tab.lay);
+    if (tab.left) body.classList.add('en-hand-l');
+  }
+  // Bigger words already make everything bigger: ask for a little less, so it still fits.
+  const words = { large: 1.06, larger: 1.14 }[state.textSize] || 1;
+  const fit = room === 'side' ? Math.min(size.w / 1180, size.h / 820) : Math.min(size.w / 820, size.h / 1180);
+  body.style.setProperty('--en-u', String(Math.round(Math.max(0.72, Math.min(1.45, fit / words)) * 100) / 100));
+  body.style.setProperty('--en-h', size.h + 'px');
+  return room;
+}
+function setTablet(change) {
+  state.tablet = normaliseTablet(Object.assign({}, state.tablet, change));
+  try { localStorage.setItem(TABLET_KEY, JSON.stringify(state.tablet)); }
+  catch (e) { showToast('That couldn\u2019t be saved. This device\u2019s storage may be full.'); }
+  render();
+}
+// D: the last few items, newest first. To look at, not to tap: nothing new beside PASS.
+function entryLastHTML(sess) {
+  const tab = normaliseTablet(state.tablet);
+  if (!tab.on || tab.lay !== 'd' || !entryBigDevice()) return '';
+  const rows = sess.items.slice(-8).reverse().map((it) => {
+    const res = it.result === 'pass' ? 'pass' : (it.result === 'fail' ? 'fail' : '');
+    return `<li><b>${escapeHTML(it.assetNo || '')}</b><span>${escapeHTML(it.itemType || '')}</span>${res ? `<i class="${res}-text">${res === 'pass' ? 'Pass' : 'Fail'}</i>` : ''}</li>`;
+  }).join('');
+  return `<section class="en-last" aria-label="Last logged"><h2 class="label">Last logged</h2><ul>${rows || '<li class="muted">Nothing logged yet</li>'}</ul></section>`;
+}
 // ---------- v14: Session export-state ----------
 // Each session can carry two optional fields:
 //   exportedAt   — ISO timestamp of the last successful CSV export of THIS
