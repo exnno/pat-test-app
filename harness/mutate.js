@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V195';",   // V195: re-aimed.
+    from: "const APP_VERSION = 'V196';",   // V196: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V193</strong> &middot; December 2026</p>',   // V195: re-aimed.
+    from: '        <p><strong>V194</strong> &middot; December 2026</p>',   // V196: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 140g)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>The office, finished on a computer.</strong>",   // V195: re-aimed
+    from: "<li><strong>A testing screen that fills a tablet.</strong>",   // V196: re-aimed
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (138g)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V195';",   // V195: re-aimed
+    from: "const WELCOME_VERSION = 'V196';",   // V196: re-aimed
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (138g)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Phones and the testing screen haven’t changed.</li>",   // V194: re-aimed
+    from: "Phones haven’t changed.</li>",   // V196: re-aimed
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (138g)",
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A Today page for whoever runs a business.",   // V195: re-aimed
+    from: "Planned jobs is a table, with nobody on it first and then the soonest",   // V196: re-aimed
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "A Today page for whoever runs a business.",
+    from: "Planned jobs is a table, with nobody on it first and then the soonest",
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v195-1';",   // V195: re-aimed
+    from: "const CACHE_VERSION = 'pat-v196';",   // V196: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (138g)",
   },
@@ -10952,8 +10952,8 @@ const MUTATIONS = [
   {
     name: "M1544 (V145) the handover forgets the phone's look",
     file: "reset.js",
-    from: "  'THEME_KEY', 'TEXT_SIZE_KEY', 'HAPTICS_KEY',",
-    to:   "  'TEXT_SIZE_KEY', 'HAPTICS_KEY',",
+    from: "  'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY',",
+    to:   "  'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY',",
     why:  "5A: this phone's own preferences stay — they don't sync, so they'd be lost for good (84e)",
   },
   {
@@ -25969,6 +25969,343 @@ const MUTATIONS = [
     from: "    app.innerHTML = wallHTML;\n    overlaysCarryOn(app);",
     to:   "    app.innerHTML = wallHTML;",
     why:  "V195.1 — jitter (141c)",
+  },
+  // ---- V196 (R102): the testing screen on a big screen. Group 142 + M3687–M3734. ----
+  {
+    name: "M3687 (V196) a phone on its side gets the halves",
+    file: "session.js",
+    from: "(w >= ENTRY_ROOM.sideW && h >= ENTRY_ROOM.sideH) ? 'side'",
+    to:   "(w >= ENTRY_ROOM.sideW) ? 'side'",
+    why:  "V196 — R102 (142a)",
+  },
+  {
+    name: "M3688 (V196) a small tablet on its side gets no halves",
+    file: "session.js",
+    from: "sideW: 900",
+    to:   "sideW: 1200",
+    why:  "V196 — R102 (142a)",
+  },
+  {
+    name: "M3689 (V196) a narrow phone counts as a tablet",
+    file: "session.js",
+    from: "(w >= ENTRY_ROOM.upW && h >= ENTRY_ROOM.upH)",
+    to:   "(h >= ENTRY_ROOM.upH)",
+    why:  "V196 — R102 (142a)",
+  },
+  {
+    name: "M3690 (V196) a square window splits",
+    file: "session.js",
+    from: "if (h >= w) return",
+    to:   "if (h > w) return",
+    why:  "V196 — R102 (142a)",
+  },
+  {
+    name: "M3691 (V196) the classes stay on other pages",
+    file: "session.js",
+    from: "(state.view === 'entry' && tab.on) ?",
+    to:   "tab.on ?",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3692 (V196) switching it off does nothing",
+    file: "session.js",
+    from: "(state.view === 'entry' && tab.on) ?",
+    to:   "state.view === 'entry' ?",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3693 (V196) the last layout's class is left on",
+    file: "session.js",
+    from: "  ENTRY_CLASSES.forEach((c) => body.classList.remove(c));\n",
+    to:   "",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3694 (V196) the layout picked isn't used",
+    file: "session.js",
+    from: "body.classList.add('en-' + tab.lay);",
+    to:   "body.classList.add('en-c');",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3695 (V196) left-handed does nothing",
+    file: "session.js",
+    from: "    if (tab.left) body.classList.add('en-hand-l');\n",
+    to:   "",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3696 (V196) a page is drawn with the last page's classes",
+    file: "render-core.js",
+    from: "  applyEntryFill();   // V196: before the paint",
+    to:   "  // V196: before the paint",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3697 (V196) a tutorial opened from the testing screen is stretched",
+    file: "render-core.js",
+    from: "    applyEntryFill();   // V196: takes the testing screen's classes off\n    app.innerHTML = renderTour();",
+    to:   "    app.innerHTML = renderTour();",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3698 (V196) the wall is stretched",
+    file: "render-core.js",
+    from: "    applyEntryFill();   // V196: takes the testing screen's classes off\n    app.innerHTML = wallHTML;",
+    to:   "    app.innerHTML = wallHTML;",
+    why:  "V196 — R102 (142b)",
+  },
+  {
+    name: "M3699 (V196) upright is measured as if on its side",
+    file: "session.js",
+    from: "const fit = room === 'side' ?",
+    to:   "const fit = true ?",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3700 (V196) too big for a wide, short screen",
+    file: "session.js",
+    from: "Math.min(size.w / 1180, size.h / 820)",
+    to:   "(size.w / 1180)",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3701 (V196) Larger text doesn't fit",
+    file: "session.js",
+    from: "{ large: 1.06, larger: 1.14 }[state.textSize] || 1",
+    to:   "1",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3702 (V196) no limit on how big",
+    file: "session.js",
+    from: "Math.min(1.45, fit / words)",
+    to:   "fit / words",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3703 (V196) the height to fill isn't set",
+    file: "session.js",
+    from: "  body.style.setProperty('--en-h', size.h + 'px');\n",
+    to:   "",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3704 (V196) the keyboard makes the screen jump",
+    file: "session.js",
+    from: "  if (touch && w === _entrySeen.w && h < _entrySeen.h) h = _entrySeen.h;\n",
+    to:   "",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3705 (V196) a computer's window made short is held",
+    file: "session.js",
+    from: "if (touch && w === _entrySeen.w",
+    to:   "if (w === _entrySeen.w",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3706 (V196) turned back upright, the old height is held",
+    file: "session.js",
+    from: "touch && w === _entrySeen.w && h",
+    to:   "touch && h",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3707 (V196) a turned tablet isn't noticed",
+    file: "boot.js",
+    from: "window.addEventListener('resize', applyEntryFill);",
+    to:   "",
+    why:  "V196 — R102 (142c)",
+  },
+  {
+    name: "M3708 (V196) item types before the location",
+    file: "render-core.js",
+    from: "</div><div class=\"en-type\">\n      <label class=\"label\">Item type</label>",
+    to:   "</div><div class=\"en-typo\">\n      <label class=\"label\">Item type</label>",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3709 (V196) the last items on every layout",
+    file: "session.js",
+    from: "tab.lay !== 'd' ||",
+    to:   "",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3710 (V196) the last items on a phone's page",
+    file: "session.js",
+    from: "|| !entryBigDevice()) return '';\n  const rows",
+    to:   "|| false) return '';\n  const rows",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3711 (V196) the last items when it's switched off",
+    file: "session.js",
+    from: "if (!tab.on || tab.lay !== 'd'",
+    to:   "if (tab.lay !== 'd'",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3712 (V196) the last items oldest first",
+    file: "session.js",
+    from: "sess.items.slice(-8).reverse()",
+    to:   "sess.items.slice(-8)",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3713 (V196) the first items, not the last",
+    file: "session.js",
+    from: "sess.items.slice(-8)",
+    to:   "sess.items.slice(0, 8)",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3714 (V196) an item type drawn as markup",
+    file: "session.js",
+    from: "<span>${escapeHTML(it.itemType || '')}</span>${res",
+    to:   "<span>${it.itemType || ''}</span>${res",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3715 (V196) an odd result reads Fail",
+    file: "session.js",
+    from: "(it.result === 'fail' ? 'fail' : '')",
+    to:   "'fail'",
+    why:  "V196 — R102 (142d)",
+  },
+  {
+    name: "M3716 (V196) a phone is offered it",
+    file: "render-settings.js",
+    from: "  if (typeof entryBigDevice !== 'function' || !entryBigDevice()) return '';\n",
+    to:   "",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3717 (V196) a tablet sharing its screen loses the settings",
+    file: "session.js",
+    from: "|| fits(s.width || 0, s.height || 0)",
+    to:   "",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3718 (V196) the layout picked isn't shown",
+    file: "render-settings.js",
+    from: "aria-pressed=\"${tab.lay === k ? 'true' : 'false'}\"",
+    to:   "aria-pressed=\"false\"",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3719 (V196) the layouts show when it's off",
+    file: "render-settings.js",
+    from: "${tab.on ? `<p class=\"muted\" style=\"margin-top:14px\">When",
+    to:   "${true ? `<p class=\"muted\" style=\"margin-top:14px\">When",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3720 (V196) the drawings don't swap",
+    file: "render-settings.js",
+    from: "${tab.left ? ' is-left' : ''}",
+    to:   "",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3721 (V196) the choice isn't kept",
+    file: "session.js",
+    from: "  try { localStorage.setItem(TABLET_KEY, JSON.stringify(state.tablet)); }",
+    to:   "  try { }",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3722 (V196) one choice forgets the others",
+    file: "session.js",
+    from: "Object.assign({}, state.tablet, change)",
+    to:   "change",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3723 (V196) storage full: nothing said",
+    file: "session.js",
+    from: "  catch (e) { showToast('That couldn\\u2019t be saved. This device\\u2019s storage may be full.'); }",
+    to:   "  catch (e) { }",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3724 (V196) a layout there isn't",
+    file: "session.js",
+    from: "TABLET_LAYOUTS.indexOf(o.lay) !== -1 ? o.lay",
+    to:   "o.lay ? o.lay",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3725 (V196) off unless it was turned on",
+    file: "session.js",
+    from: "on: o.on !== false",
+    to:   "on: o.on === true",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3726 (V196) the choice isn't read back",
+    file: "storage.js",
+    from: "  try { storedTablet = JSON.parse(localStorage.getItem(TABLET_KEY)); } catch (e) { storedTablet = null; }\n",
+    to:   "",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3727 (V196) another account signing in resets it",
+    file: "reset.js",
+    from: "'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY',",
+    to:   "'HAPTICS_KEY', 'SOUNDFX_KEY',",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3728 (V196) the layout buttons do nothing",
+    file: "dispatch.js",
+    from: "  'tablet-layout': (arg) => setTablet({ lay: arg }),   // V196\n",
+    to:   "",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3729 (V196) the left-handed switch turns the whole thing off",
+    file: "dispatch.js",
+    from: "'tablet-left': (checked) => setTablet({ left: !!checked })",
+    to:   "'tablet-left': (checked) => setTablet({ on: !!checked })",
+    why:  "V196 — R102 (142e)",
+  },
+  {
+    name: "M3730 (V196) a rule reaches phones",
+    file: "styles.css",
+    from: "body.en-fill .entry-screen .site-name {",
+    to:   ".entry-screen .site-name {",
+    why:  "V196 — R102 (142f)",
+  },
+  {
+    name: "M3731 (V196) a fixed height traps what doesn't fit",
+    file: "styles.css",
+    from: "body.en-fill #app { min-height:",
+    to:   "body.en-fill #app { height:",
+    why:  "V196 — R102 (142f)",
+  },
+  {
+    name: "M3732 (V196) the last items show under a phone's PASS",
+    file: "styles.css",
+    from: ".en-last { display: none; }",
+    to:   ".en-last { }",
+    why:  "V196 — R102 (142f)",
+  },
+  {
+    name: "M3733 (V196) left-handed doesn't swap",
+    file: "styles.css",
+    from: "minmax(0, 1.12fr); grid-template-areas: \"act form\"; }",
+    to:   "minmax(0, 1.12fr); grid-template-areas: \"form act\"; }",
+    why:  "V196 — R102 (142f)",
+  },
+  {
+    name: "M3734 (V196) a bug report doesn't say which layout",
+    file: "bugreport.js",
+    from: "'fill=' + ",
+    to:   "'' + ",
+    why:  "V196 — R102 (142g)",
   },
 ];
 
