@@ -198,8 +198,8 @@ module.exports = async function () {
     online(app, false);
     j = startJob(app, BIG, 'Acme Ltd', 'Unit 7');
     t.eq(j.clientId, ACME, 'a new site of a shared client: the client linked');
-    t.ok(/^[0-9a-f-]{36}$/.test(j.siteId), '…the site with an id of this phone’s own');
-    t.ok(app.run(`placesOf(${J(BIG)}).sites.some(s => s.name === 'Unit 7' && s.clientId === ${J(ACME)} && s.waiting)`), '…on this phone’s list at once, no signal needed');
+    t.ok(/^[0-9a-f-]{36}$/.test(j.siteId), '…the site with an id of this device’s own');
+    t.ok(app.run(`placesOf(${J(BIG)}).sites.some(s => s.name === 'Unit 7' && s.clientId === ${J(ACME)} && s.waiting)`), '…on this device’s list at once, no signal needed');
     const j2 = startJob(app, BIG, 'Acme Ltd', 'unit 7');
     t.eq(j2.siteId, j.siteId, 'the same place again: the same one');
     t.eq(stored(app).q.length, 1, '…and owed once');
@@ -305,7 +305,7 @@ module.exports = async function () {
     app.run(`placesSetNotes(${J(BIG)}, ${J(UNIT1)}, ${J('y'.repeat(1000))})`);
     await sendNow(app);
     const q = stored(app).q;
-    t.ok(q.length === 1 && q[0].hold && q[0].t.includes('x'.repeat(1500)) && q[0].t.includes('y'.repeat(1000)), 'too long together: held whole on this phone, nothing cut');
+    t.ok(q.length === 1 && q[0].hold && q[0].t.includes('x'.repeat(1500)) && q[0].t.includes('y'.repeat(1000)), 'too long together: held whole on this device, nothing cut');
     t.eq(u1.t.length, 1500, '…theirs untouched in the cloud');
     t.ok(app.toasts.some(m => /too long to share/.test(m)), '…said');
     t.includes(app.fn('renderOverview')(), 'Too long to share', '…and shown on the job');

@@ -18,7 +18,7 @@
           function's markup for the practice's data.
      74b  nothing kept, and a new phone: each tutorial run start to finish on a
           phone with real work leaves storage and data exactly as they were;
-          the practice starts blank, never this phone's name or company.
+          the practice starts blank, never this device's name or company.
      74c  never a real save: no real save, add or export handler runs during
           any tutorial; no live app action on a Settings practice screen; a
           guided tap never does the browser's own thing (a switch flipping).
@@ -137,13 +137,13 @@ module.exports = async function () {
       const refused = app.run('_tutRefused');
       app.fn('openTutorial')(id, 'settingsTutorials');
       t.eq(app.run('_tut.st.view'), 'settings', `${id}: starts on the Settings list (3A)`);
-      t.eq(app.run('_tut.st.engineer'), '', `${id}: the practice has no name — not this phone's`);
+      t.eq(app.run('_tut.st.engineer'), '', `${id}: the practice has no name — not this device's`);
       t.eq(app.run('_tut.st.instruments.length'), 0, `${id}: …and no instruments`);
       // A new phone's one starting preset (found in the browser check: the
       // state taken before load() has none, so the page showed 'Items in ""').
       t.eq(app.run('_tut.st.itemPresets.map(p => p.name).join()'), 'Default', `${id}: …and the starting preset`);
       t.eq(app.run('_tut.st.activePresetId'), app.run('_tut.st.itemPresets[0].id'), `${id}: …in use`);
-      t.notOk(/ZZ Real/.test(app.run('JSON.stringify(_tut.st)')), `${id}: nothing of this phone's is in the practice`);
+      t.notOk(/ZZ Real/.test(app.run('JSON.stringify(_tut.st)')), `${id}: nothing of this device's is in the practice`);
       let n = 0;
       while (app.run('state.tourOpen') && n++ < 30) stepOn(app);
       t.notOk(app.run('state.tourOpen'), `${id}: ran to its end`);
@@ -156,7 +156,7 @@ module.exports = async function () {
     // The practice job itself still copies this phone's name and company (V134).
     const app = realPhone();
     app.fn('openPractice')('sessions');
-    t.eq(app.run('_tut.st.engineer'), 'ZZ Real Engineer', 'the practice job still uses this phone\'s name (V134 unchanged)');
+    t.eq(app.run('_tut.st.engineer'), 'ZZ Real Engineer', 'the practice job still uses this device\'s name (V134 unchanged)');
     app.fn('closeTour')();
   });
 
@@ -246,7 +246,7 @@ module.exports = async function () {
     ph.fn('openTutorial')('content', 'settingsTutorials');
     stepTo(ph, 'cert');
     t.eq(ph.run('_tut.st.sessions[0].certNo'), 'PAT-' + new Date().getFullYear() + '-0001', 'content: the sample carries the practice\'s number');
-    t.eq(ph.run('state.reportSettings.certNextNumber'), 57, '…and this phone\'s next number is untouched');
+    t.eq(ph.run('state.reportSettings.certNextNumber'), 57, '…and this device\'s next number is untouched');
     ph.fn('closeTour')();
     // Next tutorial: from Engineer's end into Company & Branding, fresh, and
     // still back to Tutorials at the end.

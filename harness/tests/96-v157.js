@@ -10,7 +10,7 @@
    settings names who decided · 5A nothing expires. What these groups pin:
      96a  business.js on its own: waiting rows from the cloud (bad values made
           safe), the words, a second approver's words, the decided line with
-          who, the asker's "tell" (only a request this phone knew as waiting).
+          who, the asker's "tell" (only a request this device knew as waiting).
      96b  On screen: the Business page section — in the right business's card,
           approvers only; the Jobs list line with See; nothing waiting, nothing.
      96c  Deciding against a pretend Supabase: asked first, decide_job_move,
@@ -364,7 +364,7 @@ module.exports = async function () {
     ok.srv.waiting = [];
     ok.srv.moves = [Object.assign({}, app.srv.moves[0], { status: 'moved', decided_name: 'Peter' })];
     await readAll(ok);
-    t.includes(jobsList(ok), 'id="decided-banner-text">Your job move to Birchley Testing was approved by Peter.</div>', 'approved by Peter (a job not on this phone: “Your job move”)');
+    t.includes(jobsList(ok), 'id="decided-banner-text">Your job move to Birchley Testing was approved by Peter.</div>', 'approved by Peter (a job not on this device: “Your job move”)');
     // several at once
     const many = await signedIn({ localStorage: {
       'pat:jobMoves': stored([{ id: MV1, job: 'job-1', from: TEAM, to: OWN, st: 'waiting' }, { id: MV2, job: 'job-2', from: TEAM, to: OWN, st: 'waiting' }]) } });

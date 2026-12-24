@@ -6,8 +6,8 @@
 
    WHAT THIS RELEASE DID. Settings → Data → Cloud Storage (1A, signed in only):
    the account's jobs, photos and total in the cloud, figures only (2A); its
-   CLOUD_STORAGE_TOP (10) biggest jobs, job + photos, jobs on this phone included
-   and marked (3A); Select → Delete… for jobs NOT on this phone, through V107's
+   CLOUD_STORAGE_TOP (10) biggest jobs, job + photos, jobs on this device included
+   and marked (3A); Select → Delete… for jobs NOT on this device, through V107's
    review, word and sync (4A); Manage Photos (5A); read on every open, ⟳ (6A).
    sync.js syncCloudStorage reads three LISTS: id + doc_bytes for every live job,
    the photo-count view with b, and the cloud tab's columns for the biggest only.
@@ -363,7 +363,7 @@ module.exports = async function () {
     t.eq(a3.certNo, 'ZZC-345', 'with its certificate');
     t.eq(a3.locked, true, '…and locked');
     t.eq(a3.items, 1, 'and its item count');
-    t.ok(res.top.some(j => j.id === here), 'a job on this phone is in the list too (3A)');
+    t.ok(res.top.some(j => j.id === here), 'a job on this device is in the list too (3A)');
     t.notOk(res.top.some(j => j.id === 'ZZGONE'), 'never a deleted job');
     const sizeReads = app.srv.calls.filter(c => c.method === 'GET' && c.url.includes('/rest/v1/sessions') && decodeURIComponent(c.url).includes('select=id,doc_bytes'));
     const cols = (c) => (new URL(c.url).searchParams.get('select') || '').split(',');
@@ -371,7 +371,7 @@ module.exports = async function () {
     const named = app.srv.calls.filter(c => c.method === 'GET' && c.url.includes('/rest/v1/sessions') && decodeURIComponent(c.url).includes('n_items'));
     t.ok(named.length >= 1 && named.every(c => !cols(c).includes('doc')), 'naming the biggest never asks for contents either');
     t.ok(!app.srv.calls.some(c => c.method === 'GET' && c.url.includes('/storage/v1/object')), 'never downloads a photo');
-    t.notOk(onPhone(app, 'ZZA3'), 'nothing came onto this phone');
+    t.notOk(onPhone(app, 'ZZA3'), 'nothing came onto this device');
   });
 
   /* ------------------------------------------------------------------ 45b */
@@ -431,7 +431,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 45e */
-  await t.group('45e — the page: Settings → Data row (signed in only), totals, the list marked ☁ / on this phone, Manage Photos, Phone Storage link', async () => {
+  await t.group('45e — the page: Settings → Data row (signed in only), totals, the list marked ☁ / on this device, Manage Photos, Device Storage link', async () => {
     const app = await signedIn();
     const here = plainJob(app, 'ZZONPHONE'); away(app);
     await run(app);
@@ -441,7 +441,7 @@ module.exports = async function () {
     tap(app, 'settings-category', 'catData');
     t.includes(app.html(), 'data-page="cloudStorage"', 'Data lists Cloud Storage when signed in (1A)');
     const dh = app.html();
-    t.ok(dh.indexOf('data-page="settingsStorage"') < dh.indexOf('data-page="cloudStorage"'), '…after Phone Storage');
+    t.ok(dh.indexOf('data-page="settingsStorage"') < dh.indexOf('data-page="cloudStorage"'), '…after Device Storage');
     await openStore(app);
     t.eq(app.state().view, 'cloudStorage', 'it opens');
     const h = app.html();
@@ -454,24 +454,24 @@ module.exports = async function () {
     t.includes(h, 'ZZCLOUDONLY', 'the biggest job is named');
     t.ok(h.indexOf('ZZCLOUDONLY') < h.indexOf('ZZONPHONE'), 'biggest first');
     const card = (id) => { const i = h.indexOf('data-id="' + id + '"'); return h.slice(i, h.indexOf('</div>\n        </div>', i)); };
-    t.includes(card(here), 'on this phone', 'a phone job says so');
+    t.includes(card(here), 'on this device', 'a phone job says so');
     t.includes(card('ZZE1'), 'session-cloud', 'a cloud-only job has ☁');
     t.includes(h, 'data-action="cs-photos"', 'Manage Photos (5A)');
     t.includes(h, 'data-action="cs-select-toggle"', 'Select');
     // Phone Storage links across.
     app.run('setView("settingsStorage")');
-    t.includes(app.html(), 'data-action="cs-open"', 'Phone Storage links to Cloud Storage');
+    t.includes(app.html(), 'data-action="cs-open"', 'Device Storage links to Cloud Storage');
     // Signed out: no row, and the view falls back.
     const out = boot();
     out.run('state.view = "settingsCategory"; state.settingsCategory = "catData"; render();');
     tap(out, 'settings-category', 'catData');
     t.excludes(out.html(), 'data-page="cloudStorage"', 'signed out: no Cloud Storage row');
     out.run('state.view = "cloudStorage"; render();');
-    t.includes(out.html(), 'Phone Storage', 'signed out on the view: Phone Storage instead, never blank');
+    t.includes(out.html(), 'Device Storage', 'signed out on the view: Device Storage instead, never blank');
   });
 
   /* ------------------------------------------------------------------ 45f */
-  await t.group('45f — Select ticks only jobs NOT on this phone (4A); a job that arrives on the phone after it was ticked is never offered for deleting', async () => {
+  await t.group('45f — Select ticks only jobs NOT on this device (4A); a job that arrives on the phone after it was ticked is never offered for deleting', async () => {
     const app = await signedIn();
     const here = plainJob(app, 'ZZF-HERE'); away(app);
     await run(app);
@@ -482,7 +482,7 @@ module.exports = async function () {
     t.includes(app.html(), 'data-action="cs-delete" disabled', 'Delete… grey with nothing ticked');
     tap(app, 'cs-tap', here);
     t.notOk(!!app.state().cloudStore.selected[here], 'a phone job is not ticked');
-    t.ok(app.toasts.some(x => /on this phone/.test(x)), '…and says where to delete it');
+    t.ok(app.toasts.some(x => /on this device/.test(x)), '…and says where to delete it');
     tap(app, 'cs-tap', 'ZZF1');
     t.ok(!!app.state().cloudStore.selected.ZZF1, 'a cloud job ticks');
     t.excludes(app.html(), 'data-action="cs-delete" disabled', 'Delete… live');

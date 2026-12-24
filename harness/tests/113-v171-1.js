@@ -11,7 +11,7 @@
 
      113a  THE COPY. A cloud-only job with no tester: cert_tester asked first, its copy
            (the instrument the job names; else the one in use) is the one printed —
-           never this phone's own; the look keeps the cloud's answer; then the
+           never this device's own; the look keeps the cloud's answer; then the
            settings, number and stamp as V171.
      113b  WHEN IT CAN'T. Nothing saved to copy: said by name, nothing built; no
            signal; the cloud without the V171.1 SQL (names the file); refused.
@@ -51,10 +51,10 @@ module.exports = async function () {
     t.eq(srv.certCalls[0].body.job, 'ZZC4', '…by its id');
     t.eq(r.built.length, 1, 'built');
     t.includes(r.built[0].tester, '"calCertNo":"KEW-1"', 'the instrument the job names, from Eddie’s saved instruments');
-    t.excludes(r.built[0].tester, 'OFFICE OWN METER', '…never this phone’s own');
+    t.excludes(r.built[0].tester, 'OFFICE OWN METER', '…never this device’s own');
     t.eq(row.doc.tester && row.doc.tester.make, 'Kewtech', 'the copy is on Eddie’s job in the cloud (no need to bring it down)');
     t.eq(app.state().cloudLook.doc.tester && app.state().cloudLook.doc.tester.make, 'Kewtech', 'the look holds the cloud’s answer');
-    t.notOk(app.state().sessions.some(s => s.id === 'ZZC4'), 'nothing brought onto this phone');
+    t.notOk(app.state().sessions.some(s => s.id === 'ZZC4'), 'nothing brought onto this device');
     // Made again: the copy is there now — the cloud isn't asked again.
     app.doc.getElementById('cloud-look-close').click();
     srv.certCalls = [];

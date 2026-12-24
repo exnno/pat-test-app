@@ -12,7 +12,7 @@
    2A  "Include photos", ticked by default; the photo file is Export photos'.
    3A  certificates only for jobs that already had one (certNo or reportAt);
        nothing new is issued — stampCertNumber is never called.
-   4A  this phone only, said plainly first; cloud-only jobs never fetched; the
+   4A  this device only, said plainly first; cloud-only jobs never fetched; the
        cloud line shows only when signed in.
    5A  not "exported": no job is marked. (The zip IS a backup, so a completed
        save resets the backup reminder — Claude's call.)
@@ -27,7 +27,7 @@
      63c  photos (2A): ticked → Export photos' file; unticked → none; no photos
           → no tick.
      63d  the sheets (4A 6A): Settings section first on the page; the tap opens
-          the sheet; "From this phone only"; the cloud line only when signed
+          the sheet; "From this device only"; the cloud line only when signed
           in; tick default on; the tick read on Make the file.
      63e  the run (iOS): nothing shared until the Save or share TAP; the File;
           backup reminder reset, no job exported; a cancelled share keeps the
@@ -170,7 +170,7 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 63b */
-  await t.group('63b — what goes in: this phone, certificates only where made (3A 4A 5A)', async () => {
+  await t.group('63b — what goes in: this device, certificates only where made (3A 4A 5A)', async () => {
     const app = ready();
     fakeEngine(app);
     const { A, B, C, D } = fourJobs(app);
@@ -205,7 +205,7 @@ module.exports = async function run() {
     t.eq(JSON.stringify(st.sessions.map(s => [s.id, s.exportedAt || null, s.exportDirty || false])), before, 'no job marked exported (5A)');
     t.ok(names.some(n => n === base + '/Read me.txt'), 'a Read me');
     const readme = Buffer.from(built.entries.find(e => e.name.endsWith('/Read me.txt')).data).toString('utf8');
-    t.includes(readme, 'only in the cloud are not in it', 'the Read me says this phone only (4A)');
+    t.includes(readme, 'only in the cloud are not in it', 'the Read me says this device only (4A)');
     t.ok(!!D, 'the empty job exists');
   });
 
@@ -248,22 +248,22 @@ module.exports = async function run() {
   });
 
   /* ------------------------------------------------------------------ 63d */
-  await t.group('63d — the sheets: this phone first, the tick read on Make the file (4A 6A)', async () => {
+  await t.group('63d — the sheets: this device first, the tick read on Make the file (4A 6A)', async () => {
     const app = ready();
     fourJobs(app);
     const page = app.fn('renderSettingsBackup')();
     const at = page.indexOf('data-action="export-all"');
     t.ok(at > -1, 'Backup & Restore has the button');
     t.ok(at < page.indexOf('<h2 class="h2">Backup</h2>'), '… at the top, above Backup (6A)');
-    t.includes(page, 'everything on <strong>this phone</strong>', 'the page says this phone too');
+    t.includes(page, 'everything on <strong>this device</strong>', 'the page says this device too');
 
     const el = app.doc.createElement('button');
     el.dataset.action = 'export-all';
     app.fn('handleDelegatedClick')({ target: el });
     t.ok(sheetOpen(app, 'Export everything'), 'the tap opens the sheet (through dispatch)');
     const txt = bodyText(app);
-    t.includes(txt, '<strong>From this phone only.</strong>', 'it opens with "From this phone only" (4A)');
-    t.ok(txt.indexOf('From this phone only') < txt.indexOf('a backup of all your jobs'), '… before what goes in');
+    t.includes(txt, '<strong>From this device only.</strong>', 'it opens with "From this device only" (4A)');
+    t.ok(txt.indexOf('From this device only') < txt.indexOf('a backup of all your jobs'), '… before what goes in');
     t.includes(txt, '2 certificates already made, with the same numbers', 'certificates counted, same numbers (3A)');
     t.includes(txt, 'a spreadsheet for each job (3 jobs)', 'spreadsheets counted');
     t.includes(txt, 'doesn&rsquo;t count as exporting a job', 'says it is not "exported" (5A)');

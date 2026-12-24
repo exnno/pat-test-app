@@ -9,9 +9,9 @@
            business that stops being one you may read falls back to Your jobs at
            once. The practice (tutorial) phone never shows the real businesses.
      103b  YOUR JOBS (2A 3A). Every job in the cloud is listed — one also on this
-           phone too, marked On this phone; one row layout (site, date; client,
+           phone too, marked On this device; one row layout (site, date; client,
            counts; tags). Select is offered only when something is cloud-only, and
-           a job on this phone can't be ticked for a cloud delete.
+           a job on this device can't be ticked for a cloud delete.
      103c  THE BUSINESS READ (rule 45's one exception). Olive (Owner of Big Co)
            picks Big Co: one rpc for the names, the jobs read BY BUSINESS and paged
            by (person, id) across a page edge — none skipped, none twice — photo
@@ -23,7 +23,7 @@
      103d  THE LOOK-ONLY JOB (2A). A teammate's job opens in the sheet: its items,
            readings and notes — as text, never markup; no Bring button, and the
            bring path refuses it even when Olive has a job with the same id. Your
-           own job has Bring onto this phone (or Open on this phone). Moved to
+           own job has Bring onto this device (or Open on this device). Moved to
            another business, gone, or no signal — each said plainly.
      103e  CHIPS AND FILTERS (1A 3A), through the surfaces the browser uses: the
            picker's change event reaches the dispatcher; person chips; Fails only;
@@ -326,7 +326,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 103b */
-  await t.group('103b — Your jobs: every cloud job listed, one on this phone marked and never ticked; one row layout (2A 3A)', async () => {
+  await t.group('103b — Your jobs: every cloud job listed, one on this device marked and never ticked; one row layout (2A 3A)', async () => {
     const srv = cloud(); seedBig(srv);
     const app = phone(srv);
     localJob(app, 'ZZO1', 'Acme Ltd — ZZ Olive Works');
@@ -335,9 +335,9 @@ module.exports = async function () {
     t.includes(h, '<p class="cloud-count"><b>Your jobs</b>, 3 jobs</p>', 'her three: Big Co ×2 and One Ltd (Your jobs reads her own, every business)');
     t.excludes(h, 'ZZ Eddie Works', 'nobody else’s jobs in Your jobs');
     const at = h.indexOf('data-arg="ZZO1"');
-    t.ok(at > -1, 'the job on this phone is listed (2A)');
+    t.ok(at > -1, 'the job on this device is listed (2A)');
     const card = h.slice(at, h.indexOf('session-card', at) > -1 ? h.indexOf('session-card', at) : h.length);
-    t.includes(card, 'On this phone', '…marked On this phone');
+    t.includes(card, 'On this device', '…marked On this device');
     t.includes(card, '>ZZ Olive Works</span>', '…titled by its site');
     t.includes(card, 'Acme Ltd', '…the client on its own line');
     t.includes(card, '10/11/2026', '…and the date (UK)');
@@ -345,11 +345,11 @@ module.exports = async function () {
     t.includes(app.fn('cloudFilterHTML')(), 'data-cf="select"', 'Select, in Filter (V199): there are cloud-only jobs');
     tap(app, 'cloud-select-toggle');
     tap(app, 'cloud-tap', 'ZZO1');
-    t.deepEq(Object.keys(app.state().cloudJobs.selected), [], 'a job on this phone can’t be ticked');
-    t.ok(app.toasts.some(m => /on this phone/.test(m)), '…and says why');
+    t.deepEq(Object.keys(app.state().cloudJobs.selected), [], 'a job on this device can’t be ticked');
+    t.ok(app.toasts.some(m => /on this device/.test(m)), '…and says why');
     tap(app, 'cloud-tap', 'ZZSAME');
     t.deepEq(Object.keys(app.state().cloudJobs.selected), ['ZZSAME'], 'a cloud-only job ticks');
-    t.excludes(html(app).slice(html(app).indexOf('data-arg="ZZO1"') - 400, html(app).indexOf('data-arg="ZZO1"')), 'jm-tick', 'no tick box on the job on this phone');
+    t.excludes(html(app).slice(html(app).indexOf('data-arg="ZZO1"') - 400, html(app).indexOf('data-arg="ZZO1"')), 'jm-tick', 'no tick box on the job on this device');
     tap(app, 'cloud-select-toggle');
     // Nothing cloud-only: no Select.
     const one = cloud();
@@ -357,7 +357,7 @@ module.exports = async function () {
     const a2 = phone(one);
     localJob(a2, 'ZZONLY', 'ZZ Here');
     await openCloud(a2);
-    t.includes(html(a2), 'On this phone', 'set-up: the one job is on this phone');
+    t.includes(html(a2), 'On this device', 'set-up: the one job is on this device');
     t.excludes(html(a2), 'data-action="cloud-select-toggle"', 'nothing cloud-only: no Select');
   });
 
@@ -406,7 +406,7 @@ module.exports = async function () {
     t.eq(J(app.state().sessions), before.sessions, 'the phone’s jobs are unchanged');
     t.eq(storageSnap(app), before.storage, 'nothing stored — sync state, jobs, settings byte for byte');
     t.eq(srv.writes().length, w0, 'nothing sent');
-    t.eq(app.state().sessions.length, 1, 'still the one job on this phone');
+    t.eq(app.state().sessions.length, 1, 'still the one job on this device');
     // A page edge PATGo could never have made is never put into a filter.
     const s2 = cloud();
     for (let i = 0; i < 999; i++) s2.add(ED, BIG, 'ZZQ' + String(i).padStart(4, '0'), { date: '2025-01-01' });
@@ -446,18 +446,18 @@ module.exports = async function () {
     t.includes(body, 'By <strong>Eddie</strong>', 'who logged it');
     t.includes(body, '4 photos in the cloud', 'its photo count');
     t.excludes(body, 'ZZ Olive Same', 'Olive’s job with the same id is not what opened');
-    t.eq(app.doc.getElementById('cloud-look-bring'), null, 'a teammate’s job: no Bring onto this phone');
+    t.eq(app.doc.getElementById('cloud-look-bring'), null, 'a teammate’s job: no Bring onto this device');
     // The bring path refuses it too — even though Olive has a job with that id.
     app.fn('cloudLookBring')();
     await tick(30);
-    t.notOk(app.state().sessions.some(s => String(s.id) === 'ZZSAME'), 'nothing comes onto this phone (not Eddie’s, not Olive’s same-id job)');
+    t.notOk(app.state().sessions.some(s => String(s.id) === 'ZZSAME'), 'nothing comes onto this device (not Eddie’s, not Olive’s same-id job)');
     t.eq(storageSnap(app), before, 'nothing stored');
     t.eq(srv.writes().length, w0, 'nothing sent');
     app.fn('cloudLookClose')();
     // Your own job in the business view: Bring onto this phone.
     tap(app, 'cloud-tap', O.id + '|ZZO1');
     await until(() => app.state().cloudLook && !app.state().cloudLook.loading);
-    t.ok(!!app.doc.getElementById('cloud-look-bring'), 'your own job: Bring onto this phone');
+    t.ok(!!app.doc.getElementById('cloud-look-bring'), 'your own job: Bring onto this device');
     app.doc.getElementById('cloud-look-bring').click();
     await until(() => app.state().sessions.some(s => String(s.id) === 'ZZO1'));
     t.ok(app.state().sessions.some(s => String(s.id) === 'ZZO1'), '…brings it');

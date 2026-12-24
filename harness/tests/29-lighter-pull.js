@@ -269,7 +269,7 @@ const item = (id) => ({ id, assetNo: 'ZZ' + id, result: 'pass' });
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 29a */
-  await t.group('29a — this phone\u2019s own jobs: sent with a fingerprint, safe in the same sync, never downloaded back (2A, 4A)', async () => {
+  await t.group('29a — this device\u2019s own jobs: sent with a fingerprint, safe in the same sync, never downloaded back (2A, 4A)', async () => {
     const app = await signedIn();
     const id = plainJob(app, 'ZZLIGHT1');
     away(app);
@@ -297,10 +297,10 @@ module.exports = async function () {
     };
     await run(app);
     app.srv.afterUpsert = null;
-    t.eq(why(app, b), 'checking', 'the cloud row no longer says what this phone sent: not safe (rule 26 — the read decides, not the write)');
+    t.eq(why(app, b), 'checking', 'the cloud row no longer says what this device sent: not safe (rule 26 — the read decides, not the write)');
     await run(app);
     t.ok(app.srv.docIds().includes(b), 'the next sync downloads it, since the fingerprint can\u2019t settle it');
-    t.eq(localJob(app, b).site, 'ZZOTHERPHONE', '…and takes the other phone\u2019s version (this phone had nothing unsent)');
+    t.eq(localJob(app, b).site, 'ZZOTHERPHONE', '…and takes the other phone\u2019s version (this device had nothing unsent)');
     t.eq(why(app, b), 'safe', '…which is then safe: vouched for by the contents it read');
   });
 
@@ -324,7 +324,7 @@ module.exports = async function () {
     const h = heldFor(app, 'ZZOTHER1');
     t.eq(h && h.reason, 'both-changed', 'changed on both phones: held, never applied on a guess');
     t.eq(h && h.cloudItems, 4, '…with the cloud\u2019s item count (read from the downloaded contents)');
-    t.eq(localJob(app, 'ZZOTHER1').items.length, 3, '…and this phone\u2019s copy untouched');
+    t.eq(localJob(app, 'ZZOTHER1').items.length, 3, '…and this device\u2019s copy untouched');
   });
 
   /* ------------------------------------------------------------------ 29c */
@@ -339,14 +339,14 @@ module.exports = async function () {
     const id = plainJob(app, 'ZZMINE');
     away(app);
     await run(app);
-    t.ok(cloudRow(app, id).fp, 'this phone\u2019s job is in the cloud with a fingerprint');
+    t.ok(cloudRow(app, id).fp, 'this device\u2019s job is in the cloud with a fingerprint');
     const doc = JSON.parse(JSON.stringify(cloudRow(app, id).doc));
     doc.items = doc.items.concat([item('ZZFROMV91')]);
     app.srv.otherWrite(id, doc);          // no fp sent: the guard blanks it
     t.eq(cloudRow(app, id).fp, null, 'the older phone edits it: the fingerprint is blanked, not left describing the old contents');
     const n = localJob(app, id).items.length;
     await run(app);
-    t.eq(localJob(app, id).items.length, n + 1, 'the older phone\u2019s edit arrives on this phone, not missed');
+    t.eq(localJob(app, id).items.length, n + 1, 'the older phone\u2019s edit arrives on this device, not missed');
     t.eq(why(app, id), 'safe', 'and it is safe: vouched for by the contents read');
     await run(app);
     t.eq(cloudRow(app, id).fp, null, 'nothing was pushed back just to stamp a fingerprint on it');
@@ -377,7 +377,7 @@ module.exports = async function () {
     t.eq(why(app, b), 'safe', 'the fingerprint still says safe');
     const asked = app.asked.length;
     await app.fn('jobsRemoveAsk')([b]);
-    await until(() => app.toasts.some(x => x.includes('take it off this phone yet')));
+    await until(() => app.toasts.some(x => x.includes('take it off this device yet')));
     t.ok(onPhone(app, b), 'the contents differ: it stays on the phone');
     t.eq(app.asked.length, asked, '…and the removal is not even offered');
 

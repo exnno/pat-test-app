@@ -208,7 +208,7 @@ module.exports = async function () {
     const got = jobById(app, 'ZZREMOTE1');
     t.ok(got, 'the job is on the phone');
     t.eq(got && got.items.length, 2, 'with both its items');
-    t.eq(got && got.site, 'ZZOTHERSITE', 'and its own site, not this phone\u2019s');
+    t.eq(got && got.site, 'ZZOTHERSITE', 'and its own site, not this device\u2019s');
 
     const st = syncState(app);
     t.eq(st.sent['ZZREMOTE1'], app.fn('syncHash')(app.fn('_syncCanonical')(got)),
@@ -250,7 +250,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 17c */
-  await t.group('17c — jobs cleared from this phone are never brought back', async () => {
+  await t.group('17c — jobs cleared from this device are never brought back', async () => {
     const app = signedIn({
       localStorage: { 'pat:syncPruned': JSON.stringify([{ id: 'ZZCLEARED', at: T1 }]) },
       server: { rows: [cloudJob('ZZCLEARED', 'ZZOLDJOB', ['A', 'B'])] },
@@ -302,7 +302,7 @@ module.exports = async function () {
     const h = held(app);
     t.eq(h.length, 1, 'one job is waiting on a decision');
     t.eq(h[0].reason, 'both-changed', 'for the right reason');
-    t.eq(h[0].localItems, 2, 'the question names this phone\u2019s count');
+    t.eq(h[0].localItems, 2, 'the question names this device\u2019s count');
     t.eq(h[0].cloudItems, 3, 'and the cloud\u2019s');
     // ⚠ RAW, not through _syncHeldLoad(): the loader whitelists its fields, so
     // reading back through it would hide a document that had been written.
@@ -332,11 +332,11 @@ module.exports = async function () {
     await tick(5);
     order.push(...app.run('_t17order'));
 
-    t.notOk(jobById(app, id), 'the job is gone from this phone');
+    t.notOk(jobById(app, id), 'the job is gone from this device');
     t.deepEq(order, ['archive:present', 'photos:present', 'tombstone:present'],
       'all three sweeps ran, and every one of them ran BEFORE the removal (MAP rule 5)');
     t.ok((app.state().tombstones || []).some(x => x.kind === 'session' && String(x.id) === id),
-      'the delete is in this phone\u2019s ledger too, so it is not re-created from here');
+      'the delete is in this device\u2019s ledger too, so it is not re-created from here');
     t.eq(syncState(app).gone[id], true, 'and recorded as the cloud already knowing');
     t.notOk(syncState(app).sent[id], 'with its fingerprint dropped');
 
@@ -430,7 +430,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 17j */
-  await t.group('17j — answering "keep this phone\u2019s copy" overwrites the cloud', async () => {
+  await t.group('17j — answering "keep this device\u2019s copy" overwrites the cloud', async () => {
     const app = signedIn();
     const local = sentJob(app, 'ZZKEEPMINE');
     const id = String(local.id);
@@ -467,7 +467,7 @@ module.exports = async function () {
   //
   // The row carries its fingerprint, as every row a V92+ phone writes does, so
   // the precondition pull really does fetch the doc and hold the job.
-  await t.group('17j2 — the run that sends "keep this phone’s copy" counts the old cloud row as settled', async () => {
+  await t.group('17j2 — the run that sends "keep this device’s copy" counts the old cloud row as settled', async () => {
     const app = signedIn();
     const local = sentJob(app, 'ZZANSWERED');
     const id = String(local.id);
@@ -614,7 +614,7 @@ module.exports = async function () {
     app.fn('openSession')(id);
     withItem(app, { assetNo: 'ZZLEAD-2', result: 'pass' });
     app.stopTimer();
-    t.eq(app.state().activeId, id, 'precondition: the job is open on this phone');
+    t.eq(app.state().activeId, id, 'precondition: the job is open on this device');
 
     await app.fn('syncPull')();
     await tick(5);
@@ -630,7 +630,7 @@ module.exports = async function () {
     t.eq(h[0].reason, 'both-changed', 'for the right reason');
 
     t.includes(JSON.stringify(jobById(app, id).items), 'ZZLEAD-2',
-      'while this phone\u2019s own item stays exactly where it was');
+      'while this device\u2019s own item stays exactly where it was');
     t.eq(jobById(app, id).items.length, 2,
       'and the open job is not rewritten under the engineer\u2019s thumb \u2014 deciding is not applying');
   });

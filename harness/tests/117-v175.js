@@ -4,7 +4,7 @@
    Round R86 (13 Dec, Peter — "1 B 2 C 3 A 4 A 5 A 6 A"): the card in the Cloud
    tab's row shape with the pass count kept (1B); Copy CSV / Share / Delete stay
    on every card (2C); months with counts when sorted by date (3A); the drift
-   group stays its own section (4A — 116f); search stays this phone's, with a
+   group stays its own section (4A — 116f); search stays this device's, with a
    "Search the cloud for …" link under it (5A); the three dropdowns stay (6A).
    Layout only: no new storage, no SQL, no new file.
 

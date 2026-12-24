@@ -13,7 +13,7 @@
            it's in — a solo owner's too (a business of one is never a picker choice).
            An Engineer's own job (Other Co): no Correct. Open: lock it first.
      107b  SAVING YOUR OWN. One rpc naming you and the job's own business; the trail;
-           the toast; on this phone (3A) a sync is started so it lands; Your jobs'
+           the toast; on this device (3A) a sync is started so it lands; Your jobs'
            row follows. The same rules (a reason for a result).
      107c  A cloud still on V167's function (refuses `own`): said in the sheet, naming
            the database update to run again.
@@ -70,7 +70,7 @@ module.exports = async function () {
     t.notOk(a.state().cloudFix, '…and nothing opens even if called');
     a.doc.getElementById('cloud-look-close').click();
     await lookAt(a, 'ZZOWNOPEN');
-    t.includes(body(a).innerHTML, 'Lock this job before correcting it here — or change it on the phone that has it.', 'your own open job: lock it first');
+    t.includes(body(a).innerHTML, 'Lock this job before correcting it here — or change it on the device that has it.', 'your own open job: lock it first');
     t.excludes(body(a).innerHTML, 'data-look="fix"', '…no Correct');
     // Inside a tutorial: never.
     a.run('_tut = { practice: true }');
@@ -83,7 +83,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 107b */
-  await t.group('107b — saving your own: one rpc naming you and the job’s business; the trail; this phone syncs; the row follows (3A)', async () => {
+  await t.group('107b — saving your own: one rpc naming you and the job’s business; the trail; this device syncs; the row follows (3A)', async () => {
     const app = await mine();
     await lookAt(app, 'ZZONELOCK');
     lookTap(app, 'fix', 'n1');
@@ -114,16 +114,16 @@ module.exports = async function () {
     await until(() => b.state().cloudJobs && b.state().cloudJobs.ok && !b.state().cloudJobs.busy);
     await tick(10);
     await lookAt(b, 'ZZOWN');
-    t.ok(b.state().cloudLook.row.onPhone, 'set-up: the job is on this phone too');
-    t.includes(body(b).innerHTML, 'data-look="fix" data-arg="w1"', 'on this phone too: Correct (3A)');
+    t.ok(b.state().cloudLook.row.onPhone, 'set-up: the job is on this device too');
+    t.includes(body(b).innerHTML, 'data-look="fix" data-arg="w1"', 'on this device too: Correct (3A)');
     b.run('_zzPush = 0; const _zzOld = syncPushSoon; syncPushSoon = function (ms, o) { _zzPush++; _zzPushPull = !!(o && o.pull); };');
     lookTap(b, 'fix', 'w1');
     fillFrom(b);
     fill(b, { location: 'Office' });
     await save(b, '');
-    t.eq(b.run('_zzPush'), 1, 'a sync is started, so this phone takes it');
+    t.eq(b.run('_zzPush'), 1, 'a sync is started, so this device takes it');
     t.eq(b.run('_zzPushPull'), true, '…one that reads');
-    t.ok(b.toasts.includes('Corrected. This phone takes it at its next sync.'), '…and said');
+    t.ok(b.toasts.includes('Corrected. This device takes it at its next sync.'), '…and said');
     const row = b.state().cloudJobs.jobs.find(j => j.id === 'ZZOWN');
     t.ok(row && row.redo === true, 'Your jobs’ row follows (corrected after its certificate)');
   });

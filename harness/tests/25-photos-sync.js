@@ -328,7 +328,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 25g */
-  await t.group('25g — deleting an item takes its cloud photos, even ones cleared from this phone', async () => {
+  await t.group('25g — deleting an item takes its cloud photos, even ones cleared from this device', async () => {
     const app = await signedIn();
     withSession(app, { site: 'ZZPHITEM' });
     const a = await failWithPhotos(app, 2, 'ZZITEM-A');
@@ -386,7 +386,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 25i */
-  await t.group('25i — the other phone deleted the job: this phone takes the photos it uploaded', async () => {
+  await t.group('25i — the other phone deleted the job: this device takes the photos it uploaded', async () => {
     const app = await signedIn();
     const j = withSession(app, { site: 'ZZPHREMOTE' });
     const p = await failWithPhotos(app, 1);
@@ -396,7 +396,7 @@ module.exports = async function () {
     Object.assign(row, { deleted: true, doc: {}, updated_at: '2026-09-29T11:00:00.000Z' });
     await run(app);
     t.notOk(app.state().sessions.some(s => s.id === j.id), 'the job is removed here');
-    t.notOk(app.srv.files.has(UID + '/' + p.ids[0] + '.jpg'), 'and the photo this phone uploaded is removed from the cloud');
+    t.notOk(app.srv.files.has(UID + '/' + p.ids[0] + '.jpg'), 'and the photo this device uploaded is removed from the cloud');
   });
 
   /* ------------------------------------------------------------------ 25j */
@@ -459,7 +459,7 @@ module.exports = async function () {
     const realConfirm = app.sandbox.openConfirmSheet;
     app.sandbox.openConfirmSheet = (o) => { asked.push(String(o && o.title) + '|' + String(o && o.message)); return realConfirm(o); };
     app.run(`ACTIONS['photo-wipe']()`);
-    t.includes(asked.join(), 'Clear photos from this phone?', 'the signed-in sheet');
+    t.includes(asked.join(), 'Clear photos from this device?', 'the signed-in sheet');
     t.includes(asked.join(), '1 photo hasn\u2019t reached the cloud yet and is kept', 'names what stays');
     const before = app.srv.photoCalls().length;
     t.ok(confirmSheet(app), 'confirmed');
@@ -498,7 +498,7 @@ module.exports = async function () {
     t.eq(sum.phTotal, 2, 'two photos counted');
     t.eq(sum.phUp, 0, 'none in the cloud');
     app.fn('setView')('cloudSync');
-    t.includes(app.doc.getElementById('app').innerHTML, 'Photos: <strong>0</strong> of 2 on this phone in the cloud', 'the page line (V89 wording)');
+    t.includes(app.doc.getElementById('app').innerHTML, 'Photos: <strong>0</strong> of 2 on this device in the cloud', 'the page line (V89 wording)');
     t.includes(app.doc.getElementById('app').innerHTML, '<strong>2</strong> waiting to send', '…with what waits');
     app.srv.fail.delete('upload');
     await run(app);

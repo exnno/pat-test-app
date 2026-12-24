@@ -7,7 +7,7 @@
    supabase-js against a fake PostgREST), through the real sync run: drift is
    started by syncPush's own end, never called by hand except where said.
 
-     116a  the switch: on by default, '0' off, this phone only; Settings → Phone
+     116a  the switch: on by default, '0' off, this device only; Settings → Phone
            Storage has it, and with it on shows the photo age only (7A).
      116b  a real sync drifts an old, finished, safe job — after reading its cloud
            copy back (rule 27); what stays: new, unfinished, opened lately (2A),
@@ -70,7 +70,7 @@ async function settle(app) {
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 116a */
-  await t.group('116a — the switch: on by default, this phone only; Phone Storage shows it and the photo age only (4A 7A)', async () => {
+  await t.group('116a — the switch: on by default, this device only; Device Storage shows it and the photo age only (4A 7A)', async () => {
     const fresh = freshApp();
     t.eq(fresh.run('DRIFT_AGE_DAYS'), 7, '9A: a week');
     t.eq(fresh.run('DRIFT_SEEN_DAYS'), 30, '2A: opened within 30 days stays');
@@ -85,7 +85,7 @@ module.exports = async function () {
     const app = await drifting();
     app.fn('setView')('settingsStorage');
     let html = app.html();
-    t.includes(html, 'id="drift-section"', 'Phone Storage has the switch, signed in');
+    t.includes(html, 'id="drift-section"', 'Device Storage has the switch, signed in');
     t.includes(html, 'id="drift-toggle" data-change-action="drift-toggle" checked', 'on');
     t.includes(html, 'Clear old photos after', '7A: the photo age only…');
     t.excludes(html, 'id="prune-age-input"', '…no job age');
@@ -125,7 +125,7 @@ module.exports = async function () {
     await run(app);
     await until(() => !onPhone(app, old));
     await until(() => !app.run('_driftBusy'));
-    t.notOk(onPhone(app, old), 'old, locked, safe → drifted off this phone');
+    t.notOk(onPhone(app, old), 'old, locked, safe → drifted off this device');
     t.notOk(onPhone(app, ancient), 'a year old → drifted too');
     t.ok(verifyGets(app).length > before, 'rule 27: the cloud copies were read back first');
     t.ok(onPhone(app, fresh), 'two days old stays (9A)');
@@ -242,7 +242,7 @@ module.exports = async function () {
     app.fn('setView')('sessions');
     let html = app.html();
     t.includes(html, 'id="drift-note"', 'the line shows');
-    t.includes(html, '2 older jobs moved to the cloud to keep this phone light', 'how many');
+    t.includes(html, '2 older jobs moved to the cloud to keep this device light', 'how many');
     t.includes(html, 'id="drift-note-cloud" data-action="jm-cloud-link">See them', 'to your own jobs there (V199)');
     t.includes(html, 'id="drift-group"', 'the group shows');
     t.includes(html, 'Last 30 days &mdash; in the cloud', 'its heading');
@@ -331,7 +331,7 @@ module.exports = async function () {
     const lvl = (k) => (plan.find(r => r[0] === k) || [])[2];
     t.eq(lvl('DRIFT_ON_KEY'), 'settings', 'the switch goes with the settings');
     for (const k of ['DRIFT_SEEN_KEY', 'DRIFT_LIST_KEY', 'DRIFT_NOTE_KEY']) t.eq(lvl(k), 'work', `${k} goes with the work`);
-    t.ok(app.run('RESET_HANDOVER_KEEP').includes('DRIFT_ON_KEY'), 'a handover keeps this phone’s switch');
+    t.ok(app.run('RESET_HANDOVER_KEEP').includes('DRIFT_ON_KEY'), 'a handover keeps this device’s switch');
     t.notOk(app.run('RESET_HANDOVER_KEEP').includes('DRIFT_LIST_KEY'), '…but not the last account’s list');
     const st = read('storage.js');
     t.includes(st, "['DRIFT_LIST_KEY', DRIFT_LIST_KEY, 'object',", 'the guard reads the list as an object');

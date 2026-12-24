@@ -261,7 +261,7 @@ module.exports = async function () {
     app.fn('saveReportSettings')();
     t.eq(app.storage.getItem('pat:certBiz'), null, 'an Engineer’s save owes nothing');
     t.eq(await app.fn('businessCertRead')(cl2, H.UID), true, 'the business’s settings taken');
-    t.eq(app.state().reportSettings.companyName, 'Birchley Testing', '…the business’s name on this phone');
+    t.eq(app.state().reportSettings.companyName, 'Birchley Testing', '…the business’s name on this device');
     t.eq(app.state().reportSettings.certNextNumber, 41, '…the team’s next number');
     t.eq(c.fns().join(','), 'business_cert', '…nothing sent');
     t.eq(JSON.parse(app.storage.getItem('pat:certBiz')).owe, false, 'applying never owes it back');

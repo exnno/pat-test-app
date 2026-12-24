@@ -306,7 +306,7 @@ module.exports = async function () {
     job(app, 'ZZFAILS');
     app.online();
     t.eq(await app.fn('syncPush')({ manual: true }), false, 'push resolved false');
-    t.includes(app.state().sync.message, 'safe on this phone', 'message reassures');
+    t.includes(app.state().sync.message, 'safe on this device', 'message reassures');
     t.eq(app.state().sync.busy, false, 'busy cleared after a failure');
     t.eq(app.fn('syncStatusSummary')().waiting, 1, 'the job is still waiting — nothing marked sent');
 
@@ -347,7 +347,7 @@ module.exports = async function () {
     t.eq(g.clear.length, 0, 'sent but never read back: still not clearable (V91)');
     t.eq(g.kept[0] && g.kept[0].why, 'checking', '…and the reason says it is waiting for the check');
     app.fn('pruneOldSessions')();
-    t.eq(app.state().view, 'jobManager', 'signed in, Review & clear opens Jobs on this phone (7A)');
+    t.eq(app.state().view, 'jobManager', 'signed in, Review & clear opens Jobs on this device (7A)');
     t.ok(sess(), 'nothing was cleared by opening it');
 
     // Signed out: the pre-V80 behaviour, wording included.

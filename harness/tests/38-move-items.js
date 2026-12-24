@@ -8,7 +8,7 @@
    NEW job only; 3A client + site asked, the rest copied and editable (More
    details); 4A not on a locked job; 5A at least one item stays; 6A the original
    keeps its certificate number, the confirm warns when one was made; 7 photos and
-   map pins move with their items — this phone's copies re-labelled, the cloud rows
+   map pins move with their items — this device's copies re-labelled, the cloud rows
    re-pointed; 8A the original records `movedOut` {itemId: jobId}, so another phone
    takes the smaller job without the "fewer items" question when the job the items
    went to is in the cloud (it comes down too); 10 always on; 11A an "· Open" pill.
@@ -457,7 +457,7 @@ module.exports = async function () {
     const pc = await photosOn(app, sess, c, 1);
     const nj = move(app, [0], 'ZZPHCLIENT', 'ZZPHSITE');
     const meta = app.state().photoMeta;
-    t.eq(meta[pa[0]].s, String(nj.id), 'this phone\u2019s mirror: the moved photo now names the new job');
+    t.eq(meta[pa[0]].s, String(nj.id), 'this device\u2019s mirror: the moved photo now names the new job');
     t.eq(meta[pc[0]].s, String(sess.id), '… a photo that stayed does not');
     await tick(100);
     t.eq(await idbJob(app, pa[1]), String(nj.id), 'the photo store is re-labelled too');
@@ -529,7 +529,7 @@ module.exports = async function () {
     away(app);
     await run(app);
     const st = syncState(app);
-    st.ph.sent.ZZPH9 = { s: String(r.sess.id), i: String(r.b.id) };   // a cloud photo of B this phone knows
+    st.ph.sent.ZZPH9 = { s: String(r.sess.id), i: String(r.b.id) };   // a cloud photo of B this device knows
     app.storage.setItem('pat:syncState', J(syncCurrent(st)));
     const docK = { id: 'ZZK1', site: 'ZZMOVEDTO', date: '2025-01-10', items: [r.b, r.c].map(x => JSON.parse(J(x))) };
     const docJ = Object.assign(JSON.parse(J(r.sess)), { items: [JSON.parse(J(r.a))], movedOut: { [r.b.id]: 'ZZK1', [r.c.id]: 'ZZK1' } });
@@ -557,7 +557,7 @@ module.exports = async function () {
     await run(app);
     const h = heldFor(app, r.sess.id);
     t.ok(h && h.reason === 'fewer-items', 'held: fewer items (the items would be on no job here)');
-    t.eq(job(app, r.sess.id).items.length, 3, 'this phone keeps all three meanwhile');
+    t.eq(job(app, r.sess.id).items.length, 3, 'this device keeps all three meanwhile');
     app.srv.otherWrite('ZZK1', docK);
     await run(app);
     t.notOk(heldFor(app, r.sess.id), 'it arrives: the question goes by itself');

@@ -9,7 +9,7 @@
    photo (1A: photo, preview, row). A cloud-only photo shows as a ☁ tile and
    comes down on a tap (2A); badges and the jobs list count it (3A); the
    certificate asks first (4A). Any phone that knows a cloud photo can delete
-   it, and a delete made elsewhere removes this phone's copy (5A).
+   it, and a delete made elsewhere removes this device's copy (5A).
 
    ⚠ DRIVES THE REAL VENDORED LIBRARY against a fake server, as 25 does. This
    fake also answers GETs on the photos table (filters, order, limit — the
@@ -191,20 +191,20 @@ async function jobWithFail(app, site) {
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 26a */
-  await t.group('26a — rows down: kept for jobs on this phone only; no image comes down by itself (R17)', async () => {
+  await t.group('26a — rows down: kept for jobs on this device only; no image comes down by itself (R17)', async () => {
     const app = await signedIn();
     const { sess, item } = await jobWithFail(app);
     app.srv.otherRow({ id: 'ZZC1', session_id: String(sess.id), item_id: String(item.id), thumb: true, bytes: 240000 });
     app.srv.otherRow({ id: 'ZZC2', session_id: 'ZZ-NOT-ON-THIS-PHONE', item_id: 'x' });
     await run(app);
     const k = known(app);
-    t.ok(!!k.ZZC1, 'a photo of a job on this phone is now known to be in the cloud');
+    t.ok(!!k.ZZC1, 'a photo of a job on this device is now known to be in the cloud');
     t.eq(k.ZZC1 && k.ZZC1.s, String(sess.id), '…with its job');
     t.eq(k.ZZC1 && k.ZZC1.i, String(item.id), '…its item');
     t.eq(k.ZZC1 && k.ZZC1.b, 240000, '…its size');
     t.eq(k.ZZC1 && k.ZZC1.t, 1, '…and that it has a preview');
     t.ok(k.ZZC1 && typeof k.ZZC1.a === 'string', '…and when it was taken');
-    t.notOk(k.ZZC2, 'a photo of a job NOT on this phone is not kept (R17)');
+    t.notOk(k.ZZC2, 'a photo of a job NOT on this device is not kept (R17)');
     t.ok(typeof syncState(app).ph.pulledAt === 'string', 'the photo rows have their own cursor');
     t.eq(app.srv.downloads().length, 0, 'no image and no preview came down on a run');
     t.notOk(app.state().photoMeta.ZZC1, 'nothing was added to the photo store');
@@ -218,7 +218,7 @@ module.exports = async function () {
     await run(app);
     t.eq(app.fn('photoCountForItemAll')(item.id), 1, 'the item counts its cloud photo');
     t.eq(app.fn('photoCloudOnlyCountForItem')(item.id), 1, '…as cloud-only');
-    t.eq(app.fn('photoCountForItem')(item.id), 0, 'this phone holds none of them');
+    t.eq(app.fn('photoCountForItem')(item.id), 0, 'this device holds none of them');
     app.fn('setView')('overview'); app.fn('render')();
     t.includes(app.html(), app.fn('icon')('camera') + ' 1 ' + app.fn('icon')('cloud'), 'the Overview chip shows the cloud mark');   // V115: line icons
     app.fn('setView')('sessions'); app.fn('render')();
@@ -274,7 +274,7 @@ module.exports = async function () {
     tap(app, 'photo-download', 'ZZD1'); await tick(60);
     t.ok(app.srv.downloads().some(c => c.url.includes(UID + '/ZZD1.jpg')), 'the full photo came down');
     const m = app.state().photoMeta.ZZD1;
-    t.ok(!!m, 'it is in this phone\u2019s store under the SAME id');
+    t.ok(!!m, 'it is in this device\u2019s store under the SAME id');
     t.eq(m && m.i, String(item.id), '…against its item');
     t.eq(m && m.s, String(sess.id), '…and its job');
     t.eq(app.fn('photoCountForItem')(item.id), 1, 'counted as on the phone');
@@ -305,7 +305,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 26f */
-  await t.group('26f — deleted on the other phone: this phone\u2019s copy goes, quietly (nothing sent back)', async () => {
+  await t.group('26f — deleted on the other phone: this device\u2019s copy goes, quietly (nothing sent back)', async () => {
     const app = await signedIn();
     const { sess, item } = await jobWithFail(app, 'ZZRDEL');
     const row = app.srv.otherRow({ id: 'ZZR1', session_id: String(sess.id), item_id: String(item.id) });
@@ -315,7 +315,7 @@ module.exports = async function () {
     Object.assign(row, { deleted: true, updated_at: app.srv.stamp() });
     const patchesBefore = app.srv.patches().length;
     await run(app);
-    t.notOk(app.state().photoMeta.ZZR1, 'this phone\u2019s copy is removed');
+    t.notOk(app.state().photoMeta.ZZR1, 'this device\u2019s copy is removed');
     t.eq(app.fn('photoCountForItemAll')(item.id), 0, 'the item has no photos now');
     t.notOk(known(app).ZZR1, 'no longer known to be in the cloud');
     t.notOk(ledger(app).some(e => e.kind === 'photo' && e.id === 'ZZR1'), 'no ledger entry: the delete is already in the cloud');
@@ -561,7 +561,7 @@ module.exports = async function () {
       { blob: new Blob(['ZZJPEG'], { type: 'image/jpeg' }), w: 10, h: 10, bytes: 6 })`);
     await tick(20);
     app.fn('setView')('sessions'); app.fn('render')();
-    t.includes(app.html(), app.fn('icon')('camera') + ' 1</span>', 'the jobs list shows this phone\u2019s photo count');
+    t.includes(app.html(), app.fn('icon')('camera') + ' 1</span>', 'the jobs list shows this device\u2019s photo count');
     t.excludes(app.html(), 'in cloud', 'with no cloud wording');
     t.eq(calls.length, 0, 'no network request');
   });

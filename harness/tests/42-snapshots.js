@@ -333,7 +333,7 @@ module.exports = async function run() {
     const disp = fs.readFileSync(path.join(APP_DIR, 'dispatch.js'), 'utf8');
     for (const k of ['snapshot-restore', 'snapshot-save', 'snapshots-toggle']) t.includes(disp, `'${k}':`, `dispatch wires ${k}`);
     const sync = fs.readFileSync(path.join(APP_DIR, 'sync.js'), 'utf8');
-    t.excludes(sync, 'snapshotsEnabled', 'the switch is not synced (about this phone)');
+    t.excludes(sync, 'snapshotsEnabled', 'the switch is not synced (about this device)');
     // Rule 6 the other way: with snapshots.js gone the app boots and restores as before.
     const bare = freshApp({ skip: ['snapshots.js'] });
     t.eq(bare.run('typeof snapshotsBoot'), 'undefined', 'boots without snapshots.js');

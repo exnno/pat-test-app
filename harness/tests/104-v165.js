@@ -12,7 +12,7 @@
            never carried from another account. An Engineer is never offered one.
      104b  END TO END: Olive, alone in Big Co since Lee left, opens the Cloud tab —
            the picker is there and Lee's job is listed, marked left. And the delete
-           review leaves out a ticked job that has since landed on this phone.
+           review leaves out a ticked job that has since landed on this device.
      104c  PHOTOS IN THE LOOK (2A). Nothing is read until "Show photos" is tapped
            (through the sheet's own listener). Then: the rows, by the job's person
            and id; previews one at a time, only where the cloud has one; a tile per
@@ -184,7 +184,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 104b */
-  await t.group('104b — alone in the business since someone left: the picker is there and their jobs are listed; the delete review leaves out a job now on this phone', async () => {
+  await t.group('104b — alone in the business since someone left: the picker is there and their jobs are listed; the delete review leaves out a job now on this device', async () => {
     const srv = cloud(); K.seedBig(srv);
     srv.people = srv.people.filter(p => p.user_id === O.id);   // only Olive is a member now
     srv.sessions = srv.sessions.filter(s => s.user_id !== ED || s.org_id !== BIG);   // Eddie never was; Lee left
@@ -208,7 +208,7 @@ module.exports = async function () {
     t.eq(app.fn('cloudDeleteOverview')([a, b]).n, 2, 'set-up: two cloud-only jobs ticked');
     K.localJob(app, a, 'ZZ landed since');
     const o = app.fn('cloudDeleteOverview')([a, b]);
-    t.deepEq(o.ids, [b], 'the one now on this phone is left out of the review');
+    t.deepEq(o.ids, [b], 'the one now on this device is left out of the review');
     t.eq(app.fn('cloudDeleteOverview')([a]).n, 0, '…and alone, there is nothing to review');
   });
 

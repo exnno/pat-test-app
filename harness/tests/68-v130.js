@@ -11,9 +11,9 @@
        sign-in (retired V79) and the V115 Classic emoji switch (retired V116),
        with load()'s clean-up of them and their factory-reset rows. 15e and
        53b now pin that nothing names them.
-   3A  Manage Photos / Jobs on This Phone / Cloud Storage: the Backup page left
+   3A  Manage Photos / Jobs on This Device / Cloud Storage: the Backup page left
        the "Back goes where you came from" list — it has opened none of them
-       since V97. 33f now opens from Phone Storage, where the button is.
+       since V97. 33f now opens from Device Storage, where the button is.
    4A  About → Privacy no longer says the app makes no network calls: it says
        the cloud copy and the update check, honestly, until the privacy terms
        replace it.
@@ -24,7 +24,7 @@
 
      68a  4A: the Privacy note as drawn — honest about the cloud and updates.
      68b  3A: through the real dispatcher — a manager opened while on the
-          Backup page goes Back to Phone Storage (the fallback).
+          Backup page goes Back to Device Storage (the fallback).
      68c  the Photos sheet: shell does not scroll; body does; buttons pinned.
      68d  the preview time-out: a picture that never decodes gives no preview
           after 10 s and uploads nothing; one that does is uploaded and the
@@ -101,10 +101,10 @@ module.exports = async function () {
     tap(app, 'pm-open');
     t.eq(app.state().view, 'photoManager', 'Manage Photos opened');
     tap(app, 'pm-back');
-    t.eq(app.state().view, 'settingsStorage', 'Back → Phone Storage, not the Backup page');
+    t.eq(app.state().view, 'settingsStorage', 'Back → Device Storage, not the Backup page');
     app.fn('setView')('settingsBackup');
     tap(app, 'jm-open');
-    t.eq(app.state().mgrReturnView, 'settingsStorage', 'Jobs on This Phone notes Phone Storage too');
+    t.eq(app.state().mgrReturnView, 'settingsStorage', 'Jobs on This Device notes Device Storage too');
   });
 
   /* ------------------------------------------------------------------ 68c */

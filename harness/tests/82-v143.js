@@ -158,7 +158,7 @@ module.exports = async function () {
     // 3A: a plan that WAS paid (trial long over) and lapsed two days ago.
     let s = ps(base({ plan: 'lapsed', trialEndsAt: iso(NOW - 60 * DAY), lapsedAt: iso(NOW - 2 * DAY), lapsedSeenAt: NOW - DAY }), NOW);
     t.eq(s.phase, 'grace', 'a paid plan that stopped gets its grace (3A)');
-    t.eq(s.endsAt, NOW - 2 * DAY, '…counted from the server’s date — not the trial’s end, not when this phone heard');
+    t.eq(s.endsAt, NOW - 2 * DAY, '…counted from the server’s date — not the trial’s end, not when this device heard');
     t.eq(s.daysLeft, 5, '…5 days left of 7');
     s = ps(base({ plan: 'lapsed', trialEndsAt: iso(NOW - 60 * DAY), lapsedAt: iso(NOW - 8 * DAY) }), NOW);
     t.eq(s.phase, 'locked', '8 days after the server’s date: locked');
@@ -169,7 +169,7 @@ module.exports = async function () {
     s = ps(base({ plan: 'lapsed', trialEndsAt: iso(NOW - 60 * DAY), lapsedSeenAt: NOW - DAY }), NOW);
     t.eq(s.phase, 'locked', 'no lapsed_at: the old rule (from the trial end) — kept for an older database');
     s = ps(base({ plan: 'lapsed', trialEndsAt: null, lapsedSeenAt: NOW - DAY }), NOW);
-    t.eq(s.phase, 'grace', '…and from when this phone heard, with no trial end');
+    t.eq(s.phase, 'grace', '…and from when this device heard, with no trial end');
 
     // 4A: when the plan was last read.
     t.notOk(ps(base({ checkedAt: NOW - 29 * DAY }), NOW).unchecked, '29 days since a read: fine');
@@ -259,7 +259,7 @@ module.exports = async function () {
     app.srv.refuse = 'plan';
     const WORDS = app.run('SYNC_PLAN_PAUSED_WORDS');
     t.includes(WORDS, 'Cloud syncing is paused because your PATGo subscription has ended', 'the words (5A, professional)');
-    t.includes(WORDS, 'remains safe on this phone and will upload automatically once you renew', '…saying nothing is lost');
+    t.includes(WORDS, 'remains safe on this device and will upload automatically once you renew', '…saying nothing is lost');
 
     // Settle the Jobs list's cloud picture first (a failed send), so only the
     // refusal itself can redraw the list below.

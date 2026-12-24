@@ -407,7 +407,7 @@ module.exports = async function () {
     act(bl, 'billing-subscribe');
     bl.doc.getElementById('choice-sheet-0').click();
     await tick(30);
-    t.eq(bl.state().billing.message, 'Your phone blocked the Stripe window. Try again.', 'blocked window: says so');
+    t.eq(bl.state().billing.message, 'Your device blocked the Stripe window. Try again.', 'blocked window: says so');
     t.eq(bl.srv.fnCalls('billing-checkout').length, 0, '…and asks nothing');
     // No signal.
     const off = await signedIn();

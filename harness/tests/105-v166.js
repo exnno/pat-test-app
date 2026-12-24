@@ -286,7 +286,7 @@ module.exports = async function () {
     // Look only.
     t.excludes(h, 'data-action="cs-select-toggle"', 'no Select');
     t.excludes(h, 'data-action="cs-delete"', 'no Delete');
-    t.excludes(h, 'data-action="cs-photos"', 'no Manage Photos (that is this phone’s own)');
+    t.excludes(h, 'data-action="cs-photos"', 'no Manage Photos (that is this device’s own)');
     app.run('cloudStoreToggleSelecting()');
     t.notOk(app.state().cloudStore.selecting, 'Select can’t be switched on even if called');
     app.run(`state.cloudStore.selecting = true; state.cloudStore.selected = { ${J('ZZSAME')}: true }; cloudStoreDeleteSelected();`);
@@ -303,11 +303,11 @@ module.exports = async function () {
     const body = app.doc.getElementById('cloud-look-body').innerHTML;
     t.includes(body, 'Show photos (4)', 'Show photos is there');
     t.includes(body, 'By <strong>Eddie</strong>', 'named');
-    t.eq(app.doc.getElementById('cloud-look-bring'), null, 'not yours: nothing to bring onto this phone');
+    t.eq(app.doc.getElementById('cloud-look-bring'), null, 'not yours: nothing to bring onto this device');
     app.doc.getElementById('cloud-look-close').click();
     tap(app, 'cs-look', O.id + '|ZZO1');
     await until(() => app.state().cloudLook && !app.state().cloudLook.loading);
-    t.ok(app.doc.getElementById('cloud-look-bring'), 'your own: Bring onto this phone is there');
+    t.ok(app.doc.getElementById('cloud-look-bring'), 'your own: Bring onto this device is there');
     app.doc.getElementById('cloud-look-close').click();
     tap(app, 'cs-look', 'nobody|nothing');
     t.eq(app.state().cloudLook, null, 'a key not on the page opens nothing');

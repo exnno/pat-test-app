@@ -205,7 +205,7 @@ module.exports = async function () {
     t.eq(app.fn('cloudOwnerSet')(A.id, A.email), false, 'a save that fails says so');
     t.eq(owner(app), null, '…nothing stored');
     t.eq(app.fn('cloudOwner')() && app.fn('cloudOwner')().id, A.id, '…but the owner is held in memory (THE audit’s finding: it was lost)');
-    t.notOk(app.fn('cloudOwnerAllows')(B.id), 'so another account may not sync this phone');
+    t.notOk(app.fn('cloudOwnerAllows')(B.id), 'so another account may not sync this device');
     t.ok(app.fn('cloudOwnerAllows')(A.id), '…the owner may');
     room();
     t.eq(owner(app), null, 'room again — not saved until something checks');
@@ -266,7 +266,7 @@ module.exports = async function () {
     t.eq(empty.state().cloud.status, 'signed-in', 'no jobs: A’s sign-in stands');
     t.eq(owner(empty), null, '…not saved (full)');
     t.eq(empty.fn('cloudOwner')() && empty.fn('cloudOwner')().id, A.id, '…held in memory');
-    t.notOk(empty.fn('cloudOwnerAllows')(B.id), '…so B may not sync this phone');
+    t.notOk(empty.fn('cloudOwnerAllows')(B.id), '…so B may not sync this device');
     stopTimers(empty);
     room2();
     const back = restart(empty);
@@ -289,8 +289,8 @@ module.exports = async function () {
     t.notOk(app.fn('cloudOwnerAllows')(B.id), '…anybody');
     await signIn(app, B);
     t.eq(app.state().cloud.status, 'signed-out', '1A: B is refused');
-    t.includes(app.state().cloud.message, 'PATGo can’t tell which account this phone’s jobs belong to', '…told why');
-    t.includes(app.state().cloud.message, 'save a backup, then Reset this phone (Everything, as new)', '…and the way out');
+    t.includes(app.state().cloud.message, 'PATGo can’t tell which account this device’s jobs belong to', '…told why');
+    t.includes(app.state().cloud.message, 'save a backup, then Reset this device (Everything, as new)', '…and the way out');
     t.eq(app.storage.getItem(AUTH), null, '…the login gone');
     t.eq(app.srv.sentJobs(B.id).length + app.srv.restAs(B.id).length, 0, '…nothing read or sent');
     t.eq(app.fn('cloudOwner')(), null, 'still nobody’s');

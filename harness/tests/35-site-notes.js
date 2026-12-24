@@ -121,7 +121,7 @@ module.exports = async function () {
     t.ok(Array.isArray(e.diffs) && e.diffs.length === 1 && e.diffs[0].label === 'Notes', 'one Notes line');
     t.eq(e.diffs[0].here + '|' + e.diffs[0].cloud, 'Written|Different', 'described in words');
     const kept = JSON.stringify(app.fn('_syncHeldNormalise')([e]));
-    t.excludes(kept, 'ZZDOORCODE', 'this phone\u2019s text is not stored in the held entry');
+    t.excludes(kept, 'ZZDOORCODE', 'this device\u2019s text is not stored in the held entry');
     t.excludes(kept, 'ZZOTHERPHONE', 'nor the cloud\u2019s');
     const same = app.fn('_syncRecordHeldEntry')('site', site.id, 'both-changed', local, Object.assign({}, cloud, { notes: NOTE, name: 'ZZRENAMED' }));
     t.eq(same.diffs, undefined, 'notes equal → no Notes line');

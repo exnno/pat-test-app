@@ -8,8 +8,8 @@
    V81–V83 asked each next page for rows AFTER the last one read, so a page that
    ended part-way through a batch stepped over the rest of it — permanently, the
    cursor having moved past. Both pagers now start each page AT the last
-   timestamp. That made re-reading rows this phone already knows routine, so a
-   cloud row equal to what this phone last sent is now no work even if the phone
+   timestamp. That made re-reading rows this device already knows routine, so a
+   cloud row equal to what this device last sent is now no work even if the phone
    has edited since (it used to be held as changed on both sides). And every
    phone reads once from the start (SYNC_PAGER_V).
 
@@ -286,7 +286,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 20d */
-  await t.group('20d — jobs: this phone\u2019s own push, read back after it logged more, is not a clash', async () => {
+  await t.group('20d — jobs: this device\u2019s own push, read back after it logged more, is not a clash', async () => {
     const app = signedIn();
     const s = withSession(app, { site: 'ZZ OWN' });
     withItem(app, { assetNo: 'ZZOWN-1', result: 'pass' });
@@ -294,7 +294,7 @@ module.exports = async function () {
     await run(app);                                          // pushed, one item
     editJob(app, s.id, 'ZZOWN-2');                           // logged more
     await run(app);                                          // reads its own push back
-    t.eq(held(app).length, 0, 'nothing is held — the cloud is only what this phone sent');
+    t.eq(held(app).length, 0, 'nothing is held — the cloud is only what this device sent');
     const row = app.srv.tables.sessions.find(r => String(r.id) === String(s.id));
     t.eq(row && row.doc.items.length, 2, 'and the new item is sent');
     await run(app);
@@ -302,7 +302,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 20e */
-  await t.group('20e — records: this phone\u2019s own push, read back after a rename, is not a clash', async () => {
+  await t.group('20e — records: this device\u2019s own push, read back after a rename, is not a clash', async () => {
     const app = signedIn();
     app.run("ensureClient('ZZ Own Co'); save();");
     app.stopTimer();

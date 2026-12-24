@@ -6,14 +6,14 @@
    sent it again for ever, with everything after it waiting.
 
      127a  a delete held up by V182 (refused in its batch) is asked about instead: the job stays in
-           the cloud and off this phone, the new work goes up, and it's said once.
+           the cloud and off this device, the new work goes up, and it's said once.
      127b  its own to delete: 'deleted' / 'gone' settle it; 'left', a plan ended and no V182.1 SQL
            leave it waiting — never an error, and nothing else waits for it.
      127c  a photo: taken off through photos_drop with the time it went; one whose job was locked
            first stays, said once and never asked again; uploads go on; no SQL — it waits.
      127d  the bin: an Engineer is asked about a team's job in the cloud; waiting → Take back;
            anyone else, a job never sent, an empty one: exactly as before.
-     127e  the sheet and the call, from the job on this phone.
+     127e  the sheet and the call, from the job on this device.
      127f  a list of businesses that's missing or out of date: the first refusal says so.
      127g  the SQL in step; X1–X6; the older rules still in it; isolation 46a.
      (127h, the release checks, went with V183 → 128h.)
@@ -118,7 +118,7 @@ module.exports = async function () {
     t.eq(app.run('__r'), 1, 'the requests are read again');
     await sync(app);
     t.eq(srv.called('job_drop').length, 1, 'the next run doesn’t ask again');
-    t.notOk(st.sessions.some(s => s.id === gone.id), '…nor bring it back onto this phone');
+    t.notOk(st.sessions.some(s => s.id === gone.id), '…nor bring it back onto this device');
   });
 
   /* ------------------------------------------------------------------ 127b */
@@ -177,7 +177,7 @@ module.exports = async function () {
     t.ok(files.includes(a) && !files.includes(b), 'only the file of the one that went is removed');
     t.eq(app.toasts.filter(x => x === 'A photo you took off stays in the cloud — its job is locked').length, 1, 'the other: said once');
     const ph = app.run('_syncLoad()').ph.sent;
-    t.ok(!ph[a] && !!ph[b], 'this phone knows which is still there');
+    t.ok(!ph[a] && !!ph[b], 'this device knows which is still there');
     await sync(app);
     t.eq(srv.called('photos_drop').length, 1, 'not asked again');
     srv.noSql = true;
@@ -215,7 +215,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 127e */
-  await t.group('127e — the sheet and the call, from the job on this phone', async () => {
+  await t.group('127e — the sheet and the call, from the job on this device', async () => {
     const srv = server(), app = await phone(srv), s = await sent(app, 'ZZASK', 'ZZ127-10');
     app.fn('deleteSessionAsk')(s.id);
     btn(app, 'Ask to delete…').click(); await tick(5);

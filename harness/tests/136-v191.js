@@ -153,7 +153,7 @@ module.exports = async function () {
     // no longer mine to plan for
     app.run(`localStorage.setItem('pat:businesses', ${J(J({ u: O.id, at: Date.now(), list: BIGCO('engineer') }))})`);
     app.fn('retestsKeep')();
-    t.eq(J(store(app).orgs), '{}', 'made an Engineer (or left): the list off this phone');
+    t.eq(J(store(app).orgs), '{}', 'made an Engineer (or left): the list off this device');
     t.eq(app.run("JSON.stringify(RESET_KEY_PLAN.filter(r => r[0] === 'RETESTS_KEY').map(r => r[2]))"), J(['work']), 'Reset and a handover take it with the work');
     t.excludes(read('backup.js') + read('setup.js') + read('snapshots.js'), 'RETESTS_KEY', 'never in a backup, a setup file or a snapshot');
     t.includes(read('business.js'), "retestsDaily().then(() => ok, () => ok) : ok));", 'with the businesses, never stopping them');
@@ -237,7 +237,7 @@ module.exports = async function () {
     online(b, false);
     b.run('_retSave = function () { return false; }');
     tap(b, 'retests-mark', 'lost'); el(b, 'ret-mark-save').click(); await tick(1);
-    t.eq(el(b, 'ret-mark-error').textContent, 'This phone is out of space. Nothing has been saved.', 'no room to keep it: never said to be saved');
+    t.eq(el(b, 'ret-mark-error').textContent, 'This device is out of space. Nothing has been saved.', 'no room to keep it: never said to be saved');
     t.eq(b.run('_retState().q.length'), 0, '…nor left half there');
   });
 
@@ -272,7 +272,7 @@ module.exports = async function () {
     t.eq(J(srv.offs), J([{ o: BIG, holder: 'e2e2e2e2-0000-4000-8000-00000000000b', job: 'jf' }]), 'Stop reminding me: that job');
     t.excludes(area(app), 'Beta', '…gone from the page');
     tap(app, 'retests-off-open', '0'); await tick(1);
-    t.eq(J([app.state().activeId, app.state().view !== 'retests']), J(['je', true]), 'Open: this phone’s own job opens');
+    t.eq(J([app.state().activeId, app.state().view !== 'retests']), J(['je', true]), 'Open: this device’s own job opens');
     const none = sky(); none.page.rows = []; const quiet = await ready(none);
     quiet.run("state.view = 'sessions'; state.jobsTab = 'phone'; render()");
     t.excludes(shown(quiet), 'retests-banner', 'nothing due: no banner');

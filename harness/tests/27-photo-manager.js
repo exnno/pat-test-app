@@ -6,13 +6,13 @@
    WHAT THIS RELEASE DID (1A–11A). Settings → Backup → Manage photos: this
    phone's photos and the ones known in the cloud, grouped by job, with totals,
    a filter, a sort and pages of 48 (6A, 11A). "Look in the cloud" (3A) is the
-   first read of what the cloud holds for jobs NOT on this phone — rows only,
+   first read of what the cloud holds for jobs NOT on this device — rows only,
    job names picked out of the job row, nothing remembered. Select (7A) → remove
    from phone (known in the cloud only), download (cloud-only photos of jobs on
-   this phone — 4A), delete everywhere (9A) — never on a locked job (8A). A photo
+   this device — 4A), delete everywhere (9A) — never on a locked job (8A). A photo
    found by the look is made KNOWN first and then deleted by the V89 path.
    Orphans (5A) are their own group, never deleted automatically.
-   Peter's addition: the Backup button says "Clear photos from this phone"
+   Peter's addition: the Backup button says "Clear photos from this device"
    signed in, "Delete all photos" signed out.
 
    ⚠ DRIVES THE REAL VENDORED LIBRARY against a fake server, as 25/26 do. This
@@ -268,18 +268,18 @@ module.exports = async function () {
   await t.group('27a — signed out: the Backup page offers Manage photos; the button still says Delete; phone photos only', async () => {
     const app = await signedOut();
     const { sess, ids } = await jobWithPhotos(app, 'ZZOUT', 2);
-    app.fn('setView')('settingsStorage');   // V97: the photo buttons moved to Phone Storage
+    app.fn('setView')('settingsStorage');   // V97: the photo buttons moved to Device Storage
     const html = app.html();
-    t.includes(html, 'data-action="pm-open"', 'a Manage photos button on the Phone Storage page');
+    t.includes(html, 'data-action="pm-open"', 'a Manage photos button on the Device Storage page');
     t.includes(html, app.fn('icon')('trash-2') + ' Delete all photos', 'signed out the wipe button says Delete — it really deletes');
-    t.excludes(html, 'Clear photos from this phone', '…not Clear');
+    t.excludes(html, 'Clear photos from this device', '…not Clear');
     tap(app, 'pm-open');
     // Previews are made one at a time; under a full run give the round time.
     for (let k = 0; k < 100 && !ids.every(id => !!app.fn('photoThumbCached')(id)); k++) await tick(10);
     t.eq(app.state().view, 'photoManager', 'the manager opens');
     const m = model(app);
     t.notOk(m.vis, 'signed out: no cloud view');
-    t.eq(m.totals.phoneN, 2, 'the phone total counts this phone\u2019s photos');
+    t.eq(m.totals.phoneN, 2, 'the phone total counts this device\u2019s photos');
     t.eq(m.groups.length, 1, 'one job');
     t.includes(m.groups[0].title, 'ZZOUT', '…named by its site, as the jobs list names it');
     t.eq(m.groups[0].key, String(sess.id), '…keyed by its job');
@@ -289,7 +289,7 @@ module.exports = async function () {
     t.includes(out, 'data-change-action="pm-sort"', 'the sort is there');
     t.ok(ids.every(id => !!app.fn('photoThumbCached')(id)), 'previews were made on the phone for the tiles on screen');
     tap(app, 'pm-back'); await tick(5);
-    t.eq(app.state().view, 'settingsStorage', 'Back returns to Phone Storage');
+    t.eq(app.state().view, 'settingsStorage', 'Back returns to Device Storage');
   });
 
   /* ------------------------------------------------------------------ 27b */
@@ -303,7 +303,7 @@ module.exports = async function () {
     const localNotUp = await addPhotos(app, b.sess, b.item, 1, 'late');
     app.run('navigator.onLine = false');   // no run: the late photo stays not uploaded
     app.fn('setView')('settingsStorage');   // V97
-    t.includes(app.html(), app.fn('icon')('trash-2') + ' Clear photos from this phone', 'signed in the wipe button says Clear');
+    t.includes(app.html(), app.fn('icon')('trash-2') + ' Clear photos from this device', 'signed in the wipe button says Clear');
     tap(app, 'pm-open'); await tick(40);
     const m = model(app);
     t.ok(m.vis, 'signed in: the cloud view');
@@ -312,14 +312,14 @@ module.exports = async function () {
     t.ok(e(localNotUp[0]).local && !e(localNotUp[0]).cloud, 'a photo not uploaded yet is on the phone only');
     t.ok(!e('ZZCLOUD1').local && e('ZZCLOUD1').src === 'known', 'a known cloud photo shows as cloud only');
     app.run('navigator.onLine = true');
-    t.eq(m.totals.cloudAll, false, 'before a look the cloud total says it covers jobs on this phone');
-    t.includes(app.html(), '(jobs on this phone)', '…in words');
+    t.eq(m.totals.cloudAll, false, 'before a look the cloud total says it covers jobs on this device');
+    t.includes(app.html(), '(jobs on this device)', '…in words');
     choose(app, 'pm-filter', 'cloud'); await tick(10);
     t.eq(model(app).total, 1, 'Cloud only: one photo');
     choose(app, 'pm-filter', 'notup'); await tick(10);
     t.ok(model(app).groups.every(g => g.shown.every(x => x.local && !x.cloud)), 'Not uploaded yet: only those');
     choose(app, 'pm-filter', 'phone'); await tick(10);
-    t.ok(model(app).groups.every(g => g.shown.every(x => x.local)), 'On this phone: only those');
+    t.ok(model(app).groups.every(g => g.shown.every(x => x.local)), 'On this device: only those');
     choose(app, 'pm-filter', 'rubbish'); await tick(10);
     t.eq(pm(app).filter, 'all', 'a value nobody offered collapses to All');
     t.includes(app.html(), app.fn('icon')('cloud') + ' Cloud only', 'the tile badge says cloud only');
@@ -358,13 +358,13 @@ module.exports = async function () {
     const jq = app.srv.jobGets().map(c => decodeURIComponent(c.url)).join(' ');
     t.includes(jq, 'site:doc->>site', 'job names are picked out of the job row');
     t.notOk(/select=[^&]*(^|,)doc(,|&|$)/.test(jq), '…the job document itself never comes down');
-    t.excludes(jq, String(mine.sess.id), 'jobs on this phone are not asked about');
+    t.excludes(jq, String(mine.sess.id), 'jobs on this device are not asked about');
     t.eq(app.srv.downloads().filter(c => !c.url.includes('_t.jpg')).length, 0, 'no image came down');
     t.eq(JSON.stringify(known(app)), knownBefore, 'nothing the look read is remembered (rule 24)');
     const m = model(app);
     const away = m.allGroups.find(g => g.key === 'ZZJOB-AWAY');
-    t.notOk(app.state().sessions.some(s => String(s.id) === 'ZZJOB-AWAY'), '(the job really is not on this phone)');
-    t.ok(!!away && !away.onPhone, 'photos of a job not on this phone are shown');
+    t.notOk(app.state().sessions.some(s => String(s.id) === 'ZZJOB-AWAY'), '(the job really is not on this device)');
+    t.ok(!!away && !away.onPhone, 'photos of a job not on this device are shown');
     t.eq(away && away.title, 'ZZAWAY SITE', '…named from the cloud');
     t.eq(away && away.photos.length, 2, '…both photos');
     const orph = m.allGroups.find(g => g.orphan);
@@ -376,7 +376,7 @@ module.exports = async function () {
     t.ok(app.srv.downloads().some(c => c.url.includes('ZZAWAY1_t.jpg')), 'a found photo\u2019s preview comes down for its tile');
     t.notOk(app.srv.downloads().some(c => c.url.includes('ZZAWAY2')), 'none requested where there is no preview');
     t.includes(app.html(), 'Photos with no job', 'the orphan group is named');
-    t.includes(app.html(), 'Found 2 photos from 1 job not on this phone \u00b7 2 photos with no job', 'the result line says what the look found (V90.1)');
+    t.includes(app.html(), 'Found 2 photos from 1 job not on this device \u00b7 2 photos with no job', 'the result line says what the look found (V90.1)');
     t.includes(app.html(), 'data-action="pm-look">Look again', '…with a Look again link');
     // Leaving drops the look; coming back reads nothing until asked.
     tap(app, 'pm-back'); await tick(5);
@@ -462,7 +462,7 @@ module.exports = async function () {
     tap(app, 'pm-remove'); await tick(5);
     t.ok(confirmSheet(app, 'yes'), 'asks first'); await until(() => !app.state().photoMgr.busy); await tick(20);
     const meta = app.state().photoMeta;
-    t.ok(a.ids.every(id => !meta[id]), 'the uploaded photos left this phone');
+    t.ok(a.ids.every(id => !meta[id]), 'the uploaded photos left this device');
     t.ok(!!meta[late[0]], 'the one not in the cloud yet stayed');
     t.eq(ledger(app).length, led, 'nothing noted as deleted');
     t.eq(app.srv.patches().length, patches, 'no row touched in the cloud');
@@ -567,7 +567,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 27i */
-  await t.group('27i — Download: cloud-only photos of jobs on this phone; a found photo\u2019s job is not here, so it is not downloaded', async () => {
+  await t.group('27i — Download: cloud-only photos of jobs on this device; a found photo\u2019s job is not here, so it is not downloaded', async () => {
     const app = await signedIn();
     const a = await jobWithPhotos(app, 'ZZDOWN', 1);
     await run(app);
@@ -581,10 +581,10 @@ module.exports = async function () {
     tap(app, 'pm-select-toggle');
     tap(app, 'pm-tile', 'ZZDL1'); tap(app, 'pm-tile', 'ZZX1');
     tap(app, 'pm-download'); await until(() => !app.state().photoMgr.busy); await tick(20);
-    t.ok(!!app.state().photoMeta.ZZDL1, 'the photo of a job on this phone came down');
-    t.notOk(app.state().photoMeta.ZZX1, 'the photo of a job not on this phone did not');
+    t.ok(!!app.state().photoMeta.ZZDL1, 'the photo of a job on this device came down');
+    t.notOk(app.state().photoMeta.ZZX1, 'the photo of a job not on this device did not');
     t.notOk(app.srv.downloads().some(c => c.url.includes('/ZZX1.jpg')), '…not even asked for');
-    t.includes(app.toasts.join(), 'aren\u2019t on this phone', 'says why one was left');
+    t.includes(app.toasts.join(), 'aren\u2019t on this device', 'says why one was left');
     t.notOk(pm(app).selected.ZZDL1, 'the downloaded one leaves the selection');
     t.notOk(pm(app).busy, 'no longer busy');
   });
@@ -597,7 +597,7 @@ module.exports = async function () {
     tap(app, 'pm-open'); await tick(30);
     tap(app, 'pm-tile', a.ids[0]); await tick(20);
     let html = app.html();
-    t.includes(html, 'On this phone and in the cloud', 'says where it is');
+    t.includes(html, 'On this device and in the cloud', 'says where it is');
     t.includes(html, 'data-action="pm-remove" data-arg="' + a.ids[0] + '"', 'offers Remove from phone for this one photo');
     t.includes(html, 'Delete everywhere', 'offers Delete everywhere');
     tap(app, 'pm-preview-close'); await tick(5);
@@ -621,7 +621,7 @@ module.exports = async function () {
     tap(app, 'pm-delete'); await tick(5);
     const msg = app.asked.join(' ');
     t.includes(msg, 'Delete 2 photos?', 'no "everywhere" signed out');
-    t.includes(msg, 'from this phone', '…it is this phone only');
+    t.includes(msg, 'from this device', '…it is this device only');
     t.ok(confirmSheet(app, 'yes')); await until(() => !app.state().photoMgr.busy); await tick(20);
     t.eq(Object.keys(app.state().photoMeta).length, 0, 'both deleted');
     t.eq(model(app).total, 0, 'nothing left');
@@ -643,7 +643,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 27m */
-  await t.group('27m — a row the look finds for a job ON this phone is left to the pull (rule 24)', async () => {
+  await t.group('27m — a row the look finds for a job ON this device is left to the pull (rule 24)', async () => {
     const app = await signedIn();
     const a = await jobWithPhotos(app, 'ZZHERE', 1);
     await run(app);
@@ -655,7 +655,7 @@ module.exports = async function () {
     t.notOk(known(app).ZZHERE2, '(not known yet: no run has read it)');
     t.ok(pm(app).cloud.rows.some(r => r.id === 'ZZHERE2'), '(the look did read the row)');
     t.notOk(model(app).byId.has('ZZHERE2'), 'not shown as a found photo: the pull brings it, with a Download that works');
-    t.includes(app.html(), 'Nothing extra', 'a look that finds nothing beyond this phone says so (V90.1)');
+    t.includes(app.html(), 'Nothing extra', 'a look that finds nothing beyond this device says so (V90.1)');
     await run(app);
     const e = model(app).byId.get('ZZHERE2');
     t.ok(e && e.src === 'known' && e.onPhone, 'after the next run it is there, known, on its job');

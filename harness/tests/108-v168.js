@@ -21,7 +21,7 @@
            on an open one; Start makes the job there; every business ended → New
            job refused at the tap.
      108c  THE NUDGES (6A). The Jobs list line and the sheets only for a business you
-           OWN that matters here (jobs on this phone, or other people); a member's
+           OWN that matters here (jobs on this device, or other people); a member's
            ended team, or an idle own business: no line, no sheet — the job's own
            quiet line on its Overview instead. A non-main business: Business page.
      108d  THE CLOUD, PER BUSINESS (finding 5) — the REAL library against a server

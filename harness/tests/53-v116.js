@@ -91,6 +91,6 @@ module.exports = async function () {
     t.eq(app.state().soundEnabled, true, '…its other settings come across');
     t.eq(app.state().iconsClassic, undefined, '…and the retired switch is ignored');
     app.fn('save')();
-    t.eq(app.storage.getItem('pat:iconsclassic'), null, 'nothing about it reaches this phone’s storage');
+    t.eq(app.storage.getItem('pat:iconsclassic'), null, 'nothing about it reaches this device’s storage');
   });
 };

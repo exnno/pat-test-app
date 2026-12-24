@@ -221,7 +221,7 @@ module.exports = async function () {
     t.excludes(backup, id, 'not in a backup');
     const setup = J(app.fn('buildSetupBundle')('ZZ', { presets: true, failReasons: true, descriptions: true, report: true, engineer: true, instruments: true, csv: true, multipick: true, readings: true, scanner: true, theme: true }));
     t.excludes(setup, id, 'not in a setup file');
-    t.includes(read('reset.js'), "['PHONE_KEY', PHONE_KEY, 'account']", 'Reset this phone: goes with the sign-in');
+    t.includes(read('reset.js'), "['PHONE_KEY', PHONE_KEY, 'account']", 'Reset this device: goes with the sign-in');
     t.eq(app.run('PHONE_KEY'), 'pat:phone', 'the key');
   });
 

@@ -13,7 +13,7 @@
            with what it was; the look repaints with the cloud's answer, the trail
            names Olive (Owner), old → new; the sheet closes; a toast names Eddie.
            No render while the sheet is open (it has inputs — MAP rule 3), nothing
-           stored on this phone, no table written. The site / job name the same way.
+           stored on this device, no table written. The site / job name the same way.
      106c  THE RULES BEFORE SAVE (7A). A result or reading needs a reason; a fail
            its notes; a class leaves out the readings it hasn't; nothing changed;
            too long — each said in the sheet, nothing sent.
@@ -258,7 +258,7 @@ module.exports = async function () {
     t.eq(html(app), before.html, 'no render while the sheet was open (MAP rule 3)');
     t.eq(app.srv.writes().length, before.w, 'no table written — only the rpc');
     { const a = JSON.parse(before.storage), c = JSON.parse(storageSnap(app));
-      t.deepEq(Object.keys(Object.assign({}, a, c)).filter(k => a[k] !== c[k]), [], 'nothing stored on this phone'); }
+      t.deepEq(Object.keys(Object.assign({}, a, c)).filter(k => a[k] !== c[k]), [], 'nothing stored on this device'); }
     // The list row follows (a fail gone, the certificate to make again).
     const raw = app.state().cloudJobs.biz.jobs.find(j => j.user === ED && j.id === 'ZZFIX');
     t.ok(raw.redo === true, 'the list’s row: certificate to make again');

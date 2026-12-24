@@ -16,7 +16,7 @@
      121c  MULTI PICK (7B). Shown without the own switch; the tile and the sheet log the
            business's sequence; frozen while the job is on screen.
      121d  THE PRESET IN USE (5A). The usual; a switch remembered for that business on
-           this phone, the own choice untouched; a picked one removed → the usual.
+           this device, the own choice untouched; a picked one removed → the usual.
      121e  THE PAGE (3A). Who may change; add, edit, usual, remove — exactly the calls;
            someone else first → theirs shown, nothing lost; refusals said.
      121f  SHARING (4A). Only the Owner; nothing ticked; exactly what was ticked.
@@ -229,7 +229,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 121d */
-  await t.group('121d — the usual preset, and a switch remembered for that business on this phone (5A)', async () => {
+  await t.group('121d — the usual preset, and a switch remembered for that business on this device (5A)', async () => {
     const srv = cloud();
     const app = await phone(srv);
     const mine = own(app);

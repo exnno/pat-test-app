@@ -123,7 +123,7 @@ module.exports = async function () {
     t.includes(g, 'Job One visit to one site.', 'Job is the term, not Session');
     t.includes(g, 'Locked job A finished job.', 'Locked job');
     t.includes(g, 'Setup file A file containing only your configuration', 'Setup file');
-    t.includes(g, 'Clearing old jobs Deleting jobs older than an age you choose', 'Clearing old jobs, the words Phone Storage uses');
+    t.includes(g, 'Clearing old jobs Deleting jobs older than an age you choose', 'Clearing old jobs, the words Device Storage uses');
     t.includes(g, 'See Settings → Logging → Barcode Scanner.', 'the scanner lives under Logging');
     t.excludes(g, 'Testing Setup', 'not the group name from before V96');
     t.excludes(g, 'From V66', 'no version numbers in the Glossary');

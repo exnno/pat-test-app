@@ -6,7 +6,7 @@
      151d  the combined certificate.
      151e  the made-up job: your settings unsaved, SAMPLE, no number taken, nothing left borrowed.
      151f  the page: the picker, Preview, the panel beside the form.
-     151g  without certlook.js; release V204.
+     151g  without certlook.js (V205: the release checks → 152f).
    ⚠ CANNOT PROVE: how it looks. Real Chrome did; and 28 Classic certificates drew the same as V203's, operator for operator. */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
@@ -119,11 +119,8 @@ module.exports = async function run() {
     const pv = freshApp(); pv.run("state.reportSettings = normaliseReportSettings({ enabled: true }); globalThis._cap = 0; const _cr = captureReportTextInputs; captureReportTextInputs = () => { _cap++; _cr(); }; _certSampleInto = () => Promise.reject(new Error('x'))"); page(pv); pv.run('_cap = 0; unsavedChanges = () => false'); pv.sandbox.console = Object.assign({}, console, { error() {} }); tap(pv, 'cert-preview'); await tick(3); t.ok(pv.run('_cap') > 0, 'Preview reads what is typed first'); t.includes(read('certlook.js'), 'say.textContent = CERT_SAMPLE_FAILED;', 'it couldn’t be drawn: said');
   });
 
-  await t.group('151g — without certlook.js; release V204', () => {
+  await t.group('151g — without certlook.js, and V204’s About line (V205: the release checks → 152f)', () => {
     const no = engine({ style: 'bold' }); no.run("for (const k of Object.keys(globalThis)) if (/^_?cert(Look|Sample|Panel|Preview)/.test(k)) globalThis[k] = undefined"); t.includes(all(pages(no, job(4))), 'Items tested: 4    Passed: 3    Failed: 1', 'without it: Classic'); t.includes(page(no), 'id="settings-report-save"', '…the page still draws and saves'); t.eq(no.run("(() => { try { ACTIONS['cert-look']('bold'); ACTIONS['cert-preview'](); CHANGE_ACTIONS['report-enabled'](true); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…every button quiet');
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V204V204', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v204';", 'cache key pat-v204'); t.includes(read('sw.js'), "'./certlook.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="certlook.js"></script>', 'loaded');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Certificate looks.</strong>', '…this one'); t.includes(copy, 'until you change them.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V204', 'V203', 'V202']), 'About: three versions'); t.includes(help, 'Certificate looks, and a preview. Choose how', 'V204’s line'); t.includes(help, 'Shared testers. A business can keep one list', 'V203’s'); t.includes(help, 'It is kept for 7 years and nobody can change it', '…and V202’s, the oldest');
+    t.includes(read('sw.js'), "'./certlook.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="certlook.js"></script>', 'loaded'); t.includes(read('render-help.js'), 'Certificate looks, and a preview. Choose how', 'V204’s About line');
   });
 };

@@ -130,7 +130,7 @@ module.exports = async function () {
     const app = freshApp();
     const h = draw(app, 'settings');
     for (const c of app.val('SETTINGS_CATEGORIES')) {
-      if (!h.includes(`data-arg="${c.id}"`)) continue;   // a group this phone hides (cloud, signed out)
+      if (!h.includes(`data-arg="${c.id}"`)) continue;   // a group this device hides (cloud, signed out)
       const row = h.split(`data-arg="${c.id}"`)[1].split('</button>')[0];
       t.includes(row, `<span class="settings-row-icon"><svg class="ic ic-${c.icon}"`, `${c.title}: its ${c.icon} icon`);
     }
@@ -166,7 +166,7 @@ module.exports = async function () {
     t.ok(/data-action="report-template-save-new"[^>]*>Save current settings/.test(h), 'the template save is plain words (💾 is Backup’s)');
     const rs = read('render-settings.js');
     // Signed in only (needs the cloud), so source-guarded like Account below.
-    t.includes(rs, `data-action="jm-open" style="margin-top:10px">\${icon('shield-check')} Jobs on This Phone \${icon('chevron-right', 'ic-trail')}</button>`, 'Jobs on This Phone opens a page: its icon and \u203a');
+    t.includes(rs, `data-action="jm-open" style="margin-top:10px">\${icon('shield-check')} Jobs on This Device \${icon('chevron-right', 'ic-trail')}</button>`, 'Jobs on This Device opens a page: its icon and \u203a');
     t.includes(rs, `data-arg="settingsRetest">\${icon('bell')} Retest reminders \${icon('chevron-right', 'ic-trail')}</button>`, 'Retest reminders opens a page: ›');
     t.includes(read('render-help.js'), `>\${icon('user')} Account \${icon('chevron-right', 'ic-trail')}</button>`, 'Account opens a page: ›');
     t.ok(/data-client-delete="\$\{escapeHTML\(c\.id\)\}">\$\{icon\('trash-2'\)\} Delete<\/button>/.test(rs), 'Clients: Delete gains trash');

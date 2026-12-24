@@ -354,7 +354,7 @@ module.exports = async function run() {
     const st = app.state();
     st.readingsCheckEnabled = false; st.readingsEarthLimit = 0.2;
     const mine = app.fn('_syncGeneralRecord')('settings_work');
-    t.eq(mine.readingsCheck, false, 'this phone\u2019s row carries the switch');
+    t.eq(mine.readingsCheck, false, 'this device\u2019s row carries the switch');
     t.eq(mine.earthLimit, 0.2, '…and the limit');
 
     t.ok(app.fn('_syncApplyGeneral')('settings_work', { id: 'settings_work', engineer: 'P', readingsCheck: true, earthLimit: 0.35 }), 'applied');

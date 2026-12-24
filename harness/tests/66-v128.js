@@ -7,7 +7,7 @@
    clean-up job needs before it may clear old "deleted" rows (markers). 1A jobs,
    clients/sites/testers/presets/templates, and the photo note. 2A a table not
    seen whole for SYNC_STALE_DAYS (≈ 9 months) is listed in full before the run
-   sends anything. 3A a row this phone knows was in the cloud and that is not
+   sends anything. 3A a row this device knows was in the cloud and that is not
    there at all was deleted: decided as its marker would have been (clean here →
    removed; edited here → asked). 4A a safety copy first, in Backup & Restore.
    5A a check that cannot finish → the run sends nothing.
@@ -17,7 +17,7 @@
      66b  a stale phone: a job deleted elsewhere, marker gone → removed here,
           bookkeeping right, seen-whole recorded, the next run lists nothing.
      66c  edited here → asked, never sent; "use the cloud" deletes it here (the
-          row is gone for good); "keep this phone's" sends it back and the
+          row is gone for good); "keep this device's" sends it back and the
           remembered answer does not remove it again.
      66d  5A: a save's push reads first; a failed or EMPTY list sends nothing and
           says so; a server that caps pages short still lists everything.
@@ -295,7 +295,7 @@ module.exports = async function () {
     await run(app);
     t.ok(app.srv.lists('sessions').length >= 1, 'the jobs table was listed in full');
     t.ok(app.srv.lists('sessions').every(c => c.url.includes('user_id=eq.' + UID)), 'this account’s rows only (V111)');
-    t.notOk(onPhone(app, gone), 'the job the cloud no longer has is removed from this phone');
+    t.notOk(onPhone(app, gone), 'the job the cloud no longer has is removed from this device');
     t.ok(onPhone(app, keep), 'the one still in the cloud stays');
     t.excludes(J(app.srv.sentIds('sessions')), gone, 'and it was NOT sent back up');
     t.notOk(app.srv.tables.sessions.some(r => r.id === gone && r.user_id === UID), 'the cloud still has no row for it');
@@ -336,7 +336,7 @@ module.exports = async function () {
     // "Use the cloud copy" = the delete. The row is gone for good, so it is done here.
     await app.fn('syncHeldResolve')(gone, 'cloud');
     app.stopTimer(); await tick(30);
-    t.notOk(onPhone(app, gone), '“use the cloud” removes it from this phone');
+    t.notOk(onPhone(app, gone), '“use the cloud” removes it from this device');
     t.excludes(msg(app), 'has been kept', 'not the old “no longer in the cloud, kept” answer');
     t.excludes(J(app.srv.sentIds('sessions')), gone, 'and it never goes back up');
 
@@ -359,7 +359,7 @@ module.exports = async function () {
     const lists = b.app.srv.lists('sessions').length;
     await b.app.fn('syncHeldResolve')(b.gone, 'phone');
     b.app.stopTimer(); await tick(30);
-    t.includes(J(b.app.srv.sentIds('sessions')), b.gone, '“keep this phone’s copy” sends it back');
+    t.includes(J(b.app.srv.sentIds('sessions')), b.gone, '“keep this device’s copy” sends it back');
     t.ok(b.app.srv.tables.sessions.some(r => r.id === b.gone && r.deleted === false), '…live');
     await run(b.app);
     await run(b.app);
@@ -391,7 +391,7 @@ module.exports = async function () {
     t.includes(msg(b.app), 'That check couldn’t finish this time, so nothing has been sent', 'the Sync page says why, plainly');
     t.eq(syncState(b.app).seenAllAt || null, null, 'and it is still due');
     t.eq(b.app.fn('syncErrorMessage')({ status: 0, message: 'Failed to fetch', syncStage: 'check' }),
-      'Couldn’t reach the server. Your jobs are safe on this phone — try again when you have signal.',
+      'Couldn’t reach the server. Your jobs are safe on this device — try again when you have signal.',
       'no signal says no signal, check or not');
 
     // An EMPTY list while this phone knows rows: treated as a failed read.
@@ -454,7 +454,7 @@ module.exports = async function () {
     const d = await staleTwo();
     d.app.run("snapshotBeforeCloudCheck = () => Promise.resolve('unsupported')");
     await run(d.app);
-    t.ok(onPhone(d.app, d.gone), 'no snapshots on this phone → asked, not removed');
+    t.ok(onPhone(d.app, d.gone), 'no snapshots on this device → asked, not removed');
   });
 
   /* ------------------------------------------------------------------ 66g */
@@ -472,7 +472,7 @@ module.exports = async function () {
     app.srv.tables.records.push({ id: 'ZZRECKEEP', user_id: UID, kind: 'client', doc: { id: 'ZZRECKEEP', name: 'ZZKEEPCO' }, deleted: false, last_modified: 'x', updated_at: app.srv.stamp() });
     withInstrument(app, { make: 'ZZ Tester In Use' });
     const inst = app.run('activeInstrument() && String(activeInstrument().id)');
-    t.ok(inst, '(precondition: a tester in use on this phone)');
+    t.ok(inst, '(precondition: a tester in use on this device)');
     const rec = { [cid]: hash, ZZRECKEEP: 'h', ZZONLYBOOK: 'h', [app.run('SYNC_INUSE_ID')]: 'h' };
     rec[inst] = app.run(`_syncRecordHash('instrument', activeInstrument())`);
     staleState(app, { jobs: [k], rec });
@@ -539,7 +539,7 @@ module.exports = async function () {
     t.ok(app.srv.lists('photos').length >= 1, 'the photos table was listed');
     const ph = syncState(app).ph;
     t.notOk(ph.sent.ZZPHGONE, 'a photo neither here nor in the cloud: its note is dropped');
-    t.ok(ph.sent.ZZPHHERE, 'a photo still on this phone stays noted…');
+    t.ok(ph.sent.ZZPHHERE, 'a photo still on this device stays noted…');
     t.excludes(J(app.srv.sentIds('photos')), 'ZZPHHERE', '…so it is never sent back up to a cloud that deleted it');
     t.ok(app.state().photoMeta.ZZPHHERE, 'and nothing is removed from the phone (1A)');
     t.ok(ph.sent.ZZPHKEEP, 'one still in the cloud is untouched');

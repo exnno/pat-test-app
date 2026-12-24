@@ -6,11 +6,11 @@
    WHAT THIS RELEASE DID. Locked: 1A Backup & Restore keeps COPIES (backup,
    restore, photo files, the apostrophe undo); a new page keeps SPACE (protection,
    the meter, clearing old jobs, the ages, Manage Photos, clearing photos);
-   2A it is called Phone Storage; 3A a new Logging page, Logging Options, holds
+   2A it is called Device Storage; 3A a new Logging page, Logging Options, holds
    Undo and item times (item times sync in settings_work, so they never belonged
-   under "this phone"); 4A About says where the data is, by sign-in; 5A the moved
+   under "this device"); 4A About says where the data is, by sign-in; 5A the moved
    copy says jobs, not sessions. Claude's calls: the storage banner and the "not
-   saved" sheet land on Phone Storage; managers return there; a Setup import
+   saved" sheet land on Device Storage; managers return there; a Setup import
    returns to the Setup page; the new views join the sync open-screen lists.
 
    ⚠ TAPS AND CHANGES GO THROUGH #app (V67 lesson), as in 22 and 33. */
@@ -61,7 +61,7 @@ function search(app, q) {
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 34a */
-  t.group('34a — Backup & Restore keeps copies; Phone Storage keeps space (1A)', () => {
+  t.group('34a — Backup & Restore keeps copies; Device Storage keeps space (1A)', () => {
     const app = boot();
     const bk = view(app, 'settingsBackup');
     t.includes(bk, 'data-action="backup-export"', 'Backup: export backup');
@@ -73,7 +73,7 @@ module.exports = async function () {
     t.excludes(bk, 'data-action="pm-open"', 'Backup: no Manage Photos button');
 
     const st = view(app, 'settingsStorage');
-    t.includes(st, '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Phone Storage</div>', 'the page is called Phone Storage (2A)');
+    t.includes(st, '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Device Storage</div>', 'the page is called Device Storage (2A)');
     t.includes(st, 'id="storage-protect"', 'Storage: keep this app\u2019s data');
     t.includes(st, 'storage-bar', 'Storage: the meter');
     t.includes(st, 'prune-age-input', 'Storage: the clear-old age');
@@ -83,7 +83,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 34b */
-  t.group('34b — Data lists Phone Storage after Backup & Restore; its row and search', () => {
+  t.group('34b — Data lists Device Storage after Backup & Restore; its row and search', () => {
     const app = boot();
     const cats = app.val('SETTINGS_CATEGORIES');
     const data = cats.find(c => c.id === 'catData');
@@ -92,13 +92,13 @@ module.exports = async function () {
     tap(app, 'settings-category', 'catData');
     const list = app.html();
     t.includes(list, 'data-page="settingsStorage"', 'a row in Data');
-    t.ok(/\d+% full/.test(list), 'the row says how full this phone is');
+    t.ok(/\d+% full/.test(list), 'the row says how full this device is');
     tap(app, 'settings-page', 'settingsStorage');
     t.eq(app.state().view, 'settingsStorage', 'the row opens it');
     tap(app, 'back-to-settings');
     t.eq(app.state().view, 'settingsCategory', 'Back returns to Data');
     ['storage', 'clear old', 'protect'].forEach(q =>
-      t.includes(search(app, q), 'data-page="settingsStorage"', `search "${q}" finds Phone Storage`));
+      t.includes(search(app, q), 'data-page="settingsStorage"', `search "${q}" finds Device Storage`));
   });
 
   /* ------------------------------------------------------------------ 34c */
@@ -136,11 +136,11 @@ module.exports = async function () {
     view(app, 'settingsDisplay');
     t.notOk(open('settings_work'), 'Phone & Display open: nothing of it is synced any more');
     t.ok(app.run("SYNC_NO_REPAINT_VIEWS.indexOf('settingsLogging') !== -1"), 'no repaint over Logging Options');
-    t.ok(app.run("SYNC_NO_REPAINT_VIEWS.indexOf('settingsStorage') !== -1"), 'no repaint over Phone Storage (typing in its age boxes)');
+    t.ok(app.run("SYNC_NO_REPAINT_VIEWS.indexOf('settingsStorage') !== -1"), 'no repaint over Device Storage (typing in its age boxes)');
   });
 
   /* ------------------------------------------------------------------ 34e */
-  t.group('34e — the ways in land on Phone Storage, and the managers come back to it', () => {
+  t.group('34e — the ways in land on Device Storage, and the managers come back to it', () => {
     const app = boot();
     tap(app, 'storage-banner-open');
     t.eq(app.state().view, 'settingsStorage', 'the Jobs-screen storage banner');
@@ -152,19 +152,19 @@ module.exports = async function () {
     tap(app, 'pm-open');
     t.eq(app.state().view, 'photoManager', 'Manage Photos opens');
     tap(app, 'pm-back');
-    t.eq(app.state().view, 'settingsStorage', 'Back returns to Phone Storage');
+    t.eq(app.state().view, 'settingsStorage', 'Back returns to Device Storage');
 
     view(app, 'reports');
     tap(app, 'pm-open');
     tap(app, 'pm-back');
-    t.eq(app.state().view, 'settingsStorage', 'opened from anywhere else: Back falls back to Phone Storage');
+    t.eq(app.state().view, 'settingsStorage', 'opened from anywhere else: Back falls back to Device Storage');
   });
 
   /* ------------------------------------------------------------------ 34f */
   t.group('34f — About says where the data is (4A)', () => {
     const app = boot();
     const out = view(app, 'settingsAbout');
-    t.includes(out, 'Your data stays on this phone. Nothing is uploaded', 'signed out: on this phone, nothing uploaded');
+    t.includes(out, 'Your data stays on this device. Nothing is uploaded', 'signed out: on this device, nothing uploaded');
     app.run('syncActive = function () { return true; };');
     const inn = view(app, 'settingsAbout');
     t.includes(inn, 'a copy in your cloud account', 'signed in: a copy in the cloud');

@@ -27,7 +27,7 @@
      60c  4A: a nameless job is "Job N"; a saved "Session 3" is still
           "Session 3" after the phone reloads.
      60d  5A: the Glossary line and section title; Settings search "session"
-          still finds the Glossary and Phone Storage.
+          still finds the Glossary and Device Storage.
      60e  the CSV file name with no site or name says job.
      60f  release: V122 … — moved to 61f in V123.
 
@@ -216,7 +216,7 @@ module.exports = async function () {
 
     const hit = search(app, 'session');
     t.includes(hit, 'Glossary', 'searching "session" finds the Glossary');
-    t.includes(hit, 'Phone Storage', '… and Phone Storage, where old jobs are cleared');
+    t.includes(hit, 'Device Storage', '… and Device Storage, where old jobs are cleared');
     t.excludes(search(app, 'zzqqxx'), 'Glossary', '(a search that matches nothing finds no Glossary)');
   });
 

@@ -215,7 +215,7 @@ module.exports = async function () {
     const afterDelivery = srv.sentIds().length;
     t.eq(app.sheets.length, 1, '5B: a sheet');
     t.includes(app.sheets[0] && app.sheets[0].message, 'You’ve been removed from Big Co by Olive.', '…who and where');
-    t.includes(app.sheets[0] && app.sheets[0].message, 'All your work for Big Co was sent and has been taken off this phone (2 jobs).', '…what happened');
+    t.includes(app.sheets[0] && app.sheets[0].message, 'All your work for Big Co was sent and has been taken off this device (2 jobs).', '…what happened');
     app.sheets[0].onClose();
     t.eq(dep(app).list[0].told, true, 'told once');
     // After: nothing more for Big Co, ever, and no refusal.
@@ -250,7 +250,7 @@ module.exports = async function () {
     t.notOk(has(app, safe), 'the safe job is off the phone');
     t.ok(has(app, unsent), 'the unsent one stays');
     t.eq(jobOf(app, unsent).locked, true, '…locked');
-    t.eq(app.fn('businessJobLeftLine')(jobOf(app, unsent)), 'No longer in Big Co — this job stays with the business. It can’t be changed on this phone.', '…and says why');
+    t.eq(app.fn('businessJobLeftLine')(jobOf(app, unsent)), 'No longer in Big Co — this job stays with the business. It can’t be changed on this device.', '…and says why');
     app.run(`state.activeId = ${JSON.stringify(unsent)}`);
     app.fn('unlockActiveSession')();
     t.eq(jobOf(app, unsent).locked, true, 'unlock refuses it');
@@ -267,7 +267,7 @@ module.exports = async function () {
     app.state().view = 'overview';
     t.includes(app.run('businessDepartedBannerHTML()'), 'You’ve been removed from Big Co.', '…the Jobs list line waits instead');
     app.fn('setView')('sessions');
-    t.includes(app.sheets[0] && app.sheets[0].message, '2 jobs couldn’t be sent to Big Co, so they stay on this phone, read-only.', '5B: back on the Jobs list, the sheet — saying what stayed');
+    t.includes(app.sheets[0] && app.sheets[0].message, '2 jobs couldn’t be sent to Big Co, so they stay on this device, read-only.', '5B: back on the Jobs list, the sheet — saying what stayed');
     app.sheets[0].onClose();
     t.eq(app.run('businessDepartedBannerHTML()'), '', 'told: the line goes');
     t.ok(app.fn('syncStatusSummary')().waiting === 0, 'it isn’t counted as waiting to send');
@@ -375,7 +375,7 @@ module.exports = async function () {
     let confirm = null;
     app.sandbox.openConfirmSheet = (o) => { confirm = o; };
     t.ok(app.fn('businessLeaveStart')(BIG), 'Leave Big Co');
-    t.includes(confirm && confirm.message, 'This phone first sends anything you haven’t sent yet', 'asked first, saying what happens');
+    t.includes(confirm && confirm.message, 'This device first sends anything you haven’t sent yet', 'asked first, saying what happens');
     confirm.onConfirm();
     await tick(5);
     t.deepEq(calls[3], { name: 'leave_business', args: { o: BIG } }, '…then leaves');

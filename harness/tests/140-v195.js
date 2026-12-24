@@ -148,10 +148,10 @@ module.exports = async function () {
     t.excludes(read('render-help.js'), 'click a client to see its sites beside it', 'About: V195’s line rolled off (V198)');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter(f => /^v195/.test(f)).length, 0, 'no SQL');
 
-    const app = await dev(1440, 900, TEAM, world([], TEAM)); t.eq(app.fn('thisDevice')(), 'computer', 'a computer'); size(app, 390, 844); t.eq(app.fn('thisDevice')(), 'phone', 'a phone');
+    const app = await dev(1440, 900, TEAM, world([], TEAM)); /* V205: one word, device, for all of them (152b) */
     size(app, 1440, 900); app.run("openCloudLookSheet({ key: 'k', loading: true, from: 'certs', row: { title: 'Unit 1', client: '', date: '2026-12-01', mine: true, onPhone: false } })");
-    const sheet = app.run("document.body.children.map(c => c.innerHTML).join('')"); t.includes(sheet, 'Bring onto this computer', 'a job in a pop-up says computer'); t.excludes(sheet, 'this phone', '…never phone');
+    const sheet = app.run("document.body.children.map(c => c.innerHTML).join('')"); t.includes(sheet, 'Bring onto this device', 'a job in a pop-up says device'); t.excludes(sheet, 'this phone', '…never phone');
     const off = await dev(1440, 900, TEAM, world([], TEAM)); off.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined");
-    t.eq(off.run("(() => { try { for (const v of ['cloudBusiness', 'settingsClients', 'settings', 'settingsUser', 'settingsReport']) { state.view = v; render(); } rulesOpen(" + J(BIG) + "); kitOpen(" + J(BIG) + "); settingsBackNav(); INPUT_ACTIONS['settings-search']('a'); return thisDevice(); } catch (e) { return String(e); } })()"), 'phone', 'without office.js every page still opens, as on a phone');
+    t.eq(off.run("(() => { try { for (const v of ['cloudBusiness', 'settingsClients', 'settings', 'settingsUser', 'settingsReport']) { state.view = v; render(); } rulesOpen(" + J(BIG) + "); kitOpen(" + J(BIG) + "); settingsBackNav(); INPUT_ACTIONS['settings-search']('a'); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', 'without office.js every page still opens, as on a phone');
   });
 };

@@ -233,7 +233,7 @@ module.exports = async function () {
     t.eq(app.fn('officeKey')({ key: 'Escape' }), false, 'nothing open: Esc is left alone'); t.eq(app.fn('officeKey')({ key: 'a' }), false, '…other keys too');
 
     const mine = html(app).match(/<tr class="oj-row[^>]*data-arg="([^"]*ZZO1[^"]*)"/)[1];
-    tap(app, 'cloud-tap', mine); t.includes(html(app), 'Bring onto this computer', 'your own job: Bring');
+    tap(app, 'cloud-tap', mine); t.includes(html(app), 'Bring onto this device', 'your own job: Bring');
     tap(app, 'office-go', 'settings'); t.ok(!app.state().cloudLook, 'leaving closes it');
     tap(app, 'office-go', 'jobs'); tap(app, 'cloud-tap', mine); tap(app, 'office-pick', ONE); t.ok(!app.state().cloudLook, '…as does another business');
 

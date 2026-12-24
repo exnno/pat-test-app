@@ -125,7 +125,7 @@ module.exports = async function run() {
     t.eq(S(JSON.parse(record({ plan: 'trial', trialEndsAt: iso(end) })), end + 7 * DAY - 1).phase, 'grace', '… not a moment before');
     t.eq(at({ plan: 'lapsed', trialEndsAt: iso(now - 30 * DAY), lapsedSeenAt: now }).phase, 'locked', 'lapsed after a trial long gone: counted from the trial end');
     const lap = at({ plan: 'lapsed', trialEndsAt: null, lapsedSeenAt: now - 3 * DAY });
-    t.eq(lap.phase, 'grace', 'lapsed with no trial behind it: grace from when this phone heard (2A)');
+    t.eq(lap.phase, 'grace', 'lapsed with no trial behind it: grace from when this device heard (2A)');
     t.eq(lap.daysLeft, 4, '… 4 days left');
     t.ok(lap.lapsed, '… and it says plan, not trial');
     t.eq(at({ plan: 'lapsed', trialEndsAt: iso(now + 10 * DAY), lapsedSeenAt: now - 1 * DAY }).phase, 'grace', 'a lapsed plan is never a trial still running');
@@ -432,7 +432,7 @@ module.exports = async function run() {
     t.includes(read('sw.js'), "  './plan.js',", 'and is precached');
     const boot = read('boot.js');
     t.ok(boot.indexOf('planBoot()') > boot.indexOf('snapshotsBoot()') && boot.indexOf('planBoot()') < boot.indexOf('}   // end if (_bootLoadOK)'), 'planBoot runs after the first render, on a good load only');
-    t.includes(read('reset.js'), "['PLAN_KEY', PLAN_KEY, 'account']", 'Reset this phone: the plan goes with the sign-in');
+    t.includes(read('reset.js'), "['PLAN_KEY', PLAN_KEY, 'account']", 'Reset this device: the plan goes with the sign-in');
     // Never in a backup: one account's plan must not travel to another phone.
     const ls = { [AUTH]: session(), 'pat:plan': record(ended(2)) };
     const app2 = freshApp({ localStorage: ls, navigator: { onLine: false } });

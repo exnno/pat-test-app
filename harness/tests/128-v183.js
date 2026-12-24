@@ -197,7 +197,7 @@ module.exports = async function () {
     t.eq(J([s.certNo, s.combo.from, s.combo.to, s.date, s.combo.by, s.combo.sig]), J(['BC-2026-041', '2026-12-14', '2026-12-16', '2026-12-16', 'Big Co', PIC]), 'its own number; first date to last; the business signs');
     t.eq(m.rs.companyName, 'Big Co', 'the business’s settings');
     t.eq(J(app.opened), J([s.id]), 'the preview opens');
-    t.eq(snap(app), before, 'nothing kept in this phone’s storage');
+    t.eq(snap(app), before, 'nothing kept in this device’s storage');
     t.eq(app.state().sessions.length, held, '…nor its jobs');
     t.notOk(app.state().sessions.some(x => x.combined), '…nor a mark on them here');
     app.run('_reportCloudMade(_reportCloud, {})'); await until(() => srv.said('combine_made').length);

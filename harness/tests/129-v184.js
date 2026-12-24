@@ -6,11 +6,11 @@
      129a  the line in the Cloud tab and who gets it; the page opens, and Back (1A 4A).
      129b  what it downloads: opening reads only the combined ones, with the stamp of what is held;
            searching nothing; making and sending one never reads the job list again.
-     129c  what is listed: numbers, sent with no number, this phone's own copy; combined ones; order.
+     129c  what is listed: numbers, sent with no number, this device's own copy; combined ones; order.
      129d  search: every word, anywhere (2A); Show more.
      129e  changed since; on a newer one; a job gone, or the list cut short (6A 7A).
      129f  one certificate: its details, who made it, why it can't be made, its jobs (3A).
-     129g  Make it again: from the cloud, from this phone, a combined one; an older one leaves its
+     129g  Make it again: from the cloud, from this device, a combined one; an older one leaves its
            jobs on the newer (6A). No signal, no SQL. The SQL in step; optional (V185: the release checks → 130h).
 
    ⚠ The database's side was proved in a real Postgres 16 with a Supabase stand-in: the whole
@@ -133,7 +133,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 129c */
-  await t.group('129c — what is listed: ordinary ones, no number, this phone’s own, combined ones; in order', async () => {
+  await t.group('129c — what is listed: ordinary ones, no number, this device’s own, combined ones; in order', async () => {
     const srv = cloud([A, comb('c-n', null, '2026-12-10T10:00:00.000Z', [E1], { made: null })]), app = await page(srv);
     t.eq(keys(app), J(['BC-7', 'BC-1', 'c:c-n', 'j:' + ED + '|CX1']), 'newest test date first; a job with no certificate isn’t there');
     const h = area(app);
@@ -146,7 +146,7 @@ module.exports = async function () {
     // Yours on this phone: newer than the list, or not on it yet.
     own(app); own(app, { id: 'CO1', certNo: 'BC-1b', date: '2026-12-16', reportAt: '2026-12-16T18:00:00.000Z' }); own(app, { id: 'L2', org: ONE, certNo: 'ON-2' }); own(app, { id: 'L3', certNo: '', reportAt: '' });
     app.run(`businessOfJob = (s) => s.org; certsPaint()`);
-    t.eq(keys(app), J(['ON-1', 'BC-7', 'BC-1b', 'c:c-n', 'j:' + ED + '|CX1']), 'this phone’s copy wins; one the list hasn’t yet is there; another business’s isn’t, nor one with no certificate');
+    t.eq(keys(app), J(['ON-1', 'BC-7', 'BC-1b', 'c:c-n', 'j:' + ED + '|CX1']), 'this device’s copy wins; one the list hasn’t yet is there; another business’s isn’t, nor one with no certificate');
     app.run("state.sessions.find(s => s.id === 'L1')[DEMO_SESSION_FLAG] = true");
     t.excludes(keys(app), 'ON-1', 'the example job never');
     // Your own jobs.
@@ -259,7 +259,7 @@ module.exports = async function () {
     t.eq(app.run('_certSheet'), null, '…and the sheet closed');
     app.made = []; own(app, { id: 'CO1' }); app.run('businessOfJob = (s) => s.org; certsPaint()');
     const n = srv.calls.length; await again('j:' + O.id + '|CO1');
-    t.eq(J(app.made), J([['phone', 'CO1']]), 'on this phone: the phone’s own');
+    t.eq(J(app.made), J([['phone', 'CO1']]), 'on this device: the phone’s own');
     t.eq(srv.calls.length, n, '…downloading nothing');
     srv.sessions = srv.sessions.filter(s => s.id !== 'CX1'); app.made = [];
     t.eq(await again('j:' + ED + '|CX1'), false, 'gone since: not made');

@@ -167,8 +167,8 @@ module.exports = async function () {
 
     // ?wall through a REAL start-up (boot.js → cloudBoot), then ?wall=off.
     const w = boot({ search: '?wall' });
-    t.eq(w.storage.getItem('pat:wallTest'), '1', 'opened at ?wall: remembered on this phone');
-    t.ok(w.fn('cloudWallOn')() && walled(w.draw()), '…and the test site shows this phone the wall');
+    t.eq(w.storage.getItem('pat:wallTest'), '1', 'opened at ?wall: remembered on this device');
+    t.ok(w.fn('cloudWallOn')() && walled(w.draw()), '…and the test site shows this device the wall');
     const off = boot({ search: '?wall=off', localStorage: { 'pat:wallTest': '1' } });
     t.eq(off.storage.getItem('pat:wallTest'), null, '?wall=off forgets it');
     t.ok(!walled(off.draw()), '…and the wall goes');
@@ -225,7 +225,7 @@ module.exports = async function () {
     old.state().view = 'sessions';
     h = old.draw();
     t.ok(walled(h), 'a phone with jobs and no owner is walled too');
-    t.includes(h, 'Your 2 jobs on this phone go up to your account when you sign in.', '3A: it says its jobs go up at sign-in');
+    t.includes(h, 'Your 2 jobs on this device go up to your account when you sign in.', '3A: it says its jobs go up at sign-in');
     t.eq(actionOf(h, 'wall-save-copy'), 'export-all', '…and Save a copy first is Export everything');
     let opened = 0;
     old.sandbox.exportAllOpen = () => { opened++; };
@@ -234,7 +234,7 @@ module.exports = async function () {
     t.eq(old.state().sessions.length, 2, 'the jobs are untouched');
     const one = boot({ search: '?wall' });
     withSession(one, { client: 'ZZ Solo' });
-    t.includes(one.draw(), 'The job on this phone goes up', 'one job: said in the singular');
+    t.includes(one.draw(), 'The job on this device goes up', 'one job: said in the singular');
 
     // Offline: a fresh phone can't sign in yet — it says so.
     const off = boot({ search: '?wall', navigator: { onLine: false } });
@@ -265,7 +265,7 @@ module.exports = async function () {
     const ot = boot({});
     ot.state().onboardedV33Seen = false;
     ot.state().wizardStep = 1;
-    t.includes(ot.draw(), 'Everything stays on this phone — no account, no signal needed.', 'the test site: V147’s words');
+    t.includes(ot.draw(), 'Everything stays on this device — no account, no signal needed.', 'the test site: V147’s words');
   });
 
   /* ------------------------------------------------------------------ 87c */
@@ -278,7 +278,7 @@ module.exports = async function () {
     t.eq(so.fn('cloudWallShows')(), false, 'an owner signed out: no wall');
     t.ok(!walled(h), '…the Jobs list as normal');
     t.includes(h, 'id="signed-out-banner"', '…with the signed-out line');
-    t.includes(h, 'Signed out &mdash; sign in to send your jobs to the cloud. Everything still works on this phone.', '…in its words');
+    t.includes(h, 'Signed out &mdash; sign in to send your jobs to the cloud. Everything still works on this device.', '…in its words');
     t.eq(actionOf(h, 'signed-out-sign-in'), 'settings-page', 'Sign in goes…');
     tapId(so, 'signed-out-sign-in');
     t.eq(so.state().view, 'cloudAccount', '…to the Account page');
@@ -350,7 +350,7 @@ module.exports = async function () {
     // Wall on: signed out gets round nothing.
     const w = boot({ search: '?wall', localStorage: { 'pat:owner': owned(A), 'pat:plan': locked } });
     t.eq(w.fn('cloudSignedOutOwner')(), true, 'a signed-out owner where the wall is on');
-    t.ok(w.fn('planLocked')(), 'the owner’s lapsed plan still locks this phone');
+    t.ok(w.fn('planLocked')(), 'the owner’s lapsed plan still locks this device');
     t.eq(w.fn('planGate')(), false, '…logging refused');
     t.includes(sheetsText(w), '>Sign in<', '…and the sheet’s way on is Sign in');
     w.state().view = 'sessions';

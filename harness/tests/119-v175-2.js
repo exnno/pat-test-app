@@ -1,7 +1,7 @@
 /* PATGo harness — group 119: V175.2 (hotfix) — what V175.1 missed (Peter, 16 Dec).
    (c) 2026 Peter Birchley. All rights reserved.
 
-   "i dont see the business name just the site" / "and in the on this phone tab" /
+   "i dont see the business name just the site" / "and in the on this device tab" /
    "i want to keep the pass count too so we have some continuity".
 
      119a  one job, three places (phone card, cloud group, Cloud tab): the same title

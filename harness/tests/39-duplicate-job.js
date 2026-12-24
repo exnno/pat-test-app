@@ -513,7 +513,7 @@ module.exports = async function () {
     await run(app);
     t.ok(app.srv.files.has(UID + '/' + pb[0] + '.jpg'), 'set-up: the photo is in the cloud');
     const gone = await app.run(`photosRemoveQuiet([${J(pb[0])}])`);
-    t.eq(gone, 1, 'set-up: removed from this phone, kept in the cloud');
+    t.eq(gone, 1, 'set-up: removed from this device, kept in the cloud');
     t.eq(app.fn('photoCloudOnlyCountForItem')(b.id), 1, 'set-up: it is cloud-only');
     // Offline: it can't be fetched — the sheet says so and offers without.
     app.run('navigator.onLine = false');

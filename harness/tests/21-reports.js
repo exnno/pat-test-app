@@ -10,7 +10,7 @@
    report settings are ONE row, logo and signature included; 5A \"nothing
    made\" (defaults, untouched starters, a counter at 1 never set) is never
    pushed while unsent, gives way to the account's, and a cloud copy that is
-   only that gives way to this phone's.
+   only that gives way to this device's.
 
    AND ONE PRE-EXISTING BUG (21a). Applying a template rewound the certificate
    counter to wherever it stood when the template was saved (the \"Standard\"
@@ -286,7 +286,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 21g */
-  await t.group('21g — a cloud copy that is only the defaults gives way to this phone\u2019s', async () => {
+  await t.group('21g — a cloud copy that is only the defaults gives way to this device\u2019s', async () => {
     const app = signedIn();
     localReport(app, { enabled: true, companyName: 'ZZ Mine' });
     app.srv.tables.records.push(reportRow(app, {}));
@@ -294,7 +294,7 @@ module.exports = async function () {
     await tick(5);
     t.eq(held(app).length, 0, 'nothing asked');
     const up = app.srv.rows('records').filter(r => r.id === REPORT);
-    t.eq(up.length, 1, 'this phone\u2019s settings went up');
+    t.eq(up.length, 1, 'this device\u2019s settings went up');
     t.eq(up[0] && up[0].doc.settings.companyName, 'ZZ Mine', 'with its own company name');
     t.eq(up[0] && up[0].doc.settings.certNextNumber, undefined, 'and without the counter (it has its own row)');
   });
@@ -320,7 +320,7 @@ module.exports = async function () {
     await app.fn('syncHeldResolve')('settings/' + REPORT, 'cloud');
     await tick(5);
     t.eq(rs(app).companyName, 'ZZ Edited There', '\u201cUse the cloud\u2019s\u201d takes it');
-    t.eq(rs(app).certNextNumber, 12, 'still keeping this phone\u2019s counter');
+    t.eq(rs(app).certNextNumber, 12, 'still keeping this device\u2019s counter');
     t.eq(syncState(app).rec.inUse, before, 'and the tester-in-use bookkeeping is untouched');
     t.eq(held(app).filter(e => e.id === REPORT).length, 0, 'the question is gone');
   });
@@ -337,11 +337,11 @@ module.exports = async function () {
 
     const app2 = signedIn();
     localReport(app2, { certNextNumber: 40 });
-    markSent(app2, [CERT]);                                   // this phone last sent 40…
+    markSent(app2, [CERT]);                                   // this device last sent 40…
     app2.srv.tables.records.push(certRow(33));                // …and a slower phone overwrote it with 33
     await app2.fn('syncPull')();
     await tick(5);
-    t.eq(rs(app2).certNextNumber, 40, 'this phone is further on: kept');
+    t.eq(rs(app2).certNextNumber, 40, 'this device is further on: kept');
     const up = app2.srv.rows('records').filter(r => r.id === CERT);
     t.eq(up.length && up[up.length - 1].doc.next, 40, 'and sent back up over the lower number');
 
@@ -357,7 +357,7 @@ module.exports = async function () {
     app4.srv.tables.records.push(certRow(70, '2026-09-01T09:00:00.000Z'));
     await app4.fn('syncPull')();
     await tick(5);
-    t.eq(rs(app4).certNextNumber, 3, 'this phone\u2019s later deliberate set beats a higher number');
+    t.eq(rs(app4).certNextNumber, 3, 'this device\u2019s later deliberate set beats a higher number');
     const up4 = app4.srv.rows('records').filter(r => r.id === CERT);
     t.eq(up4.length && up4[up4.length - 1].doc.next, 3, 'and goes up');
   });
@@ -466,7 +466,7 @@ module.exports = async function () {
     await app2.fn('syncPull')();
     await tick(5);
     t.eq(app2.srv.rows('records').filter(r => r.id === 'tpl_summary' && r.deleted === true).length, 1,
-      'a starter deleted here reaches the cloud as a delete, though this phone never sent it');
+      'a starter deleted here reaches the cloud as a delete, though this device never sent it');
 
     // The cloud holds only an untouched starter; this phone edited its own.
     const app3 = signedIn();
@@ -479,7 +479,7 @@ module.exports = async function () {
     await tick(5);
     t.eq(held(app3).length, 0, 'an untouched cloud starter is not a clash');
     const up = app3.srv.rows('records').filter(r => r.id === 'tpl_standard');
-    t.eq(up.length && up[0].doc.settings.companyName, 'ZZ Mine', 'this phone\u2019s edit goes up');
+    t.eq(up.length && up[0].doc.settings.companyName, 'ZZ Mine', 'this device\u2019s edit goes up');
 
     const h = app3.fn('_syncRecordHash');
     const a = JSON.parse(plain), b = JSON.parse(plain);

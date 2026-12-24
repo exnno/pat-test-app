@@ -30,7 +30,7 @@
            HTTP answer by a line-for-line port of PostgREST's own parser
            (harness/pgrst-raise.js), sent through the REAL library and the real
            _cloudFetch: a live sign-in, then revoked while its access token is
-           still unexpired → 401 patgo_signed_out → this phone signs out, says
+           still unexpired → 401 patgo_signed_out → this device signs out, says
            why, keeps its jobs and owner. V161's text through the same boundary
            → 500 PGRST121, and the phone does NOT sign out (the audit's
            reproduction, kept as the guard). An ordinary 401, and the refusal
@@ -62,8 +62,8 @@ const AUTH = 'patgo:cloudAuth:test';
 const A = { id: '11111111-1111-1111-1111-111111111111', email: 'a@example.com' };
 const B = { id: '22222222-2222-2222-2222-222222222222', email: 'b@example.com' };
 const KEPT = 'pat:unreadable:pat:owner';
-const SIGNED_OUT_WORDS = 'This phone was signed out from another device. Your jobs are safe here — sign in again to send them.';
-const UNCERTAIN = 'PATGo can’t tell which account this phone’s jobs belong to';
+const SIGNED_OUT_WORDS = 'This device was signed out from another device. Your jobs are safe here — sign in again to send them.';
+const UNCERTAIN = 'PATGo can’t tell which account this device’s jobs belong to';
 const FULL = 'storage for PATGo is full, so it can’t record which account its jobs belong to';
 
 const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -175,7 +175,7 @@ module.exports = async function () {
     t.eq(ownerId(p1), A.id, '1: A — the account it last synced as — is the owner (THE audit’s finding: it was B)');
     t.eq(status(p1), 'signed-out', '1: B’s saved login does not stand');
     t.eq(p1.storage.getItem(AUTH), null, '…and is gone from the phone');
-    t.includes(p1.run('state.cloud.message'), 'this phone belongs to', '…told whose phone it is');
+    t.includes(p1.run('state.cloud.message'), 'this device belongs to', '…told whose phone it is');
     t.notOk(allows(p1, B), '1: B may not sync it');
     t.ok(allows(p1, A), '…A may');
     t.eq(jobsOf(p1), c1.jobs, '1: the jobs are intact');
@@ -324,11 +324,11 @@ module.exports = async function () {
     const r = JSON.parse(await rpc(app));
     t.eq(r.status, 401, 'HTTP 401 — not 500');
     t.eq(r.code, 'patgo_signed_out', 'the caller gets the real code, patgo_signed_out');
-    t.eq(app.srv.calls[app.srv.calls.length - 1].auth, 'Bearer ' + token, '…sent on this phone’s own token');
+    t.eq(app.srv.calls[app.srv.calls.length - 1].auth, 'Bearer ' + token, '…sent on this device’s own token');
     await until(() => status(app) === 'signed-out');
-    t.eq(status(app), 'signed-out', 'this phone signs itself out');
+    t.eq(status(app), 'signed-out', 'this device signs itself out');
     t.eq(app.run('state.cloud.message'), SIGNED_OUT_WORDS, '…and the Account page says why');
-    t.deepEq(app.toasts, ['This phone was signed out from another device.'], '…one toast');
+    t.deepEq(app.toasts, ['This device was signed out from another device.'], '…one toast');
     t.eq(app.storage.getItem(AUTH), null, 'the saved login is gone');
     t.eq(owner(app) && owner(app).id, A.id, 'the owner stays (V145)');
     t.eq(jobsOf(app), jobs, 'the jobs are intact');

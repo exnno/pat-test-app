@@ -14,7 +14,7 @@
    deleted by an UPDATE (live rows only), then — only for the jobs the cloud
    took — the jobs forgotten here (sent, conf, resend, held, cleared list), their
    photos made known and tombstoned (the V89 ledger deletes rows and files on
-   the next run), and this phone's copies swept. All under the run lock.
+   the next run), and this device's copies swept. All under the run lock.
 
    V172 (R83, 8A): the delete now goes to Recently Deleted — rpc bin_job, one per
    job (the fake mirrors supabase/v172-recently-deleted.sql as proved in PGlite,
@@ -359,11 +359,11 @@ module.exports = async function () {
     t.eq(app.srv.photo(keep[0]).deleted, false, 'the other job’s photo is untouched');
     t.ok(app.srv.files.has(UID + '/' + keep[0] + '.jpg'), '…and its file');
     t.ok(ph.every(id => !syncState(app).ph.sent[id]), 'known no more once deleted');
-    t.notOk(onPhone(app, 'ZZA1'), 'nothing came down onto this phone');
+    t.notOk(onPhone(app, 'ZZA1'), 'nothing came down onto this device');
   });
 
   /* ------------------------------------------------------------------ 44b */
-  await t.group('44b — a job cleared from this phone: forgotten here (sent, cleared list) so the pull treats its deleted row as nothing; stats stay', async () => {
+  await t.group('44b — a job cleared from this device: forgotten here (sent, cleared list) so the pull treats its deleted row as nothing; stats stay', async () => {
     const app = await signedIn();
     const id = plainJob(app, 'ZZCLEARED');
     away(app);
@@ -376,7 +376,7 @@ module.exports = async function () {
     const before = lifetime(app);
     const res = await del(app, [id]);
     t.eq(res.deleted, 1, 'deleted from the cloud');
-    t.notOk(!!syncState(app).sent[id], 'this phone no longer counts it as sent');
+    t.notOk(!!syncState(app).sent[id], 'this device no longer counts it as sent');
     t.notOk(pruned(app).includes(id), 'it leaves the cleared list (else its deleted row is skipped for ever)');
     t.notOk(tombs(app, 'session').includes(id), 'no job tombstone — nothing for the push to send');
     t.notOk(!!syncState(app).gone[id], 'no gone mark — a job that comes back live keeps its photos');
@@ -391,14 +391,14 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 44c */
-  await t.group('44c — a job ON this phone is never deleted from here (its own 🗑 does that)', async () => {
+  await t.group('44c — a job ON this device is never deleted from here (its own 🗑 does that)', async () => {
     const app = await signedIn();
     const id = plainJob(app, 'ZZHERE');
     away(app);
     await run(app);
     seed(app, 'ZZC2');
     const res = await del(app, [id, 'ZZC2']);
-    t.eq(res.skipped, 1, 'the job on this phone is skipped');
+    t.eq(res.skipped, 1, 'the job on this device is skipped');
     t.eq(res.deleted, 1, 'the cloud-only one goes');
     t.eq(app.srv.row(id).deleted, false, 'the phone’s job is untouched in the cloud');
     t.ok(onPhone(app, id), '…and on the phone');
@@ -452,7 +452,7 @@ module.exports = async function () {
     await run(app);
     app.fn('removeJobsFromPhone')([id]);
     app.stopTimer(); await tick(10);
-    t.ok(pruned(app).includes(id), 'set-up: cleared from this phone');
+    t.ok(pruned(app).includes(id), 'set-up: cleared from this device');
     app.srv.failPatch = 1;
     const r2 = await del(app, [id]);
     t.eq(r2.deleted, 0, 'refused');
@@ -472,7 +472,7 @@ module.exports = async function () {
     t.eq(res.deleted, 1, 'one deleted');
     t.eq(res.missing, 1, 'one already gone');
     t.ok(res.ok, 'ok');
-    t.ok(!tombs(app, 'photo').includes(ph[0]), 'the photo of the job this phone did NOT delete is not on its ledger');
+    t.ok(!tombs(app, 'photo').includes(ph[0]), 'the photo of the job this device did NOT delete is not on its ledger');
   });
 
   /* ------------------------------------------------------------------ 44g */
@@ -517,7 +517,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 44h */
-  await t.group('44h — copies of the job’s photos left on this phone are swept (V172: else left here with no job)', async () => {
+  await t.group('44h — copies of the job’s photos left on this device are swept (V172: else left here with no job)', async () => {
     const app = await signedIn();
     await run(app);
     seed(app, 'ZZH1');
@@ -525,7 +525,7 @@ module.exports = async function () {
     // A leftover copy on the phone with the same id (cleared-job leftovers).
     await app.run(`photoAddFromCloud({ id: ${J(ph[0])}, s: 'ZZH1', i: 'ZZH1-i1', b: 6 }, new Blob(['ZZLEFT'], { type: 'image/jpeg' }))`);
     await tick(10);
-    t.ok(!!(app.state().photoMeta || {})[ph[0]], 'set-up: a copy on this phone');
+    t.ok(!!(app.state().photoMeta || {})[ph[0]], 'set-up: a copy on this device');
     // V172: not known as in the cloud (a cleared job's leftovers — st.ph.sent is trimmed
     // to jobs on the phone), so the photo rows' pull never reaches it: only the sweep can.
     app.run(`(() => { const st = _syncLoad(); if (st.ph && st.ph.sent) delete st.ph.sent[${J(ph[0])}]; _syncSave(st); })()`);

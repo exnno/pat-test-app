@@ -5,7 +5,7 @@
 
    WHAT THIS RELEASE DID. Instruments and presets travel through `records` on
    the V82 rules. Locked: 1B the tester in use is synced (a settings row), 2A the
-   tester this phone is USING is never deleted from under it without asking, 3A
+   tester this device is USING is never deleted from under it without asking, 3A
    the same tester set up on two phones stays as two, 4A the Add button's limit
    of 5 no longer cuts a loaded list short, 5A a new phone's untouched starter
    preset is set aside when the account's presets arrive, 6A the V82
@@ -259,7 +259,7 @@ module.exports = async function () {
     } });
     local(app, { instruments: [inst('ZZDI', 'ZZ Retired'), inst('ZZDK', 'ZZ Current')], active: 'ZZDK', sent: ['ZZDI', 'ZZDK'] });
     job(app, 'ZZDJ1', 'ZZDI');          // on both phones, clean here
-    job(app, 'ZZDJ2', 'ZZDI');          // only on this phone
+    job(app, 'ZZDJ2', 'ZZDI');          // only on this device
     markSent(app, { sentJobs: ['ZZDJ1'] });
 
     await app.fn('syncPull')();
@@ -269,7 +269,7 @@ module.exports = async function () {
       'the job that arrived already frozen is NOT held as edited on both phones');
     t.eq(findS(app, 'ZZDJ1').items.length, 2, 'it took the other phone\u2019s version, extra item and all');
     t.eq(findS(app, 'ZZDJ2').instrumentSnapshot && findS(app, 'ZZDJ2').instrumentSnapshot.make, 'ZZ Retired',
-      'the job only this phone had is frozen, as a local delete would');
+      'the job only this device had is frozen, as a local delete would');
     t.eq(app.fn('instrumentForSession')(findS(app, 'ZZDJ2')).calCertNo, 'CERT-ZZDI', 'so its certificate is unchanged');
     const up = app.srv.rows('sessions').filter(r => r.id === 'ZZDJ2').pop();
     t.eq(up && up.doc.instrumentSnapshot && up.doc.instrumentSnapshot.make, 'ZZ Retired', 'and the frozen copy is sent in the same run');
@@ -295,19 +295,19 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 19f */
-  await t.group('19f — 2A: the tester this phone is USING is not deleted without asking', async () => {
+  await t.group('19f — 2A: the tester this device is USING is not deleted without asking', async () => {
     const app = signedIn({ server: { records: [recRow('instrument', 'ZZFU', null, T2, true)] } });
     local(app, { instruments: [inst('ZZFU', 'ZZ In Use'), inst('ZZFO', 'ZZ Other')], active: 'ZZFU', sent: ['ZZFU', 'ZZFO'], sentInUse: 'ZZFU' });
     await app.fn('syncPull')();
     await tick(5);
     const h = held(app).find(e => e.id === 'ZZFU');
-    t.ok(h, 'held, although this phone\u2019s copy is clean');
+    t.ok(h, 'held, although this device\u2019s copy is clean');
     t.eq(h && h.inUse, true, 'marked as the tester in use');
     t.ok(findI(app, 'ZZFU'), 'the instrument is still here');
     t.eq(app.state().activeInstrumentId, 'ZZFU', 'and still the one in use');
     const html = app.fn('renderCloudSync')();
     t.includes(html, 'Instruments &amp; presets', 'under its own heading');
-    t.includes(html, 'the tester this phone is using', 'the card says why it is asking');
+    t.includes(html, 'the tester this device is using', 'the card says why it is asking');
     t.includes(html, 'Keep it here', 'and offers to keep it');
     t.includes(html, 'Delete it here too', 'or to delete it');
 
@@ -332,7 +332,7 @@ module.exports = async function () {
     await app.fn('syncHeldResolve')('instrument/ZZGU', 'cloud');
     await tick(15);
     t.notOk(findI(app, 'ZZGU'), 'deleted on the answer');
-    t.eq(app.state().activeInstrumentId, 'ZZGO', 'this phone moves to its next tester');
+    t.eq(app.state().activeInstrumentId, 'ZZGO', 'this device moves to its next tester');
     t.eq(findS(app, 'ZZGJ').instrumentSnapshot && findS(app, 'ZZGJ').instrumentSnapshot.make, 'ZZ In Use',
       'the job that used it keeps a frozen copy');
     t.eq(held(app).length, 0, 'nothing left to ask');
@@ -347,7 +347,7 @@ module.exports = async function () {
     await tick(5);
     t.eq(findI(app, 'ZZHE').calDate, '2026-01-01', 'the change waits: the open form was filled from the old copy');
     t.notOk(syncState(app).rec.pulledAt, 'the cursor stays, so it is read again');
-    t.eq(app.srv.rows('records').filter(r => r.id === 'ZZHE').length, 0, 'and this phone\u2019s copy is not sent over it');
+    t.eq(app.srv.rows('records').filter(r => r.id === 'ZZHE').length, 0, 'and this device\u2019s copy is not sent over it');
     t.eq(held(app).length, 0, 'nothing to ask \u2014 nothing has clashed');
     app.run("state.instrumentEditorId = ''; state.view = 'settingsUser';");
     await app.fn('syncPull')();
@@ -379,12 +379,12 @@ module.exports = async function () {
     local(app, { instruments: [inst('ZZJM', 'ZZ Mine')], active: 'ZZJM', sent: [] });
     await app.fn('syncPull')();
     await tick(5);
-    t.eq(app.state().activeInstrumentId, 'ZZJA', 'this phone now uses the account\u2019s tester');
+    t.eq(app.state().activeInstrumentId, 'ZZJA', 'this device now uses the account\u2019s tester');
     t.eq(app.state().testerMake, 'ZZ Account Tester', 'the mirror follows');
     t.includes(app.run('state.sync.message'), 'The tester in use is now ZZ Account Tester', 'and the page says so');
     t.eq(app.srv.rows('records').filter(r => r.id === INUSE).length, 0, 'nothing is sent back over it');
     t.eq(syncState(app).rec.inUse, 'ZZJA', 'and the two sides now agree');
-    t.ok(findI(app, 'ZZJM'), 'this phone\u2019s own tester is kept \u2014 3A, same tester twice stays as two');
+    t.ok(findI(app, 'ZZJM'), 'this device\u2019s own tester is kept \u2014 3A, same tester twice stays as two');
   });
 
   /* ------------------------------------------------------------------ 19k */
@@ -402,7 +402,7 @@ module.exports = async function () {
     await b.fn('syncPull')();
     await tick(5);
     const up = b.srv.rows('records').filter(r => r.id === INUSE).pop();
-    t.eq(up && up.doc.instrumentId, 'ZZK2', 'this phone\u2019s switch is sent');
+    t.eq(up && up.doc.instrumentId, 'ZZK2', 'this device\u2019s switch is sent');
 
     // Both switched, to different testers.
     const c = signedIn({ server: { records: [recRow('settings', INUSE, { id: INUSE, instrumentId: 'ZZK3' })] } });
@@ -412,10 +412,10 @@ module.exports = async function () {
     await tick(5);
     const h = held(c).find(e => e.kind === 'settings');
     t.ok(h, 'held');
-    t.eq(c.state().activeInstrumentId, 'ZZK2', 'this phone keeps its own until answered');
+    t.eq(c.state().activeInstrumentId, 'ZZK2', 'this device keeps its own until answered');
     t.eq(c.srv.rows('records').filter(r => r.id === INUSE).length, 0, 'and does not send it over the other');
     const html = c.fn('renderCloudSync')();
-    t.includes(html, 'Use ZZ Two', 'the card offers this phone\u2019s tester by name');
+    t.includes(html, 'Use ZZ Two', 'the card offers this device\u2019s tester by name');
     t.includes(html, 'Use ZZ Three', 'and the other device\u2019s');
     await c.fn('syncHeldResolve')('settings/' + INUSE, 'cloud');
     await tick(10);
@@ -423,7 +423,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 19l */
-  await t.group('19l — a move made for this phone (its tester was deleted) is not a switch made here', async () => {
+  await t.group('19l — a move made for this device (its tester was deleted) is not a switch made here', async () => {
     const app = signedIn({ server: { records: [recRow('settings', INUSE, { id: INUSE, instrumentId: 'ZZL3' })] } });
     // Agreed on ZZL1, which has since gone from this phone; it fell to ZZL2 by itself.
     local(app, { instruments: [inst('ZZL2', 'ZZ Two'), inst('ZZL3', 'ZZ Three')], active: 'ZZL2', sent: ['ZZL2', 'ZZL3'], sentInUse: 'ZZL1' });
@@ -434,7 +434,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 19m */
-  await t.group('19m — while the tester in use is being asked about, this phone stays on it (2A with 1B)', async () => {
+  await t.group('19m — while the tester in use is being asked about, this device stays on it (2A with 1B)', async () => {
     const app = signedIn({ server: { records: [
       recRow('instrument', 'ZZMU', null, T1, true),
       recRow('settings', INUSE, { id: INUSE, instrumentId: 'ZZMO' }, T2),
@@ -444,7 +444,7 @@ module.exports = async function () {
     await tick(5);
     t.ok(held(app).some(e => e.id === 'ZZMU'), 'the delete is asked about');
     t.eq(app.state().activeInstrumentId, 'ZZMU', 'and the other phone\u2019s move is not taken meanwhile');
-    t.eq(app.srv.rows('records').filter(r => r.id === INUSE).length, 0, 'nor is this phone\u2019s sent over it');
+    t.eq(app.srv.rows('records').filter(r => r.id === INUSE).length, 0, 'nor is this device\u2019s sent over it');
   });
 
   /* ------------------------------------------------------------------ 19m2 */
@@ -482,7 +482,7 @@ module.exports = async function () {
     t.notOk(app.srv.rows('records').some(r => r.kind === 'settings' && /preset/i.test(JSON.stringify(r.doc))),
       'no preset-in-use row is ever sent');
     const mine = app.srv.rows('records').find(r => r.id === 'preset_ZZN0');
-    t.deepEq(mine && mine.doc.items, ['ZZ Fridge'], 'this phone\u2019s own preset is sent, buttons in order');
+    t.deepEq(mine && mine.doc.items, ['ZZ Fridge'], 'this device\u2019s own preset is sent, buttons in order');
   });
 
   /* ------------------------------------------------------------------ 19o */
@@ -517,7 +517,7 @@ module.exports = async function () {
     const h = held(app).find(e => e.id === 'preset_ZZP1');
     t.eq(h && h.onlyOne, true, 'held, marked as the last one');
     const html = app.fn('renderCloudSync')();
-    t.includes(html, 'only preset on this phone', 'the card says why');
+    t.includes(html, 'only preset on this device', 'the card says why');
     t.excludes(html, 'data-action="sync-keep-cloud" data-arg="preset/preset_ZZP1"', 'and offers no delete');
   });
 
@@ -560,10 +560,10 @@ module.exports = async function () {
     await tick(5);
     const h = held(app).find(e => e.id === 'ZZRI');
     t.eq(h && h.reason, 'both-changed', 'held');
-    t.eq(findI(app, 'ZZRI').calDate, '2026-06-06', 'this phone\u2019s copy is untouched');
+    t.eq(findI(app, 'ZZRI').calDate, '2026-06-06', 'this device\u2019s copy is untouched');
     const html = app.fn('renderCloudSync')();
     t.includes(html, 'Calibration date', 'the card names the field');
-    t.includes(html, '2026-06-06', 'with this phone\u2019s value');
+    t.includes(html, '2026-06-06', 'with this device\u2019s value');
     t.includes(html, '2026-05-05', 'and the cloud\u2019s');
     t.excludes(html, 'Calibration certificate', 'and only the fields that differ');
   });

@@ -88,7 +88,7 @@ module.exports = async function run() {
     t.eq(on(BIG), true, 'a Team leader tests too');
     for (const role of ['owner', 'office']) {
       put(app, LIST(role), [BIG]);
-      t.eq(on(BIG), false, `its ${role}: the setting on this phone is off, whatever was last heard`);
+      t.eq(on(BIG), false, `its ${role}: the setting on this device is off, whatever was last heard`);
       app.run("state.reportSettings.signBy = 'engineer'"); put(app, LIST(role), []);
       t.eq(on(BIG), true, '…on, though the cloud hasn’t said so yet');
       app.run('delete state.reportSettings.signBy');
@@ -193,9 +193,9 @@ module.exports = async function run() {
     const app = await phone(LIST(), [BIG], MINE);
     const which = (x, rs) => app.run(`signatureForCert(${x === null ? 'null' : J(Object.assign({ id: 'q', items: [], businessId: BIG }, x))}, ${J(Object.assign({ signature: FIRM, signBy: 'engineer' }, rs))})`);
     const S = { img: NEW, at: 'x' };
-    t.eq(which({ locked: true, sig: S }), NEW, 'locked and signed: the job’s own copy, not this phone’s');
+    t.eq(which({ locked: true, sig: S }), NEW, 'locked and signed: the job’s own copy, not this device’s');
     t.eq(which({ locked: true, sig: S, engineer: 'Somebody Else' }), NEW, '…whatever name the job carries (5B)');
-    t.eq(which({ locked: true }), FIRM, 'locked, not signed: the business’s, never this phone’s (2B 6A)');
+    t.eq(which({ locked: true }), FIRM, 'locked, not signed: the business’s, never this device’s (2B 6A)');
     t.eq(which({ locked: true }, { signature: '' }), '', '…and the blank line when it has none');
     t.eq(which({ locked: true, sig: S }, { signBy: undefined }), FIRM, 'switched off: the business’s');
     t.eq(which({ locked: true, sig: { img: 'javascript:x' } }), FIRM, 'not a picture: never printed');
@@ -264,7 +264,7 @@ module.exports = async function run() {
     app.run("globalThis.__s = localStorage.setItem; localStorage.setItem = function (k, v) { if (k === 'pat:mySignature') throw new Error('full'); return __s.call(localStorage, k, v); }");
     app.run('signPadOpen()'); drawn(app, MINE);
     t.eq(J([app.state().mySignature, app.state().signaturePadOpen]), J(['', true]), 'a full phone: not claimed as saved, the drawing still there');
-    t.ok(app.toasts.some(x => x.includes('This phone is full')), '…and said');
+    t.ok(app.toasts.some(x => x.includes('This device is full')), '…and said');
     app.run('localStorage.setItem = __s; closeSignaturePad()'); void set;
     // The business's pad is still the business's.
     put(app, LIST('owner'), []); page(app, 'settingsReport');
@@ -320,7 +320,7 @@ module.exports = async function run() {
     t.includes(bk, "mySignature: state.mySignature || ''", 'in a backup');
     t.includes(bk, "if (typeof data.mySignature === 'string') state.mySignature = safePicture(data.mySignature);", '…a picture or nothing; an older backup leaves it alone');
     t.excludes(read('setup.js'), 'mySignature', '⚠ never in a setup file, which is given to other engineers');
-    t.eq(app.run("RESET_HANDOVER_KEEP.indexOf('MY_SIGNATURE_KEY')"), -1, 'another account on this phone: not kept');
+    t.eq(app.run("RESET_HANDOVER_KEEP.indexOf('MY_SIGNATURE_KEY')"), -1, 'another account on this device: not kept');
     t.eq(app.run("JSON.stringify(RESET_KEY_PLAN.filter(r => /^(MY_)?SIGN/.test(r[0])).map(r => r[2]))"), J(['work', 'settings']), 'Reset: with the rules, and with the engineer name');
   });
 

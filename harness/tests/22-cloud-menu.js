@@ -135,7 +135,7 @@ module.exports = function run() {
     typeCode(app, ' 11 11 ');
     tap(app, 'cloud-unlock');
     const html = app.html();
-    t.eq(app.storage.getItem(KEY), '1', 'right code remembered on this phone');
+    t.eq(app.storage.getItem(KEY), '1', 'right code remembered on this device');
     t.excludes(html, 'id="cloud-access-code"', 'code box gone');
     for (const p of ['cloudAccount', 'cloudSync', 'cloudSubscription']) {
       t.includes(html, `data-page="${p}"`, `${p} row shown once unlocked`);

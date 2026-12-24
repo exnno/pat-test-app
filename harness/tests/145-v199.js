@@ -81,7 +81,7 @@ module.exports = async function () {
   });
 
   await t.group('145f — the ways in; the office’s page as it was', async () => {
-    const app = await owner(); app.run("state.view = 'jobsOnPhone'"); t.includes(app.fn('renderJobManager') ? app.fn('renderJobManager')() : read('render-review.js'), 'See them in ', 'Jobs on This Phone points there'); t.eq(app.run('jobsTabNames().cloud'), 'Business', '…by its name');
+    const app = await owner(); app.run("state.view = 'jobsOnPhone'"); t.includes(app.fn('renderJobManager') ? app.fn('renderJobManager')() : read('render-review.js'), 'See them in ', 'Jobs on This Device points there'); t.eq(app.run('jobsTabNames().cloud'), 'Business', '…by its name');
     const tour = read('tour.js'); t.excludes(tour, '<strong>In the cloud</strong>', 'the tutorials don’t name a tab that has gone'); t.eq((tour.match(/Tap <strong>All Jobs<\/strong> \(it says <strong>Business<\/strong> if you run one\)/g) || []).length, 2, '…both say the new one');
     const wide = await dev(1440, 900, TEAM, world([], TEAM)); wide.run("officeGo('jobs')"); await tick(6); const w = html(wide); t.includes(w, 'office-pills', 'a computer keeps its own filters'); t.excludes(w, 'cloud-filter-btn', '…no Filter button'); t.excludes(w, 'cloud-count-row', '…and its own count');
   });

@@ -30,7 +30,7 @@
            needed), Recently Deleted for 30 days; an unlocked job warns; bin_job with
            exactly holder / job / org; it leaves the lists; a toast. Office / Team
            leader / an Engineer: no button and the action does nothing. Your own job
-           only in the cloud: Delete through syncCloudDelete; on this phone: none.
+           only in the cloud: Delete through syncCloudDelete; on this device: none.
            Each refusal said; no V172 SQL said.
      114e  RECENTLY DELETED (6B 10A 11A 12). From the Cloud tab (only when something
            is in it, with the count) and Cloud Storage (always); the page lists
@@ -167,7 +167,7 @@ module.exports = async function () {
     t.notOk(!!D.syncState(app).gone[id], '…and no gone mark (the photo half would delete its files)');
     t.notOk(!!D.syncState(app).sent[id], '…and forgotten as sent');
     t.eq(held(app).length, 0, 'nothing asked');
-    t.ok(app.toasts.some(x => /“.*ZZBINNED.*” removed from this phone — deleted from the cloud by Olive \(Owner\)/.test(x)), 'the phone says who deleted it (O-e)');
+    t.ok(app.toasts.some(x => /“.*ZZBINNED.*” removed from this device — deleted from the cloud by Olive \(Owner\)/.test(x)), 'the phone says who deleted it (O-e)');
     t.notOk(D.onPhone(app, other), 'control: the ordinary delete comes off too');
     t.ok(D.tombs(app, 'session').includes(other) && !!D.syncState(app).gone[other], 'control: …with its tombstone and gone mark, as before');
     t.ok(res, 'the run went');
@@ -332,7 +332,7 @@ module.exports = async function () {
     t.ok(a3.fn('cloudLookBinState')(a3.state().cloudLook).can, 'a business of one: your own job, yes');
     // On this phone: not from here.
     const look = { row: { mine: true, onPhone: true }, doc: { items: [] }, jobOrg: BIG };
-    t.eq(a3.fn('cloudLookBinState')(look).can, false, 'a job on this phone: not from the look (the phone tab deletes it)');
+    t.eq(a3.fn('cloudLookBinState')(look).can, false, 'a job on this device: not from the look (the phone tab deletes it)');
   });
 
   /* ------------------------------------------------------------------ 114e */
@@ -362,7 +362,7 @@ module.exports = async function () {
     t.includes(h, '&lt;b&gt;ZZ Esc&lt;/b&gt;', 'names escaped');
     t.includes(h, 'Certificate BC-1', 'its certificate');
     const snap = storageSnap(app);
-    t.notOk(/ZZ Binned|ZZB1|binList|binCount|bin_list/.test(snap), 'nothing of it stored on this phone (memory only)');
+    t.notOk(/ZZ Binned|ZZB1|binList|binCount|bin_list/.test(snap), 'nothing of it stored on this device (memory only)');
     let pushes = 0;
     const realPush = app.sandbox.syncPush;
     app.sandbox.syncPush = (o) => { if (o && o.pull) pushes++; return Promise.resolve(true); };

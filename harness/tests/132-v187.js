@@ -104,7 +104,7 @@ module.exports = async function () {
     t.includes(h, '>Lou</button>', 'a leaver’s job too (the cloud names them)'); t.includes(h, '1 item · locked · ' + app.run("formatDate('2026-12-10')"), '…locked, and its day when not today');
     t.excludes(h.slice(h.indexOf('Eddie'), h.indexOf('Lou')), app.run(`formatDate(${J(today())})`), '…today’s says no day');
     t.includes(h, 'Tom: planned, not started · ' + app.run("formatDate('2026-12-22')"), '6A: a job planned there, not started');
-    t.includes(h, 'Nothing is kept on this phone', 'says it’s a look');
+    t.includes(h, 'Nothing is kept on this device', 'says it’s a look');
     app.run("render(); state.view = 'sessions'; render(); state.view = 'overview'; render()"); await tick(3);
     t.eq(srv.said('site_also').length, 1, 'shown again within ten minutes: not read again'); t.includes(line(app), 'Eddie', '…drawn from what was read');
     app.run('_also.at -= 11 * 60 * 1000; render()'); await landed(app);
@@ -179,7 +179,7 @@ module.exports = async function () {
     t.includes(sh, 'Look only', 'the office’s look-only sheet'); t.includes(sh, 'By <strong>Eddie</strong>', 'whose it is');
     t.includes(sh, 'Cracked', 'items and results'); t.includes(sh, '2 items · <span class="fail-text">1 fail</span>', '…counted');
     t.excludes(sh, 'cloud-fix-btn', 'nothing to correct — even for the Owner'); t.excludes(sh, 'cloud-cert-btn', '…no certificate');
-    t.excludes(sh, 'cloud-bin-btn', '…no delete'); t.excludes(sh, 'cloud-look-bring', '…nothing to bring onto this phone');
+    t.excludes(sh, 'cloud-bin-btn', '…no delete'); t.excludes(sh, 'cloud-look-bring', '…nothing to bring onto this device');
     t.excludes(sh, 'Show photos', '3A: no photos');
     t.eq(app.run('state.cloudLook.from'), 'also', '(a look of its own kind)');
     app.run('cloudLookClose()'); t.eq(app.run('state.cloudLook'), null, 'closed: gone from memory');

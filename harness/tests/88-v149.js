@@ -334,7 +334,7 @@ module.exports = async function () {
     const solo = newJob(app, { business: TEAM, client: 'Solo' });
     app.state().sessions = app.state().sessions.filter(s => s.id !== team.id && s.id !== team2.id);
     t.eq(app.run(`moveToBlockReason(state.sessions.find(x => x.id === ${JSON.stringify(solo.id)}), ['x'])`),
-      'There are no other jobs for this business on this phone. Use “Move to a new job” instead.', 'none for this business: says so');
+      'There are no other jobs for this business on this device. Use “Move to a new job” instead.', 'none for this business: says so');
     app.state().sessions.push(team, team2);
 
     // Re-checked at the moment of moving: a target that became another business's.

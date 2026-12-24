@@ -156,7 +156,7 @@ module.exports = async function () {
     });
     t.eq(app.state().textSize, 'larger', 'the tap set Larger');
     t.ok(app.doc.documentElement.classList.contains('ts-larger'), 'and the screen grew');
-    t.eq(app.sandbox.localStorage.getItem('pat:textsize'), 'larger', 'saved on this phone (pat:textsize)');
+    t.eq(app.sandbox.localStorage.getItem('pat:textsize'), 'larger', 'saved on this device (pat:textsize)');
 
     // A phone opened with Larger saved: boot applies it.
     const again = freshApp({ localStorage: { 'pat:textsize': 'larger' } });

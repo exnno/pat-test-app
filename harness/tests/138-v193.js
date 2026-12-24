@@ -170,9 +170,9 @@ async function runToday() {
     const off = start(390, 844, OFF);
     t.eq(off.state().view, 'today', 'the Office’s phone opens on Today'); t.eq(off.fn('officeLevel')(), 'phone', '…its own layout');
     t.deepEq(bar(off), ['today', 'jobs', 'planned', 'retests', 'more'], 'its bar: no My Testing'); t.ok(off.doc.body.classList.contains('office-bar-on') && !off.doc.body.classList.contains('office-on'), '…and room for it');
-    t.excludes(html(off), 'data-action="today-back"', 'no Back: it’s home'); t.eq(off.fn('officeDevice')(), 'phone', 'it’s still a phone');
+    t.excludes(html(off), 'data-action="today-back"', 'no Back: it’s home');
     tap(off, 'office-go', 'jobs'); await until(() => off.fn('cloudScopeStatus')().ok); off.run('render()');
-    t.excludes(html(off), 'data-action="jobs-tab"', 'Jobs: no On this phone'); t.excludes(html(off), 'new-session', '…no New job'); t.includes(html(off), 'data-action="office-filter"', '…the office’s filters'); t.excludes(html(off), 'oj-table', '…as cards');
+    t.excludes(html(off), 'data-action="jobs-tab"', 'Jobs: no On this device'); t.excludes(html(off), 'new-session', '…no New job'); t.includes(html(off), 'data-action="office-filter"', '…the office’s filters'); t.excludes(html(off), 'oj-table', '…as cards');
     t.ok(/id="office-go-jobs"[^>]*aria-current="page"/.test(html(off)), '…its tab lit');
     off.run("state.jobsTab = 'phone'; render()"); t.eq(off.state().jobsTab, 'cloud', 'a Back that lands on the phone tab is put right');
     t.eq(off.fn('officeTakesLook')({}), false, 'a job opens as a sheet');

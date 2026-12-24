@@ -213,7 +213,7 @@ module.exports = async function () {
 
     const html = app.fn('renderCloudSync')();
     t.includes(html, 'Clients &amp; sites', 'records have their own heading');
-    t.includes(html, 'ZZ Mine', 'the card names this phone\u2019s version');
+    t.includes(html, 'ZZ Mine', 'the card names this device\u2019s version');
     t.includes(html, 'ZZ Theirs', 'and the cloud\u2019s, without a tap (decision 7A)');
     t.includes(html, 'data-arg="client/client_ZZB"', 'the answers carry the record\u2019s key');
   });
@@ -291,7 +291,7 @@ module.exports = async function () {
     await tick(15);
     const up = app.srv.rows('records').filter(r => r.id === 'client_ZZF').pop();
     t.eq(up && up.deleted, false, 'keeping it sends it back live');
-    t.eq(up && up.doc && up.doc.name, 'ZZ Edited F', 'with this phone\u2019s name');
+    t.eq(up && up.doc && up.doc.name, 'ZZ Edited F', 'with this device\u2019s name');
     t.eq(held(app).length, 0, 'and the question is gone');
   });
 
@@ -307,7 +307,7 @@ module.exports = async function () {
     app.storage.setItem('pat:syncState', JSON.stringify(syncCurrent(st)));
     await app.fn('syncPull')();
     await tick(5);
-    t.eq((held(app)[0] || {}).reason, 'deleted-here', 'held as deleted on this phone');
+    t.eq((held(app)[0] || {}).reason, 'deleted-here', 'held as deleted on this device');
     const html = app.fn('renderCloudSync')();
     t.includes(html, 'Keep it deleted', 'one button keeps the delete');
     t.includes(html, 'Bring it back', 'the other undoes it');
@@ -421,7 +421,7 @@ module.exports = async function () {
       it('d1', '004'), (() => { const x = it('e1', '005'); delete x.notes; return x; })(),
     ] };
     const d = app.fn('syncJobDiff')(here, cloud);
-    t.eq(d.onlyHere.length, 1, 'one item only on this phone');
+    t.eq(d.onlyHere.length, 1, 'one item only on this device');
     t.includes(d.onlyHere[0], '003', 'named by its asset number');
     t.eq(d.onlyCloud.length, 1, 'one only in the cloud');
     t.includes(d.onlyCloud[0], '004', 'named too');
@@ -462,7 +462,7 @@ module.exports = async function () {
     t.ok(sheet, 'the comparison opens as a sheet');
     t.includes(sheet && sheet.innerHTML, 'ZZ-CLOUD-ONLY', 'naming the item only in the cloud');
     t.includes(sheet && sheet.innerHTML, 'Only in the cloud', 'under the right heading');
-    t.includes(sheet && sheet.innerHTML, 'Keeping this phone\u2019s copy would remove', 'and saying what each answer would do');
+    t.includes(sheet && sheet.innerHTML, 'Keeping this device\u2019s copy would remove', 'and saying what each answer would do');
     t.eq(app.run('state.sync.diffing'), null, 'the button is not left saying "Checking\u2026"');
     t.excludes(app.storage.getItem('pat:syncHeld'), 'ZZ-CLOUD-ONLY', 'the cloud copy is not stored in the held list');
     t.excludes(app.storage.getItem('pat:syncState'), 'ZZ-CLOUD-ONLY', 'nor in the sync state');
@@ -487,7 +487,7 @@ module.exports = async function () {
     t.includes(html, 'Keep this job', 'deleted elsewhere: keep it');
     t.excludes(html, 'data-action="sync-keep-cloud" data-arg="ZZUN"', 'unreadable: no cloud answer');
     t.excludes(html, 'data-action="sync-held-diff" data-arg="ZZDH"', 'no comparison where one side has no job');
-    t.includes(html, 'a client not on this phone', 'a site under a client this phone lacks says so');
+    t.includes(html, 'a client not on this device', 'a site under a client this device lacks says so');
     t.includes(html, 'ZZ Client A', 'against the client it sits under here');
   });
 

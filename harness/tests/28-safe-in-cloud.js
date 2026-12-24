@@ -6,10 +6,10 @@
    WHAT THIS RELEASE DID (1A–11). A job is SAFE IN THE CLOUD when the pull has
    READ BACK a cloud copy that hashes the same as the phone's (st.conf — 1A) and
    every photo of it is known in the cloud. Phones upgrading re-read their jobs
-   once (2A). Only safe jobs come off this phone, through one path that syncs
+   once (2A). Only safe jobs come off this device, through one path that syncs
    first, asks, and re-checks at the moment of removing (3A). 🛡 on safe job
-   cards (4A). Settings → Backup → Jobs on this phone (5A). The 🗑 on a card,
-   signed in: remove from this phone or delete everywhere, which asks twice (6A).
+   cards (4A). Settings → Backup → Jobs on this device (5A). The 🗑 on a card,
+   signed in: remove from this device or delete everywhere, which asks twice (6A).
    Signed in, clearing old jobs no longer needs a CSV export (7A). A tidy-up
    offer on the Jobs screen at most once a month (8A), with a photo age of its
    own (9A). Cleared jobs can be brought back (10A).
@@ -305,7 +305,7 @@ module.exports = async function () {
     t.eq(why(app, id), 'safe', 'pushed and its fingerprint read straight back: safe in the same sync (V92 4A)');
     t.ok(syncState(app).conf[id], 'the cloud copy\u2019s fingerprint is recorded as SEEN');
     edit(app, id);
-    t.eq(why(app, id), 'unsent', 'edited on this phone: not safe any more');
+    t.eq(why(app, id), 'unsent', 'edited on this device: not safe any more');
     await run(app);
     t.eq(why(app, id), 'safe', '…sent again and read back: safe again');
     await run(app);
@@ -365,16 +365,16 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 28d */
-  await t.group('28d — Jobs on this phone: only safe jobs can be picked; it syncs first, asks, and the cloud keeps them (3A, 5A, 7A)', async () => {
+  await t.group('28d — Jobs on this device: only safe jobs can be picked; it syncs first, asks, and the cloud keeps them (3A, 5A, 7A)', async () => {
     const app = await signedIn();
     const a = plainJob(app, 'ZZREMA', '2020-01-01');
     const b = plainJob(app, 'ZZREMB', '2020-02-01');
     away(app);
     await run(app); await run(app);
     edit(app, b);
-    app.fn('setView')('settingsStorage');   // V97: clearing moved to Phone Storage
+    app.fn('setView')('settingsStorage');   // V97: clearing moved to Device Storage
     const bk = app.html();
-    t.includes(bk, 'data-action="jm-open"', 'Phone Storage has Jobs on this phone');
+    t.includes(bk, 'data-action="jm-open"', 'Device Storage has Jobs on this device');
     t.excludes(bk, 'No exported jobs', 'signed in: not the CSV-export wording (7A; V97 says jobs)');
     t.includes(bk, 'data-action="tidy-jobs"', 'the old safe job is offered, exported or not');
     tap(app, 'jm-open');
@@ -398,7 +398,7 @@ module.exports = async function () {
     const callsBefore = sessGets(app).length;
     const tombs = ledger(app).length;
     tap(app, 'jm-remove');
-    await until(() => app.asked.some(x => x.startsWith('Remove 1 job from this phone?')));
+    await until(() => app.asked.some(x => x.startsWith('Remove 1 job from this device?')));
     app.stopTimer();
     const after = sessGets(app).slice(callsBefore);
     const iPull = after.findIndex(c => c.url.includes('updated_at='));
@@ -411,7 +411,7 @@ module.exports = async function () {
     confirmSheet(app);
     await until(() => !onPhone(app, a));
     app.stopTimer();
-    t.notOk(onPhone(app, a), 'the safe job is off this phone');
+    t.notOk(onPhone(app, a), 'the safe job is off this device');
     t.ok(onPhone(app, b), 'the other stays');
     t.ok(pruned(app).includes(a), 'it is recorded as cleared, so the pull leaves it in the cloud');
     t.eq(ledger(app).length, tombs, 'and it is NOT a deletion');
@@ -439,7 +439,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 28f */
-  await t.group('28f — 🗑 signed in: remove from this phone, or delete everywhere in two steps (6A)', async () => {
+  await t.group('28f — 🗑 signed in: remove from this device, or delete everywhere in two steps (6A)', async () => {
     const app = await signedIn();
     recordChoices(app);
     const d = plainJob(app, 'ZZDELTWO');
@@ -451,7 +451,7 @@ module.exports = async function () {
     app.run('navigator.onLine = false');
     tap(app, 'delete-session', d);
     const sheet = app.choices[app.choices.length - 1];
-    t.eq(sheet.choices.map(x => x.label).join('|'), 'Remove from this phone|Delete everywhere\u2026', 'a safe job: both choices');
+    t.eq(sheet.choices.map(x => x.label).join('|'), 'Remove from this device|Delete everywhere\u2026', 'a safe job: both choices');
     t.includes(sheet.message, 'your other phones and the cloud', 'the sheet names where delete everywhere reaches');
     clickChoice(app, 1);
     t.ok(onPhone(app, d), 'picking Delete everywhere deletes nothing yet');
@@ -465,7 +465,7 @@ module.exports = async function () {
 
     tap(app, 'delete-session', e);
     const s2 = app.choices[app.choices.length - 1];
-    t.eq(s2.choices.map(x => x.label).join('|'), 'Delete everywhere\u2026', 'a job not safe yet: no Remove from this phone');
+    t.eq(s2.choices.map(x => x.label).join('|'), 'Delete everywhere\u2026', 'a job not safe yet: no Remove from this device');
     t.includes(s2.message, 'latest changes not sent yet', '…and the sheet says why');
     app.doc.getElementById('choice-sheet-no').click();
 
@@ -476,7 +476,7 @@ module.exports = async function () {
     confirmSheet(app);
     await until(() => !onPhone(app, f));
     app.stopTimer();
-    t.notOk(onPhone(app, f), 'Remove from this phone takes it off this phone');
+    t.notOk(onPhone(app, f), 'Remove from this device takes it off this device');
     t.eq(ledger(app).length, tombs, '…without deleting it anywhere');
 
     const out = await signedOut();
@@ -505,7 +505,7 @@ module.exports = async function () {
     // V93 (7A): Jobs on this phone's Cleared section is a link to the Jobs
     // screen's cloud tab — one path. The cleared job is listed there.
     app.fn('jobMgrOpen')();
-    t.includes(app.html(), 'data-action="jm-cloud-link"', 'Jobs on this phone points to the cloud tab (V93 7A)');
+    t.includes(app.html(), 'data-action="jm-cloud-link"', 'Jobs on this device points to the cloud tab (V93 7A)');
     const n = sessGets(app).length;
     tap(app, 'jm-cloud-link');
     await until(() => !!(app.state().cloudJobs && app.state().cloudJobs.ok));
@@ -522,7 +522,7 @@ module.exports = async function () {
     app.doc.getElementById('cloud-look-bring').click();
     await until(() => onPhone(app, g));
     app.stopTimer();
-    t.ok(onPhone(app, g), 'it is back on this phone');
+    t.ok(onPhone(app, g), 'it is back on this device');
     t.notOk(pruned(app).includes(g), 'and off the cleared list');
     const st = syncState(app);
     t.ok(st.conf[g] && st.conf[g] === st.sent[g], 'it was read, so it is known to match the cloud');
@@ -551,29 +551,29 @@ module.exports = async function () {
     t.eq(m.jobs.map(s => String(s.id)).join(','), old, 'the old safe job is offered');
     t.eq(m.photos.join(','), ids[0], 'only the old photo known in the cloud is offered');
     app.fn('setView')('sessions');
-    t.includes(app.html(), 'Tidy up this phone?', 'the offer shows on the Jobs screen');
+    t.includes(app.html(), 'Tidy up this device?', 'the offer shows on the Jobs screen');
     tap(app, 'tidy-dismiss');
-    t.excludes(app.html(), 'Tidy up this phone?', 'Not now hides it');
+    t.excludes(app.html(), 'Tidy up this device?', 'Not now hides it');
     const stamp = app.storage.getItem('pat:tidyOfferDay');
     t.ok(/^\d{4}-\d{2}-\d{2}$/.test(stamp || ''), '…and stamps the day');
     const daysAgo = (n) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
     app.storage.setItem('pat:tidyOfferDay', daysAgo(10));
     app.fn('render')();
-    t.excludes(app.html(), 'Tidy up this phone?', 'ten days later: still quiet');
+    t.excludes(app.html(), 'Tidy up this device?', 'ten days later: still quiet');
     app.storage.setItem('pat:tidyOfferDay', daysAgo(31));
     app.fn('render')();
-    t.includes(app.html(), 'Tidy up this phone?', 'a month later: offered again');
+    t.includes(app.html(), 'Tidy up this device?', 'a month later: offered again');
     tap(app, 'tidy-photos');
-    t.ok(app.asked.some(x => x.startsWith('Remove 1 photo from this phone?')), 'Remove old photos asks first');
+    t.ok(app.asked.some(x => x.startsWith('Remove 1 photo from this device?')), 'Remove old photos asks first');
     confirmSheet(app);
     await until(() => !app.state().photoMeta[ids[0]]);
-    t.notOk(app.state().photoMeta[ids[0]], 'the old photo is off this phone');
+    t.notOk(app.state().photoMeta[ids[0]], 'the old photo is off this device');
     t.ok(known(app)[ids[0]], '…and still known in the cloud');
     t.ok(app.state().photoMeta[notUp[0]], 'the photo not in the cloud stays');
     // The photo age (9A), from Phone Storage (V97).
     app.fn('setView')('settingsStorage');
     const inp = app.doc.getElementById('photo-age-input');
-    t.ok(inp, 'signed in, Phone Storage has the photo age');
+    t.ok(inp, 'signed in, Device Storage has the photo age');
     inp.value = '6';
     tap(app, 'photo-age-save');
     t.eq(app.state().photoAgeMonths, 6, 'saved');
@@ -591,7 +591,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 28i */
-  await t.group('28i — signed out nothing changes: no shield, no offer, no Jobs on this phone, the old clear', async () => {
+  await t.group('28i — signed out nothing changes: no shield, no offer, no Jobs on this device, the old clear', async () => {
     const app = await signedOut();
     plainJob(app, 'ZZOUT1', '2020-01-01');
     app.run('state.activeId = null; state.view = "sessions";');
@@ -600,7 +600,7 @@ module.exports = async function () {
     t.excludes(app.html(), 'Tidy up', 'no offer');
     app.fn('setView')('settingsStorage');   // V97
     const html = app.html();
-    t.excludes(html, 'data-action="jm-open"', 'no Jobs on this phone');
+    t.excludes(html, 'data-action="jm-open"', 'no Jobs on this device');
     t.excludes(html, 'photo-age-input', 'no photo age');
     t.includes(html, 'When a job has been exported', 'the old clear-old wording (V97: jobs)');
     app.fn('jobMgrOpen')();

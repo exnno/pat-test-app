@@ -9,7 +9,7 @@
    behind a held job/record (Use the cloud copy, Compare). From Stage 11's
    business rules (V112) an Owner, Team leader or Office login may READ other
    members' rows, so each read now says .eq('user_id', uid) itself. Without it
-   a teammate's job would come onto this phone as this account's own — and ids
+   a teammate's job would come onto this device as this account's own — and ids
    are unique per account only, so a teammate's job with the same id would land
    on top of yours.
 
@@ -391,7 +391,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 48b */
-  await t.group('48b — the jobs pull: a teammate’s jobs never reach this phone', async () => {
+  await t.group('48b — the jobs pull: a teammate’s jobs never reach this device', async () => {
     const app = await signedIn();
     const mine = plainJob(app, 'ZZ MY JOB');
     await run(app);
@@ -400,7 +400,7 @@ module.exports = async function () {
     mateJob(app, mine, { deleted: true });
     mateJob(app, 'ZZMATEJOB');
     await run(app);
-    t.ok(onPhone(app, mine), 'my job stays on this phone — a teammate’s delete of the same id is not mine');
+    t.ok(onPhone(app, mine), 'my job stays on this device — a teammate’s delete of the same id is not mine');
     t.eq(held(app).length, 0, '…and nothing is held as “deleted elsewhere”');
     t.notOk(onPhone(app, 'ZZMATEJOB'), 'the teammate’s other job does not come down as mine');
     t.ok(app.srv.tables.sessions.some(r => r.id === mine && r.user_id === UID && r.deleted === false), 'and my cloud copy is untouched');
@@ -409,7 +409,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 48c */
-  await t.group('48c — the records pull: a teammate’s clients never reach this phone', async () => {
+  await t.group('48c — the records pull: a teammate’s clients never reach this device', async () => {
     const app = await signedIn();
     mateRecord(app, 'ZZCL', 'ZZ My Client', { user: UID });
     await run(app);
@@ -425,7 +425,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 48d */
-  await t.group('48d — the photo rows: a teammate’s photos on a same-id job are not this phone’s', async () => {
+  await t.group('48d — the photo rows: a teammate’s photos on a same-id job are not this device’s', async () => {
     const app = await signedIn();
     const mine = plainJob(app, 'ZZ PHOTO JOB');
     await run(app);

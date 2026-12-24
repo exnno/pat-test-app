@@ -12,7 +12,7 @@
    owner's work is all in its cloud it is asked first, and "Use … here" wipes
    the owner's things off the phone (a reset level); 3A signing out keeps the
    jobs; 4A the Sign out button sends the last changes first and warns if
-   anything is still unsent; 5A the takeover keeps this phone's own
+   anything is still unsent; 5A the takeover keeps this device's own
    preferences; 7A a backup records its account — refused across accounts, an
    old one asked first; 8A a phone with no owner is adopted by the first sign-in.
 
@@ -217,7 +217,7 @@ module.exports = async function () {
     const s2 = freshApp({ localStorage: { 'pat:syncState': JSON.stringify({ userId: B.id, sent: {} }) }, navigator: { onLine: false } });
     t.eq(owner(s2) && owner(s2).id, B.id, 'first run, signed out: the account its sync record sent to');
     t.eq(owner(s2).email, '', '…whose address it doesn’t know');
-    t.eq(s2.fn('cloudOwnerName')(), 'the account this phone belongs to', '…so the words say so');
+    t.eq(s2.fn('cloudOwnerName')(), 'the account this device belongs to', '…so the words say so');
     // Never synced: no owner — the first sign-in adopts it.
     const s3 = freshApp({ navigator: { onLine: false } });
     t.eq(owner(s3), null, 'never synced, signed out: no owner yet');
@@ -237,14 +237,14 @@ module.exports = async function () {
     const app = phone({ [AUTH]: storedFor(B), 'pat:owner': JSON.stringify({ id: A.id, email: A.email }) });
     t.eq(app.state().cloud.status, 'signed-out', 'boot: a stored login that isn’t the owner’s is not kept');
     t.eq(app.storage.getItem(AUTH), null, '…its keys are gone');
-    t.includes(app.state().cloud.message, 'this phone belongs to a@example.com', '…and the Account page says why');
+    t.includes(app.state().cloud.message, 'this device belongs to a@example.com', '…and the Account page says why');
     app.storage.setItem(AUTH, storedFor(B));      // as if a login slipped through
     app.state().cloud.status = 'signed-in';
     let err = null;
     await app.fn('_syncRun')({ pull: true }).catch((e) => { err = e; });
     t.eq(err && err.syncStage, 'owner', '_syncRun refuses a session that isn’t the owner’s');
     t.eq(app.srv.restAs(B.id).length, 0, '…before reading or sending anything');
-    t.eq(app.fn('syncErrorMessage')(err), 'This phone belongs to another account, so nothing was sent.', '…in words');
+    t.eq(app.fn('syncErrorMessage')(err), 'This device belongs to another account, so nothing was sent.', '…in words');
   });
 
   /* ------------------------------------------------------------------ 84b */
@@ -321,7 +321,7 @@ module.exports = async function () {
     await signIn(app, B);
     t.eq(app.state().cloud.status, 'signed-out', '1A: B is signed straight back out');
     t.eq(app.storage.getItem(AUTH), null, '…B’s login is gone from the phone');
-    t.includes(app.state().cloud.message, 'This phone has 1 job from a@example.com that hasn’t reached the cloud.', '…told why, naming the owner and the count');
+    t.includes(app.state().cloud.message, 'This device has 1 job from a@example.com that hasn’t reached the cloud.', '…told why, naming the owner and the count');
     t.includes(app.state().cloud.message, 'Sign in as a@example.com to send it first', '…and what to do');
     await tick(50);
     t.eq(app.srv.restAs(B.id).length - restB0, 0, 'NOTHING was read or sent as B (on the wire)');
@@ -349,8 +349,8 @@ module.exports = async function () {
     account(app);
     const page = html(app);
     t.includes(page, 'id="cloud-handover"', 'the Account page shows the question');
-    t.includes(page, 'This phone has a@example.com&rsquo;s jobs and setup &mdash; all safe in a@example.com&rsquo;s cloud.', '…in the agreed words');
-    t.includes(page, 'To use b@example.com here they come off this phone; a@example.com gets them back by signing in again.', '…both halves');
+    t.includes(page, 'This device has a@example.com&rsquo;s jobs and setup &mdash; all safe in a@example.com&rsquo;s cloud.', '…in the agreed words');
+    t.includes(page, 'To use b@example.com here they come off this device; a@example.com gets them back by signing in again.', '…both halves');
     t.ok(/id="cloud-handover-go" data-action="cloud-handover-go"[^>]*>Use b@example\.com here</.test(page), 'Use b@example.com here');
     t.includes(page, 'id="cloud-handover-cancel" data-action="cloud-handover-cancel"', 'and Cancel');
     t.excludes(page, 'id="cloud-sign-out"', 'not the signed-in card');
@@ -358,7 +358,7 @@ module.exports = async function () {
     tap(app, 'cloud-handover-cancel');
     await until(() => app.state().cloud.status === 'signed-out');
     t.eq(app.state().cloud.status, 'signed-out', 'Cancel signs B out');
-    t.includes(app.state().cloud.message, 'This phone stays a@example.com’s.', '…saying the phone stays A’s');
+    t.includes(app.state().cloud.message, 'This device stays a@example.com’s.', '…saying the phone stays A’s');
     t.eq(app.storage.getItem(AUTH), null, '…B’s login gone');
     t.eq(owner(app).id, A.id, '…the owner unchanged');
     t.eq(app.state().cloud.handover, null, '…the question gone');
@@ -371,7 +371,7 @@ module.exports = async function () {
     tap(app, 'cloud-handover-go');
     await tick(20);
     t.eq(app.state().cloud.status, 'signed-out', 'a job logged while asking: Use refuses (counted again)');
-    t.includes(app.state().cloud.message, 'This phone has 1 job from a@example.com', '…in words');
+    t.includes(app.state().cloud.message, 'This device has 1 job from a@example.com', '…in words');
     t.eq(app.state().sessions.length, n, '…and nothing was wiped');
     t.eq(app.sandbox.location._reloads, 0, '…no restart');
     app.state().sessions = app.state().sessions.filter(x => x !== meanwhile); app.fn('save')();
@@ -393,7 +393,7 @@ module.exports = async function () {
     t.eq(app.storage.getItem('pat:archivedStats'), null, '…A’s stats');
     t.deepEq(JSON.parse(app.storage.getItem('pat:ownerStats'))[A.id], { items: 7, fails: 2, types: { ZZKettle: 7 } },
       '…kept aside under A, for when A signs in here again');
-    t.eq(app.storage.getItem('pat:theme'), 'dark', 'this phone’s look stays (5A)');
+    t.eq(app.storage.getItem('pat:theme'), 'dark', 'this device’s look stays (5A)');
     t.eq(app.storage.getItem('scan:records'), '[{"id":"ZZSCAN"}]', 'another app’s keys untouched');
     t.ok(!!app.storage.getItem(AUTH), 'B’s login stays');
     t.ok(JSON.parse(app.storage.getItem('pat:resetPending')).level === 'handover', 'the restart finishes the handover');
@@ -469,7 +469,7 @@ module.exports = async function () {
     t.eq(app.srv.calls.length, posted, 'offline: no send tried');
     const sh = sheets(app)[sheets(app).length - 1];
     t.includes(sh.innerHTML, 'Not everything has reached the cloud', 'the warning');
-    t.includes(sh.innerHTML, '1 job hasn’t been sent to a@example.com’s cloud yet. If you sign out they stay safely on this phone and send next time you sign in as a@example.com. Until then, no other account can sign in on this phone.', '…in the agreed words');
+    t.includes(sh.innerHTML, '1 job hasn’t been sent to a@example.com’s cloud yet. If you sign out they stay safely on this device and send next time you sign in as a@example.com. Until then, no other account can sign in on this device.', '…in the agreed words');
     t.ok(/id="choice-sheet-0"[^>]*>Stay signed in</.test(sh.innerHTML) && /class="btn-primary" id="choice-sheet-0"/.test(sh.innerHTML), 'Stay signed in, the main button');
     t.ok(/class="btn-danger" id="choice-sheet-1"[^>]*>Sign out anyway</.test(sh.innerHTML), 'Sign out anyway');
     t.excludes(sh.innerHTML, 'choice-sheet-no', 'no third Cancel button');
@@ -557,7 +557,7 @@ module.exports = async function () {
     const kept = ['pat:theme', 'pat:textsize', 'pat:soundfx', 'pat:haptics', 'pat:scanner', 'pat:scannerPaired', 'pat:scanSpeed',
       'pat:sort', 'pat:undo', 'pat:mapPin', 'pat:reminders', 'pat:pruneagemonths', 'pat:photoAgeMonths', 'pat:snapshots',
       'pat:onboardedV33', 'pat:apostropheRepair', 'pat:cloudUnlocked', 'pat:phone', 'pat:v145welcome', 'pat:v144welcome', 'scan:engineer', AUTH];
-    for (const k of kept) t.ok(p.storage.getItem(k) !== null, `handover: ${k} stays (this phone’s)`);
+    for (const k of kept) t.ok(p.storage.getItem(k) !== null, `handover: ${k} stays (this device’s)`);
     t.ok(!p.fn('resetPerform') || p.run("RESET_LEVELS.indexOf('handover')") === -1, 'the handover is not a level on the Reset page');
     t.eq(p.run('(RESET_KEY_PLAN.find(r => r[0] === "OWNER_KEY") || [])[2]'), 'account', 'the owner goes only with Everything, as new');
     const w = freshApp({ localStorage: { 'pat:owner': JSON.stringify({ id: A.id, email: A.email }), 'pat:sessions': 'x' }, navigator: { onLine: false } });
@@ -567,7 +567,7 @@ module.exports = async function () {
     t.eq(owner(w) && owner(w).id, A.id, 'Clear work and settings keeps it too');
     w.fn('_resetWipeLocal')('everything');
     t.eq(owner(w), null, 'Everything, as new frees the phone');
-    t.includes(read('cloud.js'), 'or save a backup, then Reset this phone (Everything, as new).', 'the refusal names that level');
+    t.includes(read('cloud.js'), 'or save a backup, then Reset this device (Everything, as new).', 'the refusal names that level');
 
     // ---- V145's release checks retired V146 (→ 85e). What lasts stays here.
     const app = freshApp();

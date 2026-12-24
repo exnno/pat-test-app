@@ -307,7 +307,7 @@ module.exports = async function () {
       t.ok(shown, label + ': a sheet appears');
       t.eq(got.confirm.length, 0, label + ': nothing is asked — no "Restore from backup?"');
       t.eq(got.info.length && got.info[0].title, 'This backup can’t be restored', label + ': it says it can’t be restored');
-      t.includes(got.info.length ? got.info[0].message : '', 'Nothing on this phone has been changed', label + ': …and that nothing changed');
+      t.includes(got.info.length ? got.info[0].message : '', 'Nothing on this device has been changed', label + ': …and that nothing changed');
       t.eq(app.storage.getItem('pat:sessions'), before, label + ': the saved jobs are untouched');
       t.eq(app.refresh('state').state.sessions.length, jobs, label + ': …and the jobs in memory');
     }
@@ -379,7 +379,7 @@ module.exports = async function () {
     const page = app.fn('renderCloudSync')();
     t.includes(page, 'id="sync-bad-cloud"', 'the Sync page: the line');
     t.includes(page, '2 jobs in the cloud couldn’t be brought down safely', '…in plain words');
-    t.excludes(page, 'id="sync-bad-here"', '…and no "on this phone" line');
+    t.excludes(page, 'id="sync-bad-here"', '…and no "on this device" line');
 
     // Deleted in the cloud: forgotten.
     app.srv.cloud.push(cloudRow(BAD_ID, null, T2, true));
@@ -400,8 +400,8 @@ module.exports = async function () {
     t.ok(!sent.includes(BAD_ID), 'the bad job here is never sent');
     t.ok(app2.state().sessions.some(s => s.id === BAD_ID), '…and is kept on the phone');
     const pg = app2.fn('renderCloudSync')();
-    t.includes(pg, '1 job on this phone isn’t sent to the cloud', 'the Sync page says so');
-    t.includes(pg, 'It stays safe on this phone.', '…and that it is safe');
+    t.includes(pg, '1 job on this device isn’t sent to the cloud', 'the Sync page says so');
+    t.includes(pg, 'It stays safe on this device.', '…and that it is safe');
     t.eq(app2.fn('syncStatusSummary')().total, 1, 'it is not counted as waiting to send');
     // Its delete is never sent either (even if the cloud were thought to have it).
     const st2 = syncSt(app2);

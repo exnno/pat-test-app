@@ -224,7 +224,7 @@ module.exports = async function run() {
     for (const k of Object.keys(SCAN)) t.eq(app.storage.getItem(k), SCAN[k], `${k} (PATGo Scan) untouched`);
     const b = reboot(app);
     t.eq(b.state().reportSettings.certNextNumber, 1, 'numbering starts again');
-    t.notOk(has(b, AUTH), 'signed out: the sign-in is gone from this phone');
+    t.notOk(has(b, AUTH), 'signed out: the sign-in is gone from this device');
     t.eq(b.fn('_resetWipeLocal')('nonsense').length, 0, 'an unknown level deletes nothing');
   });
 
@@ -310,7 +310,7 @@ module.exports = async function run() {
     const app = busyPhone();
     app.run(`state.snapList = [{id:'a'},{id:'b'}];`);
     const work = app.fn('resetOverview')('work');
-    t.ok(work.gone.some(s => /All 1 job on this phone/.test(s)), 'work: the jobs, counted');
+    t.ok(work.gone.some(s => /All 1 job on this device/.test(s)), 'work: the jobs, counted');
     t.ok(work.gone.some(s => /^2 clients and 1 site$/.test(s)), 'clients and sites, counted (2A)');
     t.ok(work.gone.some(s => /All 2 daily snapshots/.test(s)), 'the snapshots, counted');
     t.ok(work.kept.some(s => /^Your settings:/.test(s)), 'settings listed as kept');
@@ -331,12 +331,12 @@ module.exports = async function run() {
     t.ok(si.notes.some(s => /last 30 days/.test(s)), 'and what comes back on the next sync is explained');
     t.includes(si.warn, '2 jobs have changes', '4A: the warning carries the count');
     const sa = app.fn('resetOverview')('everything');
-    t.ok(sa.gone.some(s => s.includes('Your sign-in on this phone (zz<b>@example.com)')), 'everything: the sign-in is listed as deleted');
+    t.ok(sa.gone.some(s => s.includes('Your sign-in on this device (zz<b>@example.com)')), 'everything: the sign-in is listed as deleted');
     app.fn('resetOpen')('work');
     const html = sheetHTML(app);
     t.includes(html, 'zz&lt;b&gt;@example.com', 'the sheet escapes what it shows');
     t.excludes(html, 'zz<b>', '…never raw');
-    t.includes(html, 'Deleted from this phone', 'the sheet has the deleted list');
+    t.includes(html, 'Deleted from this device', 'the sheet has the deleted list');
     t.includes(html, '>Kept<', 'and the kept list');
     t.includes(html, 'id="reset-sheet-warn"', 'and the warning, first');
     app.run('syncJobsSafety = function () { return { total: 3, safe: 3, map: new Map() }; };');
@@ -397,7 +397,7 @@ module.exports = async function run() {
     app.fn('render')();
     t.includes(app.doc.getElementById('app').innerHTML, 'To keep your 3 photos', 'photos: the note says they are not in the file');
     tap(app, 'reset-open', 'everything');
-    t.includes(sheetHTML(app), 'Reset this phone completely?', 'a level button opens its sheet through the real surface');
+    t.includes(sheetHTML(app), 'Reset this device completely?', 'a level button opens its sheet through the real surface');
   });
 
   /* ------------------------------------------------------------------ 43j */

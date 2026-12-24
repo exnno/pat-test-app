@@ -509,7 +509,7 @@ module.exports = async function () {
     s2.businesses = s2.businesses.filter(b => b.id !== BIG); s2.businesses[0].is_default = true;
     await readAll(eng);
     eng.run("setView('sessions')");
-    t.eq(J([stored(eng).rows.length, eng.run(`rulesForJob(state.sessions.find(s => s.id === ${J(j)}))`)]), J([0, null]), 'out of the business: its rules are off this phone');
+    t.eq(J([stored(eng).rows.length, eng.run(`rulesForJob(state.sessions.find(s => s.id === ${J(j)}))`)]), J([0, null]), 'out of the business: its rules are off this device');
     const old = await phone(cloud(ALL));
     old.run("const v = JSON.parse(localStorage.getItem('pat:rules')); v.u = 'someone'; localStorage.setItem('pat:rules', JSON.stringify(v))");
     t.eq(old.run(`rulesOf(${J(BIG)})`), null, 'another account’s: not used');

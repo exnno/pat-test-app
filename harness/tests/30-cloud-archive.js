@@ -4,15 +4,15 @@
 
    NOT shipped. Excluded from index.html and from sw.js ASSETS.
 
-   WHAT THIS RELEASE DID. A job this phone hasn't got comes down only if it is
+   WHAT THIS RELEASE DID. A job this device hasn't got comes down only if it is
    dated in the last SYNC_WINDOW_DAYS (30) days, or its retest chase has started
    (1A, 2A) — a fixed rule, every time the pull meets such a job, not only on a
    fresh phone. Nothing is recorded about the rest: the cloud is the list (3A).
    Once a month the retest look lists tracked jobs not on the phone and brings
    down the ones being chased, cleared ones included (2A). The Jobs screen gains
-   "On this phone | ☁ In the cloud" tabs when signed in (4A); the cloud tab is a
+   "On this device | ☁ In the cloud" tabs when signed in (4A); the cloud tab is a
    list read (names and database-made counts, 6B; never a doc, 8A); a tap brings
-   a job down and opens it (5A). Jobs on this phone's Cleared section is a link
+   a job down and opens it (5A). Jobs on this device's Cleared section is a link
    there (7A). Bring back un-archives stats only for jobs that WERE cleared.
 
    Helpers are 29's, with the fake extended: doc->>x filters, doc->a->>b picks,
@@ -362,7 +362,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 30b */
-  await t.group('30b — the rule applies every time, not only on a fresh phone (R22); this phone\u2019s own jobs are untouched', async () => {
+  await t.group('30b — the rule applies every time, not only on a fresh phone (R22); this device\u2019s own jobs are untouched', async () => {
     const app = await signedIn();
     const mine = plainJob(app, 'ZZMINEOLD', '2020-03-01');
     away(app);
@@ -372,7 +372,7 @@ module.exports = async function () {
     await run(app);
     t.notOk(onPhone(app, 'ZZBACKELSEWHERE'), 'an old job brought back and edited on the other phone stays in the cloud for this one');
     t.ok(onPhone(app, 'ZZNEWELSEWHERE'), 'today\u2019s job from the other phone arrives as before');
-    t.ok(onPhone(app, mine), 'an old job already on this phone stays here (V93 takes nothing off a phone)');
+    t.ok(onPhone(app, mine), 'an old job already on this device stays here (V93 takes nothing off a phone)');
     const v = v92Write(app, mine, Object.assign({}, cloudRow(app, mine).doc, { items: localJob(app, mine).items.concat([item('ZZOTHERADD')]) }));
     await run(app);
     t.eq(localJob(app, mine).items.length, v.doc.items.length, '…and still takes the other phone\u2019s edits to it');
@@ -392,7 +392,7 @@ module.exports = async function () {
     confirmSheet(app);
     await until(() => !onPhone(app, gone));
     app.stopTimer();
-    t.ok(pruned(app).includes(gone), 'set-up: a tracked, due job cleared from this phone');
+    t.ok(pruned(app).includes(gone), 'set-up: a tracked, due job cleared from this device');
     t.eq(lifetime(app), itemsBefore, 'set-up: the lifetime count kept its tallies (archived)');
     // Rows written long ago: the pull's cursor is past them, so only the look can find them.
     const OLD = '2020-01-01T00:00:00.000Z';
@@ -405,7 +405,7 @@ module.exports = async function () {
     await run(app);
     t.notOk(onPhone(app, 'ZZLOOKDUE'), 'the look already ran this month: nothing new (the cursor never meets these rows)');
     const looks = retestGets(app).length;
-    t.ok(looks >= 1, 'the look ran on this phone\u2019s first sync (no month recorded yet)');
+    t.ok(looks >= 1, 'the look ran on this device\u2019s first sync (no month recorded yet)');
     const month = app.run('currentMonthIndex(new Date())');
     t.eq(syncState(app).rtMonth, month, 'and recorded the month');
     setState(app, { rtMonth: month - 1 });
@@ -419,7 +419,7 @@ module.exports = async function () {
     t.eq(lifetime(app), itemsBefore + 1, 'the cleared job\u2019s tallies come out of the archive, the new one\u2019s are added once (ZZLOOKDUE has 1 item)');
     t.notOk(onPhone(app, 'ZZLOOKLATER'), 'a retest whose chase hasn\u2019t started stays');
     t.notOk(onPhone(app, 'ZZLOOKDECLINED'), 'a declined retest stays');
-    t.notOk(onPhone(app, 'ZZLOOKDELHERE'), 'a job deleted on this phone never comes back by itself');
+    t.notOk(onPhone(app, 'ZZLOOKDELHERE'), 'a job deleted on this device never comes back by itself');
     t.notOk(onPhone(app, 'ZZLOOKOLDPLAIN'), 'an old untracked job stays');
     const st = syncState(app);
     t.ok(st.conf.ZZLOOKDUE && st.conf.ZZLOOKDUE === st.sent.ZZLOOKDUE, 'it was read, so it is safe in the cloud at once');
@@ -462,7 +462,7 @@ module.exports = async function () {
     const app = await signedIn();
     app.run('state.view = "sessions"; render();');
     t.includes(app.html(), 'data-action="jobs-tab" data-arg="cloud"', 'signed in: an In the cloud tab');
-    t.includes(app.html(), 'data-action="jobs-tab" data-arg="phone"', '…beside this phone’s (V199: Testing)');
+    t.includes(app.html(), 'data-action="jobs-tab" data-arg="phone"', '…beside this device’s (V199: Testing)');
     t.eq(listGets(app).length, 0, 'nothing is read until the tab is opened');
   });
 
@@ -496,10 +496,10 @@ module.exports = async function () {
     // V164 (2A): every job in the cloud — one also on this phone is listed and
     // marked (it was hidden, R19, before V164).
     const hereAt = html.indexOf('data-arg="' + here + '"');
-    t.ok(hereAt > -1 && html.indexOf('ZZHEREJOB', hereAt) > -1, 'a job on this phone is listed too (V164 2A)');
+    t.ok(hereAt > -1 && html.indexOf('ZZHEREJOB', hereAt) > -1, 'a job on this device is listed too (V164 2A)');
     const nextCard = html.indexOf('session-card', hereAt);
     const hereCard = html.slice(hereAt, nextCard > -1 ? nextCard : html.length);
-    t.includes(hereCard, 'On this phone', '…marked On this phone');
+    t.includes(hereCard, 'On this device', '…marked On this device');
     t.ok(html.indexOf('ZZ Acme Works') < html.indexOf('ZZ Beta Hall'), 'newest first');
     // Search: the input stays, the list area refreshes.
     const input = app.doc.getElementById('cloud-search');
@@ -524,7 +524,7 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 30g */
   // V164 (2A): a tap opens the job LOOK-ONLY; Bring onto this phone is the
   // sheet's button (was: the tap itself brought it down).
-  await t.group('30g — tap a cloud job: it opens look-only; Bring onto this phone brings it and opens it; never-here jobs add to the lifetime count once (5A)', async () => {
+  await t.group('30g — tap a cloud job: it opens look-only; Bring onto this device brings it and opens it; never-here jobs add to the lifetime count once (5A)', async () => {
     const app = await signedIn();
     seed(app, 'ZZTAPME', { site: 'ZZ Tap Site', date: '2022-02-02',
       items: [{ id: 't1', assetNo: 'T1', result: 'pass' }, { id: 't2', assetNo: 'T2', result: 'pass' }] });
@@ -538,13 +538,13 @@ module.exports = async function () {
     const docsBefore = docIds(app).length;
     tap(app, 'cloud-tap', 'ZZTAPME');
     await until(() => app.state().cloudLook && !app.state().cloudLook.loading);
-    t.notOk(onPhone(app, 'ZZTAPME'), 'a tap only looks: nothing comes onto this phone');
+    t.notOk(onPhone(app, 'ZZTAPME'), 'a tap only looks: nothing comes onto this device');
     t.includes(app.doc.getElementById('cloud-look-body').innerHTML, '>T2<', 'the look shows its items');
     t.eq(docIds(app).length, docsBefore + 1, 'the look read that job once');
     app.doc.getElementById('cloud-look-bring').click();
     await until(() => onPhone(app, 'ZZTAPME'));
     await tick(20);
-    t.ok(onPhone(app, 'ZZTAPME'), 'it is on this phone');
+    t.ok(onPhone(app, 'ZZTAPME'), 'it is on this device');
     t.eq(docIds(app).length, docsBefore + 2, 'one more download: that job');
     t.eq(app.state().cloudLook, null, 'the look is forgotten');
     t.eq(app.state().activeId, 'ZZTAPME', '…and it is open');
@@ -571,7 +571,7 @@ module.exports = async function () {
     t.includes(app.html(), '2 selected', 'the bar counts them');
     tap(app, 'cloud-bring');
     await until(() => onPhone(app, 'ZZS1') && onPhone(app, 'ZZS3'));
-    t.ok(onPhone(app, 'ZZS1') && onPhone(app, 'ZZS3'), 'both come onto this phone');
+    t.ok(onPhone(app, 'ZZS1') && onPhone(app, 'ZZS3'), 'both come onto this device');
     t.notOk(onPhone(app, 'ZZS2'), 'the one not ticked stays');
     t.eq(app.state().view, 'sessions', 'several: nothing opens, the tab stays');
     t.notOk(app.state().cloudJobs.selecting, 'select mode ends');
@@ -582,7 +582,7 @@ module.exports = async function () {
     confirmSheet(app);
     await until(() => !onPhone(app, 'ZZS1'));
     app.stopTimer();
-    t.ok(app.state().cloudJobs.stale, 'removed from this phone: the cloud list is out of date');
+    t.ok(app.state().cloudJobs.stale, 'removed from this device: the cloud list is out of date');
     tap(app, 'jobs-tab', 'phone');
     tap(app, 'jobs-tab', 'cloud');
     await until(() => listGets(app).length > m && app.state().cloudJobs.ok && !app.state().cloudJobs.loading);

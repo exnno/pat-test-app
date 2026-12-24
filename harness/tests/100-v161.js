@@ -5,12 +5,12 @@
 
      100a  the real library (supabase.umd.js) through cloudClient(): the cloud
            refuses a job request, then a photo file, with patgo_signed_out →
-           this phone signs itself out (1A): signed-out, the words on the
+           this device signs itself out (1A): signed-out, the words on the
            Account page, one toast, the stored sign-in gone — the owner and the
            jobs stay (V145). The caller still gets its own error. A photo-file
            refusal alone does the same (2A).
      100b  what does NOT sign out: an ordinary 401 (no code); a refusal for a
-           token this phone no longer holds; a good answer; a second refusal
+           token this device no longer holds; a good answer; a second refusal
            (once only). The words: the Sync page, the Business page.
      100c  never repaints over typing or an open sheet (MAP rules 2/3).
      100e  the SQL's text: schema.sql carries v161-signed-out.sql's block byte
@@ -40,7 +40,7 @@ const UID  = '11111111-1111-1111-1111-111111111111';
 const AUTH = 'patgo:cloudAuth:test';
 const OWN  = 'aaaaaaaa-0000-4000-8000-000000000001';
 const TOKEN = 'ZZACCESS161';
-const WORDS = 'This phone was signed out from another device. Your jobs are safe here — sign in again to send them.';
+const WORDS = 'This device was signed out from another device. Your jobs are safe here — sign in again to send them.';
 const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
 const stored = (list, u = UID, at = Date.now()) => JSON.stringify({ u, at, list });
 // What PostgREST sends for V161's pre-request refusal; what Storage sends for the photo rule.
@@ -120,13 +120,13 @@ const file = (app) => app.run(`cloudClient().then(c => c.storage.from('photos').
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 100a */
-  await t.group('100a — refused as signed out (jobs, then photo files): this phone signs itself out, the jobs and owner stay (1A, 2A)', async () => {
+  await t.group('100a — refused as signed out (jobs, then photo files): this device signs itself out, the jobs and owner stay (1A, 2A)', async () => {
     const app = await signedIn();
     t.eq(status(app), 'signed-in', 'signed in to start');
     t.deepEq(JSON.parse(await rpc(app, 'my_businesses')).data.length, 1, 'a good answer goes straight through');
     t.eq(status(app), 'signed-in', '…and changes nothing');
     const sent = app.srv.calls.find(c => c.url.endsWith('/rpc/my_businesses'));
-    t.eq(sent.auth, 'Bearer ' + TOKEN, 'the request went through the library with this phone’s token');
+    t.eq(sent.auth, 'Bearer ' + TOKEN, 'the request went through the library with this device’s token');
     const jobsBefore = app.run('JSON.stringify(state.sessions.map(s => s.id))');
 
     app.srv.gone = true;
@@ -134,21 +134,21 @@ module.exports = async function () {
     t.eq(r.error && r.error.code, 'patgo_signed_out', 'the caller still gets its own error (the code)');
     t.eq(r.data, null, '…and no rows — never an empty answer');
     await until(() => status(app) === 'signed-out');
-    t.eq(status(app), 'signed-out', '1A: signed out on this phone');
+    t.eq(status(app), 'signed-out', '1A: signed out on this device');
     t.eq(app.run('state.cloud.message'), WORDS, 'the Account page says why');
-    t.deepEq(app.toasts, ['This phone was signed out from another device.'], 'one toast');
+    t.deepEq(app.toasts, ['This device was signed out from another device.'], 'one toast');
     t.eq(lsGet(app, AUTH), null, 'the stored sign-in is gone');
     t.eq(JSON.parse(lsGet(app, 'pat:owner')).id, UID, 'V145: the owner stays — the jobs wait for that account');
-    t.eq(app.run('JSON.stringify(state.sessions.map(s => s.id))'), jobsBefore, 'the jobs on this phone untouched');
+    t.eq(app.run('JSON.stringify(state.sessions.map(s => s.id))'), jobsBefore, 'the jobs on this device untouched');
     app.fn('setView')('cloudAccount');
-    t.includes(app.doc.getElementById('app').innerHTML, 'This phone was signed out from another device. Your jobs are safe here', 'the Account page shows the words');
+    t.includes(app.doc.getElementById('app').innerHTML, 'This device was signed out from another device. Your jobs are safe here', 'the Account page shows the words');
 
     // 2A: a photo file refused on its own does the same.
     const p = await signedIn();
     p.srv.fileGone = true;
     t.eq(await file(p), 'error', 'a photo file on a gone sign-in: an error, not a file');
     await until(() => status(p) === 'signed-out');
-    t.eq(status(p), 'signed-out', '2A: a photo-file refusal signs this phone out too');
+    t.eq(status(p), 'signed-out', '2A: a photo-file refusal signs this device out too');
     t.eq(p.run('state.cloud.message'), WORDS, '…with the same words');
   });
 
@@ -159,7 +159,7 @@ module.exports = async function () {
     const r = JSON.parse(await rpc(a, 'my_businesses'));
     t.eq(r.error && r.error.code, 'PGRST303', 'an ordinary 401 reaches the caller');
     await tick(50);
-    t.eq(status(a), 'signed-in', '…and does not sign this phone out');
+    t.eq(status(a), 'signed-in', '…and does not sign this device out');
     t.deepEq(a.toasts, [], '…no toast');
 
     // A refusal carrying a token this phone no longer holds (signed in again meanwhile).

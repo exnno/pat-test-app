@@ -15,21 +15,21 @@
      112a  THE BUTTON (1A 2A). Olive (Owner) looking at Eddie's locked job: Make
            certificate; a numbered one: Make the certificate again. An open job: no
            button, and cloudLookCert does nothing even if called. A job of Olive's
-           that is on this phone too: made from the phone's copy, as always.
+           that is on this device too: made from the phone's copy, as always.
      112b  MAKING IT. The business's settings, its next number, the number written
            onto Eddie's job (cert_stamp, made false) — all BEFORE the build; built
-           from the cloud's copy with the tester frozen at lock (never this phone's
+           from the cloud's copy with the tester frozen at lock (never this device's
            instruments), the business's prefix; nothing of the job kept here (jobs,
            storage). A job already numbered: no take, no stamp. Two at once: the
            cloud's number is the one printed. A business of one: the phone's counter.
-     112c  WHEN IT CAN'T. No tester copy yet; the business not on this phone; no
+     112c  WHEN IT CAN'T. No tester copy yet; the business not on this device; no
            signal; the cloud refuses the role; certificates switched off; Eddie
            unlocked it since (cert_stamp says unlocked); the cloud without V171's SQL.
            Each said; nothing built.
      112d  MADE (5A 4A). Download / Share calls cert_stamp made true; the look shows
            the cloud's answer; a failure is said. The engineer's Overview line (not
-           for your own); readings print on a cloud job whatever this phone's switch;
-           the photos come from the cloud — never this phone's photo store; the Edit
+           for your own); readings print on a cloud job whatever this device's switch;
+           the photos come from the cloud — never this device's photo store; the Edit
            report settings button gone; closing the preview drops the cloud job.
      112e  AN ENGINEER IN A TEAM (7B 8A 8B). No Produce report on the job, the job off
            the Reports list, no Reports button when every business is a team where
@@ -197,7 +197,7 @@ function overview(app, sess) {
 
 const run = async function () {
   /* ------------------------------------------------------------------ 112a */
-  await t.group('112a — the button: the people who may correct, on a locked job; open jobs none; your own job on this phone from its copy (1A 2A)', async () => {
+  await t.group('112a — the button: the people who may correct, on a locked job; open jobs none; your own job on this device from its copy (1A 2A)', async () => {
     const { app, srv } = await ready();
     await lookAt(app, ED + '|ZZC1');
     let b = body(app).innerHTML;
@@ -240,13 +240,13 @@ const run = async function () {
       row: { mine: true, onPhone: true }, doc: { id: 'ZZPH', locked: true, items: [] } };
     app.run(`state.sessions.push({ id: 'ZZPH', items: [], locked: true, site: 'x', date: '2026-11-01' }); state.cloudLook = ${J(fake)};`);
     await app.fn('cloudLookCert')();
-    t.eq(viaPhone, 'ZZPH', 'your own job on this phone: made from the phone’s copy (produceReport)');
+    t.eq(viaPhone, 'ZZPH', 'your own job on this device: made from the phone’s copy (produceReport)');
   });
 
   /* ------------------------------------------------------------------ 112b */
   await t.group('112b — making it: settings, number, the number on the job, then the build — from the cloud’s copy and its tester; nothing kept', async () => {
     let { app, srv } = await ready();
-    withInstrument(app, { make: 'OFFICE OWN METER', serial: 'SN-OFFICE' });   // this phone's own — must never print
+    withInstrument(app, { make: 'OFFICE OWN METER', serial: 'SN-OFFICE' });   // this device's own — must never print
     await lookAt(app, ED + '|ZZC1');
     let r = stubs(app);
     const before = J(app.state().sessions.map(s => s.id));
@@ -264,12 +264,12 @@ const run = async function () {
     t.eq(r.built[0].session.certNo, `BC-${year}-041`, 'the certificate carries the number');
     t.eq(r.built[0].rs.companyName, 'Big Co', 'built from the business’s settings (3A: its signature with them)');
     t.includes(r.built[0].tester, '"serial":"SN-ED"', 'the tester as Eddie locked it');
-    t.excludes(r.built[0].tester, 'OFFICE OWN METER', '…never this phone’s own instrument');
+    t.excludes(r.built[0].tester, 'OFFICE OWN METER', '…never this device’s own instrument');
     t.eq(r.built[0].session.items.length, 2, 'the cloud’s copy of the job, every item');
     t.includes(r.built[0].cloud, '"holder":"' + ED + '"', 'the preview knows it’s a cloud job');
     t.eq(srv.sessions.find(s => s.id === 'ZZC1').doc.certNo, `BC-${year}-041`, 'the number is on Eddie’s job in the cloud');
-    t.eq(J(app.state().sessions.map(s => s.id)), before, 'no job added to this phone');
-    t.eq(storageSnap(app), store, 'nothing written to this phone’s storage');
+    t.eq(J(app.state().sessions.map(s => s.id)), before, 'no job added to this device');
+    t.eq(storageSnap(app), store, 'nothing written to this device’s storage');
     t.eq(srv.writes().length, 0, 'no table written (only the functions)');
 
     // A job already numbered: no take, no stamp before the build.
@@ -300,7 +300,7 @@ const run = async function () {
     srv.certCalls = [];
     await app.fn('cloudLookCert')();
     t.eq(srv.certCalls.filter(c => c.fn === 'cert_take' || c.fn === 'business_cert').length, 0, 'a business of one: no cloud number, no business settings');
-    t.eq(r.built[0] && r.built[0].session.certNo, 'P-0009', '…numbered from this phone’s counter');
+    t.eq(r.built[0] && r.built[0].session.certNo, 'P-0009', '…numbered from this device’s counter');
     t.eq(app.state().reportSettings.certNextNumber, 10, '…the counter moved on');
     t.eq(srv.sessions.find(s => s.id === 'ZZONEC').doc.certNo, 'P-0009', '…and the number written onto the job');
   });
@@ -375,7 +375,7 @@ const run = async function () {
     app.run(`localStorage.setItem('pat:businesses', JSON.stringify({ u: ${J(O.id)}, at: Date.now(), list: [] }))`);
     r = stubs(app);
     await app.fn('produceCloudReport')(look);
-    t.eq(r.sheets[0] && r.sheets[0].title, 'Business not found', 'the job’s business not on this phone: said');
+    t.eq(r.sheets[0] && r.sheets[0].title, 'Business not found', 'the job’s business not on this device: said');
     t.eq(r.built.length, 0, '…nothing built');
   });
 
@@ -418,7 +418,7 @@ const run = async function () {
     t.includes(ov, 'made by &lt;i&gt;Cath&lt;/i&gt; (Office)', '…escaped');
 
     // Readings print on a cloud job whatever this phone's switch says.
-    t.includes(read('report.js'), "  const readingsOn = (jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;", 'readings: a cloud job’s print whatever this phone’s switch');
+    t.includes(read('report.js'), "  const readingsOn = (jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id)) && rs.showReadings !== false;", 'readings: a cloud job’s print whatever this device’s switch');
 
     // Photos (4A): from the cloud, for this certificate only — never this phone's photo store.
     const sb = app.sandbox; const asked = [];
@@ -431,16 +431,16 @@ const run = async function () {
     const ph = await app.fn('collectReportPhotos')({ id: 'ZZC1', items: [{ id: 'c1' }, { id: 'c2' }] });
     t.eq(asked.join(','), `list ${ED} ZZC1,full p1,full p2,thumb p2`, 'the job’s photos from the cloud, full size (its preview when that’s all there is)');
     t.eq(ph.printed, 2, '…both on the certificate');
-    t.excludes(asked.join(','), 'local', '…never this phone’s photo store');
+    t.excludes(asked.join(','), 'local', '…never this device’s photo store');
     app.run('_reportCloud = null');
     asked.length = 0;
     await app.fn('collectReportPhotos')({ id: 'ZZC1', items: [{ id: 'c1' }] });
-    t.eq(asked.join(','), 'local', 'a job of this phone’s own: its photo store, as before');
+    t.eq(asked.join(','), 'local', 'a job of this device’s own: its photo store, as before');
 
     // The preview: no Edit report settings, the cloud job dropped on close, made through the cloud.
     const rep = read('report.js');
     t.includes(rep, "    _reportCloud = null;   // V171: so was the cloud job\n", 'closing the preview drops the cloud job');
-    t.includes(rep, "      if (cloudJob) { _reportCloudMade(cloudJob, session); return; }", 'Download / Share: made in the cloud, not on this phone');
+    t.includes(rep, "      if (cloudJob) { _reportCloudMade(cloudJob, session); return; }", 'Download / Share: made in the cloud, not on this device');
     t.includes(rep, "  const cloudJob = (_reportCloud && _reportCloud.id === session.id) ? _reportCloud : null;", '…the cloud job the preview was opened for');
   });
 

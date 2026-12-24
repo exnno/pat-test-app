@@ -146,7 +146,7 @@ module.exports = async function () {
   await t.group('90a — the minimum is read before anything else; hourly, at once after a start or return; a failed read keeps what was known', async () => {
     t.eq(freshApp().run("syncAppVersionNum('V151.1')"), 151, "'V151.1' → 151 (the database's rule)");
     t.eq(freshApp().run("syncAppVersionNum('beta')"), 0, 'not a version → 0');
-    t.eq(freshApp().run('syncAppVersionNum()'), N, 'this phone → its own APP_VERSION');
+    t.eq(freshApp().run('syncAppVersionNum()'), N, 'this device → its own APP_VERSION');
 
     const app = await signedIn();
     await app.run('syncPull()');
@@ -199,7 +199,7 @@ module.exports = async function () {
     t.eq(app.srv.work().length, 0, 'nothing else touched: no jobs, records, photos, phone report or businesses');
     t.ok(app.run('syncTooOld()'), 'too old');
     t.eq(app.run('state.sync.message'), app.run('SYNC_VERSION_STOPPED_WORDS'), 'the Sync page says what happened');
-    t.includes(app.run('SYNC_VERSION_STOPPED_WORDS'), 'Your work is safe on this phone', '…and that the work is safe');
+    t.includes(app.run('SYNC_VERSION_STOPPED_WORDS'), 'Your work is safe on this device', '…and that the work is safe');
     await app.run('syncPush()');
     t.eq(app.srv.sends().length, 0, 'a save’s quick send: still nothing sent');
 
@@ -335,7 +335,7 @@ module.exports = async function () {
   // M1259 pins it via 91e; the Update now action stays wired (90d).
   await t.group('90e — V151 carried (release checks → 91e)', () => {
     const rel = freshApp();
-    t.ok(rel.run('syncAppVersionNum()') >= 151, 'this phone is V151 or later');
+    t.ok(rel.run('syncAppVersionNum()') >= 151, 'this device is V151 or later');
     t.eq(rel.run("syncAppVersionNum('V151')"), 151, 'V151 reads as 151 (the minimum the setting started at)');
   });
 

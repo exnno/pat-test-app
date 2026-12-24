@@ -90,7 +90,7 @@ module.exports = async function () {
     t.includes(app.storage.getItem('pat:places'), 'Brand new site', 'a planned one changed to somewhere new: on the shared list');
     const mine = srv.said('assigned_mine').length;
     tap(app, 'assign-edit', id(2)); el(app, 'as-client').value = 'Acme Ltd'; el(app, 'as-site').value = 'Unit 2'; el(app, 'as-who').value = ''; await app.fn('assignSave')(); await tick(5);
-    t.ok(srv.said('assigned_mine').length > mine, 'one of my own taken back: off this phone now');
+    t.ok(srv.said('assigned_mine').length > mine, 'one of my own taken back: off this device now');
   });
 
   /* ------------------------------------------------------------------ 131b */
@@ -114,7 +114,7 @@ module.exports = async function () {
     tap(app, 'assign-edit', '');
     plan(app, { client: 'Bee Ltd', site: 'Dock' }, [[ED], [O.id]]);
     await save(app); await tick(5);
-    t.ok(srv.said('assigned_mine').length > mine, 'one given to yourself: on this phone now');
+    t.ok(srv.said('assigned_mine').length > mine, 'one given to yourself: on this device now');
     t.eq(J(srv.said('assign_save').slice(2).map(b => b.d.u)), J([ED, O.id]), '…in the list’s order');
     // one person is V185 exactly: one call, its toast
     tap(app, 'assign-edit', ''); plan(app, { client: 'C', site: 'S' }, [[ED, 'X1']]); await save(app);

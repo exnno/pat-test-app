@@ -10,7 +10,7 @@
    everyone sees them, signed in or not: the practice is a pretend signed-in
    phone. 4A sample jobs — three on the phone, five only in the cloud; nothing
    reaches the internet. 5A in the cloud: Show them, search, Select, tick,
-   Bring onto this phone (the job then shows on the phone tab); Delete and
+   Bring onto this device (the job then shows on the phone tab); Delete and
    Cloud Storage look-only. 6A Sync: Push now and Check for updates are taps
    (pretend counts), ending on one held job, look-only. 7A the Jobs list:
    tabs, search → asset history, the reminder banners, Import (look), ending
@@ -133,7 +133,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 75b */
-  await t.group('75b — nothing kept, nothing sent, nothing of this phone’s (3A, 4A)', () => {
+  await t.group('75b — nothing kept, nothing sent, nothing of this device’s (3A, 4A)', () => {
     const real = ['save', 'jobsTabSet', 'cloudJobsLoad', 'cloudJobsBringSelected', 'cloudJobsDeleteSelected', 'cloudStoreOpen',
       'syncPush', 'syncPull', 'syncHeldResolve', 'syncHeldDiff', 'syncCloudList', 'openAssetHistory', 'downloadBackup'];
     for (const id of IDS) {
@@ -149,12 +149,12 @@ module.exports = async function () {
       app.fn('openTutorial')(id, 'settingsTutorials');
       t.eq(app.run('_tut.st.cloud.status'), 'signed-in', `${id}: the practice is signed in (3A)`);
       t.eq(app.run('_tut.st.cloud.email'), 'alex@example.com', `${id}: …to a pretend account`);
-      t.eq(app.run('_tut.st.sessions.map(s => s.id).join()'), 'tutorial-job-new,tutorial-job-office,tutorial-job-last-year', `${id}: …with the three sample jobs, none of this phone's (4A)`);
-      t.notOk(/ZZ/.test(app.run('JSON.stringify(_tut.st)')), `${id}: nothing of this phone's is in the practice`);
+      t.eq(app.run('_tut.st.sessions.map(s => s.id).join()'), 'tutorial-job-new,tutorial-job-office,tutorial-job-last-year', `${id}: …with the three sample jobs, none of this device's (4A)`);
+      t.notOk(/ZZ/.test(app.run('JSON.stringify(_tut.st)')), `${id}: nothing of this device's is in the practice`);
       let n = 0;
       while (app.run('state.tourOpen') && n++ < 30) {
         const shown = html(app);
-        t.notOk(/ZZ/.test(shown), `${id} ${stepKey(app)}: nothing of this phone's on screen — not its jobs, not its held job`);
+        t.notOk(/ZZ/.test(shown), `${id} ${stepKey(app)}: nothing of this device's on screen — not its jobs, not its held job`);
         const acts = [...shown.matchAll(/\sdata-action="([^"]+)"/g)].map(m => m[1]).filter(a => !/^tut-/.test(a));
         if (acts.length) t.deepEq(acts, [], `${id} ${stepKey(app)}: no live app action on the practice screen`);
         stepOn(app);
@@ -165,7 +165,7 @@ module.exports = async function () {
       t.eq(JSON.stringify(app.storage._snapshot()), storeBefore, `${id}: storage exactly as it was — sync records included`);
       t.eq(realOf(app), dataBefore, `${id}: every real value exactly as it was`);
       t.eq(app.run('_tutRefused'), refused, `${id}: nothing even tried to write`);
-      t.eq(app.run('state.cloud.status'), status, `${id}: this phone's own cloud status untouched (${status})`);
+      t.eq(app.run('state.cloud.status'), status, `${id}: this device's own cloud status untouched (${status})`);
       t.notEq(status, 'signed-in', `${id}: …which was never signed in`);
       t.notOk(/tutorial-|alex@example|Riverside|Hilltop/.test(JSON.stringify(app.storage._snapshot()) + app.run('JSON.stringify(state)')), `${id}: no practice value anywhere real`);
     }
@@ -185,10 +185,10 @@ module.exports = async function () {
       app.fn('openTutorial')(id, 'settingsTutorials');
       t.ok(app.run('_tutDraw(() => cloudAvailable() && cloudPagesUnlocked())'), `${id}: inside a draw, the practice has a cloud and its pages are open`);
       t.ok(app.run('_tutDraw(() => syncActive())'), `${id}: …and is signed in`);
-      t.eq(app.run('_tutDraw(() => syncHeldList().length)'), 0, `${id}: …with no held jobs — not this phone's`);
+      t.eq(app.run('_tutDraw(() => syncHeldList().length)'), 0, `${id}: …with no held jobs — not this device's`);
       t.eq(app.run('_tutDraw(() => syncStatusSummary().total)'), 3, `${id}: …counting its own three jobs`);
       t.deepEq(same(), [], `${id}: after the draw, every real function is back`);
-      t.notOk(app.run('cloudAvailable()'), `${id}: …so outside it, this phone is as it was`);
+      t.notOk(app.run('cloudAvailable()'), `${id}: …so outside it, this device is as it was`);
       t.eq(app.run('syncHeldList().length'), 1, `${id}: …and its own held job is still there`);
       // A draw that throws still puts them back (as 72c for state).
       app.run('try { _tutDraw(() => { throw new Error("boom"); }); } catch (e) {}');
@@ -273,15 +273,15 @@ module.exports = async function () {
     shown = html(app);
     // V164 (2A): the practice cloud holds the phone's three too, marked On this phone.
     t.includes(shown, '<p class="cloud-count">8 jobs</p>', 'cloud: Show them reads the eight sample jobs (five only in the cloud)');
-    t.eq((shown.match(/On this phone<\/span>/g) || []).length, 3, '…the phone\u2019s three marked On this phone');
+    t.eq((shown.match(/On this device<\/span>/g) || []).length, 3, '…the phone\u2019s three marked On this device');
     t.includes(shown, 'Certificate PAT-', '…with their certificate numbers');
     t.ok(inMarkup(shown, '.cloud-storage-link'), 'cloud: Cloud Storage is there for its step');
     stepTo(app, 'select');
-    t.includes(html(app), '3 of 8 jobs match', 'cloud: the search finds the three Riverside jobs (one on this phone — V164)');
+    t.includes(html(app), '3 of 8 jobs match', 'cloud: the search finds the three Riverside jobs (one on this device — V164)');
     stepTo(app, 'delete');
     t.includes(html(app), '1 selected', 'cloud: the first one ticked');
     t.eq(app.run('Object.keys(_tut.st.cloudJobs.selected).join()'), 'tutorial-cloud-1', '…the newest (the list comes newest first)');
-    t.ok(inMarkup(html(app), '[data-tut-action="cloud-bring"]'), '…Bring onto this phone on the bar');
+    t.ok(inMarkup(html(app), '[data-tut-action="cloud-bring"]'), '…Bring onto this device on the bar');
     stepTo(app, 'arrived');
     shown = html(app);
     t.eq(app.run('_tut.st.jobsTab'), 'phone', 'cloud: brought back, the phone tab shows it (5A)');
@@ -310,7 +310,7 @@ module.exports = async function () {
     shown = html(app);
     t.eq(stepKey(app), 'held', 'sync: Check for updates');
     t.ok(inMarkup(shown, '.sync-held-row'), '…finds a job held for an answer (6A)');
-    t.includes(shown, 'This phone: 12 items &middot; cloud: 13 items', '…changed on both phones');
+    t.includes(shown, 'This device: 12 items &middot; cloud: 13 items', '…changed on both phones');
     t.ok(inMarkup(shown, '[data-tut-action="sync-held-diff"]') && inMarkup(shown, '[data-tut-action="sync-keep-phone"]') && inMarkup(shown, '[data-tut-action="sync-keep-cloud"]'),
       '…with What\'s different? and both answers');
     t.includes(shown, 'needs you to decide', '…and the real sync\'s words say so');

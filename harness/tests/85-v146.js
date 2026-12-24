@@ -206,7 +206,7 @@ function actionOf(html, id) {
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 85a */
-  await t.group('85a — 1A: the photo manager names a job not on this phone as it opens (nothing remembered)', async () => {
+  await t.group('85a — 1A: the photo manager names a job not on this device as it opens (nothing remembered)', async () => {
     const app = await signedIn();
     // A job on the phone, and one whose photos went up before it came off it.
     const here = withSession(app, { site: 'ZZHERE' });
@@ -219,7 +219,7 @@ module.exports = async function () {
     const knownAway = () => Object.values(app.state().photoCloud || {}).filter(e => String(e.s) === String(away.id)).length;
     t.eq(knownAway(), 2, '(both of the away job’s photos are known to be in the cloud)');
     offPhone(app, away.id);
-    t.notOk(app.state().sessions.some(s => String(s.id) === String(away.id)), '(the job really is off this phone)');
+    t.notOk(app.state().sessions.some(s => String(s.id) === String(away.id)), '(the job really is off this device)');
 
     const knownBefore = JSON.stringify(app.state().photoCloud);
     const names0 = app.srv.nameGets().length;
@@ -231,18 +231,18 @@ module.exports = async function () {
     const q = decodeURIComponent(app.srv.nameGets().slice(-1)[0].url);
     t.includes(q, 'site:doc->>site', '…picked out of the job row');
     t.notOk(/select=[^&]*(^|,)doc(,|&|$)/.test(q), '…the job document itself never comes down');
-    t.includes(q, String(away.id), '…for the job off this phone');
-    t.excludes(q, String(here.id), '…never for a job on this phone');
+    t.includes(q, String(away.id), '…for the job off this device');
+    t.excludes(q, String(here.id), '…never for a job on this device');
     t.includes(q, 'user_id=eq.' + UID, '…this account only');
     t.eq(app.srv.browseGets().length, 0, 'the whole cloud look is still a tap (3A, R17)');
     t.eq(app.srv.images().length, 0, 'no photo came down');
     const g = app.fn('photoMgrModel')().allGroups.find(x => x.key === String(away.id));
     t.ok(!!g && !g.onPhone, 'the away job’s photos are shown');
     t.includes(g && g.title, 'ZZAWAY', '…under its own name');
-    t.notOk(g && g.unnamed, '…named, not "a job not on this phone"');
+    t.notOk(g && g.unnamed, '…named, not "a job not on this device"');
     t.eq(g && g.photos.length, 2, '…both photos');
     t.includes(app.html(), 'ZZAWAY', 'the screen shows the name');
-    t.excludes(app.html(), 'A job not on this phone', 'and not the old heading');
+    t.excludes(app.html(), 'A job not on this device', 'and not the old heading');
     t.eq(JSON.stringify(app.state().photoCloud), knownBefore, 'nothing read is remembered (rule 24)');
 
     // Leaving drops it.
@@ -256,7 +256,7 @@ module.exports = async function () {
     t.eq(app.srv.nameGets().length, names1, 'no signal: nothing is asked');
     const g2 = app.fn('photoMgrModel')().allGroups.find(x => x.key === String(away.id));
     t.ok(!!g2 && g2.unnamed, 'the job is unnamed');
-    t.eq(g2 && g2.title, 'A job not on this phone', '…with the old heading');
+    t.eq(g2 && g2.title, 'A job not on this device', '…with the old heading');
     t.includes(app.html(), 'its name shows when you’re connected', '…which says its name comes with signal');
     tap(app, 'pm-back'); await tick(5);
 

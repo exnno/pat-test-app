@@ -181,7 +181,7 @@ module.exports = async function () {
     t.eq(J([srv.said('assign_save').pop().seen, srv.said('assign_save').pop().d.u]), J([1, '']), 'the version looked at goes with it');
     t.includes(part(app, 'assign-area'), 'To assign (1)', 'back under To assign');
     tap(app, 'assign-edit', id(1)); await save(app, { who: ED, client: 'Acme Ltd', site: 'Unit 1', date: '2026-12-22' });
-    t.eq(srv.said('assign_save').pop().d.p, id(77), 'a preset this phone can’t show is kept, not wiped');
+    t.eq(srv.said('assign_save').pop().d.p, id(77), 'a preset this device can’t show is kept, not wiped');
     // refusals
     for (const [code, words, again] of [['stale', 'Someone changed this job while you had it open', 1], ['started', 'It’s been started', 1], ['gone', 'has been cancelled', 1], ['who', 'Choose someone else', 1], ['plan', 'plan has ended', 0], ['role', 'Only the Owner', 0], ['full', '500', 0], ['bad', 'Check the client', 0]]) {
       tap(app, 'assign-edit', id(1)); const n = srv.said('assigned_list').length;
@@ -230,7 +230,7 @@ module.exports = async function () {
     start(app, 1, 'BT-0100');
     const s = JSON.parse(job(app, 'job-1'));
     t.eq(J([app.run('state.view'), app.run('state.activeId')]), J(['entry', 'job-1']), 'straight to the test screen, under the id the office’s row gave it'); t.eq(srv.calls.length + srv.rpc.length, calls, '…without the cloud');
-    t.eq(J([s.site, s.engineer, s.prefix, s.startNumber, s.startPad, s.businessId, s.date]), J(['Acme Ltd — Unit 1', 'Olive T', 'BT-', 100, 4, TWO, day(0)]), 'filled in: the place, this phone’s engineer, the number, the business');
+    t.eq(J([s.site, s.engineer, s.prefix, s.startNumber, s.startPad, s.businessId, s.date]), J(['Acme Ltd — Unit 1', 'Olive T', 'BT-', 100, 4, TWO, day(0)]), 'filled in: the place, this device’s engineer, the number, the business');
     t.eq(app.run('state.form.assetNo'), 'BT-0100', 'the first item is offered the office’s number');
     t.eq(J([s.given.id, s.given.v, s.given.by, s.given.s]), J([id(1), 2, 'Cath', undefined]), 'and it remembers where it came from; not started');
     app.run('navigator.onLine = true; setView("sessions")'); t.excludes(part(app, 'assign-group') || html(app).split('id="assign-group"')[1].split('session-controls')[0].split('phone-card')[0], 'Unit 1', 'no longer under Jobs for you');

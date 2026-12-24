@@ -7,7 +7,7 @@
    WHAT THIS RELEASE DID. Jobs → ☁ In the cloud gains "☁ Cloud Storage ›" in the
    tab's top row, left of Select (2A): shown whether or not the list has been
    read and with no cloud-only jobs, hidden while ticking jobs. Back returns to
-   the cloud tab. Settings → Data → Cloud Storage and Phone Storage's button stay
+   the cloud tab. Settings → Data → Cloud Storage and Device Storage's button stay
    (3A). The browser-tab icon is the plug on its own (favicon.ico 16/32/48) and
    the home-screen icon is the 180 px apple-touch-icon.png (4A). utils.js's dead
    setupLongPress removed (13n updated).
@@ -358,7 +358,7 @@ module.exports = async function () {
     await openCloud(app);
     t.ok(app.state().cloudJobs.ok, 'the list was read');
     // V164 (2A): the job on this phone is listed, marked — and can't be ticked.
-    t.includes(app.html(), 'On this phone', 'nothing is cloud-only (the one job is marked On this phone)');
+    t.includes(app.html(), 'On this device', 'nothing is cloud-only (the one job is marked On this device)');
     t.excludes(app.fn('cloudFilterHTML')(), 'data-cf="select"', '…so no Select');
     t.includes(cloudHead(app), 'data-action="cs-open"', '…and Cloud Storage is still offered (phone jobs use cloud space too)');
     // A cloud-only job: the link sits left of Select.
@@ -383,7 +383,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 46b */
-  await t.group('46b — tapping it opens Cloud Storage; Back returns to the cloud tab; Settings and Phone Storage still lead there (3A)', async () => {
+  await t.group('46b — tapping it opens Cloud Storage; Back returns to the cloud tab; Settings and Device Storage still lead there (3A)', async () => {
     const app = await signedIn();
     await run(app);
     seed(app, 'ZZ46B1');
@@ -414,11 +414,11 @@ module.exports = async function () {
     tap(app, 'settings-category', 'catData');
     t.includes(app.html(), 'data-page="cloudStorage"', 'Settings → Data still lists Cloud Storage');
     app.run('setView("settingsStorage")');
-    t.includes(app.html(), 'id="cloud-storage-btn"', 'Phone Storage still has its button');
+    t.includes(app.html(), 'id="cloud-storage-btn"', 'Device Storage still has its button');
     tap(app, 'cs-open');
     await until(() => !!(app.state().cloudStore && !app.state().cloudStore.loading));
     tap(app, 'cs-back');
-    t.eq(app.state().view, 'settingsStorage', 'opened from Phone Storage, Back returns there');
+    t.eq(app.state().view, 'settingsStorage', 'opened from Device Storage, Back returns there');
   });
 
   /* ------------------------------------------------------------------ 46c */

@@ -253,7 +253,7 @@ module.exports = async function () {
     b.srv.tables.records.push(genRow(DESC, { list: ['ZZ Drill'] }));
     await run(b);
     t.eq(st(b).descriptions.includes('ZZ Dril'), false, 'a delete on the other phone sticks although this one changed its list');
-    t.eq(st(b).descriptions.includes('ZZ Saw'), true, 'and this phone\u2019s new one survives');
+    t.eq(st(b).descriptions.includes('ZZ Saw'), true, 'and this device\u2019s new one survives');
 
     // Typed again later: new to both, so it comes back.
     const c = signedIn();
@@ -287,7 +287,7 @@ module.exports = async function () {
     app.srv.tables.records.push(genRow(SQP, { history: { 'zz kitchen': { Kettle: 5, Toaster: 4 }, 'zz office': { PC: 2 } }, resetAt: '' }));
     await run(app);
     const h = st(app).sqpHistory;
-    t.eq(h['zz kitchen'] && h['zz kitchen'].Kettle, 6, 'this phone\u2019s higher count kept');
+    t.eq(h['zz kitchen'] && h['zz kitchen'].Kettle, 6, 'this device\u2019s higher count kept');
     t.eq(h['zz kitchen'] && h['zz kitchen'].Toaster, 4, 'the other phone\u2019s higher count taken');
     t.eq(!!h['zz office'], true, 'a location learned elsewhere arrives');
     t.eq(held(app).length, 0, 'never asked');

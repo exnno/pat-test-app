@@ -4,7 +4,7 @@
    NOT shipped. Excluded from index.html and from sw.js ASSETS.
 
    WHAT THIS RELEASE DID. Locked: 1A Edit selected gains "Move to another job…"
-   beside V101's "Move to a new job…"; 2A the other jobs on this phone, newest
+   beside V101's "Move to a new job…"; 2A the other jobs on this device, newest
    first, locked ones greyed with why, a filter above MOVE_TO_FILTER_AT jobs;
    3A asset numbers already in the target are resolved per item — Leave it here
    (pre-selected, 3.2A) / Keep the one already there / Use this one instead / Give
@@ -319,7 +319,7 @@ module.exports = async function () {
     t.includes(app.html(), 'data-action="move-to-open"', 'Edit selected offers Move to another job');
     t.includes(app.html(), 'data-action="move-job-open"', '… beside Move to a new job (V101 kept)');
     tap(app, 'move-to-open');
-    t.eq(app.state().moveTo && app.state().moveTo.step, 'blocked', 'no other job on this phone: refused');
+    t.eq(app.state().moveTo && app.state().moveTo.step, 'blocked', 'no other job on this device: refused');
     t.includes(app.html(), 'Use \u201cMove to a new job\u201d instead', '… and says what to do');
     tap(app, 'move-to-close');
     t.eq(app.state().moveTo, null, '× closes it');
@@ -615,7 +615,7 @@ module.exports = async function () {
     await run(app);
     const h = heldFor(app, r.sess.id);
     t.ok(h && h.reason === 'fewer-items', 'the target here does not hold them yet: the original waits');
-    t.eq(job(app, r.sess.id).items.length, 3, 'this phone keeps all three meanwhile');
+    t.eq(job(app, r.sess.id).items.length, 3, 'this device keeps all three meanwhile');
     app.srv.otherWrite(r.k.id, docK);
     for (let i = 0; i < 3 && (heldFor(app, r.sess.id) || job(app, r.sess.id).items.length !== 1); i++) await run(app);
     t.notOk(heldFor(app, r.sess.id), 'the target\u2019s row lands: it settles by itself');

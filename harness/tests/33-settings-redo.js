@@ -8,7 +8,7 @@
    engineer is doing; 4A Account & Sync at the top once unlocked, last while
    locked; 5A Fail Reasons / Descriptions / Engineer & Tester, old names still
    searchable. Claude's calls: a one-page group opens its page from the hub;
-   Manage photos and Jobs on this phone get rows in Data; Back from either goes
+   Manage photos and Jobs on this device get rows in Data; Back from either goes
    where it was opened from; the hub footer stops saying "this device only"
    while syncing.
 
@@ -100,7 +100,7 @@ module.exports = function () {
     t.eq(where.settingsReport, 'catReports', 'Report settings under Reports & Exports');
     t.eq(where.settingsCsv, 'catReports', 'CSV under Reports & Exports');
     t.eq(where.photoManager, 'catData', 'Manage photos has a row in Data');
-    t.eq(where.jobManager, 'catData', 'Jobs on this phone has a row in Data');
+    t.eq(where.jobManager, 'catData', 'Jobs on this device has a row in Data');
     t.eq(where.settingsDisplay, 'catApp', 'Display alone in Phone & Display');
   });
 
@@ -153,13 +153,13 @@ module.exports = function () {
   });
 
   /* ------------------------------------------------------------------ 33e */
-  t.group('33e — Data rows: Manage photos always, Jobs on this phone only while syncing', () => {
+  t.group('33e — Data rows: Manage photos always, Jobs on this device only while syncing', () => {
     const app = boot();
     openHub(app);
     tap(app, 'settings-category', 'catData');
     const out = app.html();
     t.includes(out, 'data-action="pm-open" data-arg="photoManager"', 'Manage photos row opens through pm-open');
-    t.excludes(out, 'data-page="jobManager"', 'signed out: no Jobs on this phone row');
+    t.excludes(out, 'data-page="jobManager"', 'signed out: no Jobs on this device row');
     t.excludes(search(app, 'tidy'), 'data-page="jobManager"', 'signed out: not in search either');
 
     app.run('syncActive = function () { return true; };');
@@ -183,7 +183,7 @@ module.exports = function () {
     tap(app, 'settings-page', 'settingsStorage');
     tap(app, 'pm-open');
     tap(app, 'pm-back');
-    t.eq(app.state().view, 'settingsStorage', 'opened from Phone Storage: Back to Phone Storage');
+    t.eq(app.state().view, 'settingsStorage', 'opened from Device Storage: Back to Device Storage');
 
     tap(app, 'open-settings');
     tap(app, 'pm-open');
@@ -194,9 +194,9 @@ module.exports = function () {
   /* ------------------------------------------------------------------ 33g */
   t.group('33g — the hub footer says where the data is', () => {
     const app = boot();
-    t.includes(openHub(app), 'Saved on this phone only', 'signed out: this phone only');
+    t.includes(openHub(app), 'Saved on this device only', 'signed out: this device only');
     t.excludes(app.html(), 'Data stored on this device only', 'the old wording is gone');
     app.run('syncActive = function () { return true; };');
-    t.includes(openHub(app), 'Saved on this phone and in your cloud account', 'syncing: phone and cloud');
+    t.includes(openHub(app), 'Saved on this device and in your cloud account', 'syncing: phone and cloud');
   });
 };
