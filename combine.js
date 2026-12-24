@@ -397,12 +397,14 @@ function combineMade(cloud) {
 // ---- the jobs as one ------------------------------------------------------------------------------
 // Job-shaped, so the file name, photos and remedial pages work as they do for a job. Item ids
 // carry their job's place: two phones' ids could be the same.
+function _combineTester(g) { return [g.tester.name, g.tester.serial ? 'Serial ' + g.tester.serial : ''].filter(Boolean).join('\n'); }   // V203
 function combineMerge(jobs, o) {
   const items = [], groups = [], dates = [], notes = [];
   jobs.forEach((j, k) => {
     const doc = j.doc, t = (doc.tester && typeof doc.tester === 'object') ? doc.tester : {};
     const s = (v) => _combineTxt(v);
     const tester = { name: [s(t.make), s(t.model)].filter(Boolean).join(' '), calDate: s(t.calDate), calCertNo: s(t.calCertNo), calDue: s(t.calDue) };
+    if (s(t.serial)) tester.serial = s(t.serial);   // V203
     const key = JSON.stringify([j.u, j.who.toLowerCase(), tester]);
     let g = groups.find(x => x.key === key);
     if (!g) { g = { key, who: j.who, tester, items: [], dates: [] }; groups.push(g); }
@@ -484,7 +486,7 @@ function _combineBuild(session, photoData, tail) {
   if (eng) cols.push(['Engineer', g => g.who]);
   cols.push(['Asset numbers', g => long.includes(g) ? 'Listed on the last page' : g.runs.join(', ')]);
   cols.push(['Items', g => String(g.items.length)], ['Tested', g => _combineDates(g.dates[0], g.dates[g.dates.length - 1])]);
-  if (inst) cols.push(['Test instrument', g => g.tester.name]);
+  if (inst) cols.push(['Test instrument', _combineTester]);
   if (cal) cols.push(['Calibration', g => [g.tester.calDate ? 'Calibrated ' + formatDate(g.tester.calDate) : '', g.tester.calDue ? 'Due ' + formatDate(g.tester.calDue) : '',
     g.tester.calCertNo ? 'Cert ' + g.tester.calCertNo : ''].filter(Boolean).join('\n')]);
   title(inst || cal ? (eng ? 'Engineers and test equipment' : 'Test equipment') : (eng ? 'Engineers' : 'Testing'));
@@ -563,7 +565,7 @@ function _combineBuild(session, photoData, tail) {
     doc.addPage(); y = margin + 12;
     title('Asset numbers tested by each engineer'.replace(eng ? '' : ' by each engineer', ''));
     runAutoTable(doc, { startY: y, head: [(eng ? ['Engineer'] : ['Test instrument']).concat('Items', 'Asset numbers')],
-      body: long.map(g => [pdfSafe(eng ? g.who : g.tester.name), String(g.items.length), pdfSafe(g.runs.join(', '))]), margin: { left: margin, right: margin },
+      body: long.map(g => [pdfSafe(eng ? g.who : _combineTester(g)), String(g.items.length), pdfSafe(g.runs.join(', '))]), margin: { left: margin, right: margin },
       styles: { fontSize: 9, cellPadding: 4 }, headStyles: head, columnStyles: { 0: { cellWidth: 110 }, 1: { cellWidth: 40, halign: 'center' } } });
   }
 

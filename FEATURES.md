@@ -40,6 +40,13 @@ to look at, the last 30 days, and the office's Jobs table when it shows the othe
 site has a job under another business and none under the one chosen, Start says so once; Start job carries on. It goes by what the device knows. **Jobs list:** a "For" filter, not
 remembered after a restart. **Colours:** six, given automatically, changed in Settings → Theme & Sound; this device only; never green, red or amber.
 
+## A business's testers (V203)
+- One list per business: make, model, serial number (optional), last calibration, its certificate number, next due, who has it. Settings → Business, or Rules & Setup on a computer. Teams only.
+- The Owner, a Team leader and the Office add, change, hand out and take off; the Owner can start it from testers people had already saved (only of people who work purely for that business). Anyone who tests there taps "I have this one", signal or not: no approval, and it moves off whoever had it.
+- A new job for the business names the one the person has, else their own; Job settings offers the business's first, then their own. A locked job keeps the calibration it was tested with.
+- Due within 30 days or overdue: whoever has it (the banner on Jobs) and those who run the business (the banner, Today). Overdue as a job for the business is started: asked once, never blocked.
+- Every tester, a person's own too, can have a serial number; it prints on certificates and combined ones when filled in. Changes to the list are in History.
+
 ## History: who changed what (V202)
 - For the Owner, a Team leader and the Office of a business with people in it: a History page (the menu on a computer, More on an office phone, the foot of the Business tab on a tester's phone). Newest first, by person or by kind, 40 lines at a time, Open job on a line about one.
 - On each job, for whoever runs its business (a sole trader too): History of this job, on the open cloud job and on Overview.

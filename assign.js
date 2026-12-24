@@ -269,12 +269,18 @@ function _assignSay(w) {
 
 // The same job New job would have made (harness 130c holds the two to the same fields), with
 // the id the office's row gave it. Needs no signal.
-function assignStart(id, first) {
+function assignStart(id, first, cal) {
   const r = assignMine().find(x => x.id === id);
   if (!r) return _assignSay('This job is no longer yours to do.');
   if (_assignNumberBad(first)) return _assignSay('That number is too long.');
   if (typeof planGate === 'function' && !planGate({ businessId: r.o })) return false;
   if (_assignSheet) _assignSheet.close();
+  // V203 (7A): a tester past its calibration date, asked once.
+  const calGap = (cal !== true && typeof testerStartGap === 'function') ? testerStartGap(r.o) : null;
+  if (calGap) {
+    openConfirmSheet({ title: calGap.title, message: calGap.message, confirmLabel: 'Start anyway', cancelLabel: 'Go back', danger: false, onConfirm: () => assignStart(id, first, true) });
+    return false;
+  }
   const refs = jobPlaceRefs(r.o, r.c, r.s), now = new Date().toISOString(), today = todayISO(), def = businessDefault();
   const s = Object.assign({
     id: r.j, name: `Job ${state.sessions.length + 1}`, site: composeSiteSnapshot(r.c, r.s), clientId: refs.clientId, siteId: refs.siteId,
@@ -284,6 +290,7 @@ function assignStart(id, first) {
     given: { id: r.id, v: r.v, o: today, by: r.b, n: r.n, d: r.d },
   });
   if (!def || def.id !== r.o) s.businessId = r.o;
+  if (typeof testerStamp === 'function') testerStamp(s);   // V203
   const kit = typeof kitOf === 'function' ? kitOf(r.o) : null;
   if (kit && r.p) kitPick(kit, r.p);   // the preset asked for, when the business still shares it
   if (typeof kitThaw === 'function') kitThaw();

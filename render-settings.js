@@ -462,6 +462,7 @@ function renderSettingsUser() {
         <p class="muted">The PAT testers you use, and their calibration details. The one marked <strong>In use</strong> is recorded against every new job you start, and its details print on that job's certificate — even if you recalibrate or switch instrument later.</p>
         ${typeof renderInstrumentListHTML === 'function' ? renderInstrumentListHTML() : ''}
       </div>
+      ${typeof testersNoteHTML === 'function' ? testersNoteHTML() : ''}
       ${typeof signSettingsHTML === 'function' ? signSettingsHTML() : ''}
 
       <button class="btn-primary" id="settings-user-save" data-action="settings-user-save" style="margin-top:24px">Save</button>

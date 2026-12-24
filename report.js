@@ -764,6 +764,7 @@ function buildReportDoc(session, photoData) {
   if (rs.showInstrument && reportInstrument) {
     const instr = [reportInstrument.make, reportInstrument.model].filter(Boolean).join(' ').trim();
     if (instr) detailPairs.push(['Test instrument', instr]);
+    if (reportInstrument.serial) detailPairs.push(['Tester serial no.', reportInstrument.serial]);   // V203 (4A): only when filled in
   }
   if (rs.showCalibration && reportInstrument) {
     if (reportInstrument.calDate) detailPairs.push(['Tester calibrated', formatDate(reportInstrument.calDate)]);

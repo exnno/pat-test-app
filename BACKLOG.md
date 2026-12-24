@@ -50,6 +50,18 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V203
+V203 = Shared testers (R109): testers.js, supabase/v203-testers.sql, harness 150, M4033–M4072. **Next: V204, certificate styles with a live sample preview.** Its own short round. Teams is complete with V203.
+
+### V203 residuals (known, accepted)
+- The CSV has no serial number column. The report preview's sample tester has none either.
+- An open job whose tester is taken off the list keeps the details from when it was chosen, not a later calibration.
+- The copy the Owner took and the engineer's own record are separate from then on: a change to one doesn't reach the other. The engineer's own is no longer warned about or offered on that business's jobs.
+- An engineer with an unpaid business of their own beside the firm is counted as working purely for the firm (main business), so the Owner is shown their saved testers.
+- Someone who had a tester and is moved to the Office, or leaves, has none; History names whoever moved them.
+- No check in isolation-test.sql. No photo of a calibration certificate; no history of past calibrations but History's lines.
+- Audit: brief it on _tester_gate, _testers_found (whose records it reads), tester_hold's `ago`, and cert_tester re-made.
+
 ### Next after V202
 V202 = History (R108): history.js, supabase/v202-history.sql, harness 149, M4002–M4032. **Next: V203, shared testers and calibration dates.** Its own short round.
 

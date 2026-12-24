@@ -303,7 +303,7 @@ function _syncLoad() {
       for (const k of Object.keys(rr.freeze)) {
         const f = rr.freeze[k];
         if (!f || typeof f !== 'object' || Array.isArray(f)) continue;
-        const ok = ['make', 'model', 'calDate', 'calCertNo', 'calDue'].every(x => f[x] === undefined || typeof f[x] === 'string');
+        const ok = ['make', 'model', 'serial', 'calDate', 'calCertNo', 'calDue'].every(x => f[x] === undefined || typeof f[x] === 'string');
         if (ok) r.freeze[k] = f;
       }
     }
@@ -3223,8 +3223,9 @@ function _syncRecordDoc(kind, rec) {
   // same as its own projection and a reload is never a change (the 18b rule).
   if (kind === 'instrument') {
     const d = (v) => (typeof normaliseInstrumentDate === 'function') ? normaliseInstrumentDate(v) : t(v);
-    return { id: String(r.id), make: t(r.make), model: t(r.model), calDate: d(r.calDate),
-             calCertNo: t(r.calCertNo), calDue: d(r.calDue) };
+    const sn = t(r.serial).trim();   // V203: absent when blank (rule 36)
+    return Object.assign({ id: String(r.id), make: t(r.make), model: t(r.model), calDate: d(r.calDate),
+             calCertNo: t(r.calCertNo), calDue: d(r.calDue) }, sn ? { serial: sn } : {});
   }
   // Item order is the button order, so it is part of what a preset IS.
   if (kind === 'preset') {
@@ -3273,7 +3274,7 @@ function _syncValidRecord(kind, doc, id) {
   // to apply one. It also keeps the half-filled result of an Add button off the
   // wire: the push skips anything that fails here.
   if (kind === 'instrument') {
-    if (!['make', 'model', 'calDate', 'calCertNo', 'calDue'].every(k => str(doc[k]))) return false;
+    if (!['make', 'model', 'serial', 'calDate', 'calCertNo', 'calDue'].every(k => str(doc[k]))) return false;
     return !!(String(doc.make || '').trim() || String(doc.model || '').trim());
   }
   // A preset is a name and one to nine buttons (saveItemTypesSettings).
@@ -3388,7 +3389,7 @@ function _syncRecordDiffs(kind, local, doc) {
     return out.concat(_syncReportDiffs(L.settings || {}, C.settings || {}, clip));
   }
   const fields = kind === 'instrument'
-    ? [['make', 'Make'], ['model', 'Model'], ['calDate', 'Calibration date'],
+    ? [['make', 'Make'], ['model', 'Model'], ['serial', 'Serial number'], ['calDate', 'Calibration date'],
        ['calCertNo', 'Calibration certificate'], ['calDue', 'Calibration due']]
     : [['name', 'Name'], ['items', 'Buttons']];
   const out = [];

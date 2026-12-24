@@ -118,6 +118,7 @@ function _bugSensitiveTerms() {
     if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); (r.ak || []).forEach(add); });   // V176: the shared lists' names too
     if (typeof kitLoad === 'function') kitLoad().rows.forEach(r => { add(r.n); (r.d.items || r.d.reasons).forEach(add); });   // V177
     if (typeof wordsLoad === 'function') { const w = wordsLoad(); Object.keys(w.orgs).forEach(o => w.orgs[o].rows.forEach(r => { add(r[1]); add(r[2]); })); w.q.forEach(x => add(x.w)); }   // V178
+    if (typeof testersLoad === 'function') testersLoad().rows.forEach(r => { add(r.sn); add(r.hn); add(r.b); add(r.cc); });   // V203
     (state.itemTypes || []).forEach(add);
     (state.sessions || []).forEach(sess => {
       if (!sess) return;

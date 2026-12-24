@@ -1210,6 +1210,13 @@ registerActions({
   'kit-share-go': () => { if (typeof kitShareGo === 'function') kitShareGo(); },
   'kit-share-cancel': () => { if (typeof kitShareClose === 'function') kitShareClose(); },
 
+  // V203: a business's testers (testers.js, optional)
+  'testers-open': (arg) => { if (typeof testersOpen === 'function') unsavedLeave(() => testersOpen(arg), () => testersOpen(arg)); },
+  'tester-take': (arg) => { if (typeof testersHave === 'function') testersHave(arg, true); },
+  'tester-drop': (arg) => { if (typeof testersHave === 'function') testersHave(arg, false); },
+  'tester-edit': (arg) => { if (typeof testerEdit === 'function') testerEdit(arg); },
+  'tester-add': () => { if (typeof testerEdit === 'function') testerEdit(''); },
+  'testers-share': () => { if (typeof testersShare === 'function') testersShare(); },
   // V179: a business's rules (rules.js, optional)
   'rules-open': (arg) => { if (typeof rulesOpen === 'function') unsavedLeave(() => rulesOpen(arg), () => rulesOpen(arg)); },
   'rules-filter': () => { state.showMissingOnly = !state.showMissingOnly; render(); },

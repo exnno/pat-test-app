@@ -1347,7 +1347,8 @@ function validateBeforeSave(opts = {}) {
 // ---------- Actions ----------
 // `without`: asked already, and starting without a client or a site (V179 6A).
 // `other`: asked already about the same site under another business (V197 6A).
-function createSession(without, other) {
+// `cal`: asked already about a tester past its calibration date (V203 7A).
+function createSession(without, other, cal) {
   if (typeof businessNewJobAsk === 'function' && businessNewJobAsk()) {   // V197 (5A)
     state.newFormError = NF_BIZ_ASK;
     render();
@@ -1386,7 +1387,7 @@ function createSession(without, other) {
       title: `No ${placeGap.what} yet`,
       message: `${placeGap.business} asks for a client and a site on every job. You can add it later in Job settings.`,
       confirmLabel: 'Start without', cancelLabel: 'Go back', danger: false,
-      onConfirm: () => createSession(true),
+      onConfirm: () => createSession(true, other, cal),
     });
     return;
   }
@@ -1399,8 +1400,14 @@ function createSession(without, other) {
       title: 'Right business?',
       message: `You already have ${same.site} under ${nameOf(same.org)}. This job will be for ${nameOf(forId)}.`,
       confirmLabel: 'Start job', cancelLabel: 'Go back', danger: false,
-      onConfirm: () => createSession(without, true),
+      onConfirm: () => createSession(without, true, cal),
     });
+    return;
+  }
+  // V203 (7A): asked once, never in the way.
+  const calGap = (cal !== true && typeof testerStartGap === 'function') ? testerStartGap(forId) : null;
+  if (calGap) {
+    openConfirmSheet({ title: calGap.title, message: calGap.message, confirmLabel: 'Start anyway', cancelLabel: 'Go back', danger: false, onConfirm: () => createSession(without, other, true) });
     return;
   }
 
@@ -1455,6 +1462,7 @@ function createSession(without, other) {
   // changes: no businessId = the default business, as before.
   const biz = (typeof businessNewJobPick === 'function') ? businessNewJobPick(state.newForm.businessId) : '';
   if (biz) s.businessId = biz;
+  if (typeof testerStamp === 'function') testerStamp(s);   // V203 (5A): the business's tester this person has
   if (placeGap) s.miss = 'k';   // V179: marked until it has both
   state.sessions.unshift(s);
   state.activeId = s.id;
@@ -4073,6 +4081,7 @@ function moveItemsToNewJob() {
   if (sess.instrumentSnapshot && job.instrumentId === String(sess.instrumentId || '')) {
     job.instrumentSnapshot = JSON.parse(JSON.stringify(sess.instrumentSnapshot));
   }
+  if (typeof testerSnap === 'function') testerSnap(job);   // V203
   // Retest tracking and interval carry; the contact status starts fresh.
   // V191: …only where reminders go by the job; a site's own tick isn't put back by a copy.
   if (sess.retestTrack && retestsByJob()) { job.retestTrack = true; job.retestMonths = sess.retestMonths; job.retestContact = null; }
@@ -4741,6 +4750,7 @@ function _dupJobBuild(m, src, jobId, items) {
   if (src.instrumentSnapshot && job.instrumentId === String(src.instrumentId || '')) {
     job.instrumentSnapshot = JSON.parse(JSON.stringify(src.instrumentSnapshot));
   }
+  if (typeof testerSnap === 'function') testerSnap(job);   // V203
   if (src.retestTrack && retestsByJob()) { job.retestTrack = true;   // V191: as above
     job.retestMonths = src.retestMonths; job.retestContact = null; }
   normaliseSessionRetest(job);
@@ -4866,6 +4876,7 @@ function saveSessionEdits() {
   if (newInstId !== String(sess.instrumentId || '')) {
     sess.instrumentId = newInstId;
     delete sess.instrumentSnapshot;
+    if (typeof testerSnap === 'function') testerSnap(sess);   // V203: a business's leaves its copy
   }
   // V170 (6A): on the change to locked, the tester as it is now goes into the job —
   // after the stamp, so a job locked with a new tester picked copies THAT one.

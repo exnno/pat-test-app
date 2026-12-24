@@ -523,6 +523,7 @@ function businessRead(c, uid) {
       if (ok && typeof kitKeep === 'function') kitKeep();         // V177: and its shared setup
       if (ok && typeof wordsKeep === 'function') wordsKeep();     // V178: and its shared descriptions
       if (ok && typeof rulesKeep === 'function') rulesKeep();     // V179: and its rules
+      if (ok && typeof testersKeep === 'function') testersKeep(); // V203: and its testers
       // V150: the moves too — on their own, so a project without the V150 SQL
       // (or a failed read) never stops the list. V155: and the invites to me.
       return businessMovesRead(c, uid).then(() => ok, () => ok)
@@ -537,6 +538,7 @@ function businessRead(c, uid) {
         .then(() => (typeof kitRead === 'function' ? kitRead(c, uid).then(() => ok, () => ok) : ok))   // V177: the shared setup
         .then(() => (typeof wordsRead === 'function' ? wordsRead(c, uid).then(() => ok, () => ok) : ok))   // V178: the shared descriptions
         .then(() => (typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok))   // V179: the rules
+        .then(() => (typeof testersRead === 'function' ? testersRead(c, uid).then(() => ok, () => ok) : ok))   // V203: the testers
         .then(() => (typeof signRead === 'function' ? signRead(c, uid).then(() => ok, () => ok) : ok))   // V182: who signs
         .then(() => (typeof assignRead === 'function' ? assignRead(c, uid).then(() => ok, () => ok) : ok))   // V185: jobs given to me (after the presets they may name)
         .then(() => (typeof retestsDaily === 'function' ? retestsDaily().then(() => ok, () => ok) : ok));   // V191: marks waiting; the Retests list, once a day
@@ -564,6 +566,7 @@ function businessMaybeRead(c, uid) {
     // V176: places and notes added with no signal go with the first run that has one.
     const places = (typeof placesOwed === 'function' && placesOwed()) ? placesSend(c, uid) : Promise.resolve(false);
     return places.then((sent) => ((typeof wordsOwed === 'function' && wordsOwed()) ? wordsSend(c, uid) : sent))   // V178: and new descriptions
+      .then((sent) => ((typeof testersOwed === 'function' && testersOwed()) ? testersSend(c, uid) : sent))   // V203: who has which tester
       .then((sent) => ((typeof retestsOwed === 'function' && retestsOwed()) ? retestsSend() : sent));   // V191: and retest marks
   }
   return businessRead(c, uid).catch((e) => {
@@ -686,6 +689,7 @@ function renderCloudBusiness() {
         ${typeof placesBizHTML === 'function' ? placesBizHTML(x, i) : ''}
         ${typeof kitBizHTML === 'function' ? kitBizHTML(x, i) : ''}
         ${typeof wordsBizHTML === 'function' ? wordsBizHTML(x, i) : ''}
+        ${typeof testersBizHTML === 'function' ? testersBizHTML(x, i) : ''}
         ${typeof rulesBizHTML === 'function' ? rulesBizHTML(x, i) : ''}
         ${x.role !== 'owner' ? `<button class="link-btn biz-leave" id="biz-leave-${i}" data-action="biz-leave" data-arg="${escapeHTML(x.id)}" style="margin-top:10px">Leave ${escapeHTML(businessLabel(x))}</button>` : ''}
       </div>`;
@@ -1282,6 +1286,8 @@ function businessTeamError(err) {
   }
   const given = (typeof assignErrorWords === 'function') ? assignErrorWords(t) : '';   // V185
   if (given) return given;
+  const tst = (typeof testersErrorWords === 'function') ? testersErrorWords(t) : '';   // V203
+  if (tst) return tst;
   const rule = (typeof rulesErrorWords === 'function') ? rulesErrorWords(t) : '';   // V179
   if (rule) return rule;
   const word = (typeof wordsErrorWords === 'function') ? wordsErrorWords(t) : '';   // V178

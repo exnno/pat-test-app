@@ -1,4 +1,4 @@
-# PATGo — Code Map (V202)
+# PATGo — Code Map (V203)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2435,6 +2435,15 @@ waits for "the Jobs list" to be quiet (boot.js update, business.js lines, plan.j
 - `jobsBanners()` (render-core.js) = the lines above the jobs, shared by renderSessions and this page.
 - The phone's button: `todayLineHTML` in render-review.js `renderCloudPagesHTML` (with it, the Cloud tab's page links are one row of icons, V199).
 Harness 138. CSS: the V193 block.
+
+### testers.js (~480 ln) — a business's testers — NEW V203 — OPTIONAL SUBSYSTEM (business.js; instruments.js)
+- R109. View 'businessTesters' (render-core.js, with the other business pages); ways in: Settings → Business (testersBizHTML), Engineer & Tester (testersNoteHTML), Rules & Setup's tab (office.js), Today, the calibration banner.
+- A business's tester has the SAME shape and lives in the SAME field as the person's own: sess.instrumentId. ⚠ Anything that finds a job's tester goes through instrumentForSession; never findInstrument alone. ⚠ Whatever sets instrumentId calls testerStamp (a job just made) or testerSnap (an id already chosen), so the job keeps its copy.
+- instrumentInUse(sess) = the business's one this person has, else activeInstrument(). The three pickers share instrumentOptionsHTML (instruments.js).
+- `q` = "I have this one" said with no signal, laid over by testersOf; sent as seconds ago, never the phone's clock. Sent by businessRead / businessMaybeRead.
+- ⚠ `serial` on any tester is ABSENT when blank (makeInstrument, instrumentSnapshotOf, _syncRecordDoc): or every tester would be sent again.
+- SQL: supabase/v203-testers.sql. cert_tester (V171.1) is re-made there. Its history trigger is `tester_history`, not history_*: V202's checks count those. A new kind of line: historyWords and 150g.
+Harness 150. CSS: the V203 block.
 
 ### history.js (~330 ln) — History: who changed what — NEW V202 — OPTIONAL SUBSYSTEM (needs office.js for the page; business.js)
 - The page (view 'history'; historyMay = runs a business with people) and one job's sheet (historyJobMay = runs its business, a business of one too). Look only; memory only.

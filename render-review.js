@@ -431,12 +431,10 @@ function renderMoveJobSheet(sess) {
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
   const siteOpts = names.sites
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
-  const insts = (typeof instrumentList === 'function') ? instrumentList() : [];
-  const tester = insts.length ? `
+  const tester = instrumentChoicesAny(activeSession()) ? `
             <label class="label" for="move-job-tester">Tester</label>
             <select class="input" id="move-job-tester" data-change-action="move-job-field" data-arg="instrumentId">
-              <option value=""${m.instrumentId ? '' : ' selected'}>The tester in use</option>
-              ${insts.map(i => `<option value="${escapeHTML(String(i.id))}"${String(i.id) === String(m.instrumentId) ? ' selected' : ''}>${escapeHTML(instrumentDisplayName(i))}</option>`).join('')}
+              ${instrumentOptionsHTML(activeSession(), m.instrumentId, 'The tester in use')}
             </select>` : '';
   const field = (id, key, label, extra) => `
             <label class="label" for="${id}">${label}</label>
@@ -919,12 +917,10 @@ function renderDupJobSheet(sess) {
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
   const siteOpts = names.sites
     .map(x => `<option value="${escapeHTML(x)}"></option>`).join('');
-  const insts = (typeof instrumentList === 'function') ? instrumentList() : [];
-  const tester = insts.length ? `
+  const tester = instrumentChoicesAny(activeSession()) ? `
             <label class="label" for="dup-job-tester">Tester</label>
             <select class="input" id="dup-job-tester" data-change-action="dup-job-field" data-arg="instrumentId">
-              <option value=""${m.instrumentId ? '' : ' selected'}>The tester in use</option>
-              ${insts.map(i => `<option value="${escapeHTML(String(i.id))}"${String(i.id) === String(m.instrumentId) ? ' selected' : ''}>${escapeHTML(instrumentDisplayName(i))}</option>`).join('')}
+              ${instrumentOptionsHTML(activeSession(), m.instrumentId, 'The tester in use')}
             </select>` : '';
   const field = (id, key, label, extra) => `
             <label class="label" for="${id}">${label}</label>

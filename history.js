@@ -31,6 +31,8 @@ const HISTORY_CERT_WORDS = { enabled: 'PDF reports', companyName: 'Company name'
   showPhotos: 'Show photos', showRemedial: 'Remedial work', remedialActionOn: 'Remedial wording', remedialActionText: 'Remedial wording', declaration: 'Declaration', declarationText: 'Declaration wording', signature: 'Signature', signaturePosition: 'Signature position',
   headerColor: 'Heading colour', accentColor: 'Second colour', certEnabled: 'Certificate numbers', certPrefix: 'Number prefix', certPadding: 'Number length', reportFilenamePattern: 'File name', signBy: 'Signed by' };
 
+const HISTORY_TESTER_WORDS = { make: 'Manufacturer', model: 'Model', serial: 'Serial number', calDate: 'Last calibrated', calCertNo: 'Calibration certificate', calDue: 'Calibration due' };   // V203
+
 let _history = null;   // { uid, org, who, g, x: { key, rows, more, people, at, busy, error, open } }
 
 function _historyState() {
@@ -188,10 +190,18 @@ function historyWords(r) {
     case 'place_gone': return { say: `removed a ${d.s === 'client' ? 'client' : 'site'} from the list`, on: d.c ? `${w}, ${_historyText(d.c, 120)}` : w, lines: [] };
     case 'merged': return { say: `merged two ${d.s === 'client' ? 'clients' : 'sites'}`, on: d.c ? `${w}, ${_historyText(d.c, 120)}` : w, lines: [`${_historyText(d.x, 250)} is now part of ${w}.`] };
     case 'rules': return some('changed the business’s rules', _historySetLines(d, HISTORY_RULE_WORDS));
+    case 'tester_new': return { say: 'added a tester', on: _historyTester(d), lines: d.y ? [`${_historyText(d.y, 80)} has it.`] : [] };   // V203
+    case 'tester_gone': return { say: 'took a tester off the list', on: _historyTester(d), lines: [] };
+    case 'tester': return { say: 'changed a tester', on: _historyTester(d), lines: (Array.isArray(d.ch) ? d.ch : []).filter(e => e && typeof e === 'object').map((e) => {
+      const f = _historyText(e.f, 20), v = (x) => { const t = _historyText(x, 120); return !t ? '(blank)' : /^cal(Date|Due)$/.test(f) ? formatDate(t) : `‘${t}’`; };
+      return `${HISTORY_TESTER_WORDS[f] || f}: ${v(e.x)} → ${v(e.y)}`; }) };
+    case 'tester_held': return { say: d.u && d.u === r.b ? 'took a tester' : d.y ? `gave ${_historyText(d.y, 80)} a tester` : 'marked a tester as with nobody', on: _historyTester(d), lines: d.x ? [`${_historyText(d.x, 80)} had it before.`] : [] };
     case 'certset': return some('changed the certificate settings', _historySetLines(d, HISTORY_CERT_WORDS));
   }
   return some('changed something this version of PATGo doesn’t know about');
 }
+// V203: a tester, by name and serial number.
+function _historyTester(d) { const sn = _historyText(d.sn, 60); return (_historyText(d.w, 170) || 'A tester') + (sn ? ` (${sn})` : ''); }
 function _historyWho(r) { return r.b && r.b === _historyState().uid ? 'You' : (r.w || (r.b ? 'Someone' : 'PATGo')); }
 
 // ---- drawing ---------------------------------------------------------------------------------------------------

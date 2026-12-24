@@ -244,6 +244,7 @@ function settingsBackNav() {
   if (state.view === 'businessKit' && typeof kitBack === 'function') { kitBack(); return; }   // V177
   if (state.view === 'businessWords' && typeof wordsBack === 'function') { wordsBack(); return; }   // V178
   if (state.view === 'businessRules' && typeof rulesBack === 'function') { rulesBack(); return; }   // V179
+  if (state.view === 'businessTesters' && typeof testersBack === 'function') { testersBack(); return; }   // V203
   if (state.view === 'settingsCategory') {
     state.settingsCategory = null;
     setView('settings');

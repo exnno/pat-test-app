@@ -259,7 +259,7 @@ const OFFICE_MENU = [
 ];
 const OFFICE_VIEW_KEYS = { plannedJobs: 'planned', retests: 'retests', retestReminders: 'retests', certificates: 'certs',
   recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', people: 'people', history: 'history',   // V198: the business's own details are Settings'
-  businessRules: 'rules', businessKit: 'rules', businessWords: 'rules', reports: 'testing' };
+  businessRules: 'rules', businessKit: 'rules', businessWords: 'rules', businessTesters: 'rules', reports: 'testing' };
 function officeAt() {
   if (state.view === 'today') return 'today';
   if (state.view === 'officeMore') return 'more';
@@ -422,6 +422,7 @@ function _officeSetup() {
   if (kit && wide) { part('qp', 'Quick Pick'); part('fails', 'Fail reasons'); } else if (kit) out.push(['kit', 'Quick Pick, fail reasons and Multi Pick', 'businessKit', () => kitOpen(org)]);
   if (typeof wordsOpen === 'function' && wordsBusinesses().some(b => b.id === org)) out.push(['words', 'Descriptions', 'businessWords', () => wordsOpen(org)]);
   if (kit && wide) part('multi', 'Multi Pick');
+  if (typeof testersOpen === 'function' && testersBusinesses().some(b => b.id === org)) out.push(['testers', 'Testers', 'businessTesters', () => testersOpen(org)]);   // V203
   if (wide && officeCertMine(org)) for (const [k, words, view] of [['cert', 'Certificates', 'settingsReport'], ['content', 'Certificate content', 'settingsReportContent']]) out.push([k, words, view, () => { _officeState().cert = true; state.settingsCategory = null; setView(view); }]);
   if (rules && wide && typeof simpleRulesHTML === 'function') out.push(['screens', 'Engineer screens', 'businessRules', () => rulesOpen(org, 'screens')]);
   return out;
@@ -438,7 +439,7 @@ function officeSetupCert() { return OFFICE_CERT_VIEWS.indexOf(state.view) !== -1
 function officeSetupAt() {
   if (state.view === 'businessRules') return rulesPart() === 'screens' ? 'screens' : 'rules';
   if (state.view === 'businessKit') return officeWide() ? kitPart() : 'kit';
-  return { businessWords: 'words', settingsReport: 'cert', settingsReportContent: 'content' }[state.view] || '';
+  return { businessWords: 'words', businessTesters: 'testers', settingsReport: 'cert', settingsReportContent: 'content' }[state.view] || '';
 }
 // The heading the pages of Rules and setup share where there is room (render-settings.js
 // renderSettingsSubHeader). `sub`: words of the page's own.

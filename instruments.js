@@ -91,15 +91,16 @@ function normaliseInstrumentDate(v) {
 // malformed record can never reach the rest of the app.
 function makeInstrument(fields) {
   const f = fields || {};
+  const serial = typeof f.serial === 'string' ? f.serial.trim() : '';   // V203: absent when blank, so an older record hashes as it did (rule 36)
   const id = (typeof f.id === 'string' && f.id) ? f.id : _instrumentUid();
-  return {
+  return Object.assign({
     id: id,
     make: typeof f.make === 'string' ? f.make.trim() : '',
     model: typeof f.model === 'string' ? f.model.trim() : '',
     calDate: normaliseInstrumentDate(f.calDate),
     calCertNo: typeof f.calCertNo === 'string' ? f.calCertNo.trim() : '',
     calDue: normaliseInstrumentDate(f.calDue)
-  };
+  }, serial ? { serial } : {});
 }
 
 // `uid` is a const arrow in session.js, which loads AFTER this file. It resolves
@@ -114,13 +115,18 @@ function _instrumentUid() {
 
 function instrumentHasData(inst) {
   if (!inst) return false;
-  return !!(inst.make || inst.model || inst.calDate || inst.calCertNo || inst.calDue);
+  return !!(inst.make || inst.model || inst.serial || inst.calDate || inst.calCertNo || inst.calDue);
 }
 
 function instrumentDisplayName(inst) {
   if (!inst) return '';
   const n = [inst.make, inst.model].filter(Boolean).join(' ').trim();
   return n || 'Unnamed instrument';
+}
+
+// V203: with its serial number, where two the same must be told apart.
+function instrumentLongName(inst) {
+  return instrumentDisplayName(inst) + (inst && inst.serial ? ` (${inst.serial})` : '');
 }
 
 function instrumentList() {
@@ -158,10 +164,16 @@ function instrumentForSession(sess) {
   if (sess && sess.instrumentId) {
     const stamped = findInstrument(sess.instrumentId);
     if (stamped) return stamped;
+    const shared = (typeof testerFind === 'function') ? testerFind(sess.instrumentId) : null;   // V203: one of the business's
+    if (shared) return shared;
     const snap = sess.instrumentSnapshot;
     if (snap && typeof snap === 'object') return snap;
   }
-  return activeInstrument();
+  return instrumentInUse(sess);
+}
+// "Whichever I'm using now": the business's tester this person has, for its jobs (V203), else their own.
+function instrumentInUse(sess) {
+  return (typeof testerForJob === 'function' ? testerForJob(sess) : null) || activeInstrument();
 }
 
 // Convenience for the two report/CSV call sites: the combined make+model string.
@@ -214,15 +226,18 @@ function _calFlagSortKey(f) {
 function worstCalibrationStatus() {
   const flagged = [];
   instrumentList().forEach(inst => {
+    if (typeof testerCovers === 'function' && testerCovers(inst.id)) return;   // V203: the business has it on its list, warned about below
     const st = calibrationStatusFor(inst);
     if (st && (st.status === 'overdue' || st.status === 'soon')) flagged.push({ inst, st });
   });
+  if (typeof testersFlagged === 'function') flagged.push(...testersFlagged());   // V203 (6A)
   if (!flagged.length) return null;
   flagged.sort((a, b) => _calFlagSortKey(a) - _calFlagSortKey(b));
   const top = flagged[0];
   return {
     inst: top.inst,
-    name: instrumentDisplayName(top.inst),
+    name: top.name || instrumentDisplayName(top.inst),
+    org: top.org || '',   // V203: whose list it is on
     status: top.st.status,
     days: top.st.days,
     others: flagged.length - 1
@@ -255,6 +270,7 @@ function adoptMirrorIntoInstruments() {
   });
   const inst = activeInstrument();
   if (inst) {
+    if (inst.make !== incoming.make || inst.model !== incoming.model) delete inst.serial;   // V203: another tester, not that one's number
     inst.make = incoming.make;
     inst.model = incoming.model;
     inst.calDate = incoming.calDate;
@@ -370,13 +386,13 @@ function pruneBlankInstruments() {
 // in for an instrument that no longer exists (tier 2 of instrumentForSession).
 function instrumentSnapshotOf(inst) {
   const i = inst || {};
-  return {
+  return Object.assign({
     make: typeof i.make === 'string' ? i.make : '',
     model: typeof i.model === 'string' ? i.model : '',
     calDate: typeof i.calDate === 'string' ? i.calDate : '',
     calCertNo: typeof i.calCertNo === 'string' ? i.calCertNo : '',
     calDue: typeof i.calDue === 'string' ? i.calDue : ''
-  };
+  }, typeof i.serial === 'string' && i.serial ? { serial: i.serial } : {});   // V203
 }
 
 // Writes the frozen copy onto every job stamped with `id` that has none yet.
@@ -404,8 +420,8 @@ function instrumentSnapshotOf(inst) {
 function testerFreeze(sess, when) {
   if (!sess) return false;
   let inst = null;
-  if (sess.instrumentId) inst = findInstrument(sess.instrumentId) || sess.instrumentSnapshot || null;
-  else inst = activeInstrument();
+  if (sess.instrumentId) inst = findInstrument(sess.instrumentId) || (typeof testerFind === 'function' && testerFind(sess.instrumentId)) || sess.instrumentSnapshot || null;
+  else inst = instrumentInUse(sess);
   if (!inst) return false;
   sess.tester = Object.assign(instrumentSnapshotOf(inst), { at: String(when || new Date().toISOString()) });
   return true;
@@ -470,6 +486,7 @@ function saveInstrumentFromEditor() {
   const g = id => document.getElementById(id);
   const $make = g('inst-make');
   const $model = g('inst-model');
+  const $serial = g('inst-serial');
   const $cd = g('inst-cal-date');
   const $cc = g('inst-cal-cert');
   const $cdu = g('inst-cal-due');
@@ -485,6 +502,7 @@ function saveInstrumentFromEditor() {
   }
   inst.make = make;
   inst.model = model;
+  if ($serial) { const sn = $serial.value.trim(); if (sn) inst.serial = sn; else delete inst.serial; }   // V203 (4A)
   // ⚠ Empty strings are written deliberately — that is what makes a calibration
   // date CLEARABLE (see the Clear links in the editor). Before v66 the fields
   // were <input type="date"> with no clear affordance, so a date entered once
@@ -578,13 +596,14 @@ function renderInstrumentListHTML() {
       ? `Calibration due ${escapeHTML(formatDate(inst.calDue))}`
       : 'No calibration date saved';
     const used = instrumentUseCount(inst.id);
+    const serialLine = inst.serial ? `<span class="instrument-head-sub">Serial number ${escapeHTML(inst.serial)}</span>` : '';   // V203
     const usedLine = used ? ` · on ${used} job${used === 1 ? '' : 's'}` : '';
     return `
       <div class="instrument-card${isActive ? ' active' : ''}">
         <button class="instrument-head" data-action="instrument-open" data-arg="${escapeHTML(inst.id)}">
           <span class="instrument-head-text">
             <span class="instrument-head-name">${escapeHTML(instrumentDisplayName(inst))}${isActive ? ' <span class="instrument-badge">In use</span>' : ''}</span>
-            <span class="instrument-head-sub">${sub}${usedLine}${chip}</span>
+            ${serialLine}<span class="instrument-head-sub">${sub}${usedLine}${chip}</span>
           </span>
           <span class="instrument-head-chevron">${icon('chevron-right')}</span>
         </button>
@@ -635,6 +654,10 @@ function renderSettingsInstrument() {
 
         <label class="label">Model</label>
         <input aria-label="Model" class="input" id="inst-model" value="${escapeHTML(inst.model)}" placeholder="e.g. PAT250, Apollo 600, KT77">
+
+        <label class="label">Serial number (optional)</label>
+        <input aria-label="Serial number" class="input" id="inst-serial" value="${escapeHTML(inst.serial || '')}" maxlength="60" autocomplete="off" autocapitalize="characters">
+        <p class="muted" style="margin:6px 0 0;font-size:0.75rem">Prints on certificates when it’s filled in.</p>
       </div>
 
       <div class="settings-section">
@@ -665,25 +688,35 @@ function renderSettingsInstrument() {
   `;
 }
 
+// V203 (5A): the testers a job may name: its business's first, then the person's own (less
+// any the business has a copy of). One list for the three pickers.
+function instrumentChoicesAny(sess) {
+  return instrumentList().length > 0 || (typeof testersForPicker === 'function' && !!testersForPicker(sess));
+}
+function instrumentOptionsHTML(sess, current, blank) {
+  const cur = String(current || ''), shared = (typeof testersForPicker === 'function') ? testersForPicker(sess) : null;
+  const opt = (i, more) => `<option value="${escapeHTML(String(i.id))}"${String(i.id) === cur ? ' selected' : ''}>${escapeHTML(instrumentLongName(i) + (more || ''))}</option>`;
+  const own = instrumentList().filter(i => !shared || i.id === cur || !testerCovers(i.id, shared.org));
+  const first = `<option value=""${cur ? '' : ' selected'}>${blank}</option>`;
+  if (!shared) return first + own.map(i => opt(i)).join('');
+  return first + `<optgroup label="${escapeHTML(shared.name)}">${shared.list.map(i => opt(i, i.mine ? ', with you' : '')).join('')}</optgroup>`
+    + (own.length ? `<optgroup label="Your own">${own.map(i => opt(i)).join('')}</optgroup>` : '');
+}
+
 // The per-session picker on the Edit Session screen (decision 2A — stamped at
 // creation, changeable afterwards). Renders nothing at all when the user has no
 // instruments, so it never appears for someone who doesn't record one.
 function renderEditSessionInstrumentBlock() {
-  const list = instrumentList();
-  if (!list.length) return '';
   const sess = activeSession();
-  if (!sess) return '';
+  if (!sess || !instrumentChoicesAny(sess)) return '';
 
   const current = String(state.editForm.instrumentId || '');
-  let opts = `<option value=""${current ? '' : ' selected'}>Whichever I'm using now</option>`;
-  opts += list.map(inst =>
-    `<option value="${escapeHTML(inst.id)}"${inst.id === current ? ' selected' : ''}>${escapeHTML(instrumentDisplayName(inst))}</option>`
-  ).join('');
+  let opts = instrumentOptionsHTML(sess, current, "Whichever I'm using now");
 
   // A job stamped with an instrument that has since been deleted keeps its
   // frozen snapshot. Offer it as a selectable option so simply saving the screen
   // can't silently discard the record.
-  if (current && !findInstrument(current)) {
+  if (current && !findInstrument(current) && !(typeof testerFind === 'function' && testerFind(current))) {
     const snap = sess.instrumentSnapshot;
     const label = snap ? instrumentDisplayName(snap) : 'Previous instrument';
     opts += `<option value="${escapeHTML(current)}" selected>${escapeHTML(label)} (removed)</option>`;

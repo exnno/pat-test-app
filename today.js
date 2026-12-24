@@ -168,6 +168,7 @@ function todayModel(org) {
     const mine = (f) => (typeof f === 'function') ? f().filter(w => w.org === org).length : 0;
     add(mine(typeof businessDelDecide === 'function' && businessDelDecide), 'delete request to approve', 'delete requests to approve', 'Look', 'Look', 'people');
     add(mine(typeof businessWaiting === 'function' && businessWaiting), 'job move to approve', 'job moves to approve', 'Look', 'Look', 'people');
+    add(typeof testersDue === 'function' ? testersDue(org) : 0, 'tester due calibration', 'testers due calibration', 'Look', 'Look', 'testers');   // V203 (6A)
     add(plans.filter(r => !r.u).length, 'planned job with nobody on it', 'planned jobs with nobody on them', 'Choose', 'Choose', 'planned');
     add(plans.filter(r => r.u && r.d && r.d < day).length, 'planned job past its date, not started', 'planned jobs past their date, not started', 'Open', 'Open', 'planned');
   }
@@ -313,6 +314,7 @@ function todayWait(go) {
     setView('sessions');
     cloudJobsLoad(false);
   } else if (go === 'people') { if (typeof peopleMay === 'function' && peopleMay(org)) peopleOpen(org); else { state.settingsCategory = null; setView('cloudBusiness'); } }   // V198
+  else if (go === 'testers' && typeof testersOpen === 'function') testersOpen(org);   // V203
   else if (go === 'planned' && typeof assignOpen === 'function') { assignOpen(); if (!officeLevel()) assignScopeSet(org); }
   else if (go === 'retests' && typeof retestsOpen === 'function') { retestsOpen(''); if (!officeLevel()) retestsOrgSet(org); retestsFilter('overdue'); }
 }

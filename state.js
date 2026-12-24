@@ -73,6 +73,9 @@ let state = {
   // V179: a business's rules (rules.js) — org: whose page is open; from: the screen it was
   // opened from; busy: a change on its way. Never stored.
   rulesUI: { org: '', from: '', busy: false },
+  // V203: a business's testers (testers.js) — org: whose page is open; from: the screen it was
+  // opened from; error: why it couldn't be read. Never stored.
+  testersUI: { org: '', from: '', error: '' },
   showMissingOnly: false,   // V179: the Overview's "only these items"
   failGapReason: null,      // V179: the reason picked, while the fail sheet asks for the rest
   readingsCopy: false,      // V179: the readings sheet is Copy last's

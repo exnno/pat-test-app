@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V202: rolled forward — V202 on top, V199 dropped. -->
+      <!-- v8: rolling 3-version changelog. V203: rolled forward — V203 on top, V200 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V203</strong> &middot; December 2026</p>
+        <p class="muted">Shared testers. A business can keep one list of the testers it owns, with each one&rsquo;s calibration and who has it, in Settings &rarr; Business (Rules &amp; Setup on a computer). The Owner, a Team leader and the Office add, change and hand them out, and the Owner can start the list from testers people have already saved. An engineer taps &ldquo;I have this one&rdquo;, with or without a signal: new jobs for the business then name it, and it moves off whoever had it. Your own testers still work, and Job settings offers both. Whoever has a tester, and the people who run the business, are warned 30 days before calibration is due; if it has passed, PATGo asks once when a job is started and never stops you. Locked jobs keep the calibration they were tested with. Every tester, yours included, can have a serial number, which prints on certificates when it&rsquo;s filled in.</p>
 
         <p><strong>V202</strong> &middot; December 2026</p>
         <p class="muted">History: who changed what. For the Owner, a Team leader and the Office, a History page (in the menu on a computer, at the bottom of the Business tab on a phone) lists every change, newest first, by person or by kind: jobs corrected, reopened, moved or deleted, certificates made, people joining, leaving or changing role, clients and sites renamed or removed, and changes to the rules and certificate settings. When a locked job is reopened and locked again, it says who did it and what was different. Each job has its own history too, including for sole traders. Testing a job isn&rsquo;t listed. It is kept for 7 years and nobody can change it; most of it starts from this version.</p>
 
         <p><strong>V201</strong> &middot; December 2026</p>
         <p class="muted">Overview, New job and Job settings fill a tablet or a computer. With the screen wider than it is tall, Overview has the items on the left, with their notes (and readings, when the job records them), and everything about the job on the right; New job and Job settings are in two columns. Held upright, each is one bigger column. Save stays in view in Job settings. Fill the screen, in Settings &rarr; Theme &amp; Sound, switches these off along with the testing screen. Phones haven&rsquo;t changed. A computer now opens on Today for anyone who runs a business, not on the last job left unlocked.</p>
-
-        <p><strong>V200</strong> &middot; December 2026</p>
-        <p class="muted">Jobs that don&rsquo;t need a certificate. Edit a client in Settings &rarr; Clients and switch on No certificates, or choose Not needed for one site: it covers every job there, old ones too. A site can say Needed when its client doesn&rsquo;t need them, and a single job can go its own way with Needs a certificate in its Job settings. The Owner, a Team leader or the Office can also change a locked job from the Business tab; an engineer can change their own until it&rsquo;s locked. These jobs say No certificate needed, and are left out of Needs certificate and the count on Today. You can still make a certificate for one if a customer asks. On a phone, a locked job that does need one now says Needs certificate instead of Locked.</p>
 
       </div>
 
