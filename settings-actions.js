@@ -2933,7 +2933,7 @@ function _cloudLookBinGo(look, own) {
       showToast('Deleted — it’s in Recently Deleted for 30 days');
       binCountLoad(true);
       if (typeof businessDelRefresh === 'function') businessDelRefresh();   // V173: a request it answered
-      if (state.view === 'sessions' || state.view === 'people') render();   // V198: a person's job
+      if (state.view === 'sessions' || state.view === 'people' || state.view === 'history') render();   // V198: a person's job
       return true;
     }
     let msg;
@@ -2991,7 +2991,7 @@ function cloudLookBring() {
   if (look.from === 'drift' && !state.cloudJobs) _cloudReset();
   // V166: from Cloud Storage, back to the Jobs screen first — Back from the job
   // then lands on the Jobs list, as it does from the Cloud tab.
-  if (look.from === 'store' || look.from === 'people') {   // V198: and from a person
+  if (look.from === 'store' || look.from === 'people' || look.from === 'history') {   // V198: and from a person; V202: from History
     if (!state.cloudJobs) _cloudReset();
     state.jobsTab = 'cloud';
     setView('sessions');

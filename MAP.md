@@ -1,4 +1,4 @@
-# PATGo — Code Map (V201)
+# PATGo — Code Map (V202)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -386,7 +386,7 @@ DATA-ONLY file needs a CONSTANT probe instead — top-level `const` never attach
 to `window`, so the `requiredFns` loop cannot see it whatever name you use.
 Harness 09e/09f/09k/09l and mutations M54/M55/M64/M65 hold all of this.
 ⚠ EXCEPT an optional subsystem (rule 6): `photos.js`, `scanner.js`,
-`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198) are deliberately NOT probed — a probe would make a
+`bugreport.js`, `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are deliberately NOT probed — a probe would make a
 missing optional file block boot, which is the opposite of the rule.
 
 ---
@@ -2435,6 +2435,13 @@ waits for "the Jobs list" to be quiet (boot.js update, business.js lines, plan.j
 - `jobsBanners()` (render-core.js) = the lines above the jobs, shared by renderSessions and this page.
 - The phone's button: `todayLineHTML` in render-review.js `renderCloudPagesHTML` (with it, the Cloud tab's page links are one row of icons, V199).
 Harness 138. CSS: the V193 block.
+
+### history.js (~330 ln) — History: who changed what — NEW V202 — OPTIONAL SUBSYSTEM (needs office.js for the page; business.js)
+- The page (view 'history'; historyMay = runs a business with people) and one job's sheet (historyJobMay = runs its business, a business of one too). Look only; memory only.
+- Every line is written by the cloud's triggers (supabase/v202-history.sql). ⚠ A new kind of line: the SQL's `k`, historyWords' case, and 149c's list. ⚠ A new certificate setting: a name in HISTORY_CERT_WORDS (149c fails without). A new rule: HISTORY_RULE_WORDS.
+- ⚠ What counts as a change to a job is _history_slim (SQL): a new thing a certificate prints goes there too.
+- Wired in: office.js (menu, More, OFFICE_LOOK_VIEWS), render-core.js (the view), render-review.js (under the last job; the open job's foot; Overview), settings-actions.js (bring / delete from 'history'), dispatch.js.
+- The sheet is outside #app: its Show more has its own listener.
 
 ### people.js (~410 ln) — the People page — NEW V198 — OPTIONAL SUBSYSTEM (needs office.js)
 R104. View 'people' (render-core.js; `peopleMay(peopleOrg())`). Who: `peopleChoices()` = businesses they RUN (officeOrgs) with people in them (cloudScopeChoices); never an Engineer.

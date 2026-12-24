@@ -254,10 +254,11 @@ const OFFICE_MENU = [
   ['clients', 'Clients &amp; Sites', 'building-2', 'Business'],
   ['people', 'People', 'user', ''],
   ['rules', 'Rules &amp; Setup', 'shield-check', ''],
+  ['history', 'History', 'history', ''],   // V202
   ['settings', 'Settings', 'settings', ''],
 ];
 const OFFICE_VIEW_KEYS = { plannedJobs: 'planned', retests: 'retests', retestReminders: 'retests', certificates: 'certs',
-  recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', people: 'people',   // V198: the business's own details are Settings'
+  recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', people: 'people', history: 'history',   // V198: the business's own details are Settings'
   businessRules: 'rules', businessKit: 'rules', businessWords: 'rules', reports: 'testing' };
 function officeAt() {
   if (state.view === 'today') return 'today';
@@ -275,6 +276,7 @@ function officeMay(key) {
   if (key === 'retests') return typeof retestsOpen === 'function' && retestsMay();
   if (key === 'certs') return typeof certsOpen === 'function' && certsMay(officeScope());
   if (key === 'people') return typeof peopleMay === 'function' && peopleMay(officeOrg());   // V198: it knows a business of one has none
+  if (key === 'history') return typeof historyMay === 'function' && historyMay(officeOrg());   // V202
   if (key === 'rules') return team && _officeSetup().length > 0;
   if (key === 'testing') return officeTests();
   return true;
@@ -361,7 +363,7 @@ function renderOfficeMore() {
   const line = ([key, words, ic]) => `<button class="office-more-line" id="office-more-${key}" data-action="office-go" data-arg="${key}">${icon(ic)}<span>${words}</span>${key === 'people' ? _officeCountHTML('people').replace('id="office-count-people"', '') : ''}${icon('chevron-right', 'ic-trail')}</button>`;
   const lines = (keys) => { const rows = OFFICE_MENU.filter(m => keys.indexOf(m[0]) !== -1 && officeMay(m[0])); return rows.length ? `<div class="office-more">${rows.map(line).join('')}</div>` : ''; };
   return `<div class="screen"><header class="header"><div><h1 class="h1" id="screen-title" tabindex="-1">More</h1><p class="muted office-more-sub">${escapeHTML(b ? [role, businessLabel(b)].filter(Boolean).join(' at ') : '')}</p></div></header>
-    ${officeChooserBarHTML()}${lines(['certs', 'clients', 'people', 'rules'])}${lines(['settings'])}</div>`;
+    ${officeChooserBarHTML()}${lines(['certs', 'clients', 'people', 'rules', 'history'])}${lines(['settings'])}</div>`;
 }
 
 // The chooser: the businesses they run, with what waits in each; and, to say where that work
@@ -404,6 +406,7 @@ function _officeGo(key) {
     state.settingsCategory = null;
     if (typeof placesOpenList === 'function') { placesOpenList(shared ? org : ''); } else setView('settingsClients');
   } else if (key === 'people') peopleOpen(org);   // V198
+  else if (key === 'history') historyOpen(org);   // V202
   else if (key === 'rules') officeSetupGo(_officeSetup()[0][0]);
   else { state.settingsCategory = null; state.settingsSearchQuery = ''; setView('settings'); }
 }
@@ -701,7 +704,7 @@ function _officeDockAfter() {
 // The look-only job (settings-actions.js _cloudLookStart) with the sheet's own body
 // (render-review.js renderCloudLookBody) — the same buttons, the same rules. Only a job opened
 // from the Jobs table, (V194) from Planned Jobs or Cloud Storage, or (V198) from a person: any other keeps its sheet.
-const OFFICE_LOOK_VIEWS = { planned: 'plannedJobs', store: 'cloudStorage', people: 'people' };   // V198: a person's job
+const OFFICE_LOOK_VIEWS = { planned: 'plannedJobs', store: 'cloudStorage', people: 'people', history: 'history' };   // V198: a person's job; V202: a line's
 function officeTakesLook(look) {
   if (!look) return false;
   return look.from ? (OFFICE_LOOK_VIEWS[look.from] === state.view && officeWide()) : officeTableOn();

@@ -357,6 +357,7 @@ function renderOverview() {
       ${typeof alsoOverviewHTML === 'function' ? alsoOverviewHTML(sess) : ''}
       ${siteNotes}
       ${actionRow}
+      ${typeof historyOverviewHTML === 'function' ? historyOverviewHTML(sess) : ''}
       ${jobDetails}
       </div><div class="ov-items">
       ${state.selectionMode ? '' : filterRow}
@@ -1752,7 +1753,7 @@ function renderCloudJobsHTML() {
   // V109 (2A), V166 (1A), V172 (12): Cloud Storage, with the figures for the scope in force, and
   // Recently Deleted. V199 (3A): under the last job. Never beside the selection bar. Back from
   // Cloud Storage returns here: cloudStoreOpen notes 'sessions', and Jobs remembers its tab.
-  const foot = cj.selecting ? '' : `<div class="cloud-foot">${typeof cloudStoreOpen === 'function' ? renderCloudStorageLineHTML(m.scope) : ''}${renderBinLineHTML('tab')}</div>`;
+  const foot = cj.selecting ? '' : `<div class="cloud-foot">${typeof cloudStoreOpen === 'function' ? renderCloudStorageLineHTML(m.scope) : ''}${renderBinLineHTML('tab')}${typeof historyLineHTML === 'function' ? historyLineHTML() : ''}</div>`;
   const pages = cj.selecting ? '' : renderCloudPagesHTML(st.ok ? m.scope : '');
   // The button is there whenever it could change what is shown: a business with no jobs, or one
   // that couldn't be read, must still be left.
@@ -1940,6 +1941,7 @@ function cloudLookBodyClick(e) {
   else if (act === 'photo-back' && typeof cloudLookPhotoBack === 'function') cloudLookPhotoBack();
   else if (act === 'fix' && typeof cloudFixOpen === 'function') cloudFixOpen(el.dataset.arg);   // V167
   else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
+  else if (act === 'history' && typeof historyLookOpen === 'function') historyLookOpen(state.cloudLook);   // V202
   else if (act === 'need' && typeof cloudLookNeedTap === 'function') cloudLookNeedTap();   // V200
   else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
   else if (act === 'combine' && typeof combineOpen === 'function') combineOpen(state.cloudLook);   // V183
@@ -2044,7 +2046,7 @@ function renderCloudLookBody(look) {
   if (typeof assignLookLine === 'function') extra.push(assignLookLine(doc));   // V185 (7A)
   const counts = `<p class="cloud-look-counts" id="cloud-look-counts">${pl(items.length, 'item')}${fails ? ` · <span class="fail-text">${pl(fails, 'fail')}</span>` : ''}</p>`;
   const photosHTML = pure ? '' : renderCloudLookPhotosHTML(look, items);
-  const binHTML = pure ? '' : renderCloudLookBinHTML(look);   // V172
+  const binHTML = pure ? '' : (typeof historyLookHTML === 'function' ? historyLookHTML(look) : '') + renderCloudLookBinHTML(look);   // V172; V202: its history above it
   if (!items.length) { body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + counts + `<p class="muted pm-note">No items logged in this job.</p>` + photosHTML + trail + binHTML; return; }
   const gaps = (typeof rulesLookParts === 'function') ? rulesLookParts(look) : { head: '', of: () => '' };   // V179 (7A)
   const rows = items.map((it) => {

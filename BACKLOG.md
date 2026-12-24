@@ -50,6 +50,17 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V202
+V202 = History (R108): history.js, supabase/v202-history.sql, harness 149, M4002–M4032. **Next: V203, shared testers and calibration dates.** Its own short round.
+
+### V202 residuals (known, accepted)
+- Photos added or taken off while a job is reopened aren't in the line about it.
+- Quick Pick presets, fail reasons, Multi Pick and shared descriptions aren't in the history; nor are retest marks (they have their own, on the site's page) or adding a client or site.
+- Before V202: corrections, the last certificate made in the cloud, deletes, requests, moves and people are carried in; renames, rules, settings and reopened jobs start from the day the SQL is run.
+- A job reopened and locked again before the cloud heard is one line; one reopened on a phone that then never syncs is unknown.
+- No export or email of it. No check in isolation-test.sql.
+- Audit: brief it on history_session (runs on every job sync; its early return; the exception block), _history_gate, and that no function writes a line for a signed-in caller.
+
 ### Next after V201
 V201 = Overview, New job and Job settings on a big screen (R107): session.js, render-review.js, render-core.js, render-settings.js, styles.css. No SQL, no new script or storage key. Harness 148 + M3986-M4001.
 **Next: V202, history** (who changed what). Its own short round.

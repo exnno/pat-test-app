@@ -40,6 +40,13 @@ to look at, the last 30 days, and the office's Jobs table when it shows the othe
 site has a job under another business and none under the one chosen, Start says so once; Start job carries on. It goes by what the device knows. **Jobs list:** a "For" filter, not
 remembered after a restart. **Colours:** six, given automatically, changed in Settings → Theme & Sound; this device only; never green, red or amber.
 
+## History: who changed what (V202)
+- For the Owner, a Team leader and the Office of a business with people in it: a History page (the menu on a computer, More on an office phone, the foot of the Business tab on a tester's phone). Newest first, by person or by kind, 40 lines at a time, Open job on a line about one.
+- On each job, for whoever runs its business (a sole trader too): History of this job, on the open cloud job and on Overview.
+- Kept: a locked job corrected, reopened, locked again (with what was different), changed, moved, deleted, put back; delete and move requests; planned jobs; certificates and combined ones; people invited, joined, changed role, left, removed; clients and sites renamed, merged, removed, their details; the business's rules and certificate settings.
+- Not kept: testing a job that has never been locked; a contact's name or number, or a note's words (only that they changed); photos.
+- Kept for 7 years; nobody can change or remove a line. Engineers don't see it.
+
 ## Overview, New job and Job settings on a tablet or a computer (V201)
 Fill the screen where the testing screen does, by the same switch (Settings → Theme & Sound → Fill the screen); a phone is unchanged. On its side: Overview has the items on the left, with Notes, and Readings
 when the job records them, and everything about the job on the right, which stays in view as the items scroll; New job and Job settings are two columns. Upright: one bigger column each. Job settings keeps Save and Cancel

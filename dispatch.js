@@ -1258,6 +1258,14 @@ registerActions({
   'people-all': (arg) => { if (typeof peopleAll === 'function') peopleAll(arg); },
   'people-plan': (arg) => { if (typeof peoplePlan === 'function') peoplePlan(arg); },
   'people-planned': (arg) => { if (typeof peoplePlanned === 'function') peoplePlanned(arg); },
+  // V202: History (history.js, optional)
+  'history-open': (arg) => { if (typeof historyOpen === 'function') historyOpen(arg); },
+  'history-back': () => { if (typeof historyBack === 'function') historyBack(); },
+  'history-refresh': () => { if (typeof historyRead === 'function') historyRead(true); },
+  'history-more': () => { if (typeof historyRead === 'function') historyRead(true, true); },
+  'history-lines': (arg) => { if (typeof historyLines === 'function') historyLines(arg); },
+  'history-job-open': (arg) => { if (typeof historyJobOpen === 'function') historyJobOpen(arg); },
+  'history-overview': () => { if (typeof historyOverviewOpen === 'function') historyOverviewOpen(); },
   // V193: the Today page (today.js, optional)
   'today-open': () => { if (typeof todayOpen === 'function') todayOpen(); },
   'today-back': () => { if (typeof todayBack === 'function') todayBack(); },
@@ -1453,6 +1461,9 @@ registerInputActions({
 registerChangeActions({
   'office-person': (v) => cloudPersonSet(v),   // V192
   'people-scope': (v) => { if (typeof peopleOrgSet === 'function') peopleOrgSet(v); },   // V198
+  'history-scope': (v) => { if (typeof historyFilter === 'function') historyFilter('org', v); },   // V202
+  'history-who': (v) => { if (typeof historyFilter === 'function') historyFilter('who', v); },
+  'history-kind': (v) => { if (typeof historyFilter === 'function') historyFilter('kind', v); },
   'today-scope': (v) => { if (typeof todayOrgSet === 'function') todayOrgSet(v); },   // V193
   'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185

@@ -229,6 +229,7 @@ function render() {
   // V185: Planned Jobs (assign.js, optional) — the same fallback.
   else if (v === 'retests') html = (typeof renderRetests === 'function' && retestsMay()) ? renderRetests() : renderSessions();   // V190
   else if (v === 'today') html = (typeof renderToday === 'function' && todayMay()) ? renderToday() : renderSessions();   // V193
+  else if (v === 'history') html = (typeof renderHistory === 'function' && historyMay(historyOrg())) ? renderHistory() : renderSessions();   // V202
   else if (v === 'people') html = (typeof renderPeople === 'function' && peopleMay(peopleOrg())) ? renderPeople() : renderSessions();   // V198
   else if (v === 'officeMore') html = (typeof renderOfficeMore === 'function' && officeLevel()) ? renderOfficeMore() : renderSessions();   // V193
   else if (v === 'plannedJobs') html = (typeof renderPlannedJobs === 'function' && assignChoices().length) ? renderPlannedJobs() : renderSessions();
@@ -333,7 +334,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>More pages fill a tablet or a computer.</strong> Overview, New job and Job settings now use the whole screen, like the testing screen. Phones haven&rsquo;t changed.</li>
+        <li><strong>History: who changed what.</strong> If you run a business, see who corrected, reopened or deleted a job, made a certificate, or changed your people, clients, sites and rules. It&rsquo;s in the Business tab, and on each job.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
