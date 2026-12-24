@@ -521,6 +521,7 @@ const run = async function () {
     let h = html(app);
     h = app.fn('cloudFilterHTML')(); t.includes(h, 'data-cf="lockf" data-arg="cert"', 'Needs certificate');
     t.includes(h, 'data-cf="lockf" data-arg="open"', 'Not locked yet');
+    app.run('state.reportSettings.enabled = true');   // V200: reports off = no job needs one
     const titles = () => app.fn('cloudJobsModel')().groups.flatMap(g => g.rows.map(r => r.id)).sort().join(',');
     K.tap(app, 'cloud-lockf', 'cert');
     t.eq(titles(), 'ZZC1,ZZC4,ZZC5', 'locked with no number, or corrected since (V167)');

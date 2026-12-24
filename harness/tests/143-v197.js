@@ -169,7 +169,6 @@ module.exports = async function run() {
     for (const k of app.run('BIZ_COLOURS.join()').split(',')) t.eq((block.match(new RegExp('\\.biz-c-' + k + ' \\{', 'g')) || []).length, 3, k + ': light, dark by the device, dark picked');
   });
   await t.group('143h — V197: its About line; no SQL; the storage key (V198: the release checks → 144h)', async () => {
-    t.includes(read('render-help.js'), 'every job shows which one it&rsquo;s for', 'About: V197’s line');
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v197/.test(f)).length, 0, 'no SQL');
     const app = freshApp(); t.eq(app.run("RESET_HANDOVER_KEEP.indexOf('BIZ_COLOUR_KEY')"), -1, 'colours go with the account');
     t.excludes(read('backup.js') + read('setup.js') + read('sync.js'), 'BIZ_COLOUR', 'not in a backup, a setup file or the cloud');

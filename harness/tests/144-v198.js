@@ -107,7 +107,7 @@ module.exports = async function () {
   });
 
   await t.group('144d — a person: their months, what is planned, their jobs, and what may be done', async () => {
-    const app = await page(); await open(app, ED); const s = side(app);
+    const app = await page(); app.run('state.reportSettings.enabled = true'); await open(app, ED); const s = side(app);
     t.includes(html(app), 'oj-wrap has-look', 'beside the list'); t.ok(/oj-row is-sel" data-action="people-pick" data-arg="[^"]+">[\s\S]{0,400}Eddie/.test(html(app)), '…the row marked'); t.includes(s, '&lt;i&gt;Eddie Two', 'by name, as text'); t.includes(s, 'Engineer, paid seat<br>', 'role and seat'); t.includes(s, 'ieddietwo@example.com', 'email');
     t.includes(s, 'This month <span class="oj-sub">December', 'this month'); t.includes(s, 'Last month <span class="oj-sub">November', '…and last'); t.includes(s, '<b>1,518</b>', 'items'); t.includes(s, '<td>1,902</td>', 'last month’s'); t.includes(s, 'fail-text">51', 'fails');
     t.eq(app.run("_peopleMonth('2027-01', 1)"), 'December', 'January: last month is December');
@@ -171,7 +171,7 @@ module.exports = async function () {
     t.includes(read('sw.js'), "'./people.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="today.js"></script>\n  <script src="people.js"></script>', 'loaded after what it uses');
     t.includes(read('render-help.js'), 'A People page for whoever runs a business', 'About: V198’s line');
     const sql = read('supabase/v198-people.sql'), a = sql.indexOf('-- ================================================================ V198\n'), z = '-- ================================================================ end V198\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
-    t.ok(a > 0 && block.length > 6000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v193-today.sql first', 'it says what it needs'); t.includes(read('supabase/isolation-test.sql'), "array['52a|", 'and the two-account test covers it');
+    t.ok(a > 0 && block.length > 6000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V200: no longer the last section)'); t.includes(sql, 'Run supabase/v193-today.sql first', 'it says what it needs'); t.includes(read('supabase/isolation-test.sql'), "array['52a|", 'and the two-account test covers it');
     t.excludes(block.replace(/^\s*--.*$/gm, ''), 'email', 'no email leaves by it');
     const app = await page(), h = html(app); for (const w of ['Planned Jobs', 'Clients &amp; Sites', 'Rules &amp; Setup', 'My Testing']) t.includes(h, `<span>${w}</span>`, 'the menu: ' + w);
     const title = (k) => { tap(app, 'office-go', k); return (html(app).match(/id="screen-title"[^>]*>([^<]*)/) || [])[1]; }; t.deepEq([title('planned'), title('clients'), title('rules')], ['Planned Jobs', 'Clients &amp; Sites', 'Rules &amp; Setup'], '…and each page’s title says the same');

@@ -237,7 +237,7 @@ async function runToday() {
   });
 
   await t.group('138f — painted in place; the lines that must be seen; a certificate with no number', async () => {
-    const srv = sky(); srv.board.jobs = [job({})]; const app = await open(srv);
+    const srv = sky(); srv.board.jobs = [job({})]; const app = await open(srv); app.run('state.reportSettings.enabled = true');
     app.run("render(); planWas = planBannerHTML; planBannerHTML = () => '<p id=\"zz-plan\">Plan</p>'; render()"); t.includes(html(app), 'zz-plan', 'a plan ending is said on Today too (a computer opens here)'); app.run('planBannerHTML = planWas');
     t.excludes(html(app), 'id="wait-banner"', 'approvals are in Waiting, not said twice');
     app.run('todayPaint(); renders = 0; renderWas = render; render = () => { renders++; }');

@@ -86,11 +86,7 @@ module.exports = async function () {
     const wide = await dev(1440, 900, TEAM, world([], TEAM)); wide.run("officeGo('jobs')"); await tick(6); const w = html(wide); t.includes(w, 'office-pills', 'a computer keeps its own filters'); t.excludes(w, 'cloud-filter-btn', '…no Filter button'); t.excludes(w, 'cloud-count-row', '…and its own count');
   });
 
-  await t.group('145g — release V199', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V199V199', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v199';", 'cache key pat-v199');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Jobs is tidier on a phone.</strong>', '…this one'); t.includes(copy, 'more jobs fit on the screen.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V199', 'V198', 'V197']), 'About: three versions'); t.includes(help, 'all behind one Filter button', 'V199’s line'); t.includes(help, 'The testing screen, certificates and CSVs haven', '…and V197’s, the oldest');
+  await t.group('145g — V199: no SQL, no new script; the icons (V200: the release checks → 146g)', async () => {
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v199/.test(f)).length, 0, 'no SQL');
     const app = freshApp(); for (const n of ['plug', 'calendar-check', 'list-filter']) t.ok(app.run(`icon('${n}')`).includes('<path'), 'the icon: ' + n); for (const f of ['today.js', 'office.js']) { t.includes(read(f), 'calendar-check', f + ': Today is a calendar'); t.excludes(read(f), "'activity'", '…never the pulse line'); }
   });

@@ -186,7 +186,7 @@ module.exports = async function () {
   });
 
   await t.group('137e — the table: sort, filters, rows at a time, one status each, safe text', async () => {
-    const app = await office();
+    const app = await office(); app.run('state.reportSettings.enabled = true');
     const L = [row({ id: 'a', site: 'Beta — Yard', date: '2026-11-03', items: 9, fails: 0 }), row({ id: 'b', site: 'Alpha — Zoo', date: '2026-11-02', items: 100, fails: 2, certNo: '1001' }),
       row({ id: 'd', site: 'Alpha — Hut', date: '2026-11-02', items: 20, fails: 0, certNo: '1002', redo: true }), row({ id: 'c', site: 'Beta — Attic', date: '2026-11-01', items: 20, fails: 1, locked: false })];
     t.deepEq(rows(app, L).join(''), 'abdc', 'newest first');
