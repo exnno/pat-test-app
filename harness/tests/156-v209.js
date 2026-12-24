@@ -58,7 +58,6 @@ module.exports = async function run() {
     const beside = (right, vw) => { app.sandbox.__root = { querySelector: () => ({ getBoundingClientRect: () => ({ right }) }) }; const b = app.run(`_tutBeside(__root, 400, ${vw})`); return b && [b.end, b.left]; };
     t.deepEq([beside(1000, 1440), beside(1001, 1440), beside(1180, 1180), beside(400, 850)], [['side', 1020], null, null, null], 'beside a narrow page only when it fits');
     const E = app.fn('_tutEase'), x = [0, 0.25, 0.5, 0.75, 1].map((p) => Math.round(E(p) * 100)); t.deepEq(x, [0, 13, 78, 96, 100].map((v, i) => i === 1 ? x[1] : v), 'the page eases on the box’s curve'); t.ok(x[1] > 5 && x[1] < 25, '…slow to start');
-    const curve = `${app.run('TUT_GLIDE_MS')}ms cubic-bezier(${app.run('TUT_EASE.join(", ")')})`; t.eq(read('styles.css').split('.tut-ring {')[1].split('}')[0].split(curve).length, 4, 'the stylesheet’s box keeps the same time and curve'); t.eq(app.run('TUT_CARD_MS'), app.run('TUT_GLIDE_MS'), '…and the card');
   });
 
   await t.group('156c — V209: Back (3A)', async () => {
@@ -109,16 +108,15 @@ module.exports = async function run() {
   });
 
   await t.group('156g — V209: painted in place', () => {
-    const tour = read('tour.js'), paint = tour.slice(tour.indexOf('function tutPaint(root) {'), tour.indexOf('function _tutGhostGone()'));
+    const tour = read('tour.js'), paint = tour.slice(tour.indexOf('function tutPaint(root) {'), tour.indexOf('function _tutNodes(el) {'));
     t.includes(paint, 'if (drawn !== _tut.drawn) {', 'the same screen isn’t built again'); t.ok(!/C\.(replaceWith|remove|parentNode)/.test(paint) && paint.includes('C.appendChild(_tutNodes(nc));'), 'the card is kept: only what it says changes');
-    t.includes(paint, '  wrap.appendChild(g);', 'the old screen goes after the new one, so an id finds the new'); t.includes(paint, '_tut.body === now && !_tutReducedMotion()', 'no crossing over when the layout changes, or with Reduce Motion'); t.excludes(paint, "P.style.opacity", 'the new one is never see-through');
-    t.includes(read('styles.css').split('.tut-ghost {')[1].split('}')[0], 'pointer-events: none', 'and it can’t be tapped'); t.includes(tour, 'function _tutOnScroll() { if (!_tutScrolling) tutPlace(true, true); }', 'the reader’s own scroll moves the box only'); t.excludes(tour, "behavior: smooth", 'the page keeps the box’s time, not the browser’s');
+    t.excludes(paint, 'opacity', 'a new screen is never see-through'); t.includes(tour, 'function _tutOnScroll() { if (!_tutScrolling) tutPlace(true, true); }', 'the reader’s own scroll moves the box only'); t.excludes(tour, 'behavior: smooth', 'the page moves on our own clock, not the browser’s');
     t.eq((tour.match(/window\.scroll(To|By)\(/g) || []).length, 4, 'every move of the page is one of ours, and known to be');
-    const css = read('styles.css'), calm = css.split('.tut-ring-do::after { animation: none; }'); t.eq(calm.length, 2, 'Reduce Motion: the ring doesn’t breathe'); t.includes(css, '@media (prefers-reduced-motion: reduce) { .tut-cert { animation: none; } }', '…nor the certificate slide');
+    const css = read('styles.css'), calm = css.split('.tut-ring-do::after { animation: none; }'); t.eq(calm.length, 2, 'Reduce Motion: the ring doesn’t breathe');
   });
 
   await t.group('156h — release V209', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V209V209', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v209';", 'cache key pat-v209');
+    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V209V209', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v209-1';", 'cache key pat-v209-1 (the hotfix)');
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
     t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Smoother tutorials.</strong>', '…this one');
     t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V209', 'V208', 'V207']), 'About: three versions'); t.includes(help, 'The tutorials are smoother and easier to follow.', 'V209’s line');

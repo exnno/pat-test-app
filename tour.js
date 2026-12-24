@@ -75,18 +75,16 @@ const TUT_PRESETS = [
   { id: 'tutorial-workshop', name: 'Workshop', items: ['Drill', 'Grinder', 'Saw', 'Sander', 'Charger', 'Heater', 'Fan', 'Extension', 'Lead'] }
 ];
 
-// The box's glide, and the pause after a log before it moves on (so the
-// button's flash is seen inside the box). The glide matches styles.css #tut-ring.
-const TUT_GLIDE_MS = 420;
-// V146 (6A): the card slides to its new end, the words of a new step fade in,
-// and a new screen fades up — so nothing on the practice jumps.
-// V209: the card is ONE element that stays on the page from step to step. It
-// moves (and grows or shrinks) only when it must, and only its words change.
-const TUT_CARD_MS = 420;
-const TUT_TEXT_MS = 180;
-const TUT_SCREEN_MS = 180;   // the old screen fading off the new one
-// The box, the card and the page all start and stop alike: this curve, in styles.css .tut-ring too.
+// V209.1 (Peter, on his iPhone: "clipping and white boxes"): NOTHING FLIES. The dimmed surround used
+// to be one 9999px shadow round the box, drawn again at every size the box passed through, and the
+// card crossed the screen with its words not yet faded in. Now the dim is a flat sheet the size of
+// the screen with a hole in it; the old hole closes as the new one opens; the card changes its words
+// where it is, or goes out at one end and comes in at the other. Only see-throughness ever changes.
+const TUT_FADE_MS = 220;     // a hole closing / opening, the card coming in
+const TUT_TEXT_MS = 140;
+const TUT_GLIDE_MS = 320;    // the page moving to a control that is off the screen (the dim is closed meanwhile)
 const TUT_EASE = [0.4, 0, 0.2, 1];
+const TUT_PAD = 6;           // the box stands this far off its control
 const TUT_GAP = 12;
 const TUT_WIDE_W = 900;      // from here the card may also sit to one side of the control
 const TUT_PAUSE_MS = 650;
@@ -524,6 +522,7 @@ function _tutSwitchPreset(id) {
 // runs inside _tutDraw; stampCertNumber is never called, so no number is used.
 function _tutMakeCert() {
   _tut.cert = 'making';
+  _tut.certShown = false;
   const done = (nodes, err) => {
     if (!_tut) return;
     _tut.cert = err ? 'failed' : 'ready';
@@ -539,6 +538,8 @@ function _tutMakeCert() {
       .then(() => {
         const box = document.createElement('div');
         box.className = 'tut-cert-pages';
+        // It isn't on the page yet, so has no width of its own to be drawn at (V209.1: sharp when enlarged).
+        try { Object.defineProperty(box, 'clientWidth', { value: 560 }); } catch (e) {}
         return renderPdfPagesToContainer(blob, box).then(() => box);
       });
   }).then((box) => done(box, null), (e) => { console.error('Sample certificate failed (non-fatal).', e); done(null, e); });
@@ -1593,7 +1594,7 @@ function renderTour() {
          <div class="tut-cert-title">Sample certificate</div>
          <div class="tut-cert-box" id="tut-cert-box">${_tut.cert === 'failed'
            ? `<p class="muted">Couldn’t draw the sample here.</p>`
-           : (_tut.cert === 'ready' ? '' : `<p class="muted">Making the sample…</p>`)}</div>
+           : `<div class="tut-page-wait"><span>${_tut.cert === 'ready' ? '' : 'Making the sample…'}</span></div>`}</div>
        </div>` : '';
   // A sheet slides up when it opens — once. A later redraw of the same open
   // sheet must not slide it in again under the box.
@@ -1662,15 +1663,10 @@ function renderTour() {
 // ---------- V209: painting a step ----------
 // render() hands over here. The first card is put on the page whole; after that only what
 // changed is: the practice's screen inside #tut-practice (left alone when it is the same), and
-// what the card says. The card and the box are never rebuilt, so they can move instead of
-// blinking out and in. A new screen crosses over from the old one, which fades off on top of
-// it: nothing is ever see-through to an empty page. ⚠ The old screen (.tut-ghost) comes AFTER the
-// new one, so an id is always found in the new one; it can't be touched and goes in TUT_SCREEN_MS.
-// ⚠ On a big screen a new screen may change <body>'s layout classes, which would pull the old
-// one out of shape as it fades: then it simply changes, as the real app does.
+// what the card says. The card and the box are never rebuilt, so they can't blink. A new screen
+// simply takes the old one's place, as in the real app, under a dim that doesn't change.
 function tutPaint(root) {
   _tutBody();
-  const now = document.body.className;
   const html = renderTour();
   const P = document.getElementById('tut-practice'), C = document.getElementById('tut-card');
   const tpl = document.createElement('template');
@@ -1684,62 +1680,40 @@ function tutPaint(root) {
   if (!np || !nc) {
     root.innerHTML = html;
     _tut.drawn = '';
-    _tut.cardFrom = null;
-    _tut.body = now;
     return;
   }
-  _tut.cardFrom = C.getBoundingClientRect();   // where it is now, half way through a move or not
-  C.style.transition = 'none';
-  C.style.height = '';
   const drawn = np.innerHTML;
   if (drawn !== _tut.drawn) {
-    const cross = !!_tut.screen && _tut.screen !== _tut.st.view && _tut.body === now && !_tutReducedMotion();
-    _tutGhostGone();
-    if (cross) _tutGhost(wrap, P); else P.textContent = '';
+    P.textContent = '';
     P.appendChild(_tutNodes(np));
     _tut.drawn = drawn;
   }
   P.className = np.className;
   C.textContent = '';
   C.appendChild(_tutNodes(nc));
-  _tut.body = now;
 }
 function _tutNodes(el) {
   const f = document.createDocumentFragment();
   while (el.firstChild) f.appendChild(el.firstChild);
   return f;
 }
-function _tutGhost(wrap, P) {
-  const r = P.getBoundingClientRect();
-  const g = document.createElement('div'), old = document.createElement('div');
-  g.className = 'tut-ghost';
-  g.setAttribute('aria-hidden', 'true');
-  old.className = P.className + ' tut-still';
-  old.style.cssText = 'position:absolute;top:' + r.top + 'px;left:' + r.left + 'px;width:' + r.width + 'px;min-height:' + r.height + 'px';
-  old.appendChild(_tutNodes(P));
-  g.appendChild(old);
-  wrap.appendChild(g);
-  void g.offsetHeight;
-  g.style.transition = 'opacity ' + TUT_SCREEN_MS + 'ms ease-out';
-  g.style.opacity = '0';
-  setTimeout(() => { if (g.parentNode) g.parentNode.removeChild(g); }, TUT_SCREEN_MS + 40);
-}
-function _tutGhostGone() {
-  document.querySelectorAll('.tut-ghost').forEach((g) => { if (g.parentNode) g.parentNode.removeChild(g); });
-}
-
-// ---------- the moving box (3B) ----------
-// One element on <body>, outside #app, so it survives every redraw and its
-// position can GLIDE from one control to the next (a CSS transition on a node
-// that stays put — the reliable kind on iOS; see the skill's keyframes note).
-// Placed after every tutorial render (render-core.js calls tutAfterRender).
+// ---------- the box and the dim (3B) ----------
+// Both on <body>, outside #app, so they survive every redraw. #tut-dim: the flat dim, a path with
+// a hole (or two, while one closes and the other opens) and the patches that fade over them.
+// #tut-ring: the blue line round the hole. Placed after every tutorial render (tutAfterRender).
 
 function _tutRing() {
   let r = document.getElementById('tut-ring');
   if (!r) {
+    const d = document.createElement('div');
+    d.id = 'tut-dim';
+    d.className = 'tut-dim tut-dim-off';
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<svg width="100%" height="100%"><path fill-rule="evenodd" d=""></path></svg>';
+    document.body.appendChild(d);
     r = document.createElement('div');
     r.id = 'tut-ring';
-    r.className = 'tut-ring tut-ring-snap';
+    r.className = 'tut-ring tut-ring-off';
     r.setAttribute('aria-hidden', 'true');
     document.body.appendChild(r);
     _tutListen(true);
@@ -1748,9 +1722,72 @@ function _tutRing() {
 }
 
 function _tutRingRemove() {
-  const r = document.getElementById('tut-ring');
-  if (r && r.parentNode) r.parentNode.removeChild(r);
+  ['tut-ring', 'tut-dim'].forEach((id) => { const r = document.getElementById(id); if (r && r.parentNode) r.parentNode.removeChild(r); });
   _tutListen(false);
+}
+
+// The dim's outline for these holes, in screen pixels. Pure, for the harness. The sheet reaches
+// TUT_BLEED past every edge, so nothing shows at the side of it when the page is pulled about.
+const TUT_BLEED = 60;
+function tutDimPath(vw, vh, holes) {
+  const n = Math.round, b = TUT_BLEED;
+  return 'M0 0H' + n(vw + b * 2) + 'V' + n(vh + b * 2) + 'H0Z' + holes.map((h) => {
+    const r = Math.max(0, Math.min(h.r, h.w / 2, h.h / 2)), x = h.x + b, y = h.y + b, a = 'A' + r + ' ' + r + ' 0 0 1 ';
+    return 'M' + n(x + r) + ' ' + n(y) + 'H' + n(x + h.w - r) + a + n(x + h.w) + ' ' + n(y + r) + 'V' + n(y + h.h - r) + a + n(x + h.w - r) + ' ' + n(y + h.h)
+      + 'H' + n(x + r) + a + n(x) + ' ' + n(y + h.h - r) + 'V' + n(y + r) + a + n(x + r) + ' ' + n(y) + 'Z';
+  }).join('');
+}
+function _tutDimSet(holes) {
+  const d = document.getElementById('tut-dim'), p = d && d.querySelector('path');
+  if (p) p.setAttribute('d', tutDimPath(window.innerWidth || 390, window.innerHeight || 844, holes));
+}
+function _tutPatch(h, from, to) {
+  const d = document.getElementById('tut-dim');
+  if (!d) return;
+  const p = document.createElement('div');
+  p.className = 'tut-patch';
+  p.style.cssText = 'left:' + (h.x + TUT_BLEED) + 'px;top:' + (h.y + TUT_BLEED) + 'px;width:' + h.w + 'px;height:' + h.h + 'px;border-radius:' + h.r + 'px;opacity:' + from;
+  d.appendChild(p);
+  void p.offsetHeight;
+  p.style.transition = 'opacity ' + TUT_FADE_MS + 'ms ease';
+  p.style.opacity = String(to);
+}
+// The hole goes to h ({x, y, w, h, r}, whole pixels; null = closed, all dim). now = at once.
+// line = the blue box round it shows.
+function _tutHole(h, now, line) {
+  const ring = _tutRing(), d = document.getElementById('tut-dim'), was = _tut.hole || null;
+  const off = !!d && d.classList.contains('tut-dim-off');
+  if (d) d.classList.remove('tut-dim-off');
+  const same = !!was && !!h && was.x === h.x && was.y === h.y && was.w === h.w && was.h === h.h;
+  _tut.hole = h;
+  ring.classList.toggle('tut-ring-off', !h || !line);
+  if (h) {
+    ring.style.left = h.x + 'px'; ring.style.top = h.y + 'px';
+    ring.style.width = h.w + 'px'; ring.style.height = h.h + 'px';
+  }
+  if (same && !off) return;
+  const at = _tut.holeAt = (_tut.holeAt || 0) + 1, mine = _tut;
+  if (d) d.querySelectorAll('.tut-patch').forEach((p) => { if (p.parentNode) p.parentNode.removeChild(p); });
+  if (now || _tutReducedMotion()) { _tutDimSet(h ? [h] : []); return; }
+  // Two holes that touch would cancel out where they cross: then only the new one shows.
+  const cross = !!was && !!h && was.x < h.x + h.w && h.x < was.x + was.w && was.y < h.y + h.h && h.y < was.y + was.h;
+  const old = was && !cross ? was : null;
+  _tutDimSet([h, old].filter(Boolean));
+  if (old) _tutPatch(old, 0, 1);
+  if (h) { _tutPatch(h, 1, 0); _tutFadeIn(ring, 'none', 'none', TUT_FADE_MS); }
+  setTimeout(() => {
+    if (_tut !== mine || _tut.holeAt !== at) return;
+    _tutDimSet(h ? [h] : []);
+    if (d) d.querySelectorAll('.tut-patch').forEach((p) => { if (p.parentNode) p.parentNode.removeChild(p); });
+  }, TUT_FADE_MS + 60);
+}
+// No hole and no dim: the last step, and free practice.
+function _tutDimOff() {
+  const d = document.getElementById('tut-dim');
+  _tutRing().classList.add('tut-ring-off');
+  if (d) { d.classList.add('tut-dim-off'); d.querySelectorAll('.tut-patch').forEach((p) => { if (p.parentNode) p.parentNode.removeChild(p); }); }
+  _tut.hole = null;
+  _tut.holeAt = (_tut.holeAt || 0) + 1;
 }
 
 let _tutListening = false;
@@ -1809,10 +1846,12 @@ function _tutTarget(s) {
 // off the screen, or too tall to fit beside the card, moves the page).
 // V209: `now` is the end it is at. It stays there while the target is clear of it, so the card
 // moves only when it has to.
-function tutCardEnd(top, bottom, cardH, vh, now) {
-  const gap = TUT_GAP;
-  const clearBottom = bottom <= vh - cardH - gap * 2 && top >= gap;
-  const clearTop = top >= cardH + gap * 2 && bottom <= vh - gap;
+// V209.1: `ins` = how far from each edge the card really stands { top, bottom }: on an iPhone that
+// is past the clock and the home bar, which used to be left out, so the card could cover a control.
+function tutCardEnd(top, bottom, cardH, vh, now, ins) {
+  const gap = TUT_GAP, at = ins || { top: gap, bottom: gap };
+  const clearBottom = bottom <= vh - at.bottom - cardH - gap && top >= gap;
+  const clearTop = top >= at.top + cardH + gap && bottom <= vh - gap;
   const centre = (top + bottom) / 2;
   const prefer = centre < vh / 2 ? 'bottom' : 'top';
   if (now === 'bottom' && clearBottom) return { end: 'bottom', dy: 0 };
@@ -1823,8 +1862,8 @@ function tutCardEnd(top, bottom, cardH, vh, now) {
   if (clearTop) return { end: 'top', dy: 0 };
   // Neither: card at the bottom and the page scrolled the least that clears it
   // (or, for a very tall target, brings its top to the top of the screen).
-  const room = vh - cardH - gap * 3;
-  const dy = (bottom - top <= room) ? bottom - (vh - cardH - gap * 2) : top - gap;
+  const foot = vh - at.bottom - cardH - gap;
+  const dy = (bottom - top <= foot - gap) ? bottom - foot : top - gap;
   return { end: 'bottom', dy: Math.round(dy) };
 }
 
@@ -1833,19 +1872,19 @@ function tutCardEnd(top, bottom, cardH, vh, now) {
 // { top, bottom, left, right }; c = the card's { w, h }; now = the spot it is in. Answers
 // { end, side ('' = the middle), dy }.
 const TUT_SPOTS = [['bottom', ''], ['top', ''], ['bottom', 'r'], ['bottom', 'l'], ['top', 'r'], ['top', 'l']];
-function tutCardSpot(t, c, vw, vh, now) {
-  const at = now || {};
+function tutCardSpot(t, c, vw, vh, now, ins) {
+  const at = now || {}, edge = ins || { top: TUT_GAP, bottom: TUT_GAP };
   if (vw >= TUT_WIDE_W && t.top >= TUT_GAP && t.bottom <= vh - TUT_GAP) {
     const clear = ([end, side]) => {
       const x = side === 'l' ? TUT_GAP * 2 : (side === 'r' ? vw - c.w - TUT_GAP * 2 : (vw - c.w) / 2);
-      const y = end === 'top' ? TUT_GAP : vh - c.h - TUT_GAP;
+      const y = end === 'top' ? edge.top : vh - c.h - edge.bottom;
       return x > t.right + TUT_GAP || x + c.w < t.left - TUT_GAP || y > t.bottom + TUT_GAP || y + c.h < t.top - TUT_GAP;
     };
     const spots = (at.end && at.end !== 'side' ? [[at.end, at.side || '']] : []).concat(TUT_SPOTS);
     const s = spots.find(clear);
     if (s) return { end: s[0], side: s[1], dy: 0 };
   }
-  return Object.assign({ side: '' }, tutCardEnd(t.top, t.bottom, c.h, vh, at.end));
+  return Object.assign({ side: '' }, tutCardEnd(t.top, t.bottom, c.h, vh, at.end, ins));
 }
 
 // V209: a page that is a narrow column in the middle of a wide screen leaves room beside it: the
@@ -1857,10 +1896,31 @@ function _tutBeside(root, w, vw) {
   return vw - right >= w + 40 ? { end: 'side', side: '', left: Math.round(right + 20), dy: 0 } : null;
 }
 
-// Put the box round the target and the card where it leaves it clear.
-// snap = no glide (a resize, the first placing). follow = the reader moved the page: the box
-// only. fresh = a new screen: the page is put where it needs to be before it is seen, and only
-// the box glides.
+// How far from the top and the bottom of the screen the card stands (styles.css, the phone's own
+// safe areas included). Asked of the page itself, so the two can't disagree.
+function _tutInsets(card) {
+  const out = { top: TUT_GAP, bottom: TUT_GAP };
+  if (!card || typeof getComputedStyle !== 'function') return out;
+  const was = card.className, left = card.style.left;
+  ['top', 'bottom'].forEach((end) => {
+    card.className = 'tut-card tut-card-' + end;
+    const v = parseFloat(getComputedStyle(card)[end]);
+    if (v >= 0) out[end] = v;
+  });
+  card.className = was;
+  card.style.left = left;
+  return out;
+}
+// The sample certificate's sheet: from under the card to the foot of the screen (or beside the
+// card), one size from the first moment. The page is as wide as the sheet, so it can be read, and
+// runs off the foot of it (the sample is three items: the rest of the page is blank).
+function _tutCertSize(sheet, top, vh) {
+  sheet.style.height = Math.max(200, Math.round(vh - top)) + 'px';
+}
+
+// Put the hole round the target and the card where it leaves it clear.
+// snap = at once (a resize, the first placing). follow = the reader moved the page: the hole
+// only. fresh = a new screen: the page is put where it needs to be before it is seen.
 function tutPlace(snap, follow, fresh) {
   if (!state.tourOpen || !_tut) return;
   const ring = _tutRing();
@@ -1869,79 +1929,88 @@ function tutPlace(snap, follow, fresh) {
   if (root && !follow) root.querySelectorAll('.tut-live').forEach((x) => x.classList.remove('tut-live'));
   const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
   const s = _tutSteps()[state.tourStep];
-  // Free practice and the last step: no box and no dim at all (V134.1 4A —
-  // a box shrunk to nothing left a dot in the middle of the screen).
+  // Free practice and the last step: no box and no dim at all (V134.1 4A).
   const el = _tut.free ? null : _tutTarget(s);
+  // The control isn't there for the moment (a sheet has shut, and the log's pause isn't over): all
+  // dim, and the card stays where it is. The whole screen used to light up and go dim again.
+  if (!el && !_tut.free && s && s.target && _tut.spot) {
+    if (!follow) _tutHole(null, snap);
+    return;
+  }
   if (!el) {
-    ring.classList.add('tut-ring-off');
+    _tutDimOff();
     if (card && !_tut.free && !follow) _tutCardAt(card, _tutBeside(root, card.offsetWidth || 0, vw) || { end: 'bottom', side: '' }, snap);
     return;
   }
-  const hidden = ring.classList.contains('tut-ring-off');
-  ring.classList.remove('tut-ring-off');
   ring.classList.toggle('tut-ring-do', !!s.go);
   el.classList.add('tut-live');
-  // A sheet slides up as it opens: measured now, its controls are still below
-  // the screen (found in the browser check). Wait for it to arrive, then glide.
-  const sheet = el.closest('.fail-sheet, .tut-cert, .bulk-sheet');   // V135: + the New preset sheet
+  const c = card ? { w: card.offsetWidth || 0, h: card.offsetHeight || 0 } : { w: 0, h: 0 };
+  const ins = follow ? null : _tutInsets(card);
+  const beside = follow ? null : _tutBeside(root, c.w, vw);
+  if (s.cert) {
+    if (follow) return;
+    // The whole sheet is lit and there is no blue line: it is all there is to look at.
+    const side = !beside && (vw - 560) / 2 >= c.w + TUT_GAP * 3;
+    const pick = beside || (side ? { end: 'bottom', side: 'r' } : { end: 'top', side: '' });
+    if (card) _tutCardAt(card, pick, snap);
+    _tutCertSize(el, pick.end === 'top' ? ins.top + c.h + TUT_GAP : TUT_GAP * 2, vh);
+    const q = el.getBoundingClientRect();
+    _tutHole({ x: Math.round(q.left), y: Math.round(q.top), w: Math.round(q.width), h: Math.round(vh - q.top) + TUT_PAD, r: 18 }, snap, false);
+    return;
+  }
+  // A sheet slides up as it opens: measured now, its controls are still below the screen (found
+  // in the browser check). All dim until it has arrived.
+  const sheet = el.closest('.fail-sheet, .bulk-sheet');   // V135: + the New preset sheet
   const moving = (sheet && typeof sheet.getAnimations === 'function')
     ? sheet.getAnimations().filter((a) => a.playState === 'running') : [];
   if (moving.length) {
     if (follow) return;
-    if (card) _tutCardAt(card, _tutBeside(root, card.offsetWidth || 0, vw) || (vw >= TUT_WIDE_W && _tut.spot) || { end: 'top', side: '' }, snap);
-    const at = state.tourStep;
+    if (card) _tutCardAt(card, beside || (vw >= TUT_WIDE_W && _tut.spot) || { end: 'top', side: '' }, snap);
+    _tutHole(null, snap);
+    const at = state.tourStep, mine = _tut;
     Promise.all(moving.map((a) => a.finished.catch(() => null)))
-      .then(() => { if (state.tourOpen && state.tourStep === at) tutPlace(false); });
+      .then(() => { if (_tut === mine && state.tourOpen && state.tourStep === at) tutPlace(false); });
     return;
   }
+  const holeOf = (b) => ({ x: Math.round(b.left - TUT_PAD), y: Math.round(b.top - TUT_PAD), w: Math.round(b.width + TUT_PAD * 2), h: Math.round(b.height + TUT_PAD * 2), r: 14 });
   let r = el.getBoundingClientRect();
-  if (!follow) {
-    const c = card ? { w: card.offsetWidth || 0, h: card.offsetHeight || 0 } : { w: 0, h: 0 };
-    // A control in a bottom sheet (the fail sheet, the preset sheet, the sample
-    // certificate): the card goes to the top — the sheet can't scroll from under
-    // it (found in the browser check: the certificate sat behind the card).
-    const beside = _tutBeside(root, c.w, vw);
-    let pick;
-    if (beside) {
-      pick = beside;
-      // Only a control that is off the screen moves the page: to the middle, or its top in view.
-      if (!sheet && (r.top < TUT_GAP * 5 || r.bottom > vh - TUT_GAP * 2)) pick.dy = Math.round(Math.min((r.top + r.bottom - vh) / 2, r.top - TUT_GAP * 6));
-    } else if (sheet) {
-      const q = sheet.getBoundingClientRect();
-      pick = vw >= TUT_WIDE_W ? tutCardSpot(q, c, vw, vh, _tut.spot) : { end: 'top', side: '' };
-      if (pick.dy) pick = { end: 'top', side: '' };
-      pick.dy = 0;
-    } else pick = tutCardSpot(r, c, vw, vh, _tut.spot);
-    if (pick.dy) {
-      // Never further than the page goes; where that leaves it under the card, the card moves.
-      const sc = document.scrollingElement || document.documentElement;
-      const most = Math.max(0, (sc.scrollHeight || 0) - vh), y = window.scrollY || 0;
-      // At the foot of the page there is nothing left to scroll: room is made, out of sight below.
-      if (sc.scrollHeight && !beside && root && pick.dy > most - y && r.bottom - (most - y) > vh - c.h - TUT_GAP) {
-        // (Twice, because a page shorter than the screen takes some of it up.)
-        let room = pick.dy - (most - y);
-        root.style.paddingBottom = Math.ceil(room) + 'px';
-        const short = pick.dy - (sc.scrollHeight - vh - y);
-        if (short > 0) { room += short; root.style.paddingBottom = Math.ceil(room) + 'px'; }
-      } else if (sc.scrollHeight) pick.dy = Math.max(-y, Math.min(most - y, pick.dy));
-      const top = r.top - pick.dy, bottom = r.bottom - pick.dy;
-      if (!beside && bottom > vh - c.h - TUT_GAP && top >= c.h + TUT_GAP * 2) pick.end = 'top';
-    }
-    if (card) _tutCardAt(card, pick, snap);
-    if (pick.dy) {
-      if (snap || fresh || _tutReducedMotion()) { _tutScrollBy(pick.dy); r = el.getBoundingClientRect(); }
-      else {
-        _tutGlide(pick.dy);
-        r = { top: r.top - pick.dy, left: r.left, width: r.width, height: r.height };   // where it will be
-      }
-    }
+  if (follow) { _tutHole(holeOf(r), true, true); return; }
+  // A control in a bottom sheet (the fail sheet, the preset sheet): the card goes to the top —
+  // the sheet can't scroll from under it.
+  let pick;
+  if (beside) {
+    pick = beside;
+    // Only a control that is off the screen moves the page: to the middle, or its top in view.
+    if (!sheet && (r.top < TUT_GAP * 5 || r.bottom > vh - TUT_GAP * 2)) pick.dy = Math.round(Math.min((r.top + r.bottom - vh) / 2, r.top - TUT_GAP * 6));
+  } else if (sheet) {
+    const q = sheet.getBoundingClientRect();
+    pick = vw >= TUT_WIDE_W ? tutCardSpot(q, c, vw, vh, _tut.spot, ins) : { end: 'top', side: '' };
+    if (pick.dy) pick = { end: 'top', side: '' };
+    pick.dy = 0;
+  } else pick = tutCardSpot(r, c, vw, vh, _tut.spot, ins);
+  if (pick.dy) {
+    // Never further than the page goes; where that leaves it under the card, the card moves.
+    const sc = document.scrollingElement || document.documentElement;
+    const most = Math.max(0, (sc.scrollHeight || 0) - vh), y = window.scrollY || 0;
+    // At the foot of the page there is nothing left to scroll: room is made, out of sight below.
+    if (sc.scrollHeight && !beside && root && pick.dy > most - y && r.bottom - (most - y) > vh - c.h - ins.bottom) {
+      // (Twice, because a page shorter than the screen takes some of it up.)
+      let room = pick.dy - (most - y);
+      root.style.paddingBottom = Math.ceil(room) + 'px';
+      const short = pick.dy - (sc.scrollHeight - vh - y);
+      if (short > 0) { room += short; root.style.paddingBottom = Math.ceil(room) + 'px'; }
+    } else if (sc.scrollHeight) pick.dy = Math.max(-y, Math.min(most - y, pick.dy));
+    const top = r.top - pick.dy, bottom = r.bottom - pick.dy;
+    if (!beside && bottom > vh - c.h - ins.bottom && top >= c.h + ins.top + TUT_GAP) pick.end = 'top';
   }
-  const pad = 6;
-  ring.classList.toggle('tut-ring-snap', !!snap || hidden);
-  // V146 (6A): moved by transform, sized by width/height (styles.css .tut-ring).
-  ring.style.transform = 'translate3d(' + Math.round(r.left - pad) + 'px, ' + Math.round(r.top - pad) + 'px, 0)';
-  ring.style.width = Math.round(r.width + pad * 2) + 'px';
-  ring.style.height = Math.round(r.height + pad * 2) + 'px';
+  if (card) _tutCardAt(card, pick, snap);
+  if (pick.dy) {
+    // The same screen: closed, the page glides, and it opens where the control comes to rest.
+    if (!snap && !fresh && !_tutReducedMotion()) { _tutHole(null); _tutGlide(pick.dy); return; }
+    _tutScrollBy(pick.dy);
+    r = el.getBoundingClientRect();
+  }
+  _tutHole(holeOf(r), snap, true);
 }
 
 // V209: the page moved by the tutorial. _tutScrolling is up until its scroll events have been
@@ -1949,8 +2018,6 @@ function tutPlace(snap, follow, fresh) {
 function _tutQuiet(ms) { _tutScrolling++; setTimeout(() => { _tutScrolling = Math.max(0, _tutScrolling - 1); }, ms); }
 function _tutScrollBy(dy) { _tutQuiet(80); window.scrollBy(0, dy); }
 function _tutScrollTop() { _tutQuiet(80); try { window.scrollTo(0, 0); } catch (e) {} }
-// The page glides in step with the box: the same time, slowing the same way. The browser's own
-// smooth scroll keeps a time of its own, and the box used to arrive first and then jump.
 function _tutEase(p) {
   if (p <= 0 || p >= 1) return p <= 0 ? 0 : 1;
   const [x1, y1, x2, y2] = TUT_EASE;
@@ -1958,6 +2025,13 @@ function _tutEase(p) {
   let lo = 0, hi = 1, k = p;
   for (let i = 0; i < 18; i++) { k = (lo + hi) / 2; if (at(x1, x2, k) < p) lo = k; else hi = k; }
   return at(y1, y2, k);
+}
+// After a glide: the hole opens round the control, nothing else moves.
+function tutOpenHere() {
+  const el = _tutTarget(_tutSteps()[state.tourStep]);
+  if (!el) return;
+  const b = el.getBoundingClientRect();
+  _tutHole({ x: Math.round(b.left - TUT_PAD), y: Math.round(b.top - TUT_PAD), w: Math.round(b.width + TUT_PAD * 2), h: Math.round(b.height + TUT_PAD * 2), r: 14 }, false, true);
 }
 function _tutGlide(dy) {
   const from = window.scrollY || 0, step = state.tourStep, mine = _tut;
@@ -1967,8 +2041,8 @@ function _tutGlide(dy) {
   const end = () => {
     setTimeout(() => {
       _tutScrolling = Math.max(0, _tutScrolling - 1);
-      if (_tut === mine && state.tourOpen && state.tourStep === step) tutPlace(true, true);
-    }, 60);
+      if (_tut === mine && state.tourOpen && state.tourStep === step) tutOpenHere();
+    }, 40);
   };
   const go = (t) => {
     if (_tut !== mine || !state.tourOpen || state.tourStep !== step) { end(); return; }
@@ -1980,12 +2054,10 @@ function _tutGlide(dy) {
   requestAnimationFrame(go);
 }
 
-// V209: the card goes to a spot. It is the same element from step to step, so when its spot or
-// its height changes it glides there from where it was (_tut.cardFrom, noted before its words
-// changed); otherwise it doesn't stir. The first card slides up into place.
+// The card goes to a spot. The same spot: it doesn't stir (its height may change; the edge it
+// stands on doesn't). Another: it is simply there, and fades in WHOLE, words and all.
 function _tutCardAt(card, spot, snap) {
-  const first = !_tut.spot, from = _tut.cardFrom || card.getBoundingClientRect();
-  _tut.cardFrom = null;
+  const was = _tut.spot;
   _tut.spot = Object.assign({}, spot, { dy: 0 });
   card.classList.toggle('tut-card-side', spot.end === 'side');
   card.style.left = spot.end === 'side' ? spot.left + 'px' : '';
@@ -1993,36 +2065,18 @@ function _tutCardAt(card, spot, snap) {
   card.classList.toggle('tut-card-bottom', spot.end === 'bottom');
   card.classList.toggle('tut-card-l', spot.side === 'l');
   card.classList.toggle('tut-card-r', spot.side === 'r');
-  if (_tutReducedMotion()) return;
-  if (first) { _tutFadeIn(card, 'translateY(' + TUT_GAP * 2 + 'px)', 'none', TUT_CARD_MS); return; }
-  if (snap) return;
-  card.style.transition = 'none';
-  card.style.transform = 'none';
-  card.style.height = '';
-  const to = card.getBoundingClientRect();
-  const dx = from.left - to.left, dy = spot.end === 'top' ? from.top - to.top : from.bottom - to.bottom, dh = from.height - to.height;
-  if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(dh) < 1) return;
-  card.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
-  if (Math.abs(dh) >= 1) card.style.height = from.height + 'px';
-  void card.offsetHeight;
-  const ease = TUT_CARD_MS + 'ms cubic-bezier(' + TUT_EASE.join(', ') + ')';
-  card.style.transition = 'transform ' + ease + ', height ' + ease;
-  card.style.transform = 'none';
-  if (Math.abs(dh) >= 1) {
-    card.style.height = to.height + 'px';
-    const at = _tut.moved = (_tut.moved || 0) + 1, mine = _tut;
-    setTimeout(() => { if (_tut === mine && _tut.moved === at) { card.style.transition = 'none'; card.style.height = ''; } }, TUT_CARD_MS + 40);
-  }
+  const moved = !was || was.end !== spot.end || (was.side || '') !== (spot.side || '');
+  if (moved && (!snap || !was)) { _tut.cardIn = state.tourStep; _tutFadeIn(card, 'none', 'none', TUT_FADE_MS); }
 }
 
 // One element fades (and slides) in. The skill's iOS rule for a node just
 // put on the page: inline styles, a forced reflow, then the change on the next
 // frame (setTimeout when there is no frame to wait for) — @keyframes on a fresh
 // fixed node can silently not run. Reduced motion: nothing moves.
-function _tutFadeIn(el, from, to, ms) {
+function _tutFadeIn(el, from, to, ms, low) {   // low: how see-through it starts
   if (!el || _tutReducedMotion()) return;
   el.style.transition = 'none';
-  el.style.opacity = '0';
+  el.style.opacity = String(low || 0);
   el.style.transform = from;
   void el.offsetHeight;   // the start is drawn before the change
   const go = () => {
@@ -2051,7 +2105,11 @@ function tutAfterRender() {
   _tut.screen = screen;
   _tutMark();   // V209: where Back comes to
   const box = document.getElementById('tut-cert-box');
-  if (box && _tut.certNodes && _tut.certNodes.parentNode !== box) { box.innerHTML = ''; box.appendChild(_tut.certNodes); }
+  if (box && _tut.certNodes && _tut.certNodes.parentNode !== box) {
+    box.innerHTML = '';
+    box.appendChild(_tut.certNodes);
+    if (!_tut.certShown) { _tut.certShown = true; _tutFadeIn(_tut.certNodes, 'none', 'none', TUT_FADE_MS); }
+  }
   const grid = document.getElementById('quick-grid');
   if (grid && typeof attachHoldGesture === 'function' && (_tut.free || (s && s.hold)) && !grid._tutHeld) {
     grid._tutHeld = true;   // V209: the same buttons may stay on the page for the next step
@@ -2059,19 +2117,14 @@ function tutAfterRender() {
   }
   const first = !document.getElementById('tut-ring');
   try { tutPlace(first, false, newScreen); } catch (e) { console.error('Tutorial box not placed (non-fatal).', e); }
-  // A new step's words fade in where they are. A log's pause repaints the same step: nothing
-  // moves for that.
+  // A new step's words come up where they are, never from nothing, and not on top of the card's
+  // own coming in. A log's pause repaints the same step: nothing changes for that.
   if (!_tut.free && _tut.shownStep !== state.tourStep) {
-    if (_tut.shownStep != null) {
+    if (_tut.shownStep != null && _tut.cardIn !== state.tourStep) {
       const card = document.getElementById('tut-card');
-      _tutFadeIn(card && card.querySelector('.tut-text'), 'none', 'none', TUT_TEXT_MS);
+      _tutFadeIn(card && card.querySelector('.tut-text'), 'none', 'none', TUT_TEXT_MS, 0.35);
     }
     _tut.shownStep = state.tourStep;
-  }
-  if (first) {
-    const ring = document.getElementById('tut-ring');
-    const lift = () => { if (ring) ring.classList.remove('tut-ring-snap'); };
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(lift)); else setTimeout(lift, 32);
   }
   // The card's words, once per step (a log's pause repaints the same step).
   const said = _tut.free ? 'free' : state.tourStep;

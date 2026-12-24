@@ -469,12 +469,8 @@ module.exports = async function () {
     t.eq(copy.result, 'pass', 'copying a pass…');
     t.eq(copy.notes, '', '…still starts with blank notes');
 
-    // ---- 6A: V146's motion was remade in V209 (one card that stays on the page → 156).
-    const tourSrc = read('tour.js');
-    t.includes(tourSrc, "ring.style.transform = 'translate3d(' + Math.round(r.left - pad) + 'px, ' + Math.round(r.top - pad) + 'px, 0)';", 'the box is placed by transform');
-    t.excludes(tourSrc, 'ring.style.top =', '…never by top/left (the whole dimmed screen redrew every frame)');
-    t.includes(tourSrc, 'void el.offsetHeight;', 'fades start from a drawn first frame (the skill’s iOS rule)');
-    t.includes(read('styles.css'), '  will-change: transform;\n  transition: transform 420ms', 'the box is its own layer');
+    // ---- 6A: V146's motion was remade in V209 and V209.1 → 156, 157.
+    t.includes(read('tour.js'), 'void el.offsetHeight;', 'fades start from a drawn first frame (the skill’s iOS rule)');
 
     // ---- release: V146's checks retired at V147 → 86e.
   });

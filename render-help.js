@@ -66,7 +66,7 @@ function renderSettingsAbout() {
         <h3>What's new</h3>
 
         <p><strong>V209</strong> &middot; December 2026</p>
-        <p class="muted">The tutorials are smoother and easier to follow. The card stays put and only its words change, screens cross over instead of blinking, and a soft ring shows where to tap. On a tablet or a computer you practise on the layout you really use, with the menu if you run a business. Back takes you to the step before and undoes what it did. You&rsquo;re only offered tutorials for pages you have, and their words are brought up to date.</p>
+        <p class="muted">The tutorials are smoother and easier to follow. The card stays put and only its words change, nothing flies about or blinks, and a soft ring shows where to tap. On a tablet or a computer you practise on the layout you really use, with the menu if you run a business. Back takes you to the step before and undoes what it did. You&rsquo;re only offered tutorials for pages you have, and their words are brought up to date.</p>
 
         <p><strong>V208</strong> &middot; December 2026</p>
         <p class="muted">Your lifetime total, at the foot of Settings, now follows your account. Signed in, it is everything you&rsquo;ve tested on any phone, tablet or computer, for any business, and it reads the same on all of them. Deleting a job doesn&rsquo;t take its items off, putting one back doesn&rsquo;t count them twice, and items brought in from a file aren&rsquo;t counted as tested by you.</p>

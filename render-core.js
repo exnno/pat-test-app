@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Smoother tutorials.</strong> They now glide from step to step, show the layout your phone, tablet or computer really uses, and have a Back button. Find them in Settings → Help → Tutorials.</li>
+        <li><strong>Smoother tutorials.</strong> They now change calmly from step to step, show the layout your phone, tablet or computer really uses, and have a Back button. Find them in Settings → Help → Tutorials.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

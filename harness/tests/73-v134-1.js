@@ -153,7 +153,7 @@ module.exports = async function () {
     const css = read('styles.css');
     const i = css.indexOf('\n.tut-practice {');
     t.excludes(css.slice(i, css.indexOf('}', i)), 'vh', 'no room added below the screen — the page is the real screen’s length');
-    t.includes(read('tour.js'), "_tut.spot) : { end: 'top', side: '' };", 'a control in a sheet: the card at the top (browser check)');
+    t.includes(read('tour.js'), "_tut.spot, ins) : { end: 'top', side: '' };", 'a control in a sheet: the card at the top (browser check)');
     t.includes(read('tour.js'), "    _tutScrollTop();\n  }\n  _tut.screen = screen;", 'a new screen starts at the top, as in the app');
   });
 
@@ -167,7 +167,7 @@ module.exports = async function () {
     t.includes(shown, 'data-action="tut-free">Free practice</button>', 'Free practice');
     t.excludes(shown, 'data-action="tut-next"', 'no Next on the last step');
     t.ok(/\.tut-ring\.tut-ring-off \{ display: none; \}/.test(read('styles.css')), 'no target: the box and its dim go entirely (the dot)');
-    t.includes(read('tour.js'), "ring.classList.add('tut-ring-off');", '…which a step with no target sets');
+    t.includes(read('tour.js'), "_tutRing().classList.add('tut-ring-off');", '…which a step with no target sets');
     app.fn('closeTour')();
   });
 

@@ -10,7 +10,7 @@ Every capability and release entry, one `##` section each.
 
 ## Tutorials, smooth and in the layout you use (V209)
 Round R114 (24 Dec, Peter — 1A 2A 3A 4A 5A 6A, "We really need to make sure these look good and professional"). The nine tutorials there already; the new ones are V210.
-- **Movement:** the card stays on the page and only its words change; it moves or grows only when it must, and glides. A new screen crosses over from the old one. The box, the card and the page keep the same time. A soft breathing ring means tap here; the box alone means look here. Reduce Motion: nothing moves.
+- **Movement (V209.1):** nothing flies. The card's words change where it is; when it must go to the other end it fades in there. The lit hole closes at one control as it opens at the next. Off-screen controls: the page glides, all dim, then the hole opens. A soft breathing line means tap here; the box alone means look here. The card keeps clear of an iPhone's clock and home bar. The sample certificate has one fixed frame, its page as wide as the sheet. Reduce Motion: no fades.
 - **Layout:** the testing screen, Overview and New job as V196 / V201 draw them on that device, by the same switch; the side menu (or the bar) and side-by-side Settings for whoever runs a business. With room beside a narrow page the card stands there and doesn't move. "Your Jobs list" and "Jobs in the cloud" show the list a phone or an engineer has.
 - **Back:** on every step but the first; what the step did is undone. A practice photo isn't brought back.
 - **Offered:** only for pages the person has: not one their business hides from its engineers, nor the testing ones for somebody who only does office work.

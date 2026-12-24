@@ -55,8 +55,7 @@ V209 = The tutorials, smooth and in the device's own layout (R114). No SQL. Harn
 
 ### V209 residuals (known, accepted)
 - "Your Jobs list" and "Jobs in the cloud" show the phone's list to somebody who runs a business on a computer; V210's "Today and the menu" covers their Jobs table.
-- 320 px with Larger text: the sample certificate's top is under the card, and a control taller than the space left is partly covered.
-- On a tablet or a computer, a screen whose layout differs from the last one changes at once, without the cross-over.
+- V209.1 (hotfix, 24 Dec): Peter's iPhone showed white boxes, clipping and buttons under the card; repeated in WebKitGTK, filmed before and after. A small phone (375 x 667) with Larger text: Certificate Content step 7's list is taller than the space, so its foot is under the card.
 - Not seen on a real iPhone or iPad, or in Safari.
 
 ### After V208

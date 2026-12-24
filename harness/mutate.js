@@ -8864,17 +8864,11 @@ const MUTATIONS = [
   {
     name: "M1251 (V134) the box is green",
     file: "styles.css",
-    from: "  border: 3px solid var(--accent);\n  border-radius: 14px;\n  box-shadow: 0 0 0 9999px var(--tut-dim);",
-    to:   "  border: 3px solid var(--pass);\n  border-radius: 14px;\n  box-shadow: 0 0 0 9999px var(--tut-dim);",
+    from: "  border: 3px solid var(--accent);\n  border-radius: 14px;\n  pointer-events: none;\n  box-sizing",   // V209.1: re-aimed.
+    to:   "  border: 3px solid var(--pass);\n  border-radius: 14px;\n  pointer-events: none;\n  box-sizing",
     why:  "3B: PATGo blue (72g)",
   },
-  {
-    name: "M1252 (V134) the box glides with reduced motion on",
-    file: "styles.css",
-    from: "  .tut-ring { transition: none; }\n  .tut-ring-do::after",   // V209: re-aimed.
-    to:   "  .tut-ring-do::after",
-    why:  "3A/3B: a phone set to reduce motion gets a jump, not a glide (72g)",
-  },
+  // M1252 (V134) RETIRED V209.1: the box has no transition (157a)
   {
     name: "M1253 (V134) anything in the practice screen can be touched",
     file: "styles.css",
@@ -8882,13 +8876,7 @@ const MUTATIONS = [
     to:   ".tut-practice {\n  pointer-events: auto;",
     why:  "4A: only the highlighted control (72g)",
   },
-  {
-    name: "M1254 (V134) the glide time drifts from the stylesheet",
-    file: "tour.js",
-    from: "const TUT_GLIDE_MS = 420;",   // V209: re-aimed.
-    to:   "const TUT_GLIDE_MS = 600;",
-    why:  "the scroll and the box must arrive together (72g)",
-  },
+  // M1254 (V134) RETIRED V209.1: the same
   {
     name: "M1255 (V134) a sliding sheet is measured before it arrives",
     file: "tour.js",
@@ -9017,8 +9005,8 @@ const MUTATIONS = [
   {
     name: "M1271 (V134.1) a sheet's control is placed like any other",
     file: "tour.js",
-    from: "_tut.spot) : { end: 'top', side: '' };",   // V209: re-aimed.
-    to:   "_tut.spot) : tutCardSpot(r, c, vw, vh, _tut.spot);",
+    from: "_tut.spot, ins) : { end: 'top', side: '' };",   // V209.1: re-aimed.
+    to:   "_tut.spot, ins) : tutCardSpot(r, c, vw, vh, _tut.spot, ins);",
     why:  "the certificate sat behind the card (browser check; 73c)",
   },
   {
@@ -9060,8 +9048,8 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v209';",   // V209: re-aimed.
-    to:   "const CACHE_VERSION = 'pat-v171-1';",
+    from: "const CACHE_VERSION = 'pat-v209-1';",   // V209.1: re-aimed.
+    to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
@@ -11300,13 +11288,7 @@ const MUTATIONS = [
     to:   "    notes: last.notes || '',",
     why:  "8A: a pass still starts blank (85e)",
   },
-  {
-    name: "M1594 (V146) the box goes back to top/left",
-    file: "tour.js",
-    from: "  ring.style.transform = 'translate3d(' + Math.round(r.left - pad) + 'px, ' + Math.round(r.top - pad) + 'px, 0)';",
-    to:   "  ring.style.top = Math.round(r.top - pad) + 'px';\n  ring.style.left = Math.round(r.left - pad) + 'px';",
-    why:  "6A: top/left redraw the whole dimmed screen each frame (85e)",
-  },
+  // M1594 (V146) RETIRED V209.1: the box is simply put in its place now (157c)
   // M1595 (V146) RETIRED V209: the card is one element now (M4256)
   // M1596 (V146) RETIRED V209: the same (M4257)
   {
@@ -29910,13 +29892,7 @@ const MUTATIONS = [
     to:   "return vw - right >= 0 ?",
     why:  "R114 (156b)",
   },
-  {
-    name: "M4261 (V209) the page and the box keep different times",
-    file: "tour.js",
-    from: "const TUT_EASE = [0.4, 0, 0.2, 1];",
-    to:   "const TUT_EASE = [0, 0, 1, 1];",
-    why:  "R114 (156b)",
-  },
+  // M4261 (V209) RETIRED V209.1: only the page's own move has a curve now
   {
     name: "M4262 (V209) Back leaves the item logged",
     file: "tour.js",
@@ -30043,19 +30019,105 @@ const MUTATIONS = [
     to:   "",
     why:  "R114 (156f)",
   },
-  {
-    name: "M4280 (V209) the old screen is found before the new one",
-    file: "tour.js",
-    from: "  wrap.appendChild(g);",
-    to:   "  wrap.insertBefore(g, P);",
-    why:  "R114 (156g)",
-  },
+  // M4280 (V209) RETIRED V209.1: the old screen isn't kept (V209.1)
   {
     name: "M4281 (V209) the reader's own scroll pulls the card about",
     file: "tour.js",
     from: "{ if (!_tutScrolling) tutPlace(true, true); }",
     to:   "{ if (!_tutScrolling) tutPlace(true); }",
     why:  "R114 (156g)",
+  },
+  // ---- V209.1 (hotfix): nothing flies; clear of the clock and the home bar. Group 157 + M4282–M4294. ----
+  {
+    name: "M4282 (V209.1) the dim is drawn on past the sheet",
+    file: "tour.js",
+    from: "const TUT_BLEED = 60;",
+    to:   "const TUT_BLEED = 90;",
+    why:  "V209.1 (157a)",
+  },
+  {
+    name: "M4283 (V209.1) the box flies again",
+    file: "styles.css",
+    from: ".tut-ring {\n  position: fixed;",
+    to:   ".tut-ring {\n  transition: left 300ms;\n  position: fixed;",
+    why:  "V209.1 (157a)",
+  },
+  {
+    name: "M4284 (V209.1) the home bar is left out",
+    file: "tour.js",
+    from: "bottom <= vh - at.bottom - cardH - gap && top >= gap;",
+    to:   "bottom <= vh - gap - cardH - gap && top >= gap;",
+    why:  "V209.1 (157b)",
+  },
+  {
+    name: "M4285 (V209.1) the clock is left out",
+    file: "tour.js",
+    from: "top >= at.top + cardH + gap &&",
+    to:   "top >= gap + cardH + gap &&",
+    why:  "V209.1 (157b)",
+  },
+  {
+    name: "M4286 (V209.1) the page stops short of the bar",
+    file: "tour.js",
+    from: "const foot = vh - at.bottom - cardH - gap;",
+    to:   "const foot = vh - gap - cardH - gap;",
+    why:  "V209.1 (157b)",
+  },
+  {
+    name: "M4287 (V209.1) the card's place isn't asked for",
+    file: "tour.js",
+    from: "    if (v >= 0) out[end] = v;\n",
+    to:   "",
+    why:  "V209.1 (157b)",
+  },
+  {
+    name: "M4288 (V209.1) two crossing holes cancel out",
+    file: "tour.js",
+    from: "  const old = was && !cross ? was : null;",
+    to:   "  const old = was;",
+    why:  "V209.1 (157c)",
+  },
+  {
+    name: "M4289 (V209.1) the same place fades again",
+    file: "tour.js",
+    from: "  if (same && !off) return;\n",
+    to:   "",
+    why:  "V209.1 (157c)",
+  },
+  {
+    name: "M4290 (V209.1) the whole screen lights up as a sheet shuts",
+    file: "tour.js",
+    from: "if (!el && !_tut.free && s && s.target && _tut.spot) {",
+    to:   "if (false) {",
+    why:  "V209.1 (157c)",
+  },
+  {
+    name: "M4291 (V209.1) the dim is left behind",
+    file: "tour.js",
+    from: "['tut-ring', 'tut-dim'].forEach((id) =>",
+    to:   "['tut-ring'].forEach((id) =>",
+    why:  "V209.1 (157c)",
+  },
+  {
+    name: "M4292 (V209.1) the card fades at every step",
+    file: "tour.js",
+    from: "  if (moved && (!snap || !was)) {",
+    to:   "  if (!snap || !was) {",
+    why:  "V209.1 (157d)",
+  },
+  {
+    name: "M4293 (V209.1) new words start from an empty card",
+    file: "tour.js",
+    from: "TUT_TEXT_MS, 0.35);",
+    to:   "TUT_TEXT_MS, 0);",
+    why:  "V209.1 (157d)",
+  },
+  {
+    name: "M4294 (V209.1) the certificate's sheet keeps another size",
+    file: "tour.js",
+    from: "Math.max(200, Math.round(vh - top)) + 'px'",
+    to:   "'64vh'",
+    why:  "V209.1 (157d)",
   },
 ];
 
