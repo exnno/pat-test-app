@@ -172,7 +172,8 @@ function historyWords(r) {
     case 'move_ask': return job('asked to move a job to another business');
     case 'moved': return job(d.way === 'in' ? 'moved a job here from another business' : 'moved a job to another business');
     case 'move_no': return job('refused to let a job move to another business');
-    case 'planned': return job(d.w ? `planned a job for ${w}` : 'planned a job, nobody chosen yet', d.on ? [`For ${formatDate(_historyText(d.on, 10))}.`] : []);
+    case 'planned': { const on = d.on ? [`For ${formatDate(_historyText(d.on, 10))}.`] : [], from = _historyText(d.fw, 80);   // V206: handed on or taken back isn't planned anew
+      return job(from && d.w ? `moved a planned job from ${from} to ${w}` : from ? `took a planned job back from ${from}` : d.up ? `gave a planned job to ${w}` : d.w ? `planned a job for ${w}` : 'planned a job, nobody chosen yet', on); }
     case 'plan': return job('changed a planned job');
     case 'plan_off': return job('cancelled a planned job');
     case 'cert': return job(`made ${no ? 'certificate' + no : 'a certificate'}${d.again ? ' again' : ''}`, said);
@@ -196,7 +197,9 @@ function historyWords(r) {
       const f = _historyText(e.f, 20), v = (x) => { const t = _historyText(x, 120); return !t ? '(blank)' : /^cal(Date|Due)$/.test(f) ? formatDate(t) : `‘${t}’`; };
       return `${HISTORY_TESTER_WORDS[f] || f}: ${v(e.x)} → ${v(e.y)}`; }) };
     case 'tester_held': return { say: d.u && d.u === r.b ? 'took a tester' : d.y ? `gave ${_historyText(d.y, 80)} a tester` : 'marked a tester as with nobody', on: _historyTester(d), lines: d.x ? [`${_historyText(d.x, 80)} had it before.`] : [] };
-    case 'certset': return some('changed the certificate settings', _historySetLines(d, HISTORY_CERT_WORDS));
+    case 'numbered': return job(d.id ? `gave a combined certificate its number,${no}` : `gave a job its certificate number,${no}`, ['Not downloaded or sent then.']);   // V206
+    case 'certnum': return some('changed the next certificate number', [`${_historyText(d.x, 12)} → ${_historyText(d.y, 12)}`]);
+    case 'certset': return d.first === true ? some('set up the certificates') : some('changed the certificate settings', _historySetLines(d, HISTORY_CERT_WORDS));
   }
   return some('changed something this version of PATGo doesn’t know about');
 }

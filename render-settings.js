@@ -1837,6 +1837,7 @@ function renderSettingsReport(part) {
     return `
       <div class="screen" id="cert-form">
         ${renderSettingsSubHeader('Certificate Content')}
+        ${typeof businessCertWhoseHTML === 'function' ? businessCertWhoseHTML() : ''}
       ${settingsHowToHTML('settingsReportContent')}
 
         <div class="settings-section">
@@ -1906,6 +1907,7 @@ function renderSettingsReport(part) {
                 <input aria-label="Next certificate number" class="input" id="report-cert-next" type="number" inputmode="numeric" min="1" value="${escapeHTML(String(rs.certNextNumber))}"${rs.certEnabled ? '' : ' disabled'}>
               </div>
             </div>
+            ${state.reportCertBad ? `<p class="pm-note pm-error" id="report-cert-bad" role="alert">${escapeHTML(state.reportCertBad)}</p>` : ''}
             <p class="muted" style="font-size:0.75rem;margin-top:8px">Next certificate will look like: <strong>${escapeHTML(certPreview)}</strong></p>
           </div>
         </div>
@@ -1924,6 +1926,7 @@ function renderSettingsReport(part) {
   return `
     <div class="screen" id="cert-form">
       ${renderSettingsSubHeader('Company & Branding')}
+      ${typeof businessCertWhoseHTML === 'function' ? businessCertWhoseHTML() : ''}
       ${settingsHowToHTML('settingsReport')}
 
       <div class="settings-section">

@@ -188,7 +188,9 @@ function switchPresetFromSheet(id) {
 
 // ---------- Helpers ----------
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const todayISO = () => new Date().toISOString().slice(0, 10);
+// V206: the device's own calendar day (reminderLocalDay). It was the UTC day until then, so a job
+// started between midnight and 1 a.m. in summer was dated, and certificated, the day before.
+const todayISO = () => reminderLocalDay();
 // v23 (E5): activeSession() is called many times per render and per logged item.
 // Pre-v23 each call did a fresh linear .find() over the whole sessions array.
 // Now we memoise the result, validating the cache against BOTH the current
@@ -268,13 +270,17 @@ function getCarryForwardLocation(sess, cursor) {
 }
 
 function findDuplicateAssetIndex(sess, assetNo, excludeCursor) {
-  if (!assetNo) return -1;
+  const key = assetNoKey(assetNo);
+  if (!key) return -1;
   for (let i = 0; i < sess.items.length; i++) {
     if (i === excludeCursor) continue;
-    if (sess.items[i].assetNo === assetNo) return i;
+    if (assetNoKey(sess.items[i].assetNo) === key) return i;
   }
   return -1;
 }
+// V206: a9 and A9 are one label, as renumbering and the combined certificate always had it.
+// Zeros still count: '001' and '1' are different labels (v60, 8A).
+function assetNoKey(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
 
 // V146 (4A): what a suggestion list matches on — lower case, the ends trimmed
 // and any run of spaces counted as one. The field report: iPhone's predictive
@@ -725,8 +731,7 @@ function backupReminderDays() {
   return v === 'off' ? 0 : parseInt(v, 10);
 }
 
-// The phone's own calendar day, yyyy-mm-dd. NOT todayISO(), which is the UTC day
-// and would end "quiet until tomorrow" at 1 a.m. all summer.
+// The phone's own calendar day, yyyy-mm-dd. todayISO() is this too, since V206.
 function reminderLocalDay(ms) {
   const d = new Date(ms == null ? Date.now() : ms);
   const p = (n) => String(n).padStart(2, '0');
@@ -778,6 +783,14 @@ function jobCorrectedSinceCertificate(sess) {
   const rp = reportAtMs(sess);
   const co = Date.parse(sess.correctedAt);
   return rp != null && Number.isFinite(co) && co > rp;
+}
+
+// V206: locked again since its certificate was made, so it may not say what the certificate does. The
+// Testing tab always said so ("Reopened since certificate"); the business's list, the job there and
+// Today did not. supabase today_counts goes by the same rule. For a list's row or a job.
+function jobRelockedSinceCertificate(sess) {
+  const rp = reportAtMs(sess), lk = lockedAtMs(sess);
+  return rp !== null && lk !== null && lk > rp;
 }
 
 // V183 (R92 4A 5A): the job is on a combined certificate — `combined` {id, no, n}, with `at`
@@ -1083,7 +1096,7 @@ function normaliseSessionRetest(sess) {
 function prunableSessions() {
   const cutoff = new Date();
   cutoff.setMonth(cutoff.getMonth() - (state.pruneAgeMonths || PRUNE_AGE_DEFAULT));
-  const cutoffISO = cutoff.toISOString().slice(0, 10);
+  const cutoffISO = reminderLocalDay(cutoff.getTime());   // V206: the same calendar as todayISO
   return state.sessions
     .filter(s => exportStatus(s) === 'exported' && (s.date || '') !== '' && s.date < cutoffISO)
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -3395,7 +3408,7 @@ function setView(v) {
   // consumption is deliberate: consumption alone would leave it set if the user
   // left the page by a path that never reads it.
   if (v !== 'settingsItems') state.presetEditReturnView = null;
-  if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) state.certsReturn = false;   // V205
+  if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) { state.certsReturn = false; state.reportCertBad = ''; if (state.certFor) businessCertLeave(); }   // V205; V206
   closeReadingsSheetState();          // v53
   discardPendingPhotos();             // v62
   closePhotoStripState();             // v62

@@ -403,6 +403,8 @@ let state = {
   presetEditReturnView: null,
   // V205: the certificate settings were opened from the Certificates page: Back and Save return there.
   certsReturn: false,
+  reportCertBad: '',   // V206: why the next certificate number was refused
+  certFor: null,   // V206: { org, name, own, saved }: another business's certificate settings are open (business.js businessCertOpen)
   // v77: "Log again ×N" sheet, opened by holding the Copy-last button. Transient,
   // never persisted. Its one input is read from the DOM at fire time, not mirrored
   // here, because the sheet must not re-render while open (MAP rule 3).

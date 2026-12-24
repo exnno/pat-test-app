@@ -1,4 +1,4 @@
-# PATGo — Code Map (V204)
+# PATGo — Code Map (V206)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2859,3 +2859,13 @@ another file having parsed. Don't "DRY" this.
 - pdfpreview.js `renderPdfPagesToContainer(blob, container, onPage)` — a page goes in once drawn. Callers: report.js, certlook.js.
 - styles.css @@ V205 — ⚠ every `select` has the app's own arrow: a new select needs no arrow of its own, and a class that sets `background` whole is outweighed on purpose.
 - ⚠ A new Settings page needs a line in `settingsPageSubtitle` (152d).
+
+## V206 — what the full test found, part 1 (R112). supabase/v206-full-test.sql (K1–K8); no new script; one storage key (WINDOW_KEY, reset 'work', never in a backup)
+- One window: storage.js `windowClaim` (boot.js, before anything is read) / `windowMine` / `windowGone`. ⚠ Anything new that writes jobs, settings or sync state straight to localStorage asks `windowMine()` first.
+- `todayISO()` is the device's calendar day (session.js `reminderLocalDay`). ⚠ Never `toISOString().slice(0, 10)` for a day.
+- Certificate settings of a business that isn't the main one: business.js `businessCertOpen(org, go)` / `businessCertLeave` / `businessCertOtherSave`. ⚠ While `state.certFor` is set, `state.reportSettings` is ANOTHER business's: what stores, syncs or backs up asks storage.js `ownReportSettings()`. setView puts it back.
+- Next number: report.js `certNextLowest`, `certPrefixOf`; business.js `certNextAsk` (rpc cert_lowest); the cloud's `_cert_next` steps over a used one. settings-actions.js `saveReportSettingsForm` may finish later than its call.
+- Office correction + an engineer's changes: sync.js `syncFoldCorrections` (only when the corrections are provably the cloud's only difference), `syncUndoCorrections`; a held job's `fix`; render-help.js `syncFixWho` / `syncFixLine`. ⚠ A new field correct_job may change needs nothing here, but a new way the cloud writes a locked job makes it fall back to asking.
+- "Certificate to make again" = corrected OR locked again since: session.js `jobRelockedSinceCertificate`, sync.js `_syncRedo`, settings-actions.js `cloudJobsModel`, SQL today_counts. Change all together.
+- session.js `assetNoKey` — one asset number, whatever its capitals: the test screen, a correction, an import.
+- harness/rig/ — the test rig. Not run by run.js.

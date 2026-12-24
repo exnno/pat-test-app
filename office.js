@@ -416,15 +416,15 @@ function _officeSetup() {
   if (typeof wordsOpen === 'function' && wordsBusinesses().some(b => b.id === org)) out.push(['words', 'Descriptions', 'businessWords', () => wordsOpen(org)]);
   if (kit && wide) part('multi', 'Multi Pick');
   if (typeof testersOpen === 'function' && testersBusinesses().some(b => b.id === org)) out.push(['testers', 'Testers', 'businessTesters', () => testersOpen(org)]);   // V203
-  if (wide && officeCertMine(org)) for (const [k, words, view] of [['cert', 'Certificates', 'settingsReport'], ['content', 'Certificate content', 'settingsReportContent']]) out.push([k, words, view, () => { _officeState().cert = true; state.settingsCategory = null; setView(view); }]);
+  if (wide && officeCertMine(org)) for (const [k, words, view] of [['cert', 'Certificates', 'settingsReport'], ['content', 'Certificate content', 'settingsReportContent']]) out.push([k, words, view, () => businessCertOpen(org, () => { _officeState().cert = true; state.settingsCategory = null; setView(view); })]);
   if (rules && wide && typeof simpleRulesHTML === 'function') out.push(['screens', 'Engineer screens', 'businessRules', () => rulesOpen(org, 'screens')]);
   return out;
 }
-// The certificate settings on this device are the MAIN business's (V170): offered only when that
-// is the one picked, to somebody who may change them.
+// The certificate settings: the main business's are held on this device (V170), any other's are read
+// from the cloud as they open (V206). Offered to the Owner and the Office of the one picked.
 function officeCertMine(org) {
-  const b = (typeof businessDefault === 'function') ? businessDefault() : null;
-  return !!b && b.id === org && typeof _bizCertEditor === 'function' && _bizCertEditor(b);
+  const b = (org && typeof businessList === 'function') ? businessList().find(x => x.id === org) : null;
+  return !!b && typeof _bizCertEditor === 'function' && _bizCertEditor(b);
 }
 const OFFICE_CERT_VIEWS = ['settingsReport', 'settingsReportContent'];
 function officeSetupCert() { return OFFICE_CERT_VIEWS.indexOf(state.view) !== -1 && _officeState().cert === true && officeWide() && officeCertMine(officeOrg()); }

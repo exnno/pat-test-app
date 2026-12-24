@@ -109,7 +109,7 @@ function driftCandidates(fresh, now) {
   if (!driftActive()) return [];
   const safety = (typeof syncJobsSafety === 'function') ? syncJobsSafety(!!fresh) : null;
   if (!safety) return [];
-  const today = (now instanceof Date) ? now.toISOString().slice(0, 10) : todayISO();
+  const today = (now instanceof Date) ? reminderLocalDay(now.getTime()) : todayISO();
   const ageCut = _driftDayMinus(today, DRIFT_AGE_DAYS);
   const seenCut = _driftDayMinus(today, DRIFT_SEEN_DAYS);
   if (!ageCut || !seenCut) return [];
@@ -177,7 +177,7 @@ function driftShown(now) {
   const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
   const list = _driftListLoad();
   if (!me || list.u !== me) return [];
-  const today = (now instanceof Date) ? now.toISOString().slice(0, 10) : todayISO();
+  const today = (now instanceof Date) ? reminderLocalDay(now.getTime()) : todayISO();
   const cut = _driftDayMinus(today, DRIFT_SHOW_DAYS);
   const here = new Set((state.sessions || []).map(s => String(s && s.id)));
   // V197: one moved before this release has no business kept — the cloud list says, once read.

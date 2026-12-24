@@ -197,7 +197,7 @@ function _combineStart(look, org, want) {
     else if (!set.canMake) me.error = _COMBINE_WHY.not_allowed();
     else {
       me.rs = normaliseReportSettings(set.settings);
-      if (!me.rs.enabled) me.error = `Certificates are switched off for ${mode.name}. Its Owner or Office switches them on in Settings › Company & Branding.`;
+      if (!me.rs.enabled) me.error = `Certificates are switched off for ${mode.name}. Its Owner or Office switches them on: Certificates, then Certificate settings.`;
       else _combineTake(me, res.data);
     }
     _combinePaint();

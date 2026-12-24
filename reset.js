@@ -79,6 +79,7 @@ const RESET_KEY_PLAN = [
   ['ASSIGN_KEY', ASSIGN_KEY, 'work'],                 // V185: jobs given to me — the same
   ['RETESTS_KEY', RETESTS_KEY, 'work'],               // V191: the Retests list and marks waiting — customers' contacts
   ['OFFICE_KEY', OFFICE_KEY, 'work'],                 // V192: the business picked in the office layout
+  ['WINDOW_KEY', WINDOW_KEY, 'work'],                 // V206: claimed again as PATGo starts
   ['TOMBSTONES_KEY', TOMBSTONES_KEY, 'work'],         // ⚠ or a delete could be sent up
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'work'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'work'],

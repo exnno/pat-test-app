@@ -49,8 +49,10 @@ function certsOpen() {
   setView('certificates');
   certsLoad(false);
 }
-// V205 (4A): the way to the settings these are made with, for whoever may change them. They are the
-// MAIN business's, the only ones this device holds (V170), so only while that one is showing.
+// V205 (4A): the way to the settings these are made with, for whoever may change them: the Owner or
+// the Office of the business showing. The main one's are held here (V170); any other's are read from
+// the cloud as they open (V206, business.js businessCertOpen). The Office's business is never the
+// main one (V159), so until V206 they could not reach them at all.
 function certsSettingsMay() {
   if (typeof officeCertMine !== 'function' || !settingsPageVisible('settingsReport')) return false;
   const wide = officeWide(), scope = cloudScope(), main = businessDefault();
@@ -58,12 +60,15 @@ function certsSettingsMay() {
 }
 function certsSettingsOpen() {
   if (!certsSettingsMay()) return;
-  // With room, a business with people has them as a tab of Rules & Setup; everybody else, in Settings.
-  _officeState().cert = officeWide() && officeMay('rules');
-  state.settingsCategory = null;
-  setView('settingsReport');
-  state.certsReturn = true;
-  render();
+  const wide = officeWide(), scope = cloudScope(), main = businessDefault(), org = wide ? officeOrg() : scope === 'mine' ? (main ? main.id : '') : scope;
+  return businessCertOpen(org, () => {
+    // With room, a business with people has them as a tab of Rules & Setup; everybody else, in Settings.
+    _officeState().cert = officeWide() && officeMay('rules');
+    state.settingsCategory = null;
+    setView('settingsReport');
+    state.certsReturn = true;
+    render();
+  });
 }
 function certsBack() { state.jobsTab = 'cloud'; setView('sessions'); }
 function certsScopeSet(v) {

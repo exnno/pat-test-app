@@ -93,7 +93,7 @@ function buildBackup() {
     // v30: PDF report settings (single object incl. logo). Additive — old
     // backups without it restore via makeDefaultReportSettings(). No
     // backupVersion bump needed (purely additive, missing-field-tolerant).
-    reportSettings: state.reportSettings,
+    reportSettings: ownReportSettings(),
     // v36: saved report templates (array of full reportSettings snapshots).
     // Additive — old backups without it restore with the seeded starters. No
     // backupVersion bump (the new session fields notes/certNo are also additive

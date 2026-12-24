@@ -90,7 +90,7 @@ function updateShouldReload() {
 }
 
 function updateOnControllerChange() {
-  if (_updateReloading || !updateShouldReload()) return false;
+  if (_updateReloading || !updateShouldReload() || windowGone()) return false;   // V206: one that has stopped never takes PATGo back by itself
   _updateReloading = true;
   window.location.reload();
   return true;
@@ -488,6 +488,7 @@ try {
   // aside — copied, checked, then moved off its key — BEFORE load() reads
   // anything, so PATGo starts without it and nothing can write over it. When it
   // can't be kept safely it throws (e.storeUnreadable) and lands below.
+  windowClaim();   // V206: before anything is read, so no other window saves over what is read here
   storeGuardBoot();
   load();
 } catch (e) {

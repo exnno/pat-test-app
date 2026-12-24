@@ -40,8 +40,20 @@ to look at, the last 30 days, and the office's Jobs table when it shows the othe
 site has a job under another business and none under the one chosen, Start says so once; Start job carries on. It goes by what the device knows. **Jobs list:** a "For" filter, not
 remembered after a restart. **Colours:** six, given automatically, changed in Settings → Theme & Sound; this device only; never green, red or amber.
 
+## What the full test found (V206)
+- **One window at a time.** Open PATGo in a second window and the first stops, says so, and offers "Use PATGo here instead". Nothing is lost.
+- **Certificate numbers are never repeated**, whatever the next number is set to; a lower one is refused with the lowest allowed. Combined certificates too. Lowering it needs a signal when signed in.
+- **Office corrections and an engineer's own changes** are both kept when they are to different items. On the same item the engineer is told who corrected what, and chooses; putting their own back is asked first and shown to the office on the job and in History.
+- **Import (.csv)**: never into a locked job; repeated asset numbers are named and left out unless wanted.
+- **Correct a job**: Client and Site are separate boxes; an asset number is used once in a job. Capitals never make two numbers of one (A9, a9).
+- **A renamed client or site** keeps its earlier jobs and its retests.
+- **The Office** changes the business's certificate settings (Certificates → Certificate settings, or Rules & Setup) and sees its Recently Deleted; only the Owner puts back or deletes for good.
+- **Today and the Jobs list agree** on certificates: every job counts however old; a job on a combined certificate has one; locked again since its certificate, or on a combined one that changed, is to make again.
+- **History** lists numbers given out and the next number changed, and says a job was taken back, moved on or merged for what it is.
+- A job started just after midnight in summer has that day's date.
+
 ## Tidied up (V205)
-- Certificates page → Certificate settings (a cog on a phone), for the main business's Owner or Office and a sole trader; Back and Save return to Certificates.
+- Certificates page → Certificate settings (a cog on a phone), for the Owner or Office and a sole trader (V206: of whichever business is showing); Back and Save return to Certificates.
 - Every word for whatever PATGo is on is "device". Drop-downs share one arrow. Overview lines up; Job notes is taller. Settings rows are never cut and all say what they are.
 - A job with a certificate number has one certificate tag, not two. A report says it is being prepared until its first page is drawn.
 

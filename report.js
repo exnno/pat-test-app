@@ -1076,6 +1076,27 @@ function certNoFormat(rs, session, n) {
   const prefix = String(rs.certPrefix || '').replace(/\{year\}/gi, year);
   return prefix + String(n).padStart(pad, '0');
 }
+// V206: what is printed in front of the number for this job, so the cloud can see it is not one
+// already used (supabase _cert_next).
+function certPrefixOf(rs, session) {
+  return certNoFormat(Object.assign({}, rs, { certPadding: 1 }), session, 0).slice(0, -1);
+}
+
+// V206: the lowest next number that repeats none this device knows of with the prefix as it prints
+// now. `org`: whose series, '' for this device's own. The Cloud tab's list counts too, as far as it
+// has been read; for a team the cloud has the last word (business.js certNextAsk).
+function certNextLowest(rs, org) {
+  const pre = certPrefixOf(rs, { date: todayISO() });
+  const cj = state.cloudJobs || {}, main = typeof businessDefault === 'function' ? businessDefault() : null, own = !org || (!!main && main.id === org);
+  const nos = own ? [].concat((state.sessions || []).filter(s => !org || typeof businessOfJob !== 'function' || businessOfJob(s) === org), (cj.jobs || []).filter(j => !j.org || !org || j.org === org)) : [];
+  if (org && cj.biz && cj.biz.org === org) nos.push(...(cj.biz.jobs || []));
+  let hi = 0;
+  for (const s of nos) for (const no of [s && s.certNo, s && s.comb, s && s.combined && s.combined.no]) {
+    const t = typeof no === 'string' && no.indexOf(pre) === 0 ? no.slice(pre.length) : '';
+    if (/^\d{1,9}$/.test(t)) hi = Math.max(hi, parseInt(t, 10));
+  }
+  return hi + 1;
+}
 
 function stampCertNumber(session) {
   const rs = state.reportSettings;
@@ -1116,7 +1137,7 @@ async function produceReport(sessionId) {
     if (!got.ok) { _reportCloudFailed(got.error); return; }
     bizRs = normaliseReportSettings(got.settings);
     if (!bizRs.enabled) {
-      openInfoSheet({ title: 'Certificates are switched off', message: `Certificates are switched off for ${mode.name}. Its Owner or Office switches them on in Settings \u203a Company & Branding.` });
+      openInfoSheet({ title: 'Certificates are switched off', message: `Certificates are switched off for ${mode.name}. Its Owner or Office switches them on: Certificates, then Certificate settings.` });
       return;
     }
   } else if (!state.reportSettings.enabled) { setView('settings'); return; }
@@ -1167,7 +1188,7 @@ async function produceReport(sessionId) {
     // Taken AFTER the photo question (Cancel costs nothing, as v89) and only for
     // a job without one (assign-once, A2). No number, no certificate.
     if (reportRs().certEnabled && !session.certNo) {
-      const t = await businessCertTake(mode.org);
+      const t = await businessCertTake(mode.org, certPrefixOf(reportRs(), session));
       if (!t.ok) {
         _reportRsUse = null;
         if (t.offline) _reportNeedsSignal(mode.name);
@@ -1317,7 +1338,7 @@ async function produceCloudReport(look) {
     bizRs = normaliseReportSettings(got.settings);
   }
   if (!(bizRs || reportRs()).enabled) {
-    openInfoSheet({ title: 'Certificates are switched off', message: `Certificates are switched off for ${mode.name}. Its Owner or Office switches them on in Settings › Company & Branding.` });
+    openInfoSheet({ title: 'Certificates are switched off', message: `Certificates are switched off for ${mode.name}. Its Owner or Office switches them on: Certificates, then Certificate settings.` });
     return;
   }
   if (!reportEngineReady()) {
@@ -1341,7 +1362,7 @@ async function produceCloudReport(look) {
   if (rs.certEnabled && !session.certNo) {
     let no = '';
     if (mode.kind === 'cloud') {
-      const t = await businessCertTake(mode.org);
+      const t = await businessCertTake(mode.org, certPrefixOf(rs, session));
       if (!t.ok) {   // no number, no certificate
         _reportRsUse = null;
         if (t.offline) _reportNeedsSignal(mode.name);

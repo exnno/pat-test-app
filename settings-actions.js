@@ -156,7 +156,7 @@ function unsavedChanges() {
   if (page.report) {
     captureReportTextInputs();   // the page's typing, into state, as Save would
     const now = _unsavedReportNow();
-    return now !== _unsaved.report && now !== _unsavedText(loadReportSettings());
+    return now !== _unsaved.report && now !== _unsavedText(savedReportSettings());
   }
   if (page.capture) page.capture();
   if (page.slice && _unsavedText(page.slice()) !== _unsaved.slice) return true;
@@ -167,7 +167,7 @@ function unsavedChanges() {
 function unsavedRevert() {
   const page = UNSAVED_PAGES[state.view];
   if (!page || !_unsaved) return;
-  if (page.report) state.reportSettings = loadReportSettings();
+  if (page.report) state.reportSettings = savedReportSettings();
   if (page.revert && _unsaved.sliceCopy) page.revert(_unsaved.sliceCopy);
   if (state.view === 'settingsDescriptions') state.descTextMode = false;   // as Save leaves it
 }
@@ -305,8 +305,29 @@ function captureReportTextInputs() {
 // Save handler for the Report Settings page. Captures the text inputs (toggles
 // are already live in state) and persists. If retest is on but no valid month
 // value was entered, we turn retest off rather than print a meaningless date.
+// V206: a next number that would repeat one already given out is refused, and the lowest allowed
+// said. This device's own list is asked first; then, for anybody signed in, the cloud, which knows
+// the certificates everybody made. No signal: a number may go up, never down.
 function saveReportSettingsForm() {
   captureReportTextInputs();
+  const rs = state.reportSettings, was = savedReportSettings(), org = state.certFor ? state.certFor.org : typeof businessCertSeries === 'function' ? businessCertSeries() : '';
+  state.reportCertBad = '';
+  const pre = certPrefixOf(rs, { date: todayISO() }), same = pre === certPrefixOf(was, { date: todayISO() });
+  if (!rs.certEnabled || (same && rs.certNextNumber >= was.certNextNumber)) { _saveReportSettingsForm(); return; }
+  const low = certNextLowest(rs, org), no = (n) => { state.reportCertBad = `Certificate ${pre}${String(n - 1).padStart(rs.certPadding, '0')} has been given out, so the lowest next number is ${n}.`; render(); const el = document.getElementById('report-cert-next'); if (el && typeof el.focus === 'function') el.focus(); };
+  if (rs.certNextNumber < low) { no(low); return; }
+  if (!org) { _saveReportSettingsForm(); return; }
+  const btn = document.getElementById('settings-report-save'), then = _unsavedThen, view = state.view;
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking the number…'; }
+  return certNextAsk(org, pre).then((a) => {
+    if (state.view !== view || state.reportSettings !== rs) return;
+    if (a.offline || a.error) { state.reportCertBad = a.offline ? 'You need a signal to lower the number: the cloud checks it hasn’t been given out.' : 'The cloud couldn’t check that number. Try again.'; render(); return; }
+    if (rs.certNextNumber < a.low) { no(a.low); return; }
+    _unsavedThen = then;
+    try { _saveReportSettingsForm(); } finally { _unsavedThen = null; }
+  });
+}
+function _saveReportSettingsForm() {
   const rs = state.reportSettings;
   if (rs.retestEnabled && rs.retestMonths == null) {
     rs.retestEnabled = false;
@@ -1651,7 +1672,7 @@ const _jmPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function _jmCutoff(months) {
   const d = new Date();
   d.setMonth(d.getMonth() - (months || 12));
-  return d.toISOString().slice(0, 10);
+  return reminderLocalDay(d.getTime());
 }
 
 // What the tidy-up offer would take off this phone (8A, 9A). Not signed in →
@@ -2301,13 +2322,16 @@ function cloudJobsModel() {
   const person = (biz && cj.person && people.some(p => p.user === cj.person)) ? cj.person : '';
   const inScope = source.filter(j => !person || j.user === person);
   const need = certNeedFinder();   // V200
+  // V206: one job changed puts the whole combined certificate out of date, so every job on it says so.
+  const oldComb = new Set(source.filter(j => j.combRedo && j.comb).map(j => j.comb));
   const q = String(cj.q || '').trim().toLowerCase();
   const rows = [];
   const lockf = (scope !== 'mine' || cj.lockMine || cloudRunsBusiness() || (typeof officeFiltersOn === 'function' && officeFiltersOn())) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too; V193: and from Today on a phone (lockMine), until it's tapped off
-  for (const j of inScope) {
+  for (const j0 of inScope) {
+    const j = j0.combDone && oldComb.has(j0.comb) ? Object.assign({}, j0, { combDone: false, combRedo: true }) : j0;
     if (cj.fails && !(j.fails > 0)) continue;
     const noCert = need(biz ? Object.assign({}, j, { org: scope }) : j).none;   // V200: this job needs none
-    if (lockf === 'cert' && !(j.locked === true && ((!noCert && !j.certNo && !j.combDone && !jobRowCertDone(j)) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
+    if (lockf === 'cert' && !(j.locked === true && ((!noCert && !j.certNo && !j.combDone && !j.comb && !jobRowCertDone(j)) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
     if (lockf === 'open' && j.locked === true) continue;
     const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.site) : { client: '', site: j.site || '' };
     const client = clientName(j, split);
@@ -2505,7 +2529,7 @@ function cloudLookNeed(look) {
   if (!look || !look.doc || look.doc.locked !== true) return null;
   const org = cloudLookFixOrg(look) || look.jobOrg || look.org || '', x = Object.assign({}, look.doc, { org }), a = certNeedFinder()(x);
   const b = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(look.doc)) : null;
-  if (!b || b.certNo || b.combDone || b.combRedo || b.redo || jobRowCertDone(b)) return null;
+  if (!b || b.certNo || b.comb || b.combDone || b.combRedo || b.redo || jobRowCertDone(b)) return null;
   return { org, x, need: a.need, none: a.none, set: !a.off || !!a.own || !!a.place };
 }
 function cloudLookNeedTap() {
@@ -2537,7 +2561,7 @@ function cloudLookNeedTap() {
 // ('' for nothing — a number asset reads as its digits); polarity a tick.
 function cloudFixCurrent(doc, itemId) {
   const txt = (v) => (typeof v === 'string' || typeof v === 'number') ? String(v) : '';
-  if (!itemId) return { site: txt(doc && doc.site), name: txt(doc && doc.name) };
+  if (!itemId) return { site: txt(doc && doc.site), name: txt(doc && doc.name) };   // the sheet shows site as Client and Site (V206)
   const items = (doc && Array.isArray(doc.items)) ? doc.items : [];
   const it = items.find(x => x && typeof x === 'object' && String(x.id) === String(itemId));
   if (!it) return null;
@@ -2586,6 +2610,7 @@ function cloudFixChanges(from, values, itemId) {
 function cloudFixCheck(changes, values, reason, itemId) {
   if (!changes.length) return 'Nothing has changed yet.';
   const v = cloudFixNormalise(values, itemId);
+  if (!itemId && values && values.clientOnly === true) return 'Add the site as well as the client.';   // V206
   for (const c of changes) {
     const lim = c.field === 'notes' ? CLOUD_FIX_MAX.notes : (_cloudFixIsReading(c.field) ? CLOUD_FIX_MAX.reading : CLOUD_FIX_MAX.text);
     if (typeof c.to === 'string' && c.to.length > lim) return `${CLOUD_FIX_LABELS[c.field]} is too long — ${lim} characters at most.`;
@@ -2599,6 +2624,14 @@ function cloudFixCheck(changes, values, reason, itemId) {
     return 'A fail needs its reason — add it in Notes.';
   }
   return '';
+}
+
+// V206: the test screen's own rule, in its own words: a number is used once in a job.
+function cloudFixTwice(doc, changes, itemId) {
+  const c = itemId ? changes.find(x => x.field === 'assetNo') : null, items = doc && Array.isArray(doc.items) ? doc.items.filter(x => x && typeof x === 'object') : [];
+  if (!c || !c.to) return '';
+  const at = findDuplicateAssetIndex({ items }, c.to, items.findIndex(x => String(x.id) === String(itemId)));
+  return at === -1 ? '' : `Asset number ${c.to} already used on item ${at + 1}.`;
 }
 
 function cloudFixOpen(itemId) {
@@ -2625,7 +2658,7 @@ function _cloudFixPaint(fix) {
 function _cloudFixFollow(look, doc) {
   const items = Array.isArray(doc.items) ? doc.items.filter(it => it && typeof it === 'object') : [];
   const fails = items.filter(it => it.result === 'fail').length;
-  const redo = (typeof jobCorrectedSinceCertificate === 'function') && jobCorrectedSinceCertificate(doc);
+  const bits = _syncCertBits(_syncCertPicks(doc));   // V206: all of it, a combined certificate's too
   // A Your jobs row carries no person: it is yours (V167.1).
   const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
   const same = (j) => j && String(j.id) === look.id && (j.user || me) === (look.user || '');
@@ -2637,7 +2670,7 @@ function _cloudFixFollow(look, doc) {
   if (cs && Array.isArray(cs.top)) lists.push(cs.top);
   for (const r of [look.row].concat(...lists.map(l => l.filter(same)))) {
     if (!r) continue;
-    r.fails = fails; r.items = items.length; r.redo = redo;
+    Object.assign(r, bits, { fails, items: items.length });
     if (typeof doc.site === 'string') r.site = doc.site;
     if (typeof doc.name === 'string') r.name = doc.name;
   }
@@ -2656,7 +2689,7 @@ function cloudFixSave(values, reason) {
     return Promise.resolve(false);
   }
   const changes = cloudFixChanges(fix.from, values, fix.item);
-  const msg = cloudFixCheck(changes, values, reason, fix.item);
+  const msg = cloudFixCheck(changes, values, reason, fix.item) || cloudFixTwice(look.doc, changes, fix.item);
   if (msg) { fix.error = msg; _cloudFixPaint(fix); return Promise.resolve(false); }
   if (typeof syncCorrectJob !== 'function') return Promise.resolve(false);
   fix.busy = true; fix.error = '';
@@ -3487,6 +3520,18 @@ function binDaysLeft(purgeAt, now) {
   return Math.max(0, Math.ceil(ms / 86400000));
 }
 
+// V206 (Peter, 24 Dec): the Office sees its business's deleted jobs too; putting back and deleting for
+// good stay the Owner's. The cloud decides both again (supabase bin_list, _bin_mine).
+function binMayRestore(org) {
+  const b = typeof businessList === 'function' ? businessList().find(x => x.id === org) : null;
+  return !b || b.role === 'owner';
+}
+// An empty page, for somebody whose business may have some they can't see.
+function binEmptyWords() {
+  const b = typeof businessList === 'function' ? businessList().find(x => x.role === 'team_leader') : null;
+  return b ? `Nothing of yours is here. Only ${escapeHTML(businessLabel(b))}’s Owner and Office see its deleted jobs.` : 'Nothing here.';
+}
+
 // What the page shows — pure. Another account's rows are never shown.
 function binModel() {
   const bl = state.binList || {};
@@ -3499,7 +3544,7 @@ function binModel() {
       const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(r.site) : { client: '', site: r.site };
       return Object.assign({}, r, {
         title: split.site || r.name || r.site || 'Untitled job', client: split.client || '',
-        you: r.user === uid, days: binDaysLeft(r.purgeAt, now), busy: (bl.busy || {})[r.n] || '' });
+        can: binMayRestore(r.org), you: r.user === uid, days: binDaysLeft(r.purgeAt, now), busy: (bl.busy || {})[r.n] || '' });
     }),
     several: orgs.size > 1,
   };
@@ -3515,7 +3560,7 @@ function _binRow(n) {
 function binRestore(n) {
   const bl = state.binList;
   const row = _binRow(n);
-  if (!bl || !row || bl.busy[row.n]) return Promise.resolve(false);
+  if (!bl || !row || bl.busy[row.n] || !binMayRestore(row.org)) return Promise.resolve(false);
   if (typeof _syncOffline === 'function' && _syncOffline()) { showToast('No signal — try again when you’re connected'); return Promise.resolve(false); }
   bl.busy[row.n] = 'Putting it back…';
   if (state.view === 'recentlyDeleted') render();
@@ -3526,7 +3571,7 @@ function binRestore(n) {
 function binForgetAsk(n) {
   const bl = state.binList;
   const row = _binRow(n);
-  if (!bl || !row || bl.busy[row.n] || typeof openConfirmSheet !== 'function') return;
+  if (!bl || !row || bl.busy[row.n] || !binMayRestore(row.org) || typeof openConfirmSheet !== 'function') return;
   const name = binModel().rows.find(r => r.n === row.n);
   const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   const bits = [pl(row.items, 'item')];

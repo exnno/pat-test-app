@@ -1831,7 +1831,7 @@ function renderCloudRowHTML(j, cj) {
   else if (j.locked) tags.push(jobCertTagHTML(j, typeof businessCertHidden === 'function' && cloudScope() === 'mine' && businessCertHidden({ businessId: j.org })));   // V200
   if (j.comb || j.combDone) tags.push(`<span class="cloud-cert">${icon('layers')} Combined ${escapeHTML(j.comb || 'certificate')}</span>`);   // V183
   if (j.combRedo && !j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Changed &mdash; combined certificate to make again</span>`);
-  if (j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Corrected &mdash; certificate to make again</span>`);   // V167
+  if (j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} ${Date.parse(j.cor) > Date.parse(j.rep) ? 'Corrected' : 'Locked again'} &mdash; certificate to make again</span>`);   // V167; V206
   if (j.onPhone) tags.push(`<span class="cloud-onphone">${icon('smartphone')} On this device</span>`);
   // V120: the tick is the only sign of selection, so VoiceOver reads it.
   const tick = (cj.selecting && !j.onPhone) ? `<span class="jm-tick${on ? ' is-on' : ''}" role="img" aria-label="${on ? 'Selected' : 'Not selected'}">${on ? icon('check') : ''}</span>` : '';
@@ -2009,8 +2009,8 @@ function renderCloudLookBody(look) {
   if (r.certNo) facts.push(`<li>Certificate ${escapeHTML(r.certNo)}</li>`);
   else if (r.locked) { const n = typeof cloudLookNeed === 'function' ? cloudLookNeed(look) : null; facts.push(`<li>${n && n.none === 'said' ? 'Locked, no certificate needed' : 'Locked'}</li>`); }   // V200
   // V167 (4A / 8A): corrected after its certificate was made.
-  const redo = look.doc ? (typeof jobCorrectedSinceCertificate === 'function' && jobCorrectedSinceCertificate(look.doc)) : !!r.redo;
-  if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} Corrected since its certificate &mdash; make the certificate again</li>`);
+  const redo = look.doc ? jobCorrectedSinceCertificate(look.doc) || jobRelockedSinceCertificate(look.doc) : !!r.redo;
+  if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} ${look.doc && !jobCorrectedSinceCertificate(look.doc) ? 'Locked again' : 'Corrected'} since its certificate &mdash; make the certificate again</li>`);
   if (r.onPhone) facts.push(`<li>On this device too</li>`);
   if (r.photos && !look.ph && !pure) facts.push(`<li>${icon('camera')} ${pl(r.photos, 'photo')} in the cloud</li>`);
   const head = facts.length ? `<ul class="cloud-look-facts">${facts.join('')}</ul>` : '';
@@ -2223,7 +2223,9 @@ function openCloudFixSheet(fix) {
       </div>
       ${_cfxText('notes', 'Notes (on a fail, its reason)', v.notes, { wide: true })}`;
   } else {
-    form = `<div class="cfx-grid">${_cfxText('site', 'Site', v.site)}${_cfxText('name', 'Job name', v.name)}</div>`;
+    // V206: two boxes. As one line, a client was lost when its long dash was typed as a hyphen.
+    const p = splitSiteSnapshot(v.site);
+    form = `<div class="cfx-grid">${_cfxText('client', 'Client', p.client)}${_cfxText('site', 'Site', p.site)}${_cfxText('name', 'Job name', v.name)}</div>`;
   }
   sheet.innerHTML = `
     <div class="bulk-sheet-handle"></div>
@@ -2286,7 +2288,15 @@ function readCloudFixValues(fix) {
     if (f === 'readings.polarity') { const el = document.getElementById(_cfxId(f)); out[f] = !!(el && el.checked); }
     else out[f] = val(f);
   }
+  if (!fix.item) Object.assign(out, cloudFixSiteOf(fix.from.site, val('client'), out.site));
   return out;
+}
+// V206: the two boxes as the one line a job keeps. Untouched, the line stays exactly as it was. A
+// long dash typed inside the client's name would be taken for the join, so it becomes a hyphen.
+function cloudFixSiteOf(was, client, site) {
+  const p = splitSiteSnapshot(was), c = String(client || '').trim().replace(/\s*—\s*/g, ' - '), s = String(site || '').trim();
+  if (c === p.client && s === p.site) return { site: was };
+  return { site: composeSiteSnapshot(c, s), clientOnly: !!c && !s };
 }
 // Busy / the error line — in place.
 function paintCloudFixState(fix) {
@@ -2503,7 +2513,7 @@ function renderRecentlyDeleted() {
   const checked = bl.loading
     ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
     : `<p class="muted pm-note">Checked ${when} · <button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently Deleted again">${icon('refresh-cw')} Refresh</button></p>`;
-  if (!m.rows.length) return `<div class="screen bin-screen">${header}${intro}${checked}<p class="muted pm-note" id="bin-empty">Nothing here.</p></div>`;
+  if (!m.rows.length) return `<div class="screen bin-screen">${header}${intro}${checked}<p class="muted pm-note" id="bin-empty">${binEmptyWords()}</p></div>`;
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const cards = m.rows.map((r) => {
     const meta = [r.client ? escapeHTML(r.client) : '', r.date ? escapeHTML(formatDate(r.date)) : ''];
@@ -2526,10 +2536,10 @@ function renderRecentlyDeleted() {
           <div class="session-meta bin-by">Deleted by ${by}${at ? ' · ' + at : ''}${days ? ' · ' + escapeHTML(days) : ''}</div>
         </div>
         ${r.busy ? `<p class="pm-busy" role="status">${escapeHTML(r.busy)}</p>` : `
-        <div class="bin-actions">
+        ${!r.can ? '<p class="muted pm-note bin-owner">Only the Owner can put it back.</p>' : `<div class="bin-actions">
           <button class="btn-secondary bin-restore" data-action="bin-restore" data-arg="${n}">${icon('rotate-ccw')} Put back</button>
           <button class="pm-look-link bin-forget" data-action="bin-forget" data-arg="${n}">Delete now&hellip;</button>
-        </div>`}
+        </div>`}`}
       </div>`;
   }).join('');
   return `<div class="screen bin-screen">${header}${intro}${checked}<div class="settings-section" id="bin-list">${cards}</div></div>`;
@@ -2555,12 +2565,12 @@ function _binWideHTML(bl, when) {
         <td class="ob-when">${r.date ? escapeHTML(formatDate(r.date)) : ''}<div class="oj-sub">${r.you ? 'You' : escapeHTML(r.engineer || '')}</div></td>
         <td class="ob-by">${r.byYou ? 'You' : escapeHTML(r.byName || 'Someone') + (role ? ` (${escapeHTML(role)})` : '')}<div class="oj-sub">${r.at ? escapeHTML(formatDate(r.at.slice(0, 10))) : ''}</div></td>
         <td class="ob-left">${r.days === null ? '' : (r.days <= 1 ? '<span class="fail-text">Within a day</span>' : `${r.days} days`)}</td>
-        <td class="ob-act">${r.busy ? `<p class="pm-busy" role="status">${escapeHTML(r.busy)}</p>` : `<div class="ob-btns"><button class="btn-secondary bin-restore" data-action="bin-restore" data-arg="${n}" aria-label="Put back ${escapeHTML(r.title)}">Put back</button>
+        <td class="ob-act">${r.busy ? `<p class="pm-busy" role="status">${escapeHTML(r.busy)}</p>` : !r.can ? '<p class="muted bin-owner">Only the Owner can put it back</p>' : `<div class="ob-btns"><button class="btn-secondary bin-restore" data-action="bin-restore" data-arg="${n}" aria-label="Put back ${escapeHTML(r.title)}">Put back</button>
           <button class="pm-look-link bin-forget" data-action="bin-forget" data-arg="${n}" aria-label="Delete ${escapeHTML(r.title)} now">Delete now…</button></div>`}</td>
       </tr>`;
   };
   return page(checked + (rows.length ? `<table class="oj-table" id="bin-table">${officeThHTML([['oj-date ob-job', 'Job'], ['ob-when', 'Tested'], ['ob-by', 'Deleted by'], ['ob-left', 'Time left'], ['ob-act', '<span class="sr-only">Put back or delete</span>']])}<tbody>${rows.map(line).join('')}</tbody></table>`
-    : '<p class="muted pm-note" id="bin-empty">Nothing here.</p>') + others);
+    : `<p class="muted pm-note" id="bin-empty">${binEmptyWords()}</p>`) + others);
 }
 
 // The cloud search's partial refresh — the input itself is left alone.

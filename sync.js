@@ -137,7 +137,7 @@ let _syncAllowOpen = null;      // v81.4: the one open job the engineer asked to
 // Signed in, on a host with a cloud. Offline is checked separately, because
 // "signed in but no signal" still matters to the prune guard.
 function syncActive() {
-  return typeof cloudAvailable === 'function' && cloudAvailable()
+  return !windowGone() && typeof cloudAvailable === 'function' && cloudAvailable()
       && !!state.cloud && state.cloud.status === 'signed-in'
       // V145: only as the phone's owner (cloud.js) — no trigger fires otherwise.
       && (typeof cloudOwnerAllows !== 'function' || cloudOwnerAllows(_syncCurrentUserId()));
@@ -372,6 +372,9 @@ function _syncLoad() {
 }
 
 function _syncSave(st) {
+  // V206: a run that was going as another window took over may not say what has been sent or read:
+  // its jobs were not saved, and the other window would step over them.
+  if (!windowMine()) return;
   try { localStorage.setItem(SYNC_STATE_KEY, JSON.stringify(st)); } catch (e) {
     console.error('Sync state could not be saved (non-fatal).', e);
   }
@@ -868,9 +871,21 @@ function _syncHeldNormalise(list) {
       if (kind === 'instrument' && e.inUse === true) entry.inUse = true;
       if (kind === 'preset' && e.onlyOne === true) entry.onlyOne = true;
     }
+    if (kind === 'session' && e.reason === 'both-changed') { const fix = _syncFixClean(e.fix); if (fix) entry.fix = fix; }
     out.push(entry);
   }
   return out;
+}
+
+// V206: `fix` on a job changed in two places when the cloud's half is only corrections from the
+// office: who, and each change that clashes with this device's. `wait`: nothing clashes, and they
+// go together as soon as the job is off the test screen. Words and ids for the card; what is
+// applied is always read again.
+function _syncFixClean(f) {
+  if (!f || typeof f !== 'object') return null;
+  const txt = (v, n) => (typeof v === 'string' ? v : '').slice(0, n), val = (v) => (typeof v === 'string' ? v.slice(0, 120) : v === true);
+  return { who: txt(f.who, 80), role: txt(f.role, 20), wait: f.wait === true,
+    ch: (Array.isArray(f.ch) ? f.ch : []).filter(c => c && typeof c === 'object' && typeof c.f === 'string').slice(0, 20).map(c => ({ a: txt(c.a, 40), f: c.f.slice(0, 40), x: val(c.x), y: val(c.y) })) };
 }
 
 function _syncHeldLoad() {
@@ -1508,7 +1523,18 @@ function _syncPull(c, uid, st, out, chk) {
     // Decision 1A. The local copy no longer matches what was last sent, so this
     // phone has changes of its own. Both sides moved; neither wins by default.
     if (st.sent[id] !== localHash) {
-      _syncHeldNote({ id, reason: 'both-changed', name,
+      // V206: unless the cloud's half is only the office's corrections, and none of them touches
+      // what was changed here. Then both stand: they go into this device's copy, which is sent.
+      const fold = syncFoldCorrections(local, doc, st.sent[id], false);
+      if (fold && fold.doc && !isOpen) {
+        _syncReplaceSession(id, local, fold.doc);
+        st.sent[id] = hash;
+        out.applied++; changed = true;
+        _syncHeldClear(id);
+        return;
+      }
+      if (fold && isOpen) out.waiting = { id, kind: 'fold' };
+      _syncHeldNote({ id, reason: 'both-changed', name, fix: fold ? fold.fix : undefined,
         localItems: local.items.length, cloudItems: doc.items.length });
       blocked = true; out.held++;
       return;
@@ -2794,11 +2820,11 @@ function _syncReportProjection(settings) {
 }
 
 function _syncReportRecord() {
-  return { id: SYNC_REPORT_ID, settings: state.reportSettings };
+  return { id: SYNC_REPORT_ID, settings: ownReportSettings() };
 }
 
 function _syncCertRecord() {
-  const rs = state.reportSettings || {};
+  const rs = ownReportSettings() || {};
   return { id: SYNC_CERT_ID, next: rs.certNextNumber, setAt: rs.certSetAt };
 }
 
@@ -4164,13 +4190,120 @@ function syncApplyWaiting() {
 // v82: `id` is a held KEY (syncHeldKey) — a job's bare id, as V81 sent, or
 // "client/<id>" / "site/<id>" for a record, which _syncHeldResolveRecord
 // answers on the same two terms.
+// ---- V206: the office's corrections and this device's own changes ----------------------------------
+// The office corrected a locked job (supabase correct_job) while its engineer had changed it too with
+// no signal. It read as "changed on your other device", and Keep this device's copy put the job back
+// as it was: a fail made a pass again, with nobody told (found by the full test, 24 Dec).
+// The job says what was corrected, so that can be undone on a copy of the cloud's. If what is left is
+// EXACTLY what this device last sent (its fingerprint), the corrections are the only difference, and
+// each can be weighed on its own. ⚠ Anything short of that is null: asked about as before, no guessing.
+//   { doc: this device's job with the corrections in it, null while one clashes, fix: for the card }
+// `force`: the corrections win where they clash, and everything else changed here is kept.
+function syncFoldCorrections(local, cloud, sentHash, force) {
+  const list = (d) => (d && Array.isArray(d.corrections)) ? d.corrections : [];
+  const mine = list(local), all = list(cloud), add = all.slice(mine.length);
+  if (!sentHash || !add.length || add.some(e => !e || typeof e !== 'object' || !Array.isArray(e.changes) || !e.changes.length || e.undone === true)
+      || _syncCanonical(all.slice(0, mine.length)) !== _syncCanonical(mine)) return null;
+  const copy = (v) => JSON.parse(JSON.stringify(v)), flat = (v) => v === true ? true : (typeof v === 'string' || typeof v === 'number') ? String(v) : '';
+  const itemOf = (d, id) => (Array.isArray(d.items) ? d.items : []).find(it => it && String(it.id) === String(id)) || null;
+  // Where a change lives: [the object, the key], or null.
+  const at = (d, c) => {
+    if (c.item == null || c.item === '') return [d, c.field];
+    const it = itemOf(d, c.item);
+    if (!it) return null;
+    if (c.field.indexOf('readings.') !== 0) return [it, c.field];
+    if (!it.readings || typeof it.readings !== 'object') it.readings = {};
+    return [it.readings, c.field.slice(9)];
+  };
+  const blank = [];   // put back as '' where this device's copy can't say whether the key was there at all
+  const put = (d, c, v, like) => {
+    const p = at(d, c);
+    if (!p) return false;
+    const reading = c.field.indexOf('readings.') === 0, l = like ? at(copy(like), c) : null;
+    if (l && l[1] in l[0] && flat(l[0][l[1]]) === flat(v)) p[0][p[1]] = l[0][l[1]];   // as this device writes it (a number, say)
+    else if ((reading || (l && !(l[1] in l[0]))) && (v === '' || v === false)) delete p[0][p[1]];
+    else { p[0][p[1]] = v; if (v === '') blank.push([p[0], p[1]]); }
+    return true;
+  };
+  // The cloud's copy with the corrections taken out again, newest first.
+  const back = copy(cloud);
+  for (const e of add.slice().reverse()) for (const c of e.changes.slice().reverse()) {
+    if (!c || typeof c.field !== 'string' || !put(back, c, c.from == null ? '' : c.from, local)) return null;
+  }
+  if (mine.length) back.corrections = copy(mine); else delete back.corrections;
+  const last = mine.length ? mine[mine.length - 1].at : '';
+  if (last) back.correctedAt = last; else delete back.correctedAt;
+  // A CSV's "changed since", a certificate the office made meanwhile, and an empty readings box left
+  // behind are not this device's changes either: tried with and without.
+  let base = null;
+  for (let k = 0; k < 16 && !base; k++) {
+    if (k === 8) { if (!blank.length) break; for (const [o, f] of blank) delete o[f]; }
+    const t = copy(back);
+    if (k & 1) { if (local.exportDirty === undefined) delete t.exportDirty; else t.exportDirty = local.exportDirty; if (t.exportDirty === true) t.exportDirty = false; }
+    if (k & 2) for (const f of ['certNo', 'reportAt', 'certMade']) { if (local[f] === undefined) delete t[f]; else t[f] = copy(local[f]); }
+    if (k & 4) for (const it of (t.items || [])) if (it && it.readings && typeof it.readings === 'object' && !Object.keys(it.readings).length) delete it.readings;
+    if (syncHash(_syncCanonical(t)) === sentHash) base = t;
+  }
+  if (!base) return null;
+  // One value a field: what it was before any of them, what the last one made it.
+  const ends = new Map();
+  for (const e of add) for (const c of e.changes) {
+    const key = String(c.item == null ? '' : c.item) + '\n' + c.field, was = ends.get(key);
+    ends.set(key, Object.assign({}, c, { from: was ? was.from : c.from }));
+  }
+  const doc = copy(local), clash = [], newest = add[add.length - 1];
+  for (const c of ends.values()) {
+    const there = c.item == null || c.item === '', it = there ? null : itemOf(local, c.item);
+    // The same item changed here at all is a clash, not only the same box: a result and the reading
+    // behind it belong together. The same answer on both sides isn't.
+    const p = at(copy(local), c), same = !!p && flat(p[0][p[1]]) === flat(c.to);
+    const moved = there ? flat(local[c.field]) !== flat(base[c.field]) : !it || _syncCanonical(it) !== _syncCanonical(itemOf(base, c.item));
+    if (moved && !same) clash.push({ a: there ? '' : String(c.asset == null ? '' : c.asset), f: c.field, x: p ? flat(p[0][p[1]]) : '', y: flat(c.to) });
+    if (it || there) put(doc, c, c.to, null);
+  }
+  doc.corrections = copy(all);
+  doc.correctedAt = cloud.correctedAt;
+  if (cloud.exportDirty === true) doc.exportDirty = true;
+  if (!doc.certNo && cloud.certNo) doc.certNo = cloud.certNo;
+  if (cloud.reportAt && !(Date.parse(doc.reportAt) > Date.parse(cloud.reportAt))) { doc.reportAt = cloud.reportAt; if (cloud.certMade) doc.certMade = copy(cloud.certMade); }
+  return { doc: clash.length && force !== true ? null : doc, fix: { who: String(newest.name || 'The office'), role: String(newest.role || ''), wait: !clash.length, ch: clash } };
+}
+// Kept as it was here, over the office's correction: said on the job itself, in the same trail, so
+// the office sees who undid what (its History and "Certificate to make again" follow from it).
+function syncUndoCorrections(local, cloud, who) {
+  const all = Array.isArray(cloud.corrections) ? cloud.corrections : [], mine = Array.isArray(local.corrections) ? local.corrections : [];
+  const flat = (v) => v === true ? true : (typeof v === 'string' || typeof v === 'number') ? String(v) : '', ch = [], seen = new Set();
+  const val = (d, c) => {
+    const o = c.item == null || c.item === '' ? d : (d.items || []).find(it => it && String(it.id) === String(c.item));
+    if (!o) return '';
+    const rd = c.field.indexOf('readings.') === 0;
+    const v = rd ? (o.readings || {})[c.field.slice(9)] : o[c.field];
+    return c.field === 'readings.polarity' ? v === true : flat(v);
+  };
+  for (const e of all.slice(mine.length)) for (const c of (Array.isArray(e && e.changes) ? e.changes : [])) {
+    if (!c || typeof c.field !== 'string') continue;
+    const key = String(c.item) + '\n' + c.field, from = val(cloud, c), to = val(local, c);
+    if (seen.has(key) || from === to) continue;
+    seen.add(key);
+    ch.push(Object.assign({}, c, { from, to }));
+  }
+  if (!ch.length) return null;
+  const at = new Date().toISOString();
+  return Object.assign(JSON.parse(JSON.stringify(local)), { correctedAt: at,
+    corrections: JSON.parse(JSON.stringify(all)).concat([{ at, by: who.id, name: who.name, role: who.role, reason: 'Kept the copy on their own device', undone: true, changes: ch }]) });
+}
+
 function syncHeldResolve(id, choice) {
   const parsed = _syncParseHeldKey(id);
   const sid = parsed.id;
   if (!syncActive()) return Promise.resolve(false);
   const entry = _syncHeldLoad().find(e => e.id === sid && e.kind === parsed.kind);
   if (!entry) return Promise.resolve(false);
-  if (choice !== 'phone' && choice !== 'cloud') return Promise.resolve(false);
+  // V206: 'both' (the corrections, with the rest of this device's changes) and 'undo' (this device's
+  // copy, said in the trail) only answer a clash with a correction. 'phone' can't: it would be silent.
+  const fixed = parsed.kind === 'session' && !!entry.fix;
+  if (fixed && choice === 'phone') choice = 'undo';
+  if (choice !== 'phone' && choice !== 'cloud' && !(fixed && (choice === 'both' || choice === 'undo'))) return Promise.resolve(false);
   if (parsed.kind !== 'session') return _syncHeldResolveRecord(parsed.kind, sid, choice, String(id), entry.reason);
 
   state.sync.resolving = sid;
@@ -4220,6 +4353,14 @@ function syncHeldResolve(id, choice) {
           if (local) _syncApplyRemoteDelete(sid);
           delete st.sent[sid];
           st.gone[sid] = true;
+        } else if (_syncValidDoc(row.doc, sid) && local && (choice === 'both' || choice === 'undo')) {
+          // Worked out again from what the cloud holds now, never from the card.
+          const fold = syncFoldCorrections(local, row.doc, st.sent[sid], true);
+          const b = typeof businessList === 'function' ? businessList().find(x => x.id === businessOfJob(local)) : null;
+          const made = !fold ? null : choice === 'both' ? fold.doc : syncUndoCorrections(local, row.doc, { id: uid, name: String(state.engineer || local.engineer || 'Its engineer').slice(0, 80), role: b ? b.role : 'engineer' }) || fold.doc;
+          if (!made) { _syncHeldClear(sid); done('That job has changed in the cloud since. Tap Sync now, then choose again.'); return false; }
+          _syncReplaceSession(sid, local, made);
+          st.sent[sid] = syncHash(_syncCanonical(row.doc));   // what the cloud has; what is here goes up next
         } else if (_syncValidDoc(row.doc, sid)) {
           if (local) _syncReplaceSession(sid, local, row.doc);
           else { state.sessions.unshift(row.doc); st.ph.need.push(sid); }   // v89: its photo rows
@@ -5414,7 +5555,9 @@ function _syncComb(j) {
 // (session.js jobCorrectedSinceCertificate) on the two picked fields.
 function _syncRedo(j) {
   if (!j || typeof jobCorrectedSinceCertificate !== 'function') return false;
-  return jobCorrectedSinceCertificate({ reportAt: j.rep == null ? undefined : String(j.rep), correctedAt: j.cor == null ? undefined : String(j.cor) });
+  const x = { reportAt: j.rep == null ? undefined : String(j.rep), correctedAt: j.cor == null ? undefined : String(j.cor),
+    locked: j.locked === true || j.locked === 'true', lockedAt: j.lk == null ? undefined : String(j.lk) };
+  return jobCorrectedSinceCertificate(x) || jobRelockedSinceCertificate(x);   // V206: or locked again since
 }
 // V184: all a row says about certificates, from the picked fields — one place, for both lists
 // and for a job just certificated (settings-actions.js cloudRowsTake). rep / cor / lk: when it

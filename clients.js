@@ -271,6 +271,14 @@ function withPlaceLinks(rec, src) {
   if (apart.length) rec.apart = apart; else delete rec.apart;
   return rec;
 }
+// V206: a new name, with the old one kept as a name it was known by, exactly as a merge keeps
+// one. A job is never rewritten, so without this a client's earlier jobs stopped being its own
+// and its sites dropped off Retests. The database's place_edit does the same for a business's list.
+function placeRenamed(rec, name) {
+  const was = placeNameKey(rec.name);
+  rec.name = name;
+  return withPlaceLinks(rec, { aka: [was].concat(rec.aka || []), apart: rec.apart });
+}
 // Is this the record for that name — its own, or one merged into it?
 function placeNamed(rec, key) {
   return !!rec && !!key && (placeNameKey(rec.name) === key || (Array.isArray(rec.aka) && rec.aka.indexOf(key) !== -1));
@@ -638,7 +646,7 @@ function renameClientFromDialog() {
   const det = state.clientsPage.clientDialog.det;
   const bad = placeDetailsProblem(det);
   if (bad) { showToast(bad); return; }
-  client.name = trimmed;
+  placeRenamed(client, trimmed);
   if (det) withPlaceDetails(client, placeDetailsLong(det), false);
   state.clientsPage.clientDialog = { mode: null, name: '', editingId: null };
   save();
@@ -706,7 +714,7 @@ function renameSiteFromDialog() {
   const det = state.clientsPage.siteDialog.det;   // V188: contact, Regular, period
   const bad = placeDetailsProblem(det);
   if (bad) { showToast(bad); return; }
-  site.name = trimmed;
+  placeRenamed(site, trimmed);
   // V98: the sheet edits the notes too. Absent (an older caller) = unchanged.
   const notes = state.clientsPage.siteDialog.notes;
   if (typeof notes === 'string') withSiteNotes(site, notes);

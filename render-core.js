@@ -102,6 +102,7 @@ function overlaysCarryOn(root) {
 }
 
 function render() {
+  if (windowGone()) return;   // V206: PATGo is open in another window, and the notice stays up
   // V123: note what holds focus BEFORE anything is torn down — the modal sweep
   // below and the innerHTML rewrite both destroy it (feedback.js).
   if (typeof focusBeforeRender === 'function') { try { focusBeforeRender(); } catch (e) {} }
@@ -336,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Tidied up.</strong> Words and boxes that were cut off or out of line are put right, and the Certificates page has a button for your certificate settings.</li>
+        <li><strong>Tested from end to end.</strong> The faults that could lose work or put something wrong on a certificate are fixed. PATGo now works in one window at a time, and the same certificate number is never given out twice.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1657,6 +1658,10 @@ function renderImportConflictModal() {
   if (!incoming) return '';
   const existing = state.sessions.find(s => s.id === state.importDialog.conflictExistingId);
   const existingItemCount = existing && Array.isArray(existing.items) ? existing.items.length : 0;
+  // V206: a locked job is finished: the file can only be a new one. In an open one, numbers already there are named.
+  const shut = !!(existing && existing.locked), twice = shut ? [] : importRepeats(existing, incoming), all = twice.length === incoming.items.length;
+  const names = twice.slice(0, 12).map(it => escapeHTML(String(it.assetNo))).join(', ') + (twice.length > 12 ? ` and ${twice.length - 12} more` : '');
+  const fresh = incoming.items.length - twice.length;
   return `
     <div class="modal-backdrop" id="import-conflict-backdrop" data-action="import-conflict-cancel" style="z-index:300"></div>
     <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Job already exists">
@@ -1667,14 +1672,16 @@ function renderImportConflictModal() {
         <button class="fail-close-btn" id="import-conflict-cancel" data-action="import-conflict-cancel" aria-label="Cancel">×</button>
       </div>
       <p style="margin:0 0 12px;font-size:0.875rem;line-height:1.5;color:var(--text)">
-        A job for <strong>${escapeHTML(incoming.site)}</strong> on <strong>${escapeHTML(formatDate(incoming.date))}</strong> already exists with ${existingItemCount} item${existingItemCount === 1 ? '' : 's'}.
+        A job for <strong>${escapeHTML(incoming.site)}</strong> on <strong>${escapeHTML(formatDate(incoming.date))}</strong> already exists with ${existingItemCount} item${existingItemCount === 1 ? '' : 's'}.${shut ? ' <strong>It&rsquo;s locked</strong>, so nothing can be added to it.' : ''}
       </p>
+      ${twice.length ? `<p id="import-repeats" style="margin:0 0 12px;font-size:0.875rem;line-height:1.5;color:var(--text)"><strong>${all ? 'Every asset number in the file is' : `${twice.length} of its asset numbers ${twice.length === 1 ? 'is' : 'are'}`} already in that job:</strong> ${names}.</p>` : ''}
       <p style="margin:0 0 12px;font-size:0.875rem;line-height:1.5;color:var(--text)">
         The imported file has ${incoming.items.length} item${incoming.items.length === 1 ? '' : 's'}. How would you like to import them?
       </p>
       <div class="import-conflict-actions">
-        <button class="btn-primary" id="import-conflict-duplicate" data-action="import-conflict-duplicate">Import as duplicate (new job)</button>
-        <button class="btn-secondary" id="import-conflict-merge" data-action="import-conflict-merge">Merge into existing job</button>
+        <button class="btn-primary" id="import-conflict-duplicate" data-action="import-conflict-duplicate">${shut ? 'Import as a new job' : 'Import as duplicate (new job)'}</button>
+        ${shut || all ? '' : `<button class="btn-secondary" id="import-conflict-merge" data-action="import-conflict-merge">${twice.length ? `Add the other ${fresh} to that job` : 'Merge into existing job'}</button>`}
+        ${twice.length ? '<button class="btn-tertiary" id="import-conflict-twice" data-action="import-conflict-twice">Add them all, repeats too</button>' : ''}
         <button class="btn-tertiary" id="import-conflict-cancel2" data-action="import-conflict-cancel">Cancel import</button>
       </div>
     </div>
@@ -1698,7 +1705,7 @@ function renderImportSummaryModal() {
     </p>
     <div class="import-summary-list">
       <ul>
-        ${sum.skipped.map(s => `<li>Row ${s.row}: ${escapeHTML(s.reason)}</li>`).join('')}
+        ${sum.skipped.map(s => `<li>${s.row ? `Row ${s.row}: ${escapeHTML(s.reason)}` : capitalise(escapeHTML(s.reason))}</li>`).join('')}
       </ul>
     </div>
   ` : '';
@@ -1781,7 +1788,10 @@ function syncWaitingBanner() {
   // A clash needing an answer outranks a waiting change: one is a question,
   // the other is just a delay.
   if (typeof syncHeldList === 'function') {
-    const stuck = syncHeldList().some(h => String(h.id) === String(id));
+    const held = syncHeldList().find(h => String(h.id) === String(id)), stuck = !!held;
+    if (stuck && held.fix) {   // V206: a correction from the office, never "your other device"
+      return `<div class="sync-waiting-banner">${syncFixWho(held.fix)} corrected this job. ${held.fix.wait ? 'Your own changes are kept too: they go together when you leave this job.' : 'It clashes with a change you made here. <button class="link-btn" data-action="sync-held-go" data-arg="cloudSync" style="margin-left:4px;font-weight:600">Choose which to keep</button>'}</div>`;
+    }
     if (stuck) {
       return '<div class="sync-waiting-banner">This job was changed on your other device too. '
            + 'Nothing here has changed \u2014 pick which copy to keep on the Sync page.</div>';

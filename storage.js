@@ -347,6 +347,7 @@ const STORE_TEXT = [
   'SCAN_SPEED_KEY', 'REPAIR_DONE_KEY', 'SOUNDFX_KEY', 'TIMESTAMPS_KEY', 'UNDO_KEY', 'MAP_PIN_KEY',
   'PRUNE_AGE_KEY', 'SNAPSHOTS_KEY', 'PHOTO_AGE_KEY', 'RETEST_REMINDERS_KEY', 'CLOUD_UNLOCK_KEY',
   'WALL_TEST_KEY', 'LAST_BUSINESS_KEY', 'DRIFT_ON_KEY', 'DRIFT_NOTE_KEY', 'MY_SIGNATURE_KEY',
+  'WINDOW_KEY',
 ];
 // Not ours to judge: supabase-js's own sign-in keys (a prefix), and this guard's note.
 const STORE_OTHER = ['CLOUD_AUTH_STORAGE_KEY', 'UNREADABLE_KEY'];
@@ -1098,10 +1099,23 @@ function keepLook(to, was) {
 }
 
 function _writeReportSettings() {
-  localStorage.setItem(REPORT_SETTINGS_KEY, JSON.stringify(state.reportSettings || makeDefaultReportSettings()));
+  if (!windowMine()) return;   // V206
+  localStorage.setItem(REPORT_SETTINGS_KEY, JSON.stringify(ownReportSettings() || makeDefaultReportSettings()));
 }
 
+// V206: this device's own. While another business's certificate settings are open to be changed
+// (state.certFor, business.js businessCertOpen) state.reportSettings is that business's. Whatever
+// stores, sends, backs up or compares this device's asks here.
+function ownReportSettings() { return state.certFor ? state.certFor.own : state.reportSettings; }
+// What the page on screen was last saved as.
+function savedReportSettings() { return state.certFor ? normaliseReportSettings(state.certFor.saved) : loadReportSettings(); }
+
 function saveReportSettings() {
+  if (state.certFor) { businessCertOtherSave(); return; }
+  // V206: however it got here (a switch on the page saves at once, with whatever is in the box), a
+  // next number is never one this device knows was given out.
+  const rs = state.reportSettings;
+  if (rs && rs.certEnabled && typeof certNextLowest === 'function') rs.certNextNumber = Math.max(rs.certNextNumber || 1, certNextLowest(rs, typeof businessCertSeries === 'function' ? businessCertSeries() : ''));
   _writeReportSettings();
   // V170 (2B): an Owner's or Office's edit is their business's — sent to the
   // cloud (business.js; owed until it goes). A cloud read applying the
@@ -1181,8 +1195,56 @@ function computeHistoryFromItems() {
 // Nothing on disk changes: save() still writes the full set. The win is that the
 // hot loggers now skip the 23 cold writes.
 
+// ---- V206: one window at a time ------------------------------------------------------------------
+// Every window holds the whole of the data in memory and saves the whole of it, so with PATGo open
+// twice on a computer the one that saved last wrote over the other's work: an item logged in the
+// second went as soon as the first saved, without a word (found by the full test, 24 Dec).
+// The window opened last has it. It says so in WINDOW_KEY before it reads anything; any other one,
+// on hearing that (the storage event) or on its next save, stops: nothing more is saved, drawn or
+// sent from it, and it says where PATGo is, with a button that starts it again here.
+// ⚠ windowMine() is asked at the moment of writing, straight from storage: a storage event comes
+//   late, or never, to a window in the background. Every write of jobs, settings or where the sync
+//   has got to asks first. ⚠ No key, or one that can't be written, is nobody's: carry on. An iPhone's
+//   app and Safari keep separate storage, so they never meet here.
+let _windowId = '', _windowGone = false;
+function windowClaim() {
+  const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  try { localStorage.setItem(WINDOW_KEY, id); _windowId = localStorage.getItem(WINDOW_KEY) === id ? id : ''; } catch (e) { _windowId = ''; }
+  try {
+    window.addEventListener('storage', (e) => { if (e && e.key === WINDOW_KEY) windowMine(); });
+    window.addEventListener('focus', windowMine);
+    window.addEventListener('pageshow', windowMine);
+  } catch (e) { /* no window */ }
+}
+function windowGone() { return _windowGone; }
+function windowMine() {
+  if (_windowGone) return false;
+  if (!_windowId) return true;
+  let now = null;
+  try { now = localStorage.getItem(WINDOW_KEY); } catch (e) { return true; }
+  if (!now || now === _windowId) return true;
+  _windowGone = true;
+  try { _windowNotice(); } catch (e) { console.error('The other-window notice failed.', e); }
+  return false;
+}
+// Over everything, sheets too, and outside #app, which is never drawn again.
+function _windowNotice() {
+  const el = document.createElement('div');
+  el.id = 'window-gone';
+  el.setAttribute('role', 'alertdialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', 'window-gone-h');
+  el.innerHTML = `<div class="window-gone-in"><h1 class="h1" id="window-gone-h">PATGo is open in another window</h1>
+    <p>Using it in two at once could lose work, so this one has stopped. Everything you logged here is saved.</p>
+    <button class="btn-primary" id="window-here">Use PATGo here instead</button></div>`;
+  document.body.appendChild(el);
+  const b = document.getElementById('window-here');
+  if (b) { b.addEventListener('click', () => window.location.reload()); if (typeof b.focus === 'function') b.focus(); }
+}
+
 // HOT: session data only. Called on every logged/edited/deleted item.
 function saveSessions() {
+  if (!windowMine()) return;   // V206
   // v14: sessions stored compressed via the key-shortening codec.
   // v23: serialiseSessions reuses cached encodings for unchanged sessions.
   // V87 (4A): a failed write used to throw out of the logging action with nothing
@@ -1207,6 +1269,7 @@ function saveSessions() {
 // failure. Settings success does NOT clear the warning — only a sessions save can
 // say the jobs are safe again (they are the big blob that fills storage first).
 function saveSettings() {
+  if (!windowMine()) return;   // V206
   try { _saveSettingsWrites(); }
   catch (e) { _noteSaveFailure(e); }
 }

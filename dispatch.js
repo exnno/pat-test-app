@@ -1077,6 +1077,9 @@ registerActions({
   'sync-pull':        () => { if (typeof syncPull === 'function') syncPull({ manual: true }); },
   // arg is the job id: which copy of a held job wins (decision 2A).
   'sync-keep-phone':  (arg) => { if (typeof syncHeldResolve === 'function') syncHeldResolve(arg, 'phone'); },
+  'sync-held-go':     (arg) => { setView(arg); const el = document.querySelector('.sync-held-row'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); },   // V206: the question, not the top of a long page
+  'sync-keep-both':   (arg) => { if (typeof syncHeldResolve === 'function') syncHeldResolve(arg, 'both'); },   // V206
+  'sync-keep-undo':   (arg) => { if (typeof syncHeldUndoAsk === 'function') syncHeldUndoAsk(arg); },
   'sync-keep-cloud':  (arg) => { if (typeof syncHeldResolve === 'function') syncHeldResolve(arg, 'cloud'); },
   // v82 (decision 6A): fetch the cloud copy of a held job and show what differs.
   'sync-held-diff':   (arg) => { if (typeof syncHeldDiff === 'function') syncHeldDiff(arg); },
@@ -1123,6 +1126,7 @@ registerActions({
     const skipped = (state.importDialog.summary && state.importDialog.summary.skipped) || [];
     if (pending) commitImportedSession(pending, 'merge', skipped);
   },
+  'import-conflict-twice': () => { state.importDialog.addTwice = true; ACTIONS['import-conflict-merge'](); },
   'import-summary-done': () => closeImportSummary(),
 
   // CSV column reorder (data-arg carries the column id)

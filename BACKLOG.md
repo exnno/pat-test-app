@@ -50,6 +50,17 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V206
+V206 = The full test, part 1 (R112): the seven urgent faults and what goes with them (18 of 57). supabase/v206-full-test.sql. Harness 153, M4139 on. **Next: V207, the other 39 (wording and looks, no SQL): b6 b7 b8 b9 b10 b12, c1 c5–c11 c13 c15–c26, l1–l11, y2. Then PATGuard import.**
+
+### V206 residuals (known, accepted)
+- With {year} in the prefix, two certificates made at the same moment for jobs of an EARLIER year, after the counter was restarted, could be offered the same number.
+- Moving a site to another client doesn't keep the old client behind it, as a rename does.
+- A clash is weighed only when the office's corrections (and a certificate it made) are the cloud's only changes since this device last sent; anything else asks the old way.
+- Another business's certificate settings need a signal, to open and to save; nothing is kept to send later.
+- Correcting a job's site doesn't change the site record it is linked to.
+- harness/rig hasn't been run from its new folder.
+
 ### Next after V205
 V205 = The polish list of 16 Dec, and the way from Certificates to its settings (R111). No SQL. Harness 152, M4111 on. **Next: a full test of every page and combination (Peter, 24 Dec), its fixes, then PATGuard import.**
 

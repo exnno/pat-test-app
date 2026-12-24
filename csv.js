@@ -545,6 +545,12 @@ function handleImportFile(file) {
   reader.readAsText(file);
 }
 
+// V206: the file's items whose number the job already has.
+function importRepeats(target, incoming) {
+  const have = new Set(((target && target.items) || []).map(it => assetNoKey(it && it.assetNo)).filter(Boolean));
+  return ((incoming && incoming.items) || []).filter(it => have.has(assetNoKey(it.assetNo)));
+}
+
 // Commit a parsed import into state. Mode is one of:
 //   'new'       → push the parsed session as-is (no conflict)
 //   'duplicate' → push as a separate session even though one already exists
@@ -554,7 +560,12 @@ function commitImportedSession(incoming, mode, skipped) {
   let mergedInto = null;
   if (mode === 'merge' && state.importDialog.conflictExistingId) {
     const target = state.sessions.find(s => s.id === state.importDialog.conflictExistingId);
+    if (target && target.locked) return;   // V206: a locked job takes nothing; the sheet doesn't offer it
     if (target) {
+      // V206: a number already in the job is left out, unless they said to add it again.
+      const twice = state.importDialog.addTwice === true ? [] : importRepeats(target, incoming);
+      incoming = Object.assign({}, incoming, { items: incoming.items.filter(it => twice.indexOf(it) === -1) });
+      skipped = (skipped || []).concat(twice.map(it => ({ row: 0, reason: `asset number ${it.assetNo} is already in the job` })));
       // Re-id incoming items to avoid any collision and append.
       const newItems = incoming.items.map(it => ({ ...it, id: uid() }));
       target.items = (target.items || []).concat(newItems);

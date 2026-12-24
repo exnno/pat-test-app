@@ -2865,6 +2865,7 @@ function _bizCertEditor(b) { return !!b && (b.role === 'owner' || b.role === 'of
 // The settings screen (2B): the main business's name when it has more than one
 // person and you're its Engineer or Team leader — they see why, and no form.
 function businessCertReadOnly() {
+  if (state.certFor) return '';   // V206: another business's, open to be changed
   const b = businessDefault();
   if (!b || !_bizUid() || !(b.n > 1) || _bizCertEditor(b)) return '';
   return businessLabel(b);
@@ -2920,11 +2921,14 @@ function businessCertFetch(org) {
 
 // The next number (3): one call, never the same number twice. Never rejects:
 // { ok, n, offline, refused, error }.
-function businessCertTake(org) {
+// V206: `pre` is what prints in front of it, so a number already used is stepped over.
+function businessCertTake(org, pre) {
   const out = { ok: false, n: 0, offline: false, refused: false, error: '' };
   if (!businessValidId(org)) { out.error = 'bad'; return Promise.resolve(out); }
   if (_bizOffline()) { out.offline = true; return Promise.resolve(out); }
-  return _bizClient().then((c) => c.rpc('cert_take', { o: org })).then((res) => {
+  const asked = typeof pre === 'string';
+  return _bizClient().then((c) => c.rpc('cert_take', asked ? { o: org, pre } : { o: org })
+    .then((res) => (asked && res && res.error && _certOldCloud(res.error)) ? c.rpc('cert_take', { o: org }) : res)).then((res) => {
     if (!res || res.error) throw (res && res.error) || new Error('no answer');
     const n = _bizInt(res.data, 999999999);
     if (!(n >= 1)) throw new Error('no number');
@@ -2935,6 +2939,78 @@ function businessCertTake(org) {
     out.error = (typeof syncErrorMessage === 'function') ? syncErrorMessage(e) : 'Couldn’t reach the cloud.';
     return out;
   });
+}
+
+// ---- V206: another business's certificate settings, and the lowest next number ----------------------
+// ⚠ While state.certFor is set, state.reportSettings is ANOTHER business's, so the two settings pages,
+//   the templates and the Preview work on it as they are. This device's own are in certFor.own;
+//   whatever keeps, sends or compares those asks storage.js ownReportSettings. It is set only on those
+//   pages: session.js setView puts this device's own back on the way to any other. Memory only.
+function _certOldCloud(e) { return (e.code === 'PGRST202' || e.code === '42883') && !/patgo_/.test(String(e.message || '')); }
+function businessCertOpen(org, go) {
+  const main = businessDefault();
+  if (state.certFor && state.certFor.org === org) { go(); return Promise.resolve(true); }
+  if (!org || (main && main.id === org)) { if (state.certFor) businessCertLeave(); go(); return Promise.resolve(true); }
+  const b = businessList().find(x => x.id === org), from = state.view, uid = _bizUid();
+  if (!_bizCertEditor(b)) return Promise.resolve(false);
+  if (_bizOffline()) { showToast('You need a signal to open these: they’re kept in the cloud.'); return Promise.resolve(false); }
+  return businessCertFetch(org).then((got) => {
+    if (state.view !== from || _bizUid() !== uid) return false;   // gone elsewhere meanwhile
+    if (!got.ok) { showToast(got.refused ? 'Only the Owner or the Office can change these.' : 'The certificate settings couldn’t be read. Try again.'); return false; }
+    if (state.certFor) businessCertLeave();
+    const rs = normaliseReportSettings(got.settings);
+    rs.certNextNumber = got.next >= 1 ? got.next : 1;
+    delete rs.certSetAt;
+    state.certFor = { org, name: businessLabel(b), own: state.reportSettings, saved: JSON.parse(JSON.stringify(rs)) };
+    state.reportSettings = rs;
+    go();
+    return true;
+  });
+}
+function businessCertLeave() {
+  const f = state.certFor;
+  if (!f) return;
+  state.certFor = null;
+  state.reportSettings = f.own;
+}
+// Sent as they are at the save, one save at a time and the newest last. Nothing is kept here to send
+// later, so one that didn't go is said, never left looking saved.
+let _certOtherQ = Promise.resolve(true);
+function businessCertOtherSave() {
+  const f = state.certFor;
+  if (!f) return Promise.resolve(false);
+  const rs = JSON.parse(JSON.stringify(normaliseReportSettings(state.reportSettings))), n = rs.certNextNumber !== f.saved.certNextNumber ? rs.certNextNumber : null, was = f.saved;
+  const s = Object.assign({}, rs); delete s.certNextNumber; delete s.certSetAt;
+  f.saved = rs;
+  _certOtherQ = _certOtherQ.then(() => {
+    if (_bizOffline()) throw new Error('offline');
+    return _bizClient().then((c) => c.rpc('cert_settings_save', { o: f.org, s, n }));
+  }).then((res) => { if (!res || res.error) throw (res && res.error) || new Error('no answer'); return true; })
+    .catch((e) => {
+      if (f.saved === rs) f.saved = was;
+      showToast(_bizCertCode(e) === 'not_allowed' ? `Not saved. You can’t change ${f.name}’s certificates any more.` : `Not saved for ${f.name}. Check your signal and save again.`);
+      return false;
+    });
+  return _certOtherQ;
+}
+// Whose series this device's own counter is, when the cloud keeps count of it too ('' = nobody's).
+function businessCertSeries() {
+  const b = _bizUid() ? businessDefault() : null;
+  return b && _bizCertEditor(b) ? b.id : '';
+}
+// The lowest next number the cloud would take: { low, offline, error }. A cloud without it (before
+// supabase/v206-full-test.sql) has nothing to add to what this device knows.
+function certNextAsk(org, pre) {
+  if (_bizOffline()) return Promise.resolve({ low: 0, offline: true, error: '' });
+  return _bizClient().then((c) => c.rpc('cert_lowest', { o: org, pre })).then((res) => {
+    if (res && res.error) { if (_certOldCloud(res.error)) return { low: 0, offline: false, error: '' }; throw res.error; }
+    return { low: _bizInt(res && res.data, 999999999), offline: false, error: '' };
+  }).catch(() => ({ low: 0, offline: false, error: 'read' }));
+}
+// Whose they are, said on the page itself. Nothing to say to somebody working on their own.
+function businessCertWhoseHTML() {
+  const b = state.certFor ? null : businessDefault(), name = state.certFor ? state.certFor.name : b && b.n > 1 && _bizCertEditor(b) ? businessLabel(b) : '';
+  return name ? `<p class="muted cert-whose" id="cert-whose">These are <strong>${escapeHTML(name)}</strong>&rsquo;s. Every certificate it makes uses them.</p>` : '';
 }
 
 // ---- V171 (7B 8A 8B): an Engineer in a team doesn't make certificates -----------
@@ -2963,7 +3039,7 @@ function businessTeamEngineer() {
 
 // The settings as the business keeps them: everything but the phone's counter.
 function _bizCertSettings() {
-  const rs = normaliseReportSettings(state.reportSettings);
+  const rs = normaliseReportSettings(ownReportSettings());
   delete rs.certNextNumber; delete rs.certSetAt;
   return rs;
 }
@@ -3000,7 +3076,7 @@ function businessCertRead(c, uid) {
   if (!uid || !b || _bizOffline()) return Promise.resolve(false);
   let rec = businessCertLoad();
   if (rec.u !== uid || rec.o !== b.id) rec = { u: uid, o: b.id, at: '', owe: false, set: '' };
-  const rs = state.reportSettings || {};
+  const rs = ownReportSettings() || {};
   const team = b.n > 1;
   const send = (rec.owe && _bizCertEditor(b))
     ? Promise.resolve().then(() => c.rpc('cert_settings_save', {

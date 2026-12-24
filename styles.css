@@ -5554,4 +5554,11 @@ select:not([multiple]):not([size]) { -webkit-appearance: none; appearance: none;
 .header-row + .settings-section { margin-top: 18px; }
 .settings-section .btn-row { flex-wrap: wrap; }
 /* A computer: the report's Share button is a button, not the width of the window; and the line under Clients & Sites' table clears it. */
-@media (min-width: 700px) { .report-preview-bar { justify-content: space-between; } #report-preview-share { width: auto; flex: none; padding-left: 24px; padding-right: 24px; } .screen-wide #clients-rebuild-btn { margin-top: 12px; } }
+@media (min-width: 700px) { .report-preview-bar { justify-content: space-between; } #report-preview-share, #report-preview-close, #cert-preview-close { width: auto; flex: none; padding-left: 24px; padding-right: 24px; } .screen-wide #clients-rebuild-btn { margin-top: 12px; } }
+
+/* ================= @@ V206 — What the full test found ================= */
+/* A computer: the page at a size to read, not the window's width. */
+@media (min-width: 700px) { #report-preview-view .report-preview-pages { width: 100%; max-width: 900px; margin: 0 auto; box-sizing: border-box; } }
+/* PATGo is open in another window (storage.js _windowNotice). */
+#window-gone { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); color: var(--text); }
+.window-gone-in { max-width: 420px; } .window-gone-in p { margin: 10px 0 20px; line-height: 1.5; }

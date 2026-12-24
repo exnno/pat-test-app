@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V205';
+const APP_VERSION = 'V206';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -137,7 +137,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V205';
+const WELCOME_VERSION = 'V206';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1550,6 +1550,9 @@ const MY_SIGNATURE_KEY = 'pat:mySignature';
 // account id, orgs: {business: {at, day, stamp, data}}, q: [marks waiting], told: [marks the
 // cloud didn't take]}. Customers' contacts, so Reset: 'work'. Never in a backup or a setup file.
 const RETESTS_KEY = 'pat:retests';
+// V206: which window PATGo is being used in, as text (storage.js windowClaim). Made again at every
+// start, so never in a backup.
+const WINDOW_KEY = 'pat:window';
 // V192: the business being shown in the office layout on this device { u, org } (office.js).
 const OFFICE_KEY = 'pat:office';
 // V193: the screens PATGo opens on. What waits for "the Jobs list" to be quiet (an update going in,

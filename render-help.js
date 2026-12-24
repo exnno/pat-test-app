@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V205: rolled forward — V205 on top, V202 dropped. -->
+      <!-- v8: rolling 3-version changelog. V206: rolled forward — V206 on top, V203 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V206</strong> &middot; December 2026</p>
+        <p class="muted">Tested from end to end, and the serious faults fixed. PATGo works in one window at a time, so two can&rsquo;t undo each other&rsquo;s work. A certificate number is never given out twice. An engineer&rsquo;s changes and an office correction are both kept, and a correction is never undone without saying. A file can&rsquo;t be added to a locked job. A renamed client keeps its jobs and its retests. The Office can change the business&rsquo;s certificate settings and see its deleted jobs.</p>
 
         <p><strong>V205</strong> &middot; December 2026</p>
         <p class="muted">Tidied up. The Certificates page has a button for your certificate settings, for whoever may change them. Drop-downs all have the same arrow and Sort is no longer cut off. On a job&rsquo;s Overview everything lines up, and there&rsquo;s more room for job notes. Settings says &ldquo;device&rdquo; where it means the phone, tablet or computer you&rsquo;re using, and every row says what it&rsquo;s for in full. A report says it&rsquo;s being prepared until its first page is ready.</p>
 
         <p><strong>V204</strong> &middot; December 2026</p>
         <p class="muted">Certificate looks, and a preview. Choose how every certificate is laid out in Settings &rarr; Company &amp; Branding: Classic, as it has always been; Modern, with the counts in boxes and the engineer and tester in a table; or Bold, with a band of your colour across the top and results in colour. Any look works with any colours. You stay on Classic until you change it, and in a business the Owner or Office chooses for everyone. Preview, beside Save, shows a made-up job with your settings, including changes you haven&rsquo;t saved, and never uses a certificate number; where there&rsquo;s room, on a computer or a tablet, it sits beside the form and changes as you type. Combined certificates follow the look too.</p>
-
-        <p><strong>V203</strong> &middot; December 2026</p>
-        <p class="muted">Shared testers. A business can keep one list of the testers it owns, with each one&rsquo;s calibration and who has it, in Settings &rarr; Business (Rules &amp; Setup on a computer). The Owner, a Team leader and the Office add, change and hand them out, and the Owner can start the list from testers people have already saved. An engineer taps &ldquo;I have this one&rdquo;, with or without a signal: new jobs for the business then name it, and it moves off whoever had it. Your own testers still work, and Job settings offers both. Whoever has a tester, and the people who run the business, are warned 30 days before calibration is due; if it has passed, PATGo asks once when a job is started and never stops you. Locked jobs keep the calibration they were tested with. Every tester, yours included, can have a serial number, which prints on certificates when it&rsquo;s filled in.</p>
 
       </div>
 
@@ -779,6 +779,19 @@ function renderCloudSync() {
 //     the cloud copy and opens a read-only comparison (decision 6A);
 //   • clients and sites are asked about here too, grouped under their own
 //     heading, with both names right on the card (decision 7A).
+// V206: a clash with the office's correction, in words. Escaped: it all came from the cloud.
+function syncFixWho(f) { return escapeHTML(f.who || 'The office') + escapeHTML(correctionRoleText(f.role)); }
+function syncFixLine(c) {
+  const label = CLOUD_FIX_LABELS[c.f] || c.f;
+  return `${c.a ? `Item ${escapeHTML(c.a)} · ` : ''}${escapeHTML(label)}: you have ${escapeHTML(correctionValueText(c.f, c.x))}, corrected to ${escapeHTML(correctionValueText(c.f, c.y))}`;
+}
+function syncHeldUndoAsk(key) {
+  const h = syncHeldList().find(x => syncHeldKey(x) === String(key));
+  if (!h || !h.fix) return;
+  const who = h.fix.who || 'the office';
+  openConfirmSheet({ title: 'Undo the correction?', message: `This puts back what this device had, over ${who}’s correction. The office will see that you did. If the job has a certificate, it will need making again.`,
+    confirmLabel: 'Undo the correction', onConfirm: () => syncHeldResolve(key, 'undo') });
+}
 function renderSyncHeld(sy) {
   if (typeof syncHeldList !== 'function') return '';
   const held = syncHeldList();
@@ -810,6 +823,19 @@ function renderSyncHeld(sy) {
     } else if (h.reason === 'unreadable') {
       what = `The cloud copy of this job can\u2019t be read. Nothing on this device has been touched.`;
       phone = 'Replace the cloud copy with this device\u2019s'; cloud = '';
+    } else if (h.fix) {   // V206
+      const who = syncFixWho(h.fix);
+      if (h.fix.wait) return `
+      <div class="info-card sync-held-row" data-held-id="${escapeHTML(key)}" style="margin-top:8px"><p><strong>${name}</strong></p>
+        <p class="muted" style="font-size:0.8125rem">${who} corrected this job while you had changes of your own. They don&rsquo;t clash: both are kept, and go together once you leave the job&rsquo;s test screen.</p></div>`;
+      return `
+      <div class="info-card sync-held-row" data-held-id="${escapeHTML(key)}" style="margin-top:8px">
+        <p><strong>${name}</strong></p>
+        <p class="muted" style="font-size:0.8125rem">${who} corrected this job, and you changed the same ${h.fix.ch.some(c => c.a) ? 'item' : 'thing'} on this device.</p>
+        <ul class="cfx-changes">${h.fix.ch.map(c => `<li>${syncFixLine(c)}</li>`).join('')}</ul>
+        <button class="backup-action-btn" data-action="sync-keep-both" data-arg="${escapeHTML(key)}" ${dis} style="margin-top:8px">${icon('check')} Keep the correction, and my other changes</button>
+        <button class="link-btn" data-action="sync-keep-undo" data-arg="${escapeHTML(key)}" ${dis} style="margin-top:8px">${icon('smartphone')} Put back what I had&hellip;</button>
+      </div>`;
     } else {
       what = `Changed on this device and on your other device since it was last sent. This device: ${here} &middot; cloud: ${there}.`;
       compare = true;
