@@ -40,6 +40,11 @@ to look at, the last 30 days, and the office's Jobs table when it shows the othe
 site has a job under another business and none under the one chosen, Start says so once; Start job carries on. It goes by what the device knows. **Jobs list:** a "For" filter, not
 remembered after a restart. **Colours:** six, given automatically, changed in Settings → Theme & Sound; this device only; never green, red or amber.
 
+## Overview, New job and Job settings on a tablet or a computer (V201)
+Fill the screen where the testing screen does, by the same switch (Settings → Theme & Sound → Fill the screen); a phone is unchanged. On its side: Overview has the items on the left, with Notes, and Readings
+when the job records them, and everything about the job on the right, which stays in view as the items scroll; New job and Job settings are two columns. Upright: one bigger column each. Job settings keeps Save and Cancel
+in view at the bottom. The left-handed switch and the four layouts are the testing screen's only.
+
 ## The testing screen on a tablet or a computer (V196)
 Fills the screen where there is room (upright from 700 x 900, on its side from 900 x 600), for everyone who tests; a phone is unchanged. Upright: the phone's order,
 bigger. On its side, a choice of four (Settings → Theme & Sound → Testing screen): PASS and FAIL along the bottom (to start), tall side by side, PASS above FAIL, or low down

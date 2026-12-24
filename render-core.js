@@ -333,7 +333,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Not every job needs a certificate.</strong> Tick No certificates on a client, choose it for a site, or switch it off in a job&rsquo;s settings. Those jobs say No certificate needed and stop waiting for one.</li>
+        <li><strong>More pages fill a tablet or a computer.</strong> Overview, New job and Job settings now use the whole screen, like the testing screen. Phones haven&rsquo;t changed.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -948,8 +948,9 @@ function renderSessions() {
       <p class="nf-error" role="alert">${escapeHTML(state.newFormError)}</p>
   ` : '';
   const newForm = state.newForm.show ? `
-    <div class="card">
+    <div class="card nf-card">
       <h2 class="h2" id="nf-title" tabindex="-1">New job</h2>
+      <div class="nf-cols"><div class="nf-where">
       ${typeof businessForHTML === 'function' ? businessForHTML() : ''}
       <label class="label">Client <span class="hint">(optional)</span></label>
       <div class="nf-input-wrap" id="nf-client-wrap">
@@ -964,6 +965,7 @@ function renderSessions() {
       <div id="nf-site-notes">${nfSiteNotesHTML()}</div>
       <p class="muted nf-hint" id="nf-place-hint">${typeof placesFormHint === 'function' ? escapeHTML(placesFormHint()) : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list.' + (settingsPageVisible('settingsClients') ? ' Manage them under Settings → Clients.' : '')}</p>
       ${nfError}
+      </div><div class="nf-what">
       <label class="label">Engineer</label>
       <input aria-label="Engineer" class="input" id="nf-engineer" value="${escapeHTML(state.newForm.engineer || state.engineer)}" placeholder="Your name">
       <label class="label">Job name <span class="hint">(optional)</span></label>
@@ -981,6 +983,7 @@ function renderSessions() {
         <button class="btn-secondary" id="nf-cancel" data-action="nf-cancel">Cancel</button>
         <button class="btn-primary" id="nf-submit" data-action="nf-submit">Start</button>
       </div>
+      </div></div>
     </div>
   ` : `
     <div class="sessions-actions-row">

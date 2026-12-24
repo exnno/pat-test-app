@@ -899,8 +899,8 @@ function renderTabletSettingsHTML() {
   const tab = normaliseTablet(state.tablet);
   return `
       <div class="settings-section" id="tablet-settings">
-        <h2 class="h2">Testing screen</h2>
-        <p class="muted">Makes the testing screen fill a tablet or a computer. This device only.</p>
+        <h2 class="h2">Tablet and computer</h2>
+        <p class="muted">Makes the testing screen, Overview, New job and Job settings fill a tablet or a computer. This device only.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Fill the screen</div>
@@ -911,7 +911,7 @@ function renderTabletSettingsHTML() {
             <span class="toggle-slider"></span>
           </label>
         </div>
-        ${tab.on ? `<p class="muted" style="margin-top:14px">When the screen is wider than it is tall:</p>
+        ${tab.on ? `<p class="muted" style="margin-top:14px">The testing screen, when it is wider than it is tall:</p>
         <div class="theme-options tab-lays">
           ${TABLET_LAYOUTS.map(k => `
             <button class="theme-option tab-lay" data-action="tablet-layout" data-arg="${k}" aria-pressed="${tab.lay === k ? 'true' : 'false'}">
@@ -923,7 +923,7 @@ function renderTabletSettingsHTML() {
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Left-handed</div>
-            <div class="toggle-row-sub">${tab.left ? 'On' : 'Off'}: swaps the two sides</div>
+            <div class="toggle-row-sub">${tab.left ? 'On' : 'Off'}: swaps the two sides of the testing screen</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="tablet-left-toggle" aria-label="Left-handed" data-change-action="tablet-left" ${tab.left ? 'checked' : ''}>

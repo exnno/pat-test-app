@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V201
+V201 = Overview, New job and Job settings on a big screen (R107): session.js, render-review.js, render-core.js, render-settings.js, styles.css. No SQL, no new script or storage key. Harness 148 + M3986-M4001.
+**Next: V202, history** (who changed what). Its own short round.
+
+### V201 residuals (known, accepted)
+- Overview, on its side, with a great deal about the job (every banner at once): that side scrolls by itself, and typing a certificate number there takes it back to its top.
+- At 900 px wide with Larger text and readings on, the items table is a few pixels wider than its box and slides sideways.
+- While New job is open the jobs list under it keeps the phone's width.
+- The sheets opened from these pages are the size they were.
+
 ### V200.1 (24 Dec, no SQL)
 A computer reopened the last unlocked job at every start (Peter: "i just want it to open to today"): Back never clears ACTIVE_KEY, and load() goes to it. office.js `officeOpenFresh`,
 `officeOnComputer`; boot.js calls it before the first render. Harness 147 + M3978-M3985. Phones, tablets and Engineers still go back to the job. Today's Carry on is still for a job dated

@@ -1,4 +1,4 @@
-# PATGo — Code Map (V200)
+# PATGo — Code Map (V201)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2479,6 +2479,8 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   `officeAt()` is 'rules'. ⚠ settingsReport / settingsReportContent are under it only while `_officeState().cert` (opened from the tab); `_officeGo` clears it.
 - V195 — Settings: `officeFrameHTML` hands every page that lights Settings to render-settings.js `renderSettingsWideHTML`, which draws the phone's page
   beside the groups. ⚠ A page opened from another page needs a line in SETTINGS_PAGE_PARENTS, or no group is lit.
+- V201 — Overview, Job settings and New job on a big screen: session.js `bigPage` + `applyEntryFill` (bf-* classes on <body>, V196's room, switch and --en-u); styles.css @@ V201 (every rule starts body.bf-, or it reaches a phone: 148d).
+  Markup only GROUPED: .ov-about / .ov-items (render-review.js), .es-job / .es-set / .es-save, .nf-where / .nf-what (render-core.js). A new part of one of these pages goes inside a group. Harness 148.
 - V196 — the testing screen on a big screen: session.js `applyEntryFill` puts en-* classes on <body> (render-core.js calls it before EVERY write of #app; boot.js on
   resize, no redraw). ⚠ renderEntry's markup is the same for everyone: a new part goes inside .en-det / .en-type / .en-more / .en-act and needs a look in all four
   layouts. ⚠ New CSS must start body.en-fill / en-up / en-side, or it reaches phones (142f). Settings: render-settings.js `renderTabletSettingsHTML`. Harness 142.

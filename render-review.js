@@ -61,12 +61,15 @@ function renderOverviewBodyHTML(sess) {
       'Use the item buttons to log your first test for this job.');
   }
   const sel = state.selectionMode;
+  // V201 (2A): Readings (when this job records them) and Notes, for a big screen. Drawn only
+  // where one could show them, and hidden there until it does (.ov-big, styles.css).
+  const big = typeof entryBigDevice === 'function' && entryBigDevice(), readings = big && jobReadingsOn(sess);
   const checkColHead = sel ? `<th class="th"></th>` : '';
   return `<div class="table-wrap">
     <table class="table">
       <thead><tr>
         ${checkColHead}
-        <th class="th">#</th><th class="th">Location</th><th class="th">Item</th><th class="th">Result</th><th class="th"></th>
+        <th class="th">#</th><th class="th">Location</th><th class="th">Item</th><th class="th">Result</th>${readings ? '<th class="th ov-big">Readings</th>' : ''}${big ? '<th class="th ov-big">Notes</th>' : ''}<th class="th"></th>
       </tr></thead>
       <tbody>
         ${visible.map(({ it, i }) => {
@@ -112,6 +115,7 @@ function renderOverviewBodyHTML(sess) {
               <td class="td">${escapeHTML(it.location)}</td>
               <td class="td">${escapeHTML(it.itemType)}${timeLine}${typeof rulesRowHTML === 'function' ? rulesRowHTML(sess, it) : ''}</td>
               <td class="td td-result ${escapeHTML(it.result || '')}">${escapeHTML(capitalise(String(it.result || '')))}${photoChip}${pinChip}</td>
+              ${readings ? `<td class="td ov-big ov-read">${cloudLookReadingsText(it.readings).split(' · ').map(b => `<span>${b}</span>`).join(' ')}</td>` : ''}${big ? `<td class="td ov-big ov-note">${escapeHTML(it.notes || '')}</td>` : ''}
               ${actionCol}
             </tr>
           `;
@@ -339,6 +343,8 @@ function renderOverview() {
   return `
     <div class="screen">
       ${header}
+      <!-- V201: .ov-cols / .ov-about / .ov-items only group what was here, in the order it was in. -->
+      <div class="ov-cols"><div class="ov-about">
       ${typeof businessJobLineHTML === 'function' ? businessJobLineHTML(sess) : ''}
       ${stats}
       ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
@@ -352,9 +358,11 @@ function renderOverview() {
       ${siteNotes}
       ${actionRow}
       ${jobDetails}
+      </div><div class="ov-items">
       ${state.selectionMode ? '' : filterRow}
       ${selectAllRow}
       <div class="overview-body">${renderOverviewBodyHTML(sess)}</div>
+      </div></div>
       ${selectionBar}
       ${bulkMenu}
       ${bulkDialog}
@@ -790,6 +798,7 @@ function renderEditSession() {
         <span style="width:40px"></span>
       </header>
       <div class="card">
+        <div class="es-cols"><div class="es-job">
         <!-- V146 (3A): client and site in their own boxes, joined on Save. -->
         <label class="label">Client</label>
         <input aria-label="Client" class="input" id="ef-client" list="ef-client-list" data-input-action="ef-client" value="${escapeHTML(state.editForm.client || '')}" placeholder="Optional" autocomplete="off">
@@ -806,6 +815,7 @@ function renderEditSession() {
         <input aria-label="Date" class="input input-date" id="ef-date" data-input-action="ef-date" type="date" value="${escapeHTML(state.editForm.date)}">
         <label class="label">Asset number prefix</label>
         <input aria-label="Asset number prefix" class="input" id="ef-prefix" data-input-action="ef-prefix" value="${escapeHTML(state.editForm.prefix)}">
+        </div><div class="es-set">
 
         <!-- v8: lock toggle. When on, Pass/Fail/Copy on the entry screen are disabled.
              Bulk edit and item delete from the overview still work, so mistakes can be
@@ -824,8 +834,9 @@ function renderEditSession() {
         ${renderJobCertNeedHTML(sess)}
         ${retestBlock}
         ${durationBlock}
+        </div></div>
 
-        <div class="btn-row">
+        <div class="btn-row es-save">
           <button class="btn-secondary" id="ef-cancel" data-action="edit-cancel">Cancel</button>
           <button class="btn-primary" id="ef-save" data-action="edit-save">Save</button>
         </div>

@@ -554,19 +554,31 @@ function applyEntryFill() {
   if (typeof document === 'undefined' || !document.body) return '';
   const body = document.body, tab = normaliseTablet(state.tablet), size = entrySize();
   const room = (state.view === 'entry' && tab.on) ? entryRoom(size.w, size.h) : '';
-  ENTRY_CLASSES.forEach((c) => body.classList.remove(c));
-  if (!room) return '';
-  body.classList.add('en-fill'); body.classList.add('en-' + room);
+  ENTRY_CLASSES.concat(BIG_CLASSES).forEach((c) => body.classList.remove(c));
+  // V201: the three pages round it, by the same room and the same switch.
+  const page = room ? '' : bigPage(), big = (page && tab.on) ? entryRoom(size.w, size.h) : '';
+  if (big) ['bf-fill', 'bf-' + big, 'bf-' + page].forEach((c) => body.classList.add(c));
+  if (!room && !big) return '';
+  if (room) { body.classList.add('en-fill'); body.classList.add('en-' + room); }
   if (room === 'side') {
     body.classList.add('en-' + tab.lay);
     if (tab.left) body.classList.add('en-hand-l');
   }
   // Bigger words already make everything bigger: ask for a little less, so it still fits.
   const words = { large: 1.06, larger: 1.14 }[state.textSize] || 1;
-  const fit = room === 'side' ? Math.min(size.w / 1180, size.h / 820) : Math.min(size.w / 820, size.h / 1180);
+  const fit = (room || big) === 'side' ? Math.min(size.w / 1180, size.h / 820) : Math.min(size.w / 820, size.h / 1180);
   body.style.setProperty('--en-u', String(Math.round(Math.max(0.72, Math.min(1.45, fit / words)) * 100) / 100));
   body.style.setProperty('--en-h', size.h + 'px');
-  return room;
+  return room || big;
+}
+// V201 (R107): Overview, Job settings and New job on a big screen. Classes on <body> again
+// (styles.css @@ V201): bf-fill + bf-up / bf-side + the page. '' = not one of them.
+const BIG_CLASSES = ['bf-fill', 'bf-up', 'bf-side', 'bf-over', 'bf-set', 'bf-new'];
+function bigPage() {
+  if (state.view === 'overview') return 'over';
+  if (state.view === 'editSession') return 'set';
+  const cloud = state.jobsTab === 'cloud' && typeof syncActive === 'function' && syncActive();   // as renderSessions
+  return (state.view === 'sessions' && state.newForm && state.newForm.show && !cloud) ? 'new' : '';
 }
 function setTablet(change) {
   state.tablet = normaliseTablet(Object.assign({}, state.tablet, change));
