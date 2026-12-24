@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V198';",   // V198: re-aimed.
+    from: "const APP_VERSION = 'V199';",   // V198: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V196</strong> &middot; December 2026</p>',   // V198: re-aimed.
+    from: '        <p><strong>V197</strong> &middot; December 2026</p>',   // V198: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 140g)',
   },
@@ -5507,22 +5507,22 @@ const MUTATIONS = [
   {
     name: "M764 (V109) the cloud tab's top row loses Cloud Storage once the list is read",
     file: "render-review.js",
-    from: "      <div class=\"cloud-head\">${storageBtn}${selectBtn}</div>",
-    to:   "      <div class=\"cloud-head\">${selectBtn}</div>",
+    from: "      ${foot}\n",
+    to:   "\n",
     why:  "2A: the link shows only before the list is read (46a 46b)",
   },
   {
     name: "M765 (V109) no Cloud Storage before the cloud list is read",
     file: "render-review.js",
-    from: "<div class=\"cloud-head\">${storageBtn}</div>${renderCloudPagesHTML('')}${msg}",   // V193: re-aimed
-    to:   "${renderCloudPagesHTML('')}${msg}",
+    from: "${pages}${head}${msg}${foot}",
+    to:   "${pages}${head}${msg}",
     why:  "2A: always there \u2014 not only once the list has been read (46a)",
   },
   {
     name: "M766 (V109) Cloud Storage stays while ticking jobs",
     file: "render-review.js",
-    from: "  const storageBtn = (cj.selecting || typeof cloudStoreOpen !== 'function') ? '' : renderCloudStorageLineHTML(m.scope);",   // V166: re-aimed (the line, every scope).   // V164: re-aimed.
-    to:   "  const storageBtn = (typeof cloudStoreOpen !== 'function') ? '' : renderCloudStorageLineHTML(m.scope);",
+    from: "const foot = cj.selecting ? '' : `",
+    to:   "const foot = `",
     why:  "2A: hidden while selecting, so it never sits beside the selection bar (46a)",
   },
   {
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>A People page.</strong>",   // V198: re-aimed
+    from: "<li><strong>Jobs is tidier on a phone.</strong>",   // V198: re-aimed
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (144g)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V198';",   // V198: re-aimed
+    from: "const WELCOME_VERSION = 'V199';",   // V198: re-aimed
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (144g)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "in the Cloud tab on a phone.</li>",   // V198: re-aimed
+    from: "more jobs fit on the screen.</li>",   // V198: re-aimed
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (144g)",
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "low down with the last items you logged above them",   // V198: re-aimed
+    from: "The testing screen, certificates and CSVs haven",   // V198: re-aimed
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "low down with the last items you logged above them",
+    from: "The testing screen, certificates and CSVs haven",
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v198-1';",   // V198: re-aimed
+    from: "const CACHE_VERSION = 'pat-v199';",   // V198: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (144g)",
   },
@@ -14341,8 +14341,8 @@ const MUTATIONS = [
   {
     name: "M2028 (V164) Select with nothing cloud-only",
     file: "render-review.js",
-    from: "(m.scope === 'mine' && m.cloudOnly)",
-    to:   "(m.scope === 'mine' && m.total)",
+    from: "(st.ok && m.scope === 'mine' && m.cloudOnly)",
+    to:   "(st.ok && m.scope === 'mine')",
     why:  "Select only when there is something to tick (103b)",
   },
   {
@@ -14382,9 +14382,9 @@ const MUTATIONS = [
   },
   {
     name: "M2034 (V164) the picker isn't wired",
-    file: "dispatch.js",
-    from: "  'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's \"Showing ▾\"\n",
-    to:   "",
+    file: 'render-review.js',
+    from: "  if (what === 'scope') cloudScopeSet(arg);\n  else if",
+    to:   "  if",
     why:  "1A: the picker's change reaches the dispatcher (103e)",
   },
   {
@@ -16201,22 +16201,22 @@ const MUTATIONS = [
   {
     name: "M2292 (V171) the chips filter Your jobs",
     file: "settings-actions.js",
-    from: "  const lockf = (scope !== 'mine' || cj.lockMine || (typeof officeFiltersOn === 'function' && officeFiltersOn())) ? (cj.lockf || '') : '';",   // V193: re-aimed
-    to:   "  const lockf = cj.lockf || '';",
+    from: " || cj.lockMine || cloudRunsBusiness() ||",
+    to:   " || true ||",
     why:  "Your jobs: no filter (112f)",
   },
   {
     name: "M2293 (V171) the chips drawn on Your jobs",
     file: "render-review.js",
-    from: "${m.scope !== 'mine' || m.lockf ? renderCloudLockChipsHTML(m.lockf) : ''}",   // V193: re-aimed
-    to:   "${renderCloudLockChipsHTML(m.lockf)}",
+    from: "(m.scope !== 'mine' || cloudRunsBusiness()) ?",
+    to:   "true ?",
     why:  "Your jobs: neither chip (112f)",
   },
   {
     name: "M2294 (V171) the no-signal note gone",
     file: "render-review.js",
-    from: "  const note = lockf === 'open'\n    ? `<p class=\"muted pm-note cloud-lockf-note\"",
-    to:   "  const note = false\n    ? `<p class=\"muted pm-note cloud-lockf-note\"",
+    from: "const note = m.lockf === 'open' ?",
+    to:   "const note = false ?",
     why:  "the note about a lock with no signal (112f)",
   },
   {
@@ -21370,8 +21370,8 @@ const MUTATIONS = [
   {
     name: "M3031 (V184) shown while ticking jobs",
     file: "render-review.js",
-    from: "${cj.selecting ? '' : renderCloudPagesHTML(m.scope)}",   // V193: re-aimed
-    to:   "${renderCloudPagesHTML(m.scope)}",
+    from: "const pages = cj.selecting ? '' : ",
+    to:   "const pages = ",
     why:  "V184 — R93 (129a)",
   },
   {
@@ -21762,8 +21762,8 @@ const MUTATIONS = [
   {
     name: "M3087 (V184) the Cloud tab needs it",
     file: "render-review.js",
-    from: "(scope && typeof certsLineHTML === 'function')",   // V193: re-aimed
-    to:   "scope",
+    from: "(at && typeof certsLineHTML === 'function')",
+    to:   "at",
     why:  "V184 — R93 (129g)",
   },
   // ---- V185 (R94): the office gives out jobs. Group 130 + M3088–M3170. ----
@@ -22316,8 +22316,8 @@ const MUTATIONS = [
   {
     name: "M3166 (V185) no line before the list is read",
     file: "render-review.js",
-    from: "${renderCloudPagesHTML('')}${msg}",   // V193: re-aimed
-    to:   "${msg}",
+    from: "<div class=\"cloud-tab\">${pages}${head}",
+    to:   "<div class=\"cloud-tab\">${head}",
     why:  "V185 — R94 (130a)",
   },
   {
@@ -24394,8 +24394,8 @@ const MUTATIONS = [
   {
     name: "M3463 (V192) the pick isn't kept",
     file: "office.js",
-    from: "  try { localStorage.setItem(OFFICE_KEY,",
-    to:   "  try { ((k, v) => 0)(OFFICE_KEY,",
+    from: "  officeKeyKeep(st.uid, { org: id });\n",
+    to:   "",
     why:  "V192 — R101 (137d)",
   },
   {
@@ -27376,8 +27376,8 @@ const MUTATIONS = [
   {
     name: "M3896 (V198) no button in the Cloud tab",
     file: "render-review.js",
-    from: "${ret}${certs}${ppl}</div>",
-    to:   "${ret}${certs}</div>",
+    from: "${ret}${certs}${ppl}</nav>",
+    to:   "${ret}${certs}</nav>",
     why:  "V198 — R104 (144a)",
   },
   {
@@ -27512,6 +27512,202 @@ const MUTATIONS = [
     from: "  './people.js',         // V198\n",
     to:   "",
     why:  "V198 — R104 (144g)",
+  },
+  {
+    name: "M3916 (V199) the tab says Business to an Engineer",
+    file: "settings-actions.js",
+    from: "cloud: runs ? 'Business' : 'All Jobs'",
+    to:   "cloud: 'Business'",
+    why:  "R105 (145a)",
+  },
+  {
+    name: "M3917 (V199) the first tab not renamed",
+    file: "settings-actions.js",
+    from: "phone: 'Testing'",
+    to:   "phone: 'On this phone'",
+    why:  "R105 (145a)",
+  },
+  {
+    name: "M3918 (V199) the row loses Certificates before the list is read",
+    file: "render-review.js",
+    from: "const at = scope || (today ? cloudScope() : '');",
+    to:   "const at = scope;",
+    why:  "R105 (145a)",
+  },
+  {
+    name: "M3919 (V199) two Filter sheets",
+    file: "render-review.js",
+    from: "if (_cloudFilter || !cj || cj.busy || cj.selecting) return;",
+    to:   "if (!cj || cj.busy || cj.selecting) return;",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3920 (V199) Filter opens while busy",
+    file: "render-review.js",
+    from: "if (_cloudFilter || !cj || cj.busy || cj.selecting) return;",
+    to:   "if (_cloudFilter || !cj || cj.selecting) return;",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3921 (V199) a tap outside leaves it stuck",
+    file: "render-review.js",
+    from: "  backdrop.addEventListener('click', () => { _cloudFilter = null; });\n",
+    to:   "",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3922 (V199) the sheet not told when the list lands",
+    file: "settings-actions.js",
+    from: "  if (typeof cloudFilterPaint === 'function') cloudFilterPaint();   // V199: the sheet's count, if it is up\n",
+    to:   "",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3923 (V199) a tap does not repaint the sheet",
+    file: "render-review.js",
+    from: "lockMine: false }); render(); }\n  cloudFilterPaint();",
+    to:   "lockMine: false }); render(); }",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3924 (V199) Clear leaves the person",
+    file: "render-review.js",
+    from: "Object.assign(cj, { person: '', fails: false, lockf: '', lockMine: false }); render();",
+    to:   "Object.assign(cj, { fails: false, lockf: '', lockMine: false }); render();",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3925 (V199) Clear lit with nothing on",
+    file: "render-review.js",
+    from: "${cloudFilterTags(m).length ? '' : ' disabled'}",
+    to:   "",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3926 (V199) a business name as markup",
+    file: "render-review.js",
+    from: "aria-pressed=\"${on ? 'true' : 'false'}\">${escapeHTML(words)}</button>`;\n  const group",
+    to:   "aria-pressed=\"${on ? 'true' : 'false'}\">${words}</button>`;\n  const group",
+    why:  "R105 (145b)",
+  },
+  {
+    name: "M3927 (V199) no tag for the person",
+    file: "render-review.js",
+    from: "  if (m.person) { const p",
+    to:   "  if (false) { const p",
+    why:  "R105 (145c)",
+  },
+  {
+    name: "M3928 (V199) no tag for Has fails",
+    file: "render-review.js",
+    from: "  if (cj.fails) out.push(['cloud-fails'",
+    to:   "  if (false) out.push(['cloud-fails'",
+    why:  "R105 (145c)",
+  },
+  {
+    name: "M3929 (V199) the count does not say whose",
+    file: "render-review.js",
+    from: "return choices.length ? `<b>",
+    to:   "return false ? `<b>",
+    why:  "R105 (145c)",
+  },
+  {
+    name: "M3930 (V199) the count ignores the filters",
+    file: "render-review.js",
+    from: "(String(cj.q || '').trim() || cj.fails || m.lockf) ? `${m.shown.toLocale",
+    to:   "false ? `${m.shown.toLocale",
+    why:  "R105 (145c)",
+  },
+  {
+    name: "M3931 (V199) nothing found blamed on fails alone",
+    file: "render-review.js",
+    from: "(cj.fails && !m.lockf && !String",
+    to:   "(cj.fails && !String",
+    why:  "R105 (145c)",
+  },
+  {
+    name: "M3932 (V199) the pick not kept",
+    file: "settings-actions.js",
+    from: "  _cloudScopeKeep(next);   // V199 (4A)\n",
+    to:   "",
+    why:  "R105 (145d)",
+  },
+  {
+    name: "M3933 (V199) another account's pick used",
+    file: "settings-actions.js",
+    from: "(v && uid && v.u === uid && typeof v.s",
+    to:   "(v && uid && typeof v.s",
+    why:  "R105 (145d)",
+  },
+  {
+    name: "M3934 (V199) the pick wipes the office business",
+    file: "settings-actions.js",
+    from: "const rec = (v && typeof v === 'object' && v.u === uid) ? v : { u: uid };",
+    to:   "const rec = { u: uid };",
+    why:  "R105 (145d)",
+  },
+  {
+    name: "M3935 (V199) See them opens the business",
+    file: "settings-actions.js",
+    from: "Object.assign(state.cloudJobs, { scope: 'mine', person: '', fails: false, lockf: '' });",
+    to:   "Object.assign(state.cloudJobs, { person: '', fails: false, lockf: '' });",
+    why:  "R105 (145d)",
+  },
+  {
+    name: "M3936 (V199) a computer overwrites it",
+    file: "settings-actions.js",
+    from: "if (uid && !(typeof officeLevel === 'function' && officeLevel())) officeKeyKeep",
+    to:   "if (uid) officeKeyKeep",
+    why:  "R105 (145d)",
+  },
+  {
+    name: "M3937 (V199) an empty business is a trap",
+    file: "render-review.js",
+    from: "(m.total || cloudScopeChoices().length) ? `<button class=\"cloud-filter-btn\"",
+    to:   "(m.total) ? `<button class=\"cloud-filter-btn\"",
+    why:  "R105 (145e)",
+  },
+  {
+    name: "M3938 (V199) a number claimed for a list not read",
+    file: "render-review.js",
+    from: "const show = st.ok ? ",
+    to:   "const show = true ? ",
+    why:  "R105 (145e)",
+  },
+  {
+    name: "M3939 (V199) Select does not start",
+    file: "render-review.js",
+    from: "_cloudFilter.close(); cloudJobsToggleSelecting(); return;",
+    to:   "_cloudFilter.close(); return;",
+    why:  "R105 (145e)",
+  },
+  {
+    name: "M3940 (V199) no way out of ticking",
+    file: "render-review.js",
+    from: "const right = cj.selecting ? ",
+    to:   "const right = false ? ",
+    why:  "R105 (145e)",
+  },
+  {
+    name: "M3941 (V199) the office gets the phone count",
+    file: "render-review.js",
+    from: "const phone = !(typeof officeLevel === 'function' && officeLevel());",
+    to:   "const phone = true;",
+    why:  "R105 (145f)",
+  },
+  {
+    name: "M3942 (V199) Today's icon in the menu not changed",
+    file: "office.js",
+    from: "['today', 'Today', 'calendar-check', '']",
+    to:   "['today', 'Today', 'activity', '']",
+    why:  "R105 (145g)",
+  },
+  {
+    name: "M3943 (V199) Recently Deleted not under the list",
+    file: "render-review.js",
+    from: ": ''}${renderBinLineHTML('tab')}</div>`;",
+    to:   ": ''}</div>`;",
+    why:  "R105 (145a)",
   },
 ];
 

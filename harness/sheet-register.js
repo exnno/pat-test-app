@@ -23,6 +23,8 @@
 'use strict';
 
 module.exports = {
+  'render-review.js · Filter':
+    'its choices sit in a .sheet-scroll drawn by cloudFilterHTML(), repainted in place (V199, 145b)',
   // render-core.js
   'render-core.js · Welcome to V9':
     'the one-off V9 presets prompt: fixed wording, one name box and Continue',
