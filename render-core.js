@@ -336,7 +336,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Shared testers.</strong> A business can keep one list of its testers: when each is due calibration and who has it. Engineers tap &ldquo;I have this one&rdquo;. Every tester can have a serial number too, which prints on certificates.</li>
+        <li><strong>Certificate looks.</strong> Choose Classic, Modern or Bold for your certificates in Settings &rarr; Company &amp; Branding, and tap Preview to see one with your settings before you save. Yours stay as they are until you change them.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -641,6 +641,7 @@ function render() {
   // V112: the unsaved-changes guard reads what this paint put on the page
   // (settings-actions.js). After the DOM is in, before anything focuses.
   if (typeof unsavedAfterRender === 'function') { try { unsavedAfterRender(); } catch (e) {} }
+  if (typeof certPanelAfterRender === 'function') { try { certPanelAfterRender(); } catch (e) { console.error('certPanelAfterRender failed (non-fatal).', e); } }   // V204
   if (state.signaturePadOpen) initSignaturePad();   // v34
   // V100: fire the 100 moment's sparks once (render-help.js). Cosmetic — never
   // allowed to break a render.

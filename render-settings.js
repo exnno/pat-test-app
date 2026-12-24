@@ -1831,7 +1831,7 @@ function renderSettingsReport(part) {
   // the 'settingsReport' view alone — sync must hold off on BOTH halves.
   if (part === 'content') {
     return `
-      <div class="screen">
+      <div class="screen" id="cert-form">
         ${renderSettingsSubHeader('Certificate Content')}
       ${settingsHowToHTML('settingsReportContent')}
 
@@ -1908,17 +1908,17 @@ function renderSettingsReport(part) {
 
         <div class="settings-section">
           <h2 class="h2">Templates</h2>
-          <p class="muted">Save your current report settings as a named template, then switch between them. Applying a template replaces all your report settings on both pages — including the logo, signature and colours on Company &amp; Branding.</p>
+          <p class="muted">Save your current report settings as a named template, then switch between them. Applying a template replaces all your report settings on both pages — including the logo, signature, colours and look on Company &amp; Branding.</p>
           ${templatesBlock}
           <button class="preset-action-btn" data-action="report-template-save-new" style="margin-top:10px">Save current settings as template…</button>
         </div>
 
-        <button class="btn-primary" id="settings-report-save" data-action="settings-report-save" style="margin-top:8px">Save</button>
+        <div class="cl-save">${typeof certPreviewButtonHTML === 'function' ? certPreviewButtonHTML() : ''}<button class="btn-primary" id="settings-report-save" data-action="settings-report-save" style="margin-top:8px">Save</button></div>
       </div>
     `;
 }
   return `
-    <div class="screen">
+    <div class="screen" id="cert-form">
       ${renderSettingsSubHeader('Company & Branding')}
       ${settingsHowToHTML('settingsReport')}
 
@@ -1946,6 +1946,8 @@ function renderSettingsReport(part) {
         <h2 class="h2">Report title</h2>
         <input aria-label="Report title" class="input" id="report-title" value="${escapeHTML(rs.reportTitle)}" placeholder="Portable Appliance Test Report">
       </div>
+
+      ${typeof certLookPickerHTML === 'function' ? certLookPickerHTML() : ''}
 
       <div class="settings-section">
         <h2 class="h2">Colours</h2>
@@ -1981,7 +1983,7 @@ function renderSettingsReport(part) {
         <input type="file" id="report-signature-file" data-change-action="report-signature-file" accept="image/png,image/jpeg" style="display:none">
       </div>
 
-      <button class="btn-primary" id="settings-report-save" data-action="settings-report-save" style="margin-top:8px">Save</button>
+      <div class="cl-save">${typeof certPreviewButtonHTML === 'function' ? certPreviewButtonHTML() : ''}<button class="btn-primary" id="settings-report-save" data-action="settings-report-save" style="margin-top:8px">Save</button></div>
     </div>
   `;
 }

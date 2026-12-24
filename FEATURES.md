@@ -40,6 +40,13 @@ to look at, the last 30 days, and the office's Jobs table when it shows the othe
 site has a job under another business and none under the one chosen, Start says so once; Start job carries on. It goes by what the device knows. **Jobs list:** a "For" filter, not
 remembered after a restart. **Colours:** six, given automatically, changed in Settings → Theme & Sound; this device only; never green, red or amber.
 
+## Certificate looks, and the Preview (V204)
+- Three looks, in Settings → Company & Branding: Classic (as always), Modern (counts in boxes, the engineer and tester in a table), Bold (a band of the heading colour, coloured counts, results in colour). Any look with any colours. In a business the Owner or Office chooses, for everyone.
+- Everyone set up before V204 stays on Classic until they choose; somebody who has never made a certificate starts on Modern when certificates are first switched on.
+- Combined certificates: Bold follows; with Classic or Modern they are as before. In Modern and Bold, later pages carry the client, site and certificate number at the top, and a signature never sits alone on a page.
+- A certificate made again prints in the look chosen now. A template carries its look; one saved before V204 leaves the look alone.
+- Preview, beside Save on Company & Branding and Certificate Content: a made-up job of 30 items with 2 fails (readings and a photo when they're on), with changes not saved yet, SAMPLE across it, no certificate number used. Where there is room (a computer, most tablets) it sits beside the form and changes as you type.
+
 ## A business's testers (V203)
 - One list per business: make, model, serial number (optional), last calibration, its certificate number, next due, who has it. Settings → Business, or Rules & Setup on a computer. Teams only.
 - The Owner, a Team leader and the Office add, change, hand out and take off; the Owner can start it from testers people had already saved (only of people who work purely for that business). Anyone who tests there taps "I have this one", signal or not: no approval, and it moves off whoever had it.

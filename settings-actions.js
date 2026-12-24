@@ -595,7 +595,7 @@ function applyReportTemplate(templateId) {
   if (!tpl) return;
   openConfirmSheet({
     title: 'Apply template?',
-    message: `Apply the "${tpl.name}" template? This replaces your current report settings (including logo, signature and colours).`,
+    message: `Apply the "${tpl.name}" template? This replaces your current report settings (including logo, signature, colours and look).`,
     confirmLabel: 'Apply',
     danger: false,
     onConfirm: () => {
@@ -604,7 +604,8 @@ function applyReportTemplate(templateId) {
       // template was saved ("Standard": to 1), so the next certificates reused
       // numbers already issued. The live counter and its set-time stay put.
       const keep = normaliseReportSettings(state.reportSettings);
-      state.reportSettings = keepSignBy(normaliseReportSettings(tpl.settings), keep);   // V182
+      state.reportSettings = keepLook(keepSignBy(normaliseReportSettings(tpl.settings), keep), keep);   // V182, V204
+      if (state.reportSettings.enabled && typeof certLookFirst === 'function') certLookFirst(state.reportSettings, keep.enabled);
       state.reportSettings.certNextNumber = keep.certNextNumber;
       state.reportSettings.certSetAt = keep.certSetAt;
       saveReportSettings();
@@ -621,6 +622,7 @@ function saveCurrentAsTemplate(name) {
   const nm = String(name || '').trim();
   if (!nm) return;
   const snapshot = keepSignBy(normaliseReportSettings(state.reportSettings), null);   // V182
+  if (!snapshot.style) snapshot.style = 'classic';   // V204: this template says which look it is
   const existing = (state.reportTemplates || []).find(t => t.name.toLowerCase() === nm.toLowerCase());
   if (existing) {
     existing.settings = snapshot;

@@ -135,8 +135,8 @@ const SETTINGS_PAGE_META = {
   settingsScanner:     { icon: 'scan-barcode', title: 'Barcode Scanner',      aliases: 'barcode scanner scan wedge hid bluetooth label qr code reader asset number' },
   // V117 (1A): the old Report Settings page, split in two. Both keep "report
   // settings" in their search words so the old name still finds them.
-  settingsReport:      { icon: 'signature', title: 'Company & Branding',    aliases: 'report settings pdf report enable turn on logo branding brand company name address header title colour color theme accent signature sign' },
-  settingsReportContent: { icon: 'file-text', title: 'Certificate Content', aliases: 'report settings pdf report certificate what to include engineer instrument calibration readings testing time duration photos credit filename file name declaration cert number numbers template templates preset notes remedial actions fails failed summary retest recommended' },
+  settingsReport:      { icon: 'signature', title: 'Company & Branding',    aliases: 'report settings pdf report enable turn on logo branding brand company name address header title colour color theme accent signature sign look style layout classic modern bold preview sample' },
+  settingsReportContent: { icon: 'file-text', title: 'Certificate Content', aliases: 'report settings pdf report certificate what to include engineer instrument calibration readings testing time duration photos credit filename file name declaration cert number numbers template templates preset notes remedial actions fails failed summary retest recommended preview sample' },
   settingsCsv:         { icon: 'table', title: 'CSV Columns',           aliases: 'csv columns spreadsheet export headers excel' },
   settingsClients:     { icon: 'building-2', title: 'Clients',               aliases: 'clients sites customers addresses' },
   settingsRetest:      { icon: 'bell', title: 'Retest Reminders',       aliases: 'retest reminders rebook chase due overdue recall renewal commercial repeat business follow up contact customer' },

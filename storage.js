@@ -1050,6 +1050,8 @@ function normaliseReportSettings(stored) {
   // V182 (1A): the business's engineers sign their own jobs. There ONLY when on, so
   // everyone else's settings stay exactly as they were (sync rule 36).
   if (stored.signBy !== 'engineer') delete out.signBy;
+  // V204: the look. There only once chosen (rule 36); absent is Classic.
+  if (REPORT_LOOKS.indexOf(stored.style) === -1) delete out.style;
   // v35: report colours — normalise to a safe '#rrggbb' or fall back to the
   // default look. Old data/backups/setups without these fields backfill cleanly.
   out.headerColor     = safeHexColor(stored.headerColor, REPORT_DEFAULT_HEADER_COLOR);
@@ -1089,6 +1091,12 @@ function keepSignBy(to, was) {
 }
 
 // v30: persist report settings as one JSON blob.
+// V204: a template saved before the looks has none, and leaves the look alone.
+function keepLook(to, was) {
+  if (!to.style && was && was.style) to.style = was.style;
+  return to;
+}
+
 function _writeReportSettings() {
   localStorage.setItem(REPORT_SETTINGS_KEY, JSON.stringify(state.reportSettings || makeDefaultReportSettings()));
 }

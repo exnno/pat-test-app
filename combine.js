@@ -448,7 +448,9 @@ function _combineBuild(session, photoData, tail) {
   const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), margin = 40;
   const headerRgb = hexToRgb(rs.headerColor, [40, 40, 40]);
   const head = { fillColor: headerRgb, textColor: contrastColor(headerRgb) };
-  let y = _drawReportTop(doc, rs, margin, pageW);
+  const bold = typeof certLookCombined === 'function' && certLookCombined(rs);   // V204 (5A): Classic and Modern are as V183
+  const table = (opts, rows, result) => runAutoTable(doc, bold ? certLookTable('bold', rs, opts, rows, result) : opts);
+  let y = bold ? 0 : _drawReportTop(doc, rs, margin, pageW);
 
   const pairs = [];
   if (rs.certEnabled && session.certNo) pairs.push(['Certificate no', session.certNo]);
@@ -457,6 +459,8 @@ function _combineBuild(session, photoData, tail) {
   if (c.from) pairs.push([c.from === c.to ? 'Test date' : 'Tested', _combineDates(c.from, c.to)]);
   const due = (rs.retestEnabled && rs.retestMonths && c.from) ? retestMonthLabel(c.from, rs.retestMonths) : '';   // 6A: from the earliest
   if (due) pairs.push(['Recommended retest', due]);
+  if (bold) y = certLookCombinedStart(doc, rs, { margin, pageW, session, pairs });
+  else {
   doc.setFontSize(10); doc.setFont(undefined, 'normal');
   y = _drawReportDetails(doc, pairs, margin, pageW, y) - 10;
 
@@ -475,6 +479,7 @@ function _combineBuild(session, photoData, tail) {
   });
   doc.setTextColor(0); doc.setDrawColor(0);
   y += 40 + 24;
+  }
 
   const title = (words) => { doc.setFont(undefined, 'bold'); doc.setFontSize(11); doc.text(words, margin, y); y += 6; };
   const room = (need) => { if (y + need > pageH - 46) { doc.addPage(); y = margin + 10; } };
@@ -491,9 +496,9 @@ function _combineBuild(session, photoData, tail) {
     g.tester.calCertNo ? 'Cert ' + g.tester.calCertNo : ''].filter(Boolean).join('\n')]);
   title(inst || cal ? (eng ? 'Engineers and test equipment' : 'Test equipment') : (eng ? 'Engineers' : 'Testing'));
   const ai = eng ? 1 : 0;
-  runAutoTable(doc, { startY: y, head: [cols.map(x => x[0])], body: c.groups.map(g => cols.map(x => pdfSafe(x[1](g)))),
+  table({ startY: y, head: [cols.map(x => x[0])], body: c.groups.map(g => cols.map(x => pdfSafe(x[1](g)))),
     margin: { left: margin, right: margin }, styles: { fontSize: 8.5, cellPadding: 4 }, headStyles: head, rowPageBreak: 'avoid',
-    columnStyles: { [ai]: { cellWidth: (pageW - margin * 2) * (cols.length > 4 ? 0.3 : 0.45) }, [ai + 1]: { halign: 'center', cellWidth: 38 } } });
+    columnStyles: { [ai]: { cellWidth: (pageW - margin * 2) * (cols.length > 4 ? 0.3 : 0.45) }, [ai + 1]: { halign: 'center', cellWidth: 38 } } }, null, -1);
   y = doc.lastAutoTable.finalY + 20;
 
   if (c.notes.length) {
@@ -515,14 +520,14 @@ function _combineBuild(session, photoData, tail) {
   const columnStyles = {};
   readingCols.forEach((r, i) => { columnStyles[4 + i] = { halign: 'center', cellWidth: (r.header === 'Class' || r.header === 'Polarity') ? 38 : 66 }; });
   const rows = rs.showFails ? session.items : session.items.filter(i => i.result !== 'fail');
-  const register = (list) => runAutoTable(doc, { startY: y, head: [columns.map(x => pdfSafe(x[0]))],
+  const register = (list) => table({ startY: y, head: [columns.map(x => pdfSafe(x[0]))],
     body: list.length ? list.map(it => columns.map(x => pdfSafe(x[1](it)))) : [columns.map(() => '')],
     margin: { left: margin, right: margin }, styles: { fontSize: 9, cellPadding: 4 }, columnStyles, headStyles: head, rowPageBreak: 'avoid',
     didParseCell: (d) => {
       if (d.section === 'body' && rs.showFails && list[d.row.index] && list[d.row.index].result === 'fail') {
         d.cell.styles.fillColor = [250, 224, 224]; d.cell.styles.textColor = [120, 20, 20];
       }
-    } });
+    } }, list, 3);
   const keep = Math.min(tail, rows.length), first = rows.slice(0, rows.length - keep), last = rows.slice(rows.length - keep);
   room(70); title('Items');
   if (first.length || !last.length) register(first);
@@ -564,9 +569,9 @@ function _combineBuild(session, photoData, tail) {
   if (long.length) {
     doc.addPage(); y = margin + 12;
     title('Asset numbers tested by each engineer'.replace(eng ? '' : ' by each engineer', ''));
-    runAutoTable(doc, { startY: y, head: [(eng ? ['Engineer'] : ['Test instrument']).concat('Items', 'Asset numbers')],
+    table({ startY: y, head: [(eng ? ['Engineer'] : ['Test instrument']).concat('Items', 'Asset numbers')],
       body: long.map(g => [pdfSafe(eng ? g.who : _combineTester(g)), String(g.items.length), pdfSafe(g.runs.join(', '))]), margin: { left: margin, right: margin },
-      styles: { fontSize: 9, cellPadding: 4 }, headStyles: head, columnStyles: { 0: { cellWidth: 110 }, 1: { cellWidth: 40, halign: 'center' } } });
+      styles: { fontSize: 9, cellPadding: 4 }, headStyles: head, columnStyles: { 0: { cellWidth: 110 }, 1: { cellWidth: 40, halign: 'center' } } }, null, -1);
   }
 
   // The client and the number at the top of every later page, then the footer.

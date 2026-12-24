@@ -3408,7 +3408,7 @@ function _syncReportDiffs(a, b, clip) {
     ['logo', 'Logo'], ['signature', 'Signature'], ['reportTitle', 'Report title'],
     ['certEnabled', 'Certificate numbers'], ['certPrefix', 'Certificate prefix'], ['certPadding', 'Certificate number digits'],
     ['declaration', 'Declaration'], ['declarationText', 'Declaration wording'], ['signaturePosition', 'Signature position'], ['signBy', 'Engineer signs'],
-    ['headerColor', 'Header colour'], ['accentColor', 'Accent colour'],
+    ['style', 'Look'], ['headerColor', 'Header colour'], ['accentColor', 'Accent colour'],
     ['retestEnabled', 'Retest date'], ['retestMonths', 'Retest period (months)'],
     ['showEngineer', 'Show engineer'], ['showInstrument', 'Show instrument'], ['showCalibration', 'Show calibration'],
     ['showFails', 'Show fails'], ['showReadings', 'Show readings'], ['showDuration', 'Show testing time'],

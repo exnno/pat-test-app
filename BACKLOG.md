@@ -50,6 +50,17 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V204
+V204 = Certificate looks and the Preview (R110): certlook.js, report.js, combine.js. No SQL. Harness 151, M4073 on. **Next: the polish list of 16 Dec (R110 8A), its own small release, then PATGuard import.**
+
+### V204 residuals (known, accepted)
+- Classic can still leave a signature alone on a page, and splits "Polarity" in its heading: left byte for byte on purpose. The combined one splits it too.
+- The end pages (photos, remedial actions) look the same in every look.
+- Someone who switched certificates off before V204, with none made on that phone and numbers never used, comes back on Modern.
+- A phone before V204 prints Classic whatever the business chose, and keeps the choice as it was.
+- The Preview needs a signal the first time it is used on a device (PDF.js, as the certificate preview always has).
+- At 320 px with Larger text the signature's Upload button runs 21 px off the page (older than V204; for the polish list).
+
 ### Next after V203
 V203 = Shared testers (R109): testers.js, supabase/v203-testers.sql, harness 150, M4033–M4072. **Next: V204, certificate styles with a live sample preview.** Its own short round. Teams is complete with V203.
 

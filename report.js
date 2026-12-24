@@ -697,11 +697,14 @@ function _reportReadingCols(session) {
   return readingCols;
 }
 
-function buildReportDoc(session, photoData) {
+// V204: `tail` — register rows held back to go with a signature that would sit alone (the looks
+// only; Classic never passes it). `look` is '' for Classic, which is drawn exactly as before.
+function buildReportDoc(session, photoData, tail) {
   if (session && session.combo && typeof combineBuildDoc === 'function') return combineBuildDoc(session, photoData);   // V183
   const JsPDF = getJsPDF();
   if (!JsPDF) throw new Error('PDF engine not loaded');
   const rs = reportRs();
+  const look = (typeof certLookOf === 'function') ? certLookOf(rs) : '';   // V204 (certlook.js, optional)
 
   // v54: decide which reading columns this certificate needs BEFORE creating the
   // doc, because the column count drives the page ORIENTATION (a detailed Class I
@@ -736,7 +739,7 @@ function buildReportDoc(session, photoData) {
   const margin = 40;
   let y = margin;
 
-  y = _drawReportTop(doc, rs, margin, pageW);
+  if (!look) y = _drawReportTop(doc, rs, margin, pageW);
 
   // ----- Job details (client / site / date / engineer) -----
   const parts = splitSiteSnapshot(session.site);
@@ -788,7 +791,7 @@ function buildReportDoc(session, photoData) {
     if (dur) detailPairs.push(['Testing time', dur.text]);
   }
 
-  y = _drawReportDetails(doc, detailPairs, margin, pageW, y);
+  if (!look) y = _drawReportDetails(doc, detailPairs, margin, pageW, y);
 
   // ----- Totals -----
   const tested = session.items.length;
@@ -797,6 +800,8 @@ function buildReportDoc(session, photoData) {
   // v35: totals label uses the header colour for a tie-in with the table band
   // (kept dark/legible since it's text on white, not a fill).
   const headerRgb = hexToRgb(rs.headerColor, [40, 40, 40]);
+  if (look) y = certLookStart(doc, look, rs, { margin, pageW, session, pairs: detailPairs });   // V204: down to the register, notes too
+  else {
   doc.setFont(undefined, 'bold'); doc.setFontSize(11);
   doc.setTextColor(headerRgb[0], headerRgb[1], headerRgb[2]);
   doc.text(`Items tested: ${tested}    Passed: ${passed}    Failed: ${failed}`, margin, y);
@@ -815,6 +820,7 @@ function buildReportDoc(session, photoData) {
     y += wrapped.length * 12;
     doc.setTextColor(0);
     y += 6;
+  }
   }
 
   // ----- Appliance register table -----
@@ -836,7 +842,6 @@ function buildReportDoc(session, photoData) {
   if (anyNotes) columns.push({ header: 'Notes', value: it => it.notes || '' });
 
   const rows = rs.showFails ? session.items : session.items.filter(i => i.result !== 'fail');
-  const body = rows.map(it => columns.map(c => pdfSafe(c.value(it))));
 
   // v54: keep the reading columns compact and centred so the long headers
   // (e.g. "Insulation Resistance (MΩ)") wrap rather than steal width from
@@ -847,11 +852,14 @@ function buildReportDoc(session, photoData) {
   readingCols.forEach((c, i) => {
     const idx = 4 + i;
     const narrow = (c.header === 'Class' || c.header === 'Polarity');
-    columnStyles[idx] = { halign: 'center', cellWidth: narrow ? 38 : 66 };
+    columnStyles[idx] = { halign: 'center', cellWidth: narrow ? (look && c.header === 'Polarity' ? 48 : 38) : 66 };
   });
 
-  runAutoTable(doc, {
-    startY: y + 6,
+  // V204: a function of its rows, so a look can hold the last few back (tail).
+  const register = (rows, startY) => {
+  const body = rows.map(it => columns.map(c => pdfSafe(c.value(it))));
+  const opts = {
+    startY,
     head: [columns.map(c => pdfSafe(c.header))],
     body: body.length ? body : [columns.map(() => '')],
     margin: { left: margin, right: margin },
@@ -870,7 +878,12 @@ function buildReportDoc(session, photoData) {
         }
       }
     }
-  });
+  };
+  runAutoTable(doc, look ? certLookTable(look, rs, opts, rows, 3) : opts);
+  };
+  const held = look ? Math.min(tail || 0, rows.length) : 0;
+  if (!held || held < rows.length) register(rows.slice(0, rows.length - held), y + 6);
+  if (held) { doc.addPage(); register(rows.slice(rows.length - held), margin); }
 
   // Declaration + signature on the LAST page of the CERTIFICATE, above the footer.
   // v64: this block, and the photo appendix below it, now run BEFORE the footer
@@ -887,7 +900,10 @@ function buildReportDoc(session, photoData) {
     let dy = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y) + 30;
     // If too close to the footer, push to a fresh page (include the declaration
     // text, the signature headroom, and the signing rule in the clearance).
-    if (dy > pageH - 110 - sigHeadroom) { doc.addPage(); dy = margin + 10; }
+    if (dy > pageH - 110 - sigHeadroom) {
+      if (look && !held && rows.length) return buildReportDoc(session, photoData, CERT_LOOK_TAIL);   // V204: never a signature alone on a page
+      doc.addPage(); dy = margin + 10;
+    }
     doc.setFontSize(9); doc.setFont(undefined, 'italic'); doc.setTextColor(80);
     const declText = String(rs.declarationText || '');
     const wrapped = doc.splitTextToSize(declText, pageW - margin * 2);
@@ -955,6 +971,7 @@ function buildReportDoc(session, photoData) {
   // actually had N+1. Appending photo pages after it would have made that wrong on
   // every photo report, so the pass now runs LAST, once the document is complete.
   // Existing output changes only in the case that was already wrong.
+  if (look) certLookLater(doc, rs, session, margin, pageW);   // V204
   _drawReportFooter(doc, margin, pageW);
 
   return doc;

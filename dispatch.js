@@ -155,6 +155,7 @@ function _fieldValue(el) {
 
 function handleDelegatedInput(e) {
   const el = e.target;
+  if (typeof certPanelTyped === 'function') certPanelTyped();   // V204: the Preview beside the certificate settings
   if (!el || el.nodeType !== 1 || !el.dataset || !el.dataset.inputAction) return;
   const fn = INPUT_ACTIONS[el.dataset.inputAction];
   if (!fn) return;
@@ -778,6 +779,10 @@ registerActions({
     saveReportSettings();
     render();
   },
+
+  // V204: the look, and the Preview (certlook.js, optional)
+  'cert-look': (arg) => { if (typeof certLookPick === 'function') certLookPick(arg); },
+  'cert-preview': () => { if (typeof certPreviewOpen === 'function') certPreviewOpen(); },
 
   // v34: report signature (draw or upload) + position + remove + pad controls.
   'signature-upload': () => { const inp = document.getElementById('report-signature-file'); if (inp) inp.click(); },
@@ -1724,6 +1729,9 @@ registerChangeActions({
   // non-instant toggles we capture the current text inputs into state first.
   'report-enabled': (checked) => {
     captureReportTextInputs();
+    // V204 (4A): new to certificates starts on Modern; switched off by somebody on Classic, it is Classic they come back to.
+    if (checked) { if (typeof certLookFirst === 'function') certLookFirst(state.reportSettings, state.reportSettings.enabled); }
+    else if (!state.reportSettings.style) state.reportSettings.style = 'classic';
     state.reportSettings.enabled = checked;
     saveReportSettings();   // instant — gates Reports button on other screens
     render();

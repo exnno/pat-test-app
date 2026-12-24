@@ -29,7 +29,7 @@ const HISTORY_RULE_WORDS = { readings: 'Test readings', need: 'Readings needed',
 const HISTORY_CERT_WORDS = { enabled: 'PDF reports', companyName: 'Company name', companyAddress: 'Company address', logo: 'Logo', reportTitle: 'Title', showEngineer: 'Show the engineer', showInstrument: 'Show the tester',
   showCalibration: 'Show calibration', retestEnabled: 'Retest date', retestMonths: 'Retest months', showFails: 'Show fails', showReadings: 'Show readings', showAppCredit: 'Made with PATGo line', showFooterLogo: 'Footer logo', showDuration: 'Show how long it took',
   showPhotos: 'Show photos', showRemedial: 'Remedial work', remedialActionOn: 'Remedial wording', remedialActionText: 'Remedial wording', declaration: 'Declaration', declarationText: 'Declaration wording', signature: 'Signature', signaturePosition: 'Signature position',
-  headerColor: 'Heading colour', accentColor: 'Second colour', certEnabled: 'Certificate numbers', certPrefix: 'Number prefix', certPadding: 'Number length', reportFilenamePattern: 'File name', signBy: 'Signed by' };
+  style: 'Look', headerColor: 'Heading colour', accentColor: 'Second colour', certEnabled: 'Certificate numbers', certPrefix: 'Number prefix', certPadding: 'Number length', reportFilenamePattern: 'File name', signBy: 'Signed by' };
 
 const HISTORY_TESTER_WORDS = { make: 'Manufacturer', model: 'Model', serial: 'Serial number', calDate: 'Last calibrated', calCertNo: 'Calibration certificate', calDue: 'Calibration due' };   // V203
 

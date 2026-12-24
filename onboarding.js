@@ -112,6 +112,7 @@ function wizardNextStep() {
   // it) survives a later "Skip for now", which finishes without a save().
   // "Skip for now" ON this step never reaches here: reports stay as they were.
   if (state.wizardStep === 4 && state.reportSettings) {
+    if (state.wizardReportsOn && typeof certLookFirst === 'function') certLookFirst(state.reportSettings, state.reportSettings.enabled);   // V204 (4A)
     state.reportSettings.enabled = !!state.wizardReportsOn;
     saveReportSettings();
   }

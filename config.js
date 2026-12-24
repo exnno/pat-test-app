@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V203';
+const APP_VERSION = 'V204';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -137,7 +137,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V203';
+const WELCOME_VERSION = 'V204';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -798,6 +798,10 @@ const REPORT_COLOR_THEMES = [
 // V95: the remedial section's action line, editable in Report settings.
 const REPORT_REMEDIAL_ACTION_DEFAULT =
   'Failed items have been withdrawn from use and labelled as failed. Repair or replace before further use.';
+
+// V204 (R110): the certificate's look, reportSettings.style. NOT among the defaults below: absent
+// until somebody chooses (sync rule 36), and absent is Classic. Drawn by certlook.js.
+const REPORT_LOOKS = ['classic', 'modern', 'bold'];
 
 function makeDefaultReportSettings() {
   return {
