@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v200';",   // V200: re-aimed
+    from: "const CACHE_VERSION = 'pat-v200-1';",   // V200.1: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (144g)",
   },
@@ -24275,7 +24275,7 @@ const MUTATIONS = [
   {
     name: "M3445 (V192) a tablet upright opens on the cloud",
     file: "office.js",
-    from: "(lv === 'full' || (lv && officeOnly())) && state.view",   // V193: re-aimed
+    from: "(lv === 'full' || (lv && officeOnly()) || officeOnComputer()) && state.view",   // V193, V200.1: re-aimed
     to:   "state.view",
     why:  "V192 — R101 (137b)",
   },
@@ -27946,6 +27946,62 @@ const MUTATIONS = [
     from: "coalesce(k.need, pc.cert, case when off_ then 'no' end, 'yes') <> 'no'",
     to:   "true",
     why:  "R106 (146g)",
+  },
+  {
+    name: "M3978 (V200.1) a computer goes back to the last job",
+    file: "office.js",
+    from: "  state.view = 'sessions';\n  return true;\n}\n\n// ---- render()'s three calls",
+    to:   "  return true;\n}\n\n// ---- render()'s three calls",
+    why:  "Peter, 24 Dec (147a)",
+  },
+  {
+    name: "M3979 (V200.1) boot never asks",
+    file: "boot.js",
+    from: "try { if (typeof officeOpenFresh === 'function') officeOpenFresh(); }",
+    to:   "try { }",
+    why:  "Peter, 24 Dec (147a)",
+  },
+  {
+    name: "M3980 (V200.1) a tablet or phone loses its place",
+    file: "office.js",
+    from: "state.mapPinSheet || !officeOnComputer() || ",
+    to:   "state.mapPinSheet || ",
+    why:  "Peter, 24 Dec (147a)",
+  },
+  {
+    name: "M3981 (V200.1) a pen counts as a computer",
+    file: "office.js",
+    from: " && window.matchMedia('(hover: hover)').matches",
+    to:   "",
+    why:  "Peter, 24 Dec (147a)",
+  },
+  {
+    name: "M3982 (V200.1) an Engineer loses the job for no Today",
+    file: "office.js",
+    from: " || !officeMay('today')) return false;\n  state.view = 'sessions';",
+    to:   ") return false;\n  state.view = 'sessions';",
+    why:  "Peter, 24 Dec (147a)",
+  },
+  {
+    name: "M3983 (V200.1) a small window opens on Jobs",
+    file: "office.js",
+    from: "(lv && officeOnly()) || officeOnComputer())",
+    to:   "(lv && officeOnly()))",
+    why:  "Peter, 24 Dec (147a)",
+  },
+  {
+    name: "M3984 (V200.1) a map pin half added is left behind",
+    file: "office.js",
+    from: " || state.mapPinSheet || !officeOnComputer()",
+    to:   " || !officeOnComputer()",
+    why:  "Peter, 24 Dec (147b)",
+  },
+  {
+    name: "M3985 (V200.1) any screen is taken away",
+    file: "office.js",
+    from: "  if (state.view !== 'entry' || state.mapPinSheet",
+    to:   "  if (state.mapPinSheet",
+    why:  "Peter, 24 Dec (147b)",
   },
 ];
 

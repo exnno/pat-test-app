@@ -590,8 +590,8 @@ function makeEnvironment(opts = {}) {
       replace() {},
     },
     devicePixelRatio: 3,
-    innerWidth: 390,
-    innerHeight: 844,
+    innerWidth: opts.innerWidth || 390,
+    innerHeight: opts.innerHeight || 844,
 
     // v75: ABSENT BY DEFAULT, AND THAT IS DELIBERATE — it makes the fail-soft
     // path (older iOS, no visualViewport) the harness's default state, so any
