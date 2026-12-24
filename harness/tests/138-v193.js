@@ -180,7 +180,7 @@ async function runToday() {
     t.deepEq(['settingsItems', 'settingsScanner', 'settingsLogging', 'settingsUser', 'settingsDisplay', 'cloudBusiness'].map(p => vis(off, p)), [false, false, false, true, true, true], 'Settings: the testing pages aren’t there');
     t.eq(vis(start(390, 844), 'settingsItems'), true, '…they are for an Owner');
     tap(off, 'office-go', 'more'); t.eq(off.state().view, 'officeMore', 'More');
-    t.deepEq((html(off).match(/id="office-more-[a-z]+"/g) || []).map(x => x.slice(16, -1)).filter(x => x !== 'rules'), ['certs', 'clients', 'people', 'settings'], '…the rest of the menu'); t.includes(html(off), 'Office at Big Co', '…who and where');
+    t.deepEq((html(off).match(/id="office-more-[a-z]+"/g) || []).map(x => x.slice(16, -1)).filter(x => x !== 'rules'), ['certs', 'clients', 'people', 'history', 'settings'], '…the rest of the menu'); t.includes(html(off), 'Office at Big Co', '…who and where');
     t.eq((html(off).match(/id="office-count-people"/g) || []).length, 1, 'one badge by that id on the page');
 
     // finished jobs on the phone don't make a tester; one to finish does

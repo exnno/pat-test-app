@@ -4,7 +4,7 @@
      148b  the items: Notes, and Readings only when the job records them; never drawn on a phone; safe text.
      148c  the parts keep the phone's order; every group is closed; Save is outside the columns.
      148d  the styles never reach a phone; the switch's words.
-     148e  release V201.
+     148e  its About line.
    ⚠ CANNOT PROVE: how it looks. Real Chrome did: five big sizes, Larger text, dark; and three phone sizes
    pixel for pixel the same as V200.1 on all three pages. */
 'use strict';
@@ -68,11 +68,7 @@ module.exports = async function run() {
     t.excludes(part, 'overflow: hidden', 'never a page that can’t scroll (v12.1)');
     const app = dev(1180, 820); t.includes(app.fn('renderTabletSettingsHTML')(), 'Makes the testing screen, Overview, New job and Job settings fill a tablet or a computer.', 'Settings says so'); t.includes(app.fn('renderTabletSettingsHTML')(), 'The testing screen, when it is wider', '…and the layouts are the testing screen’s');
   });
-  await t.group('148e — release V201', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V201V201', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v201';", 'cache key pat-v201');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>More pages fill a tablet or a computer.</strong>', '…this one'); t.includes(copy, 'Phones haven&rsquo;t changed.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V201', 'V200', 'V199']), 'About: three versions'); t.includes(help, 'Overview, New job and Job settings fill a tablet or a computer.', 'V201’s line'); t.includes(help, 'A computer now opens on Today', '…V200.1’s with it'); t.includes(help, 'all behind one Filter button', '…and V199’s, the oldest');
-    t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v201/.test(f)).length, 0, 'no SQL');
+  await t.group('148e — V201’s About line (V202: the release checks → 149g)', async () => {
+    t.includes(read('render-help.js'), 'Overview, New job and Job settings fill a tablet or a computer.', 'V201’s line'); t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v201/.test(f)).length, 0, 'no SQL');
   });
 };

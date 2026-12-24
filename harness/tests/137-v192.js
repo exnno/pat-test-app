@@ -120,7 +120,7 @@ module.exports = async function () {
   });
 
   await t.group('137c — the menu: what each person gets, where each line goes, its counts', async () => {
-    const team = ['today', 'jobs', 'planned', 'retests', 'certs', 'clients', 'people', 'rules', 'settings', 'testing'];
+    const team = ['today', 'jobs', 'planned', 'retests', 'certs', 'clients', 'people', 'rules', 'history', 'settings', 'testing'];   // V202: + history
     const app = await office();
     t.deepEq(links(app), team, 'an Owner of a team: every line, My Testing last');
     const only = await office([biz(BIG, 'office', 3, { def: true })]);
@@ -248,7 +248,7 @@ module.exports = async function () {
     app.run('_syncSafeToRepaint = () => false'); size(app, 1440, 900); t.eq(app.fn('officeResized')(), false, 'never over typing or a sheet');
     app.run("_syncSafeToRepaint = () => true; state.view = 'entry'"); t.eq(app.fn('officeResized')(), false, 'nor the testing screen');
 
-    const shot = (w, h, list, off) => { const a = dev(w, h, list); a.run('todayLineHTML = undefined; peopleLineHTML = undefined'); if (off) a.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined;");   // V193: Today's button is 138's
+    const shot = (w, h, list, off) => { const a = dev(w, h, list); a.run('todayLineHTML = undefined; peopleLineHTML = undefined; historyLineHTML = undefined'); if (off) a.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined;");   // V193: Today's button is 138's
       const out = []; for (const v of ["state.view='sessions';state.jobsTab='phone'", "state.view='sessions';state.jobsTab='cloud'", "state.view='settings'"]) { a.run(v + ';render()'); out.push(html(a)); } a.out = out; return a; };
     const eng = [biz(BIG, 'engineer', 3, { def: true })];
     t.eq(J(shot(390, 844).out), J(shot(390, 844, undefined, true).out), 'a phone draws exactly what it did without office.js');
