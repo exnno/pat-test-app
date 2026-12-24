@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V199';",   // V198: re-aimed.
+    from: "const APP_VERSION = 'V200';",   // V200: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V197</strong> &middot; December 2026</p>',   // V198: re-aimed.
+    from: '        <p><strong>V198</strong> &middot; December 2026</p>',   // V200: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 140g)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Jobs is tidier on a phone.</strong>",   // V198: re-aimed
+    from: "<li><strong>Not every job needs a certificate.</strong>",   // V200: re-aimed
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (144g)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V199';",   // V198: re-aimed
+    from: "const WELCOME_VERSION = 'V200';",   // V200: re-aimed
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (144g)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "more jobs fit on the screen.</li>",   // V198: re-aimed
+    from: "stop waiting for one.</li>",   // V200: re-aimed
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (144g)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "every job shows which one it&rsquo;s for",   // V197: re-aimed
+    from: "Jobs that don&rsquo;t need a certificate.",   // V197: re-aimed
     to:   "Better",
     why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The testing screen, certificates and CSVs haven",   // V198: re-aimed
+    from: "A People page for whoever runs a business",   // V200: re-aimed
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The testing screen, certificates and CSVs haven",
+    from: "all behind one Filter button",
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v199';",   // V198: re-aimed
+    from: "const CACHE_VERSION = 'pat-v200';",   // V200: re-aimed
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (144g)",
   },
@@ -12045,8 +12045,8 @@ const MUTATIONS = [
   {
     name: "M1700 (V150) the saved-copy check ignores a job's business",
     file: "storage.js",
-    from: "    s.businessId || ''\n  ].join('\\u0001');",
-    to:   "    ''\n  ].join('\\u0001');",
+    from: "    s.businessId || '',\n    // V200",
+    to:   "    '',\n    // V200",
     why:  "a move on a job that isn't open never reaches storage and is undone on reload (89a)",
   },
   {
@@ -16089,8 +16089,8 @@ const MUTATIONS = [
   {
     name: "M2276 (V171) no Finish & lock",
     file: "render-review.js",
-    from: "  if (!team) return '';\n  if (sess.locked && combinedAtMs",   // V183: re-aimed.
-    to:   "  return '';\n  if (sess.locked && combinedAtMs",
+    from: "  if (!team) return '';\n  if (sess.locked) return `<p class=\"muted cert-made-line\" id=\"cert-office",   // V200: re-aimed.
+    to:   "  return '';\n  if (sess.locked) return `<p class=\"muted cert-made-line\" id=\"cert-office",
     why:  "8A (112e)",
   },
   {
@@ -17166,8 +17166,8 @@ const MUTATIONS = [
   {
     name: "M2430 (V175) a locked job with no certificate shows no tag",
     file: "render-core.js",
-    from: ": (s.locked ? `<span class=\"cloud-cert session-lock-tag\"",
-    to:   ": (false ? `<span class=\"cloud-cert session-lock-tag\"",
+    from: ": (s.locked ? jobCertTagOf(",   // V200: re-aimed.
+    to:   ": (false ? jobCertTagOf(",
     why:  "V175 \u2014 R86 1B: Locked in the tag line (117b)",
   },
   {
@@ -21194,8 +21194,8 @@ const MUTATIONS = [
   {
     name: "M3006 (V183) Needs certificate lists it",
     file: "settings-actions.js",
-    from: "(!j.certNo && !j.combDone && !jobRowCertDone(j))",   // V193: re-aimed
-    to:   "(!j.certNo && !jobRowCertDone(j))",
+    from: "(!noCert && !j.certNo && !j.combDone && !jobRowCertDone(j))",   // V193: re-aimed
+    to:   "(!noCert && !j.certNo && !jobRowCertDone(j))",
     why:  "V183 — R92 (128f)",
   },
   {
@@ -22997,7 +22997,7 @@ const MUTATIONS = [
   {
     name: "M3263 (V188) the site sheet has no details",
     file: "render-settings.js",
-    from: "        ${placeDetailsFormHTML(sd.det, true, true)}\n",
+    from: "        ${placeDetailsFormHTML(sd.det, true, true, !parent)}\n",
     to:   "",
     why:  "V188 \u2014 R97 (133a)",
   },
@@ -23074,8 +23074,8 @@ const MUTATIONS = [
   {
     name: "M3274 (V188) an Engineer gets the Regular tick",
     file: "places.js",
-    from: "        ${details ? placeDetailsFormHTML(d.det, site, manage) : ''}",
-    to:   "        ${details ? placeDetailsFormHTML(d.det, site, true) : ''}",
+    from: "        ${details ? placeDetailsFormHTML(d.det, site, manage, !d.client) : ''}",
+    to:   "        ${details ? placeDetailsFormHTML(d.det, site, true, !d.client) : ''}",
     why:  "V188 \u2014 R97 (133c)",
   },
   {
@@ -23172,7 +23172,7 @@ const MUTATIONS = [
   {
     name: "M3288 (V188) schema.sql out of step",
     file: "supabase/schema.sql",
-    from: "  if not reg then ev := null; end if;          -- the period belongs to a Regular site\n",
+    from: "    if k not in ('cn','cp','ce','r','e') then raise exception 'patgo_place_bad'; end if;\n",   // V200: re-aimed
     to:   "",
     why:  "V188 \u2014 R97 (133e)",
   },
@@ -23488,8 +23488,8 @@ const MUTATIONS = [
   {
     name: "M3333 (V189) schema.sql out of step with the migration",
     file: "supabase/schema.sql",
-    from: "    'ap', case when cardinality(p.apart) > 0 then to_jsonb(p.apart) end))",
-    to:   "    'ap', case when cardinality(p.apart) > 0 then to_jsonb(p.apart) end, 'x', 1))",
+    from: "'e', p.every,\n    'db', nullif(p.details_name, ''), 'da', p.details_at,\n    'ak'",   // V200: re-aimed
+    to:   "'e', p.every, 'zz', 1,\n    'db', nullif(p.details_name, ''), 'da', p.details_at,\n    'ak'",
     why:  "V189 \u2014 R98 (134e)",
   },
   // ---- V190 (R99): the retest planner page. Group 135 + M3334–M3381. ----
@@ -27708,6 +27708,244 @@ const MUTATIONS = [
     from: ": ''}${renderBinLineHTML('tab')}</div>`;",
     to:   ": ''}</div>`;",
     why:  "R105 (145a)",
+  },
+  {
+    name: "M3944 (V200) a site beats the job",
+    file: "clients.js",
+    from: "const said = own || place,",
+    to:   "const said = place || own,",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3945 (V200) a client beats its site",
+    file: "clients.js",
+    from: "place = cleanCertNeed(s && s.certNeed, true) || cleanCertNeed(up && up.certNeed) || '';",
+    to:   "place = cleanCertNeed(up && up.certNeed) || cleanCertNeed(s && s.certNeed, true) || '';",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3946 (V200) the job's link is ignored",
+    file: "clients.js",
+    from: "const s = m.s.get(j.siteId) || ",
+    to:   "const s = ",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3947 (V200) a client's merged names are forgotten",
+    file: "clients.js",
+    from: "clients.forEach(c => aka(m.cn, '', c));",
+    to:   "",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3948 (V200) a site's merged names are forgotten",
+    file: "clients.js",
+    from: "sites.forEach(s => aka(m.sn, (s.clientId || '') + '\\n', s));",
+    to:   "",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3949 (V200) my own list answers for a firm I test for",
+    file: "clients.js",
+    from: "      if (!b || b.role === 'owner') { clients",
+    to:   "      if (true) { clients",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3950 (V200) an Engineer's own reports switch speaks for the firm",
+    file: "clients.js",
+    from: "  if (m.kind === 'refuse') return false;",
+    to:   "  if (m.kind === 'refuse') return true;",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3951 (V200) another team's settings taken from here",
+    file: "clients.js",
+    from: "return !!b && b.id === m.org && (b.role",
+    to:   "return !!b && (b.role",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3952 (V200) reports off reads as somebody's answer",
+    file: "clients.js",
+    from: "none: need ? '' : said ? 'said' : 'off'",
+    to:   "none: need ? '' : 'said'",
+    why:  "R106 (146a)",
+  },
+  {
+    name: "M3953 (V200) an empty answer is stored",
+    file: "clients.js",
+    from: "  if (cert) rec.certNeed = cert; else delete rec.certNeed;",
+    to:   "  rec.certNeed = cert;",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3954 (V200) a client can say yes",
+    file: "clients.js",
+    from: "v === 'no' || (v === 'yes' && yesToo) ? v : ''",
+    to:   "v === 'no' || v === 'yes' ? v : ''",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3955 (V200) a site can't go back to its client",
+    file: "clients.js",
+    from: "if (x) d.x = x; else delete d.x; return; }",
+    to:   "if (x) d.x = x; return; }",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3956 (V200) a loose site follows nobody",
+    file: "clients.js",
+    from: "opt('', loose ? 'Needed' : 'Same as the client')",
+    to:   "opt('', 'Same as the client')",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3957 (V200) an Engineer sends it",
+    file: "places.js",
+    from: "  if (manage && (n.x || '') !== (w.x || ''))",
+    to:   "  if ((n.x || '') !== (w.x || ''))",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3958 (V200) a business's answer isn't read",
+    file: "places.js",
+    from: "  if (det.certNeed) out.x = det.certNeed;   // V200\n",
+    to:   "",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3959 (V200) a clash hides theirs",
+    file: "places.js",
+    from: "every: row.e, certNeed: row.x }",
+    to:   "every: row.e }",
+    why:  "R106 (146b)",
+  },
+  {
+    name: "M3960 (V200) a job stops following its place",
+    file: "session.js",
+    from: "    const keep = certNeedToKeep(sess, state.editForm.cert);",
+    to:   "    const keep = state.editForm.cert ? 'yes' : 'no';",
+    why:  "R106 (146c)",
+  },
+  {
+    name: "M3961 (V200) the office's name stays on the holder's change",
+    file: "session.js",
+    from: "    delete sess.certNeedBy;",
+    to:   "",
+    why:  "R106 (146c)",
+  },
+  {
+    name: "M3962 (V200) an Engineer changes it after the lock",
+    file: "session.js",
+    from: "=== 'boolean' && jobCertNeedMay(sess) && cert",
+    to:   "=== 'boolean' && cert",
+    why:  "R106 (146c)",
+  },
+  {
+    name: "M3963 (V200) the switch isn't an unsaved change",
+    file: "session.js",
+    from: "    (typeof f.cert === 'boolean' && f.cert !== certNeedFinder()(sess).need) ||   // V200\n",
+    to:   "",
+    why:  "R106 (146c)",
+  },
+  {
+    name: "M3964 (V200) asked where nobody makes them",
+    file: "render-review.js",
+    from: "  if (a.off && !a.own && !a.place) return '';",
+    to:   "",
+    why:  "R106 (146c)",
+  },
+  {
+    name: "M3965 (V200) reports off: every job says so",
+    file: "settings-actions.js",
+    from: "r.noCert === 'off' ? 'Locked' :",
+    to:   "false ? 'Locked' :",
+    why:  "R106 (146d)",
+  },
+  {
+    name: "M3966 (V200) an Engineer is asked for the office's job",
+    file: "settings-actions.js",
+    from: "  return office ? 'Locked' : 'Needs certificate';",
+    to:   "  return 'Needs certificate';",
+    why:  "R106 (146d)",
+  },
+  {
+    name: "M3967 (V200) the filter still lists them",
+    file: "settings-actions.js",
+    from: "((!noCert && !j.certNo &&",
+    to:   "((!j.certNo &&",
+    why:  "R106 (146d)",
+  },
+  {
+    name: "M3968 (V200) the table still says Needs certificate",
+    file: "office.js",
+    from: "  if (r.noCert) return {",
+    to:   "  if (false) return {",
+    why:  "R106 (146d)",
+  },
+  {
+    name: "M3969 (V200) the office makes a certificate nobody needs",
+    file: "session.js",
+    from: "none ? 'Job locked' : 'Job locked",
+    to:   "false ? 'Job locked' : 'Job locked",
+    why:  "R106 (146d)",
+  },
+  {
+    name: "M3970 (V200) a name as markup",
+    file: "render-review.js",
+    from: "by ? `, set by ${escapeHTML(by)}`",
+    to:   "by ? `, set by ${by}`",
+    why:  "R106 (146d)",
+  },
+  {
+    name: "M3971 (V200) sent twice",
+    file: "settings-actions.js",
+    from: "  if (!n || !n.set || look.needBusy ||",
+    to:   "  if (!n || !n.set ||",
+    why:  "R106 (146e)",
+  },
+  {
+    name: "M3972 (V200) the list keeps the old answer",
+    file: "settings-actions.js",
+    from: "        cloudRowsTake([{ u: look.user, id: look.id, doc: res.doc }]);",
+    to:   "",
+    why:  "R106 (146e)",
+  },
+  {
+    name: "M3973 (V200) put back: kept for ever",
+    file: "settings-actions.js",
+    from: "certNeedToKeep(n.x, !n.need)",
+    to:   "n.need ? 'no' : 'yes'",
+    why:  "R106 (146e)",
+  },
+  {
+    name: "M3974 (V200) anything from the cloud is an answer",
+    file: "sync.js",
+    from: "certNeed: cleanCertNeed(j.need, true) }",
+    to:   "certNeed: j.need }",
+    why:  "R106 (146f)",
+  },
+  {
+    name: "M3975 (V200) a changed answer isn't saved",
+    file: "storage.js",
+    from: "    s.certNeed || ''\n",
+    to:   "    ''\n",
+    why:  "R106 (146f)",
+  },
+  {
+    name: "M3976 (V200) a merge loses it",
+    file: "tidy.js",
+    from: "  if (k.x || g.x) d.x = k.x || g.x;   // V200: the one that stays says; else the other\n",
+    to:   "",
+    why:  "R106 (146f)",
+  },
+  {
+    name: "M3977 (V200) schema.sql out of step",
+    file: "supabase/schema.sql",
+    from: "coalesce(k.need, pc.cert, case when off_ then 'no' end, 'yes') <> 'no'",
+    to:   "true",
+    why:  "R106 (146g)",
   },
 ];
 
