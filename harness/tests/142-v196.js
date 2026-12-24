@@ -105,7 +105,7 @@ module.exports = async function run() {
     const full = testing(1180, 820); full.run("showToast = (m) => { said = m; }; localStorage.setItem = () => { throw new Error('full'); }; ACTIONS['tablet-layout']('a')"); t.includes(full.run('said'), 'couldn’t be saved', 'storage full: said'); t.eq(full.state().tablet.lay, 'a', '…and used until PATGo is closed');
   });
   await t.group('142f — V196: the styles never reach a phone', async () => {
-    const css = read('styles.css'), block = css.slice(css.indexOf('@@ V196'), css.indexOf('/* ================= @@ V197')).replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = read('styles.css'), block = css.slice(css.indexOf('@@ V196'), css.indexOf('/* @@ V201 (R107)')).replace(/\/\*[\s\S]*?\*\//g, '');
     const sels = (block.slice(block.indexOf('*/') + 2).match(/[^{}]+(?=\{)/g) || []).join(',').split(',').map((x) => x.trim()).filter(Boolean);
     t.ok(sels.length > 60, 'the block was read');
     t.deepEq(sels.filter((x) => !/^body\.en-(fill|up|side)/.test(x) && !/^\.tab-/.test(x)), ['.en-last'], 'all but one wait for a class a phone never gets');

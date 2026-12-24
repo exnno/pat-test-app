@@ -108,11 +108,8 @@ module.exports = async function () {
     t.excludes(read('session.js'), 'certNeed:', 'a duplicate or a moved-out job starts as its place says');
   });
 
-  await t.group('146g — release V200', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V200V200', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v200-1';", 'cache key pat-v200-1');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Not every job needs a certificate.</strong>', '…this one'); t.includes(copy, 'stop waiting for one.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V200', 'V199', 'V198']), 'About: three versions'); t.includes(help, 'Jobs that don&rsquo;t need a certificate.', 'V200’s line'); t.includes(help, 'all behind one Filter button', '…V199’s'); t.includes(help, 'A People page for whoever runs a business', '…and V198’s, the oldest');
+  await t.group('146g — V200: its SQL and About line (V201: the release checks → 148e)', async () => {
+    t.includes(read('render-help.js'), 'Jobs that don&rsquo;t need a certificate.', 'V200’s line');
     const sql = read('supabase/v200-no-certificate.sql'), a = sql.indexOf('-- ================================================================ V200\n'), z = '-- ================================================================ end V200\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
     t.ok(a > 0 && block.length > 9000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v198-people.sql first', 'it says what it needs');
     for (const f of ['_place_json', 'place_details', 'places_share', '_places_seed', '_place_fold', 'people_jobs', 'today_counts']) t.eq(block.split('create or replace function public.' + f + '(').length, 2, 're-made whole: ' + f);

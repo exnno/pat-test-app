@@ -168,8 +168,7 @@ module.exports = async function () {
   });
 
   await t.group('144g — V198: one script, one SQL file; capitals (V199: the release checks → 145g)', async () => {
-    t.includes(read('sw.js'), "'./people.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="today.js"></script>\n  <script src="people.js"></script>', 'loaded after what it uses');
-    t.includes(read('render-help.js'), 'A People page for whoever runs a business', 'About: V198’s line');
+    t.includes(read('sw.js'), "'./people.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="today.js"></script>\n  <script src="people.js"></script>', 'loaded after what it uses');   // V201: V198's About line has rolled off
     const sql = read('supabase/v198-people.sql'), a = sql.indexOf('-- ================================================================ V198\n'), z = '-- ================================================================ end V198\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
     t.ok(a > 0 && block.length > 6000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V200: no longer the last section)'); t.includes(sql, 'Run supabase/v193-today.sql first', 'it says what it needs'); t.includes(read('supabase/isolation-test.sql'), "array['52a|", 'and the two-account test covers it');
     t.excludes(block.replace(/^\s*--.*$/gm, ''), 'email', 'no email leaves by it');
