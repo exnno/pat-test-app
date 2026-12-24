@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V200';",   // V200: re-aimed.
+    from: "const APP_VERSION = 'V201';",   // V201: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V198</strong> &middot; December 2026</p>',   // V200: re-aimed.
+    from: '        <p><strong>V199</strong> &middot; December 2026</p>',   // V201: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 140g)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 148e)',
   },
 
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Not every job needs a certificate.</strong>",   // V200: re-aimed
+    from: "<li><strong>More pages fill a tablet or a computer.</strong>",   // V201: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (144g)",
+    why:  "11A: the welcome says plainly what changed on screen (148e)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V200';",   // V200: re-aimed
+    from: "const WELCOME_VERSION = 'V201';",   // V201: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (144g)",
+    why:  "What's new is rolled on a feature release (148e)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "stop waiting for one.</li>",   // V200: re-aimed
+    from: "Phones haven&rsquo;t changed.</li>",   // V201: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (144g)",
+    why:  "one line (148e)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A People page for whoever runs a business",   // V200: re-aimed
+    from: "all behind one Filter button",   // V201: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v200-1';",   // V200.1: re-aimed
+    from: "const CACHE_VERSION = 'pat-v201';",   // V201: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (144g)",
+    why:  "a release needs its cache bump or phones never get it (148e)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -25953,8 +25953,8 @@ const MUTATIONS = [
   {
     name: "M3693 (V196) the last layout's class is left on",
     file: "session.js",
-    from: "  ENTRY_CLASSES.forEach((c) => body.classList.remove(c));\n",
-    to:   "",
+    from: "ENTRY_CLASSES.concat(BIG_CLASSES).forEach((c) => body.classList.remove(c));\n",   // V201: re-aimed
+    to:   "BIG_CLASSES.forEach((c) => body.classList.remove(c));\n",
     why:  "V196 — R102 (142b)",
   },
   {
@@ -25995,7 +25995,7 @@ const MUTATIONS = [
   {
     name: "M3699 (V196) upright is measured as if on its side",
     file: "session.js",
-    from: "const fit = room === 'side' ?",
+    from: "const fit = (room || big) === 'side' ?",   // V201: re-aimed
     to:   "const fit = true ?",
     why:  "V196 — R102 (142c)",
   },
@@ -26135,8 +26135,8 @@ const MUTATIONS = [
   {
     name: "M3719 (V196) the layouts show when it's off",
     file: "render-settings.js",
-    from: "${tab.on ? `<p class=\"muted\" style=\"margin-top:14px\">When",
-    to:   "${true ? `<p class=\"muted\" style=\"margin-top:14px\">When",
+    from: "${tab.on ? `<p class=\"muted\" style=\"margin-top:14px\">The testing",   // V201: re-aimed
+    to:   "${true ? `<p class=\"muted\" style=\"margin-top:14px\">The testing",
     why:  "V196 — R102 (142e)",
   },
   {
@@ -28002,6 +28002,118 @@ const MUTATIONS = [
     from: "  if (state.view !== 'entry' || state.mapPinSheet",
     to:   "  if (state.mapPinSheet",
     why:  "Peter, 24 Dec (147b)",
+  },
+  {
+    name: "M3986 (V201) Overview isn't one of them",
+    file: "session.js",
+    from: "if (state.view === 'overview') return 'over';",
+    to:   "",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3987 (V201) nor Job settings",
+    file: "session.js",
+    from: "if (state.view === 'editSession') return 'set';",
+    to:   "",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3988 (V201) New job's look stays on with the form shut",
+    file: "session.js",
+    from: "state.newForm && state.newForm.show && !cloud",
+    to:   "state.newForm && !cloud",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3989 (V201) the Business tab gets New job's look",
+    file: "session.js",
+    from: "state.newForm.show && !cloud)",
+    to:   "state.newForm.show)",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3990 (V201) the switch doesn't reach them",
+    file: "session.js",
+    from: "(page && tab.on) ? entryRoom",
+    to:   "page ? entryRoom",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3991 (V201) the classes stay on the next page",
+    file: "session.js",
+    from: "ENTRY_CLASSES.concat(BIG_CLASSES).forEach",
+    to:   "ENTRY_CLASSES.forEach",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3992 (V201) on its side, sized as if upright",
+    file: "session.js",
+    from: "(room || big) === 'side'",
+    to:   "room === 'side'",
+    why:  "R107 (148a)",
+  },
+  {
+    name: "M3993 (V201) Readings with readings switched off",
+    file: "render-review.js",
+    from: "readings = big && jobReadingsOn(sess);",
+    to:   "readings = big;",
+    why:  "R107 (148b)",
+  },
+  {
+    name: "M3994 (V201) a phone draws the extra columns",
+    file: "render-review.js",
+    from: "const big = typeof entryBigDevice === 'function' && entryBigDevice(), readings",
+    to:   "const big = true, readings",
+    why:  "R107 (148b)",
+  },
+  {
+    name: "M3995 (V201) a note goes in as markup",
+    file: "render-review.js",
+    from: "ov-note\">${escapeHTML(it.notes || '')}</td>",
+    to:   "ov-note\">${it.notes || ''}</td>",
+    why:  "R107 (148b)",
+  },
+  {
+    name: "M3996 (V201) a heading with no column under it",
+    file: "render-review.js",
+    from: "${big ? '<th class=\"th ov-big\">Notes</th>' : ''}",
+    to:   "",
+    why:  "R107 (148b)",
+  },
+  {
+    name: "M3997 (V201) the extra columns show on a phone",
+    file: "styles.css",
+    from: ".ov-big { display: none; }\n",
+    to:   "",
+    why:  "R107 (148d)",
+  },
+  {
+    name: "M3998 (V201) Save scrolls away",
+    file: "styles.css",
+    from: "body.bf-set .es-save { position: fixed;",
+    to:   "body.bf-set .es-save { position: static;",
+    why:  "R107 (148d)",
+  },
+  {
+    name: "M3999 (V201) a style with no bf- in front reaches a phone",
+    file: "styles.css",
+    from: "body.bf-set .es-save > button {",
+    to:   ".es-save > button {",
+    why:  "R107 (148d)",
+  },
+  {
+    name: "M4000 (V201) Settings doesn't say what the switch covers",
+    file: "render-settings.js",
+    from: "Makes the testing screen, Overview, New job and Job settings fill",
+    to:   "Makes the testing screen fill",
+    why:  "R107 (148d)",
+  },
+  {
+    name: "M4001 (V201) Save ends up inside a column",
+    file: "render-review.js",
+    from: "        ${durationBlock}\n        </div></div>\n",
+    to:   "        ${durationBlock}\n",
+    why:  "R107 (148c)",
   },
 ];
 
