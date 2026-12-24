@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V208: rolled forward — V208 on top, V205 dropped. -->
+      <!-- v8: rolling 3-version changelog. V209: rolled forward — V209 on top, V206 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V209</strong> &middot; December 2026</p>
+        <p class="muted">The tutorials are smoother and easier to follow. The card stays put and only its words change, screens cross over instead of blinking, and a soft ring shows where to tap. On a tablet or a computer you practise on the layout you really use, with the menu if you run a business. Back takes you to the step before and undoes what it did. You&rsquo;re only offered tutorials for pages you have, and their words are brought up to date.</p>
 
         <p><strong>V208</strong> &middot; December 2026</p>
         <p class="muted">Your lifetime total, at the foot of Settings, now follows your account. Signed in, it is everything you&rsquo;ve tested on any phone, tablet or computer, for any business, and it reads the same on all of them. Deleting a job doesn&rsquo;t take its items off, putting one back doesn&rsquo;t count them twice, and items brought in from a file aren&rsquo;t counted as tested by you.</p>
 
         <p><strong>V207</strong> &middot; December 2026</p>
         <p class="muted">The rest of what the full test found. Jobs: search finds certificate numbers, a locked job&rsquo;s notes can be read, a job waiting for your decision says so on the list, and a new job can start at a number like A9. Retests: Not now hides a site until its date, a change to how often shows at once, and an empty page says what&rsquo;s next. Certificates: the next number shows as you type, a template keeps what you&rsquo;ve just typed, and in Classic every later page says whose it is. Today shows each person testing in one place. Reset says what never reached the cloud, and a backup from a newer PATGo is refused. Plus clearer words, better fitting tables and bigger places to tap.</p>
-
-        <p><strong>V206</strong> &middot; December 2026</p>
-        <p class="muted">Tested from end to end, and the serious faults fixed. PATGo works in one window at a time, so two can&rsquo;t undo each other&rsquo;s work. A certificate number is never given out twice. An engineer&rsquo;s changes and an office correction are both kept, and a correction is never undone without saying. A file can&rsquo;t be added to a locked job. A renamed client keeps its jobs and its retests. The Office can change the business&rsquo;s certificate settings and see its deleted jobs.</p>
 
       </div>
 
@@ -217,7 +217,9 @@ function renderSettingsGlossary() {
 // getting-around ones under a heading of their own. Opening one remembers this page, so Quit and
 // Finish come back to it.
 function renderSettingsTutorials() {
-  const all = (typeof TUTORIALS !== 'undefined' ? TUTORIALS : []);
+  // V209 (5A): only the ones for what this person has (tour.js tutorialMay).
+  const all = (typeof TUTORIALS !== 'undefined' ? TUTORIALS : []).filter((d) => typeof tutorialMay !== 'function' || tutorialMay(d));
+  const may = (id) => all.some((d) => d.id === id);
   // V136 (2A): two headings — "Setting up" (the Settings ones) and "Your jobs
   // & the cloud" (group 'cloud'). Each row's icon is its page's, or its own.
   const rowsFor = (list) => list.map((d) => {
@@ -237,12 +239,12 @@ function renderSettingsTutorials() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Tutorials')}
-      <div class="info-card">
+      ${!may('practice') ? '' : `<div class="info-card">
         <h2>The practice job</h2>
         <p class="muted">A job from start to finish on the real testing screen: start a job, log a pass, copy it, log a fail with its reason, check the Overview and see a sample of your certificate. A box shows what to look at and what to tap. About three minutes.</p>
         <p class="muted">Nothing you do in it is saved — no job, no items, no certificate number.</p>
         <button class="btn-primary" id="tutorials-practice-btn" data-action="open-practice" style="margin-top:8px">${icon('compass')} Start the practice job</button>
-      </div>
+      </div>`}
       ${rows ? `
       <div class="settings-section">
         <h2 class="h2">Setting up</h2>

@@ -47,7 +47,7 @@ module.exports = async function run() {
     t.deepEq(cls(testing(820, 1180, { lay: 'b', left: true })), ['en-fill', 'en-up'], 'upright: one column, whatever is picked');
     t.deepEq(cls(testing(1180, 820, { on: false })), [], 'switched off: the phone’s');
     const core = read('render-core.js');
-    for (const p of ['app.innerHTML = renderTour();', 'app.innerHTML = wallHTML;', 'app.innerHTML = finalHTML;']) { const i = core.indexOf(p); t.includes(core.slice(i - 110, i), 'applyEntryFill();', 'every way a page is drawn sets them: ' + p.slice(16)); }
+    for (const p of ['tutPaint(app);', 'app.innerHTML = wallHTML;', 'app.innerHTML = finalHTML;']) { const i = core.indexOf(p); t.includes(core.slice(i - 110, i), 'applyEntryFill();', 'every way a page is drawn sets them: ' + p); }
   });
   await t.group('142c — V196: how big; turned round; the keyboard', async () => {
     t.eq(unit(testing(1180, 820)), '1 820px', 'the size it was drawn at');

@@ -175,7 +175,7 @@ module.exports = async function () {
       if (s.target && !inMarkup(shown, s.target)) missing.push(s.key + ' ' + s.target);
       const last = s.key === 'done';
       t.includes(shown, last ? 'data-action="tut-free">Free practice</button>' : (s.go ? 'data-action="tut-skip">Skip</button>' : 'data-action="tut-next">'), `${s.key}: ${last ? 'Free practice' : (s.go ? 'Skip' : 'Next')}`);
-      t.includes(shown, `Step ${app.run('state.tourStep') + 1} of 21`, `${s.key}: says which step`);
+      t.includes(shown, `>${app.run('state.tourStep') + 1} of 21`, `${s.key}: says which step`);
       stepOn(app);
     }
     t.deepEq(missing, [], 'every step\'s target is on its screen');
@@ -193,7 +193,7 @@ module.exports = async function () {
     stepTo(app, 'pass');
     const shown = html(app);
     const acts = [...shown.matchAll(/\sdata-action="([^"]+)"/g)].map(m => m[1]);
-    t.deepEq(acts, ['tut-tap', 'tut-quit', 'tut-skip'], 'the only live actions: the practice tap, Quit, Skip');
+    t.deepEq(acts, ['tut-tap', 'tut-quit', 'tut-back', 'tut-skip'], 'the only live actions: the practice tap, Quit, Back (V209), Skip');
     const boxes = [...shown.matchAll(/<(input|textarea|select)\b[^>]*>/g)].map(m => m[0]);
     t.ok(boxes.length > 0, 'the testing screen has its boxes');
     t.deepEq(boxes.filter(b => !/\sreadonly tabindex="-1"/.test(b)), [], 'every box readonly, out of the tab order — no keyboard');
@@ -234,7 +234,7 @@ module.exports = async function () {
     t.includes(ring, 'pointer-events: none;', 'the box never takes a tap');
     const ms = Number((tour.match(/const TUT_GLIDE_MS = (\d+);/) || [])[1]);
     // V146 (6A): the box glides by transform (not top/left), same length.
-    t.includes(ring, `transition: transform ${ms}ms cubic-bezier(0.22, 1, 0.36, 1), width ${ms}ms cubic-bezier(0.22, 1, 0.36, 1), height ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)`, 'the glide is TUT_GLIDE_MS long');
+    t.includes(ring, ['transform', 'width', 'height'].map((p) => `${p} ${ms}ms cubic-bezier(${tour.match(/const TUT_EASE = \[(.+?)\];/)[1]})`).join(', '), 'the glide is TUT_GLIDE_MS long, on TUT_EASE (V209)');
     t.ok(/@media \(prefers-reduced-motion: reduce\) \{\s*\.tut-ring \{ transition: none; \}/.test(css), 'reduced motion: the box jumps');
     t.includes(rule('.tut-practice'), 'pointer-events: none;', 'nothing in the practice screen can be touched…');
     t.includes(css, '.tut-practice .tut-live,\n.tut-practice .tut-live * { pointer-events: auto;', '…but the highlighted control');

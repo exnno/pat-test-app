@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V208';",   // V208: re-aimed.
+    from: "const APP_VERSION = 'V209';",   // V209: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V206</strong> &middot; December 2026</p>',   // V208: re-aimed.
+    from: '        <p><strong>V207</strong> &middot; December 2026</p>',   // V209: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Your lifetime total follows you.</strong>",   // V208: re-aimed.
+    from: "<li><strong>Smoother tutorials.</strong>",   // V209: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V208';",   // V208: re-aimed.
+    from: "const WELCOME_VERSION = 'V209';",   // V209: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Items brought in from a file no longer count.</li>",   // V208: re-aimed.
+    from: "Find them in Settings → Help → Tutorials.</li>",   // V209: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (150h)",
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The Office can change the business&rsquo;s certificate settings",   // V208: re-aimed.
+    from: "Reset says what never reached the cloud, and a backup from a newer PATGo is refused.",   // V209: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8822,8 +8822,8 @@ const MUTATIONS = [
   {
     name: "M1245 (V134) a practice draw that throws leaves the practice in place",
     file: "tour.js",
-    from: "  } finally {\n    // Put back even when the render throws (72c)",
-    to:   "  } catch (e) { throw e; }\n  {\n    // Put back even when the render throws (72c)",
+    from: "  } finally {\n    _tut.framing = false;\n    // Put back even when the render throws (72c)",   // V209: re-aimed.
+    to:   "  } catch (e) { throw e; }\n  {\n    _tut.framing = false;\n    // Put back even when the render throws (72c)",
     why:  "a half-drawn screen must never leave the practice's data standing in for real work (72c)",
   },
   {
@@ -8871,8 +8871,8 @@ const MUTATIONS = [
   {
     name: "M1252 (V134) the box glides with reduced motion on",
     file: "styles.css",
-    from: "@media (prefers-reduced-motion: reduce) {\n  .tut-ring { transition: none; }\n}",
-    to:   "",
+    from: "  .tut-ring { transition: none; }\n  .tut-ring-do::after",   // V209: re-aimed.
+    to:   "  .tut-ring-do::after",
     why:  "3A/3B: a phone set to reduce motion gets a jump, not a glide (72g)",
   },
   {
@@ -8885,7 +8885,7 @@ const MUTATIONS = [
   {
     name: "M1254 (V134) the glide time drifts from the stylesheet",
     file: "tour.js",
-    from: "const TUT_GLIDE_MS = 350;",
+    from: "const TUT_GLIDE_MS = 420;",   // V209: re-aimed.
     to:   "const TUT_GLIDE_MS = 600;",
     why:  "the scroll and the box must arrive together (72g)",
   },
@@ -9017,8 +9017,8 @@ const MUTATIONS = [
   {
     name: "M1271 (V134.1) a sheet's control is placed like any other",
     file: "tour.js",
-    from: "  const pick = sheet ? { end: 'top', dy: 0 } : tutCardEnd(r.top, r.bottom, cardH, vh);",
-    to:   "  const pick = tutCardEnd(r.top, r.bottom, cardH, vh);",
+    from: "_tut.spot) : { end: 'top', side: '' };",   // V209: re-aimed.
+    to:   "_tut.spot) : tutCardSpot(r, c, vw, vh, _tut.spot);",
     why:  "the certificate sat behind the card (browser check; 73c)",
   },
   {
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v208';",   // V208: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v209';",   // V209: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -9076,8 +9076,8 @@ const MUTATIONS = [
   {
     name: "M1279 (V135) the Settings screens aren't drawn by their own render functions",
     file: "tour.js",
-    from: "    if (Object.prototype.hasOwnProperty.call(TUT_SETTINGS_VIEWS, v)) return TUT_SETTINGS_VIEWS[v]();\n",
-    to:   "",
+    from: "Object.prototype.hasOwnProperty.call(TUT_SETTINGS_VIEWS, v) ? TUT_SETTINGS_VIEWS[v]() : renderSessions();",   // V209: re-aimed.
+    to:   "renderSessions();",
     why:  "2A: the real pages, identical by construction (74a)",
   },
   {
@@ -9119,8 +9119,8 @@ const MUTATIONS = [
     name: "M1285 (V135) no Next tutorial",
     file: "tour.js",
     // V136: Next stays under the same heading (_tutGroup) — re-aimed.
-    from: "return (next && g && _tutGroup(next) === g) ? next : null;",
-    to:   "return null;",
+    from: "return TUTORIALS.slice(i + 1).find((d) => _tutGroup(d) === g &&",   // V209: re-aimed.
+    to:   "return TUTORIALS.slice(i + 1).find((d) => false &&",
     why:  "8A: Finish + Next tutorial (74d)",
   },
   {
@@ -9263,8 +9263,8 @@ const MUTATIONS = [
   {
     name: "M1305 (V136) Next tutorial runs on into the next heading",
     file: "tour.js",
-    from: "return (next && g && _tutGroup(next) === g) ? next : null;",
-    to:   "return (next && g) ? next : null;",
+    from: "return TUTORIALS.slice(i + 1).find((d) => _tutGroup(d) === g &&",   // V209: re-aimed.
+    to:   "return TUTORIALS.slice(i + 1).find((d) => true &&",
     why:  "8A: Backup & Restore ends on Finish alone (75d)",
   },
   {
@@ -9291,8 +9291,8 @@ const MUTATIONS = [
   {
     name: "M1309 (V136) Show them reads nothing",
     file: "tour.js",
-    from: "    jobs: _tutCloudOnlyJobs().concat(onPhone) });",   // V164: re-aimed (the phone's three too).
-    to:   "    jobs: [] });",
+    from: "jobs: _tutCloudOnlyJobs().concat(onPhone).sort(",   // V209: re-aimed.
+    to:   "jobs: [].sort(",
     why:  "4A: eight sample jobs in the practice cloud — five only there (75d)",
   },
   {
@@ -9305,8 +9305,8 @@ const MUTATIONS = [
   {
     name: "M1311 (V136) the open asset history sheet slides in again every step",
     file: "tour.js",
-    from: "      : (_tut.st.assetHistorySheetOpen ? 'history' : '')));   // V136",
-    to:   "      : ''));   // V136",
+    from: "(_tut.st.assetHistorySheetOpen ? 'history' : (cert ? 'cert' : ''))",   // V209: re-aimed.
+    to:   "(cert ? 'cert' : '')",
     why:  "an open sheet must not slide up again under the box (75d)",
   },
   {
@@ -11307,20 +11307,8 @@ const MUTATIONS = [
     to:   "  ring.style.top = Math.round(r.top - pad) + 'px';\n  ring.style.left = Math.round(r.left - pad) + 'px';",
     why:  "6A: top/left redraw the whole dimmed screen each frame (85e)",
   },
-  {
-    name: "M1595 (V146) the card jumps to a new end",
-    file: "tour.js",
-    from: "  _tutFadeIn(card, 'translateX(-50%) translateY(' + off + 'px)', 'translateX(-50%)', TUT_CARD_MS);",
-    to:   "",
-    why:  "6A (85e)",
-  },
-  {
-    name: "M1596 (V146) the card slides every redraw, not only a new end",
-    file: "tour.js",
-    from: "  _tut.cardEnd = end;\n  if (was === end) return;",
-    to:   "  _tut.cardEnd = end;",
-    why:  "6A: the card would bounce on every step (85e)",
-  },
+  // M1595 (V146) RETIRED V209: the card is one element now (M4256)
+  // M1596 (V146) RETIRED V209: the same (M4257)
   {
     name: "M1597 (V146) reduced motion still moves",
     file: "tour.js",
@@ -24212,8 +24200,8 @@ const MUTATIONS = [
   {
     name: "M3436 (V192) the practice job is framed",
     file: "office.js",
-    from: "  if (typeof _tut !== 'undefined' && _tut) return [];\n",
-    to:   "",
+    from: "return _tut.framing ? (_tut.orgs || []) : [];",   // V209: re-aimed.
+    to:   "return _tut.orgs || [];",
     why:  "V192 — R101 (137a)",
   },
   {
@@ -25524,8 +25512,8 @@ const MUTATIONS = [
   {
     name: "M3624 (V195) a phone's pages are framed as Settings",
     file: "office.js",
-    from: "  if (officeWide() && officeAt() === 'settings' && typeof",
-    to:   "  if (officeAt() === 'settings' && typeof",
+    from: "return (officeWide() && officeAt() === 'settings' &&",   // V209: re-aimed.
+    to:   "return (officeAt() === 'settings' &&",
     why:  "V195 — R101 (140a)",
   },
   {
@@ -25969,8 +25957,8 @@ const MUTATIONS = [
   {
     name: "M3697 (V196) a tutorial opened from the testing screen is stretched",
     file: "render-core.js",
-    from: "    applyEntryFill();   // V196: takes the testing screen's classes off\n    app.innerHTML = renderTour();",
-    to:   "    app.innerHTML = renderTour();",
+    from: "    tutPaint(app);   // V209",   // V209: re-aimed.
+    to:   "    app.innerHTML = renderTour();   // V209",
     why:  "V196 — R102 (142b)",
   },
   {
@@ -29871,6 +29859,203 @@ const MUTATIONS = [
     from: "${renderStatsFooterHTML('set-foot')}",
     to:   "",
     why:  "R113 (155d)",
+  },
+  // ---- V209 (R114): the tutorials, smooth and in the device's own layout. Group 156 + M4254–M4281. ----
+  {
+    name: "M4254 (V209) the practice is the phone's column on a tablet",
+    file: "tour.js",
+    from: "  st.tablet = _tutCopy(state.tablet);",
+    to:   "  st.tablet = { on: false };",
+    why:  "R114 (156a)",
+  },
+  {
+    name: "M4255 (V209) the practice's layout is never put on",
+    file: "tour.js",
+    from: "  _tutDraw(() => {\n    applyEntryFill();",
+    to:   "  _tutDraw(() => {",
+    why:  "R114 (156a)",
+  },
+  {
+    name: "M4256 (V209) the card stays at the end the control is under",
+    file: "tour.js",
+    from: "  if (now === 'bottom' && clearBottom) return",
+    to:   "  if (now === 'bottom') return",
+    why:  "R114 (156b)",
+  },
+  {
+    name: "M4257 (V209) the card changes ends when it needn't",
+    file: "tour.js",
+    from: "  if (now === 'top' && clearTop) return { end: 'top', dy: 0 };\n",
+    to:   "",
+    why:  "R114 (156b)",
+  },
+  {
+    name: "M4258 (V209) a wide screen's card never goes to the side",
+    file: "tour.js",
+    from: "  if (vw >= TUT_WIDE_W && t.top",
+    to:   "  if (false && t.top",
+    why:  "R114 (156b)",
+  },
+  {
+    name: "M4259 (V209) the card stands where it was beside the last page",
+    file: "tour.js",
+    from: "(at.end && at.end !== 'side' ?",
+    to:   "(at.end ?",
+    why:  "R114 (156b)",
+  },
+  {
+    name: "M4260 (V209) the card stands beside a page with no room",
+    file: "tour.js",
+    from: "return vw - right >= w + 40 ?",
+    to:   "return vw - right >= 0 ?",
+    why:  "R114 (156b)",
+  },
+  {
+    name: "M4261 (V209) the page and the box keep different times",
+    file: "tour.js",
+    from: "const TUT_EASE = [0.4, 0, 0.2, 1];",
+    to:   "const TUT_EASE = [0, 0, 1, 1];",
+    why:  "R114 (156b)",
+  },
+  {
+    name: "M4262 (V209) Back leaves the item logged",
+    file: "tour.js",
+    from: "  _tut.st = m.st;\n",
+    to:   "",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4263 (V209) Back shares the practice it kept",
+    file: "tour.js",
+    from: "st: _tutKeep(_tut.st),",
+    to:   "st: _tut.st,",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4264 (V209) Back forgets a step it showed",
+    file: "tour.js",
+    from: "  if (_tut.mark) { _tut.trail.push(_tut.mark); _tut.mark = null; }\n",
+    to:   "",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4265 (V209) Back brings a let-go photo's box",
+    file: "tour.js",
+    from: "  _tut.st.pendingPhotos = [];\n  _tut.sync",
+    to:   "  _tut.sync",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4266 (V209) Back leaves the sync page as it was",
+    file: "tour.js",
+    from: "  _tut.sync = m.sync;\n",
+    to:   "",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4267 (V209) Back works in free practice",
+    file: "tour.js",
+    from: "  _tut.trail = []; _tut.mark = null;\n",
+    to:   "",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4268 (V209) Back on the first step",
+    file: "tour.js",
+    from: "_tutTimer || !_tut.trail.length) return;",
+    to:   "_tutTimer) return;",
+    why:  "R114 (156c)",
+  },
+  {
+    name: "M4269 (V209) the menu isn't round the practice",
+    file: "tour.js",
+    from: "return _tutFramed() ? officeShellHTML(html) : html;",
+    to:   "return html;",
+    why:  "R114 (156d)",
+  },
+  {
+    name: "M4270 (V209) Settings isn't side by side in the practice",
+    file: "tour.js",
+    from: "return _tutFramed() ? officeInsideHTML(html) : html;",
+    to:   "return html;",
+    why:  "R114 (156d)",
+  },
+  {
+    name: "M4271 (V209) the menu's classes stay on after a tutorial",
+    file: "tour.js",
+    from: "  ['office-on', 'office-bar-on', 'office-wide-on'].forEach(",
+    to:   "  [].forEach(",
+    why:  "R114 (156d)",
+  },
+  {
+    name: "M4272 (V209) the phone's lists get the office's table",
+    file: "tour.js",
+    from: " && !((_tutDef() || {}).cloud && _tut.st.view === 'sessions');",
+    to:   ";",
+    why:  "R114 (156d)",
+  },
+  {
+    name: "M4273 (V209) the box has nothing to go to beside the groups",
+    file: "tour.js",
+    from: "  if (!el && s.wide) el = root.querySelector(s.wide);\n",
+    to:   "",
+    why:  "R114 (156d)",
+  },
+  {
+    name: "M4274 (V209) the menu is asked for from the practice's own account",
+    file: "tour.js",
+    from: "  _tut.orgs = orgs;\n",
+    to:   "  _tut.orgs = [];\n",
+    why:  "R114 (156d)",
+  },
+  {
+    name: "M4275 (V209) a hidden page's tutorial is offered",
+    file: "tour.js",
+    from: "    if (typeof simplePageHidden === 'function' && simplePageHidden(d.page)) return false;\n",
+    to:   "",
+    why:  "R114 (156e)",
+  },
+  {
+    name: "M4276 (V209) the office is offered the practice job",
+    file: "tour.js",
+    from: "officeOnly() && (d.free || d.id === 'jobs')",
+    to:   "officeOnly() && false",
+    why:  "R114 (156e)",
+  },
+  {
+    name: "M4277 (V209) Next tutorial goes to one they haven't got",
+    file: "tour.js",
+    from: " && (!_tut.may || _tut.may.indexOf(d.id) >= 0)",
+    to:   "",
+    why:  "R114 (156e)",
+  },
+  {
+    name: "M4278 (V209) the list shows them all",
+    file: "render-help.js",
+    from: ".filter((d) => typeof tutorialMay !== 'function' || tutorialMay(d))",
+    to:   "",
+    why:  "R114 (156e)",
+  },
+  {
+    name: "M4279 (V209) the example jobs are out of order",
+    file: "tour.js",
+    from: ".sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)))",
+    to:   "",
+    why:  "R114 (156f)",
+  },
+  {
+    name: "M4280 (V209) the old screen is found before the new one",
+    file: "tour.js",
+    from: "  wrap.appendChild(g);",
+    to:   "  wrap.insertBefore(g, P);",
+    why:  "R114 (156g)",
+  },
+  {
+    name: "M4281 (V209) the reader's own scroll pulls the card about",
+    file: "tour.js",
+    from: "{ if (!_tutScrolling) tutPlace(true, true); }",
+    to:   "{ if (!_tutScrolling) tutPlace(true); }",
+    why:  "R114 (156g)",
   },
 ];
 

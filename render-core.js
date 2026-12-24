@@ -165,7 +165,7 @@ function render() {
   // V134: it is the practice job now (tour.js), drawn with the real screens.
   if (v === 'tour' && state.tourOpen) {
     applyEntryFill();   // V196: takes the testing screen's classes off
-    app.innerHTML = renderTour();
+    tutPaint(app);   // V209: only what changed; it puts the practice's own layout on first
     _lastRenderHadModal = false;
     _lastRenderedView = v;   // v46: keep the view tracker honest across the early return
     if (typeof focusAfterRender === 'function') { try { focusAfterRender(); } catch (e) {} }   // V123
@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Your lifetime total follows you.</strong> The figures at the foot of Settings are now everything you’ve tested while signed in to your account, on any device. Items brought in from a file no longer count.</li>
+        <li><strong>Smoother tutorials.</strong> They now glide from step to step, show the layout your phone, tablet or computer really uses, and have a Back button. Find them in Settings → Help → Tutorials.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

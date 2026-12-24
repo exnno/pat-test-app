@@ -2289,6 +2289,9 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
    card that says what to do, and the rule that only the highlighted control
    can be touched. Blue box (3B): PATGo's --accent in both themes. */
 .tut-wrap { position: relative; }
+/* V209 (2A): on a big screen the practice fills it as the real page does; these two are only
+   boxes round that page. */
+body.en-fill .tut-wrap, body.en-fill .tut-practice { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; width: 100%; }
 .tut-practice {
   pointer-events: none;
   -webkit-user-select: none;
@@ -2304,6 +2307,7 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
 .tut-practice.tut-free input,
 .tut-practice.tut-free textarea,
 .tut-practice.tut-free select { pointer-events: none; }
+.tut-still .tut-cert,   /* V209 */
 .tut-still .fail-sheet,
 .tut-still .bulk-sheet,   /* V135: the New preset sheet */
 .tut-still .modal-backdrop { animation: none; }
@@ -2326,47 +2330,71 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
   pointer-events: none;
   box-sizing: border-box;
   will-change: transform;
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), width 350ms cubic-bezier(0.22, 1, 0.36, 1), height 350ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+  transition: transform 420ms cubic-bezier(0.4, 0, 0.2, 1), width 420ms cubic-bezier(0.4, 0, 0.2, 1), height 420ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms ease;   /* tour.js TUT_GLIDE_MS, TUT_EASE */
 }
+/* V209: "tap here" (a soft ring that breathes) against "look here" (the box alone). */
+.tut-ring-do::after { content: ''; position: absolute; inset: -9px; border: 2px solid var(--accent); border-radius: 19px; opacity: 0; animation: tut-breathe 1.8s ease-in-out infinite; }
+@keyframes tut-breathe { 0%, 100% { opacity: 0; transform: scale(0.985); } 50% { opacity: 0.75; transform: scale(1); } }
 .tut-ring.tut-ring-snap { transition: none; }
 .tut-ring.tut-ring-off { display: none; }   /* V134.1: no box, no dim, no dot */
 @media (prefers-reduced-motion: reduce) {
   .tut-ring { transition: none; }
+  .tut-ring-do::after { animation: none; }
 }
+/* V209: the screen just left, fading off the new one (tour.js _tutGhost). */
+.tut-ghost { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; background: var(--bg); }
 
 .tut-card {
   position: fixed;
   z-index: 901;
-  left: 50%;
-  transform: translateX(-50%);
+  /* V209: no transform of its own, so tour.js _tutCardAt can glide it from spot to spot. A
+     column with the buttons at its foot: they stay put while the card grows. */
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   width: calc(100% - 24px);
   max-width: 536px;
   box-sizing: border-box;
-  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 16px 16px;
   background: var(--card-bg);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 16px 40px rgba(0, 0, 0, 0.32);
 }
+.tut-card > * { flex: none; }
 .tut-card-bottom { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 .tut-card-top { top: calc(12px + env(safe-area-inset-top, 0px)); }
-.tut-count {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-word);
-  margin: 0 0 6px;
+.tut-card-l { margin-left: 24px; }
+.tut-card-r { margin-right: 24px; }
+@media (min-width: 900px) { .tut-card { width: 400px; } }
+/* Beside a narrow page (tour.js _tutBeside gives it its left): one height, so its buttons never move. */
+.tut-card-side { right: auto; margin: 0; bottom: 34vh; }
+/* A small phone: less room round the words, so less of the screen is covered. */
+@media (max-height: 620px) {
+  .tut-card { padding: 10px 14px 12px; }
+  .tut-track { margin: 5px 0 9px; }
+  .tut-card .tut-text { margin-bottom: 11px; line-height: 1.38; }
+  .tut-cert { height: 56vh; }
 }
+.tut-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
+.tut-count { min-width: 0; font-size: 0.875rem; font-weight: 700; color: var(--accent-word); }
+.tut-of { font-weight: 500; color: var(--text-muted); margin-left: 6px; white-space: nowrap; }
+/* A 44px tap height without the room it would take: the row stays as tall as its words. */
+.tut-link { flex: none; min-height: 44px; margin: -7px -8px -7px 0; padding: 0 8px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.tut-track { height: 3px; margin: 8px 0 14px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.tut-track i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
 .tut-text {
   font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.45;
   color: var(--text);
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   outline: none;
 }
-.tut-btns { display: flex; gap: 10px; }
+.tut-btns { display: flex; gap: 10px; margin-top: auto; }
 /* V134.1 (4A): the free-practice bar. */
 .tut-bar {
   position: fixed;
@@ -2402,6 +2430,7 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
   width: 100%;
   max-width: 560px;
   height: 64vh;
+  animation: tut-cert-up 300ms cubic-bezier(0.22, 1, 0.36, 1);
   box-sizing: border-box;
   padding: 12px 12px 0;
   background: var(--card-bg);
@@ -2410,6 +2439,8 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
   display: flex;
   flex-direction: column;
 }
+@keyframes tut-cert-up { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .tut-cert { animation: none; } }
 .tut-cert-title { font-size: 0.875rem; font-weight: 700; color: var(--text); text-align: center; margin: 0 0 8px; }
 .tut-cert-box { flex: 1; overflow: hidden; }
 .tut-cert-pages { padding: 0; }
@@ -5417,8 +5448,8 @@ body.en-fill #app .fail-sheet .reading-input { font-size: 1.25rem; padding: 14px
    session.js applyEntryFill puts the classes on <body>, with V196's --en-u; without bf-fill nothing
    here applies but .ov-big's display:none. The groups (.ov-*, .es-*, .nf-*) are plain blocks on a phone. */
 .ov-big { display: none; }
-body.bf-fill #app > .screen, body.bf-new .screen { --pad: calc(28px * var(--en-u)); width: 100%; max-width: 1440px; padding-left: var(--pad); padding-right: var(--pad); }
-body.bf-up #app > .screen, body.bf-up.bf-new .screen { max-width: 1000px; }
+body.bf-fill #app > .screen, body.bf-fill .tut-practice > .screen, body.bf-new .screen { --pad: calc(28px * var(--en-u)); width: 100%; max-width: 1440px; padding-left: var(--pad); padding-right: var(--pad); }
+body.bf-up #app > .screen, body.bf-up .tut-practice > .screen, body.bf-up.bf-new .screen { max-width: 1000px; }
 body.bf-over .header-row.header-sticky { margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); }
 body.bf-fill .screen > .header-row .site-name { font-size: calc(1.25rem * var(--en-u)); }
 body.bf-fill .ov-about .label, body.bf-fill .es-cols .label, body.bf-fill .nf-cols .label { font-size: calc(0.875rem * var(--en-u)); margin: calc(15px * var(--en-u)) 0 calc(7px * var(--en-u)); }

@@ -220,7 +220,7 @@ module.exports = async function () {
         const s = step(app);
         const shown = html(app);
         if (s.target && !s.when && !inMarkup(shown, s.target)) missing.push(s.key + ' ' + s.target);
-        t.includes(shown, `Step ${app.run('state.tourStep') + 1} of ${total}`, `${id} ${s.key}: says which step`);
+        t.includes(shown, `>${app.run('state.tourStep') + 1} of ${total}`, `${id} ${s.key}: says which step`);
         if (s.key === 'done') {
           const last = id === 'backup';
           t.includes(shown, last ? '<button class="btn-primary tut-go" data-action="tut-quit">Finish</button>' : 'data-action="tut-next-tutorial">Next tutorial</button>',

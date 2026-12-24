@@ -68,8 +68,10 @@ function _officeOwnIdle(b, list) {
 }
 // The businesses this person runs — the chooser's list.
 function officeOrgs() {
+  // V209: under a tutorial, who they were as it opened (tour.js openTutorial) — the practice stands on a new
+  // phone's settings, signed in to nothing — and nobody but while its page is being drawn.
+  if (typeof _tut !== 'undefined' && _tut) return _tut.framing ? (_tut.orgs || []) : [];
   if (typeof syncActive !== 'function' || !syncActive()) return [];
-  if (typeof _tut !== 'undefined' && _tut) return [];
   if (typeof businessList !== 'function') return [];
   let list = [];
   try { list = businessList(); } catch (e) { list = []; }
@@ -244,7 +246,14 @@ function _officeOn() { return !!_officeState().level && OFFICE_UNFRAMED.indexOf(
 function _officeFramed() { return _officeState().level === 'full' && _officeOn(); }
 function officeFrameHTML(html) {
   if (!_officeOn()) return html;
-  if (officeWide() && officeAt() === 'settings' && typeof renderSettingsWideHTML === 'function') html = renderSettingsWideHTML(html);   // V195
+  return officeShellHTML(officeInsideHTML(html));
+}
+// The two halves of it, apart for the tutorials (tour.js, V209): what is inside is drawn from the
+// practice, the menu round it from this device.
+function officeInsideHTML(html) {
+  return (officeWide() && officeAt() === 'settings' && typeof renderSettingsWideHTML === 'function') ? renderSettingsWideHTML(html) : html;   // V195
+}
+function officeShellHTML(html) {
   // While jobs are being ticked their own bar is at the bottom, not this one.
   if (!_officeFramed()) return `<div class="office-barred">${officeSetupTabsHTML()}${html}</div>${html.indexOf('selection-bar') === -1 ? officeBarHTML() : ''}`;
   return `<div class="office">${officeNavHTML()}<div class="office-main">${officeSetupTabsHTML()}${html}</div></div>`;

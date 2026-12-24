@@ -149,11 +149,11 @@ module.exports = async function () {
     t.eq(w('planned', { fw: 'Tom', w: 'Mo', up: true }), 'moved a planned job from Tom to Mo', 'handed on'); t.eq(w('planned', { fw: 'Eddie', up: true }), 'took a planned job back from Eddie', 'taken back'); t.eq(w('planned', { w: 'Mo', up: true }), 'gave a planned job to Mo', 'given'); t.eq(w('planned', { w: 'Mo' }), 'planned a job for Mo', 'and planned'); t.eq(w('certset', { first: true }), 'set up the certificates', 'the first set-up is one line'); t.includes(w('numbered', { no: 'B1' }), 'gave a job its certificate number, B1', 'a number given out'); t.eq(w('certnum', { x: 3, y: 50 }), 'changed the next certificate number / 3 → 50', 'the next number changed');
   });
 
-  await t.group('153i — the SQL, the styles, and V206’s About line', () => {
+  await t.group('153i — the SQL, the styles', () => {
     const sql = read('supabase/v206-full-test.sql'), a = sql.indexOf('-- ================================================================ V206\n'), z = '-- ================================================================ end V206\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
     t.ok(a > 0 && block.length > 30000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V208’s section now follows it)'); t.includes(sql, 'Run supabase/v203-testers.sql first', 'it says what it needs');
     const f = (n) => block.split(`function public.${n}(`)[1].split('$$;')[0]; t.includes(f('cert_take'), "('owner','team_leader','office')", 'a number is still only for those who make certificates'); t.includes(f('cert_lowest'), "('owner','office')", 'the lowest, for those who set it'); t.includes(f('combine_save'), "got := public._cert_next(org, coalesce(prefix, ''));", 'a combined one’s number comes the same way'); t.includes(f('bin_list'), "= 'office'", 'Recently deleted: the Office'); t.includes(f('place_edit'), 'array[r.key] || p.aka', 'a rename keeps the old name');
     const css = read('styles.css'); t.includes(css, '#report-preview-share, #report-preview-close, #cert-preview-close { width: auto; flex: none;', 'Close is a button, not the width of the window'); t.includes(css, '#report-preview-view .report-preview-pages { width: 100%; max-width: 900px;', '…and the page a size to read'); t.includes(css, '#window-gone { position: fixed; inset: 0; z-index: 100000;', 'the other-window notice covers everything');
-    t.includes(read('render-help.js'), 'The Office can change the business&rsquo;s certificate settings', 'V206’s About line');   // V207: the release checks → 154i
+// V206’s About line rolled off at V209.
   });
 };

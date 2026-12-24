@@ -1,6 +1,8 @@
 // tour.js — V134 tutorials: the practice job (V134.1: photos, presets, a still
 // screen, a clean finish and free practice). V135: the Settings tutorials.
 // V136: your jobs & the cloud — the Jobs list, the "In the cloud" tab, Sync.
+// V209: painted in place so nothing blinks (tutPaint), laid out as the device lays out
+// the real pages, Back, and only the ones a person has a page for (tutorialMay).
 // (c) 2026 Peter Birchley. All rights reserved.
 //
 // The practice job walks a new engineer through a job on the REAL screens:
@@ -75,13 +77,18 @@ const TUT_PRESETS = [
 
 // The box's glide, and the pause after a log before it moves on (so the
 // button's flash is seen inside the box). The glide matches styles.css #tut-ring.
-const TUT_GLIDE_MS = 350;
+const TUT_GLIDE_MS = 420;
 // V146 (6A): the card slides to its new end, the words of a new step fade in,
 // and a new screen fades up — so nothing on the practice jumps.
-const TUT_CARD_MS = 260;
-const TUT_TEXT_MS = 200;
-const TUT_SCREEN_MS = 220;
-const TUT_SLIDE_PX = 24;
+// V209: the card is ONE element that stays on the page from step to step. It
+// moves (and grows or shrinks) only when it must, and only its words change.
+const TUT_CARD_MS = 420;
+const TUT_TEXT_MS = 180;
+const TUT_SCREEN_MS = 180;   // the old screen fading off the new one
+// The box, the card and the page all start and stop alike: this curve, in styles.css .tut-ring too.
+const TUT_EASE = [0.4, 0, 0.2, 1];
+const TUT_GAP = 12;
+const TUT_WIDE_W = 900;      // from here the card may also sit to one side of the control
 const TUT_PAUSE_MS = 650;
 
 // _tut while open: { id, st, from, cert, certNodes, said, sheet, screen, free, photoUrls }
@@ -153,7 +160,10 @@ function _tutBlank(from, id) {
   const def = _tutDef(id);
   const st = (def && def.cloud) ? _tutCloudState(def)   // V136
     : ((def && def.settings) ? _tutSettingsState(def) : _tutNewState());
-  return { id: def ? def.id : 'practice', st, from: from || 'sessions', cert: null, certNodes: null, said: null, sheet: '', screen: '', free: false, photoUrls: [],
+  // V209 (2A): the practice is laid out as this device lays out the real thing.
+  st.tablet = _tutCopy(state.tablet);
+  st.textSize = state.textSize;
+  return { id: def ? def.id : 'practice', st, trail: [], from: from || 'sessions', cert: null, certNodes: null, said: null, sheet: '', screen: '', free: false, photoUrls: [],
     sync: (def && def.cloud) ? _tutSyncBlank() : null, held: [] };
 }
 
@@ -169,8 +179,9 @@ function _tutStorageHolder() {
 }
 
 // Run fn with the practice's state in place of this phone's. Synchronous only.
-function _tutDraw(fn) {
+function _tutDraw(fn, framing) {   // framing (V209): the office layout may show
   if (!_tut) return '';
+  _tut.framing = !!framing && !((_tutDef() || {}).cloud && _tut.st.view === 'sessions');
   const real = {};
   const realKeys = Object.keys(state);
   realKeys.forEach((k) => { real[k] = state[k]; });
@@ -197,6 +208,7 @@ function _tutDraw(fn) {
     Object.keys(_tut.st).forEach((k) => { state[k] = _tut.st[k]; });
     out = fn();
   } finally {
+    _tut.framing = false;
     // Put back even when the render throws (72c) — a half-drawn practice
     // screen must never leave the practice's data standing in for real work.
     // Whatever the render changed belongs to the practice — keep it there.
@@ -251,9 +263,44 @@ function _tutScreenHTML() {
     const v = state.view;
     if (v === 'entry') return renderEntry();
     if (v === 'overview') return renderOverview();
-    if (Object.prototype.hasOwnProperty.call(TUT_SETTINGS_VIEWS, v)) return TUT_SETTINGS_VIEWS[v]();
-    return renderSessions();
-  });
+    const html = Object.prototype.hasOwnProperty.call(TUT_SETTINGS_VIEWS, v) ? TUT_SETTINGS_VIEWS[v]() : renderSessions();
+    return _tutFramed() ? officeInsideHTML(html) : html;
+  }, true);
+}
+// The menu round it is this device's own: drawn from the real state, standing on the practice's page.
+function _tutShell(html) {
+  if (!_tut || !(_tut.orgs || []).length) return html;
+  const view = state.view, tab = state.jobsTab;
+  try {
+    _tut.framing = true;
+    state.view = _tut.st.view; state.jobsTab = 'phone';
+    return _tutFramed() ? officeShellHTML(html) : html;
+  } catch (e) { console.error('The practice’s menu failed to draw (non-fatal).', e); return html; }
+  finally { state.view = view; state.jobsTab = tab; _tut.framing = false; }
+}
+// V209 (2A): whoever has the office menu (office.js, optional) sees it round the practice too,
+// where the real page has it. Called with the practice's state in place. The "All Jobs" lessons
+// teach the list a phone and an engineer have, so they stay without it.
+function _tutFramed() {
+  try {
+    const d = _tutDef();
+    if (!(_tut.orgs || []).length || (d && d.cloud && state.view === 'sessions')) return false;
+    _officeState().level = officeLevel();
+    return _officeOn();
+  } catch (e) { return false; }
+}
+// The classes render() and office.js would put on <body> for the page being practised on.
+// Before the paint, so nothing is drawn one size and then another.
+function _tutBody() {
+  const cl = document.body.classList;
+  let full = false, bar = false, wide = false;
+  _tutDraw(() => {
+    applyEntryFill();
+    if (_tutFramed()) { full = _officeFramed(); bar = !full; wide = officeWide(); }
+  }, true);
+  cl.toggle('office-on', full);
+  cl.toggle('office-bar-on', bar);
+  cl.toggle('office-wide-on', wide);
 }
 
 // ---------- the practice's own actions (practice state only) ----------
@@ -557,7 +604,7 @@ const TUT_STEPS = [
   { key: 'list', target: '.table-wrap',
     text: 'Every item in the job, fails picked out in red. Tap any item to go back and change it.' },
   { key: 'report', target: '#produce-report-btn', go: true,
-    text: 'Job done? Make the certificate. Tap the <strong>report</strong> button.',
+    text: 'Job done? Make the certificate: tap the first button at the top.',
     run: () => _tutMakeCert() },
   { key: 'cert', target: '.tut-cert', cert: true,
     text: () => (_tut && _tut.cert === 'failed')
@@ -682,7 +729,7 @@ function _tutCertSays(ok) { return () => (_tut && _tut.cert === 'failed') ? TUT_
 // target's toggle row or page section instead (a tap anywhere in it counts);
 // `pick` — a step that moves on when that picture arrives (5A).
 const TUT_STEPS_ENGINEER = [
-  { key: 'group', target: '.settings-row[data-arg="catUser"]', go: true,
+  { key: 'group', target: '.settings-row[data-arg="catUser"]', wide: '#set-nav-catUser', go: true,
     text: 'This is Settings. Your name and your PAT testers are under <strong>Engineer &amp; Tester</strong>. Tap it.',
     run: () => _tutOpenGroup('catUser') },
   { key: 'name', target: '#settings-engineer', go: true, pause: true,
@@ -713,7 +760,7 @@ const TUT_STEPS_ENGINEER = [
 ];
 
 const TUT_STEPS_BRANDING = [
-  { key: 'group', target: '.settings-row[data-arg="catReports"]', go: true,
+  { key: 'group', target: '.settings-row[data-arg="catReports"]', wide: '#set-nav-catReports', go: true,
     text: 'This is Settings. How your certificate looks is under <strong>Reports &amp; Exports</strong>. Tap it.',
     run: () => _tutOpenGroup('catReports') },
   { key: 'page', target: '.settings-row[data-page="settingsReport"]', go: true,
@@ -745,7 +792,7 @@ const TUT_STEPS_BRANDING = [
 ];
 
 const TUT_STEPS_CONTENT = [
-  { key: 'group', target: '.settings-row[data-arg="catReports"]', go: true,
+  { key: 'group', target: '.settings-row[data-arg="catReports"]', wide: '#set-nav-catReports', go: true,
     text: 'This is Settings. What goes on the certificate is under <strong>Reports &amp; Exports</strong>. Tap it.',
     run: () => _tutOpenGroup('catReports') },
   { key: 'page', target: '.settings-row[data-page="settingsReportContent"]', go: true,
@@ -774,7 +821,7 @@ const TUT_STEPS_CONTENT = [
 ];
 
 const TUT_STEPS_ITEMS = [
-  { key: 'group', target: '.settings-row[data-arg="catTesting"]', go: true,
+  { key: 'group', target: '.settings-row[data-arg="catTesting"]', wide: '#set-nav-catTesting', go: true,
     text: 'This is Settings. The item buttons on the testing screen are under <strong>Logging</strong>. Tap it.',
     run: () => _tutOpenGroup('catTesting') },
   { key: 'page', target: '.settings-row[data-page="settingsItems"]', go: true,
@@ -808,7 +855,7 @@ const TUT_STEPS_ITEMS = [
 
 // Look-only (6A): no practice backup file is ever made.
 const TUT_STEPS_BACKUP = [
-  { key: 'group', target: '.settings-row[data-arg="catData"]', go: true,
+  { key: 'group', target: '.settings-row[data-arg="catData"]', wide: '#set-nav-catData', go: true,
     text: 'This is Settings. Backups are under <strong>Data</strong>. Tap it.',
     run: () => _tutOpenGroup('catData') },
   { key: 'page', target: '.settings-row[data-page="settingsBackup"]', go: true,
@@ -1028,7 +1075,7 @@ function _tutCloudShow() {
       certNo: s.certNo || '', locked: !!s.locked };
   });
   Object.assign(_tut.st.cloudJobs, { ok: true, loading: false, error: '', at: new Date().toISOString(),
-    jobs: _tutCloudOnlyJobs().concat(onPhone) });
+    jobs: _tutCloudOnlyJobs().concat(onPhone).sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0))) });   // V209: newest first, as the cloud's list comes
 }
 function _tutCloudSearch(q) { _tut.st.cloudJobs.q = q; }
 function _tutCloudSelect() { const cj = _tut.st.cloudJobs; cj.selecting = true; cj.selected = {}; }
@@ -1096,7 +1143,7 @@ const TUT_STEPS_JOBS = [
   { key: 'import', target: '#import-session-btn',
     text: '<strong>Import (.csv)</strong> brings in a job from a PATGo spreadsheet — one you exported earlier, or sent from another phone.' },
   { key: 'tabs', target: '.jobs-tabs',
-    text: 'Signed in to your account, the Jobs list has two tabs. <strong>On this device</strong> is what’s here now.' },
+    text: 'Signed in to your account, the Jobs list has two tabs. <strong>Testing</strong> is the jobs on this device.' },
   { key: 'cloud-tab', target: '.jobs-tab[data-arg="cloud"]', go: true,
     text: 'Jobs you clear off this device are still kept in the cloud. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
     run: () => _tutJobsTab('cloud') },
@@ -1125,7 +1172,7 @@ const TUT_STEPS_CLOUD = [
     text: 'Tap the first job to tick it.',
     run: () => _tutCloudTickFirst() },
   { key: 'delete', target: '[data-tut-action="cloud-delete"]',
-    text: '<strong>Delete…</strong> removes jobs from the cloud for good, from every phone. You’re shown exactly what goes and asked first — it’s not in the practice.' },
+    text: '<strong>Delete…</strong> takes jobs off the cloud and every device. You’re shown exactly what goes and asked first, and they wait in <strong>Recently Deleted</strong> for 30 days in case you change your mind. It’s not in the practice.' },
   { key: 'bring', target: '[data-tut-action="cloud-bring"]', go: true,
     text: 'Tap <strong>Bring onto this device</strong>.',
     run: () => _tutCloudBring() },
@@ -1136,11 +1183,11 @@ const TUT_STEPS_CLOUD = [
 ];
 
 const TUT_STEPS_SYNC = [
-  { key: 'group', target: '.settings-row[data-arg="catCloud"]', go: true,
+  { key: 'group', target: '.settings-row[data-arg="catCloud"]', wide: '#set-nav-catCloud', go: true,
     text: 'This is Settings. Your account and syncing are under <strong>Account &amp; Sync</strong>. Tap it.',
     run: () => _tutOpenGroup('catCloud') },
-  { key: 'page', target: '.settings-row[data-page="cloudSync"]', go: true,
-    text: 'Tap <strong>Sync</strong>.',
+  { key: 'page', target: '.settings-row[data-page="cloudSync"]', wide: '[data-tut-action="office-settings-page"][data-arg="cloudSync"]', go: true,
+    text: () => document.body.classList.contains('office-wide-on') ? 'Under <strong>Sync</strong>, tap <strong>See more</strong>.' : 'Tap <strong>Sync</strong>.',
     run: () => _tutOpenPage('cloudSync') },
   { key: 'counts', target: '#sync-counts',
     text: 'Sync copies your jobs, clients, testers and presets between your phones and the cloud — by itself, a few seconds after you stop logging and whenever you open the app or get signal back. This line says how many jobs are up to date.' },
@@ -1214,9 +1261,10 @@ function _tutSteps() {
 function _tutNextDef() {
   if (_tut && _tut.fromPage) return null;   // V137 (4A): opened from its page — Finish only
   const i = TUTORIALS.findIndex((d) => d.id === (_tut && _tut.id));
-  const next = (i >= 0) ? TUTORIALS[i + 1] : null;
   const g = _tutGroup(_tutDef());
-  return (next && g && _tutGroup(next) === g) ? next : null;
+  if (i < 0 || !g) return null;
+  // V209 (5A): the next one this person has.
+  return TUTORIALS.slice(i + 1).find((d) => _tutGroup(d) === g && (!_tut.may || _tut.may.indexOf(d.id) >= 0)) || null;
 }
 
 // V138 (2A): a step's `fromPage` words replace its own when the tutorial was
@@ -1237,7 +1285,13 @@ function openTutorial(id, from, fromPage) {
   if (!_tutDef(id || 'practice')) return;
   if (_tutTimer) { clearTimeout(_tutTimer); _tutTimer = null; }
   if (_tut) _tutLetGoPhotos(_tut);
+  // Who runs what, asked while the state is still this device's (V209); the next tutorial keeps it.
+  let orgs = (_tut && _tut.orgs) || null;
+  const may = (_tut && _tut.may) || TUTORIALS.filter(tutorialMay).map((d) => d.id);
+  if (!orgs) { try { orgs = typeof officeOrgs === 'function' ? officeOrgs() : []; } catch (e) { orgs = []; } }
   _tut = _tutBlank(from, id || 'practice');
+  _tut.orgs = orgs;
+  _tut.may = may;
   _tut.fromPage = !!fromPage;
   // V138 (1A): from its page, start where the walk would have left the
   // practice — by running the walk's own steps, so the practice is in exactly
@@ -1274,6 +1328,19 @@ function tutNextTutorial() {
 // `page` on a TUTORIALS entry is the page that tutorial teaches; that page draws
 // tutShowMeHowHTML(its view) under its title (1A 2A). No switch (5A) — it does
 // nothing until tapped.
+// V209 (5A): is this tutorial for something this person has? Not one for a page their business
+// hides from its engineers (simple.js), nor the testing ones for somebody who only does office
+// work (office.js) — both optional. Asked outside a practice only: inside, everything shows.
+function tutorialMay(d) {
+  if (!d) return false;
+  try {
+    if (typeof officeOnly === 'function' && officeOnly() && (d.free || d.id === 'jobs')) return false;
+    if (!d.page) return true;
+    if (typeof officePageHidden === 'function' && officePageHidden(d.page)) return false;
+    if (typeof simplePageHidden === 'function' && simplePageHidden(d.page)) return false;
+  } catch (e) { /* offered, as before */ }
+  return true;
+}
 function tutorialForPage(view) {
   return TUTORIALS.find((d) => d.page && d.page === view) || null;
 }
@@ -1308,6 +1375,7 @@ function _tutAdvance() {
   if (!_tut) return;
   if (_tutTimer) { clearTimeout(_tutTimer); _tutTimer = null; }
   if (state.tourStep >= _tutSteps().length - 1) { closeTour(); return; }
+  if (_tut.mark) { _tut.trail.push(_tut.mark); _tut.mark = null; }
   state.tourStep += 1;
   render();
 }
@@ -1328,6 +1396,39 @@ function _tutDo(viaSkip) {
     return;
   }
   _tutAdvance();
+}
+
+// V209 (3A): Back. Each step that was SHOWN leaves a mark of the practice as it stood when
+// it came up (tutAfterRender), so Back puts the practice itself back — the item just logged
+// is unlogged, the sheet is open again — and a step that was passed over stays passed over.
+// Plain data is copied; anything else (a drawn page, a picture) is kept as it is.
+function _tutKeep(v) {
+  if (Array.isArray(v)) return v.map(_tutKeep);
+  if (v && typeof v === 'object' && Object.prototype.toString.call(v) === '[object Object]') {
+    const o = {};
+    Object.keys(v).forEach((k) => { o[k] = _tutKeep(v[k]); });
+    return o;
+  }
+  return v;
+}
+function _tutMark() {
+  if (!_tut || _tut.free || (_tut.mark && _tut.mark.step === state.tourStep)) return;
+  _tut.mark = { step: state.tourStep, st: _tutKeep(_tut.st), sync: _tutKeep(_tut.sync), held: _tutKeep(_tut.held), cert: _tut.cert, certNodes: _tut.certNodes };
+}
+function tourBack() {
+  if (!state.tourOpen || !_tut || _tut.free || _tutTimer || !_tut.trail.length) return;
+  const m = _tut.trail.pop();
+  // A practice photo is let go once its fail is logged, so its picture can't come back.
+  _tutLetGoPhotos(_tut);
+  _tut.st = m.st;
+  _tut.st.pendingPhotos = [];
+  _tut.sync = m.sync;
+  _tut.held = m.held;
+  if (m.cert !== 'making') _tut.cert = m.cert;   // it may have been drawn since
+  if (m.cert === 'ready') _tut.certNodes = m.certNodes;
+  _tut.mark = null;
+  state.tourStep = m.step;
+  render();
 }
 
 function tourNext() {   // Next on a "look" step
@@ -1390,6 +1491,7 @@ function tutFree() {
   if (_tutTimer) { clearTimeout(_tutTimer); _tutTimer = null; }
   const st = _tut.st;
   _tut.free = true;
+  _tut.trail = []; _tut.mark = null;
   _tut.cert = null;
   st.failModalOpen = false;
   st.presetSheetOpen = false;
@@ -1465,6 +1567,7 @@ function closeTour() {
   if (_tutTimer) { clearTimeout(_tutTimer); _tutTimer = null; }
   const from = (_tut && _tut.from) || 'sessions';
   _tutLetGoPhotos(_tut);
+  ['office-on', 'office-bar-on', 'office-wide-on'].forEach((c) => document.body.classList.remove(c));   // V209: the page it goes back to puts on its own
   _tut = null;
   state.tourOpen = false;
   state.tourStep = 0;
@@ -1497,10 +1600,10 @@ function renderTour() {
   const pd = _tut.st.presetDialog;
   const sheet = _tut.st.failModalOpen ? 'fail' : (_tut.st.presetSheetOpen ? 'preset'
     : ((pd && (pd.mode === 'new' || pd.mode === 'rename')) ? 'preset-dialog'   // V135
-      : (_tut.st.assetHistorySheetOpen ? 'history' : '')));   // V136
+      : (_tut.st.assetHistorySheetOpen ? 'history' : (cert ? 'cert' : ''))));   // V136; V209: + the sample certificate
   const still = !!(sheet && sheet === _tut.sheet);
   _tut.sheet = sheet;
-  const screen = _tutInert(_tutScreenHTML());
+  const screen = _tutInert(_tutShell(_tutScreenHTML()));
   if (free) {
     // Free practice: the screen is the engineer's; VoiceOver reads it too.
     return `
@@ -1518,6 +1621,7 @@ function renderTour() {
   // The last step: the practice job offers free practice; a Settings tutorial
   // offers the next one, or Finish alone after the last (V135 8A).
   const next = isLast ? _tutNextDef() : null;
+  const back = _tut.trail.length ? `<button class="btn-secondary tut-back" data-action="tut-back">${icon('chevron-left')} Back</button>` : '';
   const btns = isLast
     ? (def.free
       ? `<button class="btn-secondary tut-quit" data-action="tut-quit">Finish</button>
@@ -1526,10 +1630,18 @@ function renderTour() {
         ? `<button class="btn-secondary tut-quit" data-action="tut-quit">Finish</button>
           <button class="btn-primary tut-go" data-action="tut-next-tutorial">Next tutorial</button>`
         : `<button class="btn-primary tut-go" data-action="tut-quit">Finish</button>`))
-    : `<button class="btn-secondary tut-quit" data-action="tut-quit">Quit</button>
+    : `${back}
           ${s.go
-            ? `<button class="btn-primary tut-go" data-action="tut-skip">Skip</button>`
+            ? `<button class="btn-secondary tut-go" data-action="tut-skip">Skip</button>`
             : `<button class="btn-primary tut-go" data-action="tut-next">Next</button>`}`;
+  // V209: one row over the words — where you are, and the way out (Back, on the last card, whose
+  // own buttons say Finish).
+  const top = `<div class="tut-top">
+          <span class="tut-count">${escapeHTML(def.title)} <span class="tut-of">${step + 1} of ${total}</span></span>
+          ${isLast ? (_tut.trail.length ? `<button class="tut-link tut-back" data-action="tut-back">Back</button>` : '')
+            : `<button class="tut-link tut-quit" data-action="tut-quit">Quit</button>`}
+        </div>
+        <div class="tut-track" aria-hidden="true"><i style="width:${Math.round((step + 1) / total * 100)}%"></i></div>`;
   return `
     <div class="tut-wrap" role="dialog" aria-label="${def.free ? 'Practice job' : escapeHTML(def.title + ' tutorial')}">
       <div class="tut-practice${still ? ' tut-still' : ''}" id="tut-practice" data-action="tut-tap" aria-hidden="true">
@@ -1537,7 +1649,7 @@ function renderTour() {
         ${cert}
       </div>
       <div class="tut-card tut-card-bottom" id="tut-card">
-        <div class="tut-count">Step ${step + 1} of ${total}</div>
+        ${top}
         <h2 class="tut-text" id="screen-title" tabindex="-1">${_tutStepText(s)}</h2>
         <div class="tut-btns">
           ${btns}
@@ -1545,6 +1657,75 @@ function renderTour() {
       </div>
     </div>
   `;
+}
+
+// ---------- V209: painting a step ----------
+// render() hands over here. The first card is put on the page whole; after that only what
+// changed is: the practice's screen inside #tut-practice (left alone when it is the same), and
+// what the card says. The card and the box are never rebuilt, so they can move instead of
+// blinking out and in. A new screen crosses over from the old one, which fades off on top of
+// it: nothing is ever see-through to an empty page. ⚠ The old screen (.tut-ghost) comes AFTER the
+// new one, so an id is always found in the new one; it can't be touched and goes in TUT_SCREEN_MS.
+// ⚠ On a big screen a new screen may change <body>'s layout classes, which would pull the old
+// one out of shape as it fades: then it simply changes, as the real app does.
+function tutPaint(root) {
+  _tutBody();
+  const now = document.body.className;
+  const html = renderTour();
+  const P = document.getElementById('tut-practice'), C = document.getElementById('tut-card');
+  const tpl = document.createElement('template');
+  const wrap = root.firstElementChild;
+  let np = null, nc = null;
+  if (wrap && P && C && tpl.content && !_tut.free && !C.classList.contains('tut-bar')) {
+    tpl.innerHTML = html;
+    np = tpl.content.querySelector('#tut-practice');
+    nc = tpl.content.querySelector('#tut-card');
+  }
+  if (!np || !nc) {
+    root.innerHTML = html;
+    _tut.drawn = '';
+    _tut.cardFrom = null;
+    _tut.body = now;
+    return;
+  }
+  _tut.cardFrom = C.getBoundingClientRect();   // where it is now, half way through a move or not
+  C.style.transition = 'none';
+  C.style.height = '';
+  const drawn = np.innerHTML;
+  if (drawn !== _tut.drawn) {
+    const cross = !!_tut.screen && _tut.screen !== _tut.st.view && _tut.body === now && !_tutReducedMotion();
+    _tutGhostGone();
+    if (cross) _tutGhost(wrap, P); else P.textContent = '';
+    P.appendChild(_tutNodes(np));
+    _tut.drawn = drawn;
+  }
+  P.className = np.className;
+  C.textContent = '';
+  C.appendChild(_tutNodes(nc));
+  _tut.body = now;
+}
+function _tutNodes(el) {
+  const f = document.createDocumentFragment();
+  while (el.firstChild) f.appendChild(el.firstChild);
+  return f;
+}
+function _tutGhost(wrap, P) {
+  const r = P.getBoundingClientRect();
+  const g = document.createElement('div'), old = document.createElement('div');
+  g.className = 'tut-ghost';
+  g.setAttribute('aria-hidden', 'true');
+  old.className = P.className + ' tut-still';
+  old.style.cssText = 'position:absolute;top:' + r.top + 'px;left:' + r.left + 'px;width:' + r.width + 'px;min-height:' + r.height + 'px';
+  old.appendChild(_tutNodes(P));
+  g.appendChild(old);
+  wrap.appendChild(g);
+  void g.offsetHeight;
+  g.style.transition = 'opacity ' + TUT_SCREEN_MS + 'ms ease-out';
+  g.style.opacity = '0';
+  setTimeout(() => { if (g.parentNode) g.parentNode.removeChild(g); }, TUT_SCREEN_MS + 40);
+}
+function _tutGhostGone() {
+  document.querySelectorAll('.tut-ghost').forEach((g) => { if (g.parentNode) g.parentNode.removeChild(g); });
 }
 
 // ---------- the moving box (3B) ----------
@@ -1573,15 +1754,27 @@ function _tutRingRemove() {
 }
 
 let _tutListening = false;
-function _tutOnMove() { if (!_tutScrolling) tutPlace(true); }
+// The page was moved by the reader: the box follows its control, and nothing else happens —
+// PATGo doesn't pull the page back or move the card (V209). A resize places everything again.
+function _tutOnScroll() { if (!_tutScrolling) tutPlace(true, true); }
+function _tutOnMove() {
+  if (_tut && state.tourOpen) {
+    try {
+      const was = document.body.className;
+      _tutBody();
+      if (/\boffice-/.test(was + document.body.className) && was !== document.body.className) { render(); return; }   // the menu comes or goes
+    } catch (e) {}
+  }
+  tutPlace(true);
+}
 function _tutListen(on) {
   if (typeof window === 'undefined' || !window.addEventListener) return;
   if (on && !_tutListening) {
-    window.addEventListener('scroll', _tutOnMove, { passive: true });
+    window.addEventListener('scroll', _tutOnScroll, { passive: true });
     window.addEventListener('resize', _tutOnMove);
     _tutListening = true;
   } else if (!on && _tutListening) {
-    window.removeEventListener('scroll', _tutOnMove);
+    window.removeEventListener('scroll', _tutOnScroll);
     window.removeEventListener('resize', _tutOnMove);
     _tutListening = false;
   }
@@ -1598,6 +1791,8 @@ function _tutTarget(s) {
   if (!root || !s || !s.target) return null;
   let el = null;
   try { el = root.querySelector(s.target); } catch (e) { return null; }
+  // V209: Settings with its groups down the side (V195) has other buttons for the same places.
+  if (!el && s.wide) el = root.querySelector(s.wide);
   // V135: the box round a whole toggle row or page section, not just the
   // control inside it.
   if (el && s.box === 'row') el = el.closest('.toggle-row') || el;
@@ -1612,12 +1807,16 @@ function _tutTarget(s) {
 // that leaves the target clear — the end farther from it first — and how far
 // the page must scroll when neither end does (0 almost always: only a target
 // off the screen, or too tall to fit beside the card, moves the page).
-function tutCardEnd(top, bottom, cardH, vh) {
-  const gap = 12;
+// V209: `now` is the end it is at. It stays there while the target is clear of it, so the card
+// moves only when it has to.
+function tutCardEnd(top, bottom, cardH, vh, now) {
+  const gap = TUT_GAP;
   const clearBottom = bottom <= vh - cardH - gap * 2 && top >= gap;
   const clearTop = top >= cardH + gap * 2 && bottom <= vh - gap;
   const centre = (top + bottom) / 2;
   const prefer = centre < vh / 2 ? 'bottom' : 'top';
+  if (now === 'bottom' && clearBottom) return { end: 'bottom', dy: 0 };
+  if (now === 'top' && clearTop) return { end: 'top', dy: 0 };
   if (prefer === 'bottom' && clearBottom) return { end: 'bottom', dy: 0 };
   if (prefer === 'top' && clearTop) return { end: 'top', dy: 0 };
   if (clearBottom) return { end: 'bottom', dy: 0 };
@@ -1629,14 +1828,45 @@ function tutCardEnd(top, bottom, cardH, vh) {
   return { end: 'bottom', dy: Math.round(dy) };
 }
 
-// Put the box round the target and the card at the end that leaves it clear.
-// snap = no glide (a scroll, a resize, the first placing).
-function tutPlace(snap) {
+// V209: on a wide screen the card may also stand to the left or right, so a control that
+// reaches from top to bottom still isn't covered. Pure, for the harness. t = the target's
+// { top, bottom, left, right }; c = the card's { w, h }; now = the spot it is in. Answers
+// { end, side ('' = the middle), dy }.
+const TUT_SPOTS = [['bottom', ''], ['top', ''], ['bottom', 'r'], ['bottom', 'l'], ['top', 'r'], ['top', 'l']];
+function tutCardSpot(t, c, vw, vh, now) {
+  const at = now || {};
+  if (vw >= TUT_WIDE_W && t.top >= TUT_GAP && t.bottom <= vh - TUT_GAP) {
+    const clear = ([end, side]) => {
+      const x = side === 'l' ? TUT_GAP * 2 : (side === 'r' ? vw - c.w - TUT_GAP * 2 : (vw - c.w) / 2);
+      const y = end === 'top' ? TUT_GAP : vh - c.h - TUT_GAP;
+      return x > t.right + TUT_GAP || x + c.w < t.left - TUT_GAP || y > t.bottom + TUT_GAP || y + c.h < t.top - TUT_GAP;
+    };
+    const spots = (at.end && at.end !== 'side' ? [[at.end, at.side || '']] : []).concat(TUT_SPOTS);
+    const s = spots.find(clear);
+    if (s) return { end: s[0], side: s[1], dy: 0 };
+  }
+  return Object.assign({ side: '' }, tutCardEnd(t.top, t.bottom, c.h, vh, at.end));
+}
+
+// V209: a page that is a narrow column in the middle of a wide screen leaves room beside it: the
+// card stands there, at one height, and has no need to move at all. null = no room.
+function _tutBeside(root, w, vw) {
+  const page = (vw >= TUT_WIDE_W && root) ? root.querySelector('.screen') : null;
+  if (!page) return null;
+  const right = page.getBoundingClientRect().right;
+  return vw - right >= w + 40 ? { end: 'side', side: '', left: Math.round(right + 20), dy: 0 } : null;
+}
+
+// Put the box round the target and the card where it leaves it clear.
+// snap = no glide (a resize, the first placing). follow = the reader moved the page: the box
+// only. fresh = a new screen: the page is put where it needs to be before it is seen, and only
+// the box glides.
+function tutPlace(snap, follow, fresh) {
   if (!state.tourOpen || !_tut) return;
   const ring = _tutRing();
   const card = document.getElementById('tut-card');
   const root = document.getElementById('tut-practice');
-  if (root) root.querySelectorAll('.tut-live').forEach((x) => x.classList.remove('tut-live'));
+  if (root && !follow) root.querySelectorAll('.tut-live').forEach((x) => x.classList.remove('tut-live'));
   const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
   const s = _tutSteps()[state.tourStep];
   // Free practice and the last step: no box and no dim at all (V134.1 4A —
@@ -1644,10 +1874,12 @@ function tutPlace(snap) {
   const el = _tut.free ? null : _tutTarget(s);
   if (!el) {
     ring.classList.add('tut-ring-off');
-    if (card && !_tut.free) _tutCardAt(card, 'bottom');
+    if (card && !_tut.free && !follow) _tutCardAt(card, _tutBeside(root, card.offsetWidth || 0, vw) || { end: 'bottom', side: '' }, snap);
     return;
   }
+  const hidden = ring.classList.contains('tut-ring-off');
   ring.classList.remove('tut-ring-off');
+  ring.classList.toggle('tut-ring-do', !!s.go);
   el.classList.add('tut-live');
   // A sheet slides up as it opens: measured now, its controls are still below
   // the screen (found in the browser check). Wait for it to arrive, then glide.
@@ -1655,50 +1887,132 @@ function tutPlace(snap) {
   const moving = (sheet && typeof sheet.getAnimations === 'function')
     ? sheet.getAnimations().filter((a) => a.playState === 'running') : [];
   if (moving.length) {
+    if (follow) return;
+    if (card) _tutCardAt(card, _tutBeside(root, card.offsetWidth || 0, vw) || (vw >= TUT_WIDE_W && _tut.spot) || { end: 'top', side: '' }, snap);
     const at = state.tourStep;
     Promise.all(moving.map((a) => a.finished.catch(() => null)))
       .then(() => { if (state.tourOpen && state.tourStep === at) tutPlace(false); });
     return;
   }
   let r = el.getBoundingClientRect();
-  const cardH = card ? card.getBoundingClientRect().height : 0;
-  // A control in a bottom sheet (the fail sheet, the preset sheet, the sample
-  // certificate): the card goes to the top — the sheet can't scroll from under
-  // it (found in the browser check: the certificate sat behind the card).
-  const pick = sheet ? { end: 'top', dy: 0 } : tutCardEnd(r.top, r.bottom, cardH, vh);
-  if (card) _tutCardAt(card, pick.end);
-  if (pick.dy) {
-    const smooth = !snap && !_tutReducedMotion();
-    try { window.scrollBy({ top: pick.dy, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { window.scrollBy(0, pick.dy); }
-    if (smooth) {
-      _tutScrolling++;
-      setTimeout(() => { _tutScrolling = Math.max(0, _tutScrolling - 1); tutPlace(true); }, TUT_GLIDE_MS + 120);
-      r = { top: r.top - pick.dy, left: r.left, width: r.width, height: r.height };   // where it will be
-    } else {
-      r = el.getBoundingClientRect();
+  if (!follow) {
+    const c = card ? { w: card.offsetWidth || 0, h: card.offsetHeight || 0 } : { w: 0, h: 0 };
+    // A control in a bottom sheet (the fail sheet, the preset sheet, the sample
+    // certificate): the card goes to the top — the sheet can't scroll from under
+    // it (found in the browser check: the certificate sat behind the card).
+    const beside = _tutBeside(root, c.w, vw);
+    let pick;
+    if (beside) {
+      pick = beside;
+      // Only a control that is off the screen moves the page: to the middle, or its top in view.
+      if (!sheet && (r.top < TUT_GAP * 5 || r.bottom > vh - TUT_GAP * 2)) pick.dy = Math.round(Math.min((r.top + r.bottom - vh) / 2, r.top - TUT_GAP * 6));
+    } else if (sheet) {
+      const q = sheet.getBoundingClientRect();
+      pick = vw >= TUT_WIDE_W ? tutCardSpot(q, c, vw, vh, _tut.spot) : { end: 'top', side: '' };
+      if (pick.dy) pick = { end: 'top', side: '' };
+      pick.dy = 0;
+    } else pick = tutCardSpot(r, c, vw, vh, _tut.spot);
+    if (pick.dy) {
+      // Never further than the page goes; where that leaves it under the card, the card moves.
+      const sc = document.scrollingElement || document.documentElement;
+      const most = Math.max(0, (sc.scrollHeight || 0) - vh), y = window.scrollY || 0;
+      // At the foot of the page there is nothing left to scroll: room is made, out of sight below.
+      if (sc.scrollHeight && !beside && root && pick.dy > most - y && r.bottom - (most - y) > vh - c.h - TUT_GAP) {
+        // (Twice, because a page shorter than the screen takes some of it up.)
+        let room = pick.dy - (most - y);
+        root.style.paddingBottom = Math.ceil(room) + 'px';
+        const short = pick.dy - (sc.scrollHeight - vh - y);
+        if (short > 0) { room += short; root.style.paddingBottom = Math.ceil(room) + 'px'; }
+      } else if (sc.scrollHeight) pick.dy = Math.max(-y, Math.min(most - y, pick.dy));
+      const top = r.top - pick.dy, bottom = r.bottom - pick.dy;
+      if (!beside && bottom > vh - c.h - TUT_GAP && top >= c.h + TUT_GAP * 2) pick.end = 'top';
+    }
+    if (card) _tutCardAt(card, pick, snap);
+    if (pick.dy) {
+      if (snap || fresh || _tutReducedMotion()) { _tutScrollBy(pick.dy); r = el.getBoundingClientRect(); }
+      else {
+        _tutGlide(pick.dy);
+        r = { top: r.top - pick.dy, left: r.left, width: r.width, height: r.height };   // where it will be
+      }
     }
   }
   const pad = 6;
-  ring.classList.toggle('tut-ring-snap', !!snap);
+  ring.classList.toggle('tut-ring-snap', !!snap || hidden);
   // V146 (6A): moved by transform, sized by width/height (styles.css .tut-ring).
   ring.style.transform = 'translate3d(' + Math.round(r.left - pad) + 'px, ' + Math.round(r.top - pad) + 'px, 0)';
   ring.style.width = Math.round(r.width + pad * 2) + 'px';
   ring.style.height = Math.round(r.height + pad * 2) + 'px';
 }
 
-// V146 (6A): the card goes to an end. A card is drawn afresh with every step,
-// so it can't simply glide: when its end CHANGES (or it first appears) it
-// slides in from that edge; otherwise it stays put and tutAfterRender fades
-// in the new step's words. _tut.cardEnd outlives the redraw that replaces it.
-function _tutCardAt(card, end) {
-  card.classList.toggle('tut-card-top', end === 'top');
-  card.classList.toggle('tut-card-bottom', end === 'bottom');
-  const was = _tut.cardEnd;
-  _tut.cardEnd = end;
-  if (was === end) return;
-  _tut.cardSlid = state.tourStep;
-  const off = end === 'top' ? -TUT_SLIDE_PX : TUT_SLIDE_PX;
-  _tutFadeIn(card, 'translateX(-50%) translateY(' + off + 'px)', 'translateX(-50%)', TUT_CARD_MS);
+// V209: the page moved by the tutorial. _tutScrolling is up until its scroll events have been
+// heard (they come a frame later), so they aren't taken for the reader's own.
+function _tutQuiet(ms) { _tutScrolling++; setTimeout(() => { _tutScrolling = Math.max(0, _tutScrolling - 1); }, ms); }
+function _tutScrollBy(dy) { _tutQuiet(80); window.scrollBy(0, dy); }
+function _tutScrollTop() { _tutQuiet(80); try { window.scrollTo(0, 0); } catch (e) {} }
+// The page glides in step with the box: the same time, slowing the same way. The browser's own
+// smooth scroll keeps a time of its own, and the box used to arrive first and then jump.
+function _tutEase(p) {
+  if (p <= 0 || p >= 1) return p <= 0 ? 0 : 1;
+  const [x1, y1, x2, y2] = TUT_EASE;
+  const at = (a, b, k) => 3 * a * k * (1 - k) * (1 - k) + 3 * b * k * k * (1 - k) + k * k * k;
+  let lo = 0, hi = 1, k = p;
+  for (let i = 0; i < 18; i++) { k = (lo + hi) / 2; if (at(x1, x2, k) < p) lo = k; else hi = k; }
+  return at(y1, y2, k);
+}
+function _tutGlide(dy) {
+  const from = window.scrollY || 0, step = state.tourStep, mine = _tut;
+  if (typeof requestAnimationFrame !== 'function') { _tutScrollBy(dy); return; }
+  _tutScrolling++;
+  let t0 = null;
+  const end = () => {
+    setTimeout(() => {
+      _tutScrolling = Math.max(0, _tutScrolling - 1);
+      if (_tut === mine && state.tourOpen && state.tourStep === step) tutPlace(true, true);
+    }, 60);
+  };
+  const go = (t) => {
+    if (_tut !== mine || !state.tourOpen || state.tourStep !== step) { end(); return; }
+    if (t0 === null) t0 = t;
+    const p = Math.min(1, (t - t0) / TUT_GLIDE_MS);
+    window.scrollTo(0, from + dy * _tutEase(p));
+    if (p < 1) requestAnimationFrame(go); else end();
+  };
+  requestAnimationFrame(go);
+}
+
+// V209: the card goes to a spot. It is the same element from step to step, so when its spot or
+// its height changes it glides there from where it was (_tut.cardFrom, noted before its words
+// changed); otherwise it doesn't stir. The first card slides up into place.
+function _tutCardAt(card, spot, snap) {
+  const first = !_tut.spot, from = _tut.cardFrom || card.getBoundingClientRect();
+  _tut.cardFrom = null;
+  _tut.spot = Object.assign({}, spot, { dy: 0 });
+  card.classList.toggle('tut-card-side', spot.end === 'side');
+  card.style.left = spot.end === 'side' ? spot.left + 'px' : '';
+  card.classList.toggle('tut-card-top', spot.end === 'top');
+  card.classList.toggle('tut-card-bottom', spot.end === 'bottom');
+  card.classList.toggle('tut-card-l', spot.side === 'l');
+  card.classList.toggle('tut-card-r', spot.side === 'r');
+  if (_tutReducedMotion()) return;
+  if (first) { _tutFadeIn(card, 'translateY(' + TUT_GAP * 2 + 'px)', 'none', TUT_CARD_MS); return; }
+  if (snap) return;
+  card.style.transition = 'none';
+  card.style.transform = 'none';
+  card.style.height = '';
+  const to = card.getBoundingClientRect();
+  const dx = from.left - to.left, dy = spot.end === 'top' ? from.top - to.top : from.bottom - to.bottom, dh = from.height - to.height;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(dh) < 1) return;
+  card.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+  if (Math.abs(dh) >= 1) card.style.height = from.height + 'px';
+  void card.offsetHeight;
+  const ease = TUT_CARD_MS + 'ms cubic-bezier(' + TUT_EASE.join(', ') + ')';
+  card.style.transition = 'transform ' + ease + ', height ' + ease;
+  card.style.transform = 'none';
+  if (Math.abs(dh) >= 1) {
+    card.style.height = to.height + 'px';
+    const at = _tut.moved = (_tut.moved || 0) + 1, mine = _tut;
+    setTimeout(() => { if (_tut === mine && _tut.moved === at) { card.style.transition = 'none'; card.style.height = ''; } }, TUT_CARD_MS + 40);
+  }
 }
 
 // One element fades (and slides) in. The skill's iOS rule for a node just
@@ -1729,28 +2043,30 @@ function tutAfterRender() {
   if (!_tut.free && s && s.when && !_tutTarget(s)) { state.tourStep += 1; render(); return; }
   const screen = _tut.st.view;
   const newScreen = !!(_tut.screen && _tut.screen !== screen);
-  if (newScreen) { try { window.scrollTo(0, 0); } catch (e) {} }
+  if (newScreen) {
+    const root = document.getElementById('tut-practice');
+    if (root && root.style) root.style.paddingBottom = '';
+    _tutScrollTop();
+  }
   _tut.screen = screen;
+  _tutMark();   // V209: where Back comes to
   const box = document.getElementById('tut-cert-box');
   if (box && _tut.certNodes && _tut.certNodes.parentNode !== box) { box.innerHTML = ''; box.appendChild(_tut.certNodes); }
   const grid = document.getElementById('quick-grid');
-  if (grid && typeof attachHoldGesture === 'function' && (_tut.free || (s && s.hold))) {
+  if (grid && typeof attachHoldGesture === 'function' && (_tut.free || (s && s.hold)) && !grid._tutHeld) {
+    grid._tutHeld = true;   // V209: the same buttons may stay on the page for the next step
     try { attachHoldGesture(grid, QUICK_PICK_LONGPRESS_MS, _tutHold); } catch (e) {}
   }
   const first = !document.getElementById('tut-ring');
-  try { tutPlace(first); } catch (e) { console.error('Tutorial box not placed (non-fatal).', e); }
-  // V146 (6A): a new screen fades up under the box; a new step's words fade in
-  // when the card stayed at its end (a card that moved has already slid in).
-  // A log's pause repaints the same step — nothing moves for that.
-  if (!_tut.free) {
-    if (newScreen) _tutFadeIn(document.getElementById('tut-practice'), 'none', 'none', TUT_SCREEN_MS);
-    if (_tut.shownStep !== state.tourStep) {
-      if (_tut.shownStep != null && _tut.cardSlid !== state.tourStep) {
-        const card = document.getElementById('tut-card');
-        _tutFadeIn(card && card.querySelector('.tut-text'), 'translateY(4px)', 'none', TUT_TEXT_MS);
-      }
-      _tut.shownStep = state.tourStep;
+  try { tutPlace(first, false, newScreen); } catch (e) { console.error('Tutorial box not placed (non-fatal).', e); }
+  // A new step's words fade in where they are. A log's pause repaints the same step: nothing
+  // moves for that.
+  if (!_tut.free && _tut.shownStep !== state.tourStep) {
+    if (_tut.shownStep != null) {
+      const card = document.getElementById('tut-card');
+      _tutFadeIn(card && card.querySelector('.tut-text'), 'none', 'none', TUT_TEXT_MS);
     }
+    _tut.shownStep = state.tourStep;
   }
   if (first) {
     const ring = document.getElementById('tut-ring');

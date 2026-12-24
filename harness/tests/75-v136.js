@@ -221,7 +221,7 @@ module.exports = async function () {
         const s = app.run('(() => { const s = _tutSteps()[state.tourStep]; return { key: s.key, target: s.target, when: !!s.when }; })()');
         const shown = html(app);
         if (s.target && !s.when && !inMarkup(shown, s.target)) missing.push(s.key + ' ' + s.target);
-        t.includes(shown, `Step ${app.run('state.tourStep') + 1} of ${COUNTS[id]}`, `${id} ${s.key}: says which step`);
+        t.includes(shown, `>${app.run('state.tourStep') + 1} of ${COUNTS[id]}`, `${id} ${s.key}: says which step`);
         if (s.key === 'done') {
           const last = id === 'sync';
           t.includes(shown, last ? '<button class="btn-primary tut-go" data-action="tut-quit">Finish</button>' : 'data-action="tut-next-tutorial">Next tutorial</button>',

@@ -1015,6 +1015,7 @@ registerActions({
   // practice screen (only the highlighted control counts).
   'tut-next': () => tourNext(),
   'tut-skip': () => tourSkip(),
+  'tut-back': () => tourBack(),   // V209 (3A)
   'tut-quit': () => closeTour(),
   'tut-tap': (arg, el, e) => tutTap(arg, el, e),
   'tut-free': () => tutFree(),   // V134.1 (4A): free practice after the last step

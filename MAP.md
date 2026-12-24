@@ -1,4 +1,4 @@
-# PATGo — Code Map (V208)
+# PATGo — Code Map (V209)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -915,7 +915,7 @@ tester & calibration / app preferences.
 **Coupling:** applies sections through the same validators as backup restore.
 File-kind guard rejects a backup imported as a setup and vice versa.
 
-### tour.js (~1650 ln) — the tutorials: the practice job, the Settings tutorials, your jobs & the cloud, Show me how — V134, V134.1, V135, V136, V137, V138
+### tour.js (~2150 ln) — the tutorials: the practice job, the Settings tutorials, your jobs & the cloud, Show me how — V134, V134.1, V135, V136, V137, V138
 `TUTORIALS` (V135 — the list: `practice` + five Settings ones, each with its own
 steps array; `_tutSteps()` / `_tutDef()` = the open one's), `TUT_STEPS` (the practice
 job's 21), the practice state (`TUT_FRESH` = a new phone's state taken at
@@ -952,6 +952,18 @@ the walk steps (`TUT_WALK_KEYS` — step keys `group` / `page`) and `openTutoria
 runs them first so the practice starts on the page; a step's `fromPage` text
 replaces its own (`_tutStepText`) — the six done steps. ⚠ A new walk step in a
 page tutorial must use one of those keys, or it shows from the page too (77a).
+V209: render-core.js's tour branch calls `tutPaint(app)`: the first paint is whole, after that
+only `#tut-practice`'s contents (when they differ) and the card's words change; the card and the
+box are never rebuilt. `_tutGhost` = the old screen fading off the new one, AFTER it in the page.
+`_tutBody` puts the practice's own layout classes on `<body>` (session.js `applyEntryFill`, office.js's
+three) before the paint. `_tutBeside` / `tutCardSpot` / `tutCardEnd` choose where the card goes, and
+keep it where it is while that is clear. `tourBack` puts back the copy of the practice taken as each
+step was shown (`_tutMark`, `_tut.trail`). The office menu round the practice: office.js
+`officeInsideHTML` (drawn from the practice) in `officeShellHTML` (drawn from this device, `_tutShell`);
+officeOrgs() answers under a tutorial only while `_tut.framing`. A step's `wide` = its target when
+Settings has its groups down the side. `tutorialMay(d)` = is it offered (simple.js, office.js).
+⚠ A page move by the tutorial goes through `_tutScrollBy` / `_tutScrollTop` / `_tutGlide`, or its scroll
+event is taken for the reader's own. ⚠ TUT_GLIDE_MS and TUT_EASE are in styles.css `.tut-ring` too.
 Transient, never persisted.
 **Touch to:** change a step, its words or its target; how the box moves.
 **Coupling:** ⚠ draws the REAL `renderSessions` / `renderEntry` /

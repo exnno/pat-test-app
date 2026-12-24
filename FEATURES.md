@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Tutorials, smooth and in the layout you use (V209)
+Round R114 (24 Dec, Peter — 1A 2A 3A 4A 5A 6A, "We really need to make sure these look good and professional"). The nine tutorials there already; the new ones are V210.
+- **Movement:** the card stays on the page and only its words change; it moves or grows only when it must, and glides. A new screen crosses over from the old one. The box, the card and the page keep the same time. A soft breathing ring means tap here; the box alone means look here. Reduce Motion: nothing moves.
+- **Layout:** the testing screen, Overview and New job as V196 / V201 draw them on that device, by the same switch; the side menu (or the bar) and side-by-side Settings for whoever runs a business. With room beside a narrow page the card stands there and doesn't move. "Your Jobs list" and "Jobs in the cloud" show the list a phone or an engineer has.
+- **Back:** on every step but the first; what the step did is undone. A practice photo isn't brought back.
+- **Offered:** only for pages the person has: not one their business hides from its engineers, nor the testing ones for somebody who only does office work.
+- **Words:** Delete says Recently Deleted keeps jobs 30 days; the Testing tab's name; example jobs newest first.
+
 ## Lifetime stats that follow the account (V208)
 Peter, 24 Dec — R113: 1A 2A 3A 4A ("leave it as an easter egg you can tap") 5A 6B ("just things tested on your account not airdropped in").
 - **The line under Settings**, signed in: everything you've tested on any device, for any business, after you leave it too. Nobody else sees it. No signal: the last figures plus what this device has logged since. Signed out: this device's own, as before.

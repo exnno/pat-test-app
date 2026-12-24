@@ -50,7 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
-### Next after V208
+### Next after V209
+V209 = The tutorials, smooth and in the device's own layout (R114). No SQL. Harness 156, M4254–M4281. **Next: V210, the seven new tutorials (R114 4A): Today and the menu · Plan a job and give it out · Retests · Certificates, combined ones too · People and History · Rules and shared lists · Jobs for you and the business's testers.** Offered by `tutorialMay`, and by Show me how on the page itself (6A).
+
+### V209 residuals (known, accepted)
+- "Your Jobs list" and "Jobs in the cloud" show the phone's list to somebody who runs a business on a computer; V210's "Today and the menu" covers their Jobs table.
+- 320 px with Larger text: the sample certificate's top is under the card, and a control taller than the space left is partly covered.
+- On a tablet or a computer, a screen whose layout differs from the last one changes at once, without the cross-over.
+- Not seen on a real iPhone or iPad, or in Safari.
+
+### After V208
 V208 = Lifetime stats per account (R113). supabase/v208-lifetime.sql. Harness 155, M4220–M4253. **Next: V209, the tutorials (made smooth; new ones for new features and computer / tablet), its own round.** PATGuard import is delayed until Peter has a PATGuard file; it must set `imp` on its items.
 
 ### V208 residuals (known, accepted)

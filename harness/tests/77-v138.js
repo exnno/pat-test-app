@@ -134,7 +134,7 @@ module.exports = async function () {
       t.deepEq(app.run("_tutSteps().filter(s => s.key === 'group' || s.key === 'page').length"), 0, `${id}: no walk step anywhere`);
       t.eq(app.run('_tutSteps().length'), FROM_PAGE[id], `${id}: ${FROM_PAGE[id]} steps (${FULL[id]} from Tutorials)`);
       const shown = html(app);
-      t.includes(shown, `Step 1 of ${FROM_PAGE[id]}`, `${id}: the card counts from here`);
+      t.includes(shown, `>1 of ${FROM_PAGE[id]}`, `${id}: the card counts from here`);
       t.excludes(shown, 'This is Settings.', `${id}: the card doesn't say "This is Settings"`);
       const first = app.run('_tutSteps()[0].target');
       t.ok(first && inMarkup(shown, first), `${id}: the first box's control is on the drawn page (${first})`);
@@ -151,7 +151,7 @@ module.exports = async function () {
       t.eq(key(walked), 'group', `${id} from Tutorials: still starts on its Settings group`);
       t.eq(walked.run('_tut.st.view'), 'settings', `${id} from Tutorials: …on the Settings list`);
       t.eq(walked.run('_tutSteps().length'), FULL[id], `${id} from Tutorials: all ${FULL[id]} steps`);
-      t.includes(html(walked), `Step 1 of ${FULL[id]}`, `${id} from Tutorials: the card counts all of them`);
+      t.includes(html(walked), `>1 of ${FULL[id]}`, `${id} from Tutorials: the card counts all of them`);
       let walkSteps = 0;
       while (['group', 'page'].includes(key(walked)) && walkSteps++ < 5) stepOn(walked);
       // From its page: the same place, the same next step.
@@ -215,7 +215,7 @@ module.exports = async function () {
         const s = app.run('(() => { const s = _tutSteps()[state.tourStep]; return { key: s.key, target: s.target, when: !!s.when }; })()');
         const shown = html(app);
         if (s.target && !s.when && !inMarkup(shown, s.target)) missing.push(s.key + ' ' + s.target);
-        if (!shown.includes(`Step ${app.run('state.tourStep') + 1} of ${FROM_PAGE[id]}`)) missing.push(s.key + ' count');
+        if (!shown.includes(`>${app.run('state.tourStep') + 1} of ${FROM_PAGE[id]}`)) missing.push(s.key + ' count');
         if (s.key === 'done') { seenDone = true; app.fn('closeTour')(); break; }
         stepOn(app);
       }

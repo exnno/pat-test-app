@@ -469,39 +469,12 @@ module.exports = async function () {
     t.eq(copy.result, 'pass', 'copying a pass…');
     t.eq(copy.notes, '', '…still starts with blank notes');
 
-    // ---- 6A: the card slides to a new end; same end, it stays; reduced motion, nothing moves.
-    const tut = boot({});
-    tut.fn('openPractice')('sessions');
-    const card = tut.doc.createElement('div');
-    tut.run('_tut.cardEnd = "bottom"');
-    tut.sandbox.__card = card;
-    tut.run('_tutCardAt(__card, "top")');
-    t.ok(card.classList.contains('tut-card-top') && !card.classList.contains('tut-card-bottom'), 'the card goes to the top');
-    t.eq(card.style.opacity, '0', 'a new end: it starts hidden…');
-    t.includes(card.style.transform, 'translateY(-' + tut.run('TUT_SLIDE_PX') + 'px)', '…just above its place (sliding down from the top)');
-    await tick(30);
-    t.eq(card.style.opacity, '1', '…then fades in');
-    t.eq(card.style.transform, 'translateX(-50%)', '…and slides into place');
-    t.includes(card.style.transition, 'opacity ' + tut.run('TUT_CARD_MS') + 'ms', '…over TUT_CARD_MS');
-    t.eq(tut.run('_tut.cardSlid'), tut.run('state.tourStep'), 'the step knows its card slid (its words don’t fade twice)');
-    card.style.transition = 'ZZSTILL';
-    tut.run('_tutCardAt(__card, "top")');
-    t.eq(card.style.transition, 'ZZSTILL', 'the same end again: the card stays put');
-    const calm = boot({ matchMedia: { '(prefers-reduced-motion: reduce)': true } });
-    calm.fn('openPractice')('sessions');
-    const card2 = calm.doc.createElement('div');
-    calm.sandbox.__card = card2;
-    calm.run('_tut.cardEnd = "bottom"; _tutCardAt(__card, "top")');
-    t.ok(card2.classList.contains('tut-card-top'), 'reduced motion: the card still goes to its end');
-    t.eq(card2.style.opacity || '', '', '…but nothing fades or slides');
+    // ---- 6A: V146's motion was remade in V209 (one card that stays on the page → 156).
     const tourSrc = read('tour.js');
     t.includes(tourSrc, "ring.style.transform = 'translate3d(' + Math.round(r.left - pad) + 'px, ' + Math.round(r.top - pad) + 'px, 0)';", 'the box is placed by transform');
     t.excludes(tourSrc, 'ring.style.top =', '…never by top/left (the whole dimmed screen redrew every frame)');
-    t.includes(tourSrc, "if (newScreen) _tutFadeIn(document.getElementById('tut-practice'), 'none', 'none', TUT_SCREEN_MS);", 'a new screen fades up');
-    t.includes(tourSrc, "if (_tut.shownStep != null && _tut.cardSlid !== state.tourStep) {", 'a step’s words fade in when its card stayed put');
     t.includes(tourSrc, 'void el.offsetHeight;', 'fades start from a drawn first frame (the skill’s iOS rule)');
-    const css = read('styles.css');
-    t.includes(css, '  will-change: transform;\n  transition: transform 350ms', 'the box is its own layer');
+    t.includes(read('styles.css'), '  will-change: transform;\n  transition: transform 420ms', 'the box is its own layer');
 
     // ---- release: V146's checks retired at V147 → 86e.
   });
