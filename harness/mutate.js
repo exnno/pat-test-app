@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V202';",   // V202: re-aimed.
+    from: "const APP_VERSION = 'V203';",   // V203: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V200</strong> &middot; December 2026</p>',   // V202: re-aimed.
+    from: '        <p><strong>V201</strong> &middot; December 2026</p>',   // V203: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 149g)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
 
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>History: who changed what.</strong>",   // V202: re-aimed.
+    from: "<li><strong>Shared testers.</strong>",   // V203: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (149g)",
+    why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V202';",   // V202: re-aimed.
+    from: "const WELCOME_VERSION = 'V203';",   // V203: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (149g)",
+    why:  "What's new is rolled on a feature release (150h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "in the Business tab, and on each job.</li>",   // V202: re-aimed.
+    from: "which prints on certificates.</li>",   // V203: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (149g)",
+    why:  "one line (150h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Jobs that don&rsquo;t need a certificate.",   // V197: re-aimed
+    from: "Shared testers. A business can keep one list",   // V203: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "These jobs say No certificate needed",   // V202: re-aimed.
+    from: "A computer now opens on Today",   // V203: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "A computer now opens on Today",   // V202: re-aimed.
+    from: "It is kept for 7 years and nobody can change it",   // V203: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v202';",   // V202: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v203';",   // V203: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (149g)",
+    why:  "a release needs its cache bump or phones never get it (150h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -13215,8 +13215,8 @@ const MUTATIONS = [
   {
     name: "M1866 (V156) the Your devices page has no route",
     file: "render-core.js",
-    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules') {",   // V179: re-aimed.
-    to:   " || v === 'cloudBusiness' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules') {",
+    from: " || v === 'cloudBusiness' || v === 'cloudDevices' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules' || v === 'businessTesters') {",   // V203: re-aimed.
+    to:   " || v === 'cloudBusiness' || v === 'businessKit' || v === 'businessWords' || v === 'businessRules' || v === 'businessTesters') {",
     why:  "3A: the page is painted, only once unlocked (95b)",
   },
   {
@@ -26619,8 +26619,8 @@ const MUTATIONS = [
   {
     name: "M3788 (V197) Start job asks for ever",
     file: "session.js",
-    from: "onConfirm: () => createSession(without, true),",
-    to:   "onConfirm: () => createSession(without),",
+    from: "onConfirm: () => createSession(without, true, cal),",
+    to:   "onConfirm: () => createSession(without, false, cal),",
     why:  "V197 — R103 (143e)",
   },
   {
@@ -28332,6 +28332,287 @@ const MUTATIONS = [
     from: "  './history.js',        // V202\n",
     to:   "",
     why:  "R108 (149g)",
+  },
+  // ---- V203 (R109): a business's testers. Group 150 + M4033 on. The SQL's own were broken in a real Postgres. ----
+  {
+    name: "M4033 (V203) a new job doesn't name the business's tester",
+    file: "testers.js",
+    from: "  if (inst) { sess.instrumentId = inst.id; testerSnap(sess); }",
+    to:   "  if (false) { sess.instrumentId = inst.id; testerSnap(sess); }",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4034 (V203) the first taken, not the last",
+    file: "testers.js",
+    from: "(Date.parse(b.ha) || 0) - (Date.parse(a.ha) || 0)",
+    to:   "(Date.parse(a.ha) || 0) - (Date.parse(b.ha) || 0)",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4035 (V203) a job keeps no copy",
+    file: "testers.js",
+    from: "sess.instrumentSnapshot = instrumentSnapshotOf(inst);\n  return sess;",
+    to:   "{}\n  return sess;",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4036 (V203) an open job prints the old calibration",
+    file: "instruments.js",
+    from: "    if (shared) return shared;\n",
+    to:   "",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4037 (V203) somebody else's tester is mine",
+    file: "testers.js",
+    from: "testersOf(org).filter(r => r.h === rec.u).sort(",
+    to:   "testersOf(org).filter(r => r.h).sort(",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4038 (V203) the business's aren't offered first",
+    file: "testers.js",
+    from: "rows.slice().sort((a, b) => mine(a) - mine(b))",
+    to:   "rows.slice()",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4039 (V203) one the business has a copy of is offered twice",
+    file: "instruments.js",
+    from: "!shared || i.id === cur || !testerCovers(i.id, shared.org)",
+    to:   "true",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4040 (V203) a business's tester reads as removed",
+    file: "instruments.js",
+    from: " && !(typeof testerFind === 'function' && testerFind(current))) {",
+    to:   ") {",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4041 (V203) a tester changed in Job settings leaves no copy",
+    file: "session.js",
+    from: "    if (typeof testerSnap === 'function') testerSnap(sess);   // V203: a business's leaves its copy\n",
+    to:   "",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4042 (V203) the example job names one",
+    file: "testers.js",
+    from: "!sess || sess[DEMO_SESSION_FLAG] || ",
+    to:   "!sess || ",
+    why:  "R109 (150a)",
+  },
+  {
+    name: "M4043 (V203) no signal: tried and lost",
+    file: "testers.js",
+    from: "  if (_bizOffline()) { showToast('Saved. It’s sent when there’s a signal.'); return Promise.resolve(true); }\n",
+    to:   "",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4044 (V203) what was said isn't laid over",
+    file: "testers.js",
+    from: "    if (!q) return r;\n",
+    to:   "    return r;\n",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4045 (V203) sent as if just now",
+    file: "testers.js",
+    from: "ago: Math.max(0, Math.round((Date.now() - x.at) / 1000))",
+    to:   "ago: 0",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4046 (V203) somebody took it since: not said",
+    file: "testers.js",
+    from: "if (d.changed === true && row && row.h && row.h !== uid)",
+    to:   "if (false)",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4047 (V203) no answer: let go",
+    file: "testers.js",
+    from: "if (!code || code === 'signed_out') {",
+    to:   "if (code === 'signed_out') {",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4048 (V203) an ended plan: let go",
+    file: "testers.js",
+    from: "        if (code === 'plan') { skip.add(x.id + x.at); return step(); }   // that business's waits; the others go\n",
+    to:   "",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4049 (V203) the Office can take one",
+    file: "testers.js",
+    from: "if (!r || !_testerTests(org)) return",
+    to:   "if (!r) return",
+    why:  "R109 (150b)",
+  },
+  {
+    name: "M4050 (V203) an engineer hears of everyone's",
+    file: "testers.js",
+    from: "if ((!boss && !mine) || !st",
+    to:   "if (!st",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4051 (V203) whoever runs it isn't told",
+    file: "testers.js",
+    from: "const boss = testersMayManage(b.id), mine",
+    to:   "const boss = false, mine",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4052 (V203) the old copy is warned about as well",
+    file: "instruments.js",
+    from: "    if (typeof testerCovers === 'function' && testerCovers(inst.id)) return;   // V203: the business has it on its list, warned about below\n",
+    to:   "",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4053 (V203) not asked as a job starts",
+    file: "testers.js",
+    from: "if (!st || st.status !== 'overdue') return null;",
+    to:   "return null;",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4054 (V203) asked when only due soon",
+    file: "testers.js",
+    from: "if (!st || st.status !== 'overdue') return null;",
+    to:   "if (!st || st.status === 'ok') return null;",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4055 (V203) asked for ever",
+    file: "session.js",
+    from: "onConfirm: () => createSession(without, other, true) });",
+    to:   "onConfirm: () => createSession(without, other) });",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4056 (V203) a sole trader is asked",
+    file: "testers.js",
+    from: "if (!id || !testersOn(id)) return null;",
+    to:   "if (!id) return null;",
+    why:  "R109 (150c)",
+  },
+  {
+    name: "M4057 (V203) an engineer can open one to change",
+    file: "testers.js",
+    from: "if (!testersMayManage(org) || _testerForm || (id && !r)) return;",
+    to:   "if (_testerForm || (id && !r)) return;",
+    why:  "R109 (150d)",
+  },
+  {
+    name: "M4058 (V203) a tester's name isn't escaped",
+    file: "testers.js",
+    from: "<span class=\"instrument-head-name\">${escapeHTML(instrumentDisplayName(inst))}${mine",
+    to:   "<span class=\"instrument-head-name\">${instrumentDisplayName(inst)}${mine",
+    why:  "R109 (150d)",
+  },
+  {
+    name: "M4059 (V203) who has it goes with every save",
+    file: "testers.js",
+    from: "if (h !== me.was) d.h = h;",
+    to:   "d.h = h;",
+    why:  "R109 (150e)",
+  },
+  {
+    name: "M4060 (V203) somebody else's change isn't said",
+    file: "testers.js",
+    from: "if (r.changed === true) { me.close();",
+    to:   "if (false) { me.close();",
+    why:  "R109 (150e)",
+  },
+  {
+    name: "M4061 (V203) due before it was done is sent",
+    file: "testers.js",
+    from: "if (d.cd && d.du && d.du < d.cd)",
+    to:   "if (false)",
+    why:  "R109 (150e)",
+  },
+  {
+    name: "M4062 (V203) a Team leader chooses from people's own",
+    file: "testers.js",
+    from: "if (!b || b.role !== 'owner' || !set",
+    to:   "if (!b || !set",
+    why:  "R109 (150e)",
+  },
+  {
+    name: "M4063 (V203) a blank serial number is a key",
+    file: "instruments.js",
+    from: "  }, serial ? { serial } : {});",
+    to:   "  }, { serial });",
+    why:  "R109 (150f)",
+  },
+  {
+    name: "M4064 (V203) a serial number can't be emptied",
+    file: "instruments.js",
+    from: "if (sn) inst.serial = sn; else delete inst.serial;",
+    to:   "if (sn) inst.serial = sn;",
+    why:  "R109 (150f)",
+  },
+  {
+    name: "M4065 (V203) another tester keeps the old one's number",
+    file: "instruments.js",
+    from: "    if (inst.make !== incoming.make || inst.model !== incoming.model) delete inst.serial;   // V203: another tester, not that one's number\n",
+    to:   "",
+    why:  "R109 (150f)",
+  },
+  {
+    name: "M4066 (V203) a synced serial number is lost",
+    file: "sync.js",
+    from: "sn ? { serial: sn } : {}",
+    to:   "{}",
+    why:  "R109 (150f)",
+  },
+  {
+    name: "M4067 (V203) left the business: its testers stay",
+    file: "testers.js",
+    from: "const rows = rec.rows.filter(r => mine.has(r.o)), q",
+    to:   "const rows = rec.rows, q",
+    why:  "R109 (150g)",
+  },
+  {
+    name: "M4068 (V203) another account's are used",
+    file: "testers.js",
+    from: "  return rec.u && rec.u === businessLoad().u ? rec : null;\n}\nfunction _testersBiz",
+    to:   "  return rec;\n}\nfunction _testersBiz",
+    why:  "R109 (150g)",
+  },
+  {
+    name: "M4069 (V203) no business.js: a job can't start",
+    file: "testers.js",
+    from: "  if (!_testersMine()) return null;   // business.js is optional: nothing of it is asked for first\n",
+    to:   "",
+    why:  "R109 (150g)",
+  },
+  {
+    name: "M4070 (V203) the certificate leaves the serial number out",
+    file: "report.js",
+    from: "    if (reportInstrument.serial) detailPairs.push(['Tester serial no.', reportInstrument.serial]);   // V203 (4A): only when filled in\n",
+    to:   "",
+    why:  "R109 (150f)",
+  },
+  {
+    name: "M4071 (V203) a subcontractor's own are shown to the Owner",
+    file: "supabase/v203-testers.sql",
+    from: "m.is_default and m.role <> 'office'",
+    to:   "m.role <> 'office'",
+    why:  "R109 (150h)",
+  },
+  {
+    name: "M4072 (V203) testers.js isn't kept for no signal",
+    file: "sw.js",
+    from: "  './testers.js',        // V203\n",
+    to:   "",
+    why:  "R109 (150h)",
   },
 ];
 
