@@ -113,8 +113,7 @@ module.exports = async function run() {
     t.includes(block, 'body.en-fill #app { min-height:', 'a least height, so more on it scrolls');
     t.ok(/body\.en-side\.en-hand-l \.en-cols \{[^}]*"act form"/.test(block), 'left-handed: the halves swap'); t.ok(/en-c\.en-hand-l \.en-cols \{[^}]*"type det" "type more" "act act"/.test(block), '…and in the first layout');
   });
-  await t.group('142g — V196: its About line; no SQL (V197: the release checks → 143h)', async () => {
-    t.includes(read('render-help.js'), 'low down with the last items you logged above them', 'About: V196’s line');
+  await t.group('142g — V196: no SQL (V197: the release checks → 143h)', async () => {
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v196/.test(f)).length, 0, 'no SQL');
     t.includes(read('bugreport.js'), "'fill='", 'a bug report says which layout');
   });

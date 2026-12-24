@@ -272,7 +272,7 @@ module.exports = async function () {
     stepTo(app, 'list');
     shown = html(app);
     // V164 (2A): the practice cloud holds the phone's three too, marked On this phone.
-    t.includes(shown, '8 jobs in the cloud', 'cloud: Show them reads the eight sample jobs (five only in the cloud)');
+    t.includes(shown, '<p class="cloud-count">8 jobs</p>', 'cloud: Show them reads the eight sample jobs (five only in the cloud)');
     t.eq((shown.match(/On this phone<\/span>/g) || []).length, 3, '…the phone\u2019s three marked On this phone');
     t.includes(shown, 'Certificate PAT-', '…with their certificate numbers');
     t.ok(inMarkup(shown, '.cloud-storage-link'), 'cloud: Cloud Storage is there for its step');

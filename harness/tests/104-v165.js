@@ -190,11 +190,11 @@ module.exports = async function () {
     srv.sessions = srv.sessions.filter(s => s.user_id !== ED || s.org_id !== BIG);   // Eddie never was; Lee left
     const app = phone(srv);
     await openCloud(app);
-    t.excludes(html(app), 'id="cloud-scope"', 'before the businesses are read: no picker (one member)');
+    t.excludes(app.fn('cloudFilterHTML')(), 'Whose jobs', 'before the businesses are read: no picker (one member)');
     await sync(app);
     t.notOk(/Couldn/.test((app.state().sync && app.state().sync.message) || ''), 'set-up: the sync run went through');
     app.run('render()');
-    t.includes(html(app), 'id="cloud-scope"', 'after: the picker is offered');
+    t.includes(app.fn('cloudFilterHTML')(), 'Whose jobs', 'after: the picker is offered');
     await openBig(app);
     const h = html(app);
     t.includes(h, 'ZZ Leaver Site', 'the leaver’s job is listed');

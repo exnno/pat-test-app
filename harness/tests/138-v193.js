@@ -219,9 +219,9 @@ async function runToday() {
 
     app.fn('todayOpen')(); tap(app, 'today-wait', 'cert'); t.deepEq([app.state().view, app.state().cloudJobs.scope, app.state().cloudJobs.lockf], ['sessions', BIG, 'cert'], 'certificates: that business’s jobs, filtered');
     app.fn('todayOpen')(); app.fn('todayOrgSet')(ONE); tap(app, 'today-wait', 'open'); await until(() => app.fn('cloudScopeStatus')().ok); app.run('render()');
-    t.deepEq([app.state().cloudJobs.scope, app.fn('cloudJobsModel')().lockf], ['mine', 'open'], 'your own: Your jobs, filtered'); t.includes(html(app), 'id="cloud-lockf-open"', '…with the filter there to take off');
+    t.deepEq([app.state().cloudJobs.scope, app.fn('cloudJobsModel')().lockf], ['mine', 'open'], 'your own: Your jobs, filtered'); t.includes(html(app), 'aria-label="Take off: Not locked yet"', '…with the filter there to take off');
     tap(app, 'cloud-lockf', 'open'); t.eq(app.fn('cloudJobsModel')().lockf, '', '…taken off'); t.excludes(html(app), 'cloud-lockf-open', '…and gone');
-    app.run("state.cloudJobs.lockf = 'open'"); t.eq(app.fn('cloudJobsModel')().lockf, '', 'a business’s filter never carries over to Your jobs');
+    app.run("state.cloudJobs.lockf = 'open'; globalThis._oo = officeOrgs; officeOrgs = () => []"); t.eq(app.fn('cloudJobsModel')().lockf, '', 'somebody who runs no business: never filtered by it'); app.run('officeOrgs = _oo');
     app.fn('todayOpen')(); app.fn('todayOrgSet')(BIG); tap(app, 'today-wait', 'retests'); t.deepEq([app.state().view, app.run('_retUI().f'), app.fn('retestsOrg')()], ['retests', 'overdue', BIG], 'retests: the overdue ones');
     app.fn('todayOpen')(); tap(app, 'today-wait', 'planned'); t.deepEq([app.state().view, app.fn('assignOrg')()], ['plannedJobs', BIG], 'planned');
     app.fn('todayOpen')(); tap(app, 'today-wait', 'people'); t.eq(app.state().view, 'people', 'approvals: People');

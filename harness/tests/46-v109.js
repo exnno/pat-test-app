@@ -322,7 +322,7 @@ function seedBig(app, sid, bytes, tag) {
 }
 
 // The cloud tab's top row, as drawn.
-const cloudHead = (app) => { const h = app.html(); const i = h.indexOf('<div class="cloud-head">'); return i < 0 ? '' : h.slice(i, h.indexOf('</div>', i)); };
+const cloudHead = (app) => { const h = app.html(); const i = h.indexOf('<div class="cloud-foot">'); return i < 0 ? '' : h.slice(i, h.indexOf('</div>', i)); };
 // Tap a RENDERED button: its data-action (and data-arg) are read from the markup
 // on screen, then the click goes through #app's delegated listener.
 function tapRendered(app, cls) {
@@ -359,15 +359,15 @@ module.exports = async function () {
     t.ok(app.state().cloudJobs.ok, 'the list was read');
     // V164 (2A): the job on this phone is listed, marked — and can't be ticked.
     t.includes(app.html(), 'On this phone', 'nothing is cloud-only (the one job is marked On this phone)');
-    t.excludes(cloudHead(app), 'cloud-select-toggle', '…so no Select');
+    t.excludes(app.fn('cloudFilterHTML')(), 'data-cf="select"', '…so no Select');
     t.includes(cloudHead(app), 'data-action="cs-open"', '…and Cloud Storage is still offered (phone jobs use cloud space too)');
     // A cloud-only job: the link sits left of Select.
     seed(app, 'ZZ46A1');
     tap(app, 'cloud-refresh');
     await until(() => app.state().cloudJobs.ok && !app.state().cloudJobs.loading && app.html().includes('ZZZZ46A1'));
     const head = cloudHead(app);
-    t.includes(head, 'cloud-select-toggle', 'Select is drawn');
-    t.ok(head.indexOf('data-action="cs-open"') > -1 && head.indexOf('data-action="cs-open"') < head.indexOf('cloud-select-toggle'), 'Cloud Storage comes before Select (left of it)');
+    t.ok(head, 'Cloud Storage is under the list (V199)');
+    t.includes(app.fn('cloudFilterHTML')(), 'data-cf="select"', 'Select is offered, in Filter');
     // Ticking jobs: the link goes, the selection bar is there.
     tap(app, 'cloud-select-toggle');
     t.ok(app.state().cloudJobs.selecting, 'selecting');

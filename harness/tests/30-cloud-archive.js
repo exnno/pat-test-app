@@ -462,7 +462,7 @@ module.exports = async function () {
     const app = await signedIn();
     app.run('state.view = "sessions"; render();');
     t.includes(app.html(), 'data-action="jobs-tab" data-arg="cloud"', 'signed in: an In the cloud tab');
-    t.includes(app.html(), 'On this phone', '…beside On this phone');
+    t.includes(app.html(), 'data-action="jobs-tab" data-arg="phone"', '…beside this phone’s (V199: Testing)');
     t.eq(listGets(app).length, 0, 'nothing is read until the tab is opened');
   });
 

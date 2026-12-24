@@ -519,21 +519,21 @@ const run = async function () {
   await t.group('112f — the office’s chips: Needs certificate, Not locked yet — a business’s view only (6B 8C)', async () => {
     const { app } = await ready();
     let h = html(app);
-    t.includes(h, 'id="cloud-lockf-cert" data-action="cloud-lockf" data-arg="cert"', 'Needs certificate');
-    t.includes(h, 'id="cloud-lockf-open" data-action="cloud-lockf" data-arg="open"', 'Not locked yet');
+    h = app.fn('cloudFilterHTML')(); t.includes(h, 'data-cf="lockf" data-arg="cert"', 'Needs certificate');
+    t.includes(h, 'data-cf="lockf" data-arg="open"', 'Not locked yet');
     const titles = () => app.fn('cloudJobsModel')().groups.flatMap(g => g.rows.map(r => r.id)).sort().join(',');
     K.tap(app, 'cloud-lockf', 'cert');
     t.eq(titles(), 'ZZC1,ZZC4,ZZC5', 'locked with no number, or corrected since (V167)');
-    t.includes(html(app), 'aria-pressed="true">Needs certificate', '…the chip on');
+    t.includes(html(app), 'aria-label="Take off: Needs certificate"', '…the tag on');
     K.tap(app, 'cloud-lockf', 'open');
     t.ok(titles().split(',').includes('ZZC3') && !titles().split(',').includes('ZZC1'), 'Not locked yet: the open jobs only — one chip at a time');
     t.includes(html(app), 'id="cloud-lockf-note"', '…the note about a lock made with no signal');
     K.tap(app, 'cloud-lockf', 'open');
     t.ok(titles().split(',').includes('ZZC1') && titles().split(',').includes('ZZC3'), 'a second tap: off');
     K.tap(app, 'cloud-lockf', 'cert');
-    app.run("state.cloudJobs.scope = 'mine'; render();");
-    h = html(app);
-    t.excludes(h, 'cloud-lockf', 'Your jobs: neither chip');
+    app.run("officeOrgs = () => []; state.cloudJobs.scope = 'mine'; render();");
+    h = html(app) + app.fn('cloudFilterHTML')();
+    t.excludes(h, 'lockf', 'Your jobs, for somebody who runs no business: neither (V199)');
     t.eq(app.fn('cloudJobsModel')().lockf, '', '…and no filter in force there');
   });
 

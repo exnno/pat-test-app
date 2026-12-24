@@ -249,11 +249,11 @@ function tap(app, action, arg) {
 // The picker's change event, through the #app listener the browser uses
 // (dispatch.js handleDelegatedChange).
 function pick(app, value) {
-  const el = app.doc.createElement('select');
-  el.dataset.changeAction = 'cloud-scope';
-  el.value = value;
-  app.doc.getElementById('app').dispatchEvent({ type: 'change', target: el, defaultPrevented: false,
-    preventDefault() { this.defaultPrevented = true; }, stopPropagation() {} });
+  // V199: "Whose jobs" in the Filter sheet, through its own click listener.
+  tap(app, 'cloud-filter');
+  const on = app.run('_cloudFilter.sheet'), b = { dataset: { cf: 'scope', arg: value }, closest() { return b; } };
+  on.dispatchEvent({ type: 'click', target: b, defaultPrevented: false, preventDefault() {}, stopPropagation() {} });
+  app.fn('cloudFilterTap')('close', '');
 }
 async function openCloud(app) {
   app.run('state.view = "sessions"; render();');
@@ -265,7 +265,7 @@ async function openBig(app) {
   await until(() => { const b = app.state().cloudJobs.biz; return !!(b && b.org === BIG && !b.loading && (b.ok || b.error)); });
 }
 const html = (app) => app.doc.getElementById('app').innerHTML;
-const storageSnap = (app) => { const o = {}; for (let i = 0; i < app.storage.length; i++) { const k = app.storage.key(i); o[k] = app.storage.getItem(k); } return J(o); };
+const storageSnap = (app) => { const o = {}; for (let i = 0; i < app.storage.length; i++) { const k = app.storage.key(i); if (k !== 'pat:office') o[k] = app.storage.getItem(k); } return J(o); };   // V199: which list was last picked is remembered (145d)
 
 // The Big Co seed most groups use.
 function seedBig(srv) {
@@ -293,9 +293,10 @@ module.exports = async function () {
     t.deepEq(ch.map(c => c.id), [BIG], 'Big Co only — not Other Co (Engineer there), not One Ltd (a business of one)');
     t.eq(ch[0].label, 'Big Co', '…by its name');
     await openCloud(app);
-    t.includes(html(app), 'id="cloud-scope"', 'the picker is drawn');
-    t.includes(html(app), '>Big Co · everyone</option>', '…offering Big Co, everyone');
-    t.includes(html(app), '<option value="mine" selected>Your jobs</option>', '…starting on Your jobs');
+    const ask = (a) => a.fn('cloudFilterHTML')();
+    t.includes(ask(app), 'Whose jobs', 'the picker is in Filter (V199)');
+    t.includes(ask(app), `data-arg="${BIG}" aria-pressed="false">Big Co<`, '…offering Big Co');
+    t.includes(ask(app), 'data-arg="mine" aria-pressed="true">Your jobs<', '…starting on Your jobs');
     // A Team leader and Office may read the whole business too.
     for (const role of ['team_leader', 'office']) {
       const a = phone(cloud(), [{ id: BIG, name: 'Big Co', role, def: true, n: 3 }]);
@@ -305,10 +306,10 @@ module.exports = async function () {
     const solo = phone(cloud(), [{ id: ONE, name: 'One Ltd', role: 'owner', def: true, n: 1 }]);
     await openCloud(solo);
     t.ok(solo.state().cloudJobs.ok, 'solo: the tab reads Your jobs');
-    t.excludes(html(solo), 'id="cloud-scope"', 'solo: no picker');
+    t.excludes(ask(solo), 'Whose jobs', 'solo: no picker');
     const eng = phone(cloud(), [{ id: BIG, name: 'Big Co', role: 'engineer', def: true, n: 3 }]);
     await openCloud(eng);
-    t.excludes(html(eng), 'id="cloud-scope"', 'an Engineer: no picker');
+    t.excludes(ask(eng), 'Whose jobs', 'an Engineer: no picker');
     // Picked, then the role changes to Engineer: back to Your jobs at once.
     await openBig(app);
     t.eq(app.fn('cloudScope')(), BIG, 'Big Co picked');
@@ -331,7 +332,7 @@ module.exports = async function () {
     localJob(app, 'ZZO1', 'Acme Ltd — ZZ Olive Works');
     await openCloud(app);
     const h = html(app);
-    t.includes(h, '3 jobs in the cloud', 'her three: Big Co ×2 and One Ltd (Your jobs reads her own, every business)');
+    t.includes(h, '<p class="cloud-count"><b>Your jobs</b>, 3 jobs</p>', 'her three: Big Co ×2 and One Ltd (Your jobs reads her own, every business)');
     t.excludes(h, 'ZZ Eddie Works', 'nobody else’s jobs in Your jobs');
     const at = h.indexOf('data-arg="ZZO1"');
     t.ok(at > -1, 'the job on this phone is listed (2A)');
@@ -341,7 +342,7 @@ module.exports = async function () {
     t.includes(card, 'Acme Ltd', '…the client on its own line');
     t.includes(card, '10/11/2026', '…and the date (UK)');
     t.includes(h, 'November 2026 <span class="cloud-month-n">· 1 job</span>', 'months say how many');
-    t.includes(h, 'data-action="cloud-select-toggle"', 'Select: there are cloud-only jobs');
+    t.includes(app.fn('cloudFilterHTML')(), 'data-cf="select"', 'Select, in Filter (V199): there are cloud-only jobs');
     tap(app, 'cloud-select-toggle');
     tap(app, 'cloud-tap', 'ZZO1');
     t.deepEq(Object.keys(app.state().cloudJobs.selected), [], 'a job on this phone can’t be ticked');
@@ -495,17 +496,17 @@ module.exports = async function () {
     t.includes(h, 'ZZ Eddie Works', 'Big Co: Eddie’s jobs');
     t.includes(h, 'ZZ Leaver Site', '…the leaver’s');
     t.includes(h, 'ZZ Olive Works', '…and Olive’s own');
-    t.includes(h, '5 jobs in the cloud', 'five Big Co jobs');
-    t.includes(h, 'data-action="cloud-person" data-arg="" aria-pressed="true">Everyone', 'chips: Everyone on');
+    t.includes(html(app), '<b>Big Co</b>, 5 jobs</p>', 'five Big Co jobs');
+    h = app.fn('cloudFilterHTML')(); t.includes(h, 'data-cf="person" data-arg="" aria-pressed="true">Everyone', 'chips: Everyone on');
     t.includes(h, '>Eddie</button>', '…Eddie');
     t.includes(h, '>Lee Smith (left)</button>', '…the leaver');
     t.includes(h, '>Olive (you)</button>', '…and you');
-    t.excludes(h, 'data-action="cloud-select-toggle"', 'no Select in a business (look only)');
+    t.excludes(h, 'data-cf="select"', 'no Select in a business (look only)'); h = html(app);
     // V166 (2A): Cloud Storage in a business opens the BUSINESS's figures (105).
     t.includes(h, 'data-action="cs-open" data-arg="' + BIG + '"', 'Cloud Storage in a business is the business’s (V166 2A)');
     tap(app, 'cloud-person', ED);
     h = html(app);
-    t.includes(h, '2 jobs in the cloud', 'Eddie: his two');
+    t.includes(h, '<b>Big Co</b>, 2 jobs</p>', 'Eddie: his two');
     t.excludes(h, 'ZZ Olive Works', '…nobody else’s');
     tap(app, 'cloud-person', '');
     tap(app, 'cloud-fails');

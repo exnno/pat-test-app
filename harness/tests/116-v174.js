@@ -243,7 +243,7 @@ module.exports = async function () {
     let html = app.html();
     t.includes(html, 'id="drift-note"', 'the line shows');
     t.includes(html, '2 older jobs moved to the cloud to keep this phone light', 'how many');
-    t.includes(html, 'id="drift-note-cloud" data-action="jobs-tab" data-arg="cloud"', 'In the cloud');
+    t.includes(html, 'id="drift-note-cloud" data-action="jm-cloud-link">See them', 'to your own jobs there (V199)');
     t.includes(html, 'id="drift-group"', 'the group shows');
     t.includes(html, 'Last 30 days &mdash; in the cloud', 'its heading');
     const ia = html.indexOf('ZZGROUPA'), ib = html.indexOf('ZZGROUPB'), ik = html.indexOf('ZZGROUPKEEP');

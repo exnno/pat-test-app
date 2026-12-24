@@ -287,7 +287,6 @@ module.exports = async function () {
     app.run('cloudLookClose()');
 
     // Your own job held only in the cloud: through syncCloudDelete (this phone's bookkeeping too).
-    tap(app, 'cloud-scope', 'mine');
     K.pick(app, 'mine');
     await until(() => app.state().cloudJobs.ok);
     await lookAt(app, 'ZZO1');
