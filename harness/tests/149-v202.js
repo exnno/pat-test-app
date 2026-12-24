@@ -6,7 +6,7 @@
      149d  a job from a line; the days; long lists folded.
      149e  one job's own: from the open job and from Overview; a sole trader too; never an Engineer.
      149f  the SQL: in step, closed, every trigger lets the work through, nothing private copied.
-     149g  release V202.
+     149g  its files and About line (the release checks → 150h).
    ⚠ CANNOT PROVE: how it looks, or what the SQL does. Real Chrome, and a real Postgres 16 (57 checks each
    way, 21 broken copies), did. */
 'use strict';
@@ -107,18 +107,15 @@ module.exports = async function run() {
 
   await t.group('149f — the SQL', async () => {
     const sql = read('supabase/v202-history.sql'), a = sql.indexOf('-- ================================================================ V202\n'), z = '-- ================================================================ end V202\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
-    t.ok(a > 0 && block.length > 25000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v200-no-certificate.sql first', 'it says what it needs');
+    t.ok(a > 0 && block.length > 25000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V203: no longer the last section)'); t.includes(sql, 'Run supabase/v200-no-certificate.sql first', 'it says what it needs');
     const fns = block.split('create or replace function public.').slice(1).filter((f) => /^history_\w+\(\)\s*returns trigger/.test(f)); t.eq(fns.length, 11, 'eleven triggers'); for (const f of fns) t.ok(f.split('$$;')[0].includes('exception when others then\n    raise warning'), 'lets the work through: ' + f.split('(')[0]);
     for (const n of ['history_list', 'history_of']) { const f = block.split(`function public.${n}(`)[1].split('$$;')[0]; t.ok(f.indexOf('_history_gate(o)') > 0 && f.indexOf('_history_gate(o)') < f.indexOf('from public.history'), n + ' asks who it is first'); }
     t.includes(block, 'revoke all on public.history from anon, authenticated;', 'closed to the app'); t.includes(block, "interval '7 years'", 'seven years'); t.excludes(block, "'y', new.contact", 'no contact’s name or number is copied'); t.excludes(block, "'y', new.notes", '…nor a note about a place');
   });
 
-  await t.group('149g — release V202', async () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V202V202', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v202';", 'cache key pat-v202');
+  await t.group('149g — V202’s About line (V203: the release checks → 150h)', async () => {
     t.includes(read('sw.js'), "'./history.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="people.js"></script>\n  <script src="history.js"></script>', 'loaded after what it uses');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>History: who changed what.</strong>', '…this one'); t.includes(copy, 'in the Business tab, and on each job.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V202', 'V201', 'V200']), 'About: three versions'); t.includes(help, 'It is kept for 7 years and nobody can change it', 'V202’s line'); t.includes(help, 'A computer now opens on Today', 'V201’s'); t.includes(help, 'These jobs say No certificate needed', '…and V200’s, the oldest');
+    t.includes(read('render-help.js'), 'It is kept for 7 years and nobody can change it', 'V202’s line');
     t.excludes(read('styles.css').slice(read('styles.css').indexOf('@@ V202')), '.entry', 'nothing of it reaches the testing screen');
   });
 };

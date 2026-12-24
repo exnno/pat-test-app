@@ -108,8 +108,7 @@ module.exports = async function () {
     t.excludes(read('session.js'), 'certNeed:', 'a duplicate or a moved-out job starts as its place says');
   });
 
-  await t.group('146g — V200: its SQL and About line (V201: the release checks → 148e)', async () => {
-    t.includes(read('render-help.js'), 'Jobs that don&rsquo;t need a certificate.', 'V200’s line');
+  await t.group('146g — V200: its SQL (V201: the release checks → 148e; V203: its About line rolled off)', async () => {
     const sql = read('supabase/v200-no-certificate.sql'), a = sql.indexOf('-- ================================================================ V200\n'), z = '-- ================================================================ end V200\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
     t.ok(a > 0 && block.length > 9000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte (V202: no longer the last section)'); t.includes(sql, 'Run supabase/v198-people.sql first', 'it says what it needs');
     for (const f of ['_place_json', 'place_details', 'places_share', '_places_seed', '_place_fold', 'people_jobs', 'today_counts']) t.eq(block.split('create or replace function public.' + f + '(').length, 2, 're-made whole: ' + f);

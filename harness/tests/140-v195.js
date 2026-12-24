@@ -110,7 +110,7 @@ module.exports = async function () {
 
   await t.group('140e — Rules and setup: a tab for each thing, each showing only that', async () => {
     const app = await dev(1440, 900, TEAM, world([], TEAM)); app.run('unsavedChanges = () => false'); shared(app); tap(app, 'office-go', 'rules');   // the stand-in page has no boxes to compare
-    t.deepEq(tabs(app), ['rules', 'qp', 'fails', 'words', 'multi', 'cert', 'content', 'screens'], 'the tabs, in order'); t.eq(lit(app), 'rules', 'opens on Rules'); t.eq((html(app).match(/class="office-tabs"/g) || []).length, 1, 'one row of them'); t.eq((html(app).match(/id="screen-title"/g) || []).length, 1, '…and one heading');
+    t.deepEq(tabs(app), ['rules', 'qp', 'fails', 'words', 'multi', 'testers', 'cert', 'content', 'screens'], 'the tabs, in order (V203: + testers)'); t.eq(lit(app), 'rules', 'opens on Rules'); t.eq((html(app).match(/class="office-tabs"/g) || []).length, 1, 'one row of them'); t.eq((html(app).match(/id="screen-title"/g) || []).length, 1, '…and one heading');
     t.includes(html(app), 'class="rules-cols"', 'two columns'); t.excludes(html(app), 'id="simple-section"', 'Engineer screens isn’t on it'); t.excludes(html(app), 'back-to-settings', 'no Back: the menu is there');
     const go = (k) => { tap(app, 'office-setup', k); return [app.state().view, lit(app), app.fn('officeAt')()]; }, has = (w) => html(app).includes(w);
     t.deepEq(go('qp'), ['businessKit', 'qp', 'rules'], 'Quick Pick'); t.ok(has('Quick Pick presets</h2>') && !has('Fail reasons</h2>') && !has('Multi Pick</h2>'), '…only that');
