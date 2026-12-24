@@ -1,4 +1,4 @@
-# PATGo — Code Map (V199)
+# PATGo — Code Map (V200)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -657,6 +657,11 @@ so it never does (sync.js calls it after a pull). `reportSettings.certSetAt` =
 when the counter was last typed by hand ('' never).
 
 ### clients.js (~517 ln) — clients & sites
+⚠ V200 (R106): **does a job need a certificate?** One rule, `certNeedFinder()` here: the job's own `certNeed`, else its site's, else its client's, else yes.
+Ask it, never `certNo` / `locked` alone; make ONE finder for a whole list. `none` = 'said' or 'off' (PDF reports off: say "Locked", not "No certificate needed").
+The words: settings-actions.js `jobCertWords` (cards), office.js `officeStatus` (table), both reading a row's `noCert`. ⚠ supabase `today_counts` (v200 file) repeats the rule in SQL: change both.
+Set by: the client / site sheets (`placeCertFormHTML`, x in the short names), Job settings (render-review.js `renderJobCertNeedHTML` → session.js `saveSessionEdits`), the look (`cloudLookNeedTap` → sync.js `syncCertNeed` → `cert_need`).
+`certNeedBy` {at, name, role} is written only by the cloud; the holder's own change removes it. Harness 146.
 CRUD, lookups, the site snapshot compose/split used by CSV, assign/move flows.
 Orphan sites (empty clientId) are legal. The person's OWN list only — a business's shared
 list is places.js. ⚠ V176: a job being made gets its client / site links from `jobPlaceRefs(businessId,

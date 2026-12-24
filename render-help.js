@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V199: rolled forward — V199 on top, V196 dropped. -->
+      <!-- v8: rolling 3-version changelog. V200: rolled forward — V200 on top, V197 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V200</strong> &middot; December 2026</p>
+        <p class="muted">Jobs that don&rsquo;t need a certificate. Edit a client in Settings &rarr; Clients and switch on No certificates, or choose Not needed for one site: it covers every job there, old ones too. A site can say Needed when its client doesn&rsquo;t need them, and a single job can go its own way with Needs a certificate in its Job settings. The Owner, a Team leader or the Office can also change a locked job from the Business tab; an engineer can change their own until it&rsquo;s locked. These jobs say No certificate needed, and are left out of Needs certificate and the count on Today. You can still make a certificate for one if a customer asks. On a phone, a locked job that does need one now says Needs certificate instead of Locked.</p>
 
         <p><strong>V199</strong> &middot; December 2026</p>
         <p class="muted">The Jobs screen on a phone is tidier. The two tabs are now Testing, for the work on this phone, and Business, for everything in the cloud (All Jobs if you don&rsquo;t run a business). Today, Planned, Retests, Certificates and People sit in one row at the top. Whose jobs, who tested them, needs certificate, not locked and has fails are all behind one Filter button, and whatever is on shows as a tag you can tap off. PATGo remembers whether you were looking at your own jobs or the business&rsquo;s. Selecting jobs to bring back or delete is in Filter too, and Cloud Storage and Recently Deleted are under the last job. Today has a calendar icon everywhere. The testing screen hasn&rsquo;t changed.</p>
 
         <p><strong>V198</strong> &middot; December 2026</p>
         <p class="muted">A People page for whoever runs a business: the Owner, a Team leader or the Office. Everyone is listed by name, with who is testing now and where, and this month&rsquo;s jobs, items and fails. Open a person to see this month and last month, what is planned for them and their newest jobs, plan a job for them, change their role or remove them. People who have left stay listed while the business has jobs of theirs. On a phone it opens from the Business tab. Your business&rsquo;s name, seats and other businesses are now at the top of Settings &rarr; Account &amp; Sync on a computer or a tablet. An engineer&rsquo;s PATGo hasn&rsquo;t changed.</p>
-
-        <p><strong>V197</strong> &middot; December 2026</p>
-        <p class="muted">For anyone who works for two or more businesses: every job shows which one it&rsquo;s for, with the business&rsquo;s name in its own colour. It&rsquo;s on the Jobs list, the job&rsquo;s Overview, Jobs for you, Reports and the Business tab. New job has a button for each business and waits for you to choose, instead of starting on the last one you used. If you already have the same site under another business, it says so before it starts. The Jobs list can show one business at a time. Change a colour in Settings &rarr; Theme &amp; Sound; each device keeps its own. The testing screen, certificates and CSVs haven&rsquo;t changed, and nor has anything if you work for one business.</p>
 
       </div>
 

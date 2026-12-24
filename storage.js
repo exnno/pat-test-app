@@ -191,7 +191,9 @@ function _sessionSig(s) {
     (s.sig && typeof s.sig === 'object') ? String(s.sig.at || 1) : '',
     // V150: a job's business changes in place (Change…, and the cloud's answer
     // read back by sync) — usually on a job that is not the open one.
-    s.businessId || ''
+    s.businessId || '',
+    // V200: set in Job settings, or by the office in the cloud.
+    s.certNeed || ''
   ].join('\u0001');
 }
 

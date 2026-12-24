@@ -50,6 +50,19 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V200
+V200 = jobs that don't need a certificate (R106): clients.js (the rule), places.js, session.js, render-review.js, settings-actions.js, sync.js, office.js, people.js. One SQL file
+(v200-no-certificate.sql — N1–N6), no new script or storage key. Harness 146 + M3944–M3977.
+**Next: V201, Overview, New job and Job settings on tablets.** Its own short round.
+
+### V200 residuals (known, accepted)
+- An unlocked job on somebody else's phone can't be marked by the office until it is locked (it would clash with that phone's own copy). It isn't counted as waiting until then.
+- A Team leader's device doesn't hold the business's settings: with PDF reports switched off for the business, their list can still say Needs certificate while Today counts none.
+- A job that has drifted to the cloud ("Last 30 days") still says Locked: its summary holds no more.
+- A site's own answer isn't shown in the list of sites, only on its sheet; the client's is shown.
+- No switch for a whole business (6B): a business that never makes certificates turns PDF reports off.
+- The two-account isolation test has no V200 check; who may do what was proved in a real Postgres 16 instead.
+
 ### Next after V199
 V199 = the phone's Jobs screen redrawn (R105): render-review.js, settings-actions.js, render-core.js, styles.css, icons.js. No SQL, no new script or storage key
 (OFFICE_KEY gains `s`). Harness 145 + M3916-M3943.
@@ -57,7 +70,6 @@ V199 = the phone's Jobs screen redrawn (R105): render-review.js, settings-action
 Needs certificate, the Jobs table's status and Today's count. One SQL file (today_counts, and where the ticks are kept). Then the phone's card can say "Needs certificate" (R105 5A).
 
 ### V199 residuals (known, accepted)
-- The phone's card says "Locked", not "Needs certificate", until V200.
 - A third tab holding the pages (mock-up C) is the way out if the row gets too full: five fit at 320 px, six would not with Larger text.
 - "Has fails" on a phone is "With fails" in the office's table.
 - Cloud Storage and Recently Deleted are a long scroll on a long list; Cloud Storage is also in Settings, Data.

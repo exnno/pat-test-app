@@ -57,12 +57,13 @@ function _placesRow(r) {
   const out = { o: r.o, id: r.id, k: r.k, n };
   // V188: the contact (any place), and a site's Regular tick and period. One cleaner
   // (clients.js withPlaceDetails) — whatever it wouldn't keep is left off.
-  const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e }, r.k === 's');
+  const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e, certNeed: r.x }, r.k === 's');
+  if (det.certNeed) out.x = det.certNeed;   // V200
   if (det.contactName) out.cn = det.contactName;
   if (det.contactPhone) out.cp = det.contactPhone;
   if (det.contactEmail) out.ce = det.contactEmail;
   if (det.regular) { out.r = true; if (det.every) out.e = det.every; }
-  if (r.cn || r.cp || r.ce || r.r) {
+  if (r.cn || r.cp || r.ce || r.r || det.certNeed) {
     if (typeof r.db === 'string' && r.db) out.db = r.db.slice(0, 80);
     if (_bizIso(r.da)) out.da = r.da;
   }
@@ -147,7 +148,7 @@ function placesOf(org) {
   const clients = [], sites = [];
   for (const r of rec.rows) {
     if (r.o !== org) continue;
-    const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e }, r.k === 's');   // V188
+    const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e, certNeed: r.x }, r.k === 's');   // V188, V200
     const links = { aka: r.ak || [], apart: r.ap || [] };   // V189
     if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det, links));
     else sites.push(Object.assign({ id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org, detBy: r.db || '', detAt: r.da || '' }, det, links));
@@ -641,7 +642,7 @@ function renderPlacesPage(org) {
         <button class="client-head" data-action="client-toggle" data-arg="${id}" aria-expanded="${open}">
           <span class="client-head-text">
             <span class="client-head-name">${escapeHTML(c.name)}</span>
-            <span class="client-head-sub">${escapeHTML([sites.length ? _placesPlural(sites.length, 'site') : 'No sites', placeContactLine(c)].filter(Boolean).join(' · '))}</span>
+            <span class="client-head-sub">${escapeHTML([sites.length ? _placesPlural(sites.length, 'site') : 'No sites', placeCertWords(c), placeContactLine(c)].filter(Boolean).join(' · '))}</span>
           </span>
           <span class="client-head-chevron">${icon(open ? 'chevron-down' : 'chevron-right')}</span>
         </button>
@@ -754,7 +755,7 @@ function _placesDialogHTML(org) {
         <label class="label" for="places-notes" style="margin-top:12px">Site notes <span class="hint">(everyone in the business sees these &mdash; never printed)</span></label>
         <textarea class="textarea" id="places-notes" data-input-action="places-notes" maxlength="${placesNotesLimit(d.notes)}" rows="5" placeholder="Door codes, difficult locations, reminders">${escapeHTML(d.notes)}</textarea>
         ${line ? `<p class="muted places-note-by">${escapeHTML(line)}</p>` : ''}` : ''}
-        ${details ? placeDetailsFormHTML(d.det, site, manage) : ''}
+        ${details ? placeDetailsFormHTML(d.det, site, manage, !d.client) : ''}
         ${details && d.clash ? `<p class="places-clash" id="places-clash" role="alert">${escapeHTML(d.clash)}</p>` : ''}
         </div>
         <button class="btn-primary" id="places-save" data-action="places-save" style="margin-top:14px">${d.mode === 'add' ? 'Add' : 'Save'}</button>
@@ -771,6 +772,7 @@ function placesDetailDiff(d, manage) {
     const v = cleanContact(kind, n[k]) || '';
     if (v !== (w[k] || '')) { out[k] = v; was[k] = w[k] || null; }
   });
+  if (manage && (n.x || '') !== (w.x || '')) { out.x = n.x || ''; was.x = w.x || null; }   // V200
   if (manage && d.kind === 's') {
     if (!!n.r !== !!w.r) { out.r = !!n.r; was.r = w.r ? true : null; }
     const ne = n.r ? (cleanEvery(n.e) || null) : null, we = w.r ? (cleanEvery(w.e) || null) : null;
@@ -788,7 +790,7 @@ function _placesDetailsSend(org, id, diff, d) {
     if (r === null || !r || typeof r !== 'object') return false;
     if (r.changed === true) {
       const row = _placesRow(Object.assign({ o: org, id, k: d.kind, n: d.name || 'x' }, r.row || {}));
-      const theirs = placeDetailsOf(row ? { contactName: row.cn, contactPhone: row.cp, contactEmail: row.ce, regular: row.r === true, every: row.e } : null);
+      const theirs = placeDetailsOf(row ? { contactName: row.cn, contactPhone: row.cp, contactEmail: row.ce, regular: row.r === true, every: row.e, certNeed: row.x } : null);
       d.det = Object.assign({}, theirs); d.was = Object.assign({}, theirs);
       d.clash = `${(row && row.db) || 'Someone'} changed these details just now — theirs are shown. Change them again and save if yours should stand.`;
       return 'clash';
@@ -971,6 +973,7 @@ function placesShareGo() {
   const det = (rec, site) => {
     const x = placeDetailsOf(rec), o = {};
     if (x.cn) o.cn = x.cn; if (x.cp) o.cp = x.cp; if (x.ce) o.ce = x.ce;
+    if (x.x) o.x = x.x;   // V200
     if (site && x.r) { o.r = true; if (x.e) o.e = x.e; }
     return o;
   };

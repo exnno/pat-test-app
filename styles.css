@@ -5455,3 +5455,8 @@ body.en-fill #app .fail-sheet .reading-input { font-size: 1.25rem; padding: 14px
 @media (min-width: 1000px) and (max-width: 1199px) { .oj-wrap.has-look .pp-table .td-face { display: none; } .oj-wrap.has-look .pp-n:nth-child(3) { display: none; } }
 @media (max-width: 360px) { #people-page .td-title .h1 { font-size: 1.375rem; } .pp-figs th + th, .pp-figs td + td { padding-left: 8px; } }
 @media (max-width: 1199px) { html.ts-larger .pp-table .td-face { display: none; } html.ts-larger .oj-table .pp-n { width: 4.6rem; } }
+
+/* ================= @@ V200 — jobs that don't need a certificate (R106) ================= */
+.cloud-cert.is-need { color: var(--warn-soft-text); }
+.cloud-need-btn { display: block; min-height: 44px; margin: 0 0 4px; }
+#ef-cert:disabled + .toggle-slider { opacity: 0.5; }

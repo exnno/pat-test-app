@@ -3366,6 +3366,10 @@ function _syncRecordHeldEntry(kind, id, reason, local, doc) {
       const r = (d) => d.r ? 'Yes' + (d.e ? ', every ' + d.e + ' months' : '') : 'No';
       more.push({ label: 'Repeat site', here: r(L), cloud: r(C) });
     }
+    if ((L.x || '') !== (C.x || '')) {   // V200
+      const c = (d) => d.x === 'no' ? 'Not needed' : d.x === 'yes' ? 'Needed' : 'Not set';
+      more.push({ label: 'Certificates', here: c(L), cloud: c(C) });
+    }
     if (more.length) e.diffs = (e.diffs || []).concat(more);
   }
   return e;
@@ -5396,7 +5400,7 @@ function syncPhotoKnowForDelete(list) {
 //   date, clientId, locked, certNo, items, fails, photos}] }.
 // V167 (4A / 8A): + when its certificate was made and when it was last corrected,
 // so a list row can say "Corrected — make the certificate again" (~60 bytes).
-const _SYNC_CLOUD_JOB_COLS = 'id,site:doc->>site,name:doc->>name,date:doc->>date,clientId:doc->>clientId,locked:doc->>locked,certNo:doc->>certNo,n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt,comb:doc->combined->>no,combAt:doc->combined->>at,lk:doc->>lockedAt';   // V183: the last three
+const _SYNC_CLOUD_JOB_COLS = 'id,site:doc->>site,name:doc->>name,date:doc->>date,clientId:doc->>clientId,locked:doc->>locked,certNo:doc->>certNo,n_items,n_fails,rep:doc->>reportAt,cor:doc->>correctedAt,comb:doc->combined->>no,combAt:doc->combined->>at,lk:doc->>lockedAt,siteId:doc->>siteId,need:doc->>certNeed';   // V183: the last three
 // V183: the combined certificate a row is on (its number, sent or not) and whether it is out of date.
 function _syncComb(j) {
   const no = (j && typeof j.comb === 'string') ? j.comb.slice(0, 60) : '', at = (j && typeof j.combAt === 'string') ? j.combAt : '';
@@ -5417,12 +5421,14 @@ function _syncRedo(j) {
 function _syncCertBits(j) {
   const str = (v) => (typeof v === 'string') ? v : '';
   return Object.assign({ locked: j.locked === true || j.locked === 'true', certNo: str(j.certNo), redo: _syncRedo(j),
-    rep: str(j.rep), cor: str(j.cor), lk: j.lk == null ? '' : String(j.lk) }, _syncComb(j));
+    rep: str(j.rep), cor: str(j.cor), lk: j.lk == null ? '' : String(j.lk),
+    siteId: str(j.siteId), certNeed: cleanCertNeed(j.need, true) }, _syncComb(j));   // V200: the last two
 }
 // The same fields out of a whole job.
 function _syncCertPicks(doc) {
   const d = (doc && typeof doc === 'object') ? doc : {}, c = (d.combined && typeof d.combined === 'object') ? d.combined : {};
-  return { locked: d.locked, certNo: d.certNo, rep: d.reportAt, cor: d.correctedAt, lk: d.lockedAt, comb: c.no, combAt: c.at };
+  return { locked: d.locked, certNo: d.certNo, rep: d.reportAt, cor: d.correctedAt, lk: d.lockedAt, comb: c.no, combAt: c.at,
+    siteId: d.siteId, need: d.certNeed };
 }
 // V184 (3A): who made one job's certificate (V171's certMade) — read on the tap, about 200
 // bytes, never the job. Names the person and the id (rule 45). Resolves the object or null.
@@ -5686,6 +5692,29 @@ function syncCorrectJob(holder, id, org, changes, reason) {
       if (!res.code && !res.needsUpdate) res.error = (typeof syncErrorMessage === 'function') ? syncErrorMessage(e) : 'Couldn’t reach the cloud.';
       return res;
     });
+}
+
+// V200 (R106 3A): a LOCKED job, anyone's, needs no certificate ('no'), does ('yes'), or goes by
+// its site (''). The Owner, a Team leader or the Office of its business; the cloud checks.
+// Resolves { ok, doc, code, offline, needsUpdate, error }. Never rejects.
+function syncCertNeed(holder, id, org, need) {
+  const res = { ok: false, doc: null, code: '', offline: false, needsUpdate: false, error: '' };
+  const u = String(holder || ''), sid = String(id == null ? '' : id), o = String(org || '');
+  if (!_SYNC_UUID_RE.test(u) || typeof safeId !== 'function' || !safeId(sid) || !_SYNC_UUID_RE.test(o)) { res.code = 'bad'; return Promise.resolve(res); }
+  if (!syncActive() || _syncOffline()) { res.offline = true; return Promise.resolve(res); }
+  return syncDataClient().then((c) => c.rpc('cert_need', { holder: u, job: sid, org: o, need: cleanCertNeed(need, true) })).then((r) => {
+    if (r && r.error) throw r.error;
+    const doc = r && r.data && typeof r.data === 'object' ? r.data.doc : null;
+    res.ok = true;
+    res.doc = _syncValidDoc(doc, sid) ? doc : null;
+    return res;
+  }).catch((e) => {
+    const msg = String((e && (e.message || e.details || e.hint)) || ''), m = /patgo_certneed_([a-z_]+)/.exec(msg);
+    res.code = m ? m[1] : /patgo_plan_locked/.test(msg) ? 'plan' : '';
+    if (!res.code) res.needsUpdate = !!e && (((e.code === 'PGRST202' || e.code === '42883') && !/patgo_/.test(msg)) || (/Could not find the function|does not exist/i.test(msg) && /cert_need/.test(msg)));
+    if (!res.code && !res.needsUpdate) res.error = (typeof syncErrorMessage === 'function') ? syncErrorMessage(e) : 'Couldn’t reach the cloud.';
+    return res;
+  });
 }
 
 // ---- V172 (R83 — 6B 8A 10A 11A, O-d O-e O-g): Recently Deleted --------------------

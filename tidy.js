@@ -177,6 +177,7 @@ function _tidyFoldOwn(keep, gone, take, name, isSite) {
   if (t.contact === 'b' && (g.cn || g.cp || g.ce)) { d.cn = g.cn; d.cp = g.cp; d.ce = g.ce; }
   else { d.cn = d.cn || g.cn; d.cp = d.cp || g.cp; d.ce = d.ce || g.ce; }
   if (g.r && (!k.r || t.regular === 'b')) { d.r = true; d.e = g.e; }
+  if (k.x || g.x) d.x = k.x || g.x;   // V200: the one that stays says; else the other
   withPlaceDetails(keep, placeDetailsLong(d), isSite);
   if (isSite) {
     const kn = siteNotesOf(keep), gn = siteNotesOf(gone);

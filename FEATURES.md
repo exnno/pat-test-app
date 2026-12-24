@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Jobs that don't need a certificate (V200)
+Peter, 24 Dec — R106: 1A 2A 3A 4A 5A 6B.
+- **A client:** a *No certificates* switch. **A site:** same as the client, needed, or not needed. Either covers every job there, old ones too; nothing is written into the jobs. Owner, Team leader, Office (a sole trader: their own list).
+- **One job:** *Needs a certificate* in Job settings; the job's own answer wins. An engineer in a team can change it until the job is locked. The Owner, a Team leader or the Office can change a locked job from the Business tab, and the job's Overview says who did.
+- **What it says:** *No certificate needed* on the cards, the Jobs table, People, the open job and Overview. Left out of the *Needs certificate* filter and Today's count.
+- **A certificate can still be made**, and then its number shows. One corrected since its certificate still says to make it again.
+- **A locked job that needs one** says *Needs certificate* on a phone's card, where it said *Locked*. An engineer whose office makes them still sees *Locked*. With PDF reports switched off, nothing says it.
+
 ## The Jobs screen on a phone (V199)
 Peter, 23 Dec — R105: 1A 2A 3A 4A 5A 6A, names 1, icon 1. A computer, a tablet run as an office and the Office's own phone are as they were.
 - **Two tabs:** *Testing* (this phone's jobs) and *Business* (everything in the cloud, and the pages for running it). Somebody who is only an Engineer sees *All Jobs*.

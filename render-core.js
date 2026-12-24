@@ -333,7 +333,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Jobs is tidier on a phone.</strong> The two tabs are now Testing and ${jobsTabNames().cloud}. Your other pages sit in one row, the choices are behind one Filter button, and more jobs fit on the screen.</li>
+        <li><strong>Not every job needs a certificate.</strong> Tick No certificates on a client, choose it for a site, or switch it off in a job&rsquo;s settings. Those jobs say No certificate needed and stop waiting for one.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1531,6 +1531,7 @@ function renderSessionsListAreaHTML() {
     // ☁ is kept for "only in the cloud" (Peter, V91 round).
     let safety = null;
     try { safety = (typeof syncJobsSafety === 'function') ? syncJobsSafety(false) : null; } catch (e) { safety = null; }
+    const certFind = certNeedFinder();   // V200
     const cardHTMLs = filtered.map(({ session: s, matchedItemIndex, itemMatchCount }) => {
       const passes = s.items.filter(i => i.result === 'pass').length;
       const fails = s.items.filter(i => i.result === 'fail').length;
@@ -1592,7 +1593,7 @@ function renderSessionsListAreaHTML() {
         `<span class="pass-text">${passes} pass</span>`, `<span class="fail-text">${fails} fail</span>`]
         .filter(Boolean).join(' · ') + photoMeta;
       const lockTag = s.certNo ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Certificate ${escapeHTML(s.certNo)}</span>`
-        : (s.locked ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Locked</span>` : '');
+        : (s.locked ? jobCertTagOf(s, certFind) : '');   // V200
       const bizTag = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
       const tags = [bizTag, lockTag, exportBadge].filter(Boolean).join('');
       const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181

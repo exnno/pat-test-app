@@ -140,7 +140,7 @@ function _peopleReadPerson(org, u, force) {
     if (!d || !Array.isArray(d.jobs)) throw (res && res.error) || new Error('no answer');
     k.rows = d.jobs.filter(j => j && typeof j.id === 'string' && safeId(j.id)).map(j => Object.assign({ id: j.id, user: u,
       site: _peopleText(j.site, 250), name: _peopleText(j.name, 120), date: _peopleDay(j.date), engineer: _peopleText(j.engineer, 80),
-      items: _peopleN(j.n_items), fails: _peopleN(j.n_fails), photos: _peopleN(j.photos) }, _syncCertBits(j)));
+      items: _peopleN(j.n_items), fails: _peopleN(j.n_fails), photos: _peopleN(j.photos), clientId: _peopleText(j.clientId, 80) }, _syncCertBits(j)));
     k.at = Date.now();
   }).catch((e) => { k.error = _peopleErrWords(e); }).then(() => { k.busy = false; if (_people === st) peoplePaint(); return !k.error; });
 }
@@ -268,9 +268,9 @@ function _peoplePersonHTML(org, r) {
   const planned = !tests || r.left || !a ? '' : `<h3 class="pp-sec">Planned${rows.length ? ` (${rows.length})` : ''}</h3>` + (rows.length
     ? `<div>${rows.slice(0, 5).map(v => `<button class="pp-job" data-action="people-planned" data-arg="${escapeHTML(v.id)}"><span><b>${escapeHTML(v.s)}</b><span class="oj-sub">${escapeHTML(v.c)}</span></span><span class="muted pp-when">${v.d ? formatDate(v.d) : 'Any day'}</span></button>`).join('')}</div>${rows.length > 5 ? `<p class="muted pp-note">And ${rows.length - 5} more, in Planned Jobs.</p>` : ''}`
     : `<p class="muted pp-note">${a.ok ? 'Nothing planned.' : a.error ? escapeHTML(a.error) : 'Reading the cloud…'}</p>`);
-  const total = f ? f.t : 0;
+  const total = f ? f.t : 0, find = certNeedFinder();   // V200
   const jobs = !tests ? '' : `<h3 class="pp-sec">Jobs</h3>` + (k.rows && k.rows.length
-    ? `<div id="people-jobs">${k.rows.map(j => { const v = _peopleJobRow(org, r, j), s = officeStatus(v);
+    ? `<div id="people-jobs">${k.rows.map(j => { const v = _peopleJobRow(org, r, j, find), s = officeStatus(v);
         return `<button class="pp-job" data-action="people-job" data-arg="${escapeHTML(j.id)}"><span><b>${escapeHTML(v.title)}</b>${v.client ? `<span class="oj-sub">${escapeHTML(v.client)}</span>` : ''}<span class="oj-sub">${j.date ? escapeHTML(formatDate(j.date)) + ', ' : ''}${j.items} item${j.items === 1 ? '' : 's'}${j.fails ? `, <span class="fail-text">${j.fails} fail${j.fails === 1 ? '' : 's'}</span>` : ''}</span></span><span class="office-chip ${s.cls}">${escapeHTML(s.words)}</span></button>`; }).join('')}</div>
       <button class="pm-look-link pp-all" id="people-all" data-action="people-all" data-arg="${escapeHTML(r.u)}">See ${total > k.rows.length ? `all ${total.toLocaleString('en-GB')}` : 'them'} in Jobs ${icon('chevron-right', 'ic-trail')}</button>`
     : `<p class="muted pp-note" id="people-jobs-none">${k.error ? escapeHTML(k.error) : k.rows ? 'No jobs yet.' : 'Reading the cloud…'}</p>`);
@@ -286,9 +286,9 @@ function _peopleSub(r) {
   return `${escapeHTML(_peopleRole(r) + seat)}${r.email ? `<br>${escapeHTML(r.email)}` : ''}`;
 }
 // A job of theirs as the Jobs list would hold it, so the look and its chip are the same.
-function _peopleJobRow(org, r, j) {
+function _peopleJobRow(org, r, j, find) {
   const q = splitSiteSnapshot(j.site);
-  return Object.assign({}, j, { title: q.site || j.name || j.site || 'Untitled job', client: q.client || '', key: j.user + '|' + j.id, mine: r.you,
+  return Object.assign({}, j, { noCert: (find || certNeedFinder())(Object.assign({}, j, { org })).none, title: q.site || j.name || j.site || 'Untitled job', client: q.client || '', key: j.user + '|' + j.id, mine: r.you,
     onPhone: r.you && (state.sessions || []).some(s => String(s && s.id) === j.id), who: { user: r.u, name: r.name || j.engineer || 'Someone', left: r.left, you: r.you } });
 }
 

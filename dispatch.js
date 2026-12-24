@@ -1472,6 +1472,9 @@ registerChangeActions({
   'places-client': (v) => { if (typeof placesField === 'function') placesField('client', v); },
   'pd-r': (checked) => placeDetailSet('r', checked),   // V188: Repeat site and its period
   'pd-e': (v) => placeDetailSet('e', v),
+  'pd-x': (v) => placeDetailSet('x', v),   // V200: certificates here
+  'pd-x-client': (checked) => placeDetailSet('x', checked ? 'no' : ''),
+  'ef-cert': (checked) => { state.editForm.cert = checked === true; },
   'move-job-field': (v, el) => setMoveJobField(el && el.dataset ? el.dataset.arg : '', v),   // V101 (the tester picker)
   'dup-job-field': (v, el) => setDupJobField(el && el.dataset ? el.dataset.arg : '', v),     // V102 (the tester picker)
   'move-to-choice': (v, el) => setMoveToChoice(el && el.dataset ? el.dataset.arg : '', v),   // V103 (a clash card's radios)

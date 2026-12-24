@@ -683,6 +683,26 @@ function efSiteOptionsHTML(clientName) {
   return names.map(n => `<option value="${escapeHTML(n)}"></option>`).join('');
 }
 
+// V200 (2A 3A): Job settings' "Needs a certificate". It starts as the job's site or client says;
+// changed here, it is this job's own. An Engineer's job in a team is theirs to change until
+// it's locked. Not shown where nobody makes certificates, or once this job has one.
+function jobCertNeedMay(sess) { return !!sess && !(sess.locked && typeof businessCertHidden === 'function' && businessCertHidden(sess)); }
+function renderJobCertNeedHTML(sess) {
+  if (!sess || sess.certNo || reportAtMs(sess) !== null) return '';
+  const a = certNeedFinder()(sess), f = state.editForm || {}, on = typeof f.cert === 'boolean' ? f.cert : a.need;
+  if (a.off && !a.own && !a.place) return '';
+  const sub = a.own ? 'Set for this job.' : a.place ? 'As its client or site says. Change it here for this job only.' : 'Switch off for a job that doesn’t need one.';
+  return `
+        <div class="lock-toggle-row" id="ef-cert-row">
+          <div class="lock-toggle-text"><div class="lock-toggle-title">${icon('file-text')} Needs a certificate</div>
+            <div class="lock-toggle-sub">${jobCertNeedMay(sess) ? sub : 'This job is locked, so the office changes this.'}</div></div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="ef-cert" aria-label="Needs a certificate" data-change-action="ef-cert"${on ? ' checked' : ''}${jobCertNeedMay(sess) ? '' : ' disabled'}>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>`;
+}
+
 function renderEditSession() {
   const lockChecked = state.editForm.locked ? 'checked' : '';
   const sess = activeSession();
@@ -801,6 +821,7 @@ function renderEditSession() {
           </label>
         </div>
         ${typeof renderEditSessionInstrumentBlock === 'function' ? renderEditSessionInstrumentBlock() : ''}
+        ${renderJobCertNeedHTML(sess)}
         ${retestBlock}
         ${durationBlock}
 
@@ -1799,7 +1820,7 @@ function renderCloudRowHTML(j, cj) {
   if (j.org && typeof businessTagHTML === 'function') tags.push(businessTagHTML(j.org));   // V197: your own jobs' list; a business's names it above
   if (j.who) tags.push(`<span class="cloud-who${j.who.left ? ' is-left' : ''}">${escapeHTML(j.who.you ? 'You' : j.who.name)}${j.who.left ? ' · left' : ''}</span>`);
   if (j.certNo) tags.push(`<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.certNo)}</span>`);
-  else if (j.locked) tags.push(`<span class="cloud-cert">${icon('lock')} Locked</span>`);
+  else if (j.locked) tags.push(jobCertTagHTML(j, typeof businessCertHidden === 'function' && cloudScope() === 'mine' && businessCertHidden({ businessId: j.org })));   // V200
   if (j.comb || j.combDone) tags.push(`<span class="cloud-cert">${icon('layers')} Combined ${escapeHTML(j.comb || 'certificate')}</span>`);   // V183
   if (j.combRedo && !j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Changed &mdash; combined certificate to make again</span>`);
   if (j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Corrected &mdash; certificate to make again</span>`);   // V167
@@ -1908,6 +1929,7 @@ function cloudLookBodyClick(e) {
   else if (act === 'photo-back' && typeof cloudLookPhotoBack === 'function') cloudLookPhotoBack();
   else if (act === 'fix' && typeof cloudFixOpen === 'function') cloudFixOpen(el.dataset.arg);   // V167
   else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
+  else if (act === 'need' && typeof cloudLookNeedTap === 'function') cloudLookNeedTap();   // V200
   else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
   else if (act === 'combine' && typeof combineOpen === 'function') combineOpen(state.cloudLook);   // V183
   else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172
@@ -1976,7 +1998,7 @@ function renderCloudLookBody(look) {
   if (biz) facts.push(`<li>For ${biz}</li>`);
   if (r.who) facts.push(`<li>${r.who.left ? 'Logged by' : 'By'} <strong>${escapeHTML(r.who.you ? 'you' : r.who.name)}</strong>${r.who.left ? ' (has left the business)' : ''}</li>`);
   if (r.certNo) facts.push(`<li>Certificate ${escapeHTML(r.certNo)}</li>`);
-  else if (r.locked) facts.push(`<li>Locked</li>`);
+  else if (r.locked) { const n = typeof cloudLookNeed === 'function' ? cloudLookNeed(look) : null; facts.push(`<li>${n && n.none === 'said' ? 'Locked, no certificate needed' : 'Locked'}</li>`); }   // V200
   // V167 (4A / 8A): corrected after its certificate was made.
   const redo = look.doc ? (typeof jobCorrectedSinceCertificate === 'function' && jobCorrectedSinceCertificate(look.doc)) : !!r.redo;
   if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} Corrected since its certificate &mdash; make the certificate again</li>`);
@@ -1998,9 +2020,11 @@ function renderCloudLookBody(look) {
   const madeLine = certMadeLineText(doc, '');
   const certBtn = `<button class="btn-primary cloud-cert-btn" id="cloud-cert-btn" data-look="cert">${icon('file-text')} ${doc.certNo ? 'Make the certificate again' : 'Make certificate'}</button>` +
       (madeLine ? `<p class="muted pm-note cloud-cert-made" id="cloud-cert-made">${escapeHTML(madeLine)}</p>` : '');
+  const nd = fx.can && typeof cloudLookNeed === 'function' ? cloudLookNeed(look) : null;   // V200
+  const needBtn = nd && nd.set ? `<button class="pm-look-link cloud-need-btn" id="cloud-need-btn" data-look="need"${look.needBusy ? ' disabled' : ''}>${look.needBusy ? 'Saving…' : nd.need ? 'Mark as no certificate needed' : 'Mark as needing a certificate'}</button>` : '';
   const signed = (fx.can && typeof signLineText === 'function' && typeof cloudLookFixOrg === 'function') ? signLineText(doc, cloudLookFixOrg(look)) : '';   // V182
   const fixHead = !fx.show ? '' : (fx.can
-    ? `<div class="cloud-fix-head">${certBtn}${typeof combineLookHTML === 'function' ? combineLookHTML(look) : ''}${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>` : ''}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
+    ? `<div class="cloud-fix-head">${certBtn}${needBtn}${typeof combineLookHTML === 'function' ? combineLookHTML(look) : ''}${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>` : ''}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
     : `<p class="muted pm-note cloud-fix-why" id="cloud-fix-why">${escapeHTML(fx.why)}</p>`);
   const trail = renderJobCorrectionsHTML(doc, items);
   const extra = [];
@@ -2277,13 +2301,18 @@ function renderOverviewCertHTML(sess) {
   const made = certMadeLineText(sess, me);
   const team = (typeof businessCertHidden === 'function') && businessCertHidden(sess);
   if (made) return `<p class="cert-made-line" id="cert-made-line">${icon('file-text')} ${escapeHTML(made)}</p>`;
-  if (!team) return '';
+  const a = certNeedFinder()(sess), none = a.none === 'said';   // V200
   if (sess.locked && combinedAtMs(sess) !== null) return '';   // V183: its own line says so
+  if (sess.locked && none && !sess.certNo && reportAtMs(sess) === null) {
+    const by = a.own && sess.certNeedBy && typeof sess.certNeedBy === 'object' ? String(sess.certNeedBy.name || '') : '';
+    return `<p class="muted cert-made-line" id="cert-none-line">${icon('lock')} Locked. No certificate needed${by ? `, set by ${escapeHTML(by)}` : ''}.</p>`;
+  }
+  if (!team) return '';
   if (sess.locked) return `<p class="muted cert-made-line" id="cert-office-line">${icon('lock')} Locked &mdash; the office makes its certificate.</p>`;
   if (!(sess.items || []).length) return '';
   return `<div class="card finish-lock-card">
       <button class="btn-primary finish-lock-btn" id="finish-lock-btn" data-action="finish-lock" data-arg="${escapeHTML(sess.id)}">${icon('lock')} Finish &amp; lock job</button>
-      <p class="muted finish-lock-hint">When the job&rsquo;s done, lock it &mdash; the office makes its certificate from the cloud.</p>
+      <p class="muted finish-lock-hint">${none ? 'When the job&rsquo;s done, lock it. It doesn&rsquo;t need a certificate.' : 'When the job&rsquo;s done, lock it &mdash; the office makes its certificate from the cloud.'}</p>
     </div>`;
 }
 

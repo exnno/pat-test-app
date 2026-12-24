@@ -1556,7 +1556,7 @@ function renderClientSiteDialogHTML() {
         <input aria-label="Site name" class="input" id="site-dialog-input" data-input-action="site-name" value="${escapeHTML(sd.name)}" placeholder="e.g. Unit 4, Head Office" autofocus>
         <label class="label" style="margin-top:12px">Site notes <span class="hint">(optional &mdash; only for you, never printed)</span></label>
         <textarea aria-label="Site notes (optional)" class="textarea" id="site-dialog-notes" data-input-action="site-dialog-notes" maxlength="${SITE_NOTES_MAX}" rows="4" placeholder="Door codes, difficult locations, reminders">${escapeHTML(sd.notes || '')}</textarea>
-        ${placeDetailsFormHTML(sd.det, true, true)}
+        ${placeDetailsFormHTML(sd.det, true, true, !parent)}
         </div>
         <button class="btn-primary" id="site-dialog-confirm" data-action="site-dialog-confirm" style="margin-top:14px">${sd.mode === 'add' ? 'Add' : 'Save'}</button>
       </div>
@@ -1641,7 +1641,7 @@ function renderSettingsClients() {
     const expanded = state.clientsPage.expandedClientId === c.id;
     const sites = sitesForClient(c.id);
     const siteCount = sites.length;
-    const sub = [siteCount === 0 ? 'No sites' : `${siteCount} site${siteCount === 1 ? '' : 's'}`, placeContactLine(c)].filter(Boolean).join(' · ');   // V188: + the contact
+    const sub = [siteCount === 0 ? 'No sites' : `${siteCount} site${siteCount === 1 ? '' : 's'}`, placeCertWords(c), placeContactLine(c)].filter(Boolean).join(' · ');   // V188: + the contact
 
     // V98.1: the 📝 goes BEFORE the name — .client-site-name ends in an ellipsis,
     // so a marker after a long name was cut off (found by Peter on a real phone).

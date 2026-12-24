@@ -465,6 +465,7 @@ function officeStatus(r) {
   if (r.certNo) return { words: 'Certificate ' + r.certNo, cls: 'is-accent', rank: 3 };
   if (jobRowCertDone(r)) return { words: 'Certificate made', cls: 'is-accent', rank: 3 };   // V193: numbering switched off
   if (r.combDone || r.comb) return { words: 'Combined ' + (r.comb || 'certificate'), cls: 'is-accent', rank: 3 };
+  if (r.noCert) return { words: r.noCert === 'off' ? 'Locked' : 'No certificate needed', cls: '', rank: 3 };   // V200
   return { words: 'Needs certificate', cls: 'is-warn', rank: 1 };
 }
 // A business of one is 'mine' to the Cloud tab: every job of this person's, whoever for. Under

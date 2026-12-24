@@ -1,6 +1,6 @@
 /*!
  * PATGo PWA
- * v22 (June 2026) · V98 site notes · V188 contacts, Regular customer · V189 names merged in
+ * v22 (June 2026) · V98 site notes · V188 contacts, Regular customer · V189 names merged in · V200 no certificate needed
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
@@ -155,17 +155,89 @@ function withPlaceDetails(rec, src, isSite) {
     rec.regular = true;
     if (every) rec.every = every; else delete rec.every;
   } else { delete rec.regular; delete rec.every; }
+  const cert = cleanCertNeed(s.certNeed, isSite);   // V200
+  if (cert) rec.certNeed = cert; else delete rec.certNeed;
   return rec;
 }
 
 // The details as the forms hold them: { cn, cp, ce, r, e } ('' / false / 0 when unset).
 function placeDetailsOf(rec) {
   const r = rec || {};
-  return { cn: r.contactName || '', cp: r.contactPhone || '', ce: r.contactEmail || '',
-           r: r.regular === true, e: r.regular === true ? cleanEvery(r.every) : 0 };
+  const x = cleanCertNeed(r.certNeed, true);   // V200: only when it says something
+  return Object.assign({ cn: r.contactName || '', cp: r.contactPhone || '', ce: r.contactEmail || '',
+           r: r.regular === true, e: r.regular === true ? cleanEvery(r.every) : 0 }, x ? { x } : {});
 }
 function placeDetailsLong(d) {
-  return { contactName: d.cn, contactPhone: d.cp, contactEmail: d.ce, regular: d.r === true, every: d.e };
+  return { contactName: d.cn, contactPhone: d.cp, contactEmail: d.ce, regular: d.r === true, every: d.e, certNeed: d.x };
+}
+
+// ---------- V200: jobs that don't need a certificate ----------
+// Round R106 (Peter, 24 Dec: 1A 2A 3A 4A 5A 6B). `certNeed` on a client ('no'), a site
+// ('no', or 'yes' against its client) and a job ('no' / 'yes'); ABSENT when nothing is said
+// (rule 36). 1A nothing is written into the jobs at a place: the answer is worked out here,
+// each time it is asked for — the job's own, else its site's, else its client's, else needed.
+// Somebody who doesn't make PDF reports at all has no job needing a certificate.
+// ⚠ The database's today_counts repeats this rule (supabase/v200-no-certificate.sql) and
+// retest_due's way of finding a job's site. Change both.
+function cleanCertNeed(v, yesToo) { return v === 'no' || (v === 'yes' && yesToo) ? v : ''; }
+
+// PDF reports switched off, for the business a job is of? Only where this device holds that
+// business's settings: its own person's, or the main business's Owner or Office (V170).
+function certReportsOff(org) {
+  if (state.reportSettings && state.reportSettings.enabled === true) return false;
+  if (typeof businessCertModeOrg !== 'function' || typeof businessDefault !== 'function') return true;
+  const m = businessCertModeOrg(org || ((businessDefault() || {}).id || ''));
+  if (m.kind === 'refuse') return false;
+  if (m.kind !== 'cloud') return true;
+  const b = businessDefault();
+  return !!b && b.id === m.org && (b.role === 'owner' || b.role === 'office');
+}
+
+// (x) → { need, none, own, place, off }: does this job need a certificate; if not, `none` is
+// 'said' (by it, or by its site or client) or 'off' (nobody makes them here, so nothing is said
+// about it on screen); what it says itself, and what its place says ('' nothing). `x` is a job, or a cloud list's row with `org`.
+// One finder for a whole list: each business's places are looked through once.
+function certNeedFinder() {
+  const by = new Map();
+  const load = (org) => {
+    const v = typeof placesOf === 'function' && org ? placesOf(org) : null;
+    let clients = [], sites = [];
+    if (v && v.on) { clients = v.clients; sites = v.sites; }
+    else {   // no shared list: the owner's own, which is only this person's when they are the owner
+      const b = org && typeof businessList === 'function' ? businessList().find(q => q.id === org) : null;
+      if (!b || b.role === 'owner') { clients = state.clients || []; sites = state.sites || []; }
+    }
+    const m = { any: clients.concat(sites).some(p => p.certNeed), off: certReportsOff(org), c: new Map(), s: new Map(), cn: new Map(), sn: new Map() };
+    if (!m.any) return m;
+    const name = (map, pre, p) => { map.set(pre + placeNameKey(p.name), p); };
+    const aka = (map, pre, p) => { (p.aka || []).forEach(k => { if (!map.has(pre + k)) map.set(pre + k, p); }); };
+    clients.forEach(c => { m.c.set(c.id, c); name(m.cn, '', c); }); clients.forEach(c => aka(m.cn, '', c));
+    sites.forEach(s => { m.s.set(s.id, s); name(m.sn, (s.clientId || '') + '\n', s); }); sites.forEach(s => aka(m.sn, (s.clientId || '') + '\n', s));
+    return m;
+  };
+  return (x) => {
+    const j = x || {};
+    let org = j.org || j.businessId || '';
+    if (!org && typeof businessDefault === 'function') org = (businessDefault() || {}).id || '';
+    if (!by.has(org)) by.set(org, load(org));
+    const m = by.get(org), own = cleanCertNeed(j.certNeed, true);
+    let place = '';
+    if (m.any) {
+      const q = splitSiteSnapshot(j.site), ck = placeNameKey(q.client), sk = placeNameKey(q.site);
+      const c = ck ? m.cn.get(ck) : null;
+      const s = m.s.get(j.siteId) || (sk && (!ck || c) ? m.sn.get((c ? c.id : '') + '\n' + sk) : null);
+      const up = s ? m.c.get(s.clientId) : (m.c.get(j.clientId) || m.cn.get(ck || sk));
+      place = cleanCertNeed(s && s.certNeed, true) || cleanCertNeed(up && up.certNeed) || '';
+    }
+    const said = own || place, need = (said || (m.off ? 'no' : 'yes')) !== 'no';
+    return { need, none: need ? '' : said ? 'said' : 'off', own, place, off: m.off };
+  };
+}
+// What to keep on a job so that it needs a certificate, or doesn't: nothing when its place
+// says the same, so the job goes on following its place.
+function certNeedToKeep(x, needed) {
+  const a = certNeedFinder()(Object.assign({}, x, { certNeed: '' }));
+  return (a.place || 'yes') === (needed ? 'yes' : 'no') ? '' : (needed ? 'yes' : 'no');
 }
 
 // ---------- V189: names merged in, and places kept apart ----------
@@ -231,7 +303,7 @@ const PLACE_EVERY_CHOICES = [1, 2, 3, 4, 6, 12, 18, 24, 36, 48, 60];
 //   d      the draft { cn, cp, ce, r, e }
 //   site   a site (contact, Regular, period) or a client (contact only)
 //   regular may the Regular tick and period be changed here (V188 26A: not an Engineer's)
-function placeDetailsFormHTML(d, site, regular) {
+function placeDetailsFormHTML(d, site, regular, loose) {
   const x = d || { cn: '', cp: '', ce: '', r: false, e: 0 };
   const who = site ? 'Site contact' : 'Contact';
   const choices = PLACE_EVERY_CHOICES.indexOf(x.e) === -1 && x.e ? PLACE_EVERY_CHOICES.concat([x.e]).sort((a, b) => a - b) : PLACE_EVERY_CHOICES;
@@ -263,7 +335,23 @@ function placeDetailsFormHTML(d, site, regular) {
           </select>
           </div>
         </div>` : ''}
-        ${site && !regular && x.r ? `<p class="muted place-regular-said">Repeat site · every ${x.e || every} months</p>` : ''}`;
+        ${site && !regular && x.r ? `<p class="muted place-regular-said">Repeat site · every ${x.e || every} months</p>` : ''}${placeCertFormHTML(x, site, regular, loose)}`;
+}
+
+// V200: does a certificate go with the jobs here? A client: a switch. A site: as its client,
+// or its own answer (`loose`: a site with no client, so there is nobody to follow).
+function placeCertFormHTML(x, site, may, loose) {
+  if (!may) return x.x === 'no' ? `<p class="muted place-regular-said">Jobs here don’t need a certificate</p>` : '';
+  if (!site) return `
+        <div class="place-regular"><div class="toggle-row">
+            <div class="toggle-row-text"><div class="toggle-row-title">No certificates</div>
+            <div class="toggle-row-sub">This client’s jobs don’t need one. A site or a job can still say it does.</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="pd-x" aria-label="No certificates" data-change-action="pd-x-client"${x.x === 'no' ? ' checked' : ''}><span class="toggle-slider"></span></label>
+        </div></div>`;
+  const opt = (v, w) => `<option value="${v}"${(x.x || '') === v ? ' selected' : ''}>${w}</option>`;
+  return `
+        <label class="label place-detail-label" for="pd-x">Certificates</label>
+        <select class="input" id="pd-x" data-change-action="pd-x">${opt('', loose ? 'Needed' : 'Same as the client')}${loose && x.x !== 'yes' ? '' : opt('yes', 'Needed')}${opt('no', 'Not needed')}</select>`;
 }
 
 // A site row's "Regular" chip (both lists), or ''.
@@ -271,6 +359,9 @@ function placeRegularChipHTML(site) {
   const d = placeDetailsOf(site);
   return d.r ? `<span class="place-regular-chip" title="Repeat site${d.e ? ' · every ' + d.e + ' months' : ''}">Repeat</span>` : '';
 }
+
+// V200: said in both lists.
+function placeCertWords(rec) { return rec && rec.certNeed === 'no' ? 'No certificates' : rec && rec.certNeed === 'yes' ? 'Certificates needed' : ''; }
 
 // The open sheet's details draft: your own client or site sheet, else the shared list's.
 function placeDetailsDraft() {
@@ -287,7 +378,8 @@ function placeDetailsDraft() {
 // hides the period in place; the period starts at what the select already shows.
 function placeDetailSet(key, v) {
   const d = placeDetailsDraft();
-  if (!d || ['cn', 'cp', 'ce', 'r', 'e'].indexOf(key) === -1) return;
+  if (!d || ['cn', 'cp', 'ce', 'r', 'e', 'x'].indexOf(key) === -1) return;
+  if (key === 'x') { const x = cleanCertNeed(v, true); if (x) d.x = x; else delete d.x; return; }   // V200
   if (key === 'r') {
     d.r = v === true;
     const sel = document.getElementById('pd-e'), wrap = document.getElementById('pd-e-wrap');

@@ -93,7 +93,7 @@ const UNSAVED_PAGES = {
   settingsReport: { report: true, save: () => saveReportSettingsForm() },
   settingsReportContent: { report: true, save: () => saveReportSettingsForm() },   // V117 (1A): same object, same Save
   editSession: {
-    fields: ['#ef-client', '#ef-site', '#ef-engineer', '#ef-name', '#ef-date', '#ef-prefix', '#ef-locked', '#ef-instrument'],
+    fields: ['#ef-client', '#ef-site', '#ef-engineer', '#ef-name', '#ef-date', '#ef-prefix', '#ef-locked', '#ef-cert', '#ef-instrument'],
     capture: () => captureEditSessionForm(),
     slice: () => state.editForm,
     save: () => { captureEditSessionForm(); saveSessionEdits(); },
@@ -2240,6 +2240,27 @@ function jobRowCertDone(r) {
   return Number.isFinite(rp) && !(lk > rp);
 }
 
+// V200 (5A): the one thing a locked job's card says about its certificate, when there is no
+// number to show. `r` a list's row (noCert worked out); `office`: the certificate is the
+// office's to make, not this person's, so it isn't put to them as something to do.
+function jobCertWords(r, office) {
+  if (!r || r.locked !== true || r.certNo) return '';
+  if (r.redo || r.combRedo || r.combDone || r.comb) return 'Locked';
+  if (jobRowCertDone(r)) return 'Certificate made';
+  if (r.noCert) return r.noCert === 'off' ? 'Locked' : 'No certificate needed';
+  return office ? 'Locked' : 'Needs certificate';
+}
+function jobCertTagHTML(r, office) {
+  const w = jobCertWords(r, office);
+  return w ? `<span class="cloud-cert${w === 'Needs certificate' ? ' is-need' : ''} session-lock-tag" title="Locked">${icon('lock')} ${w}</span>` : '';
+}
+// The same for a job on this phone.
+function jobCertTagOf(sess, find) {
+  const f = (find || certNeedFinder())(sess);
+  const bits = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(sess)) : { locked: !!sess.locked, certNo: sess.certNo || '', rep: sess.reportAt || '', lk: sess.lockedAt || '' };
+  return jobCertTagHTML(Object.assign(bits, { noCert: f.none }), typeof businessCertHidden === 'function' && businessCertHidden(sess));
+}
+
 // What the tab shows — pure; render-review draws it, tour draws the practice's.
 // Every job in the scope (2A: those on this phone too, `onPhone`), filtered by
 // the person (business), Fails only and the search, newest first, by month.
@@ -2275,12 +2296,14 @@ function cloudJobsModel() {
   }
   const person = (biz && cj.person && people.some(p => p.user === cj.person)) ? cj.person : '';
   const inScope = source.filter(j => !person || j.user === person);
+  const need = certNeedFinder();   // V200
   const q = String(cj.q || '').trim().toLowerCase();
   const rows = [];
   const lockf = (scope !== 'mine' || cj.lockMine || cloudRunsBusiness() || (typeof officeFiltersOn === 'function' && officeFiltersOn())) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too; V193: and from Today on a phone (lockMine), until it's tapped off
   for (const j of inScope) {
     if (cj.fails && !(j.fails > 0)) continue;
-    if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone && !jobRowCertDone(j)) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
+    const noCert = need(biz ? Object.assign({}, j, { org: scope }) : j).none;   // V200: this job needs none
+    if (lockf === 'cert' && !(j.locked === true && ((!noCert && !j.certNo && !j.combDone && !jobRowCertDone(j)) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)
     if (lockf === 'open' && j.locked === true) continue;
     const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.site) : { client: '', site: j.site || '' };
     const client = clientName(j, split);
@@ -2292,7 +2315,7 @@ function cloudJobsModel() {
         who ? who.name : ''].join(' ').toLowerCase();
       if (hay.indexOf(q) === -1) continue;
     }
-    rows.push(Object.assign({}, j, { client, title, who, onPhone, key: cloudRowKey(j, scope), mine: scope === 'mine' || j.user === me }));
+    rows.push(Object.assign({}, j, { noCert, client, title, who, onPhone, key: cloudRowKey(j, scope), mine: scope === 'mine' || j.user === me }));
   }
   const groups = [];
   let last = null;
@@ -2470,6 +2493,40 @@ function cloudLookFixState(look) {
         : `Still being worked on — ${who} needs to lock it before it can be corrected.` };
   }
   return { show: true, can: true, why: '' };
+}
+
+// V200 (3A): "No certificate needed" on a locked job in the look. Nothing to say once a
+// certificate has been made, or where no job needs one anyway (PDF reports off).
+function cloudLookNeed(look) {
+  if (!look || !look.doc || look.doc.locked !== true) return null;
+  const org = cloudLookFixOrg(look) || look.jobOrg || look.org || '', x = Object.assign({}, look.doc, { org }), a = certNeedFinder()(x);
+  const b = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(look.doc)) : null;
+  if (!b || b.certNo || b.combDone || b.combRedo || b.redo || jobRowCertDone(b)) return null;
+  return { org, x, need: a.need, none: a.none, set: !a.off || !!a.own || !!a.place };
+}
+function cloudLookNeedTap() {
+  const look = state.cloudLook, n = cloudLookNeed(look);
+  if (!n || !n.set || look.needBusy || !cloudLookFixState(look).can) return Promise.resolve(false);
+  look.needBusy = true;
+  _cloudLookPaint(look);
+  return syncCertNeed(look.user, look.id, n.org, certNeedToKeep(n.x, !n.need)).then((res) => {
+    look.needBusy = false;
+    if (res.ok) {
+      if (res.doc) {
+        if (state.cloudLook === look) look.doc = res.doc;
+        cloudRowsTake([{ u: look.user, id: look.id, doc: res.doc }]);
+      }
+      if (look.row && look.row.mine && look.row.onPhone && typeof syncPushSoon === 'function') { try { syncPushSoon(0, { pull: true }); } catch (e) { /* the next sync takes it */ } }
+    }
+    if (state.cloudLook === look) { if (res.ok && !res.doc) _cloudLookRead(look); else _cloudLookPaint(look); }
+    showToast(res.ok ? (n.need ? 'No certificate needed for this job' : 'This job needs a certificate')
+      : res.offline ? 'You need a signal to change this.'
+      : res.needsUpdate ? 'The cloud needs updating first (supabase/v200-no-certificate.sql).'
+      : { unlocked: 'This job has been unlocked since you opened it.', gone: 'This job isn’t in the cloud any more.', moved: 'This job has moved to another business.',
+        not_allowed: 'Only the Owner, a Team leader or the Office can change this.', plan: 'This business’s PATGo plan has ended, so the cloud isn’t taking changes.' }[res.code]
+      || res.error || 'That couldn’t be saved. Try again.');
+    return res.ok;
+  });
 }
 
 // The values a correction starts from: the job's, or one item's. Text as text

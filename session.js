@@ -1586,13 +1586,14 @@ function lockJobFinishAsk(id) {
   const name = (typeof businessCertMode === 'function') ? businessCertMode(s).name : '';
   openConfirmSheet({
     title: 'Finish and lock this job?',
-    message: `Locking tells ${name || 'the office'} the job is finished, so its certificate can be made. You won’t be able to log more items from the test screen — unlock it in Job settings if you need to.`,
+    message: `Locking tells ${name || 'the office'} the job is finished${certNeedFinder()(s).none === 'said' ? '' : ', so its certificate can be made'}. You won’t be able to log more items from the test screen — unlock it in Job settings if you need to.`,
     confirmLabel: 'Lock job', danger: false,
     onConfirm: () => lockJobFinish(id),
   });
 }
 function lockJobFinish(id) {
-  if (!_lockJob(id, 'Job locked — the office makes its certificate')) return false;
+  const job = (state.sessions || []).find(x => x && x.id === id), none = certNeedFinder()(job).none === 'said';   // V200
+  if (!_lockJob(id, none ? 'Job locked' : 'Job locked — the office makes its certificate')) return false;
   render();
   return true;
 }
@@ -4505,6 +4506,7 @@ function editFormDirty(sess) {
     String(f.prefix || '') !== String(sess.prefix || '') ||
     String(f.date || '') !== String(sess.date || '') ||
     !!f.locked !== !!sess.locked ||
+    (typeof f.cert === 'boolean' && f.cert !== certNeedFinder()(sess).need) ||   // V200
     String(f.instrumentId || '') !== String(sess.instrumentId || '');
 }
 
@@ -4823,6 +4825,12 @@ function saveSessionEdits() {
   // unlock, so it is absent unless the job is locked (sync rule 36). Re-saving a
   // job that was already locked keeps its time.
   const wasLocked = !!sess.locked;
+  // V200 (2A 3A): only when the switch was touched, and against the site as just saved.
+  if (typeof state.editForm.cert === 'boolean' && jobCertNeedMay(sess) && certNeedFinder()(sess).need !== state.editForm.cert) {
+    const keep = certNeedToKeep(sess, state.editForm.cert);
+    if (keep) sess.certNeed = keep; else delete sess.certNeed;
+    delete sess.certNeedBy;   // who the office's change was by: this one is the holder's
+  }
   // V179 (7A): something the business asks for is missing → everything else on the page
   // is saved now, the lock waits for the answer: nothing typed can be lost to a Cancel.
   // V182 (4A): the same wait for a signature that isn't there yet.
