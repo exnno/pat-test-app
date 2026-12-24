@@ -98,10 +98,14 @@ function settingsPageSubtitle(pageId) {
       try {
         const st = getStorageStats();
         return `${st.pct}% full`;
-      } catch (e) { return 'Space used on this phone'; }
+      } catch (e) { return 'Space used on this device'; }
     }
     case 'settingsLogging':
       return `Undo ${state.undoEnabled ? 'on' : 'off'} · Map pins ${state.mapPinEnabled ? 'on' : 'off'} · Item times ${state.timestampsEnabled ? 'on' : 'off'}`;
+    case 'settingsReadings': return state.readingsEnabled ? 'On · earth, insulation, leakage and polarity' : 'Off';   // V205: these three had no line
+    case 'settingsScanner':  return state.scannerEnabled ? 'On · scans go into the asset number' : 'Off';
+    case 'photoManager':     return 'See, download or remove photos';
+    case 'jobManager':       return 'See them, and take off what’s safe in the cloud';
     case 'settingsReminders': return reminderSettingsSummary();   // V100
     case 'settingsSetup':   return 'Share your setup to another device';
     case 'cloudStorage': {   // V108: the last figures read this app session, if any
@@ -110,7 +114,7 @@ function settingsPageSubtitle(pageId) {
       if (cs && cs.ok && !cs.org && typeof cloudBytesText === 'function') return `About ${cloudBytesText((cs.jobs.bytes || 0) + (cs.photos.bytes || 0))} in the cloud`;
       return 'Space your jobs and photos take in the cloud';
     }
-    case 'settingsReset':   return 'Clear this phone, or start again as new';   // V106
+    case 'settingsReset':   return 'Clear this device, or start again as new';   // V106
     case 'settingsCalculator': return 'Earth continuity limit';
     case 'settingsAbout':   return `PATGo ${APP_VERSION}${typeof cloudVersionTag === 'function' ? cloudVersionTag() : ''}`;
     case 'settingsGlossary': {
@@ -372,7 +376,7 @@ function settingsWideSearch(v) {
 // and syncing — wrong, and the first thing a paying customer would notice.
 function settingsWhereDataLives() {
   const syncing = typeof syncActive === 'function' && syncActive();
-  return syncing ? `Saved on this ${thisDevice()} and in your cloud account` : 'Saved on this phone only';
+  return syncing ? `Saved on this device and in your cloud account` : 'Saved on this device only';
 }
 
 // v59: the lifetime stats line, under the existing footer in the same muted
@@ -1024,7 +1028,7 @@ function renderSettingsLogging() {
       ${renderSettingsSubHeader('Logging Options')}
       <div class="settings-section">
         <h2 class="h2">Undo button</h2>
-        <p class="muted">Puts <strong>${icon('undo-2')} Undo</strong> beside Copy last on the test screen. It takes back the last item you logged — or the whole batch from Log again or Multi Pick — after asking. Only the most recent, and only while those items are untouched. This phone only.</p>
+        <p class="muted">Puts <strong>${icon('undo-2')} Undo</strong> beside Copy last on the test screen. It takes back the last item you logged — or the whole batch from Log again or Multi Pick — after asking. Only the most recent, and only while those items are untouched. This device only.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Show Undo</div>
@@ -1039,7 +1043,7 @@ function renderSettingsLogging() {
 
       <div class="settings-section">
         <h2 class="h2">Map pins for fails</h2>
-        <p class="muted">Puts <strong>${icon('map-pin')} Add map pin</strong> on a failed item, and offers it for a few seconds after you log a fail. Open what3words, copy the three words for where the item is, come back and paste them. Pins show on the Overview, print with each fail under Remedial actions on the report, and can go in a Map pin column (Settings &rarr; CSV Columns). Turning this off only hides the button &mdash; pins already added still show and print. This phone only.</p>
+        <p class="muted">Puts <strong>${icon('map-pin')} Add map pin</strong> on a failed item, and offers it for a few seconds after you log a fail. Open what3words, copy the three words for where the item is, come back and paste them. Pins show on the Overview, print with each fail under Remedial actions on the report, and can go in a Map pin column (Settings &rarr; CSV Columns). Turning this off only hides the button &mdash; pins already added still show and print. This device only.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Map pins</div>
@@ -1076,10 +1080,10 @@ function renderSettingsLogging() {
 function storageProtectionHTML() {
   const v = state.storageProtection;
   if (v === 'protected') {
-    return `<p class="muted"><strong style="color:var(--pass-word)">${icon('check')} Protected.</strong> This phone won't clear PATGo's data to free up space. Keep exporting backups &mdash; protection doesn't cover a lost or broken phone.</p>`;
+    return `<p class="muted"><strong style="color:var(--pass-word)">${icon('check')} Protected.</strong> This device won't clear PATGo's data to free up space. Keep exporting backups &mdash; protection doesn't cover a lost or broken device.</p>`;
   }
   if (v === 'not') {
-    return `<p class="muted"><strong>Not protected.</strong> If this phone runs short of space, it may clear PATGo's data. Using the app from its home-screen icon helps the phone decide to keep it. Until then, export backups regularly.</p>
+    return `<p class="muted"><strong>Not protected.</strong> If this device runs short of space, it may clear PATGo's data. Using the app from its home-screen icon helps it decide to keep it. Until then, export backups regularly.</p>
         <button class="backup-action-btn" id="storage-protect-btn" data-action="storage-protect">Protect my data</button>`;
   }
   if (v === 'unsupported') {
@@ -1111,7 +1115,7 @@ function renderSettingsBackup() {
   const snapshotsBlock = (typeof snapshotsSectionHTML === 'function') ? `
       <div class="settings-section">
         <h2 class="h2">Daily snapshots</h2>
-        <p class="muted">Once a day, PATGo quietly keeps a copy of your jobs and settings on this phone &mdash; the last ${typeof SNAPSHOT_KEEP === 'number' ? SNAPSHOT_KEEP : 7} days you changed something. You don't need to do anything. They're for undoing a mistake, not for a lost phone: they live inside the app, so keep exporting backups too. Photos aren't included.</p>
+        <p class="muted">Once a day, PATGo quietly keeps a copy of your jobs and settings on this device &mdash; the last ${typeof SNAPSHOT_KEEP === 'number' ? SNAPSHOT_KEEP : 7} days you changed something. You don't need to do anything. They're for undoing a mistake, not for a lost device: they live inside the app, so keep exporting backups too. Photos aren't included.</p>
         <div id="snapshots-block">${snapshotsSectionHTML()}</div>
       </div>
   ` : '';
@@ -1120,7 +1124,7 @@ function renderSettingsBackup() {
   const exportAllBlock = (typeof exportAllOpen === 'function') ? `
       <div class="settings-section">
         <h2 class="h2">Export everything</h2>
-        <p class="muted">One zip file of everything on <strong>this phone</strong>: the backup, a spreadsheet for every job, every certificate already made, and your photos if you want them.</p>
+        <p class="muted">One zip file of everything on <strong>this device</strong>: the backup, a spreadsheet for every job, every certificate already made, and your photos if you want them.</p>
         <button class="backup-action-btn primary" id="export-all-btn" data-action="export-all">${icon('upload')} Export everything (.zip)</button>
       </div>
   ` : '';
@@ -1137,7 +1141,7 @@ function renderSettingsBackup() {
       unreadableBlock = `
       <div class="settings-section unreadable-section" id="unreadable-section">
         <h2 class="h2">Data PATGo couldn\u2019t read</h2>
-        <p class="muted">When PATGo opened${when}, it couldn\u2019t read ${escapeHTML(storeUnreadableWords(kept))}. ${kept.length === 1 ? 'It\u2019s' : 'They\u2019re'} kept safe on this phone exactly as ${kept.length === 1 ? 'it was' : 'they were'}, and PATGo started without ${kept.length === 1 ? 'it' : 'them'}.</p>
+        <p class="muted">When PATGo opened${when}, it couldn\u2019t read ${escapeHTML(storeUnreadableWords(kept))}. ${kept.length === 1 ? 'It\u2019s' : 'They\u2019re'} kept safe on this device exactly as ${kept.length === 1 ? 'it was' : 'they were'}, and PATGo started without ${kept.length === 1 ? 'it' : 'them'}.</p>
         <p class="muted">${work
           ? 'To get your work back, restore your most recent daily snapshot or backup below. If neither has it, save a copy and send it to us with Report a problem.'
           : 'PATGo went back to its standard setup for this. Restore a daily snapshot or a backup below if you want yours back.'}</p>
@@ -1171,7 +1175,7 @@ function renderSettingsBackup() {
 
       ${renderPhotoBackupSection()}
 
-      <p class="muted" style="margin:4px 16px 16px;font-size:0.75rem">Running out of space? See Settings → Data → Phone Storage.</p>
+      <p class="muted" style="margin:4px 16px 16px;font-size:0.75rem">Running out of space? See Settings → Data → Device Storage.</p>
     </div>
   `;
 }
@@ -1203,11 +1207,11 @@ function renderSettingsStorage() {
   // V174 (7A): jobs drifting to the cloud by themselves — the age-in-months for
   // jobs has nothing left to do, so only the photo age shows (drift.js, optional).
   const drifting = !!(tidyM && tidyM.drift);
-  const nothingYet = drifting ? 'No old photos are ready to come off this phone right now.'
-    : `Nothing older than ${ageMonths} month${ageMonths === 1 ? '' : 's'} is ready to come off this phone right now.`;
+  const nothingYet = drifting ? 'No old photos are ready to come off this device right now.'
+    : `Nothing older than ${ageMonths} month${ageMonths === 1 ? '' : 's'} is ready to come off this device right now.`;
   const pruneBlock = cloudOn ? `
           ${renderTidyBlock(tidyM, 'backup-tidy') || `<p class="muted" style="margin-top:10px;font-size:0.75rem">${nothingYet}</p>`}
-          <button class="backup-action-btn" id="jobs-manage-btn" data-action="jm-open" style="margin-top:10px">${icon('shield-check')} Jobs on This Phone ${icon('chevron-right', 'ic-trail')}</button>
+          <button class="backup-action-btn" id="jobs-manage-btn" data-action="jm-open" style="margin-top:10px">${icon('shield-check')} Jobs on This Device ${icon('chevron-right', 'ic-trail')}</button>
           ${typeof renderCloudStorage === 'function' ? `<button class="backup-action-btn" id="cloud-storage-btn" data-action="cs-open" style="margin-top:6px">${icon('cloud')} Cloud Storage ${icon('chevron-right', 'ic-trail')}</button>` : ''}
   ` : prunable.length > 0 ? `
           <div class="prune-suggestion">
@@ -1217,7 +1221,7 @@ function renderSettingsStorage() {
   ` : `<p class="muted" style="margin-top:10px;font-size:0.75rem">No exported jobs older than ${ageMonths} month${ageMonths === 1 ? '' : 's'} to clear right now.</p>`;
   return `
     <div class="screen">
-      ${renderSettingsSubHeader('Phone Storage')}
+      ${renderSettingsSubHeader('Device Storage')}
       <div class="settings-section">
         <h2 class="h2">Keep this app's data</h2>
         <div id="storage-protect">${storageProtectionHTML()}</div>
@@ -1244,7 +1248,7 @@ function renderSettingsStorage() {
       <div class="settings-section">
         <h2 class="h2">${drifting ? 'Clear old photos after' : 'Clear old jobs after'}</h2>
         ${drifting ? '' : `<p class="muted">${cloudOn
-          ? 'When a job is safe in the cloud and older than this, it\'ll be offered for removing from this phone. The cloud keeps it. Nothing is ever removed without your confirmation.'
+          ? 'When a job is safe in the cloud and older than this, it\'ll be offered for removing from this device. The cloud keeps it. Nothing is ever removed without your confirmation.'
           : 'When a job has been exported and is older than this, it\'ll be offered for clearing above. Nothing is ever deleted without your confirmation.'}</p>
         <label class="label">Age in months</label>
         <input aria-label="Clear old jobs after, age in months" class="input" id="prune-age-input" type="number" inputmode="numeric" min="1" max="120" value="${ageMonths}">
@@ -1253,7 +1257,7 @@ function renderSettingsStorage() {
         </div>`}
         ${cloudOn ? `
         <label class="label" style="margin-top:${drifting ? '0' : '14px'}">Photos older than (months)</label>
-        <p class="muted" style="font-size:0.75rem;margin:0 0 6px">Photos in the cloud older than this are offered for removing from this phone. A tap brings any of them back.</p>
+        <p class="muted" style="font-size:0.75rem;margin:0 0 6px">Photos in the cloud older than this are offered for removing from this device. A tap brings any of them back.</p>
         <input aria-label="Photos older than (months)" class="input" id="photo-age-input" type="number" inputmode="numeric" min="1" max="120" value="${state.photoAgeMonths || PHOTO_AGE_DEFAULT}">
         <div class="btn-row">
           <button class="btn-primary" id="photo-age-save" data-action="photo-age-save">Save</button>
@@ -1299,7 +1303,7 @@ function renderSetupSection() {
 
       <div class="settings-section">
         <h2 class="h2">Import setup</h2>
-        <p class="muted">Load a setup file from another device. This replaces the matching settings on this phone (you'll see exactly what before it's applied). <strong>Your jobs are not touched.</strong></p>
+        <p class="muted">Load a setup file from another device. This replaces the matching settings on this device (you'll see exactly what before it's applied). <strong>Your jobs are not touched.</strong></p>
         <input type="file" id="setup-import-file" data-change-action="setup-import-file" accept="application/json,.json" style="display:none">
         <button class="backup-action-btn" id="setup-import-btn" data-action="setup-import">${icon('download')} Import setup (.json)</button>
       </div>
@@ -1497,7 +1501,7 @@ function renderSettingsReminders() {
       </div>
       <div class="settings-section">
         <h2 class="h2">Jobs still unlocked</h2>
-        <p class="muted">From this time each day, a reminder on the Jobs screen if any job on this phone is still unlocked &mdash; a nudge to finish and lock the day's work.</p>
+        <p class="muted">From this time each day, a reminder on the Jobs screen if any job on this device is still unlocked &mdash; a nudge to finish and lock the day's work.</p>
         ${_reminderUnlockedHTML()}
       </div>
       <div class="settings-section">
@@ -1506,7 +1510,7 @@ function renderSettingsReminders() {
         ${_reminderSelect('remind-backup', 'backupDays', 'remind-backup', REMINDER_BACKUP_CHOICES, 'Backup reminder')}
       </div>
       <div class="settings-section">
-        <p class="muted" style="margin:0 0 10px">Reminders show inside the app when you open it &mdash; they aren't notifications on your phone. Each one's &times; hides it for the rest of the day. These settings are for this phone only.</p>
+        <p class="muted" style="margin:0 0 10px">Reminders show inside the app when you open it &mdash; they aren't notifications on your phone. Each one's &times; hides it for the rest of the day. These settings are for this device only.</p>
         ${settingsPageVisible('settingsRetest') ? `<button class="btn-secondary" style="width:100%" data-action="settings-page" data-arg="settingsRetest">${icon('bell')} Retest reminders ${icon('chevron-right', 'ic-trail')}</button>` : ''}
       </div>
     </div>
@@ -2087,7 +2091,7 @@ function renderPhotoStorageSection() {
   // as the photo-wipe action in dispatch.js.
   const clears = (typeof syncActive === 'function' && syncActive());
   const wipeBlock = stats.count
-    ? `<button class="backup-action-btn danger" id="photo-wipe-btn" data-action="photo-wipe" style="margin-top:10px">${icon('trash-2')} ${clears ? 'Clear photos from this phone' : 'Delete all photos'}</button>`
+    ? `<button class="backup-action-btn danger" id="photo-wipe-btn" data-action="photo-wipe" style="margin-top:10px">${icon('trash-2')} ${clears ? 'Clear photos from this device' : 'Delete all photos'}</button>`
     : '';
   // V90 (R18): the photo manager. Signed out it shows this phone's photos.
   const manageBlock = (typeof renderPhotoManager === 'function')
@@ -2097,7 +2101,7 @@ function renderPhotoStorageSection() {
   return `
       <div class="settings-section">
         <h2 class="h2">Photos</h2>
-        <p class="muted">${stats.count ? `${stats.count} photo${stats.count === 1 ? '' : 's'} on this phone · ${escapeHTML(formatBytes(stats.bytes))}.` : 'No photos on this phone.'} Photos are kept apart from the space above, so clearing them doesn't make room for jobs.</p>
+        <p class="muted">${stats.count ? `${stats.count} photo${stats.count === 1 ? '' : 's'} on this device · ${escapeHTML(formatBytes(stats.bytes))}.` : 'No photos on this device.'} Photos are kept apart from the space above, so clearing them doesn't make room for jobs.</p>
         ${manageBlock}
         ${wipeBlock}
       </div>

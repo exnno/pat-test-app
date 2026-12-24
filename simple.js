@@ -130,7 +130,7 @@ function simpleBlurb(catId) {
   if (catId === 'catClients' && gone('settingsClients')) return 'Reminders to rebook your clients';
   if (catId === 'catClients' && gone('settingsRetest')) return 'Your clients and sites';
   if (catId === 'catTesting' && (gone('settingsItems') || gone('settingsFails') || gone('settingsDescriptions'))) return 'Test readings, the scanner and the tools you use while testing';
-  if (catId === 'catData' && gone('settingsSetup')) return 'Backups, space on this phone, photos, and resetting this phone';
+  if (catId === 'catData' && gone('settingsSetup')) return 'Backups, space on this device, photos, and resetting this device';
   return '';
 }
 

@@ -1156,7 +1156,7 @@ async function produceReport(sessionId) {
         showToast(`Downloading photos\u2026 0 of ${cloud.length}`);
         const res = await syncPhotoDownload(cloud.map((e) => e.id),
           (done, total) => showToast(`Downloading photos\u2026 ${done} of ${total}`));
-        if (res.offline) showToast('No signal \u2014 the report shows the photos on this phone');
+        if (res.offline) showToast('No signal \u2014 the report shows the photos on this device');
         else if (res.failed) showToast(`${res.failed} photo${res.failed === 1 ? '' : 's'} couldn\u2019t be downloaded \u2014 the report shows the rest`);
       }
     }
@@ -1286,7 +1286,7 @@ async function produceCloudReport(look) {
   const mode = (typeof businessCertModeOrg === 'function') ? businessCertModeOrg(org) : { kind: 'phone', org: '', name: '' };
   if (mode.kind === 'refuse') { _reportRefused(mode.name); return; }   // (never offered to an Engineer)
   if (mode.kind !== 'cloud' && mode.kind !== 'solo') {
-    openInfoSheet({ title: 'Business not found', message: 'This phone doesn’t have this job’s business in its list yet. Open Settings › Business, then try again.' });
+    openInfoSheet({ title: 'Business not found', message: 'This device doesn’t have this job’s business in its list yet. Open Settings › Business, then try again.' });
     return;
   }
   // V171.1 (Peter's live test): a job locked before V170 and held only in the cloud
@@ -1416,7 +1416,7 @@ function _reportCloudPhotoChoice(cloud, offline) {
     const title = 'Photos in the cloud';
     const msg = offline
       ? `${n} photo${n === 1 ? '' : 's'} for this job ${n === 1 ? 'is' : 'are'} only in the cloud, and there\u2019s no signal to download ${n === 1 ? 'it' : 'them'}. You can make the report without ${n === 1 ? 'it' : 'them'}, or cancel and try again when you\u2019re connected.`
-      : `${n} photo${n === 1 ? '' : 's'} for this job ${n === 1 ? 'is' : 'are'} only in the cloud${size}. Download ${n === 1 ? 'it' : 'them'} for the certificate? ${n === 1 ? 'It stays' : 'They stay'} on this phone afterwards.`;
+      : `${n} photo${n === 1 ? '' : 's'} for this job ${n === 1 ? 'is' : 'are'} only in the cloud${size}. Download ${n === 1 ? 'it' : 'them'} for the certificate? ${n === 1 ? 'It stays' : 'They stay'} on this device afterwards.`;
     const { sheet, backdrop, cleanup } = _openSheet(title);
     let settled = false;
     const finish = (v) => { if (settled) return; settled = true; cleanup(); resolve(v); };
@@ -1576,9 +1576,8 @@ function openReportPreview(doc, session) {
         const pagesWrap = document.createElement('div');
         pagesWrap.className = 'report-preview-pages';
         pagesWrap.id = 'report-preview-pages';
-        view.innerHTML = '';
-        view.appendChild(pagesWrap);
-        return renderPdfPagesToContainer(blob, pagesWrap);
+        view.appendChild(pagesWrap);   // V205: "Preparing preview…" stays until the first page is drawn
+        return renderPdfPagesToContainer(blob, pagesWrap, () => { const say = document.getElementById('report-preview-loading'); if (say) say.remove(); });
       })
       .then((count) => {
         if (myToken !== _renderToken) return;

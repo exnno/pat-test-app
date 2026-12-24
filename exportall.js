@@ -180,16 +180,16 @@ function exportAllReadMe(counts, withPhotos) {
     `PATGo \u2014 everything from one phone`,
     `Made ${fileDateUK(todayISO())} by PATGo ${typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''}.`,
     ``,
-    `This is everything that was on the phone that made it. Jobs and photos kept only in the cloud are not in it.`,
+    `This is everything that was on the device that made it. Jobs and photos kept only in the cloud are not in it.`,
     ``,
     `PAT backup (.json) \u2014 every job and all your settings. To put them back: PATGo, Settings, Backup & Restore, Import backup.`,
     `${EXPORTALL_CSV_DIR} \u2014 one spreadsheet for each job (${_exportAllPlural(counts.csv, 'job')}). They open in Excel or Numbers, and each can be imported back into PATGo on its own.`,
-    `${EXPORTALL_CERT_DIR} \u2014 ${counts.certs ? _exportAllPlural(counts.certs, 'certificate') + ', one for each job that had one, keeping any number it already had (no new numbers), made from the job as it is now.' : 'no job on this phone had a certificate.'}`
+    `${EXPORTALL_CERT_DIR} \u2014 ${counts.certs ? _exportAllPlural(counts.certs, 'certificate') + ', one for each job that had one, keeping any number it already had (no new numbers), made from the job as it is now.' : 'no job on this device had a certificate.'}`
   ];
   if (withPhotos) {
     lines.push(counts.photos
       ? `PATGo photos (.json) \u2014 ${_exportAllPlural(counts.photos, 'photo')}. To put them back: PATGo, Settings, Backup & Restore, Import photos.`
-      : `Photos \u2014 none could be read from the phone.`);
+      : `Photos \u2014 none could be read from the device.`);
   } else {
     lines.push(`Photos were left out of this file.`);
   }
@@ -227,13 +227,13 @@ function exportAllOpen() {
       <button class="fail-close-btn" id="export-all-x" aria-label="Cancel">&times;</button>
     </div>
     <div class="sheet-scroll" style="font-size:0.875rem;line-height:1.5;color:var(--text-muted)">
-      <p id="export-all-scope" style="margin:0 0 8px;color:var(--text)"><strong>From this phone only.</strong> One zip file of everything on this phone:</p>
+      <p id="export-all-scope" style="margin:0 0 8px;color:var(--text)"><strong>From this device only.</strong> One zip file of everything on this device:</p>
       <ul style="margin:0 0 8px;padding-left:20px">
         <li>a backup of all your jobs and settings</li>
         <li>a spreadsheet for each job (${escapeHTML(_exportAllPlural(plan.csvJobs.length, 'job'))})</li>
         <li>${plan.certJobs.length
           ? `the ${escapeHTML(_exportAllPlural(plan.certJobs.length, 'certificate'))} already made, with the same numbers &mdash; no new numbers are used`
-          : 'no certificates &mdash; none have been made on this phone yet'}</li>
+          : 'no certificates &mdash; none have been made on this device yet'}</li>
       </ul>
       ${signedIn ? '<p id="export-all-cloud" style="margin:0 0 8px">Jobs and photos kept only in the cloud are <strong>not</strong> included.</p>' : ''}
       <p style="margin:0">It doesn&rsquo;t count as exporting a job &mdash; the &ldquo;not exported&rdquo; reminders stay as they are.</p>
@@ -374,7 +374,7 @@ async function exportAllBuild(withPhotos, progress) {
       add(`PATGo photos ${fileDateUK(todayISO())}.json`, enc.encode(JSON.stringify(bundle)));
       counts.photos = bundle.count || 0;
     } else {
-      notes.push('The photos couldn\u2019t be read from the phone.');
+      notes.push('The photos couldn\u2019t be read from the device.');
     }
   }
 
@@ -404,7 +404,7 @@ async function exportAllRun(withPhotos) {
     console.error('Export everything failed.', e);
     progress.close();
     _exportAllRunning = false;
-    openInfoSheet({ title: 'Couldn\u2019t make the file', message: 'Something went wrong making the file. Nothing on the phone has changed. Please try again.' });
+    openInfoSheet({ title: 'Couldn\u2019t make the file', message: 'Something went wrong making the file. Nothing on the device has changed. Please try again.' });
     return;
   }
   progress.close();
@@ -432,7 +432,7 @@ function _exportAllReady(blob, counts, notes) {
     </div>
     <div class="sheet-scroll" style="font-size:0.875rem;line-height:1.5;color:var(--text-muted)">
       <p style="margin:0 0 8px;color:var(--text)"><strong>${escapeHTML(filename)}</strong> &middot; ${escapeHTML(formatBytes(blob.size))}</p>
-      <p style="margin:0 0 8px">From this phone only: the backup, ${escapeHTML(what)}.</p>
+      <p style="margin:0 0 8px">From this device only: the backup, ${escapeHTML(what)}.</p>
       ${(notes || []).map(n => `<p style="margin:0 0 8px;color:var(--warn-soft-text)">${escapeHTML(n)}</p>`).join('')}
       <p style="margin:0">Save it to Files or a cloud drive. A big file may be too large to email.</p>
     </div>

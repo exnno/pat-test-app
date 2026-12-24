@@ -2488,7 +2488,7 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   from cloudJobsModel, so filters and search are the cards' own.
 - The open job: state.cloudLook with `panel: true`, body = render-review.js renderCloudLookBody, taps = `cloudLookBodyClick` (shared with the
   sheet). `officeTakesLook` says table or sheet; a look with `from` (another page's) keeps its sheet. Leaving the page closes it.
-- "On this phone / tablet / computer": `officeDevice()`.
+- V205: whatever PATGo is on is "this device" in every word on a screen, never this phone / tablet / computer (152b fails otherwise).
 - V194 — the other pages, wide: a page asks `officeWide()` ('full' / 'mid', never the testing screens) and draws itself in its OWN file: assign.js
   `_assignTableHTML`, certs.js `_certsTableHTML`, render-review.js `_binWideHTML` / `_storeWideHTML`, retests.js (its heading only). Shared:
   `officeHeadHTML`, `officeThHTML`, `officeSplitHTML`, the `.oj-*` table styles (the fold and width rules come with them).
@@ -2517,7 +2517,7 @@ otherwise it frames the pages there are. 'mid' and 'phone' have the bar along th
   last used one before a choice (the plan gate needs one): anything that shows a business's data on the form asks `businessNewJobAsk()` first (places.js does).
   `createSession(without, other)`: second = the same-site question answered. state.bizFilter is never saved. drift.js summaries keep `b`. Harness 143.
 - V195 — pop-ups: `body.office-wide-on` (officeAfterRender) puts .bulk-sheet / .fail-sheet in the middle, CSS only, from 700px. Off on testing screens.
-- "this phone" in words a computer may show: utils.js `thisDevice()`.
+- (V205: `thisDevice()` and `officeDevice()` are gone.)
 CSS: styles.css, the V192 block at the end, then V194's, V195's. Harness 137, 139, 140 (window.innerWidth is 390 by default, so every other group sees a phone).
 
 ### retests.js (~900 ln) — the retest planner page — NEW V190 — OPTIONAL SUBSYSTEM
@@ -2853,3 +2853,9 @@ another file having parsed. Don't "DRY" this.
   `apple-touch-icon.png` (180, home screen) are linked in **index.html** and
   precached in **sw.js** ASSETS; `icon-192/512.png` are the manifest's.
   `patgo-mark-128.png` is not used by the app. Harness 46c.
+
+## V205 — the polish list (R111). No SQL, no new script, no storage key
+- certs.js `certsSettingsMay` / `certsSettingsOpen` — the way to the certificate settings (office.js `officeCertMine`: the main business's Owner / Office). `state.certsReturn`: Back and Save return to Certificates (settings-actions.js `settingsBackNav`; office.js `officeSetupHeadHTML` draws the way back); session.js `setView` drops it on any other page.
+- pdfpreview.js `renderPdfPagesToContainer(blob, container, onPage)` — a page goes in once drawn. Callers: report.js, certlook.js.
+- styles.css @@ V205 — ⚠ every `select` has the app's own arrow: a new select needs no arrow of its own, and a class that sets `background` whole is outweighed on purpose.
+- ⚠ A new Settings page needs a line in `settingsPageSubtitle` (152d).

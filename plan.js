@@ -368,7 +368,7 @@ function _planNagText(n) {
       ? `${name}’s plan has ended, so ${PLAN_LOCKED_WORDS} for its jobs are locked and its cloud syncing is paused. Renew to carry on.`
       : `${name}’s plan has ended, so ${PLAN_LOCKED_WORDS} for its jobs are locked. Renew to carry on.`;
   }
-  if (n.paused) return `Cloud syncing is paused for ${name}’s jobs because its plan has ended. Renew to resume — your work remains safe on this phone.`;
+  if (n.paused) return `Cloud syncing is paused for ${name}’s jobs because its plan has ended. Renew to resume — your work remains safe on this device.`;
   if (st.phase === 'ending') return `${name}’s free trial ends on ${_planDate(st.endsAt)}.`;
   if (st.phase === 'grace') return `${name}’s plan has ended. ${_planCountdownWords(st).replace('Logging locks', 'Logging on its jobs locks')}`;
   return '';
@@ -395,7 +395,7 @@ function planJobLineText(sess) {
   const who = _planAside(b) ? 'your own work needs its own plan (Account & Sync → Account)'   // V180
     : b.role === 'owner' ? 'renew it to carry on' : PLAN_MEMBER_WORDS;
   if (st.phase === 'locked') return `${name}’s plan has ended, so this job is locked for logging and certificates — ${who}.`;
-  if (paused) return `${name}’s plan has ended, so this job isn’t syncing — ${who}. It’s safe on this phone.`;
+  if (paused) return `${name}’s plan has ended, so this job isn’t syncing — ${who}. It’s safe on this device.`;
   return `${name}’s plan has ended — ${who}. ${_planCountdownWords(st).replace('Logging locks', 'Logging on this job locks')}`;
 }
 
@@ -538,7 +538,7 @@ function _planCountdownWords(st) {
 }
 
 const PLAN_LOCKED_WORDS = 'logging tests, starting jobs and making certificates';
-const PLAN_SAFE_WORDS = 'Nothing is deleted: your jobs stay safe on this phone and in the cloud, and you can export everything at any time.';
+const PLAN_SAFE_WORDS = 'Nothing is deleted: your jobs stay safe on this device and in the cloud, and you can export everything at any time.';
 
 // V143 (5A): the cloud has refused this business's changes (sync.js).
 function _planCloudPaused() {
@@ -563,7 +563,7 @@ function planLineText(st) {
   const paused = _planCloudPaused();
   if (planIsMember() && !st.unchecked) {
     if (st.phase === 'locked') return `Your business’s plan has ended, so ${PLAN_LOCKED_WORDS} are locked — ${PLAN_MEMBER_WORDS}.`;
-    if (paused) return `Cloud syncing is paused because your business’s plan has ended — ${PLAN_MEMBER_WORDS}. Your work remains safe on this phone.`;
+    if (paused) return `Cloud syncing is paused because your business’s plan has ended — ${PLAN_MEMBER_WORDS}. Your work remains safe on this device.`;
     if (st.phase === 'ending') return `Your business’s free trial ends on ${_planDate(st.endsAt)} — ${PLAN_MEMBER_WORDS}.`;
     if (st.phase === 'grace') return `Your business’s plan has ended — ${PLAN_MEMBER_WORDS}. ${_planCountdownWords(st)}`;
     return '';
@@ -574,7 +574,7 @@ function planLineText(st) {
       : `Your account is locked. Renew to carry on ${PLAN_LOCKED_WORDS}.`;
   }
   if (st.unchecked) return `PATGo hasn’t been able to confirm your plan for ${PLAN_CHECK_DAYS} days. ${_planSignedOut() ? 'Sign in' : 'Connect to the internet'} to carry on ${PLAN_LOCKED_WORDS}.`;
-  if (paused) return 'Cloud syncing is paused because your PATGo subscription has ended. Renew to resume — your work remains safe on this phone.';
+  if (paused) return 'Cloud syncing is paused because your PATGo subscription has ended. Renew to resume — your work remains safe on this device.';
   if (st.phase === 'ending') return `Your free trial ends on ${_planDate(st.endsAt)}.`;
   if (st.phase === 'grace') return `${_planEndedWords(st)} ${_planCountdownWords(st)}`;
   return '';
@@ -713,7 +713,7 @@ function planShowUnchecked() {
   if (typeof exportAllOpen === 'function') out.push({ label: 'Export everything', style: 'secondary', onPick: () => exportAllOpen() });
   openChoiceSheet({
     title: 'Plan check needed',
-    message: `This phone hasn’t been able to confirm your PATGo plan for ${PLAN_CHECK_DAYS} days, so ${PLAN_LOCKED_WORDS} are paused. ${_planSignedOut() ? 'Sign in to confirm it' : 'Connect to the internet and tap Check now'} — it only takes a moment. ${PLAN_SAFE_WORDS}`,
+    message: `This device hasn’t been able to confirm your PATGo plan for ${PLAN_CHECK_DAYS} days, so ${PLAN_LOCKED_WORDS} are paused. ${_planSignedOut() ? 'Sign in to confirm it' : 'Connect to the internet and tap Check now'} — it only takes a moment. ${PLAN_SAFE_WORDS}`,
     choices: out,
     cancelLabel: 'Close',
   });
@@ -1219,7 +1219,7 @@ function _billStart(kind, fn, body) {
   if (_billOffline()) { b.message = 'You need a signal for this.'; _billRepaint(); return Promise.resolve(false); }
   const w = _billOpenWindow();   // ⚠ synchronously, inside the tap
   if (!w) {
-    b.message = 'Your phone blocked the Stripe window. Try again.';
+    b.message = 'Your device blocked the Stripe window. Try again.';
     _billRepaint();
     return Promise.resolve(false);
   }

@@ -149,7 +149,7 @@ function _alsoBodyHTML(sess) {
     ? `<span class="also-clash fail-text" id="also-clash">${icon('triangle-alert')} On a teammate’s job here too: ${escapeHTML(clash.slice(0, 8).join(', '))}${clash.length > 8 ? `, and ${clash.length - 8} more` : ''}</span>` : '';
   return `<span class="site-notes-head">${icon('map-pin')} Also here</span>
         <ul class="also-list">${d.rows.map((r, i) => _alsoRowHTML(r, i, today)).join('')}${plans}</ul>${clashHTML}
-        <span class="site-notes-more">Tap a name to look at their job. Nothing is kept on this phone.</span>`;
+        <span class="site-notes-more">Tap a name to look at their job. Nothing is kept on this device.</span>`;
 }
 // The Overview's line (render-review.js). Always the box when this job could have one, so a
 // read that lands has somewhere to go; empty (and hidden) until it has something to say.

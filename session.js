@@ -175,7 +175,7 @@ function closePresetSheet() {
 // items. A no-op (just closes) if the id is unknown or already active.
 function switchPresetFromSheet(id) {
   state.presetSheetOpen = false;
-  const kit = _jobKit(activeSession());   // V177 (5A): a shared one — remembered for that business, on this phone
+  const kit = _jobKit(activeSession());   // V177 (5A): a shared one — remembered for that business, on this device
   if (kit && kit.presets.length) {
     if (id !== kitPresetOf(kit).id && kitPick(kit, id)) invalidateSqpRow();
     render();
@@ -1156,7 +1156,7 @@ function pruneOldSessions() {
         ? `${keptForCloud} more ${keptForCloud === 1 ? 'is' : 'are'} kept for now because the latest changes or photos haven\u2019t reached the cloud yet. `
         : '') +
       (cloudKeepsThem
-        ? `This removes them from this phone. Your cloud copy keeps them.`
+        ? `This removes them from this device. Your cloud copy keeps them.`
         : `This permanently removes them from this device and cannot be undone.`),
     confirmLabel: 'Clear',
     onConfirm: () => {
@@ -1233,27 +1233,27 @@ function deleteSessionAsk(id) {
   // V182.1 (F1 A): an Engineer asks the Owner about a team's job; it stays until they say.
   if (typeof businessDelAsksOwner === 'function' && businessDelAsksOwner(s)) {
     const wait = businessDelOwnWaiting(s);
-    const opts = canRemove ? [{ label: 'Remove from this phone', style: 'primary', onPick: () => jobsRemoveAsk([String(id)]) }] : [];
+    const opts = canRemove ? [{ label: 'Remove from this device', style: 'primary', onPick: () => jobsRemoveAsk([String(id)]) }] : [];
     opts.push(wait ? { label: 'Take back request', style: canRemove ? '' : 'primary', onPick: () => businessDelCancel(wait.id) }
       : { label: 'Ask to delete\u2026', style: 'danger', onPick: () => businessDelAskOwn(s) });
     openChoiceSheet({
       title: `\u201c${title}\u201d`,
       message: (wait ? 'You\u2019ve asked the business owner to delete this job. Nothing changes until they decide.'
         : 'The business owner decides what is deleted, so this asks them. The job stays as it is until they do.') +
-        (canRemove ? ' Remove from this phone: it stays in the cloud, with its photos, and you can bring it back here.' : ''),
+        (canRemove ? ' Remove from this device: it stays in the cloud, with its photos, and you can bring it back here.' : ''),
       choices: opts,
     });
     return;
   }
   const why = r && !r.safe && typeof syncSafetyText === 'function' ? syncSafetyText(r) : '';
   const choices = [];
-  if (canRemove) choices.push({ label: 'Remove from this phone', style: 'primary', onPick: () => jobsRemoveAsk([String(id)]) });
+  if (canRemove) choices.push({ label: 'Remove from this device', style: 'primary', onPick: () => jobsRemoveAsk([String(id)]) });
   choices.push({ label: 'Delete everywhere\u2026', style: 'danger', onPick: () => deleteEverywhereAsk(id) });
   openChoiceSheet({
     title: `\u201c${title}\u201d`,
     message: canRemove
-      ? 'Remove from this phone: it stays in the cloud and on your other phones, with its photos, and you can bring it back here. Delete everywhere: it goes from this phone, your other phones and the cloud.'
-      : `This job can\u2019t come off just this phone yet (${why.toLowerCase()}). Delete everywhere removes it from this phone, your other phones and the cloud.`,
+      ? 'Remove from this device: it stays in the cloud and on your other phones, with its photos, and you can bring it back here. Delete everywhere: it goes from this device, your other phones and the cloud.'
+      : `This job can\u2019t come off just this device yet (${why.toLowerCase()}). Delete everywhere removes it from this device, your other phones and the cloud.`,
     choices,
   });
 }
@@ -1268,7 +1268,7 @@ function deleteEverywhereAsk(id) {
     title: 'Delete everywhere \u2014 are you sure?',
     message: `\u201c${title}\u201d (${items} item${items === 1 ? '' : 's'}` +
       (pc.total ? `, ${pc.total} photo${pc.total === 1 ? '' : 's'}` : '') +
-      ') will be deleted from this phone, every other phone and the cloud. It can\u2019t be brought back or undone.',
+      ') will be deleted from this device, every other phone and the cloud. It can\u2019t be brought back or undone.',
     confirmLabel: 'Yes, delete everywhere',
     onConfirm: () => deleteSession(id)
   });
@@ -3395,6 +3395,7 @@ function setView(v) {
   // consumption is deliberate: consumption alone would leave it set if the user
   // left the page by a path that never reads it.
   if (v !== 'settingsItems') state.presetEditReturnView = null;
+  if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) state.certsReturn = false;   // V205
   closeReadingsSheetState();          // v53
   discardPendingPhotos();             // v62
   closePhotoStripState();             // v62
@@ -3704,7 +3705,7 @@ function _renumberItemName(it, j) {
 // { rows: [{ i, id, from, to }] in logged order, error: '' } or { rows: [], error }.
 function renumberPlan(sess, keys, first) {
   const fail = (error) => ({ rows: [], error });
-  if (!sess) return fail('This job is no longer on this phone.');
+  if (!sess) return fail('This job is no longer on this device.');
   if (sess.locked) return fail('This job is locked. Unlock it to renumber.');
   const items = sess.items || [];
   const pos = new Map();
@@ -3936,7 +3937,7 @@ function undoRenumber() {
 // and indices would then point at different items.
 
 function moveJobBlockReason(sess, ids) {
-  if (!sess) return 'This job is no longer on this phone.';
+  if (!sess) return 'This job is no longer on this device.';
   if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then move the items.';
   const n = (ids || []).length;
   if (!n) return 'Select the items to move first.';
@@ -4212,14 +4213,14 @@ function moveToHay(s) {
 }
 
 function moveToBlockReason(sess, ids) {
-  if (!sess) return 'This job is no longer on this phone.';
+  if (!sess) return 'This job is no longer on this device.';
   if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then move the items.';
   if (!(ids || []).length) return 'Select the items to move first.';
   if (!moveToTargets(sess).length) {
     const others = (state.sessions || []).some(s => s && String(s.id) !== String(sess.id));
     return others
-      ? 'There are no other jobs for this business on this phone. Use \u201cMove to a new job\u201d instead.'   // V149 (1A)
-      : 'There are no other jobs on this phone. Use \u201cMove to a new job\u201d instead.';
+      ? 'There are no other jobs for this business on this device. Use \u201cMove to a new job\u201d instead.'   // V149 (1A)
+      : 'There are no other jobs on this device. Use \u201cMove to a new job\u201d instead.';
   }
   return '';
 }
@@ -4412,7 +4413,7 @@ function moveItemsToExistingJob() {
   // ⚠ Re-checked at the moment of moving: a sync may have changed either job
   // since the choices were made. Anything other than what was reviewed → stop.
   if (sess.locked) return blocked(moveToBlockReason(sess, m.ids));
-  if (!target) return blocked('The job you chose is no longer on this phone.');
+  if (!target) return blocked('The job you chose is no longer on this device.');
   if (target.locked) return blocked(`${moveToTitle(target)} has been locked. Unlock it in Job settings first, then move the items.`);
   // V149 (1A): never across businesses — checked again at the moment of moving.
   if (!moveToSameBusiness(sess, target)) return blocked(`${moveToTitle(target)} is for a different business. Items can only move between jobs of the same business.`);
@@ -4512,7 +4513,7 @@ function moveItemsToExistingJob() {
 // it (the red line says so, in place — no render, MAP rule 3).
 
 function dupJobBlockReason(sess) {
-  if (!sess) return 'This job is no longer on this phone.';
+  if (!sess) return 'This job is no longer on this device.';
   return '';
 }
 
@@ -4681,7 +4682,7 @@ function _dupJobCommit(m) {
     ? photosCopyForItems(itemMap, jobId) : Promise.resolve({ ok: true, n: 0 });
   return copyPhotos.then((r) => {
     if (!r || !r.ok) {
-      return _dupJobFail(m, 'The photos could not be copied \u2014 this phone may be short of space. Nothing was duplicated.');
+      return _dupJobFail(m, 'The photos could not be copied \u2014 this device may be short of space. Nothing was duplicated.');
     }
     const job = _dupJobBuild(m, src, jobId, items);
     state.sessions.unshift(job);

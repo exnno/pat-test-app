@@ -304,10 +304,10 @@ function renderOverview() {
     <div class="overview-jobdetails">
       ${state.reportSettings.certEnabled ? `
         <label class="label" for="session-cert-no">Certificate number</label>
-        <input class="input" id="session-cert-no" data-change-action="session-cert-no" data-arg="${escapeHTML(sess.id)}" value="${escapeHTML(sess.certNo || '')}" placeholder="Assigned when you produce the report" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <input class="input" id="session-cert-no" data-change-action="session-cert-no" data-arg="${escapeHTML(sess.id)}" value="${escapeHTML(sess.certNo || '')}" placeholder="Added when it’s made" autocapitalize="characters" autocomplete="off" spellcheck="false">
       ` : ''}
       <label class="label" for="session-notes" style="margin-top:10px">Job notes</label>
-      <textarea class="textarea" id="session-notes" data-change-action="session-notes" data-arg="${escapeHTML(sess.id)}" placeholder="Optional notes that print on the report (e.g. access issues, items removed from service)" style="min-height:64px">${escapeHTML(sess.notes || '')}</textarea>
+      <textarea class="textarea" id="session-notes" data-change-action="session-notes" data-arg="${escapeHTML(sess.id)}" placeholder="Optional notes that print on the report (e.g. access issues, items removed from service)" style="min-height:92px">${escapeHTML(sess.notes || '')}</textarea>
     </div>
   `;
 
@@ -903,7 +903,7 @@ function renderDupJobSheet(sess) {
     const cloud = sum.cloud ? `
         <p class="muted move-job-note">${escapeHTML(plural(sum.cloud, 'photo'))} ${sum.cloud === 1 ? 'is' : 'are'} only in the cloud and will be fetched first.</p>` : '';
     const space = sum.photos ? `
-        <p class="muted move-job-note">The copied photos take up space again, on this phone and in the cloud.</p>` : '';
+        <p class="muted move-job-note">The copied photos take up space again, on this device and in the cloud.</p>` : '';
     return head('Are you sure?') + `
         <p class="move-job-msg">Copy ${escapeHTML(bits.join(' \u00b7 '))} from <strong>${escapeHTML(from)}</strong> into a new job for <strong>${escapeHTML(to)}</strong>?</p>${cloud}${space}
         <p class="muted move-job-note">The copy is unlocked and not exported, and gets its own certificate number when you make one. Both jobs hold the same items until you remove what doesn\u2019t belong.</p>
@@ -1314,7 +1314,7 @@ function _pmTile(e, pm, vis) {
     ? `<img src="${escapeHTML(url)}" alt="" loading="lazy">`
     : `<span class="pm-thumb-blank" aria-hidden="true">${icon(e.local ? 'camera' : 'cloud')}</span>`;
   const badge = !vis ? '' : (!e.local ? icon('cloud') + ' Cloud only' : (!e.cloud ? 'Not uploaded' : ''));
-  const label = `${e.local ? 'Photo on this phone' : 'Photo in the cloud'}${sel ? ', selected' : ''}`;
+  const label = `${e.local ? 'Photo on this device' : 'Photo in the cloud'}${sel ? ', selected' : ''}`;
   return `<button class="pm-tile${sel ? ' is-selected' : ''}${e.local ? '' : ' is-cloud'}" data-action="pm-tile" data-arg="${escapeHTML(e.id)}" aria-label="${label}">
       <span class="pm-thumb" id="pm-t-${escapeHTML(e.id)}">${inner}</span>
       ${badge ? `<span class="pm-badge">${badge}</span>` : ''}
@@ -1331,14 +1331,14 @@ function _pmPreviewSheet(m, pm) {
   const img = p.url
     ? `<img src="${escapeHTML(p.url)}" alt="Photo">`
     : `<span class="pm-thumb-blank">${p.loading ? 'Loading\u2026' : icon('cloud') + ' No preview yet'}</span>`;
-  const where = !vis ? 'On this phone'
-    : (!e.local ? 'Only in the cloud' : (e.cloud ? 'On this phone and in the cloud' : 'On this phone \u00b7 not uploaded yet'));
+  const where = !vis ? 'On this device'
+    : (!e.local ? 'Only in the cloud' : (e.cloud ? 'On this device and in the cloud' : 'On this device \u00b7 not uploaded yet'));
   const job = [e.client, e.title, formatDate(e.date)].filter(Boolean).join(' \u00b7 ');
   const taken = _pmWhenUK(e.a);
   const lines = [
     job,
     [taken ? `Taken ${taken}` : '', e.b ? formatBytes(e.b) : ''].filter(Boolean).join(' \u00b7 '),
-    where + (e.local ? '' : (e.onPhone ? '' : ' \u00b7 its job isn\u2019t on this phone')),
+    where + (e.local ? '' : (e.onPhone ? '' : ' \u00b7 its job isn\u2019t on this device')),
   ].filter(Boolean);
   const btns = [];
   if (vis && !e.local && e.src === 'known' && e.onPhone) btns.push(`<button class="btn-primary" data-action="pm-download" data-arg="${escapeHTML(e.id)}">${icon('cloud-download')} Download</button>`);
@@ -1392,18 +1392,18 @@ function renderPhotoManager() {
       if (cl && cl.ok && cl.at) {
         const when = escapeHTML(new Date(cl.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
         const parts = [];
-        if (t.awayN) parts.push(`${plural(t.awayN)} from ${t.awayJobs} job${t.awayJobs === 1 ? '' : 's'} not on this phone`);
+        if (t.awayN) parts.push(`${plural(t.awayN)} from ${t.awayJobs} job${t.awayJobs === 1 ? '' : 's'} not on this device`);
         if (t.orphanN) parts.push(`${plural(t.orphanN)} with no job`);
         const found = parts.length
           ? 'Found ' + parts.join(' \u00b7 ')
-          : 'Nothing extra \u2014 every cloud photo belongs to a job on this phone.';
+          : 'Nothing extra \u2014 every cloud photo belongs to a job on this device.';
         look = `
         <p class="pm-note pm-found" role="status">${found}</p>
         <p class="muted pm-note">Checked at ${when}${cl.capped ? ' \u00b7 very large account: the first 20,000 photos are shown' : ''} \u00b7 <button class="pm-look-link" data-action="pm-look">Look again</button></p>
 `;
       } else {
         look = `
-        <p class="muted pm-note">Photos of jobs not on this phone? <button class="pm-look-link" data-action="pm-look">Look in the cloud</button></p>
+        <p class="muted pm-note">Photos of jobs not on this device? <button class="pm-look-link" data-action="pm-look">Look in the cloud</button></p>
 `;
       }
       look += `        ${cl && cl.error ? `<p class="pm-note pm-error">${escapeHTML(cl.error)}</p>` : ''}`;
@@ -1412,8 +1412,8 @@ function renderPhotoManager() {
 
   const totals = `
     <div class="settings-section pm-totals">
-      <div class="pm-total-row"><span>${icon('smartphone')} On this phone</span><strong>${plural(t.phoneN)} \u00b7 ${escapeHTML(formatBytes(t.phoneB))}</strong></div>
-      ${vis ? `<div class="pm-total-row"><span>${icon('cloud')} In the cloud${t.cloudAll ? '' : ' <span class="muted">(jobs on this phone)</span>'}</span><strong>${plural(t.cloudN)} \u00b7 ${escapeHTML(formatBytes(t.cloudB))}</strong></div>` : ''}
+      <div class="pm-total-row"><span>${icon('smartphone')} On this device</span><strong>${plural(t.phoneN)} \u00b7 ${escapeHTML(formatBytes(t.phoneB))}</strong></div>
+      ${vis ? `<div class="pm-total-row"><span>${icon('cloud')} In the cloud${t.cloudAll ? '' : ' <span class="muted">(jobs on this device)</span>'}</span><strong>${plural(t.cloudN)} \u00b7 ${escapeHTML(formatBytes(t.cloudB))}</strong></div>` : ''}
       ${look}
     </div>`;
 
@@ -1423,7 +1423,7 @@ function renderPhotoManager() {
       ${vis ? `<label class="control-field">
         <span class="control-label">Show</span>
         <select class="sort-select" data-change-action="pm-filter">
-          ${opt('all', m.filter, 'All')}${opt('phone', m.filter, 'On this phone')}${opt('cloud', m.filter, 'Cloud only')}${opt('notup', m.filter, 'Not uploaded yet')}
+          ${opt('all', m.filter, 'All')}${opt('phone', m.filter, 'On this device')}${opt('cloud', m.filter, 'Cloud only')}${opt('notup', m.filter, 'Not uploaded yet')}
         </select>
       </label>` : ''}
       <label class="control-field">
@@ -1448,7 +1448,7 @@ function renderPhotoManager() {
         ? [`Their job was deleted, or never reached the cloud`, `${plural(g.photos.length)} \u00b7 ${formatBytes(g.bytes)}`]
         : [g.client, formatDate(g.date), `${plural(g.photos.length)} \u00b7 ${formatBytes(g.bytes)}`,
           // V146 (1A): a job whose name hasn't come yet says why.
-          g.onPhone ? '' : (g.unnamed ? (pm.names && pm.names.loading ? 'finding its name\u2026' : 'its name shows when you\u2019re connected') : 'not on this phone')];
+          g.onPhone ? '' : (g.unnamed ? (pm.names && pm.names.loading ? 'finding its name\u2026' : 'its name shows when you\u2019re connected') : 'not on this device')];
       return `
         <section class="pm-group">
           <div class="pm-group-head">
@@ -1522,7 +1522,7 @@ function renderTidyBlock(m, cls) {
   }
   return `
       <div class="tidy-block ${cls || ''}">
-        <p class="tidy-lead">Safe in the cloud and can come off this phone:</p>
+        <p class="tidy-lead">Safe in the cloud and can come off this device:</p>
         ${lines.join('')}
       </div>`;
 }
@@ -1533,7 +1533,7 @@ function renderJobManager() {
   const header = `
     <header class="header-row">
       <button class="icon-btn" data-action="jm-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Jobs on This Phone</div>
+      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Jobs on This Device</div>
       ${m.active && m.counts.all ? `<button class="pm-select-btn" data-action="jm-select-toggle" ${jm.busy ? 'disabled' : ''}>${jm.selecting ? 'Done' : 'Select'}</button>` : '<span style="width:40px"></span>'}
     </header>`;
   if (!m.active) {
@@ -1547,7 +1547,7 @@ function renderJobManager() {
   const summary = `
     <div class="settings-section pm-totals">
       <div class="pm-total-row"><span>${icon('shield-check')} Safe in the cloud</span><strong>${m.counts.safe} of ${m.counts.all}</strong></div>
-      <p class="muted pm-note">A job can come off this phone once the cloud copy matches it and all its photos are uploaded. It stays in the cloud and on your other phones, and you can bring it back.</p>
+      <p class="muted pm-note">A job can come off this device once the cloud copy matches it and all its photos are uploaded. It stays in the cloud and on your other phones, and you can bring it back.</p>
     </div>`;
 
   const tidy = renderTidyBlock(tidyModel(false), 'jm-tidy');
@@ -1567,7 +1567,7 @@ function renderJobManager() {
 
   let body;
   if (!m.counts.all) {
-    body = `<p class="muted pm-note">No jobs on this phone.</p>`;
+    body = `<p class="muted pm-note">No jobs on this device.</p>`;
   } else if (!m.rows.length) {
     body = `<p class="muted pm-note">No jobs match this filter.</p>`;
   } else {
@@ -1596,7 +1596,7 @@ function renderJobManager() {
 
   // V93 (7A): cleared jobs live with every other cloud job — on the Jobs
   // screen's cloud tab. One path, not two.
-  const cleared = `<p class="muted pm-note">Jobs you remove from this phone stay in the cloud, with every older job. <button class="pm-look-link" data-action="jm-cloud-link">See them in ${icon(jobsTabNames().runs ? 'building-2' : 'layers')} ${jobsTabNames().cloud}</button> on the Jobs screen \u2014 tap one to bring it back.</p>`;
+  const cleared = `<p class="muted pm-note">Jobs you remove from this device stay in the cloud, with every older job. <button class="pm-look-link" data-action="jm-cloud-link">See them in ${icon(jobsTabNames().runs ? 'building-2' : 'layers')} ${jobsTabNames().cloud}</button> on the Jobs screen \u2014 tap one to bring it back.</p>`;
 
   let bar = '';
   if (jm.selecting) {
@@ -1617,7 +1617,7 @@ function renderJobManager() {
       ${busy}
       ${body}
       <div class="settings-section jm-cleared">
-        <h2 class="h2">Cleared from this phone</h2>
+        <h2 class="h2">Cleared from this device</h2>
         ${cleared}
       </div>
     </div>
@@ -1758,7 +1758,7 @@ function renderCloudJobsHTML() {
     let msg;
     if (st.loading) msg = `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
     else if (st.error) msg = `<p class="pm-note pm-error">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`;
-    else msg = `<p class="muted pm-note">Jobs that aren't on this phone stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
+    else msg = `<p class="muted pm-note">Jobs that aren't on this device stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
     const c = cloudScopeChoices().find(x => x.id === m.scope);
     const head = filterBtn ? `<div class="cloud-search-row"><b class="cloud-whose">${escapeHTML(c ? c.label : 'Your jobs')}</b>${filterBtn}</div>` : '';
     return `<div class="cloud-tab">${pages}${head}${msg}${foot}</div>`;
@@ -1775,7 +1775,7 @@ function renderCloudJobsHTML() {
     bar = `
       <div class="selection-bar pm-bar">
         <span class="selection-bar-count">${n} selected</span>
-        <button class="selection-bar-action pm-bar-btn" data-action="cloud-bring" ${n && !cj.busy ? '' : 'disabled'}>Bring onto this phone</button>
+        <button class="selection-bar-action pm-bar-btn" data-action="cloud-bring" ${n && !cj.busy ? '' : 'disabled'}>Bring onto this device</button>
         <button class="selection-bar-action pm-bar-btn is-danger" data-action="cloud-delete" ${n && !cj.busy ? '' : 'disabled'}>${icon('trash-2')} Delete…</button>
       </div>`;
   }
@@ -1832,7 +1832,7 @@ function renderCloudRowHTML(j, cj) {
   if (j.comb || j.combDone) tags.push(`<span class="cloud-cert">${icon('layers')} Combined ${escapeHTML(j.comb || 'certificate')}</span>`);   // V183
   if (j.combRedo && !j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Changed &mdash; combined certificate to make again</span>`);
   if (j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Corrected &mdash; certificate to make again</span>`);   // V167
-  if (j.onPhone) tags.push(`<span class="cloud-onphone">${icon('smartphone')} On this phone</span>`);
+  if (j.onPhone) tags.push(`<span class="cloud-onphone">${icon('smartphone')} On this device</span>`);
   // V120: the tick is the only sign of selection, so VoiceOver reads it.
   const tick = (cj.selecting && !j.onPhone) ? `<span class="jm-tick${on ? ' is-on' : ''}" role="img" aria-label="${on ? 'Selected' : 'Not selected'}">${on ? icon('check') : ''}</span>` : '';
   return `
@@ -1892,8 +1892,8 @@ function openCloudLookSheet(look) {
   let action = '';
   if (r.mine) {
     action = r.onPhone
-      ? `<button class="btn-primary" id="cloud-look-bring" style="flex:1">Open on this ${thisDevice()}</button>`
-      : `<button class="btn-primary" id="cloud-look-bring" style="flex:1">${icon('download')} Bring onto this ${thisDevice()}</button>`;
+      ? `<button class="btn-primary" id="cloud-look-bring" style="flex:1">Open on this device</button>`
+      : `<button class="btn-primary" id="cloud-look-bring" style="flex:1">${icon('download')} Bring onto this device</button>`;
   }
   sheet.innerHTML = `
     <div class="bulk-sheet-handle"></div>
@@ -1905,7 +1905,7 @@ function openCloudLookSheet(look) {
     <p class="muted cloud-look-sub">${sub}</p>
     <div class="sheet-scroll cloud-look-body" id="cloud-look-body"></div>
     <div class="sheet-pin">
-      <p class="muted cloud-look-note" id="cloud-look-note">${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this ${thisDevice()}.</p>
+      <p class="muted cloud-look-note" id="cloud-look-note">${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this device.</p>
       <div style="display:flex;gap:10px;margin-top:8px">
         <button class="btn-secondary" id="cloud-look-done"${action ? '' : ' style="flex:1"'}>Close</button>
         ${action}
@@ -1970,7 +1970,7 @@ function renderCloudLookPhotosHTML(look, items) {
     const err = look.phError ? `<p class="pm-note pm-error" role="status">${escapeHTML(look.phError)}</p>` : '';
     return `<div class="cloud-look-photos" id="cloud-look-photos">${err}
       <button class="btn-secondary cloud-look-show" data-look="photos">${icon('camera')} Show photos (${r.photos})</button>
-      <p class="muted cloud-look-photos-note">They load from the cloud when you tap, and aren&rsquo;t kept on this ${typeof officeDevice === 'function' ? officeDevice() : 'phone'}.</p></div>`;
+      <p class="muted cloud-look-photos-note">They load from the cloud when you tap, and aren&rsquo;t kept on this device.</p></div>`;
   }
   if (ph.loading) return `<div class="cloud-look-photos" id="cloud-look-photos"><p class="muted pm-note" role="status">Reading the photos\u2026</p></div>`;
   if (!ph.list.length) return `<div class="cloud-look-photos" id="cloud-look-photos"><p class="muted pm-note">No photos in the cloud for this job.</p></div>`;
@@ -2011,7 +2011,7 @@ function renderCloudLookBody(look) {
   // V167 (4A / 8A): corrected after its certificate was made.
   const redo = look.doc ? (typeof jobCorrectedSinceCertificate === 'function' && jobCorrectedSinceCertificate(look.doc)) : !!r.redo;
   if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} Corrected since its certificate &mdash; make the certificate again</li>`);
-  if (r.onPhone) facts.push(`<li>On this ${typeof officeDevice === 'function' ? officeDevice() : 'phone'} too</li>`);
+  if (r.onPhone) facts.push(`<li>On this device too</li>`);
   if (r.photos && !look.ph && !pure) facts.push(`<li>${icon('camera')} ${pl(r.photos, 'photo')} in the cloud</li>`);
   const head = facts.length ? `<ul class="cloud-look-facts">${facts.join('')}</ul>` : '';
   if (look.loading) { body.innerHTML = head + `<p class="muted pm-note" role="status">Reading the job…</p>`; return; }
@@ -2023,8 +2023,8 @@ function renderCloudLookBody(look) {
   const fx = (!pure && typeof cloudLookFixState === 'function') ? cloudLookFixState(look) : { show: false, can: false, why: '' };
   const note = document.getElementById('cloud-look-note');
   if (note) note.innerHTML = fx.can
-    ? `${icon('pencil')} You can correct this job &mdash; each change is kept with your name. Nothing is kept on this ${thisDevice()}.`
-    : `${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this ${thisDevice()}.`;
+    ? `${icon('pencil')} You can correct this job &mdash; each change is kept with your name. Nothing is kept on this device.`
+    : `${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this device.`;
   // V171 (1A 2A): the same people, the same locked jobs, make its certificate.
   const madeLine = certMadeLineText(doc, '');
   const certBtn = `<button class="btn-primary cloud-cert-btn" id="cloud-cert-btn" data-look="cert">${icon('file-text')} ${doc.certNo ? 'Make the certificate again' : 'Make certificate'}</button>` +
@@ -2357,7 +2357,7 @@ function openCorrectionsSheet() {
       <button class="fail-close-btn" id="corrections-close" aria-label="Close">&times;</button>
     </div>
     <div class="sheet-scroll">
-      <p class="muted cfx-intro">Made in the cloud by your business&rsquo;s owner, a team leader or the office. This phone took them at its last sync.</p>
+      <p class="muted cfx-intro">Made in the cloud by your business&rsquo;s owner, a team leader or the office. This device took them at its last sync.</p>
       ${trail}
     </div>
     <div class="sheet-pin"><button class="btn-secondary" id="corrections-done" style="width:100%">Close</button></div>`;
@@ -2598,7 +2598,7 @@ function renderCloudStorage() {
     </header>`;
   const busy = cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : '';
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>` +
-    (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V108 database update). Nothing on this phone is affected.</p>` : '') : '';
+    (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V108 database update). Nothing on this device is affected.</p>` : '') : '';
   if (!cs.ok) {
     const body = cs.loading
       ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
@@ -2616,7 +2616,7 @@ function renderCloudStorage() {
       <div class="pm-total-row cs-total"><span>${icon('cloud')} In the cloud</span><strong>${escapeHTML(about(m.total))}</strong></div>
       ${cs.capped ? `<p class="muted pm-note">Counted from the first ${SYNC_CLOUD_MAX.toLocaleString('en-GB')} jobs — there is more than this.</p>` : ''}
       ${checked}
-      <p class="muted pm-note">Sizes are approximate. Photos are counted at full size. This phone’s own space is on Phone Storage.</p>
+      <p class="muted pm-note">Sizes are approximate. Photos are counted at full size. This device’s own space is on Device Storage.</p>
       <button class="backup-action-btn" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>
       ${renderBinLineHTML('store')}
     </div>`;
@@ -2628,7 +2628,7 @@ function renderCloudStorage() {
     if (j.photos) counts.push(`<span class="photo-text">${icon('camera')} ${j.photos}</span>`);
     const meta = [j.client ? escapeHTML(j.client) : '', escapeHTML(formatDate(j.date))].concat(counts).filter(Boolean).join(' · ');
     const where = j.onPhone
-      ? `<span class="cs-where">on this phone</span>`
+      ? `<span class="cs-where">on this device</span>`
       : `<span class="session-cloud" title="Only in the cloud" aria-label="Only in the cloud">${icon('cloud')}</span>`;
     const tick = cs.selecting && !j.onPhone ? `<span class="jm-tick${on ? ' is-on' : ''}" role="img" aria-label="${on ? 'Selected' : 'Not selected'}">${on ? icon('check') : ''}</span>` : '';
     const parts = j.photoBytes ? ` <span class="muted">(job ${escapeHTML(cloudBytesText(j.bytes))} + photos ${escapeHTML(cloudBytesText(j.photoBytes))})</span>` : '';
@@ -2646,7 +2646,7 @@ function renderCloudStorage() {
     <div class="settings-section" id="cs-top">
       <h2 class="h2">Biggest jobs</h2>
       ${cards}
-      <p class="muted pm-note">Only jobs that aren’t on this phone can be deleted here. A job on this phone is deleted from the phone’s job list (${icon('trash-2')} → Delete everywhere).</p>
+      <p class="muted pm-note">Only jobs that aren’t on this device can be deleted here. A job on this device is deleted from your Testing list (${icon('trash-2')} → Delete everywhere).</p>
     </div>` : `<p class="muted pm-note">No jobs in the cloud yet.</p>`;
   let bar = '';
   if (cs.selecting) {
@@ -2677,7 +2677,7 @@ function _storeWideHTML(cs) {
   const sub = !cs.ok ? '' : `<p class="muted cs-checked" role="status">${cs.loading ? 'Reading the cloud…' : `Checked ${when} · ${again}`}</p>`;
   const right = cs.ok && !team ? `<div class="office-links"><button class="pm-look-link" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>${m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>Select</button>` : ''}</div>` : '';
   const head = officeHeadHTML('Cloud Storage', sub, right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
-  const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this ${officeDevice()} is affected.</p>` : ''}` : '';
+  const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this device is affected.</p>` : ''}` : '';
   const page = (body) => `<div class="screen screen-wide cs-screen">${head}${cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : ''}${err}${body}</div>`;
   if (!cs.ok) return page(cs.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
     : ((typeof cloudStoreScopeOk === 'function' && !cloudStoreScopeOk()) ? '' : '<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>'));
@@ -2690,11 +2690,11 @@ function _storeWideHTML(cs) {
     `<tr><td class="oj-date cs-name"><b>${escapeHTML(p.you ? 'You' : p.name)}</b>${p.left ? '<div class="oj-sub">Left</div>' : ''}</td><td>${num(p.jobs)}</td><td>${num(p.photos)}</td><td>${size(p.total)}</td></tr>`).join('')}</tbody></table></section>` : '';
   const line = (j) => {
     const under = [j.client, team ? (j.who.you ? 'You' : j.who.name) + (j.who.left ? ' (left)' : '') : '', formatDate(j.date)].filter(Boolean).map(escapeHTML).join(' · ');
-    const on = j.onPhone ? `<div class="oj-sub">On this ${officeDevice()}</div>` : '', act = team ? ` data-action="cs-look" data-arg="${escapeHTML(j.key)}"` : '';
+    const on = j.onPhone ? `<div class="oj-sub">On this device</div>` : '', act = team ? ` data-action="cs-look" data-arg="${escapeHTML(j.key)}"` : '';
     return `<tr class="${team ? 'oj-row' : ''}${team && j.key === open ? ' is-sel' : ''}"${act}><td class="oj-date cs-job">${team ? `<button class="oj-open"${act}>${escapeHTML(j.title)}</button>` : `<b>${escapeHTML(j.title)}</b>`}<div class="oj-sub">${under}</div>${on}</td><td>${num(j.photos)}</td><td>${size(j.total)}</td></tr>`;
   };
   const top = m.rows.length ? `<section id="cs-top"><h2 class="h2">Biggest jobs</h2><table class="oj-table">${officeThHTML([['oj-date cs-job', 'Job'], ['cs-n', 'Photos'], ['cs-n', 'Space']])}<tbody>${m.rows.map(line).join('')}</tbody></table>
-      <p class="muted pm-note">${team ? 'Click a job to look at it. Nothing in the business can be deleted from here.' : `Only jobs that aren’t on this ${officeDevice()} can be deleted here: Select, then Delete.`}</p></section>` : `<p class="muted pm-note">No jobs ${team ? 'in this business' : 'in the cloud'} yet.</p>`;
+      <p class="muted pm-note">${team ? 'Click a job to look at it. Nothing in the business can be deleted from here.' : `Only jobs that aren’t on this device can be deleted here: Select, then Delete.`}</p></section>` : `<p class="muted pm-note">No jobs ${team ? 'in this business' : 'in the cloud'} yet.</p>`;
   return page(`${figs}${officeSplitHTML(`<div class="cs-tables${people ? ' is-two' : ''}">${people}${top}</div>`)}
     <p class="muted pm-note">Sizes are approximate. Photos are counted at full size.</p>${renderBinLineHTML('store')}`);
 }
@@ -2716,7 +2716,7 @@ function renderCloudStorageBusiness(cs) {
     </header>
     ${m.label ? `<p class="muted pm-note cs-scope" id="cs-scope">${icon('building-2')} ${escapeHTML(m.label)} · everyone</p>` : ''}`;
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>` +
-    (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V166 database update). Nothing on this phone is affected.</p>` : '') : '';
+    (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V166 database update). Nothing on this device is affected.</p>` : '') : '';
   if (!cs.ok) {
     const body = cs.loading
       ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
@@ -2758,7 +2758,7 @@ function renderCloudStorageBusiness(cs) {
             <div class="session-title">${j.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : ''}${escapeHTML(j.title)}</div>
             <div class="session-meta">${meta}</div>
             <div class="session-meta cs-size"><strong>${escapeHTML(about(j.total))}</strong>${parts}</div>
-            <div class="session-meta cloud-tags">${who}${j.onPhone ? `<span class="cloud-onphone">${icon('smartphone')} On this phone</span>` : ''}</div>
+            <div class="session-meta cloud-tags">${who}${j.onPhone ? `<span class="cloud-onphone">${icon('smartphone')} On this device</span>` : ''}</div>
           </div>
         </div>`;
   }).join('');

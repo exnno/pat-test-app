@@ -278,7 +278,7 @@ function driftOpen(id) {
 function driftNoteHTML() {
   const n = driftNoteCount();
   if (!n || typeof syncActive !== 'function' || !syncActive()) return '';
-  const words = `${n} older job${n === 1 ? '' : 's'} moved to the cloud to keep this phone light — one tap brings any back.`;
+  const words = `${n} older job${n === 1 ? '' : 's'} moved to the cloud to keep this device light — one tap brings any back.`;
   return `
     <div class="backup-banner drift-banner" id="drift-note" role="status">
       <div class="backup-banner-body">
@@ -318,7 +318,7 @@ function driftGroupHTML() {
   return `
     <div class="drift-group" id="drift-group">
       <h2 class="drift-head">Last ${DRIFT_SHOW_DAYS} days &mdash; in the cloud</h2>
-      <p class="muted drift-sub">Moved off this phone to keep it light. Tap one to see it or bring it back.</p>
+      <p class="muted drift-sub">Moved off this device to keep it light. Tap one to see it or bring it back.</p>
       ${cards}
     </div>`;
 }
@@ -329,11 +329,11 @@ function driftSectionHTML() {
   return `
       <div class="settings-section" id="drift-section">
         <h2 class="h2">Move old jobs to the cloud</h2>
-        <p class="muted">Finished jobs more than ${DRIFT_AGE_DAYS} days old move off this phone by themselves, a few at a time, once they're safe in the cloud. The last ${DRIFT_SHOW_DAYS} days still show on the Jobs list, and one tap brings any job back. Jobs you've opened in the last ${DRIFT_SEEN_DAYS} days, unfinished jobs and retests being chased stay put. On by default.</p>
+        <p class="muted">Finished jobs more than ${DRIFT_AGE_DAYS} days old move off this device by themselves, a few at a time, once they're safe in the cloud. The last ${DRIFT_SHOW_DAYS} days still show on the Jobs list, and one tap brings any job back. Jobs you've opened in the last ${DRIFT_SEEN_DAYS} days, unfinished jobs and retests being chased stay put. On by default.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Move old jobs to the cloud</div>
-            <div class="toggle-row-sub">${on ? 'On' : 'Off'} &middot; this phone only</div>
+            <div class="toggle-row-sub">${on ? 'On' : 'Off'} &middot; this device only</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="drift-toggle" data-change-action="drift-toggle" ${on ? 'checked' : ''}>

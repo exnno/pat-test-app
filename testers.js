@@ -331,7 +331,7 @@ function renderBusinessTesters() {
     return `
     <div class="screen" id="testers-page">
       ${renderSettingsSubHeader('Testers')}
-      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this phone any more.')}
+      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this device any more.')}
     </div>`;
   }
   const rows = testersOf(org), manage = testersMayManage(org), tests = _testerTests(org), name = escapeHTML(businessLabel(b)), rec = _testersMine();

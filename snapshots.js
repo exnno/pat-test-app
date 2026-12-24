@@ -287,7 +287,7 @@ function snapshotLabel(meta) {
 // restore still uses what was tapped — so restoring it twice swaps back and forth.
 function snapshotRestoreAsk(id) {
   const rec = _snapFind(id);
-  if (!rec) { if (typeof showToast === 'function') showToast('That snapshot is no longer on this phone'); return; }
+  if (!rec) { if (typeof showToast === 'function') showToast('That snapshot is no longer on this device'); return; }
   let data = null;
   try { data = JSON.parse(rec.json); } catch (e) { data = null; }
   if (!data || !Array.isArray(data.sessions)) {
@@ -298,7 +298,7 @@ function snapshotRestoreAsk(id) {
     title: 'Restore this snapshot?',
     message:
       `${snapshotLabel(_snapMeta(rec))}: ${rec.sessions} job${rec.sessions === 1 ? '' : 's'} and ${rec.items} item${rec.items === 1 ? '' : 's'}. ` +
-      `This will REPLACE all current data on this phone. A copy of what's here now is kept first, so you can undo this from the same list.`,
+      `This will REPLACE all current data on this device. A copy of what's here now is kept first, so you can undo this from the same list.`,
     confirmLabel: 'Replace & restore',
     onConfirm: () => restoreWithSafetyCopy(() => applyBackupData(data, { markExported: false })),
   });
@@ -309,7 +309,7 @@ function snapshotRestoreAsk(id) {
 // backup as exported: the file may be days old, and the reminder is about today.
 function snapshotSaveFile(id) {
   const rec = _snapFind(id);
-  if (!rec) { if (typeof showToast === 'function') showToast('That snapshot is no longer on this phone'); return; }
+  if (!rec) { if (typeof showToast === 'function') showToast('That snapshot is no longer on this device'); return; }
   let text = rec.json;
   try { text = JSON.stringify(JSON.parse(rec.json), null, 2); } catch (e) {}
   const blob = new Blob([text], { type: 'application/json' });
@@ -336,12 +336,12 @@ function snapshotsSectionHTML() {
   const list = Array.isArray(state.snapList) ? state.snapList : null;
   const failDay = snapshotLastFailDay();
   const failNote = failDay ? `
-        <p class="snapshot-fail-note"><strong>The last daily snapshot didn't save</strong> (${escapeHTML((typeof formatDate === 'function') ? formatDate(failDay) : failDay)}). The phone may be short of space. Your older snapshots are still here.</p>` : '';
+        <p class="snapshot-fail-note"><strong>The last daily snapshot didn't save</strong> (${escapeHTML((typeof formatDate === 'function') ? formatDate(failDay) : failDay)}). The device may be short of space. Your older snapshots are still here.</p>` : '';
   let body;
   if (list === null) {
     body = `<p class="muted">Checking&hellip;</p>`;
   } else if (state.snapUnavailable) {
-    body = `<p class="muted">This phone isn't letting PATGo keep snapshots. Export backups regularly.</p>`;
+    body = `<p class="muted">This device isn't letting PATGo keep snapshots. Export backups regularly.</p>`;
   } else if (!list.length) {
     body = `<p class="muted">No snapshots yet. ${on ? 'The first is taken the next time you open PATGo with a job saved.' : 'Switch on to start keeping them.'}</p>`;
   } else {

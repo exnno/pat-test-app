@@ -43,8 +43,8 @@
 function aboutWhereDataLives() {
   const syncing = typeof syncActive === 'function' && syncActive();
   return syncing
-    ? 'Your data is saved on this phone, with a copy in your cloud account so it reaches your other phones. No signal needed while you work &mdash; it catches up when you\'re back online.'
-    : 'Your data stays on this phone. Nothing is uploaded, no account needed, no signal required once installed.';
+    ? 'Your data is saved on this device, with a copy in your cloud account so it reaches your other phones. No signal needed while you work &mdash; it catches up when you\'re back online.'
+    : 'Your data stays on this device. Nothing is uploaded, no account needed, no signal required once installed.';
 }
 
 function renderSettingsAbout() {
@@ -61,9 +61,12 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V204: rolled forward — V204 on top, V201 dropped. -->
+      <!-- v8: rolling 3-version changelog. V205: rolled forward — V205 on top, V202 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V205</strong> &middot; December 2026</p>
+        <p class="muted">Tidied up. The Certificates page has a button for your certificate settings, for whoever may change them. Drop-downs all have the same arrow and Sort is no longer cut off. On a job&rsquo;s Overview everything lines up, and there&rsquo;s more room for job notes. Settings says &ldquo;device&rdquo; where it means the phone, tablet or computer you&rsquo;re using, and every row says what it&rsquo;s for in full. A report says it&rsquo;s being prepared until its first page is ready.</p>
 
         <p><strong>V204</strong> &middot; December 2026</p>
         <p class="muted">Certificate looks, and a preview. Choose how every certificate is laid out in Settings &rarr; Company &amp; Branding: Classic, as it has always been; Modern, with the counts in boxes and the engineer and tester in a table; or Bold, with a band of your colour across the top and results in colour. Any look works with any colours. You stay on Classic until you change it, and in a business the Owner or Office chooses for everyone. Preview, beside Save, shows a made-up job with your settings, including changes you haven&rsquo;t saved, and never uses a certificate number; where there&rsquo;s room, on a computer or a tablet, it sits beside the form and changes as you type. Combined certificates follow the look too.</p>
@@ -71,14 +74,11 @@ function renderSettingsAbout() {
         <p><strong>V203</strong> &middot; December 2026</p>
         <p class="muted">Shared testers. A business can keep one list of the testers it owns, with each one&rsquo;s calibration and who has it, in Settings &rarr; Business (Rules &amp; Setup on a computer). The Owner, a Team leader and the Office add, change and hand them out, and the Owner can start the list from testers people have already saved. An engineer taps &ldquo;I have this one&rdquo;, with or without a signal: new jobs for the business then name it, and it moves off whoever had it. Your own testers still work, and Job settings offers both. Whoever has a tester, and the people who run the business, are warned 30 days before calibration is due; if it has passed, PATGo asks once when a job is started and never stops you. Locked jobs keep the calibration they were tested with. Every tester, yours included, can have a serial number, which prints on certificates when it&rsquo;s filled in.</p>
 
-        <p><strong>V202</strong> &middot; December 2026</p>
-        <p class="muted">History: who changed what. For the Owner, a Team leader and the Office, a History page (in the menu on a computer, at the bottom of the Business tab on a phone) lists every change, newest first, by person or by kind: jobs corrected, reopened, moved or deleted, certificates made, people joining, leaving or changing role, clients and sites renamed or removed, and changes to the rules and certificate settings. When a locked job is reopened and locked again, it says who did it and what was different. Each job has its own history too, including for sole traders. Testing a job isn&rsquo;t listed. It is kept for 7 years and nobody can change it; most of it starts from this version.</p>
-
       </div>
 
       <div class="info-card">
         <h3>Set up another device</h3>
-        <p class="muted">Walk through the first-time setup again on this phone — useful for re-importing a setup file or refreshing your details.</p>
+        <p class="muted">Walk through the first-time setup again on this device — useful for re-importing a setup file or refreshing your details.</p>
         <button class="backup-action-btn" id="about-restart-onboarding" data-action="restart-onboarding" style="margin-top:8px">${icon('rotate-cw')} Run first-time setup again</button>
       </div>
 
@@ -94,7 +94,7 @@ function renderSettingsAbout() {
         <!-- V141 (Stage 12, C — 3A): a short summary of the privacy policy, which
              lives on the website (PRIVACY_URL, config.js) and opens in the browser.
              Keep the two saying the same thing: change the policy, change this. -->
-        <p class="muted" id="about-privacy-summary">Your jobs, photos and settings are kept on this phone. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your phones runs. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
+        <p class="muted" id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your phones runs. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
         <a class="backup-action-btn" id="about-privacy-link" href="${escapeHTML(PRIVACY_URL)}" target="_blank" rel="noopener noreferrer" style="margin-top:8px">${icon('shield-check')} Read the full privacy policy</a>
       </div>
 
@@ -183,7 +183,7 @@ const GLOSSARY_GROUPS = [
       ['Backup', 'A file containing everything — all jobs, clients, sites and settings. This is the one to keep safe. Restoring it puts the app back exactly as it was.'],
       ['Setup file', 'A file containing only your configuration — presets, lists, report settings, columns. No job data. Use it to set up a second phone or hand your setup to someone else.'],
       ['Clearing old jobs', 'Deleting jobs older than an age you choose, to keep the app tidy. It will not clear anything you have not exported yet.'],
-      ['Offline', 'The app runs entirely on this phone and needs no signal. Your data is stored on the device, not on a server — which is exactly why backups matter.']
+      ['Offline', 'The app runs entirely on this device and needs no signal. Your data is stored on the device, not on a server — which is exactly why backups matter.']
     ]
   }
 ];
@@ -447,9 +447,9 @@ function renderCloudAccount() {
       const to = h.email || c.email || 'this account';
       body = `
       <div class="info-card" id="cloud-handover">
-        <h3>Take over this phone?</h3>
-        <p id="cloud-handover-words">This phone has ${escapeHTML(from)}&rsquo;s jobs and setup &mdash; all safe in ${escapeHTML(from)}&rsquo;s cloud.
-          To use ${escapeHTML(to)} here they come off this phone; ${escapeHTML(from)} gets them back by signing in again.</p>
+        <h3>Take over this device?</h3>
+        <p id="cloud-handover-words">This device has ${escapeHTML(from)}&rsquo;s jobs and setup &mdash; all safe in ${escapeHTML(from)}&rsquo;s cloud.
+          To use ${escapeHTML(to)} here they come off this device; ${escapeHTML(from)} gets them back by signing in again.</p>
         ${msg}
         <button class="btn-primary" id="cloud-handover-go" data-action="cloud-handover-go" ${dis} style="margin-top:10px;width:100%">${busy ? 'Setting up…' : 'Use ' + escapeHTML(to) + ' here'}</button>
         <button class="backup-action-btn" id="cloud-handover-cancel" data-action="cloud-handover-cancel" ${dis} style="margin-top:6px">Cancel</button>
@@ -622,7 +622,7 @@ function renderAccountWall() {
   const jobs = Array.isArray(state.sessions) ? state.sessions.length : 0;
   const jobsCard = jobs > 0 ? `
       <div class="info-card" id="wall-jobs">
-        <p style="margin:0" id="wall-jobs-words">${jobs === 1 ? 'The job on this phone goes' : `Your ${jobs} jobs on this phone go`} up to your account when you sign in.</p>
+        <p style="margin:0" id="wall-jobs-words">${jobs === 1 ? 'The job on this device goes' : `Your ${jobs} jobs on this device go`} up to your account when you sign in.</p>
         <button class="backup-action-btn" id="wall-save-copy" data-action="export-all" ${dis} style="margin-top:8px">Save a copy first</button>
       </div>` : '';
   const offlineNote = offline
@@ -675,7 +675,7 @@ function renderCloudLocked() {
   const body = hasCloud ? `
       <div class="info-card" id="cloud-locked">
         <h3>Invite-only test</h3>
-        <p class="muted" style="font-size:0.8125rem">The cloud is being tested with a few engineers before it opens to everyone. Enter your access code to continue. You'll only be asked once on this phone.</p>
+        <p class="muted" style="font-size:0.8125rem">The cloud is being tested with a few engineers before it opens to everyone. Enter your access code to continue. You'll only be asked once on this device.</p>
         <label class="label" for="cloud-access-code">Access code</label>
         <input class="input cloud-code-input" id="cloud-access-code" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Code">
         ${msg}
@@ -708,12 +708,12 @@ function renderCloudSync() {
   } else if (typeof syncStatusSummary !== 'function') {
     body = `
       <div class="info-card">
-        <p class="muted">Sync didn't load on this phone. Your jobs are safe here as always &mdash; fully close the app and reopen it to pick up the update.</p>
+        <p class="muted">Sync didn't load on this device. Your jobs are safe here as always &mdash; fully close the app and reopen it to pick up the update.</p>
       </div>`;
   } else if (c.status !== 'signed-in') {
     body = `
       <div class="info-card">
-        <p class="muted" id="sync-signed-out">Sign in on the Account page first. Until you do, nothing leaves this phone.</p>
+        <p class="muted" id="sync-signed-out">Sign in on the Account page first. Until you do, nothing leaves this device.</p>
         <button class="backup-action-btn" id="sync-go-account" data-action="open-cloud-page" data-arg="account" style="margin-top:8px">${icon('user')} Account ${icon('chevron-right', 'ic-trail')}</button>
       </div>`;
   } else {
@@ -735,9 +735,9 @@ function renderCloudSync() {
         ${sum.listTotal ? `<p id="sync-list-counts" style="font-size:0.875rem">Instruments &amp; presets: <strong>${sum.listUpToDate}</strong> of ${sum.listTotal} up to date</p>` : ''}
         ${sum.rpTotal ? `<p id="sync-rp-counts" style="font-size:0.875rem">Report settings &amp; templates: <strong>${sum.rpUpToDate}</strong> of ${sum.rpTotal} up to date</p>` : ''}
         ${sum.gsTotal ? `<p id="sync-gs-counts" style="font-size:0.875rem">General settings: <strong>${sum.gsUpToDate}</strong> of ${sum.gsTotal} up to date</p>` : ''}
-        ${sum.phReady && (sum.phTotal || sum.phCloudOnly) ? `<p id="sync-ph-counts" style="font-size:0.875rem">Photos: <strong>${sum.phUp}</strong> of ${sum.phTotal} on this phone in the cloud${sum.phTotal > sum.phUp ? ` &middot; <strong>${sum.phTotal - sum.phUp}</strong> waiting to send` : ''}${sum.phCloudOnly ? ` &middot; <strong>${sum.phCloudOnly}</strong> only in the cloud` : ''}</p>` : ''}
-        ${sum.badHere ? `<p class="sync-bad-line" id="sync-bad-here" role="status" style="font-size:0.875rem;color:var(--warn-soft-text)">${sum.badHere === 1 ? '1 job on this phone isn’t sent to the cloud' : `${sum.badHere} jobs on this phone aren’t sent to the cloud`} &mdash; ${sum.badHere === 1 ? 'it has' : 'they have'} details PATGo didn’t make (from a changed backup file). ${sum.badHere === 1 ? 'It stays' : 'They stay'} safe on this phone.</p>` : ''}
-        ${sum.badCloud ? `<p class="sync-bad-line" id="sync-bad-cloud" role="status" style="font-size:0.875rem;color:var(--warn-soft-text)">${sum.badCloud === 1 ? '1 job in the cloud couldn’t be brought down safely' : `${sum.badCloud} jobs in the cloud couldn’t be brought down safely`} &mdash; ${sum.badCloud === 1 ? 'it has' : 'they have'} details PATGo didn’t make. Nothing on this phone has been changed.</p>` : ''}
+        ${sum.phReady && (sum.phTotal || sum.phCloudOnly) ? `<p id="sync-ph-counts" style="font-size:0.875rem">Photos: <strong>${sum.phUp}</strong> of ${sum.phTotal} on this device in the cloud${sum.phTotal > sum.phUp ? ` &middot; <strong>${sum.phTotal - sum.phUp}</strong> waiting to send` : ''}${sum.phCloudOnly ? ` &middot; <strong>${sum.phCloudOnly}</strong> only in the cloud` : ''}</p>` : ''}
+        ${sum.badHere ? `<p class="sync-bad-line" id="sync-bad-here" role="status" style="font-size:0.875rem;color:var(--warn-soft-text)">${sum.badHere === 1 ? '1 job on this device isn’t sent to the cloud' : `${sum.badHere} jobs on this device aren’t sent to the cloud`} &mdash; ${sum.badHere === 1 ? 'it has' : 'they have'} details PATGo didn’t make (from a changed backup file). ${sum.badHere === 1 ? 'It stays' : 'They stay'} safe on this device.</p>` : ''}
+        ${sum.badCloud ? `<p class="sync-bad-line" id="sync-bad-cloud" role="status" style="font-size:0.875rem;color:var(--warn-soft-text)">${sum.badCloud === 1 ? '1 job in the cloud couldn’t be brought down safely' : `${sum.badCloud} jobs in the cloud couldn’t be brought down safely`} &mdash; ${sum.badCloud === 1 ? 'it has' : 'they have'} details PATGo didn’t make. Nothing on this device has been changed.</p>` : ''}
         ${inUse ? `<p class="muted" id="sync-inuse" style="font-size:0.8125rem">Tester in use: <strong>${escapeHTML(inUse)}</strong> &mdash; the same on each of your devices</p>` : ''}
         <p class="muted" id="sync-last" style="font-size:0.8125rem">Last sent: ${stamp(sum.lastPushAt)}</p>
         <p class="muted" id="sync-last-pull" style="font-size:0.8125rem">Last checked: ${stamp(sum.lastPullAt)}</p>
@@ -759,7 +759,7 @@ function renderCloudSync() {
       ${settingsHowToHTML('cloudSync')}
       <div class="info-card">
         <h2>Sync (test)</h2>
-        <p class="muted" style="font-size:0.75rem">Jobs, your clients and sites, your test instruments and item presets, and which tester is in use are copied both ways between this phone and the cloud: sent a few seconds after you stop logging, and checked for whenever you sign in, reopen the app or get signal back. Which preset is in use stays separate on each device. The example job is never sent. Deleting a job, client, site, instrument or preset deletes it on your other device too; jobs that used a deleted instrument keep their own copy of its details. Clearing old jobs only removes them from this phone, and the cloud keeps them. Photos are copied up to the cloud while the app is open, after their job, with a small preview; deleting a photo, an item or a job on either device deletes its cloud photos too. Photos don't come down by themselves: a photo that's only in the cloud shows with a &#9729;, and comes down to this phone when you tap it. This phone is still the master copy &mdash; keep making backups as normal.</p>
+        <p class="muted" style="font-size:0.75rem">Jobs, your clients and sites, your test instruments and item presets, and which tester is in use are copied both ways between this device and the cloud: sent a few seconds after you stop logging, and checked for whenever you sign in, reopen the app or get signal back. Which preset is in use stays separate on each device. The example job is never sent. Deleting a job, client, site, instrument or preset deletes it on your other device too; jobs that used a deleted instrument keep their own copy of its details. Clearing old jobs only removes them from this device, and the cloud keeps them. Photos are copied up to the cloud while the app is open, after their job, with a small preview; deleting a photo, an item or a job on either device deletes its cloud photos too. Photos don't come down by themselves: a photo that's only in the cloud shows with a &#9729;, and comes down to this device when you tap it. This device is still the master copy &mdash; keep making backups as normal.</p>
       </div>
       ${body}
     </div>
@@ -797,21 +797,21 @@ function renderSyncHeld(sy) {
     const dis = resolving === key ? 'disabled' : '';
     const here = h.localItems == null ? '' : n(h.localItems, 'item', 'items');
     const there = h.cloudItems == null ? '' : n(h.cloudItems, 'item', 'items');
-    let what, phone = 'Keep this phone\u2019s copy', cloud = 'Use the cloud copy', compare = false;
+    let what, phone = 'Keep this device\u2019s copy', cloud = 'Use the cloud copy', compare = false;
     if (h.reason === 'deleted-elsewhere') {
-      what = `Deleted on your other device, but this phone has changes that were never sent${here ? ` (${here} here)` : ''}.`;
+      what = `Deleted on your other device, but this device has changes that were never sent${here ? ` (${here} here)` : ''}.`;
       phone = 'Keep this job'; cloud = 'Delete it here too';
     } else if (h.reason === 'deleted-here') {
-      what = `You deleted this job on this phone, and it\u2019s back in the cloud${there ? ` with ${there}` : ''}.`;
+      what = `You deleted this job on this device, and it\u2019s back in the cloud${there ? ` with ${there}` : ''}.`;
       phone = 'Keep it deleted'; cloud = 'Bring it back';
     } else if (h.reason === 'fewer-items') {
-      what = `The cloud copy has fewer items than this phone (${h.cloudItems} against ${h.localItems}). Using it would remove items from this phone.`;
+      what = `The cloud copy has fewer items than this device (${h.cloudItems} against ${h.localItems}). Using it would remove items from this device.`;
       compare = true;
     } else if (h.reason === 'unreadable') {
-      what = `The cloud copy of this job can\u2019t be read. Nothing on this phone has been touched.`;
-      phone = 'Replace the cloud copy with this phone\u2019s'; cloud = '';
+      what = `The cloud copy of this job can\u2019t be read. Nothing on this device has been touched.`;
+      phone = 'Replace the cloud copy with this device\u2019s'; cloud = '';
     } else {
-      what = `Changed on this phone and on your other device since it was last sent. This phone: ${here} &middot; cloud: ${there}.`;
+      what = `Changed on this device and on your other device since it was last sent. This device: ${here} &middot; cloud: ${there}.`;
       compare = true;
     }
     const busyDiff = diffing === String(h.id);
@@ -827,7 +827,7 @@ function renderSyncHeld(sy) {
   };
 
   // '' is Unassigned; null is a client this phone doesn't have.
-  const parent = (p) => p === '' ? 'Unassigned' : (p == null ? 'a client not on this phone' : escapeHTML(p));
+  const parent = (p) => p === '' ? 'Unassigned' : (p == null ? 'a client not on this device' : escapeHTML(p));
   const recRow = (h) => {
     const key = keyOf(h);
     const isSite = h.kind === 'site';
@@ -836,28 +836,28 @@ function renderSyncHeld(sy) {
     const dis = resolving === key ? 'disabled' : '';
     const nm = (v) => `<strong>${escapeHTML(v || '')}</strong>`;
     const under = (p) => isSite ? ` under ${parent(p)}` : '';
-    let lines = [], phone = 'Keep this phone\u2019s', cloud = 'Use the cloud\u2019s';
+    let lines = [], phone = 'Keep this device\u2019s', cloud = 'Use the cloud\u2019s';
     if (h.reason === 'deleted-elsewhere') {
-      lines.push(`Deleted on your other device, but changed on this phone first. This phone has it as ${nm(h.localName)}${under(h.localParent)}.`);
+      lines.push(`Deleted on your other device, but changed on this device first. This device has it as ${nm(h.localName)}${under(h.localParent)}.`);
       phone = 'Keep it'; cloud = 'Delete it here too';
     } else if (h.reason === 'deleted-here') {
-      lines.push(`You deleted this on this phone, but your other device still has it as ${nm(h.cloudName)}${under(h.cloudParent)}.`);
+      lines.push(`You deleted this on this device, but your other device still has it as ${nm(h.cloudName)}${under(h.cloudParent)}.`);
       phone = 'Keep it deleted'; cloud = 'Bring it back';
     } else if (h.reason === 'unreadable') {
-      lines.push(`The cloud copy can\u2019t be read. Nothing on this phone has been touched.`);
-      phone = 'Replace the cloud copy with this phone\u2019s'; cloud = '';
+      lines.push(`The cloud copy can\u2019t be read. Nothing on this device has been touched.`);
+      phone = 'Replace the cloud copy with this device\u2019s'; cloud = '';
     } else {
-      lines.push('Changed on this phone and on your other device.');
+      lines.push('Changed on this device and on your other device.');
       if ((h.localName || '') !== (h.cloudName || '')) {
-        lines.push(`Name &mdash; this phone: ${nm(h.localName)} &middot; cloud: ${nm(h.cloudName)}`);
+        lines.push(`Name &mdash; this device: ${nm(h.localName)} &middot; cloud: ${nm(h.cloudName)}`);
       }
       if (isSite && h.localParent !== h.cloudParent) {
-        lines.push(`Client &mdash; this phone: <strong>${parent(h.localParent)}</strong> &middot; cloud: <strong>${parent(h.cloudParent)}</strong>`);
+        lines.push(`Client &mdash; this device: <strong>${parent(h.localParent)}</strong> &middot; cloud: <strong>${parent(h.cloudParent)}</strong>`);
       }
       // V98: a site's notes — described (Written / Different / None), never shown.
       if (isSite) {
         for (const f of (h.diffs || [])) {
-          lines.push(`${escapeHTML(f.label)} &mdash; this phone: <strong>${escapeHTML(f.here || '')}</strong> &middot; cloud: <strong>${escapeHTML(f.cloud || '')}</strong>`);
+          lines.push(`${escapeHTML(f.label)} &mdash; this device: <strong>${escapeHTML(f.here || '')}</strong> &middot; cloud: <strong>${escapeHTML(f.cloud || '')}</strong>`);
         }
       }
     }
@@ -885,31 +885,31 @@ function renderSyncHeld(sy) {
     const tag = isGen ? escapeHTML(syncGeneralName(h.id)) : (isInst ? 'Instrument' : (isPreset ? 'Preset' : (isTpl ? 'Report template' : (isReport ? 'Report settings' : 'Tester in use'))));
     const title = (isUse || isReport || isGen) ? '' : (h.name ? escapeHTML(h.name) : (isInst ? 'Unnamed instrument' : (isTpl ? 'Unnamed template' : 'Unnamed preset')));
     const lines = [];
-    let phone = 'Keep this phone\u2019s', cloud = 'Use the cloud\u2019s';
+    let phone = 'Keep this device\u2019s', cloud = 'Use the cloud\u2019s';
     if (h.reason === 'deleted-elsewhere') {
       if (h.inUse) {
-        lines.push('Deleted on your other device &mdash; and it\u2019s the tester this phone is using. Keep it, or delete it here too and this phone moves to your next instrument.');
+        lines.push('Deleted on your other device &mdash; and it\u2019s the tester this device is using. Keep it, or delete it here too and this device moves to your next instrument.');
       } else if (h.onlyOne) {
-        lines.push('Deleted on your other device, but it\u2019s the only preset on this phone, and there must always be one.');
+        lines.push('Deleted on your other device, but it\u2019s the only preset on this device, and there must always be one.');
       } else {
-        lines.push('Deleted on your other device, but changed on this phone first.');
+        lines.push('Deleted on your other device, but changed on this device first.');
       }
       if (isInst) lines.push('Jobs that used it keep their own copy of its details either way.');
       phone = 'Keep it here'; cloud = h.onlyOne ? '' : 'Delete it here too';
     } else if (h.reason === 'deleted-here') {
-      lines.push('You deleted this on this phone, but your other device still has it.');
+      lines.push('You deleted this on this device, but your other device still has it.');
       phone = 'Keep it deleted'; cloud = 'Bring it back';
     } else if (h.reason === 'unreadable') {
-      lines.push('The cloud copy can\u2019t be read. Nothing on this phone has been touched.');
-      phone = 'Replace the cloud copy with this phone\u2019s'; cloud = '';
+      lines.push('The cloud copy can\u2019t be read. Nothing on this device has been touched.');
+      phone = 'Replace the cloud copy with this device\u2019s'; cloud = '';
     } else if (isUse) {
-      lines.push(`You switched tester on this phone and on your other device. This phone: ${blank(h.localName)} &middot; other device: ${h.cloudName == null ? 'a tester not on this phone yet' : blank(h.cloudName)}`);
+      lines.push(`You switched tester on this device and on your other device. This device: ${blank(h.localName)} &middot; other device: ${h.cloudName == null ? 'a tester not on this device yet' : blank(h.cloudName)}`);
       phone = h.localName ? 'Use ' + escapeHTML(h.localName) : phone;
       cloud = h.cloudName ? 'Use ' + escapeHTML(h.cloudName) : cloud;
     } else {
-      lines.push('Changed on this phone and on your other device.');
+      lines.push('Changed on this device and on your other device.');
       for (const f of (h.diffs || [])) {
-        lines.push(`${escapeHTML(f.label)} &mdash; this phone: ${blank(f.here)} &middot; cloud: ${blank(f.cloud)}`);
+        lines.push(`${escapeHTML(f.label)} &mdash; this device: ${blank(f.here)} &middot; cloud: ${blank(f.cloud)}`);
       }
     }
     return `
@@ -934,7 +934,7 @@ function renderSyncHeld(sy) {
   return `
     <div class="info-card" id="sync-held" style="margin-top:12px">
       <h3>Needs a decision</h3>
-      <p class="muted" style="font-size:0.8125rem">Nothing has been changed on this phone. ${held.length === 1 ? 'This one' : 'These'} couldn\u2019t be settled automatically without the risk of losing work, so choose which copy to keep.</p>
+      <p class="muted" style="font-size:0.8125rem">Nothing has been changed on this device. ${held.length === 1 ? 'This one' : 'These'} couldn\u2019t be settled automatically without the risk of losing work, so choose which copy to keep.</p>
     </div>
     ${jobs.length && groups > 1 ? sub('sync-held-jobs', 'Jobs') : ''}
     ${jobs.map(jobRow).join('')}
@@ -959,7 +959,7 @@ function openSyncDiffSheet(entry, diff) {
   const val = (v) => v == null ? '' : `<strong>${escapeHTML(v)}</strong>`;
   const pair = (f) => (f.here == null && f.cloud == null)
     ? `${escapeHTML(f.label)} is different`
-    : `${escapeHTML(f.label)} &mdash; this phone: ${val(f.here)} &middot; cloud: ${val(f.cloud)}`;
+    : `${escapeHTML(f.label)} &mdash; this device: ${val(f.here)} &middot; cloud: ${val(f.cloud)}`;
   const row = (inner) => `<div style="padding:6px 0;border-top:1px solid var(--border);font-size:0.8125rem;line-height:1.45">${inner}</div>`;
   const more = (total) => total > max ? `<p class="muted" style="font-size:0.75rem;margin:6px 0 0">and ${total - max} more</p>` : '';
   const section = (id, title, list, render) => list.length ? `
@@ -967,15 +967,15 @@ function openSyncDiffSheet(entry, diff) {
       ${list.slice(0, max).map(x => row(render(x))).join('')}${more(list.length)}` : '';
 
   const summary = [];
-  if (diff.onlyHere.length) summary.push(`${n(diff.onlyHere.length, 'item', 'items')} only on this phone`);
+  if (diff.onlyHere.length) summary.push(`${n(diff.onlyHere.length, 'item', 'items')} only on this device`);
   if (diff.onlyCloud.length) summary.push(`${n(diff.onlyCloud.length, 'item', 'items')} only in the cloud`);
   if (diff.changed.length) summary.push(`${n(diff.changed.length, 'item', 'items')} changed`);
   if (diff.unchanged) summary.push(`${n(diff.unchanged, 'item', 'items')} the same`);
 
   // What each answer would actually do, in the terms of THIS comparison.
   const effects = [];
-  if (diff.onlyHere.length) effects.push(`Using the cloud copy would remove the ${n(diff.onlyHere.length, 'item', 'items')} only on this phone.`);
-  if (diff.onlyCloud.length) effects.push(`Keeping this phone\u2019s copy would remove the ${n(diff.onlyCloud.length, 'item', 'items')} only in the cloud.`);
+  if (diff.onlyHere.length) effects.push(`Using the cloud copy would remove the ${n(diff.onlyHere.length, 'item', 'items')} only on this device.`);
+  if (diff.onlyCloud.length) effects.push(`Keeping this device\u2019s copy would remove the ${n(diff.onlyCloud.length, 'item', 'items')} only in the cloud.`);
   if (diff.changed.length || diff.details.length) effects.push('Anything changed takes the version from whichever copy you keep.');
 
   const name = entry && entry.name ? escapeHTML(entry.name) : 'Untitled job';
@@ -985,7 +985,7 @@ function openSyncDiffSheet(entry, diff) {
       <p class="muted" id="sync-diff-summary" style="font-size:0.8125rem;margin:0 0 6px">${summary.join(' &middot; ')}</p>
       ${effects.map(e => `<p class="muted" style="font-size:0.8125rem;margin:0 0 6px">${e}</p>`).join('')}
       ${section('sync-diff-details', 'Job details', diff.details, pair)}
-      ${section('sync-diff-here', 'Only on this phone', diff.onlyHere, (l) => escapeHTML(l))}
+      ${section('sync-diff-here', 'Only on this device', diff.onlyHere, (l) => escapeHTML(l))}
       ${section('sync-diff-cloud', 'Only in the cloud', diff.onlyCloud, (l) => escapeHTML(l))}
       ${section('sync-diff-changed', 'Changed', diff.changed, (c) =>
         `<strong>${escapeHTML(c.label)}</strong>${c.fields.map(f => `<br>${pair(f)}`).join('')}`)}`;
@@ -1000,7 +1000,7 @@ function openSyncDiffSheet(entry, diff) {
       <button class="fail-close-btn" id="sync-diff-x" aria-label="Close">&times;</button>
     </div>
     <div class="sheet-scroll" style="margin:0 0 12px">
-      <p style="margin:0 0 6px"><strong>${name}</strong> &middot; this phone ${n(diff.hereCount, 'item', 'items')}, cloud ${n(diff.cloudCount, 'item', 'items')}</p>
+      <p style="margin:0 0 6px"><strong>${name}</strong> &middot; this device ${n(diff.hereCount, 'item', 'items')}, cloud ${n(diff.cloudCount, 'item', 'items')}</p>
       ${body}
     </div>
     <button class="btn-primary sheet-pin" id="sync-diff-close">Close</button>
@@ -1253,7 +1253,7 @@ function renderEggSheet() {
   const certRows = [
     ['Fails found', `${_partyNum(d.fails)} (${d.failRate}%)`],
     d.topType ? ['Most tested', d.topType] : null,
-    ['Jobs on this phone', _partyNum(d.jobs)],
+    ['Jobs on this device', _partyNum(d.jobs)],
     d.oldest ? ['Oldest job here', formatDate(d.oldest)] : null,
   ].filter(Boolean).map(([k, v]) => `<div class="egg-cert-row"><span>${escapeHTML(k)}</span><strong>${escapeHTML(v)}</strong></div>`).join('');
   const flipped = step >= EGG_FINAL;

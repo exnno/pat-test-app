@@ -198,9 +198,9 @@ function cloudOwnerAllows(uid) {
 // Returns '' (go on: compare against cloudOwner()) or the refusal's words.
 // Nothing here touches a job; a refusal only stops the cloud.
 let _cloudAdoptRefused = false;   // V162: an adoption of these jobs was refused this run
-const CLOUD_OWNER_UNCERTAIN_WORDS = 'PATGo can’t tell which account this phone’s jobs belong to — the record of it couldn’t be read. ' +
-  'Your jobs are safe here and you can keep working. To use the cloud on this phone, save a backup, then Reset this phone (Everything, as new).';
-const CLOUD_OWNER_FULL_WORDS = 'This phone’s storage for PATGo is full, so it can’t record which account its jobs belong to. ' +
+const CLOUD_OWNER_UNCERTAIN_WORDS = 'PATGo can’t tell which account this device’s jobs belong to — the record of it couldn’t be read. ' +
+  'Your jobs are safe here and you can keep working. To use the cloud on this device, save a backup, then Reset this device (Everything, as new).';
+const CLOUD_OWNER_FULL_WORDS = 'This device’s storage for PATGo is full, so it can’t record which account its jobs belong to. ' +
   'Your jobs are safe here and you can keep working. Back up, then clear old jobs to make room, and sign in again.';
 function _cloudOwnerResolve(uid, addr) {
   if (!cloudOwner()) _cloudOwnerFromSyncRecord();          // 2. the last synced account first
@@ -221,7 +221,7 @@ function _cloudOwnerResolve(uid, addr) {
 // signed out) knows the account but not its address.
 function cloudOwnerName(o) {
   const own = o || cloudOwner();
-  return (own && own.email) || 'the account this phone belongs to';
+  return (own && own.email) || 'the account this device belongs to';
 }
 
 // V162: this phone's jobs are held from every account — no owner, jobs here,
@@ -297,9 +297,9 @@ function _cloudOwnerLanding(user, email) {
   const who = cloudOwnerName(o);
   const w = p ? cloudPendingWords(p) : null;
   return _cloudOwnerRefuse(w
-      ? `This phone has ${w.what.charAt(0).toLowerCase() + w.what.slice(1)} from ${who} that ${w.have} reached the cloud. ` +
-        `Sign in as ${who} to send ${w.them} first — or save a backup, then Reset this phone (Everything, as new).`
-      : `This phone belongs to ${who}. Sign in as ${who} first.`);
+      ? `This device has ${w.what.charAt(0).toLowerCase() + w.what.slice(1)} from ${who} that ${w.have} reached the cloud. ` +
+        `Sign in as ${who} to send ${w.them} first — or save a backup, then Reset this device (Everything, as new).`
+      : `This device belongs to ${who}. Sign in as ${who} first.`);
 }
 // The landing's refusal (V145 1A; V158's two): signed straight back out, told why.
 function _cloudOwnerRefuse(message) {
@@ -356,7 +356,7 @@ function cloudClient() {
 // still gets its error untouched; this phone then signs itself out (1A) — the
 // owner stays, so its unsent jobs wait here for that account's next sign-in
 // (V145) — and says why.
-const CLOUD_SIGNED_OUT_ELSEWHERE_WORDS = 'This phone was signed out from another device. Your jobs are safe here \u2014 sign in again to send them.';
+const CLOUD_SIGNED_OUT_ELSEWHERE_WORDS = 'This device was signed out from another device. Your jobs are safe here \u2014 sign in again to send them.';
 
 function cloudSignedOutCode(text) {
   return /patgo_signed_out/.test(String(text || ''));
@@ -408,7 +408,7 @@ function cloudSignedOutElsewhere() {
   _cloudForgetLogin();
   _cloudSet(_cloudSignedOutPatch(CLOUD_SIGNED_OUT_ELSEWHERE_WORDS));
   _cloudGoogleCloseWindow();
-  try { if (typeof showToast === 'function') showToast('This phone was signed out from another device.'); } catch (e) { /* the Account page still says it */ }
+  try { if (typeof showToast === 'function') showToast('This device was signed out from another device.'); } catch (e) { /* the Account page still says it */ }
   // ⚠ MAP rules 2/3: never repaint over typing or an open sheet — sync.js's test.
   let safe = true;
   try { if (typeof _syncSafeToRepaint === 'function') safe = _syncSafeToRepaint(); } catch (e) { safe = false; }
@@ -452,7 +452,7 @@ function cloudBoot() {
   if (own && stored.id && own.id !== stored.id) {
     _cloudForgetLogin();
     state.cloud.status = 'signed-out';
-    state.cloud.message = `Signed out — this phone belongs to ${cloudOwnerName(own)}.`;
+    state.cloud.message = `Signed out — this device belongs to ${cloudOwnerName(own)}.`;
     return;
   }
   state.cloud.status = 'signed-in';
@@ -1015,7 +1015,7 @@ function _cloudGoogleStart(kind) {
   }
   const w = _cloudGoogleOpenWindow();   // ⚠ synchronously, inside the tap
   if (!w) {
-    _cloudSet({ message: 'Your phone blocked the Google window. Try again — or sign in with your email and password.' });
+    _cloudSet({ message: 'Your device blocked the Google window. Try again — or sign in with your email and password.' });
     render();
     return Promise.resolve(false);
   }
@@ -1236,7 +1236,7 @@ function cloudSignOutWarn(p) {
   const who = state.cloud.email || cloudOwnerName();
   const w = p ? cloudPendingWords(p) : { what: 'Some changes', have: 'haven’t' };
   const words = `${w.what} ${w.have} been sent to ${who}’s cloud yet. If you sign out they stay safely ` +
-    `on this phone and send next time you sign in as ${who}. Until then, no other account can sign in on this phone.`;
+    `on this device and send next time you sign in as ${who}. Until then, no other account can sign in on this device.`;
   if (typeof openChoiceSheet !== 'function') return false;
   try { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); } catch (e) { /* nothing focused */ }
   openChoiceSheet({
@@ -1279,7 +1279,7 @@ function cloudHandoverCancel() {
   if (!state.cloud.handover) return Promise.resolve(false);
   const who = cloudOwnerName();
   return cloudSignOut().then(() => {
-    _cloudSet({ message: `Signed out. This phone stays ${who}’s.` });
+    _cloudSet({ message: `Signed out. This device stays ${who}’s.` });
     render();
     return true;
   });
@@ -1413,7 +1413,7 @@ function cloudSignedOutBannerHTML() {
   return `
     <div class="backup-banner" id="signed-out-banner">
       <div class="backup-banner-body">
-        <div class="backup-banner-text" id="signed-out-banner-text">${icon('cloud')} Signed out &mdash; sign in to send your jobs to the cloud. Everything still works on this phone.</div>
+        <div class="backup-banner-text" id="signed-out-banner-text">${icon('cloud')} Signed out &mdash; sign in to send your jobs to the cloud. Everything still works on this device.</div>
         <div class="backup-banner-actions">
           <button class="backup-banner-action primary" id="signed-out-sign-in" data-action="settings-page" data-arg="cloudAccount">Sign in</button>
         </div>

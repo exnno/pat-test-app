@@ -330,7 +330,7 @@ function businessColoursSettle() { if (businessList().length >= 2) _bizColoursKe
 function businessColourPick(arg) {
   const [id, colour] = String(arg || '').split('|');
   if (BIZ_COLOURS.indexOf(colour) === -1 || !businessList().some(b => b.id === id)) return;
-  if (!_bizColoursKeep(Object.assign(businessColours(), { [id]: colour }))) showToast('The colour couldn’t be saved. This phone’s storage is full.');
+  if (!_bizColoursKeep(Object.assign(businessColours(), { [id]: colour }))) showToast('The colour couldn’t be saved. This device’s storage is full.');
   render();
 }
 
@@ -519,7 +519,7 @@ function businessRead(c, uid) {
       if (!res || res.error) throw (res && res.error) || new Error('no answer');
       const ok = !!businessFromRows(uid, res.data);
       if (ok) _bizReadOwed = false;
-      if (ok && typeof placesKeep === 'function') placesKeep();   // V176 (6A): a business left — its list off this phone, whatever follows
+      if (ok && typeof placesKeep === 'function') placesKeep();   // V176 (6A): a business left — its list off this device, whatever follows
       if (ok && typeof kitKeep === 'function') kitKeep();         // V177: and its shared setup
       if (ok && typeof wordsKeep === 'function') wordsKeep();     // V178: and its shared descriptions
       if (ok && typeof rulesKeep === 'function') rulesKeep();     // V179: and its rules
@@ -667,8 +667,8 @@ function renderCloudBusiness() {
     const uid = typeof cloudUserId === 'function' ? cloudUserId() : '';
     const list = rec.u === uid ? rec.list.filter(x => !businessIsAside(x)) : [];   // V180: not the one put aside
     const status = b.reading ? 'Checking your businesses…'
-      : b.error === 'offline' ? `No signal — showing what this ${thisDevice()} last knew.`
-      : b.error ? `Couldn’t check just now — showing what this ${thisDevice()} last knew.` : '';
+      : b.error === 'offline' ? `No signal — showing what this device last knew.`
+      : b.error ? `Couldn’t check just now — showing what this device last knew.` : '';
     const cards = list.map((x, i) => {
       const who = BUSINESS_ROLE_WORDS[x.role] || 'Member';
       const people = x.n > 1 ? `${x.n} people` : 'Just you';
@@ -1254,7 +1254,7 @@ function _bizOrg(id) { return businessList().find(x => x.id === id) || null; }
 // The cloud's refusals in plain words.
 function businessTeamError(err) {
   const t = [err && err.message, err && err.hint, err && err.details].map(x => String(x || '')).join(' ');
-  if (/patgo_signed_out/.test(t)) return CLOUD_SIGNED_OUT_ELSEWHERE_WORDS;   // V161: cloud.js signs this phone out
+  if (/patgo_signed_out/.test(t)) return CLOUD_SIGNED_OUT_ELSEWHERE_WORDS;   // V161: cloud.js signs this device out
   if (/patgo_phones_behind/.test(t)) return 'A phone in this business has an older PATGo. Everyone in the business needs to open PATGo with a signal so it updates — then try again.';
   if (/patgo_team_phones_behind/.test(t)) return 'A phone in that business has an older PATGo, so you can’t join just yet. Ask them to open PATGo with a signal so it updates, then tap Join again. Your invite is still waiting.';   // V160
   if (/patgo_your_phones_behind/.test(t)) return 'A phone you’ve signed in on has an older PATGo, or hasn’t synced since you signed in. Open PATGo on each of your phones with a signal so it updates, wait a minute, then tap Join again.';
@@ -1716,7 +1716,7 @@ function businessDetailsHTML(b) {
 // The Business page beside Settings' groups: the links that name it land here.
 function renderBusinessDetails() {
   const st = _biz(), b = _bizOrg(officeOrg());
-  const status = st.reading ? 'Checking…' : st.error === 'offline' ? `No signal — showing what this ${thisDevice()} last knew.` : st.error ? `Couldn’t check just now — showing what this ${thisDevice()} last knew.` : '';
+  const status = st.reading ? 'Checking…' : st.error === 'offline' ? `No signal — showing what this device last knew.` : st.error ? `Couldn’t check just now — showing what this device last knew.` : '';
   return `
     <div class="screen" id="cloud-business-page">
       ${renderSettingsSubHeader('Business')}
@@ -2457,11 +2457,11 @@ function businessDepartedWords(d) {
   const head = d.kind === 'left' ? `You’ve left ${nm}.` : `You’ve been removed from ${nm}${d.by ? ' by ' + d.by : ''}.`;
   const jobs = (n) => `${n} ${n === 1 ? 'job' : 'jobs'}`;
   let body;
-  if (!d.removed && !d.kept) body = ' None of its jobs were on this phone.';
-  else if (!d.kept) body = ` All your work for ${nm} was sent and has been taken off this phone (${jobs(d.removed)}). It’s safe with the business.`;
+  if (!d.removed && !d.kept) body = ' None of its jobs were on this device.';
+  else if (!d.kept) body = ` All your work for ${nm} was sent and has been taken off this device (${jobs(d.removed)}). It’s safe with the business.`;
   else {
-    body = (d.removed ? ` ${jobs(d.removed)} ${d.removed === 1 ? 'was' : 'were'} safe in the cloud and ${d.removed === 1 ? 'has' : 'have'} been taken off this phone.` : '') +
-      ` ${jobs(d.kept)} couldn’t be sent to ${nm}, so ${d.kept === 1 ? 'it stays' : 'they stay'} on this phone, read-only. You can still make a certificate or CSV from ${d.kept === 1 ? 'it' : 'them'}, or remove ${d.kept === 1 ? 'it' : 'them'} from this phone.`;
+    body = (d.removed ? ` ${jobs(d.removed)} ${d.removed === 1 ? 'was' : 'were'} safe in the cloud and ${d.removed === 1 ? 'has' : 'have'} been taken off this device.` : '') +
+      ` ${jobs(d.kept)} couldn’t be sent to ${nm}, so ${d.kept === 1 ? 'it stays' : 'they stay'} on this device, read-only. You can still make a certificate or CSV from ${d.kept === 1 ? 'it' : 'them'}, or remove ${d.kept === 1 ? 'it' : 'them'} from this device.`;
   }
   return head + body + ' Your sign-in and your own business are unchanged.';
 }
@@ -2522,7 +2522,7 @@ function businessDepartedBannerHTML() {
 function businessJobLeftLine(sess) {
   const d = businessJobLeft(sess);
   if (!d) return '';
-  return `No longer in ${businessDepartedName(d)} — this job stays with the business. It can’t be changed on this phone.`;
+  return `No longer in ${businessDepartedName(d)} — this job stays with the business. It can’t be changed on this device.`;
 }
 
 // ---- removing someone (1A, 4C, 6A) --------------------------------------------
@@ -2598,7 +2598,7 @@ function businessLeaveStart(orgId) {
   const biz = businessLabel(b);
   openConfirmSheet({
     title: `Leave ${biz}?`,
-    message: `Your jobs for ${biz} stay with the business. This phone first sends anything you haven’t sent yet, then takes ${biz}’s jobs off. ` +
+    message: `Your jobs for ${biz} stay with the business. This device first sends anything you haven’t sent yet, then takes ${biz}’s jobs off. ` +
       `To come back, someone in ${biz} would have to invite you again.`,
     confirmLabel: 'Leave', cancelLabel: 'Cancel', danger: true,
     onConfirm: () => {

@@ -240,6 +240,7 @@ function settingsBackNav() {
     setView(back);
     return;
   }
+  if (state.certsReturn && REPORT_SETTINGS_VIEWS.indexOf(state.view) !== -1) { setView('certificates'); certsLoad(false); return; }   // V205
   if (typeof officeSetupCert === 'function' && officeSetupCert()) { render(); return; }   // V195: saved on Rules and setup's own tab: it stays there
   if (state.view === 'businessKit' && typeof kitBack === 'function') { kitBack(); return; }   // V177
   if (state.view === 'businessWords' && typeof wordsBack === 'function') { wordsBack(); return; }   // V178
@@ -1079,7 +1080,7 @@ function _pmReset(keepView) {
     shown: 0,
     busy: '',
     cloud: null,
-    names: null,   // V146 (1A): the names of jobs not on this phone (_pmNameJobs)
+    names: null,   // V146 (1A): the names of jobs not on this device (_pmNameJobs)
     preview: null,
     thumbGen: (old.thumbGen || 0) + 1,   // stops a preview round still going
   };
@@ -1192,7 +1193,7 @@ function _pmJobInfo(e, sessById, pm) {
     return { onPhone: false, locked: !!j.locked, orphan: false,
       title: j.site || j.name || 'Untitled job', client: c ? c.name : '', date: j.date || '' };
   }
-  return { onPhone: false, locked: false, orphan: false, title: 'A job not on this phone', client: '', date: '', unnamed: true };
+  return { onPhone: false, locked: false, orphan: false, title: 'A job not on this device', client: '', date: '', unnamed: true };
 }
 
 // Everything the manager knows, as one list, plus the groups on screen.
@@ -1495,14 +1496,14 @@ function photoMgrRemove(arg) {
   const kept = sel.filter((e) => e.local && !up.has(e.id)).length;
   if (!go.length) {
     showToast(kept
-      ? 'Those photos haven\u2019t reached the cloud yet, so they stay on this phone'
-      : 'Those photos aren\u2019t on this phone');
+      ? 'Those photos haven\u2019t reached the cloud yet, so they stay on this device'
+      : 'Those photos aren\u2019t on this device');
     return;
   }
   const bytes = go.reduce((n, e) => n + (e.b || 0), 0);
   openConfirmSheet({
-    title: `Remove ${_pmPlural(go.length, 'photo')} from this phone?`,
-    message: `This frees about ${formatBytes(bytes)} on this phone. Your cloud copy keeps them, and you can download them again at any time. ` +
+    title: `Remove ${_pmPlural(go.length, 'photo')} from this device?`,
+    message: `This frees about ${formatBytes(bytes)} on this device. Your cloud copy keeps them, and you can download them again at any time. ` +
       (kept ? `${_pmPlural(kept, 'photo')} not in the cloud yet ${kept === 1 ? 'is' : 'are'} kept. ` : '') +
       'Your jobs and results are not affected.',
     confirmLabel: 'Remove',
@@ -1517,7 +1518,7 @@ function photoMgrRemove(arg) {
         pm.busy = '';
         if (n < 0) { showToast('Couldn\u2019t remove the photos. Try again.'); _pmPaint(false); return; }
         _pmForget(ids);
-        showToast(`Removed ${_pmPlural(n, 'photo')} from this phone`);
+        showToast(`Removed ${_pmPlural(n, 'photo')} from this device`);
         _pmPaint(true);
       });
     },
@@ -1540,8 +1541,8 @@ function photoMgrDownload(arg) {
   const away = sel.filter((e) => !e.local && !(e.src === 'known' && e.onPhone)).length;
   if (!go.length) {
     showToast(away
-      ? 'Those photos\u2019 jobs aren\u2019t on this phone. You can see and delete them here, but not download them yet'
-      : 'Those photos are already on this phone');
+      ? 'Those photos\u2019 jobs aren\u2019t on this device. You can see and delete them here, but not download them yet'
+      : 'Those photos are already on this device');
     return;
   }
   const ids = go.map((e) => e.id);
@@ -1552,7 +1553,7 @@ function photoMgrDownload(arg) {
     if (res.offline) showToast('No signal \u2014 the photos are safe in the cloud. Try again when you\u2019re connected.');
     else if (res.notReady) showToast('Photos are still loading \u2014 try again in a moment');
     else if (res.failed) showToast(`Downloaded ${res.got}. Couldn\u2019t download ${res.failed} \u2014 try again later.`);
-    else showToast(`Downloaded ${_pmPlural(res.got, 'photo')}` + (away ? ` \u00b7 ${away} left: their jobs aren\u2019t on this phone` : ''));
+    else showToast(`Downloaded ${_pmPlural(res.got, 'photo')}` + (away ? ` \u00b7 ${away} left: their jobs aren\u2019t on this device` : ''));
     const here = ids.filter((id) => state.photoMeta && state.photoMeta[id]);
     here.forEach((id) => { delete pm.selected[id]; });
     if (state.photoMgr === pm && state.view === 'photoManager') _pmPaint(true);
@@ -1581,8 +1582,8 @@ function photoMgrDelete(arg) {
   openConfirmSheet({
     title: vis ? `Delete ${_pmPlural(n, 'photo')} everywhere?` : `Delete ${_pmPlural(n, 'photo')}?`,
     message: vis
-      ? `This deletes ${_pmPlural(n, 'photo')} (${formatBytes(bytes)}) from this phone and from your cloud copy, so they go from every phone too. It can\u2019t be undone.${lockedNote}`
-      : `This permanently deletes ${_pmPlural(n, 'photo')} (${formatBytes(bytes)}) from this phone. If you haven\u2019t exported them, they can\u2019t be recovered.${lockedNote}`,
+      ? `This deletes ${_pmPlural(n, 'photo')} (${formatBytes(bytes)}) from this device and from your cloud copy, so they go from every phone too. It can\u2019t be undone.${lockedNote}`
+      : `This permanently deletes ${_pmPlural(n, 'photo')} (${formatBytes(bytes)}) from this device. If you haven\u2019t exported them, they can\u2019t be recovered.${lockedNote}`,
     confirmLabel: `Delete ${_pmPlural(n, 'photo')}`,
     onConfirm: () => {
       const locals = go.filter((e) => e.local);
@@ -1746,17 +1747,17 @@ function jobsRemoveAsk(ids, onDone) {
     if (!g.clear.length) {
       const one = g.kept.length === 1 ? g.kept[0] : null;
       showToast(one && typeof syncSafetyText === 'function'
-        ? `Can\u2019t take it off this phone yet \u2014 ${syncSafetyText(one.r || { why: one.why }).toLowerCase()}`
-        : 'None of those can come off this phone yet \u2014 they\u2019re not all safe in the cloud');
+        ? `Can\u2019t take it off this device yet \u2014 ${syncSafetyText(one.r || { why: one.why }).toLowerCase()}`
+        : 'None of those can come off this device yet \u2014 they\u2019re not all safe in the cloud');
       return;
     }
     const items = g.clear.reduce((n, s) => n + ((s.items || []).length), 0);
     const kept = g.kept.length;
     openConfirmSheet({
-      title: `Remove ${_jmPlural(g.clear.length, 'job')} from this phone?`,
+      title: `Remove ${_jmPlural(g.clear.length, 'job')} from this device?`,
       message: `${g.clear.length === 1 ? 'It stays' : 'They stay'} in the cloud and on your other phones, with ${g.clear.length === 1 ? 'its' : 'their'} photos (${_jmPlural(items, 'item')}). ` +
         `You can bring ${g.clear.length === 1 ? 'it' : 'them'} back from the Jobs screen \u2192 In the cloud.`   /* V115: plain text — no icon in a message */ +
-        (kept ? ` ${_jmPlural(kept, 'job')} not safe in the cloud yet ${kept === 1 ? 'stays' : 'stay'} on this phone.` : '') +
+        (kept ? ` ${_jmPlural(kept, 'job')} not safe in the cloud yet ${kept === 1 ? 'stays' : 'stay'} on this device.` : '') +
         (online ? '' : ' No signal right now: checked against the last sync.'),
       confirmLabel: 'Remove',
       danger: false,
@@ -1771,7 +1772,7 @@ function jobsRemoveAsk(ids, onDone) {
             if (!Object.keys(jm.selected).length) jm.selecting = false;
           }
           render();
-          showToast(n ? `Removed ${_jmPlural(n, 'job')} from this phone`
+          showToast(n ? `Removed ${_jmPlural(n, 'job')} from this device`
             : 'Nothing removed \u2014 they changed while you were deciding');
           if (typeof onDone === 'function') onDone(n);
         });
@@ -1784,17 +1785,17 @@ function jobsRemoveAsk(ids, onDone) {
 function tidyJobsRemove() {
   const m = tidyModel(true);
   tidyOfferAnswered();
-  if (!m.jobs.length) { showToast('No old jobs are ready to come off this phone'); render(); return; }
+  if (!m.jobs.length) { showToast('No old jobs are ready to come off this device'); render(); return; }
   jobsRemoveAsk(m.jobs.map(s => s.id));
 }
 
 function tidyPhotosRemove() {
   const m = tidyModel(false);
   tidyOfferAnswered();
-  if (!m.photos.length) { showToast('No old photos are ready to come off this phone'); render(); return; }
+  if (!m.photos.length) { showToast('No old photos are ready to come off this device'); render(); return; }
   openConfirmSheet({
-    title: `Remove ${_jmPlural(m.photos.length, 'photo')} from this phone?`,
-    message: `Photos taken more than ${_jmPlural(m.photoAge, 'month')} ago. This frees about ${formatBytes(m.photoBytes)} on this phone. ` +
+    title: `Remove ${_jmPlural(m.photos.length, 'photo')} from this device?`,
+    message: `Photos taken more than ${_jmPlural(m.photoAge, 'month')} ago. This frees about ${formatBytes(m.photoBytes)} on this device. ` +
       'Your cloud copy keeps them, and a tap brings any of them back. Your jobs and results are not affected.',
     confirmLabel: 'Remove',
     danger: false,
@@ -1804,7 +1805,7 @@ function tidyPhotosRemove() {
       const ids = m.photos.filter(id => now.has(id));
       photosRemoveQuiet(ids, false).then((n) => {
         if (n < 0) { showToast('Couldn\u2019t remove the photos. Try again.'); return; }
-        showToast(`Removed ${_jmPlural(n, 'photo')} from this phone`);
+        showToast(`Removed ${_jmPlural(n, 'photo')} from this device`);
         render();
       });
     },
@@ -2365,7 +2366,7 @@ function cloudJobsTap(id) {
   if (cj.selecting && cloudScope() === 'mine') {
     const row = cloudJobsModel().byId.get(key);
     if (!row || row.onPhone) {
-      if (row && row.onPhone) showToast('It’s on this phone — delete it from the phone tab');
+      if (row && row.onPhone) showToast('It’s on this device — delete it from your Testing list');
       return;
     }
     if (cj.selected[key]) delete cj.selected[key]; else cj.selected[key] = true;
@@ -2483,7 +2484,7 @@ function cloudLookFixState(look) {
     // (row.mine is the list's own "yours": Your jobs, or your row in a business.)
     // (A job that moved since is the cloud's to refuse: patgo_correct_moved.)
     if (!look.jobOrg || !cloudFixOwnOk(look.jobOrg)) return no;
-    if (look.doc.locked !== true) return { show: true, can: false, why: 'Lock this job before correcting it here — or change it on the phone that has it.' };
+    if (look.doc.locked !== true) return { show: true, can: false, why: 'Lock this job before correcting it here — or change it on the device that has it.' };
     return { show: true, can: true, why: '' };
   }
   if (!look.org) return no;
@@ -2676,7 +2677,7 @@ function cloudFixSave(values, reason) {
       if (own && look.row.onPhone && typeof syncPushSoon === 'function') {
         try { syncPushSoon(0, { pull: true }); } catch (e) { /* the next sync takes it */ }
       }
-      showToast(own ? (look.row.onPhone ? 'Corrected. This phone takes it at its next sync.' : 'Corrected in the cloud.')
+      showToast(own ? (look.row.onPhone ? 'Corrected. This device takes it at its next sync.' : 'Corrected in the cloud.')
         : (who ? `Corrected. ${who}’s phone gets it the next time it syncs.` : 'Corrected in the cloud.'));
       return true;
     }
@@ -2852,7 +2853,7 @@ function cloudLookBinState(look) {
   if (typeof _tut !== 'undefined' && _tut) return no;
   if (!look || !look.doc || !look.row) return no;
   if (look.row.mine) {
-    if (look.row.onPhone) return { show: true, can: false, own: true, why: thisDevice() === 'phone' ? 'It’s on this phone — delete it from the phone tab.' : `It’s on this ${thisDevice()} — delete it from My Testing.` };
+    if (look.row.onPhone) return { show: true, can: false, own: true, why: 'It’s on this device — delete it from your Testing list.' };
     const b = _cloudBizEntry(String(look.jobOrg || ''));
     if (!b) return no;
     if (CLOUD_SCOPE_ROLES.includes(b.role) || !(Number(b.n) >= 2)) return { show: true, can: true, own: true, why: '' };
@@ -2922,7 +2923,7 @@ function _cloudLookBinGo(look, own) {
   if (btn) { btn.disabled = true; btn.textContent = 'Deleting…'; }
   const ask = own
     ? syncCloudDelete([look.id]).then((r) => ({ ok: !!r.deleted, code: r.missing ? 'gone' : '', offline: r.offline,
-        needsUpdate: !!r.needsUpdate, error: r.deleted ? '' : (r.skipped ? 'It’s on this phone now — delete it from the phone tab.' : r.error) }))
+        needsUpdate: !!r.needsUpdate, error: r.deleted ? '' : (r.skipped ? 'It’s on this device now — delete it from your Testing list.' : r.error) }))
     : syncBinJob(look.user, look.id, look.org);
   return ask.then((res) => {
     look.binBusy = false;
@@ -3022,7 +3023,7 @@ function _cloudBring(ids, open) {
     showToast('No signal \u2014 try again when you\u2019re connected');
     return;
   }
-  cj.busy = ids.length === 1 ? `Bringing it onto this ${thisDevice()}\u2026` : `Bringing ${ids.length} jobs onto this ${thisDevice()}\u2026`;
+  cj.busy = ids.length === 1 ? `Bringing it onto this device\u2026` : `Bringing ${ids.length} jobs onto this device\u2026`;
   render();
   syncBringBack(ids).then((res) => {
     if (state.cloudJobs === cj) {
@@ -3033,12 +3034,12 @@ function _cloudBring(ids, open) {
       // On the phone tab underneath, so Back from the job lands on the phone
       // list where it now is. requestOpenSession keeps V10's reopen warning.
       state.jobsTab = 'phone';
-      showToast(`On this ${thisDevice()} now \u2014 its photos download when you tap them`);
+      showToast(`On this device now \u2014 its photos download when you tap them`);
       requestOpenSession(ids[0]);
       return;
     }
     if (res.got) {
-      showToast(`${res.got} job${res.got === 1 ? '' : 's'} brought onto this phone` +
+      showToast(`${res.got} job${res.got === 1 ? '' : 's'} brought onto this device` +
         (res.missing ? ` \u00b7 ${res.missing} no longer in the cloud` : ''));
     } else if (res.offline) showToast('No signal \u2014 try again when you\u2019re connected');
     else if (res.error) showToast(res.error);
@@ -3128,7 +3129,7 @@ function _cloudDelete(ids) {
     const bits = [];
     if (res.deleted) bits.push(`Deleted ${pl(res.deleted, 'job')} — in Recently Deleted for 30 days`);   // V172
     if (res.missing) bits.push(`${res.missing} ${res.missing === 1 ? 'was' : 'were'} already gone`);
-    if (res.skipped) bits.push(`${res.skipped} ${res.skipped === 1 ? 'is' : 'are'} on this phone now — delete ${res.skipped === 1 ? 'it' : 'them'} from the phone tab`);
+    if (res.skipped) bits.push(`${res.skipped} ${res.skipped === 1 ? 'is' : 'are'} on this device now — delete ${res.skipped === 1 ? 'it' : 'them'} from your Testing list`);
     if (res.offline) showToast('No signal — nothing was deleted');
     else if (res.error) {
       const e = String(res.error);
@@ -3340,7 +3341,7 @@ function cloudStoreTap(id) {
   const row = cloudStoreModel().rows.find(r => r.id === key);
   if (!row) return;
   if (row.onPhone) {
-    showToast('That job is on this phone — delete it from the phone’s job list');
+    showToast('That job is on this device — delete it from your Testing list');
     return;
   }
   if (cs.selected[key]) delete cs.selected[key]; else cs.selected[key] = true;
@@ -3386,7 +3387,7 @@ function _cloudStoreDelete(ids) {
     const bits = [];
     if (res.deleted) bits.push(`Deleted ${pl(res.deleted, 'job')} — in Recently Deleted for 30 days`);   // V172
     if (res.missing) bits.push(`${res.missing} ${res.missing === 1 ? 'was' : 'were'} already gone`);
-    if (res.skipped) bits.push(`${res.skipped} ${res.skipped === 1 ? 'is' : 'are'} on this phone now`);
+    if (res.skipped) bits.push(`${res.skipped} ${res.skipped === 1 ? 'is' : 'are'} on this device now`);
     if (res.offline) showToast('No signal — nothing was deleted');
     else if (res.error) {
       const e = String(res.error);

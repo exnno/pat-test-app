@@ -388,7 +388,7 @@ function _syncPhotoCloudPoint(st) {
     state.photoCloud = st.ph.sent;
     state.photoCloudUser = st.userId || '';
     state.photoCloudV = (state.photoCloudV || 0) + 1;
-  } catch { /* the badges simply show this phone's photos */ }
+  } catch { /* the badges simply show this device's photos */ }
 }
 
 // The state for THIS account, or a fresh one if the stored state is someone else's.
@@ -1577,7 +1577,7 @@ function _syncPull(c, uid, st, out, chk) {
     const fp = _syncFp(row);
     if (!fp) return true;                      // written by an older phone, or blanked
     if (!local) return !(tomb && !st.gone[id]);   // only "our delete is on its way" needs nothing
-    if (fp === st.sent[id]) return false;      // only this phone moved (v83.1)
+    if (fp === st.sent[id]) return false;      // only this device moved (v83.1)
     return fp !== syncHash(_syncCanonical(local));   // identical needs nothing
   }
   function docsFor(rows) {
@@ -1906,7 +1906,7 @@ function syncPush(opts) {
   }
   if (_syncOffline()) {
     if (o.manual) {
-      state.sync.message = 'No signal right now. Your jobs are safe on this phone and will be sent when you\u2019re back online.';
+      state.sync.message = 'No signal right now. Your jobs are safe on this device and will be sent when you\u2019re back online.';
       _syncRepaint();
     }
     return Promise.resolve(false);
@@ -2024,10 +2024,10 @@ function _syncOutcome(r) {
   }
   if (!msg) msg = 'Everything was already up to date.';
   if (ph && ph.error) {
-    msg += ' Photos couldn\u2019t be sent this time \u2014 they\u2019re safe on this phone and will be tried again.';
+    msg += ' Photos couldn\u2019t be sent this time \u2014 they\u2019re safe on this device and will be tried again.';
   }
   if (rr && rr.error) {
-    msg += ' Clients, sites, instruments, presets, report settings and general settings couldn\u2019t be checked this time \u2014 they\u2019re safe on this phone and will be tried again.';
+    msg += ' Clients, sites, instruments, presets, report settings and general settings couldn\u2019t be checked this time \u2014 they\u2019re safe on this device and will be tried again.';
   }
 
   const hJobs = p.held || 0;
@@ -2069,7 +2069,7 @@ function _syncRun(o) {
     // be the phone's owner, checked here against the live session, not only by
     // syncActive's stored copy. Stops before anything is read or sent.
     if (typeof cloudOwnerAllows === 'function' && !cloudOwnerAllows(uid)) {
-      const e = new Error('not this phone\u2019s account'); e.syncStage = 'owner'; throw e;
+      const e = new Error('not this device\u2019s account'); e.syncStage = 'owner'; throw e;
     }
     // ⚠ V151 (0A): the minimum app version, read BEFORE anything else is read or
     // sent — at once after a start or a return to the front, else at most every
@@ -2305,9 +2305,9 @@ function syncDataClient() {
 
 // 3A: a team gets the team line; everyone else the plain one.
 const SYNC_VERSION_TEAM_WORDS = 'Update PATGo to keep working with your team.';
-const SYNC_VERSION_SOLO_WORDS = 'Update PATGo to keep syncing — your work is safe on this phone.';
+const SYNC_VERSION_SOLO_WORDS = 'Update PATGo to keep syncing — your work is safe on this device.';
 // The Sync page's line after a stopped run — under the banner, so it says what happened.
-const SYNC_VERSION_STOPPED_WORDS = 'Nothing was sent or brought in: this version of PATGo is older than the cloud now needs. Your work is safe on this phone.';
+const SYNC_VERSION_STOPPED_WORDS = 'Nothing was sent or brought in: this version of PATGo is older than the cloud now needs. Your work is safe on this device.';
 
 function _syncInTeam() {
   try { return typeof businessList === 'function' && businessList().some(b => b && Number(b.n) >= 2); } catch (e) { return false; }
@@ -3083,7 +3083,7 @@ function _syncMergeDescriptions(base, local, cloud) {
   }
   for (const s of cloud) {
     const k = key(s);
-    if (seen.has(k) || (B.has(k) && !L.has(k))) continue;   // removed on this phone
+    if (seen.has(k) || (B.has(k) && !L.has(k))) continue;   // removed on this device
     seen.add(k); out.push(s);
   }
   return out;
@@ -3907,7 +3907,7 @@ function _syncPullRecords(c, uid, st, out, chk) {
     const hash = _syncGeneralHash(id, cloud);
     const keys = (d) => d.list.map(x => x.toLowerCase());
     if (hash === _syncGeneralHash(id, local)) { rs.sent[id] = hash; rs.descBase = keys(local); return; }
-    if (hash === rs.sent[id]) return;                          // only this phone moved: ours goes up
+    if (hash === rs.sent[id]) return;                          // only this device moved: ours goes up
     if (_syncGeneralOpen(id)) { blocked = true; out.skip[id] = true; return; }
     const fresh = !rs.sent[id];
     if (fresh && _syncGeneralNothingMade(id, cloud)) return;   // 5A: the cloud's is only defaults
@@ -4212,7 +4212,7 @@ function syncHeldResolve(id, choice) {
           // to apply; the phone's copy simply stands.
           _syncHeldClear(sid);
           _syncSave(st);
-          done('That job is no longer in the cloud, so this phone\u2019s copy has been kept.');
+          done('That job is no longer in the cloud, so this device\u2019s copy has been kept.');
           return true;
         }
         const local = (state.sessions || []).find(s => s && String(s.id) === sid);
@@ -4225,7 +4225,7 @@ function syncHeldResolve(id, choice) {
           else { state.sessions.unshift(row.doc); st.ph.need.push(sid); }   // v89: its photo rows
           st.sent[sid] = syncHash(_syncCanonical(row.doc));
         } else {
-          done('That cloud copy still can\u2019t be read, so nothing has been changed. Choose this phone\u2019s copy to replace it.');
+          done('That cloud copy still can\u2019t be read, so nothing has been changed. Choose this device\u2019s copy to replace it.');
           return false;
         }
         state.sessions = state.sessions.slice();
@@ -4284,7 +4284,7 @@ function _syncHeldResolveRecord(kind, sid, choice, key, reason) {
         if (!goneForGood && (!row || String(row.kind || '') !== kind)) {
           _syncHeldClear(sid, kind);
           _syncSave(st);
-          done('That ' + what + ' is no longer in the cloud, so this phone\u2019s copy has been kept.');
+          done('That ' + what + ' is no longer in the cloud, so this device\u2019s copy has been kept.');
           return true;
         }
         const local = _syncRecordList(kind).find(x => x && String(x.id) === sid) || null;
@@ -4292,7 +4292,7 @@ function _syncHeldResolveRecord(kind, sid, choice, key, reason) {
         if (goneForGood || row.deleted === true) {
           // v83: a phone's last preset stays — there must always be one.
           if (local && !_syncApplyRecordDelete(kind, sid, rs)) {
-            done('That\u2019s the only preset on this phone, so it has been kept. Add another preset first if you want this one gone.');
+            done('That\u2019s the only preset on this device, so it has been kept. Add another preset first if you want this one gone.');
             return false;
           }
           delete rs.sent[sid];
@@ -4301,7 +4301,7 @@ function _syncHeldResolveRecord(kind, sid, choice, key, reason) {
           if (local) {
             // v83: a tester in use this phone doesn't have (yet) is not taken.
             if (!_syncReplaceRecord(kind, local, row.doc) && kind === 'settings') {
-              done('That tester isn\u2019t on this phone yet, so nothing has been changed. Check for updates, then try again.');
+              done('That tester isn\u2019t on this device yet, so nothing has been changed. Check for updates, then try again.');
               return false;
             }
           }
@@ -4310,7 +4310,7 @@ function _syncHeldResolveRecord(kind, sid, choice, key, reason) {
           if (kind === 'settings' && sid === SYNC_INUSE_ID) rs.inUse = String(row.doc.instrumentId);
           delete rs.gone[sid];
         } else {
-          done('That cloud copy still can\u2019t be read, so nothing has been changed. Choose this phone\u2019s copy to replace it.');
+          done('That cloud copy still can\u2019t be read, so nothing has been changed. Choose this device\u2019s copy to replace it.');
           return false;
         }
         // v83: "in use" pointed at what now exists; an instrument delete's
@@ -4371,13 +4371,13 @@ function syncJobDiff(local, cloud) {
     if (key === 'instrumentId') {
       if (blankish(v)) return '(none)';
       const inst = (typeof findInstrument === 'function') ? findInstrument(v) : null;
-      return inst && typeof instrumentDisplayName === 'function' ? clip(instrumentDisplayName(inst)) : 'an instrument not on this phone';
+      return inst && typeof instrumentDisplayName === 'function' ? clip(instrumentDisplayName(inst)) : 'an instrument not on this device';
     }
-    if (key === 'clientId') { const n = _syncClientNameOf(v); return n === '' ? '(none)' : (n === null ? 'a client not on this phone' : clip(n)); }
+    if (key === 'clientId') { const n = _syncClientNameOf(v); return n === '' ? '(none)' : (n === null ? 'a client not on this device' : clip(n)); }
     if (key === 'siteId') {
       if (blankish(v)) return '(none)';
       const st = (state.sites || []).find(x => x && String(x.id) === String(v));
-      return st ? clip(st.name) : 'a site not on this phone';
+      return st ? clip(st.name) : 'a site not on this device';
     }
     return fmt(v, key);
   };
@@ -4473,7 +4473,7 @@ function syncHeldDiff(id) {
       const row = (r && r.data && r.data[0]) || null;
       const local = (state.sessions || []).find(s => s && String(s.id) === sid) || null;
       if (!row || row.deleted === true) { done('The cloud no longer has a copy of that job to compare with.'); return false; }
-      if (!local) { done('This phone no longer has that job to compare with.'); return false; }
+      if (!local) { done('This device no longer has that job to compare with.'); return false; }
       if (!_syncValidDoc(row.doc, sid)) { done('The cloud copy of that job can\u2019t be read, so it can\u2019t be compared.'); return false; }
       const diff = syncJobDiff(local, row.doc);
       done('');
@@ -4493,9 +4493,9 @@ function syncHeldDiff(id) {
 // fresh plan read says the account may work again (plan.js planNote →
 // syncPlanChecked). Per account: another login on this phone is not paused.
 // In memory only — every start online reads the plan anyway.
-const SYNC_PLAN_PAUSED_WORDS = 'Cloud syncing is paused because your PATGo subscription has ended. Your work remains safe on this phone and will upload automatically once you renew.';
+const SYNC_PLAN_PAUSED_WORDS = 'Cloud syncing is paused because your PATGo subscription has ended. Your work remains safe on this device and will upload automatically once you renew.';
 // V155 (8A): for someone whose main business is another person's (plan.js planIsMember).
-const SYNC_PLAN_PAUSED_MEMBER_WORDS = 'Cloud syncing is paused because your business’s plan has ended — the business owner looks after it. Your work remains safe on this phone and will upload automatically once it’s renewed.';
+const SYNC_PLAN_PAUSED_MEMBER_WORDS = 'Cloud syncing is paused because your business’s plan has ended — the business owner looks after it. Your work remains safe on this device and will upload automatically once it’s renewed.';
 function syncPlanPausedWords() {
   // V168: someone in two or more businesses, with only some refused — named.
   try {
@@ -4510,7 +4510,7 @@ function syncPlanPausedWords() {
         if (n && names.indexOf(n) === -1) names.push(n);
       }
       _syncPausedMsg = names.length
-        ? `Cloud syncing is paused for ${names.join(' and ')}’s jobs because ${names.length > 1 ? 'their plans have' : 'its plan has'} ended. Everything else is syncing, and those jobs are safe on this phone — they’ll upload once ${names.length > 1 ? 'they’re' : 'it’s'} renewed.`
+        ? `Cloud syncing is paused for ${names.join(' and ')}’s jobs because ${names.length > 1 ? 'their plans have' : 'its plan has'} ended. Everything else is syncing, and those jobs are safe on this device — they’ll upload once ${names.length > 1 ? 'they’re' : 'it’s'} renewed.`
         : 'Some deletions are waiting because a business’s plan has ended. Everything else is syncing.';
       return _syncPausedMsg;
     }
@@ -4617,14 +4617,14 @@ function syncErrorMessage(err) {
   const code = String(err && (err.code || '') || '');
   const msg = String(err && err.message || '');
   if (err && err.syncStage === 'auth') return 'Your sign-in has lapsed. Sign out and back in on the Account page.';
-  if (err && err.syncStage === 'owner') return 'This phone belongs to another account, so nothing was sent.';   // V145
+  if (err && err.syncStage === 'owner') return 'This device belongs to another account, so nothing was sent.';   // V145
   if (err && err.syncStage === 'version') return SYNC_VERSION_STOPPED_WORDS;   // V151
   if (status === 0 || /fetch|network/i.test(msg) || (err && err.name === 'AuthRetryableFetchError')) {
-    return 'Couldn\u2019t reach the server. Your jobs are safe on this phone \u2014 try again when you have signal.';
+    return 'Couldn\u2019t reach the server. Your jobs are safe on this device \u2014 try again when you have signal.';
   }
   // V161: this sign-in was signed out from another device (cloud.js signs it out here).
   if (/patgo_signed_out/.test(code + ' ' + msg)) {
-    return typeof CLOUD_SIGNED_OUT_ELSEWHERE_WORDS === 'string' ? CLOUD_SIGNED_OUT_ELSEWHERE_WORDS : 'This phone was signed out from another device.';
+    return typeof CLOUD_SIGNED_OUT_ELSEWHERE_WORDS === 'string' ? CLOUD_SIGNED_OUT_ELSEWHERE_WORDS : 'This device was signed out from another device.';
   }
   if (status === 401 || /jwt|PGRST30/i.test(code + ' ' + msg)) {
     return 'Your sign-in has lapsed. Sign out and back in on the Account page.';
@@ -4633,10 +4633,10 @@ function syncErrorMessage(err) {
   if (_syncIsPlanRefusal(err)) return syncPlanPausedWords();
   // V128 (5A): after the network and sign-in cases, which say what to do.
   if (err && err.syncStage === 'check') {
-    return 'Before sending anything, this phone checks its work against the cloud (it does this after a long time away). ' +
-      'That check couldn\u2019t finish this time, so nothing has been sent. Your work is safe on this phone and it will try again.';
+    return 'Before sending anything, this device checks its work against the cloud (it does this after a long time away). ' +
+      'That check couldn\u2019t finish this time, so nothing has been sent. Your work is safe on this device and it will try again.';
   }
-  return 'Couldn\u2019t send your jobs' + (msg ? ': ' + msg : '.') + ' They\u2019re safe on this phone.';
+  return 'Couldn\u2019t send your jobs' + (msg ? ': ' + msg : '.') + ' They\u2019re safe on this device.';
 }
 
 // ---- UI plumbing -----------------------------------------------------------------
@@ -4815,7 +4815,7 @@ function _syncPhotoRowsPull(c, uid, st, out, chk) {
   const local = new Set(_syncSessions().map(s => String(s.id)));
   const meta = state.photoMeta || {};
   const drop = [];
-  let known = false;       // what this phone knows changed → the badges repaint
+  let known = false;       // what this device knows changed → the badges repaint
   let blocked = false;
 
   // V128 (1A): photos the cloud no longer has at all. Only the note of what is in
@@ -5008,7 +5008,7 @@ function _syncPhotosHalf(c, uid, st, chk) {
         if (!t || t.kind !== 'photo') continue;
         const id = String(t.id);
         if (seen.has(id)) continue;
-        if (meta[id]) continue;                    // on this phone again (restored): live
+        if (meta[id]) continue;                    // on this device again (restored): live
         if (!st.ph.sent[id]) continue;             // not known to be in the cloud
         if (leftAny && leftAny.has(String(st.ph.sent[id].s))) continue;   // V163
         seen.add(id); del.push(id); when.set(id, t.at);
@@ -5769,7 +5769,7 @@ function _syncBinNotice(list) {
   try {
     const one = list.length === 1;
     const what = one ? (list[0].name ? `“${String(list[0].name).slice(0, 60)}”` : 'A job') : `${list.length} jobs`;
-    showToast(`${what} removed from this phone — ${syncBinByText(list)}`);
+    showToast(`${what} removed from this device — ${syncBinByText(list)}`);
   } catch (e) { /* a notice only */ }
 }
 
@@ -6401,7 +6401,7 @@ function _syncCloudDeleteRun(uid, want, res) {
     let sweep = Promise.resolve();
     if (gone.size && typeof photosDeleteForSessions === 'function') {
       try { sweep = Promise.resolve(photosDeleteForSessions(Array.from(gone))); } catch (e) { sweep = Promise.reject(e); }
-      sweep = sweep.catch((e) => { console.error('Cloud delete: photos left on this phone (non-fatal).', e); });
+      sweep = sweep.catch((e) => { console.error('Cloud delete: photos left on this device (non-fatal).', e); });
     }
     return sweep.then(() => {
       if (failed && failed !== true) throw failed;

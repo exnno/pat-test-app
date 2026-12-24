@@ -288,6 +288,7 @@ registerActions({
   // V184: the Certificates page (certs.js; drawn only by it)
   'certs-open':         () => certsOpen(),
   'certs-back':         () => certsBack(),
+  'certs-settings':     () => certsSettingsOpen(),   // V205
   'certs-refresh':      () => certsLoad(true),
   'certs-tap':          (arg) => certsTap(arg),
   'certs-more':         () => certsMore(),
@@ -325,9 +326,9 @@ registerActions({
         return;
       }
       openConfirmSheet({
-        title: 'Clear photos from this phone?',
+        title: 'Clear photos from this device?',
         message:
-          `This removes the ${up} photo${up === 1 ? '' : 's'} already in your cloud copy from this phone, to free up space. ` +
+          `This removes the ${up} photo${up === 1 ? '' : 's'} already in your cloud copy from this device, to free up space. ` +
           `The cloud keeps them. ` +
           (notYet ? `${notYet} photo${notYet === 1 ? ' hasn\u2019t' : 's haven\u2019t'} reached the cloud yet and ${notYet === 1 ? 'is' : 'are'} kept. ` : '') +
           `Your jobs, items and results are not affected.`,
@@ -335,7 +336,7 @@ registerActions({
         onConfirm: () => {
           photosClearUploaded((id) => safe.has(id)).then((r) => {
             render();
-            showToast(`Cleared ${r.removed} photo${r.removed === 1 ? '' : 's'} from this phone`);
+            showToast(`Cleared ${r.removed} photo${r.removed === 1 ? '' : 's'} from this device`);
           });
         }
       });

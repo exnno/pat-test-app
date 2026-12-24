@@ -528,7 +528,3 @@ function w3wUrl(words) {
   const w = normaliseW3w(words);
   return w ? 'https://what3words.com/' + w : '';
 }
-
-// V195: what PATGo is being used on, for the words on a page anyone running a business may have
-// open on a computer. 'phone' for everybody else, and without office.js.
-function thisDevice() { return (typeof officeDevice === 'function') ? officeDevice() : 'phone'; }

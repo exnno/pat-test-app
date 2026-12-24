@@ -626,7 +626,7 @@ function assignSave() {
     if (typeof placesOn === 'function' && placesOn(v.o)) placesLearn(v.o, row.c, row.s);   // somewhere new: on the shared list, as New job does
     const name = row.u ? _assignName(x, row.u) : '';
     showToast(!row.u ? 'Saved under To assign' : (row.u === v.u ? 'Saved' : `Given to ${row.u === _bizUid() ? 'you' : name}`));
-    if (row.u === _bizUid() || v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);   // one of my own: on (or off) this phone now
+    if (row.u === _bizUid() || v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);   // one of my own: on (or off) this device now
   });
 }
 
@@ -684,7 +684,7 @@ function _assignSaveNew(me, v) {
     me.busy = false;
     const got = jobs.filter(j => me.done[j.u]);
     if (got.length && typeof placesOn === 'function' && placesOn(v.o)) placesLearn(v.o, base.c, base.s);   // somewhere new: on the shared list, as New job does
-    if (got.some(j => j.u === mine)) _bizClient().then((c) => assignRead(c, mine)).catch(() => false);   // one of my own: on this phone now
+    if (got.some(j => j.u === mine)) _bizClient().then((c) => assignRead(c, mine)).catch(() => false);   // one of my own: on this device now
     assignPaint();
     if (!fault) {
       me.close();

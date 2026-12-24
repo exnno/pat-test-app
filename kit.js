@@ -309,7 +309,7 @@ function renderBusinessKit() {
     return `
     <div class="screen" id="kit-page">
       ${renderSettingsSubHeader('Shared setup')}
-      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this phone any more.')}
+      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this device any more.')}
     </div>`;
   }
   const kit = kitOf(org) || { presets: [], fails: null, multi: [] };

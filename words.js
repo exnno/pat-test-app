@@ -592,7 +592,7 @@ function renderBusinessWords() {
     return `
     <div class="screen" id="words-page">
       ${renderSettingsSubHeader('Shared descriptions')}
-      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this phone any more.')}
+      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this device any more.')}
     </div>`;
   }
   const v = wordsOf(org), manage = wordsMayManage(org), owner = b.role === 'owner', name = escapeHTML(businessLabel(b));

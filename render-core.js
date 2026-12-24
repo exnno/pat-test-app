@@ -336,7 +336,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Certificate looks.</strong> Choose Classic, Modern or Bold for your certificates in Settings &rarr; Company &amp; Branding, and tap Preview to see one with your settings before you save. Yours stay as they are until you change them.</li>
+        <li><strong>Tidied up.</strong> Words and boxes that were cut off or out of line are put right, and the Certificates page has a button for your certificate settings.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -382,7 +382,7 @@ function render() {
         <h3 class="bulk-sheet-title">Welcome to PATGo</h3>
         <p class="wizard-lead">${(typeof cloudWallOn === 'function' && cloudWallOn())
           ? 'A fast way to log portable appliance tests on site. It works with or without signal, and your jobs are kept safe in your account.'   /* V148: where an account is required */
-          : 'A fast, fully-offline way to log portable appliance tests on site. Everything stays on this phone — no account, no signal needed.'}</p>
+          : 'A fast, fully-offline way to log portable appliance tests on site. Everything stays on this device — no account, no signal needed.'}</p>
         <p class="wizard-lead">Let's get this device ready. It takes a couple of minutes, and nothing here is final — you can change any of it later.</p>
       `;
       footHTML = `
@@ -481,7 +481,7 @@ function render() {
       bodyHTML = `
         <div class="wizard-icon">${icon('party-popper')}</div>
         <h3 class="bulk-sheet-title">You're all set</h3>
-        <p class="wizard-lead">Your phone's ready to go. Start a new job whenever you're on site — pick a location, tap an item type, then tap PASS or FAIL.</p>
+        <p class="wizard-lead">You're ready to go. Start a new job whenever you're on site — pick a location, tap an item type, then tap PASS or FAIL.</p>
         <div class="wizard-finish-tour">
           <p class="wizard-finish-tour-title">New here? Try the practice job.</p>
           <p class="wizard-finish-tour-sub">A few minutes on the real testing screen, step by step. Nothing you do in it is saved.</p>
@@ -1247,8 +1247,8 @@ function renderSaveFailSheet() {
   if (!f || state.saveFailureDismissed) return '';
   const title = f.full ? 'Storage full \u2014 not saved' : 'Couldn\u2019t save';
   const why = f.full
-    ? 'This phone has run out of room for PATGo\u2019s data.'
-    : 'Something stopped PATGo writing to this phone\u2019s storage.';
+    ? 'This device has run out of room for PATGo\u2019s data.'
+    : 'Something stopped PATGo writing to this device\u2019s storage.';
   return `
     <div class="modal-backdrop" style="z-index:400"></div>
     <div class="bulk-sheet save-fail-sheet" style="z-index:401" role="alertdialog" aria-label="${escapeHTML(title)}">
@@ -1284,7 +1284,7 @@ function renderUnreadableBanner() {
   return `
     <div class="backup-banner unreadable-banner" role="alert">
       <div class="backup-banner-body">
-        <div class="backup-banner-text">PATGo couldn\u2019t read ${escapeHTML(storeUnreadableWords(kept))} when it opened. ${work ? 'It\u2019s kept safe on this phone, untouched \u2014 you can get your work back from a daily snapshot or a backup.' : 'It\u2019s kept safe on this phone, untouched, and PATGo went back to its standard setup for it.'}</div>
+        <div class="backup-banner-text">PATGo couldn\u2019t read ${escapeHTML(storeUnreadableWords(kept))} when it opened. ${work ? 'It\u2019s kept safe on this device, untouched \u2014 you can get your work back from a daily snapshot or a backup.' : 'It\u2019s kept safe on this device, untouched, and PATGo went back to its standard setup for it.'}</div>
         <div class="backup-banner-actions">
           <button class="backup-banner-action primary" id="unreadable-open" data-action="unreadable-open">Show me</button>
         </div>
@@ -1300,7 +1300,7 @@ function renderStorageBanner() {
   return `
     <div class="backup-banner storage-banner" role="status">
       <div class="backup-banner-body">
-        <div class="backup-banner-text">This phone's storage for PATGo is ${pct}% full. Back up, then clear old jobs to make room.</div>
+        <div class="backup-banner-text">This device's storage for PATGo is ${pct}% full. Back up, then clear old jobs to make room.</div>
         <div class="backup-banner-actions">
           <button class="backup-banner-action primary" id="storage-banner-open" data-action="storage-banner-open">Back up &amp; clear</button>
         </div>
@@ -1325,7 +1325,7 @@ function renderTidyBanner() {
   return `
     <div class="backup-banner tidy-banner" role="status">
       <div class="backup-banner-body">
-        <div class="backup-banner-text">Tidy up this phone? ${escapeHTML(parts.join(' and '))} ${m.jobs.length + m.photos.length === 1 ? 'is' : 'are'} safe in the cloud and can come off this phone.</div>
+        <div class="backup-banner-text">Tidy up this device? ${escapeHTML(parts.join(' and '))} ${m.jobs.length + m.photos.length === 1 ? 'is' : 'are'} safe in the cloud and can come off this device.</div>
         <div class="backup-banner-actions">
           <button class="backup-banner-action primary" id="tidy-review-btn" data-action="tidy-review">Review</button>
         </div>
@@ -1481,10 +1481,10 @@ function renderSessionsListAreaHTML() {
       <label class="control-field">
         <span class="control-label">Sort</span>
         <select id="sort-select" class="sort-select" data-change-action="sessions-sort">
-          <option value="date_desc"${state.sort === 'date_desc' ? ' selected' : ''}>Date (newest)</option>
-          <option value="date_asc"${state.sort === 'date_asc' ? ' selected' : ''}>Date (oldest)</option>
-          <option value="name_asc"${state.sort === 'name_asc' ? ' selected' : ''}>Name (A–Z)</option>
-          <option value="name_desc"${state.sort === 'name_desc' ? ' selected' : ''}>Name (Z–A)</option>
+          <option value="date_desc"${state.sort === 'date_desc' ? ' selected' : ''}>Newest</option>
+          <option value="date_asc"${state.sort === 'date_asc' ? ' selected' : ''}>Oldest</option>
+          <option value="name_asc"${state.sort === 'name_asc' ? ' selected' : ''}>Name A–Z</option>
+          <option value="name_desc"${state.sort === 'name_desc' ? ' selected' : ''}>Name Z–A</option>
         </select>
       </label>
       <label class="control-field">
@@ -1602,7 +1602,7 @@ function renderSessionsListAreaHTML() {
       const lockTag = s.certNo ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Certificate ${escapeHTML(s.certNo)}</span>`
         : (s.locked ? jobCertTagOf(s, certFind) : '');   // V200
       const bizTag = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
-      const tags = [bizTag, lockTag, exportBadge].filter(Boolean).join('');
+      const tags = [bizTag, lockTag, s.certNo && xStatus === 'certificate' ? '' : exportBadge].filter(Boolean).join('');   // V205: its number already says one was made
       const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
       const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);
       const btns = (noCsv ? 0 : 2) + (noBin ? 0 : 1);
@@ -2382,7 +2382,7 @@ function renderEntry() {
 
 // V99.1: shown in the pin sheet when the what3words app didn't open.
 function mapPinNoAppHTML() {
-  return `<p class="muted map-pin-noapp-text">Didn\u2019t open? The what3words app may not be on this phone. Get it from the App Store, or use the website &mdash; it opens in a panel: tap <strong>Done</strong> to come back.</p>
+  return `<p class="muted map-pin-noapp-text">Didn\u2019t open? The what3words app may not be on this device. Get it from the App Store, or use the website &mdash; it opens in a panel: tap <strong>Done</strong> to come back.</p>
         <button class="link-btn map-pin-web" id="map-pin-web" data-action="map-pin-w3w-web">Use the what3words website</button>`;
 }
 

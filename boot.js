@@ -527,7 +527,7 @@ try {
     failEl.innerHTML =
       '<div style="padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#111;background:#fff;min-height:100vh;box-sizing:border-box;line-height:1.5">' +
       '<h2 style="margin:0 0 8px">Some saved data couldn\u2019t be read</h2>' +
-      '<p style="margin:0 0 12px">PATGo couldn\u2019t read ' + escapeHTML(words) + ' on this phone, and couldn\u2019t put a safe copy aside to start without ' + (e.storeUnreadable.length === 1 ? 'it' : 'them') + '. <strong>Nothing has been changed or deleted.</strong></p>' +
+      '<p style="margin:0 0 12px">PATGo couldn\u2019t read ' + escapeHTML(words) + ' on this device, and couldn\u2019t put a safe copy aside to start without ' + (e.storeUnreadable.length === 1 ? 'it' : 'them') + '. <strong>Nothing has been changed or deleted.</strong></p>' +
       '<p style="margin:0 0 16px">Tap Save a copy to keep it as a file, then send it to us with the link below.</p>' +
       '<button id="boot-unreadable-save" style="padding:12px 18px;font-size:1rem;font-weight:700;background:#2563eb;color:#fff;border:none;border-radius:10px;margin:0 10px 10px 0">Save a copy</button>' +
       '<button onclick="location.reload()" style="padding:12px 18px;font-size:1rem;font-weight:700;background:#e5e7eb;color:#111;border:none;border-radius:10px">Reload</button>' +

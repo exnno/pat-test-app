@@ -276,7 +276,7 @@ function placesSetNotes(org, siteId, text) {
   const w = was ? was.w : ((row && row.t) || '');   // what the cloud had when this began
   const q = rec.q.filter(x => x !== was);
   if (t !== w) q.push({ x: _placesNewId(), d: 'note', o: org, id: siteId, t, w, hold: false });
-  if (!_placesSave({ u: rec.u, at: rec.at, rows: rec.rows, q })) { showToast('This phone is too full to keep that note.'); return false; }
+  if (!_placesSave({ u: rec.u, at: rec.at, rows: rec.rows, q })) { showToast('This device is too full to keep that note.'); return false; }
   placesSendSoon();
   return true;
 }

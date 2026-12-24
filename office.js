@@ -124,13 +124,6 @@ function officeLevel() {
 function officeOnly() { return officeOrgs().length > 0 && !officeTests(); }
 const OFFICE_ONLY_HIDES = ['settingsItems', 'settingsFails', 'settingsDescriptions', 'settingsMultiPick', 'settingsReadings', 'settingsScanner', 'settingsCalculator', 'settingsLogging'];
 function officePageHidden(pageId) { return OFFICE_ONLY_HIDES.indexOf(pageId) !== -1 && officeOnly(); }
-// The word for what they are holding.
-function officeDevice() {
-  if (/^(phone)?$/.test(officeLevel())) return 'phone';
-  try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return 'tablet'; } catch (e) { /* a computer */ }
-  return 'computer';
-}
-
 // boot.js, once. A window made wider or a tablet turned: draw it again when that changes
 // the layout — never over typing or an open sheet (sync.js knows).
 function officeWatch() {
@@ -445,7 +438,8 @@ function officeSetupAt() {
 // renderSettingsSubHeader). `sub`: words of the page's own.
 function officeSetupHeadHTML(sub) {
   const b = _officeBiz();
-  return `<div class="office-setup-head">${officeHeadHTML('Rules & Setup', `<p class="muted office-more-sub">${escapeHTML(sub || (b ? 'How everyone works on jobs for ' + businessLabel(b) + '.' : ''))}</p>`)}${officeSetupTabsHTML(true)}</div>`;
+  return `<div class="office-setup-head">${officeHeadHTML('Rules & Setup', `<p class="muted office-more-sub">${escapeHTML(sub || (b ? 'How everyone works on jobs for ' + businessLabel(b) + '.' : ''))}</p>`, '',
+    state.certsReturn ? { action: 'back-to-settings', words: 'Certificates' } : null)}${officeSetupTabsHTML(true)}</div>`;
 }
 function officeSetupGo(key) {
   const t = _officeSetup().find(x => x[0] === key);
@@ -536,7 +530,7 @@ function officeTableHTML(m) {
       who: escapeHTML(who),
       items: String(n),
       fails: f ? `<span class="fail-text">${f}</span>` : String(f),
-      status: `<span class="office-chip ${s.cls}">${escapeHTML(s.words)}</span>${r.onPhone ? `<div class="oj-sub">On this ${officeDevice()}</div>` : ''}`,
+      status: `<span class="office-chip ${s.cls}">${escapeHTML(s.words)}</span>${r.onPhone ? `<div class="oj-sub">On this device</div>` : ''}`,
     };
     return `<tr class="oj-row${r.key === sel ? ' is-sel' : ''}" data-action="cloud-tap" data-arg="${escapeHTML(r.key)}">` + cols.map(([k]) => `<td class="oj-${k}">${cell[k]}</td>`).join('') + '</tr>';
   };
@@ -567,7 +561,7 @@ function officeCarryHTML() {
   const s = (state.sessions || []).filter(x => x && !x[DEMO_SESSION_FLAG] && !x.locked && x.date === day && (x.items || []).length).pop();
   if (!s) return '';
   const n = s.items.length;
-  return `<div class="office-carry" id="office-carry"><span><b>Carry on: ${escapeHTML(s.site || s.name || 'your job')}</b><br><span class="muted">${n} item${n === 1 ? '' : 's'} so far, on this ${officeDevice()}</span>${businessJobLineHTML(s)}</span>
+  return `<div class="office-carry" id="office-carry"><span><b>Carry on: ${escapeHTML(s.site || s.name || 'your job')}</b><br><span class="muted">${n} item${n === 1 ? '' : 's'} so far, on this device</span>${businessJobLineHTML(s)}</span>
       <button class="btn-primary" data-action="open-session" data-arg="${escapeHTML(s.id)}">Carry on</button></div>`;
 }
 
@@ -725,9 +719,9 @@ function officeLookClose() {
   render();
 }
 function officeLookHTML(look) {
-  const r = look.row, dev = officeDevice();
+  const r = look.row;
   const sub = [r.client ? escapeHTML(r.client) : '', escapeHTML(formatDate(r.date))].filter(Boolean).join(' · ');
-  const bring = r.mine ? `<button class="btn-secondary" id="cloud-look-bring" data-action="office-look-bring">${r.onPhone ? `Open on this ${dev}` : `${icon('download')} Bring onto this ${dev}`}</button>` : '';
+  const bring = r.mine ? `<button class="btn-secondary" id="cloud-look-bring" data-action="office-look-bring">${r.onPhone ? `Open on this device` : `${icon('download')} Bring onto this device`}</button>` : '';
   return `<aside class="oj-side" id="office-side" aria-labelledby="office-side-title">
       <div class="oj-side-head"><div><h2 class="oj-side-title" id="office-side-title" tabindex="-1">${escapeHTML(r.title)}</h2><p class="muted oj-side-sub">${sub}</p></div>
         <button class="icon-btn-sm" id="office-side-close" data-action="office-look-close" aria-label="Close job">${icon('x')}</button></div>

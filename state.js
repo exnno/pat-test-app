@@ -19,7 +19,7 @@ let state = {
   // syncItemTypesFromActivePreset() after preset edits or switches.
   itemTypes: DEFAULT_ITEM_TYPES.slice(),
   failReasons: DEFAULT_FAIL_REASONS.slice(),
-  mgrReturnView: null,      // V96: where Back from Manage photos / Jobs on this phone goes (settings-actions.js mgrNoteReturn)
+  mgrReturnView: null,      // V96: where Back from Manage photos / Jobs on this device goes (settings-actions.js mgrNoteReturn)
   descTextMode: false,      // V95: Item Description List shown as the old text box
   engineer: '',
   descriptions: [],
@@ -401,6 +401,8 @@ let state = {
   // Cleared the moment it is consumed, and by setView() on any navigation away
   // from settingsItems — see the note there, which is what stops it going stale.
   presetEditReturnView: null,
+  // V205: the certificate settings were opened from the Certificates page: Back and Save return there.
+  certsReturn: false,
   // v77: "Log again ×N" sheet, opened by holding the Copy-last button. Transient,
   // never persisted. Its one input is read from the DOM at fire time, not mirrored
   // here, because the sheet must not re-render while open (MAP rule 3).

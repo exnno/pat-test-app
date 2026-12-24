@@ -401,7 +401,7 @@ function renderBusinessRules() {
     return `
     <div class="screen" id="rules-page">
       ${renderSettingsSubHeader('Rules')}
-      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this phone any more.')}
+      ${emptyStateHTML('briefcase', 'Nothing to show', 'You’re not in that business on this device any more.')}
     </div>`;
   }
   const row = _rulesRowOf(org), d = row ? row.d : RULES_NONE, manage = rulesMayManage(org), name = escapeHTML(businessLabel(b));

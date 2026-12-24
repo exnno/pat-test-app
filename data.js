@@ -112,10 +112,10 @@ const SETTINGS_CATEGORIES = [
     pages: ['settingsClients', 'settingsRetest'] },
   { id: 'catReports', icon: 'file-text', title: 'Reports & Exports', blurb: 'The PDF certificate and the CSV export',
     pages: ['settingsReport', 'settingsReportContent', 'settingsCsv'] },   // V117 (1A): Report Settings split in two
-  { id: 'catApp',     icon: 'palette', title: 'Phone & Display', blurb: 'Theme, text size, sound, vibration and reminders on this phone',
+  { id: 'catApp',     icon: 'palette', title: 'Device & Display', blurb: 'Theme, text size, sound, vibration and reminders on this device',
     pages: ['settingsDisplay', 'settingsReminders'] },   // V100 (7A): + Reminders
-  { id: 'catData',    icon: 'database', title: 'Data', blurb: 'Backups, space on this phone, photos, moving your setup, and resetting this phone',
-    pages: ['settingsBackup', 'settingsStorage', 'cloudStorage', 'photoManager', 'jobManager', 'settingsSetup', 'settingsReset'] },   // V106: + Reset (last). V108: + Cloud Storage after Phone Storage (1A)
+  { id: 'catData',    icon: 'database', title: 'Data', blurb: 'Backups, space on this device, photos, moving your setup, and resetting this device',
+    pages: ['settingsBackup', 'settingsStorage', 'cloudStorage', 'photoManager', 'jobManager', 'settingsSetup', 'settingsReset'] },   // V106: + Reset (last). V108: + Cloud Storage after Device Storage (1A)
   { id: 'catHelp',    icon: 'info', title: 'Help', blurb: 'Tutorials, about this app, what the terms mean, and how to get in touch',
     pages: ['settingsTutorials', 'settingsAbout', 'settingsGlossary', 'settingsContact'] }   // V134 (6A): + Tutorials, first
 ];
@@ -151,16 +151,16 @@ const SETTINGS_PAGE_META = {
   settingsCalculator:  { icon: 'calculator', title: 'Resistance Calculator', aliases: 'earth continuity resistance limit ohms calculator csa' },
   settingsBackup:      { icon: 'save', title: 'Backup & Restore',      aliases: 'backup restore export import data save json photos file snapshot snapshots daily undo everything zip certificates spreadsheets' },   // V105: snapshots; V125: export everything
   // V97 (1A, 2A): split out of Backup & Restore — everything about space.
-  settingsStorage:     { icon: 'hard-drive', title: 'Phone Storage',         aliases: 'storage space full clear old jobs sessions prune protect keep data meter tidy free up delete photos age' },
+  settingsStorage:     { icon: 'hard-drive', title: 'Device Storage',         aliases: 'phone storage space full clear old jobs sessions prune protect keep data meter tidy free up delete photos age' },
   // V106 (Stage 10 part 2, 9A): the last row in Data. Hidden without reset.js.
-  settingsReset:       { icon: 'eraser', title: 'Reset This Phone',      aliases: 'reset factory wipe erase clear delete everything all data start again fresh new install hand on give sell sign out' },
+  settingsReset:       { icon: 'eraser', title: 'Reset This Device',      aliases: 'phone reset factory wipe erase clear delete everything all data start again fresh new install hand on give sell sign out' },
   // V96 (3A): the photo manager and Jobs on this phone get their own rows in
   // Data. They are screens of their own already (V90, V91); `action` opens them
   // through their own open functions (which set their state up) instead of a
   // bare setView. `whenVisible` is checked in render-settings.js
   // settingsPageVisible: Jobs on this phone exists only while syncing.
   photoManager:        { icon: 'images', title: 'Manage Photos',          aliases: 'photos pictures images storage space delete remove download cloud', action: 'pm-open' },
-  jobManager:          { icon: 'shield-check', title: 'Jobs on This Phone',     aliases: 'jobs sessions remove clear safe cloud storage space tidy', action: 'jm-open' },
+  jobManager:          { icon: 'shield-check', title: 'Jobs on This Device',     aliases: 'phone jobs sessions remove clear safe cloud storage space tidy', action: 'jm-open' },
   // V108 (Stage 5 part 3, 1A): the cloud's figures beside the phone's. Signed in
   // only (render-settings.js settingsPageVisible); opened by its own function.
   cloudStorage:        { icon: 'cloud', title: 'Cloud Storage',          aliases: 'cloud storage space used size sizes biggest largest jobs photos total account megabytes mb gb delete free up', action: 'cs-open' },

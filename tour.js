@@ -819,11 +819,11 @@ const TUT_STEPS_BACKUP = [
   // V136 (1A): Export everything is taught here, with a fuller card, rather
   // than as a tutorial of its own.
   { key: 'everything', target: '#export-all-btn', when: true,
-    text: '<strong>Export everything</strong> makes one zip of everything on this phone: the backup, a spreadsheet for every job, every certificate you’ve made (no new numbers used), and your photos if you tick them. Handy for keeping your records, or moving to a new phone. Jobs kept only in the cloud aren’t in it.' },
+    text: '<strong>Export everything</strong> makes one zip of everything on this device: the backup, a spreadsheet for every job, every certificate you’ve made (no new numbers used), and your photos if you tick them. Handy for keeping your records, or moving to a new phone. Jobs kept only in the cloud aren’t in it.' },
   { key: 'restore', target: '#backup-import-btn',
-    text: '<strong>Restore</strong> puts a backup back — on a new phone, or if this one’s been cleared. It replaces everything on the phone, so you’re asked first.' },
+    text: '<strong>Restore</strong> puts a backup back — on a new phone, or if this one’s been cleared. It replaces everything on the device, so you’re asked first.' },
   { key: 'snapshots', target: '#tut-snapshots-block', box: 'section', when: true,
-    text: 'PATGo also keeps a copy on this phone each day you change something, so you can step back a day. It’s not a backup — if the phone is lost, these go with it.' },
+    text: 'PATGo also keeps a copy on this device each day you change something, so you can step back a day. It’s not a backup — if the device is lost, these go with it.' },
   { key: 'done', target: '',
     text: 'That’s Backup &amp; Restore — try it for real in Settings → Data → Backup &amp; Restore. Nothing in this tutorial made a file.',
     fromPage: 'That’s Backup &amp; Restore. To try it for real, tap <strong>Finish</strong> — it brings you back to this page. Nothing in this tutorial made a file.' }
@@ -1079,7 +1079,7 @@ function _tutSyncPull() {
 
 const TUT_STEPS_JOBS = [
   { key: 'list', target: '.session-card',
-    text: 'This is your Jobs list — every job on this phone, newest first. Tap one to open it. A <strong>shield</strong> by the name means that job is safe in the cloud.' },
+    text: 'This is your Jobs list — every job on this device, newest first. Tap one to open it. A <strong>shield</strong> by the name means that job is safe in the cloud.' },
   { key: 'backup', target: '.backup-banner', when: true,
     text: 'Reminders sit at the top. This one says it’s time for a backup — <strong>Export now</strong> makes one. Choose how often in Settings → Phone &amp; Display → Reminders.' },
   { key: 'retests', target: '.cal-banner', when: true,
@@ -1096,9 +1096,9 @@ const TUT_STEPS_JOBS = [
   { key: 'import', target: '#import-session-btn',
     text: '<strong>Import (.csv)</strong> brings in a job from a PATGo spreadsheet — one you exported earlier, or sent from another phone.' },
   { key: 'tabs', target: '.jobs-tabs',
-    text: 'Signed in to your account, the Jobs list has two tabs. <strong>On this phone</strong> is what’s here now.' },
+    text: 'Signed in to your account, the Jobs list has two tabs. <strong>On this device</strong> is what’s here now.' },
   { key: 'cloud-tab', target: '.jobs-tab[data-arg="cloud"]', go: true,
-    text: 'Jobs you clear off this phone are still kept in the cloud. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
+    text: 'Jobs you clear off this device are still kept in the cloud. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
     run: () => _tutJobsTab('cloud') },
   { key: 'done', target: '',
     text: 'That’s the Jobs list. Next up: finding a job in the cloud and bringing it back.' }
@@ -1106,20 +1106,20 @@ const TUT_STEPS_JOBS = [
 
 const TUT_STEPS_CLOUD = [
   { key: 'tab', target: '.jobs-tab[data-arg="cloud"]', go: true,
-    text: 'This is your Jobs list. Every job you’ve saved is kept in the cloud too — even ones cleared off this phone. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
+    text: 'This is your Jobs list. Every job you’ve saved is kept in the cloud too — even ones cleared off this device. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
     run: () => _tutJobsTab('cloud') },
   { key: 'show', target: '.cloud-tab .pm-note [data-tut-action="cloud-refresh"]', go: true,
     text: 'Old jobs aren’t downloaded until you ask, so a phone isn’t filled up with them. Tap <strong>Show them</strong>.',
     run: () => _tutCloudShow() },
   { key: 'list', target: '.cloud-card',
-    text: 'Every job in the cloud, by month: the site, the date, the client, items, fails and the certificate number. Jobs also on this phone are marked <strong>On this phone</strong>; the rest take no space on it. Tap any job to look at it.' },
+    text: 'Every job in the cloud, by month: the site, the date, the client, items, fails and the certificate number. Jobs also on this device are marked <strong>On this device</strong>; the rest take no space on it. Tap any job to look at it.' },
   { key: 'storage', target: '.cloud-storage-link', when: true,
     text: '<strong>Cloud Storage</strong> shows how much room your jobs and photos take in the cloud.' },
   { key: 'search', target: '#cloud-search', go: true, pause: true,
     text: 'Looking for one? Search by client, site or certificate number. Tap the box — we’ll search for Riverside.',
     run: () => _tutCloudSearch('Riverside') },
   { key: 'select', target: '.cloud-filter-btn', go: true,
-    text: 'To bring a job back onto this phone, tap <strong>Filter</strong>, then <strong>Select jobs</strong> at the bottom. Tap it now and the practice does both.',
+    text: 'To bring a job back onto this device, tap <strong>Filter</strong>, then <strong>Select jobs</strong> at the bottom. Tap it now and the practice does both.',
     run: () => _tutCloudSelect() },
   { key: 'tick', target: '.cloud-card:not(.is-on-phone) .session-info', go: true,
     text: 'Tap the first job to tick it.',
@@ -1127,10 +1127,10 @@ const TUT_STEPS_CLOUD = [
   { key: 'delete', target: '[data-tut-action="cloud-delete"]',
     text: '<strong>Delete…</strong> removes jobs from the cloud for good, from every phone. You’re shown exactly what goes and asked first — it’s not in the practice.' },
   { key: 'bring', target: '[data-tut-action="cloud-bring"]', go: true,
-    text: 'Tap <strong>Bring onto this phone</strong>.',
+    text: 'Tap <strong>Bring onto this device</strong>.',
     run: () => _tutCloudBring() },
   { key: 'arrived', target: '.session-info[data-arg="tutorial-cloud-1"]', box: 'card',
-    text: 'It’s on this phone now, with its items and certificate. Open it, add to it or make its certificate again. Clear it off later in Settings → Data → Jobs on This Phone — the cloud keeps it.' },
+    text: 'It’s on this device now, with its items and certificate. Open it, add to it or make its certificate again. Clear it off later in Settings → Data → Jobs on This Device — the cloud keeps it.' },
   { key: 'done', target: '',
     text: 'That’s jobs in the cloud. Next up: how your phones keep in step.' }
 ];
@@ -1155,7 +1155,7 @@ const TUT_STEPS_SYNC = [
   { key: 'diff', target: '[data-tut-action="sync-held-diff"]',
     text: '<strong>What’s different?</strong> shows the two copies side by side, so you can see what changed before you choose.' },
   { key: 'answer', target: '[data-tut-action="sync-keep-phone"]',
-    text: 'Then keep this phone’s copy, or use the cloud copy. Until you choose, both are kept.' },
+    text: 'Then keep this device’s copy, or use the cloud copy. Until you choose, both are kept.' },
   { key: 'done', target: '',
     text: 'That’s Sync — find it for real in Settings → Account &amp; Sync → Sync. Nothing in this tutorial was sent, checked or changed.',
     fromPage: 'That’s Sync. To use it for real, tap <strong>Finish</strong> — it brings you back to this page. Nothing in this tutorial was sent, checked or changed.' }

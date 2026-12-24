@@ -90,7 +90,8 @@ function loadPdfJsEngine() {
 // pages render sequentially to keep peak memory low on iOS. Returns the page
 // count. Throws if PDF.js isn't ready or the document can't be parsed — the
 // caller catches and falls back to the iframe.
-async function renderPdfPagesToContainer(blob, container) {
+// V205: a page goes in once it is drawn, never as a blank sheet; `onPage(n)` says each one has.
+async function renderPdfPagesToContainer(blob, container, onPage) {
   if (!pdfPreviewEngineReady()) throw new Error('PDF.js engine not ready');
   container.innerHTML = '';
 
@@ -119,10 +120,11 @@ async function renderPdfPagesToContainer(blob, container) {
     // CSS size = logical page width; the backing store is DPR-scaled for sharpness.
     canvas.style.width = cssWidth + 'px';
     canvas.style.height = Math.floor(viewport.height / dpr) + 'px';
-    container.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
     await page.render({ canvasContext: ctx, viewport }).promise;
+    container.appendChild(canvas);
+    if (typeof onPage === 'function') onPage(n);
     // Free page resources as we go (iOS memory).
     if (typeof page.cleanup === 'function') { try { page.cleanup(); } catch (e) {} }
   }

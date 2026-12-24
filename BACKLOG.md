@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V205
+V205 = The polish list of 16 Dec, and the way from Certificates to its settings (R111). No SQL. Harness 152, M4111 on. **Next: a full test of every page and combination (Peter, 24 Dec), its fixes, then PATGuard import.**
+
+### V205 residuals (known, accepted; most are for the full test)
+- Peter kept (R111): the bin on job cards and item rows, and Overview's three icons without words.
+- Small places to tap (under 28 px high): Refresh, + Add site notes, Edit / Delete on a client, Sign it out, Change role / Remove on the Business page.
+- Overview at 320 px with Larger text: the search box's own words are cut at the end; so are two Multi Pick boxes' at 390.
+- "Clients & sites" and other buttons on the phone's Business page aren't in capitals as the page names are.
+- "The certificate wasn't made (Couldn't send your jobs: no answer They're safe on this device.)" lacks a full stop.
+
 ### Next after V204
 V204 = Certificate looks and the Preview (R110): certlook.js, report.js, combine.js. No SQL. Harness 151, M4073 on. **Next: the polish list of 16 Dec (R110 8A), its own small release, then PATGuard import.**
 

@@ -296,7 +296,7 @@ async function combineGo() {
   if (rows.length < 2 || rows.length > COMBINE_MAX) return false;
   // 9A: their own, and none saved — drawn first. The pad is on the page, under the sheets.
   if (m.own && !safePicture(state.mySignature)) {
-    if (typeof signPadOpen !== 'function') { m.error = 'Your signature can’t be added on this phone just now.'; _combinePaint(); return false; }
+    if (typeof signPadOpen !== 'function') { m.error = 'Your signature can’t be added on this device just now.'; _combinePaint(); return false; }
     const x = document.getElementById('cloud-look-close');
     m.close();
     if (x) x.click();
@@ -439,7 +439,7 @@ function _combineBuild(session, photoData, tail) {
   const JsPDF = getJsPDF();
   if (!JsPDF) throw new Error('PDF engine not loaded');
   const rs = reportRs(), c = session.combo;
-  const readingCols = rs.showReadings !== false ? _reportReadingCols(session) : [];   // the jobs' own readings, whatever this phone's switch (V171)
+  const readingCols = rs.showReadings !== false ? _reportReadingCols(session) : [];   // the jobs' own readings, whatever this device's switch (V171)
   const anyNotes = session.items.some(it => _combineTxt(it.notes));
   const doc = new JsPDF({ unit: 'pt', format: 'a4', orientation: (4 + (anyNotes ? 1 : 0) + readingCols.length) > 6 ? 'landscape' : 'portrait', compress: true });
   const parts = splitSiteSnapshot(session.site);

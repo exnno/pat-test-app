@@ -5,7 +5,7 @@
    - A "Retests" line in the Cloud tab (with the overdue + this month count) opens the page.
      Owner, Team leader and Office (a business of one: its Owner) — never an Engineer (9A).
    - One read (rpc retest_list: V189's retest_due + the latest mark per site + `off`), fresh
-     for RETEST_FRESH_MS. V191: the last answer is kept on this phone (RETESTS_KEY), so the
+     for RETEST_FRESH_MS. V191: the last answer is kept on this device (RETESTS_KEY), so the
      page opens with no signal and says when it was read.
    - 3A the four counts (Overdue, This month, Next month, Booked) are Repeat sites only,
      and count what still needs doing: not in hand (a newer job, or one planned) and not
@@ -25,7 +25,7 @@
    stored names, `regular` and `r`, stay):
    - retestsMode() is the ONE answer to "do reminders go by the site or by the job here?".
        'local'    signed out, the tutorial, or no list read yet: the per-job tick, as V56 (7A)
-       'planner'  Owner / Team leader / Office with the list on this phone: the site's tick
+       'planner'  Owner / Team leader / Office with the list on this device: the site's tick
        'none'     an Engineer only: neither (R97 9A; 4A: no banner for someone who can't act)
      ⚠ 'planner' waits for the first good answer, so a phone whose cloud hasn't the V191 SQL
      keeps its old reminders rather than showing nothing.
@@ -39,7 +39,7 @@
 
 const RETEST_FRESH_MS = 5 * 60 * 1000;
 const RETEST_NOTE_MAX = 300;
-const RETESTS_KEEP_MAX = 400000;   // characters of the copy kept on this phone
+const RETESTS_KEEP_MAX = 400000;   // characters of the copy kept on this device
 const RETEST_MARK_KINDS = ['booked', 'notnow', 'declined', 'lost'];
 
 let _ret = null;        // { uid, by: { [org]: { at, day, stamp, busy, data, failed, error, none } }, q, told, site: { key, busy, data, error }, edit }
@@ -801,8 +801,8 @@ function _retMarkCall(me, org, r, k, on, note) {
     if (!_retSave()) {   // no room on the phone: never say it was kept
       st.q = before;
       if (x.data) { if (marked) x.data.marks[r.id] = marked; else delete x.data.marks[r.id]; }
-      if (me) return Promise.resolve(_retSay('This phone is out of space. Nothing has been saved.'));
-      showToast('This phone is out of space. Nothing has been saved.');
+      if (me) return Promise.resolve(_retSay('This device is out of space. Nothing has been saved.'));
+      showToast('This device is out of space. Nothing has been saved.');
       return Promise.resolve(false);
     }
     _retPaint();
@@ -894,7 +894,7 @@ function retestsEdit(kind) {
   if (x.data.list === 'shared') {
     const v = typeof placesOf === 'function' ? placesOf(org) : null;
     const held = v && ((v.sites || []).some(p => p.id === id) || (v.clients || []).some(p => p.id === id));
-    if (!held || typeof placesEdit !== 'function') { showToast('This phone hasn’t got that list yet. Open Settings → Clients once, then try again.'); return; }
+    if (!held || typeof placesEdit !== 'function') { showToast('This device hasn’t got that list yet. Open Settings → Clients once, then try again.'); return; }
     const ui = _placesUI();
     st.edit = { kind: 'places', scope: ui.scope };
     ui.scope = org;
@@ -902,7 +902,7 @@ function retestsEdit(kind) {
     return;
   }
   const action = kind === 'c' ? 'client-rename' : 'site-rename';
-  if ((kind === 'c' ? !clientById(id) : !siteById(id)) || !ACTIONS[action]) { showToast('That isn’t on this phone’s list.'); return; }
+  if ((kind === 'c' ? !clientById(id) : !siteById(id)) || !ACTIONS[action]) { showToast('That isn’t on this device’s list.'); return; }
   st.edit = { kind: 'own' };
   ACTIONS[action](id);
 }

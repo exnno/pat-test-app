@@ -208,7 +208,7 @@ function _resetWipeLocal(level, cert) {
     for (const k of all) {
       if (k === RESET_PENDING_KEY || keep.has(k)) continue;
       if (k.indexOf('pat:') !== 0) continue;                 // ⚠ the new sign-in ('patgo:') and other apps stay
-      if (/^pat:v[0-9]+(-[0-9]+)?welcome$/.test(k)) continue; // What's new, seen on this phone
+      if (/^pat:v[0-9]+(-[0-9]+)?welcome$/.test(k)) continue; // What's new, seen on this device
       doomed.push(k);
     }
   } else if (level === 'work') {
@@ -266,7 +266,7 @@ function resetRunPending() {
     _resetCarry = (m.carry && typeof m.carry === 'object') ? m.carry : null;   // cloud.js takes it at boot
   } else {
     setTimeout(() => {
-      try { if (typeof showToast === 'function') showToast('This phone has been reset'); } catch (e) {}
+      try { if (typeof showToast === 'function') showToast('This device has been reset'); } catch (e) {}
     }, 800);
   }
   return m.level;
@@ -401,8 +401,8 @@ function _resetLive(m) {
     try {
       const el = document.getElementById('app');
       if (el) el.innerHTML = m.level === RESET_HANDOVER
-        ? '<div class="screen reset-busy"><p>Setting up this phone for ' + escapeHTML((m.owner && m.owner.email) || 'your account') + '&hellip;</p></div>'
-        : '<div class="screen reset-busy"><p>Resetting this phone&hellip;</p></div>';
+        ? '<div class="screen reset-busy"><p>Setting up this device for ' + escapeHTML((m.owner && m.owner.email) || 'your account') + '&hellip;</p></div>'
+        : '<div class="screen reset-busy"><p>Resetting this device&hellip;</p></div>';
     } catch (e) {}
     try { render = function () {}; } catch (e) {}
     const marker = JSON.stringify(m);
@@ -440,7 +440,7 @@ function resetOverview(level) {
   const rs = state.reportSettings || {};
 
   const gone = [
-    sessions.length ? `All ${_resetPlural(sessions.length, 'job', 'jobs')} on this phone, with every item, result and reading in them` : 'Jobs on this phone (there are none right now)',
+    sessions.length ? `All ${_resetPlural(sessions.length, 'job', 'jobs')} on this device, with every item, result and reading in them` : 'Jobs on this device (there are none right now)',
     (clients || sites) ? `${_resetPlural(clients, 'client', 'clients')} and ${_resetPlural(sites, 'site', 'sites')}` : 'Clients and sites (there are none right now)',
     photos ? `${_resetPlural(photos, 'photo', 'photos')}` : 'Photos (there are none right now)',
     snaps ? `All ${_resetPlural(snaps, 'daily snapshot', 'daily snapshots')} \u2014 no copy is kept` : 'Daily snapshots \u2014 no copy is kept',
@@ -466,9 +466,9 @@ function resetOverview(level) {
   }
 
   if (level === 'everything') {
-    if (signedIn) gone.push(email ? `Your sign-in on this phone (${email})` : 'Your sign-in on this phone');
+    if (signedIn) gone.push(email ? `Your sign-in on this device (${email})` : 'Your sign-in on this device');
     gone.push('The access code for the cloud pages');
-    kept.push('Nothing on this phone. PATGo will be exactly as it was when first installed.');
+    kept.push('Nothing on this device. PATGo will be exactly as it was when first installed.');
   } else if (signedIn) {
     kept.push(email ? `You stay signed in as ${email}` : 'You stay signed in');
   }
@@ -478,7 +478,7 @@ function resetOverview(level) {
   }
   if (signedIn && level !== 'everything') {
     notes.push(level === 'work'
-      ? 'On the next sync, jobs from the last 30 days come back to this phone, with your clients and sites. Older jobs stay in the cloud until you open them.'
+      ? 'On the next sync, jobs from the last 30 days come back to this device, with your clients and sites. Older jobs stay in the cloud until you open them.'
       : 'On the next sync, jobs from the last 30 days come back, with your clients, sites, presets, instruments and report setup.');
   }
   if (level !== 'work') notes.push('PATGo will then start with the first-time setup, like a new install.');
@@ -498,12 +498,12 @@ function resetOverview(level) {
 }
 
 const RESET_LEVEL_TEXT = {
-  work:       { title: 'Clear my work',             sheet: 'Clear your work from this phone?',
+  work:       { title: 'Clear my work',             sheet: 'Clear your work from this device?',
                 blurb: 'Jobs, clients and sites, photos and snapshots. Your settings stay.' },
   settings:   { title: 'Clear work and settings',   sheet: 'Clear work and settings?',
                 blurb: 'Everything above, plus all your settings. You stay signed in.' },
-  everything: { title: 'Everything, as new',        sheet: 'Reset this phone completely?',
-                blurb: 'Everything, including your sign-in. For handing the phone to someone else.' },
+  everything: { title: 'Everything, as new',        sheet: 'Reset this device completely?',
+                blurb: 'Everything, including your sign-in. For handing the device to someone else.' },
 };
 
 // ---- the confirm sheet -----------------------------------------------------------
@@ -531,7 +531,7 @@ function resetOpen(level) {
     </div>
     <div class="sheet-scroll reset-overview">
       ${o.warn ? `<p class="reset-warn" id="reset-sheet-warn">&#9888; ${escapeHTML(o.warn)}</p>` : ''}
-      <h4 class="reset-h reset-h-gone">Deleted from this phone</h4>
+      <h4 class="reset-h reset-h-gone">Deleted from this device</h4>
       <ul class="reset-list reset-list-gone" id="reset-sheet-gone">${li(o.gone)}</ul>
       <h4 class="reset-h reset-h-kept">Kept</h4>
       <ul class="reset-list reset-list-kept" id="reset-sheet-kept">${o.kept.length ? li(o.kept) : '<li>Nothing</li>'}</ul>
@@ -571,7 +571,7 @@ function resetOpen(level) {
 function renderSettingsReset() {
   let photos = 0;
   try { if (typeof photoStatsSync === 'function') photos = photoStatsSync().count || 0; } catch (e) {}
-  const header = (typeof renderSettingsSubHeader === 'function') ? renderSettingsSubHeader('Reset This Phone') : '';
+  const header = (typeof renderSettingsSubHeader === 'function') ? renderSettingsSubHeader('Reset This Device') : '';
   const level = (lv) => `
         <button class="reset-level" id="reset-level-${lv}" data-action="reset-open" data-arg="${lv}">
           <span class="reset-level-title">${escapeHTML(RESET_LEVEL_TEXT[lv].title)}</span>
@@ -582,7 +582,7 @@ function renderSettingsReset() {
       ${header}
       <div class="settings-section">
         <h2 class="h2">Before you start</h2>
-        <p class="muted">Resetting deletes things from this phone for good. No copy is kept &mdash; not even a daily snapshot. If there is anything you might want back, save a backup file first and keep it somewhere off this phone.</p>
+        <p class="muted">Resetting deletes things from this device for good. No copy is kept &mdash; not even a daily snapshot. If there is anything you might want back, save a backup file first and keep it somewhere off this device.</p>
         <button class="backup-action-btn primary" id="reset-backup-btn" data-action="backup-export">&#11015; Save a backup file first</button>
         ${photos ? `<p class="muted" style="font-size:0.8125rem">Photos aren't in the backup file. To keep your ${_resetPlural(photos, 'photo', 'photos')}, save them from Backup &amp; Restore first.</p>
         <button class="backup-action-btn" id="reset-photos-btn" data-action="settings-page" data-arg="settingsBackup">Go to Backup &amp; Restore</button>` : ''}

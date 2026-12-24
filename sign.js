@@ -183,7 +183,7 @@ function signUpload(file) {
 // Kept at once (no Save to tap), and sent with the next sync.
 function _signKeep(img) {
   try { localStorage.setItem(MY_SIGNATURE_KEY, img); }
-  catch (e) { state.signatureError = 'This phone is full, so the signature couldn’t be saved.'; return false; }
+  catch (e) { state.signatureError = 'This device is full, so the signature couldn’t be saved.'; return false; }
   state.mySignature = img;
   state.signatureError = '';
   if (typeof syncNoteSave === 'function') { try { syncNoteSave(); } catch (e) { console.error('Sync trigger failed (non-fatal).', e); } }

@@ -298,7 +298,7 @@ const STORE_JSON = [
   ['PAT_STATS_KEY', PAT_STATS_KEY, 'object', 'your lifetime stats'],
   ['SQP_HISTORY_KEY', SQP_HISTORY_KEY, 'object', 'Smart Quick Pick\u2019s history'],
   ['SYNC_STATE_KEY', SYNC_STATE_KEY, 'object', 'sync\u2019s progress'],
-  ['SYNC_PRUNED_KEY', SYNC_PRUNED_KEY, 'array', 'the jobs cleared off this phone'],
+  ['SYNC_PRUNED_KEY', SYNC_PRUNED_KEY, 'array', 'the jobs cleared off this device'],
   ['SYNC_HELD_KEY', SYNC_HELD_KEY, 'array', 'the jobs held for a sync question'],
   ['MAP_PIN_OPEN_KEY', MAP_PIN_OPEN_KEY, 'object', 'the open map pin'],
   ['REMINDER_QUIET_KEY', REMINDER_QUIET_KEY, 'object', 'the reminders closed today'],
@@ -315,8 +315,8 @@ const STORE_JSON = [
   ['REMINDERS_KEY', REMINDERS_KEY, 'object', 'your reminder settings'],
   ['MULTIPICK_KEY', MULTIPICK_KEY, 'object', 'your Multi Pick setup'],
   ['PLAN_KEY', PLAN_KEY, 'object', 'your plan\u2019s details'],
-  ['PHONE_KEY', PHONE_KEY, 'object', 'this phone\u2019s sync name'],
-  ['OWNER_KEY', OWNER_KEY, 'object', 'this phone\u2019s owner'],
+  ['PHONE_KEY', PHONE_KEY, 'object', 'this device\u2019s sync name'],
+  ['OWNER_KEY', OWNER_KEY, 'object', 'this device\u2019s owner'],
   ['OWNER_STATS_KEY', OWNER_STATS_KEY, 'object', 'stats kept for another account'],
   ['BUSINESSES_KEY', BUSINESSES_KEY, 'object', 'your businesses'],
   ['JOB_MOVES_KEY', JOB_MOVES_KEY, 'object', 'your job moves'],
@@ -503,7 +503,7 @@ function storeUnreadableFileText(list) {
     app: 'PATGo',
     version: (typeof APP_VERSION === 'string') ? APP_VERSION : '',
     savedAt: new Date().toISOString(),
-    note: 'Saved data PATGo could not read. Each value is exactly as it was stored on the phone.',
+    note: 'Saved data PATGo could not read. Each value is exactly as it was stored on the device.',
     values,
   }, null, 2);
 }

@@ -285,7 +285,7 @@ function certSampleDoc() {
   const was = _reportRsUse, cloud = _reportCloud;
   let doc;
   try {
-    _reportRsUse = rs; _reportCloud = { id: s.id };   // its readings print whatever this phone's switch (V171)
+    _reportRsUse = rs; _reportCloud = { id: s.id };   // its readings print whatever this device's switch (V171)
     doc = buildReportDoc(s, _certSamplePhotos(rs, s));
   } finally { _reportRsUse = was; _reportCloud = cloud; }
   for (let p = 1; p <= doc.internal.getNumberOfPages(); p++) {
@@ -300,8 +300,8 @@ function certSampleDoc() {
   return doc;
 }
 // Its pages, drawn into `box` (which must be on the page: a page is as wide as its box).
-function _certSampleInto(box) {
-  return loadReportEngine().then(() => loadPdfJsEngine()).then(() => renderPdfPagesToContainer(certSampleDoc().output('blob'), box));
+function _certSampleInto(box, onPage) {
+  return loadReportEngine().then(() => loadPdfJsEngine()).then(() => renderPdfPagesToContainer(certSampleDoc().output('blob'), box, onPage));
 }
 const CERT_SAMPLE_FAILED = 'The preview couldn’t be drawn. It needs a signal the first time it’s used; after that it works without one.';
 
@@ -319,7 +319,7 @@ function certPreviewOpen() {
   document.getElementById('cert-preview-close').addEventListener('click', certPreviewClose);
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);
   const say = document.getElementById('cert-preview-say');
-  return _certSampleInto(document.getElementById('cert-preview-pages')).then(() => { say.remove(); }, (e) => {
+  return _certSampleInto(document.getElementById('cert-preview-pages'), () => { say.remove(); }).then(() => { say.remove(); }, (e) => {
     console.error('Preview failed (non-fatal).', e);
     say.textContent = CERT_SAMPLE_FAILED;
   });

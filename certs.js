@@ -49,6 +49,22 @@ function certsOpen() {
   setView('certificates');
   certsLoad(false);
 }
+// V205 (4A): the way to the settings these are made with, for whoever may change them. They are the
+// MAIN business's, the only ones this device holds (V170), so only while that one is showing.
+function certsSettingsMay() {
+  if (typeof officeCertMine !== 'function' || !settingsPageVisible('settingsReport')) return false;
+  const wide = officeWide(), scope = cloudScope(), main = businessDefault();
+  return officeCertMine(wide ? officeOrg() : scope === 'mine' ? (main ? main.id : '') : scope);
+}
+function certsSettingsOpen() {
+  if (!certsSettingsMay()) return;
+  // With room, a business with people has them as a tab of Rules & Setup; everybody else, in Settings.
+  _officeState().cert = officeWide() && officeMay('rules');
+  state.settingsCategory = null;
+  setView('settingsReport');
+  state.certsReturn = true;
+  render();
+}
 function certsBack() { state.jobsTab = 'cloud'; setView('sessions'); }
 function certsScopeSet(v) {
   _certsState().shown = CERTS_STEP;
@@ -183,7 +199,7 @@ function renderCertificates() {
   const st = _certsState(), choices = cloudScopeChoices(), scope = cloudScope();
   if (typeof officeWide === 'function' && officeWide()) {   // V194: a table, with the open one beside it
     return `<div class="screen screen-wide certs-screen">
-      ${officeHeadHTML('Certificates')}
+      ${officeHeadHTML('Certificates', '', certsSettingsMay() ? `<button class="btn-secondary office-head-btn" id="certs-settings" data-action="certs-settings">${icon('settings')} Certificate settings</button>` : '')}
       ${officeSplitHTML(`<div class="office-search"><input aria-label="Search certificates" type="search" class="search-input" id="certs-search" data-input-action="certs-search" placeholder="Number, client, site, engineer or date" value="${escapeHTML(st.q)}" autocomplete="off"></div>
       <div id="certs-area">${_certsAreaHTML()}</div>`)}
     </div>`;
@@ -198,7 +214,7 @@ function renderCertificates() {
     <header class="header-row">
       <button class="icon-btn" data-action="certs-back" aria-label="Back">${icon('chevron-left')}</button>
       <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Certificates</div>
-      <span style="width:40px"></span>
+      ${certsSettingsMay() ? `<button class="icon-btn" id="certs-settings" data-action="certs-settings" aria-label="Certificate settings" title="Certificate settings">${icon('settings')}</button>` : '<span style="width:40px"></span>'}
     </header>
     ${picker}
     <div class="sessions-search-row cloud-search-row">
@@ -349,7 +365,7 @@ function _certsMadeText(c, m) {
 // '' when it can be made again, else why not.
 function _certsCant(c) {
   if (c.kind === 'job') return c.job.locked || c.job.onPhone ? '' : 'The job isn’t locked. It can be made again once it is.';
-  if (typeof combineAgain !== 'function') return 'Combined certificates can’t be made on this phone just now.';
+  if (typeof combineAgain !== 'function') return 'Combined certificates can’t be made on this device just now.';
   if (businessCertModeOrg(cloudScope()).kind !== 'cloud') return 'A combined certificate can only be made in a business with more than one person.';
   if (!c.jobs.every(j => j.row) && !c.gone) return 'The jobs on it haven’t been read yet.';
   if (c.gone) return `${c.gone === 1 ? 'A job' : c.gone + ' jobs'} on it ${c.gone === 1 ? 'is' : 'are'} no longer in the cloud, so it can’t be made again.`;
@@ -366,7 +382,7 @@ function _certsSheetPaint() {
       <span class="combine-row-text"><strong>${escapeHTML(row ? row.name0 : 'Someone')}</strong>${row && row.date ? ' · ' + escapeHTML(formatDate(row.date)) : ''}<br>
         <span class="muted">${escapeHTML(row && row.meta || '')}</span>${since ? `<br><span class="cloud-redo">${escapeHTML(since)}</span>` : ''}${newer ? `<br><span class="muted">${escapeHTML(newer)}</span>` : ''}</span>
       ${row && !row.gone ? icon('chevron-right', 'ic-trail') : ''}</button>`;
-  const meta = (r) => !r ? '' : [Number.isFinite(r.items) ? `${r.items} item${r.items === 1 ? '' : 's'}` : '', r.fails ? `${r.fails} fail${r.fails === 1 ? '' : 's'}` : '', r.onPhone ? `on this ${me.dock ? officeDevice() : 'phone'}` : ''].filter(Boolean).join(' · ');
+  const meta = (r) => !r ? '' : [Number.isFinite(r.items) ? `${r.items} item${r.items === 1 ? '' : 's'}` : '', r.fails ? `${r.fails} fail${r.fails === 1 ? '' : 's'}` : '', r.onPhone ? `on this device` : ''].filter(Boolean).join(' · ');
   const jobs = c.kind === 'job'
     ? one(c.job.key, { name0: c.who[0] || c.title, date: c.job.date, meta: meta(c.job) }, c.changed, '')
     : c.jobs.map(j => one(j.row ? j.row.key : '', { name0: j.who || 'Someone', date: j.date, meta: j.gone ? 'No longer in the cloud' : meta(j.row), gone: !j.row }, j.since,

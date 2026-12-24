@@ -278,7 +278,7 @@ function restoreBackupFromFile(file) {
         title: 'This backup can’t be restored',
         message: (data.sessions.length === 1 ? 'Its job has' : `${unsafe} of its ${data.sessions.length} jobs ${unsafe === 1 ? 'has' : 'have'}`) +
           ' details PATGo didn’t make, so the file has been changed or damaged. ' +
-          'Nothing on this phone has been changed. Try another backup, or a daily snapshot on the Backup page.',
+          'Nothing on this device has been changed. Try another backup, or a daily snapshot on the Backup page.',
       });
       return;
     }
@@ -631,7 +631,7 @@ function restoreWithSafetyCopy(apply) {
     console.error('Safety copy before restore not saved.', err);
     openConfirmSheet({
       title: 'Couldn\u2019t keep a safety copy',
-      message: 'Before restoring, PATGo keeps a copy of what\u2019s on this phone now, so the restore can be undone. That copy couldn\u2019t be saved \u2014 the phone may be short of space. Restore anyway?',
+      message: 'Before restoring, PATGo keeps a copy of what\u2019s on this device now, so the restore can be undone. That copy couldn\u2019t be saved \u2014 the device may be short of space. Restore anyway?',
       confirmLabel: 'Restore anyway',
       onConfirm: apply,
     });
