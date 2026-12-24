@@ -76,6 +76,6 @@ module.exports = async function () {
     const css = read('styles.css'), rule = (s) => { const i = css.indexOf(s + ' {'); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)); };
     t.includes(rule('.overview-jobdetails'), 'padding: 0 0 8px;', 'Overview’s boxes line up with its table'); t.includes(rule('.overview-action-row'), 'padding: 4px 0 10px;', '…and its buttons');
     t.excludes(rule('.settings-row-sub'), 'nowrap', 'a Settings row’s line is never cut'); t.includes(css, 'select:not([multiple]):not([size]) { -webkit-appearance: none; appearance: none;', 'one arrow for every drop-down'); t.includes(css, '.theme-force-dark select:not([multiple]):not([size]) { background-image:', '…lighter in dark'); t.includes(css, '.settings-section .btn-row { flex-wrap: wrap; }', 'two buttons too wide for the page go one above the other');
-    t.includes(read('render-help.js'), 'Tidied up. The Certificates page has a button', 'V205’s About line');   // V206: the release checks → 153h
+    // V206: the release checks → 153h; V208: its About line rolled off
   });
 };

@@ -357,7 +357,7 @@ function renderSettingsWideHTML(html) {
       ${officeChooserBarHTML()}
       <div class="settings-search"><input aria-label="Search settings" type="search" id="settings-search-input" class="input settings-search-input" placeholder="Search settings" value="${escapeHTML(state.settingsSearchQuery)}" data-input-action="settings-search" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="set-grid"><nav class="set-nav" aria-label="Settings">${settingsCategoriesInOrder().map(row).join('')}
-          <p class="set-foot">PATGo ${APP_VERSION}<br>${settingsWhereDataLives()}</p></nav>
+          <p class="set-foot">PATGo ${APP_VERSION}<br>${settingsWhereDataLives()}</p>${renderStatsFooterHTML('set-foot')}</nav>
         <div class="set-main">${hub ? `<div id="settings-hub-body">${renderSettingsHubBodyHTML()}</div>` : html}</div></div>
     </div>`;
 }
@@ -389,7 +389,13 @@ function settingsWhereDataLives() {
 // style. Returns '' when there is nothing to show (a blank install), so a new
 // user never sees "0 tested". Purely cosmetic — computeAppStats() returns null
 // rather than throwing if anything is off, and this returns '' on null.
-function renderStatsFooterHTML() {
+// V208: signed in, it is the account's, asked for as Settings opens (tested.js testedWant).
+// ⚠ A tap opens Your testing, and nothing here may hint at it (4A): an easter egg.
+function renderStatsFooterHTML(cls) {
+  if (typeof testedWant === 'function') testedWant();
+  return `<p class="${cls || 'settings-footer'} settings-stats" id="settings-stats" data-action="tested-open">${statsFooterWords()}</p>`;
+}
+function statsFooterWords() {
   const s = computeAppStats();
   if (!s) return '';
   const parts = [
@@ -397,7 +403,7 @@ function renderStatsFooterHTML() {
     `${s.fails} failed (${s.failRate}%)`
   ];
   if (s.topType) parts.push(`Most common: ${escapeHTML(s.topType)}`);
-  return `<p class="settings-footer settings-stats">${parts.join(' · ')}</p>`;
+  return parts.join(' · ');
 }
 
 // v32: a category sub-list — the pages within one category. Back returns to the

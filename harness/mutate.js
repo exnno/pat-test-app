@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V207';",   // V207: re-aimed.
+    from: "const APP_VERSION = 'V208';",   // V208: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V205</strong> &middot; December 2026</p>',   // V207: re-aimed.
+    from: '        <p><strong>V206</strong> &middot; December 2026</p>',   // V208: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>The rest of the big test’s fixes.</strong>",   // V207: re-aimed.
+    from: "<li><strong>Your lifetime total follows you.</strong>",   // V208: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V207';",   // V207: re-aimed.
+    from: "const WELCOME_VERSION = 'V208';",   // V208: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "is in Settings → Help → About.</li>",   // V207: re-aimed.
+    from: "Items brought in from a file no longer count.</li>",   // V208: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (150h)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Not now hides a site until its date",   // V207: re-aimed.
+    from: "at the foot of Settings, now follows your account",   // V208: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (154i)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Tidied up. The Certificates page has a button",   // V207: re-aimed.
+    from: "The Office can change the business&rsquo;s certificate settings",   // V208: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The Office can change the business&rsquo;s certificate settings",   // V207: re-aimed.
+    from: "Not now hides a site until its date",   // V208: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (153i)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v207';",   // V207: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v208';",   // V208: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -29632,6 +29632,245 @@ const MUTATIONS = [
     from: "  officeTypedPut(typed);\n",
     to:   "",
     why:  "R112 (154i)",
+  },
+  // ---- V208 (R113): lifetime stats follow the account. Group 155 + M4220–M4253. ----
+  {
+    name: "M4220 (V208) an import counts, marked or not",
+    file: "session.js",
+    from: "if (itemImported(sess, it)) return;   //",
+    to:   "//",
+    why:  "R113 (155a)",
+  },
+  {
+    name: "M4221 (V208) the mark is ignored",
+    file: "session.js",
+    from: "(it.imp === true || ",
+    to:   "(",
+    why:  "R113 (155a)",
+  },
+  {
+    name: "M4222 (V208) an older file's items count",
+    file: "session.js",
+    from: " || (!it.ts && /^Imported: /.test(String((sess && sess.name) || ''))));",
+    to:   ");",
+    why:  "R113 (155a)",
+  },
+  {
+    name: "M4223 (V208) any item with no time is taken for an import",
+    file: "session.js",
+    from: "(!it.ts && /^Imported: /.test(String((sess && sess.name) || '')))",
+    to:   "!it.ts",
+    why:  "R113 (155a)",
+  },
+  {
+    name: "M4224 (V208) a file's items aren't marked",
+    file: "csv.js",
+    from: "      imp: true   //",
+    to:   "      // imp",
+    why:  "R113 (155a)",
+  },
+  {
+    name: "M4225 (V208) the account's figures never show",
+    file: "session.js",
+    from: "  if (all) return all.n === 0",
+    to:   "  if (false) return all.n === 0",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4226 (V208) everything on the device is added on top",
+    file: "tested.js",
+    from: "if (from && ms <= from) continue;",
+    to:   "",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4227 (V208) what was logged since isn't added",
+    file: "tested.js",
+    from: "n: d.n + add.n,",
+    to:   "n: d.n,",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4228 (V208) an import logged since is added",
+    file: "tested.js",
+    from: "if (!it || itemImported(sess, it)) continue;",
+    to:   "if (!it) continue;",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4229 (V208) a copy logged since counts twice",
+    file: "tested.js",
+    from: "if (seen.has(key)) continue; seen.add(key);",
+    to:   "seen.add(key);",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4230 (V208) last month's figure stands as this month's",
+    file: "tested.js",
+    from: "mn: (m ? d.mn : 0)",
+    to:   "mn: d.mn",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4231 (V208) last year's as this year's",
+    file: "tested.js",
+    from: "yn: (y ? d.yn : 0)",
+    to:   "yn: d.yn",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4232 (V208) one account's figures shown to another",
+    file: "tested.js",
+    from: "if (!k || k.u !== uid || !k.d) return null;",
+    to:   "if (!k || !k.d) return null;",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4233 (V208) more fails than items",
+    file: "tested.js",
+    from: "Math.min(_testedN(d[b]), out[a])",
+    to:   "_testedN(d[b])",
+    why:  "R113 (155b)",
+  },
+  {
+    name: "M4234 (V208) unsent work isn't sent first",
+    file: "tested.js",
+    from: "await syncPush({});",
+    to:   "{}",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4235 (V208) asked every time Settings is drawn",
+    file: "tested.js",
+    from: "Date.now() - _tested.tried < TESTED_HOLD_MS",
+    to:   "false",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4236 (V208) the old count is never offered",
+    file: "tested.js",
+    from: "if (had.items) {",
+    to:   "if (false) {",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4237 (V208) the old count is offered every time",
+    file: "tested.js",
+    from: "seeded: true, at, d });",
+    to:   "seeded: false, at, d });",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4238 (V208) the time is noted after asking",
+    file: "tested.js",
+    from: "  _testedStore({ u: uid, seeded: true, at, d });",
+    to:   "  _testedStore({ u: uid, seeded: true, at: new Date(Date.now() + 9000).toISOString(), d });",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4239 (V208) no SQL: the old count is lost",
+    file: "tested.js",
+    from: "if (!res || res.error) return false; ",
+    to:   "if (!res) return false; ",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4240 (V208) asked with no signal",
+    file: "tested.js",
+    from: "navigator.onLine === false) return;",
+    to:   "false) return;",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4241 (V208) an answer for somebody else is kept",
+    file: "tested.js",
+    from: "if (!d || _testedUid() !== uid) return false;",
+    to:   "if (!d) return false;",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4242 (V208) a restored backup's count is never offered",
+    file: "tested.js",
+    from: "if (k && k.seeded) _testedStore(",
+    to:   "if (false) _testedStore(",
+    why:  "R113 (155c)",
+  },
+  {
+    name: "M4243 (V208) Settings doesn't ask",
+    file: "render-settings.js",
+    from: "if (typeof testedWant === 'function') testedWant();",
+    to:   "",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4244 (V208) the line looks like a button",
+    file: "render-settings.js",
+    from: "id=\"settings-stats\" data-action=\"tested-open\"",
+    to:   "id=\"settings-stats\" role=\"button\" data-action=\"tested-open\"",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4245 (V208) the line can't be tapped",
+    file: "render-settings.js",
+    from: " id=\"settings-stats\" data-action=\"tested-open\"",
+    to:   " id=\"settings-stats\"",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4246 (V208) the line doesn't follow the answer",
+    file: "tested.js",
+    from: "if (w) el.innerHTML = w;",
+    to:   "",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4247 (V208) a kind of item is drawn as code",
+    file: "tested.js",
+    from: "<li><span>${escapeHTML(k)}</span>",
+    to:   "<li><span>${k}</span>",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4248 (V208) the older ones aren't explained",
+    file: "tested.js",
+    from: "${m.old ? ` ${num(m.old)} of them",
+    to:   "${false ? ` ${num(m.old)} of them",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4249 (V208) the mouse gives it away",
+    file: "styles.css",
+    from: ".settings-stats { cursor: default; }",
+    to:   ".settings-stats { cursor: pointer; }",
+    why:  "R113 (155d)",
+  },
+  {
+    name: "M4250 (V208) a tap without tested.js throws",
+    file: "dispatch.js",
+    from: "if (typeof testedOpen === 'function') testedOpen();",
+    to:   "testedOpen();",
+    why:  "R113 (155e)",
+  },
+  {
+    name: "M4251 (V208) not there with no signal",
+    file: "sw.js",
+    from: "  './tested.js',         // V208\n",
+    to:   "",
+    why:  "R113 (155e)",
+  },
+  {
+    name: "M4252 (V208) schema.sql falls out of step",
+    file: "supabase/schema.sql",
+    from: "-- tested_mine() → {month,",
+    to:   "-- tested_mine() -> {month,",
+    why:  "R113 (155f)",
+  },
+  {
+    name: "M4253 (V208) no line beside the side menu",
+    file: "render-settings.js",
+    from: "${renderStatsFooterHTML('set-foot')}",
+    to:   "",
+    why:  "R113 (155d)",
   },
 ];
 

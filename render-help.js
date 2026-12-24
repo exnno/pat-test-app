@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V207: rolled forward — V207 on top, V204 dropped. -->
+      <!-- v8: rolling 3-version changelog. V208: rolled forward — V208 on top, V205 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V208</strong> &middot; December 2026</p>
+        <p class="muted">Your lifetime total, at the foot of Settings, now follows your account. Signed in, it is everything you&rsquo;ve tested on any phone, tablet or computer, for any business, and it reads the same on all of them. Deleting a job doesn&rsquo;t take its items off, putting one back doesn&rsquo;t count them twice, and items brought in from a file aren&rsquo;t counted as tested by you.</p>
 
         <p><strong>V207</strong> &middot; December 2026</p>
         <p class="muted">The rest of what the full test found. Jobs: search finds certificate numbers, a locked job&rsquo;s notes can be read, a job waiting for your decision says so on the list, and a new job can start at a number like A9. Retests: Not now hides a site until its date, a change to how often shows at once, and an empty page says what&rsquo;s next. Certificates: the next number shows as you type, a template keeps what you&rsquo;ve just typed, and in Classic every later page says whose it is. Today shows each person testing in one place. Reset says what never reached the cloud, and a backup from a newer PATGo is refused. Plus clearer words, better fitting tables and bigger places to tap.</p>
 
         <p><strong>V206</strong> &middot; December 2026</p>
         <p class="muted">Tested from end to end, and the serious faults fixed. PATGo works in one window at a time, so two can&rsquo;t undo each other&rsquo;s work. A certificate number is never given out twice. An engineer&rsquo;s changes and an office correction are both kept, and a correction is never undone without saying. A file can&rsquo;t be added to a locked job. A renamed client keeps its jobs and its retests. The Office can change the business&rsquo;s certificate settings and see its deleted jobs.</p>
-
-        <p><strong>V205</strong> &middot; December 2026</p>
-        <p class="muted">Tidied up. The Certificates page has a button for your certificate settings, for whoever may change them. Drop-downs all have the same arrow and Sort is no longer cut off. On a job&rsquo;s Overview everything lines up, and there&rsquo;s more room for job notes. Settings says &ldquo;device&rdquo; where it means the phone, tablet or computer you&rsquo;re using, and every row says what it&rsquo;s for in full. A report says it&rsquo;s being prepared until its first page is ready.</p>
 
       </div>
 

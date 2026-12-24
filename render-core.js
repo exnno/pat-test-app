@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>The rest of the big test’s fixes.</strong> Thirty-nine things that were confusing or out of place are put right, from searching by certificate number on the Testing tab to reading a locked job’s notes. The full list is in Settings → Help → About.</li>
+        <li><strong>Your lifetime total follows you.</strong> The figures at the foot of Settings are now everything you’ve tested while signed in to your account, on any device. Items brought in from a file no longer count.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

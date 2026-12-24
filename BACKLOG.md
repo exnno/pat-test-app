@@ -50,6 +50,18 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V208
+V208 = Lifetime stats per account (R113). supabase/v208-lifetime.sql. Harness 155, M4220–M4253. **Next: V209, the tutorials (made smooth; new ones for new features and computer / tablet), its own round.** PATGuard import is delayed until Peter has a PATGuard file; it must set `imp` on its items.
+
+### V208 residuals (known, accepted)
+- Items imported before V208 in jobs already deleted, or added to an existing job, can't be told apart: they still count.
+- An old device's count comes out low when it never held some of the cloud's jobs (never high).
+- A job deleted before it ever reached the cloud isn't counted once signed in.
+- Items from jobs deleted before V208 have no dates: only in Lifetime.
+- A change this device can't send (a job waiting for a decision) is missing until it goes.
+- OWNER_STATS_KEY stays: a phone handed between accounts still keeps the old owner's count until they sign in again and it is offered.
+- No isolation-test.sql check (the rig's scenarios cover who sees what).
+
 ### Next after V207
 V207 = The full test, part 2 (R112): the other 39. No SQL. Harness 154, M4180–M4219. **Next: PATGuard CSV import (V208): needs one anonymised PATGuard export from Peter.** Then lifetime stats per account, then the tutorials.
 

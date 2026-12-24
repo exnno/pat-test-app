@@ -1266,6 +1266,7 @@ registerActions({
   'office-look-close': () => { if (typeof officeLookClose === 'function') officeLookClose(); },
   'office-look-bring': () => { if (typeof officeLookBring === 'function') officeLookBring(); },
   // V198: the People page (people.js, optional)
+  'tested-open': () => { if (typeof testedOpen === 'function') testedOpen(); },   // V208
   'people-open': (arg) => { if (typeof peopleOpen === 'function') peopleOpen(arg); },
   'people-back': () => { if (typeof peopleBack === 'function') peopleBack(); },
   'people-refresh': () => { if (typeof peopleRefresh === 'function') peopleRefresh(); },

@@ -373,6 +373,7 @@ function applyBackupData(data, opts) {
     // validator as load, so a hand-edited or corrupt backup can't poison it; a
     // pre-v59 backup has no such key and correctly yields an empty bucket.
     state.archivedStats = normaliseArchivedStats(data.archivedStats);
+    if (typeof testedSeedAgain === 'function') testedSeedAgain();   // V208: the cloud keeps the larger
     // v9: preset restoration. Three cases:
     //   New backup with presets → use directly.
     //   Old backup with itemTypes only → convert to a single 'Default' preset.

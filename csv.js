@@ -482,7 +482,8 @@ function parseImportCSV(text) {
       location,
       itemType: desc,
       notes,
-      result: normResult
+      result: normResult,
+      imp: true   // V208 (6B): not tested here, so never in the lifetime stats
     };
     // V99: a Map pin cell that holds three words comes back as the item's pin
     // (absent otherwise — 3A); anything else in the cell is ignored.

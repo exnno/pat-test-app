@@ -1666,6 +1666,13 @@ function sessionCountsForStats(sess) {
   return !!sess && !sess[DEMO_SESSION_FLAG];
 }
 
+// V208 (6B, Peter: "it's just things tested on your account, not airdropped in"): an item that
+// came in from a file. `imp` since V208; before it, no time on the item in a job still called
+// what the import called it. ⚠ The cloud's _tested_tally has the same rule.
+function itemImported(sess, it) {
+  return !!it && (it.imp === true || (!it.ts && /^Imported: /.test(String((sess && sess.name) || ''))));
+}
+
 // Tally one array of sessions into { items, fails, types }. Pure — no state
 // access, no mutation of the input. Used by BOTH halves (the live count and the
 // archive hook), so the two can never disagree about what counts.
@@ -1683,6 +1690,7 @@ function tallySessions(sessions, alreadyCounted) {
       if (!it) return;
       const key = statsKeyOf(it);
       if (key) { if (seen.has(key)) return; seen.add(key); }
+      if (itemImported(sess, it)) return;   // V208: after `seen`, so a copy of it isn't counted either
       out.items++;
       if (it.result === 'fail') out.fails++;
       const t = (it.itemType || '').trim();
@@ -1760,6 +1768,9 @@ function unarchiveSessionStats(sessions) {
 // "0 tested".
 // → { items, fails, failRate (string, 1dp), topType (string|'') }
 function computeAppStats() {
+  // V208: signed in, the account's own, from every device (tested.js).
+  const all = (typeof testedFigures === 'function') ? testedFigures() : null;
+  if (all) return all.n === 0 ? null : { items: all.n, fails: all.f, failRate: (all.f / all.n * 100).toFixed(1), topType: all.t.length ? all.t[0][0] : '' };
   const live = tallySessions(state.sessions);
   const arch = normaliseArchivedStats(state.archivedStats);
 

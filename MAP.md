@@ -1,4 +1,4 @@
-# PATGo — Code Map (V207)
+# PATGo — Code Map (V208)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -2884,3 +2884,14 @@ another file having parsed. Don't "DRY" this.
 - reset.js `resetUnsent()`; backup.js `BACKUP_VERSION` (a higher one is refused).
 - report.js: `certLookLater(…, to)` runs for Classic too, on the certificate's own later pages; page 1 is untouched. `sigSquare`: shared with combine.js.
 - office.js: a changed window redraws pages with boxes, keeping what was typed (`officeTypedTake` / `Put`); `_officeMayRedraw`, not `_syncSafeToRepaint`; tried again when a box is left. `officeWhole`: numbers unsplit.
+
+---
+
+## V208 — lifetime stats follow the account (R113). supabase/v208-lifetime.sql; one script (tested.js); one storage key (TESTED_KEY)
+
+tested.js (after history.js) — the account's figures as last heard + items logged here since (`testedFigures`), the asking (`testedWant` from the line's own drawing → `testedRead`: note the time, send, `tested_seed` once, `tested_mine`), Your testing (`testedOpen`).
+- session.js `computeAppStats` asks `testedFigures` first; null (signed out, never heard, no tested.js) → V59's live + archived.
+- ⚠ Imported = `itemImported(sess, it)` (session.js): `imp: true` (csv.js) or no `ts` in a job still called "Imported: …". The SQL's `_tested_tally` has the same rule: change both. A new importer (PATGuard) must set `imp`.
+- ⚠ The line (`renderStatsFooterHTML`, render-settings.js; phone hub and the wide layout's `.set-nav`) is an EASTER EGG: no role, icon, underline or pointer, no word of it in Help / About / What's new (155d).
+- ⚠ Never add the cloud's figure to state.archivedStats: a job that left this device is in both.
+- SQL: `tested_note` triggers on sessions and job_bin → one line a job in tested_jobs, kept when the job goes. A fault there is a warning, never a refused job.

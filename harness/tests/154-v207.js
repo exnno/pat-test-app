@@ -117,15 +117,12 @@ module.exports = async function () {
     t.includes(app.run("syncErrorMessage({ message: 'no answer' })"), 'no answer. They’re safe', 'a full stop where one belongs');
   });
 
-  await t.group('154i — a narrowed window, words, styles, release V207', () => {
+  await t.group('154i — a narrowed window, words, styles', () => {
     const app = freshApp(); app.run("globalThis.lv = 'full'; officeLevel = () => lv; _officeState().level = 'full'"); show(app, 'settingsReport'); el(app, 'report-company-name').value = 'Half typed'; app.run("lv = ''; document.querySelectorAll_ = document.querySelectorAll.bind(document); document.querySelectorAll = (s) => s.startsWith('#app input') ? [document.getElementById('report-company-name')] : document.querySelectorAll_(s)");
     t.eq(app.fn('officeResized')(), true, 'the window changed: drawn again, a page of boxes too'); t.eq(el(app, 'report-company-name').value, 'Half typed', '…with what was typed put back'); t.includes(read('office.js'), "document.addEventListener('focusout', _officeLeftBox)", 'and as soon as the box is left');
     const every = ['render-core.js', 'render-help.js', 'render-settings.js', 'places.js', 'retests.js', 'tour.js'].map(read).join('\n').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''); for (const w of ['PAT Cloud', 'Phone &amp; Display', 'in Settings → Clients.', 'five identical monitors']) t.excludes(every, w, 'gone: ' + w); t.eq(app.fn('clientsPath')(), 'Settings → Clients & Retests', 'where the page is, by its name');
     t.includes(read('words.js'), "confirmLabel: 'Share', danger: false", 'Share is blue');
     const css = read('styles.css'); t.includes(css, ':not(.modal-backdrop):not(.bulk-sheet):not(.fail-sheet) { max-width: 760px; }', 'a pop-up on Rules & Setup isn’t held to the column'); t.includes(css, 'body:has(.bulk-sheet, .fail-sheet) .toast { top:', 'a message clears a pop-up’s buttons'); t.includes(css, '.oj-table th.oj-date:first-child .oj-h { padding-left: 0; }', 'headings in line'); t.includes(css, "position: absolute; inset: -12px -6px; }", 'bigger places to tap');
-    t.eq(app.run('APP_VERSION + WELCOME_VERSION'), 'V207V207', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v207';", 'cache key pat-v207');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>The rest of the big test’s fixes.</strong>', '…this one');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V207', 'V206', 'V205']), 'About: three versions'); t.includes(help, 'Not now hides a site until its date', 'V207’s line');
+    t.includes(read('render-help.js'), 'Not now hides a site until its date', 'V207’s About line');   // V208: the release checks → 155f
   });
 };

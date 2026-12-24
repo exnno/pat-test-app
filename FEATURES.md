@@ -8,6 +8,13 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Lifetime stats that follow the account (V208)
+Peter, 24 Dec — R113: 1A 2A 3A 4A ("leave it as an easter egg you can tap") 5A 6B ("just things tested on your account not airdropped in").
+- **The line under Settings**, signed in: everything you've tested on any device, for any business, after you leave it too. Nobody else sees it. No signal: the last figures plus what this device has logged since. Signed out: this device's own, as before.
+- **Counting:** a deleted job's items still count; one put back counts once; a duplicated job adds nothing; imported items never count. Jobs deleted before V208: the largest count any one device can show, never added together.
+- **Tap the line:** this month, this year, lifetime, fails, five most tested. Nothing says it can be tapped, on purpose.
+- Also back on a computer with the side menu, where the line had been missing since V195.
+
 ## Jobs that don't need a certificate (V200)
 Peter, 24 Dec — R106: 1A 2A 3A 4A 5A 6B.
 - **A client:** a *No certificates* switch. **A site:** same as the client, needed, or not needed. Either covers every job there, old ones too; nothing is written into the jobs. Owner, Team leader, Office (a sole trader: their own list).

@@ -19,5 +19,7 @@ paths near the top of each file may need setting. Run again for V207 from a copy
 
 7. `v207-check.js [names]`: V207's fixes looked at, with pictures in `shots/` (gate on 9100).
 
+8. `v208-scenarios.sql`: V208's counting, case by case (after step 1; every line must start ok).
+
 Owner Peter, Engineer Eddie, Team leader Tom, Office Una, Mo (engineer with his own paid business), Sam
 (sole trader), and one whose plan has ended.

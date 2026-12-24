@@ -75,6 +75,7 @@ const RESET_KEY_PLAN = [
   ['WORDS_KEY', WORDS_KEY, 'work'],                   // V178: the shared descriptions — the same
   ['RULES_KEY', RULES_KEY, 'work'],                   // V179: the rules — the same
   ['TESTERS_KEY', TESTERS_KEY, 'work'],               // V203: the businesses' testers — the same
+  ['TESTED_KEY', TESTED_KEY, 'work'],                 // V208: the lifetime figures — asked for again
   ['SIGN_KEY', SIGN_KEY, 'work'],                     // V182: which businesses ask for a signature — the same
   ['ASSIGN_KEY', ASSIGN_KEY, 'work'],                 // V185: jobs given to me — the same
   ['RETESTS_KEY', RETESTS_KEY, 'work'],               // V191: the Retests list and marks waiting — customers' contacts

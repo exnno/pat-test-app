@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V207';
+const APP_VERSION = 'V208';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -137,7 +137,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V207';
+const WELCOME_VERSION = 'V208';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1532,6 +1532,11 @@ const RULES_KEY = 'pat:rules';
 // mark of what is held, rows, q: "I have this one" said with no signal}. Reset: 'work'. Never
 // in a backup or a setup file; the cloud holds it (business_testers).
 const TESTERS_KEY = 'pat:testers';
+
+// V208 (R113): the account's lifetime figures as last heard (tested.js). JSON {u: account id,
+// seeded: this device has offered its own old count, at: this device's clock just before it
+// asked, d: the answer}. Reset: 'work'. Never in a backup; the cloud holds it (tested_mine).
+const TESTED_KEY = 'pat:tested';
 
 // V182 (R91, roadmap Stage 16): which of my businesses have the engineer who tested sign
 // (sign.js). JSON {u: account id, orgs}. Reset: 'work', like the rules — read again at the
