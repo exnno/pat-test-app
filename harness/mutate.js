@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V204';",   // V204: re-aimed.
+    from: "const APP_VERSION = 'V205';",   // V205: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V202</strong> &middot; December 2026</p>',   // V204: re-aimed.
+    from: '        <p><strong>V203</strong> &middot; December 2026</p>',   // V205: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -1223,7 +1223,7 @@ const MUTATIONS = [
     why:  'the job arrives and looks right, then the push in the same run sees no fingerprint, decides it is unsent work and sends it back. Harmless once; a loop the moment the other phone does the same. The §8 must-do, and invisible from the screen (17a)',
   },
   {
-    name: 'M162 (V81) the pull ignores jobs cleared from this phone',
+    name: 'M162 (V81) the pull ignores jobs cleared from this device',
     file: 'sync.js',
     from: "    if (pruned.has(id)) return;",
     to:   "",
@@ -1296,7 +1296,7 @@ const MUTATIONS = [
     file: 'sync.js',
     from: "  syncPushSoon(SYNC_DEBOUNCE_MS, { pull: true });",
     to:   "  syncPushSoon(SYNC_DEBOUNCE_MS);",
-    why:  'the V81 behaviour, restored. The other phone pushes, this phone edits, and its debounce fires before anything has pulled \u2014 so it overwrites work it never saw, with no open job involved and no question raised. Decision 2A exists for exactly this window (17m)',
+    why:  'the V81 behaviour, restored. The other phone pushes, this device edits, and its debounce fires before anything has pulled \u2014 so it overwrites work it never saw, with no open job involved and no question raised. Decision 2A exists for exactly this window (17m)',
   },
   {
     name: 'M172 (V81) the held list carries whatever it is given',
@@ -1312,10 +1312,10 @@ const MUTATIONS = [
     // V168: re-pointed (the business key follows it).
     from: "      if (heldIds.has(id)) continue;\n      const key = multi ? _syncBizKey(s) : '';",
     to:   "      const key = multi ? _syncBizKey(s) : '';",
-    why:  'the real bug 17k found during this release. The question is answered on the server, in this phone\u2019s favour, before anyone is asked \u2014 so choosing "use the cloud copy" fetches back what the push has just overwritten it with',
+    why:  'the real bug 17k found during this release. The question is answered on the server, in this device\u2019s favour, before anyone is asked \u2014 so choosing "use the cloud copy" fetches back what the push has just overwritten it with',
   },
   {
-    name: 'M174 (V81) answering "keep this phone\u2019s copy" does not mark it for sending',
+    name: 'M174 (V81) answering "keep this device\u2019s copy" does not mark it for sending',
     file: 'sync.js',
     from: "    st.resend[sid] = true;\n    delete st.gone[sid];",
     to:   "    delete st.gone[sid];",
@@ -1505,7 +1505,7 @@ const MUTATIONS = [
     // v83: re-pointed past the new deferral check.
     from: "      if (held.has(id)) continue;\n      // v83: what the pull",
     to:   "      // v83: what the pull",
-    why:  'rule 5: the push settles the question on the server, in this phone\u2019s favour, before anyone is asked (18c)',
+    why:  'rule 5: the push settles the question on the server, in this device\u2019s favour, before anyone is asked (18c)',
   },
   {
     name: 'M200 (V82) a client changed on both phones is applied on a guess',
@@ -1514,13 +1514,13 @@ const MUTATIONS = [
     // V110: re-anchored to one place in the file (it matched 3 places; the clients/templates block is meant).
     from: "    const takeIt = fresh && _syncIsStarterTemplate(local);\n    if (!takeIt && rs.sent[id] !== localHash) { hold('both-changed', row.doc); return; }\n",
     to:   "    const takeIt = fresh && _syncIsStarterTemplate(local);\n",
-    why:  'the rename made on this phone is silently replaced by the other phone\u2019s (18c)',
+    why:  'the rename made on this device is silently replaced by the other phone\u2019s (18c)',
   },
   {
-    name: 'M201 (V82) the held card shows only this phone\u2019s name',
+    name: 'M201 (V82) the held card shows only this device\u2019s name',
     file: 'render-help.js',
-    from: "`Name &mdash; this phone: ${nm(h.localName)} &middot; cloud: ${nm(h.cloudName)}`",
-    to:   "`Name &mdash; this phone: ${nm(h.localName)}`",
+    from: "`Name &mdash; this device: ${nm(h.localName)} &middot; cloud: ${nm(h.cloudName)}`",
+    to:   "`Name &mdash; this device: ${nm(h.localName)}`",
     why:  'decision 7A and Peter\u2019s point 3: saying it is different without saying HOW is the thing this release fixes (18c)',
   },
   {
@@ -1529,7 +1529,7 @@ const MUTATIONS = [
     // v83: re-pointed — _syncApplyRecordDelete was rewritten for the new kinds.
     from: "  recordTombstone(kind, id);\n  const idx = list.indexOf(old);",
     to:   "  recordTombstone(kind, id);\n  if (kind === 'client') state.sites = (state.sites || []).filter(s => s.clientId !== id);\n  const idx = list.indexOf(old);",
-    why:  'decision 4A: a site made on this phone is deleted on the strength of something the other phone never saw (18e)',
+    why:  'decision 4A: a site made on this device is deleted on the strength of something the other phone never saw (18e)',
   },
   {
     name: 'M203 (V82) an orphaned site is never moved to Unassigned',
@@ -1604,7 +1604,7 @@ const MUTATIONS = [
     file: 'sync.js',
     from: "  if (rs.kinds !== kindsTag) { rs.pulledAt = null; rs.kinds = kindsTag; }",
     to:   "  rs.kinds = kindsTag;",
-    why:  'V83 adds instruments; every instrument the other phone sent before this phone upgraded is behind the cursor and never read (18m)',
+    why:  'V83 adds instruments; every instrument the other phone sent before this device upgraded is behind the cursor and never read (18m)',
   },
   {
     name: 'M213 (V82) the comparison matches items by position',
@@ -1653,7 +1653,7 @@ const MUTATIONS = [
     file: 'render-help.js',
     from: "      phone = 'Keep it deleted'; cloud = 'Bring it back';\n    } else if (h.reason === 'fewer-items') {",
     to:   "    } else if (h.reason === 'fewer-items') {",
-    why:  '\"Keep this phone\u2019s copy\" of a job this phone deleted is a riddle, not a choice (18p)',
+    why:  '\"Keep this device\u2019s copy\" of a job this device deleted is a riddle, not a choice (18p)',
   },
   {
     name: 'M220 (V82) an unreadable record offers the cloud answer',
@@ -1748,7 +1748,7 @@ const MUTATIONS = [
     file: 'sync.js',
     from: "      const freeze = () => { _syncFreezePending(st); };",
     to:   "      const freeze = () => {};",
-    why:  'a job only this phone had keeps pointing at a deleted instrument and prints today\u2019s tester (19d)',
+    why:  'a job only this device had keeps pointing at a deleted instrument and prints today\u2019s tester (19d)',
   },
   {
     name: 'M233 (V83) copies owed by a dead run are not written at boot',
@@ -1783,7 +1783,7 @@ const MUTATIONS = [
     file: 'sync.js',
     from: "      if (skip[id]) continue;",
     to:   "      if (false) continue;",
-    why:  'a deferred change is settled on the server in this phone\u2019s favour before it was ever applied (19m2)',
+    why:  'a deferred change is settled on the server in this device\u2019s favour before it was ever applied (19m2)',
   },
   {
     name: 'M238 (V83) the tester in use is decided in read order, not last',
@@ -1807,7 +1807,7 @@ const MUTATIONS = [
     why:  'the bug 19k found during V83: the cloud had not moved, so there was nothing to ask',
   },
   {
-    name: 'M241 (V83) a move made FOR this phone counts as a switch made here',
+    name: 'M241 (V83) a move made FOR this device counts as a switch made here',
     file: 'sync.js',
     from: "    if (agreed !== null && mine !== agreed && findInstrument(agreed)) { hold('both-changed', row.doc); return; }",
     to:   "    if (agreed !== null && mine !== agreed) { hold('both-changed', row.doc); return; }",
@@ -1996,14 +1996,14 @@ const MUTATIONS = [
     why:  'the same, for records (20f2)',
   },
   {
-    name: 'M267 (V83.1) a job the cloud still has as this phone sent it is held when edited since',
+    name: 'M267 (V83.1) a job the cloud still has as this device sent it is held when edited since',
     file: 'sync.js',
     from: "    if (hash === st.sent[id]) { _syncHeldClear(id); return; }\n",
     to:   "",
     why:  'push, keep logging, next run reads the push back: a question with only one side to it, and the job stops syncing until answered. Since V92 needsDoc() also prevents the hold, so without this line the job waits and the cursor stops on every run while logging (17s2)',
   },
   {
-    name: 'M268 (V83.1) a record the cloud still has as this phone sent it is held when edited since',
+    name: 'M268 (V83.1) a record the cloud still has as this device sent it is held when edited since',
     file: 'sync.js',
     // V110: re-anchored to one place in the file (it matched 3 places; the clients/templates block is meant).
     from: "    // and the push sends it. See the same line for jobs.\n    if (hash === rs.sent[id]) { _syncHeldClear(id, kind); return; }\n",
@@ -2083,7 +2083,7 @@ const MUTATIONS = [
     why:  "rule 7: a held entry must never become a store of the cloud document (21f)",
   },
   {
-    name: "M279 (V84) a default cloud copy does not give way to this phone's",
+    name: "M279 (V84) a default cloud copy does not give way to this device's",
     file: "sync.js",
     from: "    if (fresh && _syncIsDefaultReport(row.doc.settings)) { _syncHeldClear(id, kind); return; }\n",
     to:   "",
@@ -2097,7 +2097,7 @@ const MUTATIONS = [
     why:  "a reset to 1 is undone by any higher number anywhere (21i)",
   },
   {
-    name: "M281 (V84) a counter this phone wins is not re-sent",
+    name: "M281 (V84) a counter this device wins is not re-sent",
     file: "sync.js",
     from: "    if (!cloudWins) { delete rs.sent[id]; return; }",
     to:   "    if (!cloudWins) { return; }",
@@ -2343,7 +2343,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "        if (typeof n === 'number' && n > (bucket[type] || 0)) bucket[type] = n;",
     to:   "        if (typeof n === 'number') bucket[type] = n;",
-    why:  "learning from this phone is overwritten by the other's on every sync (23g)",
+    why:  "learning from this device is overwritten by the other's on every sync (23g)",
   },
   {
     name: "M315 (V86) a Smart Quick Pick clear on the other phone is ignored",
@@ -2413,7 +2413,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "  if (sid === SYNC_WORK_ID) {\n    const sqpBefore = !!state.sqpEnabled;",
     to:   "  if (sid === SYNC_WORK_ID) {\n    if (d && doc && doc.theme) state.theme = doc.theme;\n    const sqpBefore = !!state.sqpEnabled;",
-    why:  "the other phone's dark mode switches this phone's theme (1A: per phone) (23i)",
+    why:  "the other phone's dark mode switches this device's theme (1A: per phone) (23i)",
   },
   {
     name: "M325 (V86) the agreed descriptions are lost on reload",
@@ -2731,7 +2731,7 @@ const MUTATIONS = [
   {
     name: "M369 (V88) an old ledger entry deletes a photo that is back on the phone",
     file: "sync.js",
-    from: "      if (meta[id]) continue;                    // on this phone again (restored): live",
+    from: "      if (meta[id]) continue;                    // on this device again (restored): live",
     to:   "",
     why:  "a restored or re-imported photo would be deleted from the cloud (25j)",
   },
@@ -2754,7 +2754,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "      if (st.gone[st.ph.sent[id].s]) { seen.add(id); del.push(id); }",
     to:   "",
-    why:  "4A: deleting a job deletes its photos, on this phone and the other (25h)",
+    why:  "4A: deleting a job deletes its photos, on this device and the other (25h)",
   },
   {
     name: "M373 (V88) the Sync page counts every photo as up",
@@ -2786,14 +2786,14 @@ const MUTATIONS = [
     to:   "          return _syncPhotosHalf(",
     why:  "rule 4 shape: nothing goes up on a run that didn't read first (25d)",
   },  {
-    name: "M377 (V89) rows kept for jobs not on this phone (R17)",
+    name: "M377 (V89) rows kept for jobs not on this device (R17)",
     file: "sync.js",
     from: "    if (!had && !local.has(job)) return;\n",
     to:   "",
     why:  "R17: a phone keeps rows only for jobs it holds (26a)",
   },
   {
-    name: "M378 (V89) a row deleted elsewhere leaves this phone's copy",
+    name: "M378 (V89) a row deleted elsewhere leaves this device's copy",
     file: "sync.js",
     from: "      if (meta[id] && drop.indexOf(id) === -1) drop.push(id);\n",
     to:   "",
@@ -2805,7 +2805,7 @@ const MUTATIONS = [
     // V90: re-anchored — the preview line gained a keepPreview guard.
     from: "      _photoMetaDrop(id);\n      if (!keepPreview) photoThumbForget(id);\n    });\n    return want.length;",
     to:   "      _photoMetaDrop(id);\n      if (!keepPreview) photoThumbForget(id);\n    });\n    _photoNoteGone(want, []);\n    return want.length;",
-    why:  "a remote delete must not be sent back as this phone's own (26f)",
+    why:  "a remote delete must not be sent back as this device's own (26f)",
   },
   {
     name: "M380 (V89) deleting a cloud-only photo does nothing",
@@ -2900,7 +2900,7 @@ const MUTATIONS = [
     why:  "a stored oddity collapses safely (26n)",
   },
   {
-    name: "M393 (V89) the Overview chip counts only this phone's photos",
+    name: "M393 (V89) the Overview chip counts only this device's photos",
     file: "render-review.js",
     from: "            ? ((typeof photoCountForItemAll === 'function') ? photoCountForItemAll(it.id) : photoCountForItem(it.id)) : 0;\n          const photoCloudN",
     to:   "            ? photoCountForItem(it.id) : 0;\n          const photoCloudN",
@@ -2922,7 +2922,7 @@ const MUTATIONS = [
   },  {
     name: "M396 (V90) signed in, the Backup button still says Delete",
     file: "render-settings.js",
-    from: "${icon('trash-2')} ${clears ? 'Clear photos from this phone' : 'Delete all photos'}",
+    from: "${icon('trash-2')} ${clears ? 'Clear photos from this device' : 'Delete all photos'}",
     to:   "${icon('trash-2')} ${clears ? 'Delete all photos' : 'Delete all photos'}",
     why:  "Peter's V90 wording: signed in the button only clears (27b)",
   },
@@ -3012,7 +3012,7 @@ const MUTATIONS = [
     file: "settings-actions.js",
     from: "  const go = sel.filter((e) => !e.local && e.src === 'known' && e.onPhone);",
     to:   "  const go = sel.filter((e) => !e.local);",
-    why:  "4A: a photo with no job on this phone has nowhere to show (27i)",
+    why:  "4A: a photo with no job on this device has nowhere to show (27i)",
   },
   {
     name: "M409 (V90) the job heading ticks only the shown page",
@@ -3064,21 +3064,21 @@ const MUTATIONS = [
     why:  "a found photo is seen by its preview (27c)",
   },
   {
-    name: "M416 (V90) no job on this phone is treated as on it",
+    name: "M416 (V90) no job on this device is treated as on it",
     file: "settings-actions.js",
     from: "        if (sessById.has(r.s)) continue;\n",
     to:   "",
-    why:  "rule 24: a row for a job on this phone is left to the pull, whose entry can be downloaded (27m)",
+    why:  "rule 24: a row for a job on this device is left to the pull, whose entry can be downloaded (27m)",
   },
   {
-    name: "M417 (V90.1) the result line never counts jobs not on this phone",
+    name: "M417 (V90.1) the result line never counts jobs not on this device",
     file: "settings-actions.js",
     from: "    else { totals.awayN++; awayJobs.add(e.s); }\n",
     to:   "",
     why:  "the look must say what it found (27c)",
   },
   {
-    name: "M418 (V90.1) the result line counts this phone's own jobs",
+    name: "M418 (V90.1) the result line counts this device's own jobs",
     file: "settings-actions.js",
     from: "  for (const e of all) {\n    if (e.onPhone) continue;\n    if (e.orphan)",
     to:   "  for (const e of all) {\n    if (e.orphan)",
@@ -3167,10 +3167,10 @@ const MUTATIONS = [
     // V96: re-anchored (mgrNoteReturn now sits between the two lines).
     from: "  if (typeof syncActive === 'function' && syncActive() && typeof jobMgrOpen === 'function') {\n    if (typeof mgrNoteReturn",
     to:   "  if (false) {\n    if (typeof mgrNoteReturn",
-    why:  "7A: signed in, clearing is safe-in-the-cloud from Jobs on this phone (16i)",
+    why:  "7A: signed in, clearing is safe-in-the-cloud from Jobs on this device (16i)",
   },
   {
-    name: "M431 (V91) Remove from this phone offered for a job not safe",
+    name: "M431 (V91) Remove from this device offered for a job not safe",
     file: "session.js",
     from: "  const canRemove = !!(r && r.safe);",
     to:   "  const canRemove = !!r;",
@@ -3466,7 +3466,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "  st.ph.need.push(id);   // rule 24: its photo rows come with it\n",
     to:   "",
-    why:  "rule 24: its photos are never known on this phone (30c, 30g)",
+    why:  "rule 24: its photos are never known on this device (30c, 30g)",
   },
   {
     name: "M474 (V93) a job brought down isn't safe until the next sync",
@@ -3764,17 +3764,17 @@ const MUTATIONS = [
     why:  "opened from its Data row, Back would land on a page the user never visited (33f)",
   },
   {
-    name: "M516 (V96) Jobs on this phone row shown signed out",
+    name: "M516 (V96) Jobs on this device row shown signed out",
     file: "render-settings.js",
     from: "    return typeof syncActive === 'function' && syncActive() && typeof renderJobManager === 'function';",
     to:   "    return true;",
     why:  "a signed-out phone would get a cloud screen it cannot use (33e)",
   },
   {
-    name: "M517 (V96) the hub footer says 'this phone only' while syncing",
+    name: "M517 (V96) the hub footer says 'this device only' while syncing",
     file: "render-settings.js",
-    from: "  return syncing ? `Saved on this ${thisDevice()} and in your cloud account` : 'Saved on this phone only';",
-    to:   "  return 'Saved on this phone only';",
+    from: "  return syncing ? `Saved on this device and in your cloud account` : 'Saved on this device only';",
+    to:   "  return 'Saved on this device only';",
     why:  "wrong for every signed-in customer (33g)",
   },
   {
@@ -3844,7 +3844,7 @@ const MUTATIONS = [
     file: "settings-actions.js",
     from: "!== -1 ? state.view : 'settingsStorage';",
     to:   "!== -1 ? state.view : 'settingsBackup';",
-    why:  "the managers' buttons live on Phone Storage now (34e)",
+    why:  "the managers' buttons live on Device Storage now (34e)",
   },
   {
     name: "M528 (V97) Backup & Restore keeps the photo space block",
@@ -4246,7 +4246,7 @@ const MUTATIONS = [
     file: "session.js",
     from: "  for (const id of goingIds) { delete out[id]; out[id] = job.id; }",
     to:   "",
-    why:  "without movedOut every other phone asks the fewer-items question, and 'keep this phone's' duplicates the items (38c, 38g)",
+    why:  "without movedOut every other phone asks the fewer-items question, and 'keep this device's' duplicates the items (38c, 38g)",
   },
   {
     name: "M585 (V101) the move does not re-check at the moment of moving",
@@ -5162,7 +5162,7 @@ const MUTATIONS = [
     why:  "the empty databases stay behind (43e)",
   },
   {
-    name: "M715 (V106) Reset This Phone is not in the Data group",
+    name: "M715 (V106) Reset This Device is not in the Data group",
     file: "data.js",
     from: "'settingsSetup', 'settingsReset'] },",
     to:   "'settingsSetup'] },",
@@ -5240,7 +5240,7 @@ const MUTATIONS = [
     why:  "moving items, bringing jobs back and Remove from phone all write the sync state while a run holds its own copy, which the run then saves over them (27h2)",
   },
   {
-    name: "M726 (V107) the cloud delete takes a job that is on this phone",
+    name: "M726 (V107) the cloud delete takes a job that is on this device",
     file: "sync.js",
     from: "  const ids = want.filter(id => !local.has(id));\n  res.skipped = want.length - ids.length;",
     to:   "  const ids = want.slice();\n  res.skipped = want.length - ids.length;",
@@ -5265,7 +5265,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "      if (kept.length !== list.length) _syncPrunedSave(kept);\n",
     to:   "",
-    why:  "the V80 trap: the pull skips a cleared job's row for ever, so if another phone brings it back live this phone never sees it (44b)",
+    why:  "the V80 trap: the pull skips a cleared job's row for ever, so if another phone brings it back live this device never sees it (44b)",
   },
   {
     name: "M730 (V107) the job's photos are never put on the delete ledger",
@@ -5275,7 +5275,7 @@ const MUTATIONS = [
     why:  "the job goes but its photos stay in the cloud — rows and files — using the account's storage for ever, with no job to find them by (44a)",
   },
   {
-    name: "M731 (V107) this phone's copies of the photos are not swept",
+    name: "M731 (V107) this device's copies of the photos are not swept",
     file: "sync.js",
     from: "      try { sweep = Promise.resolve(photosDeleteForSessions(Array.from(gone))); } catch (e) { sweep = Promise.reject(e); }",
     to:   "      sweep = Promise.resolve();",
@@ -5300,7 +5300,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "          delete st.sent[id]; delete st.resend[id];\n",
     to:   "          delete st.resend[id];\n",
-    why:  "the next pull meets the deleted row for a job this phone 'sent' and records it gone — the push then treats it as this phone's own delete (44b)",
+    why:  "the next pull meets the deleted row for a job this device 'sent' and records it gone — the push then treats it as this device's own delete (44b)",
   },
   {
     name: "M735 (V107) DELETE is not asked for 5 or more jobs",
@@ -5386,10 +5386,10 @@ const MUTATIONS = [
     why:  "1A: a page that can only fail, offered to everyone (45e)",
   },
   {
-    name: "M747 (V108) a job on this phone can be ticked",
+    name: "M747 (V108) a job on this device can be ticked",
     file: "settings-actions.js",
-    from: "  if (row.onPhone) {\n    showToast('That job is on this phone",
-    to:   "  if (false) {\n    showToast('That job is on this phone",
+    from: "  if (row.onPhone) {\n    showToast('That job is on this device",
+    to:   "  if (false) {\n    showToast('That job is on this device",
     why:  "4A: a phone job offered for a cloud delete (45f)",
   },
   {
@@ -5432,7 +5432,7 @@ const MUTATIONS = [
     file: "settings-actions.js",
     from: "'sessions', 'cloudStorage'];",
     to:   "'sessions'];",
-    why:  "Back from Manage Photos lands on Phone Storage (45i)",
+    why:  "Back from Manage Photos lands on Device Storage (45i)",
   },
   {
     name: "M754 (V108) another account's figures are shown while reading",
@@ -5456,9 +5456,9 @@ const MUTATIONS = [
     why:  "signed out on the view: a page that can only say Try again (45e)",
   },
   {
-    name: "M757 (V108) a job on this phone is drawn as cloud-only",
+    name: "M757 (V108) a job on this device is drawn as cloud-only",
     file: "render-review.js",
-    from: "      ? `<span class=\"cs-where\">on this phone</span>`",
+    from: "      ? `<span class=\"cs-where\">on this device</span>`",
     to:   "      ? `<span class=\"session-cloud\">\\u2601</span>`",
     why:  "3A: the engineer can't tell which big jobs Select can delete (45e)",
   },
@@ -5533,7 +5533,7 @@ const MUTATIONS = [
     why:  "the button draws and only re-reads the list \u2014 the V67 shape; 46b taps the DRAWN button (46a 46b)",
   },
   {
-    name: "M768 (V109) Cloud Storage opened from the Jobs screen goes back to Phone Storage",
+    name: "M768 (V109) Cloud Storage opened from the Jobs screen goes back to Device Storage",
     file: "settings-actions.js",
     from: "  _cloudStoreReset(_MGR_RETURN_VIEWS.indexOf(state.view) !== -1 && state.view !== 'cloudStorage' ? state.view : 'settingsStorage', org);",   // V166: re-aimed (+ org).
     to:   "  _cloudStoreReset(_MGR_RETURN_VIEWS.indexOf(state.view) !== -1 && state.view !== 'cloudStorage' && state.view !== 'sessions' ? state.view : 'settingsStorage', org);",
@@ -5665,14 +5665,14 @@ const MUTATIONS = [
     file: "sync.js",
     from: ".select(_SYNC_JOB_LIST_COLS)\n      .eq('user_id', uid)   // V111: this account's jobs only \u2014 never the rules alone\n",
     to:   ".select(_SYNC_JOB_LIST_COLS)\n",
-    why:  "under V112's business rules an Owner reads every member's jobs: a teammate's delete of a job with your job's id would remove yours from this phone (48a 48b)",
+    why:  "under V112's business rules an Owner reads every member's jobs: a teammate's delete of a job with your job's id would remove yours from this device (48a 48b)",
   },
   {
     name: "M787 (V111) the records pull leaves its owner to the rules",
     file: "sync.js",
     from: "      .eq('user_id', uid)   // V111: this account's records only\n",
     to:   "",
-    why:  "a teammate's later edit of a client with your client's id would replace yours on this phone (48a 48c 48e)",
+    why:  "a teammate's later edit of a client with your client's id would replace yours on this device (48a 48c 48e)",
   },
   {
     name: "M788 (V111) Use the cloud copy (job) reads by id alone",
@@ -5707,7 +5707,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "      .eq('user_id', uid)   // V111: this account's photo rows only\n",
     to:   "",
-    why:  "the photo pager would take a teammate's rows as this phone's (48a 48d)",
+    why:  "the photo pager would take a teammate's rows as this device's (48a 48d)",
   },
   {
     name: "M793 (V111) a jobs upsert stops landing on (user_id, id)",
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Certificate looks.</strong>",   // V204: re-aimed.
+    from: "<li><strong>Tidied up.</strong>",   // V205: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -6979,7 +6979,7 @@ const MUTATIONS = [
     why:  "3A: an unreported sheet has no opener to go back to, and its title never takes focus (61d 61g)",
   },
   {
-    name: "M980 (V123) Reset this phone's sheet does not report opening",
+    name: "M980 (V123) Reset this device's sheet does not report opening",
     file: "reset.js",
     from: "  if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);   // V123 (3A)\n",
     to:   "",
@@ -7455,11 +7455,11 @@ const MUTATIONS = [
     why:  "2A: unticking does nothing (63d)",
   },
   {
-    name: "M1049 (V125) the sheet no longer says this phone only",
+    name: "M1049 (V125) the sheet no longer says this device only",
     file: "exportall.js",
-    from: "<strong>From this phone only.</strong> One zip file",
+    from: "<strong>From this device only.</strong> One zip file",
     to:   "One zip file",
-    why:  "4A: Peter: make it clear it's just this phone (63d)",
+    why:  "4A: Peter: make it clear it's just this device (63d)",
   },
   {
     name: "M1050 (V125) the cloud line shows when signed out",
@@ -8054,7 +8054,7 @@ const MUTATIONS = [
     file: "sync.js",
     from: "      if (due[k] && mm.gone[k]) out[k] = mm.gone[k].filter(id => !mm.sent[k].has(String(id)));",
     to:   "      if (due[k] && mm.gone[k]) out[k] = mm.gone[k];",
-    why:  "“keep this phone's copy” sends it back, then the next run removes it on the older answer (66c)",
+    why:  "“keep this device's copy” sends it back, then the next run removes it on the older answer (66c)",
   },
   {
     name: "M1136 (V128) uploaded jobs are not noted for the remembered answer",
@@ -8375,7 +8375,7 @@ const MUTATIONS = [
     file: "settings-actions.js",
     from: "const _MGR_RETURN_VIEWS = ['settingsStorage', 'settingsCategory',",
     to:   "const _MGR_RETURN_VIEWS = ['settingsStorage', 'settingsBackup', 'settingsCategory',",
-    why:  "3A: the Backup page opens none of the managers; Back from one opened there goes to Phone Storage (68b)",
+    why:  "3A: the Backup page opens none of the managers; Back from one opened there goes to Device Storage (68b)",
   },
   {
     name: "M1184 (V130) the Photos sheet scrolls its shell again",
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V204';",   // V204: re-aimed.
+    from: "const WELCOME_VERSION = 'V205';",   // V205: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "until you change them.</li>",   // V204: re-aimed.
+    from: "a button for your certificate settings.</li>",   // V205: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (150h)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Certificate looks, and a preview. Choose how",   // V204: re-aimed.
+    from: "Tidied up. The Certificates page has a button",   // V205: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "It is kept for 7 years and nobody can change it",   // V204: re-aimed.
+    from: "Shared testers. A business can keep one list",   // V205: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Shared testers. A business can keep one list",   // V204: re-aimed.
+    from: "Certificate looks, and a preview. Choose how",   // V205: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,13 +9060,13 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v204';",   // V204: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v205';",   // V205: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
-    name: "M1278 (V135) a Settings tutorial starts from this phone's data, not a new phone",
+    name: "M1278 (V135) a Settings tutorial starts from this device's data, not a new phone",
     file: "tour.js",
     // V136: the line gained the cloud tutorials' state — re-aimed.
     from: ": ((def && def.settings) ? _tutSettingsState(def) : _tutNewState());",
@@ -9216,7 +9216,7 @@ const MUTATIONS = [
     file: "tour.js",
     from: "    const stubs = _tutStubs();\n    if (stubs) {",
     to:   "    const stubs = _tutStubs();\n    if (false) {",
-    why:  "the practice would show this phone's own sync records — its held jobs, its counts (75b 75c)",
+    why:  "the practice would show this device's own sync records — its held jobs, its counts (75b 75c)",
   },
   {
     name: "M1299 (V136) the real functions aren't put back after a draw",
@@ -9233,21 +9233,21 @@ const MUTATIONS = [
     why:  "the practice job and the Settings tutorials would see a pretend account (75c)",
   },
   {
-    name: "M1301 (V136) the Sync page counts from this phone's own sync records",
+    name: "M1301 (V136) the Sync page counts from this device's own sync records",
     file: "tour.js",
     from: "  syncStatusSummary: () => _tutSyncSummary(),\n",
     to:   "",
     why:  "Push now would never show the practice up to date (75d)",
   },
   {
-    name: "M1302 (V136) the practice shows this phone's held jobs",
+    name: "M1302 (V136) the practice shows this device's held jobs",
     file: "tour.js",
     from: "  syncHeldList: () => ((_tut && _tut.held) || []).slice(),\n",
     to:   "",
     why:  "a real job's question on a practice screen (75b 75c)",
   },
   {
-    name: "M1303 (V136) the practice's job cards read this phone's sync records",
+    name: "M1303 (V136) the practice's job cards read this device's sync records",
     file: "tour.js",
     from: "  syncJobsSafety: () => _tutSafety(),\n",
     to:   "",
@@ -9275,7 +9275,7 @@ const MUTATIONS = [
     why:  "2A: a second heading on the Tutorials page (75e)",
   },
   {
-    name: "M1307 (V136) Bring onto this phone stays on the cloud tab",
+    name: "M1307 (V136) Bring onto this device stays on the cloud tab",
     file: "tour.js",
     from: "  Object.assign(cj, { selecting: false, selected: {}, q: '' });\n  st.jobsTab = 'phone';\n",
     to:   "  Object.assign(cj, { selecting: false, selected: {}, q: '' });\n",
@@ -9324,11 +9324,11 @@ const MUTATIONS = [
     why:  "6A: it ends on one held job (75d)",
   },
   {
-    name: "M1314 (V136) the practice carries this phone's jobs",
+    name: "M1314 (V136) the practice carries this device's jobs",
     file: "tour.js",
     from: "  st.sessions = _tutPhoneJobs();\n",
     to:   "  st.sessions = (state.sessions || []).slice();\n",
-    why:  "4A: the sample jobs, never this phone's (75b)",
+    why:  "4A: the sample jobs, never this device's (75b)",
   },
   {
     name: "M1315 (V136) Next on the history sheet leaves it open",
@@ -10420,14 +10420,14 @@ const MUTATIONS = [
     file: "sync.js",
     from: "  return !!uid && uid === _syncPlanRefusedUid;",
     to:   "  return !!_syncPlanRefusedUid;",
-    why:  "another login on this phone is not paused (82c)",
+    why:  "another login on this device is not paused (82c)",
   },
   {
     name: "M1469 (V143) any row-level refusal counts as the plan",
     file: "sync.js",
     from: "    try { return typeof planLocked === 'function' && planLocked(); } catch (e) { return false; }",
     to:   "    try { return true; } catch (e) { return false; }",
-    why:  "a bare refusal is the plan only when this phone knows it is locked (82c)",
+    why:  "a bare refusal is the plan only when this device knows it is locked (82c)",
   },
   {
     name: "M1470 (V143) the word is looked for in the message only",
@@ -10954,7 +10954,7 @@ const MUTATIONS = [
     file: "reset.js",
     from: "  'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY',",
     to:   "  'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY',",
-    why:  "5A: this phone's own preferences stay — they don't sync, so they'd be lost for good (84e)",
+    why:  "5A: this device's own preferences stay — they don't sync, so they'd be lost for good (84e)",
   },
   {
     name: "M1545 (V145) the handover doesn't make the new account the owner",
@@ -11095,21 +11095,21 @@ const MUTATIONS = [
     file: "settings-actions.js",
     from: "  photoMgrLoadThumbs();\n  _pmNameJobs();   // V146 (1A)\n}",
     to:   "  photoMgrLoadThumbs();\n}",
-    why:  "1A: the headings stay \"A job not on this phone\" (85a)",
+    why:  "1A: the headings stay \"A job not on this device\" (85a)",
   },
   {
-    name: "M1565 (V146) the names read asks about jobs on this phone too",
+    name: "M1565 (V146) the names read asks about jobs on this device too",
     file: "settings-actions.js",
     from: "  for (const id of Object.keys(known)) { const s = String((known[id] || {}).s || ''); if (s && !onPhone.has(s)) ids.add(s); }",
     to:   "  for (const id of Object.keys(known)) { const s = String((known[id] || {}).s || ''); if (s) ids.add(s); }",
-    why:  "1A: only jobs NOT on this phone are asked about \u2014 the phone names its own (85a)",
+    why:  "1A: only jobs NOT on this device are asked about \u2014 the phone names its own (85a)",
   },
   {
     name: "M1566 (V146) the headings ignore the names read",
     file: "settings-actions.js",
     from: "  const j = from(cl) || from(nm);",
     to:   "  const j = from(cl);",
-    why:  "1A: the names come back and the heading still says \"A job not on this phone\" (85a)",
+    why:  "1A: the names come back and the heading still says \"A job not on this device\" (85a)",
   },
   {
     name: "M1567 (V146) a job deleted in the cloud keeps a heading",
@@ -11121,7 +11121,7 @@ const MUTATIONS = [
   {
     name: "M1568 (V146) leaving the manager keeps the names",
     file: "settings-actions.js",
-    from: "    names: null,   // V146 (1A): the names of jobs not on this phone (_pmNameJobs)\n",
+    from: "    names: null,   // V146 (1A): the names of jobs not on this device (_pmNameJobs)\n",
     to:   "    names: old.names || null,\n",
     why:  "1A: nothing read is kept after the manager closes (85a)",
   },
@@ -11129,7 +11129,7 @@ const MUTATIONS = [
     name: "M1569 (V146) an unnamed heading doesn't say why",
     file: "render-review.js",
     from: "(pm.names && pm.names.loading ? 'finding its name\\u2026' : 'its name shows when you\\u2019re connected')",
-    to:   "'not on this phone'",
+    to:   "'not on this device'",
     why:  "1A: with no signal the heading says its name comes when connected (85a)",
   },
   {
@@ -12842,7 +12842,7 @@ const MUTATIONS = [
     why:  "3A: the cloud tab, the archive, a compare, a held answer (93d)",
   },
   {
-    name: "M1813 (V154) a bad job on this phone is sent",
+    name: "M1813 (V154) a bad job on this device is sent",
     file: "sync.js",
     from: " && jobIdsSafe(s)\n    && !(left && left.has(String(s.id)))\n    // V185",   // V163, V185: re-anchored
     to:   "\n    && !(left && left.has(String(s.id)))\n    // V185",
@@ -13452,11 +13452,11 @@ const MUTATIONS = [
     why:  "4A: told once on the Jobs list (96a 96d)",
   },
   {
-    name: "M1900 (V157) the asker is told about a request this phone never saw waiting",
+    name: "M1900 (V157) the asker is told about a request this device never saw waiting",
     file: "business.js",
     from: "tell: !!(decided && before && (",
     to:   "tell: !!(decided && (!before || ",
-    why:  "4A: only a request this phone knew as waiting (96a)",
+    why:  "4A: only a request this device knew as waiting (96a)",
   },
   {
     name: "M1901 (V157) another account's waiting request counts",
@@ -13848,7 +13848,7 @@ const MUTATIONS = [
     file: "cloud.js",
     from: "  _cloudForgetLogin();\n  _cloudSet(_cloudSignedOutPatch(CLOUD_SIGNED_OUT_ELSEWHERE_WORDS));",
     to:   "  _cloudSet(_cloudSignedOutPatch(CLOUD_SIGNED_OUT_ELSEWHERE_WORDS));",
-    why:  "1A: the login gone from this phone (100a)",
+    why:  "1A: the login gone from this device (100a)",
   },
   {
     name: "M1956 (V161) repaints over typing",
@@ -13881,8 +13881,8 @@ const MUTATIONS = [
   {
     name: "M1960 (V161) the words drop \"your jobs are safe\"",
     file: "cloud.js",
-    from: "const CLOUD_SIGNED_OUT_ELSEWHERE_WORDS = 'This phone was signed out from another device. Your jobs are safe here \\u2014 sign in again to send them.';",
-    to:   "const CLOUD_SIGNED_OUT_ELSEWHERE_WORDS = 'This phone was signed out from another device.';",
+    from: "const CLOUD_SIGNED_OUT_ELSEWHERE_WORDS = 'This device was signed out from another device. Your jobs are safe here \\u2014 sign in again to send them.';",
+    to:   "const CLOUD_SIGNED_OUT_ELSEWHERE_WORDS = 'This device was signed out from another device.';",
     why:  "1A: the words say the jobs are held (100a)",
   },
   {
@@ -14283,11 +14283,11 @@ const MUTATIONS = [
     why:  "a page edge is a person AND an id — the list repeats or skips jobs (103c)",
   },
   {
-    name: "M2020 (V164) a job on this phone isn't marked",
+    name: "M2020 (V164) a job on this device isn't marked",
     file: "settings-actions.js",
     from: "    const onPhone = (scope === 'mine' || j.user === me) && local.has(String(j.id));",
     to:   "    const onPhone = false;",
-    why:  "2A: every job listed, those on this phone marked (103b)",
+    why:  "2A: every job listed, those on this device marked (103b)",
   },
   {
     name: "M2021 (V164) an Engineer is offered the business",
@@ -14318,7 +14318,7 @@ const MUTATIONS = [
     why:  "1A: a role change or removal falls back to Your jobs at once (103a)",
   },
   {
-    name: "M2025 (V164) a teammate's job can be brought onto this phone",
+    name: "M2025 (V164) a teammate's job can be brought onto this device",
     file: "settings-actions.js",
     from: "  if (!look || !look.row || !look.row.mine) return;   // your own jobs only",
     to:   "  if (!look || !look.row) return;   // your own jobs only",
@@ -14332,11 +14332,11 @@ const MUTATIONS = [
     why:  "2A: the look checks the row is still in that business (103d)",
   },
   {
-    name: "M2027 (V164) a job on this phone can be ticked for a cloud delete",
+    name: "M2027 (V164) a job on this device can be ticked for a cloud delete",
     file: "settings-actions.js",
     from: "    if (!row || row.onPhone) {",
     to:   "    if (!row) {",
-    why:  "2A: a job on this phone is deleted from the phone tab, never ticked here (103b)",
+    why:  "2A: a job on this device is deleted from the phone tab, never ticked here (103b)",
   },
   {
     name: "M2028 (V164) Select with nothing cloud-only",
@@ -14409,11 +14409,11 @@ const MUTATIONS = [
     why:  "rule 45: a one-job read names the job's own person (103d)",
   },
   {
-    name: "M2038 (V164) no Bring onto this phone for your own job",
+    name: "M2038 (V164) no Bring onto this device for your own job",
     file: "render-review.js",
     from: "  if (r.mine) {\n    action = r.onPhone",
     to:   "  if (false) {\n    action = r.onPhone",
-    why:  "2A: Bring onto this phone is in the sheet for your own jobs (103d)",
+    why:  "2A: Bring onto this device is in the sheet for your own jobs (103d)",
   },
   {
     name: "M2039 (V164) no signal isn't said on the look",
@@ -14477,7 +14477,7 @@ const MUTATIONS = [
     why:  "one account's businesses never colour another's (104a)",
   },
   {
-    name: "M2047 (V165) the delete review names a job now on this phone",
+    name: "M2047 (V165) the delete review names a job now on this device",
     file: "settings-actions.js",
     from: "    if (m && j && j.onPhone) continue;\n",
     to:   "",
@@ -14911,11 +14911,11 @@ const MUTATIONS = [
     why:  "Your jobs rows carry no business; the cloud's answer names it (107a)",
   },
   {
-    name: "M2109 (V167.1) your own job on this phone waits for a sync",
+    name: "M2109 (V167.1) your own job on this device waits for a sync",
     file: "settings-actions.js",
     from: "        try { syncPushSoon(0, { pull: true }); } catch (e) { /* the next sync takes it */ }",
     to:   "",
-    why:  "3A: this phone takes it — a sync is started (107b)",
+    why:  "3A: this device takes it — a sync is started (107b)",
   },
   {
     name: "M2110 (V167.1) a V167 cloud's own refusal isn't explained",
@@ -15905,11 +15905,11 @@ const MUTATIONS = [
     why:  "cloudLookCert does nothing on an open job (112a)",
   },
   {
-    name: "M2250 (V171) your own job on this phone made from the cloud",
+    name: "M2250 (V171) your own job on this device made from the cloud",
     file: "settings-actions.js",
     from: "  if (local && typeof produceReport === 'function') return produceReport(local.id)",
     to:   "  if (false && local) return produceReport(local.id)",
-    why:  "your own job on this phone: its copy (112a)",
+    why:  "your own job on this device: its copy (112a)",
   },
   {
     name: "M2251 (V171) the sheet's cert button not wired",
@@ -15919,11 +15919,11 @@ const MUTATIONS = [
     why:  "the sheet's listener reaches it (112a)",
   },
   {
-    name: "M2252 (V171) the tester from this phone, not the job",
+    name: "M2252 (V171) the tester from this device, not the job",
     file: "report.js",
     from: "  session.tester = JSON.parse(JSON.stringify(tester));\n",
     to:   "  delete session.tester; session.locked = false;\n",
-    why:  "the tester as locked, never this phone's (112b)",
+    why:  "the tester as locked, never this device's (112b)",
   },
   {
     name: "M2253 (V171) the number not written onto the job",
@@ -15954,7 +15954,7 @@ const MUTATIONS = [
     why:  "8A: a business of one, the phone's counter (112b)",
   },
   {
-    name: "M2257 (V171) the cloud copy kept on this phone",
+    name: "M2257 (V171) the cloud copy kept on this device",
     file: "report.js",
     from: "  let session;\n  try { session = JSON.parse(JSON.stringify(doc)); } catch (e) { session = null; }",
     to:   "  let session;\n  try { session = JSON.parse(JSON.stringify(doc)); state.sessions.push(session); save(); } catch (e) { session = null; }",
@@ -16007,7 +16007,7 @@ const MUTATIONS = [
     file: "report.js",
     from: "  if (mode.kind !== 'cloud' && mode.kind !== 'solo') {\n    openInfoSheet({ title: 'Business not found'",
     to:   "  if (false) {\n    openInfoSheet({ title: 'Business not found'",
-    why:  "the business not on this phone (112c)",
+    why:  "the business not on this device (112c)",
   },
   {
     name: "M2265 (V171) made not sent as made",
@@ -16045,7 +16045,7 @@ const MUTATIONS = [
     why:  "escaped (112d)",
   },
   {
-    name: "M2270 (V171) a cloud job's photos from this phone's store",
+    name: "M2270 (V171) a cloud job's photos from this device's store",
     file: "report.js",
     from: "  const fromCloud = !!(_reportCloud && _reportCloud.id === session.id);\n",
     to:   "  const fromCloud = false;\n",
@@ -16059,11 +16059,11 @@ const MUTATIONS = [
     why:  "full size first (112d)",
   },
   {
-    name: "M2272 (V171) a cloud job's readings follow this phone's switch",
+    name: "M2272 (V171) a cloud job's readings follow this device's switch",
     file: "report.js",
     from: "(jobReadingsOn(session) || !!(_reportCloud && _reportCloud.id === session.id))",   // V179: re-aimed.
     to:   "jobReadingsOn(session)",
-    why:  "readings whatever this phone's switch (112d)",
+    why:  "readings whatever this device's switch (112d)",
   },
   {
     name: "M2273 (V171) the preview keeps the cloud job",
@@ -16073,7 +16073,7 @@ const MUTATIONS = [
     why:  "dropped on close (112d)",
   },
   {
-    name: "M2274 (V171) Download made on this phone",
+    name: "M2274 (V171) Download made on this device",
     file: "report.js",
     from: "      if (cloudJob) { _reportCloudMade(cloudJob, session); return; }",
     to:   "      if (false) { _reportCloudMade(cloudJob, session); return; }",
@@ -16377,7 +16377,7 @@ const MUTATIONS = [
     why:  "V172 — 44e",
   },
   {
-    name: "M2317 (V172) this phone's copies of the photos never swept",
+    name: "M2317 (V172) this device's copies of the photos never swept",
     file: "sync.js",
     from: "    if (gone.size && typeof photosDeleteForSessions === 'function') {\n      try { sweep = Promise.resolve(photosDeleteForSessions(Array.from(gone)));",
     to:   "    if (false) {\n      try { sweep = Promise.resolve(photosDeleteForSessions(Array.from(gone)));",
@@ -16441,10 +16441,10 @@ const MUTATIONS = [
     why:  "V172 — 2C / V173: the Owner only, for now (114d)",
   },
   {
-    name: "M2326 (V172) a job on this phone deleted from the look",
+    name: "M2326 (V172) a job on this device deleted from the look",
     file: "settings-actions.js",
-    from: "    if (look.row.onPhone) return { show: true, can: false, own: true, why: thisDevice() === 'phone' ? 'It’s on this phone — delete it from the phone tab.' : `It’s on this ${thisDevice()} — delete it from My Testing.` };",
-    to:   "    if (look.row.onPhone) return { show: true, can: true, own: true, why: '' };",
+    from: "why: 'It’s on this device — delete it from your Testing list.' };",   // V205: re-aimed
+    to:   "why: 'It’s on this device.', can: true };",
     why:  "V172 — 114d",
   },
   {
@@ -17020,7 +17020,7 @@ const MUTATIONS = [
     file: "render-core.js",
     from: "  if (!queryTrimmed) {\n    try { driftGroup =",
     to:   "  if (true) {\n    try { driftGroup =",
-    why:  "V174 \u2014 the search is this phone's (116f)",
+    why:  "V174 \u2014 the search is this device's (116f)",
   },
   {
     name: "M2410 (V174) all drifted says No jobs yet",
@@ -17086,14 +17086,14 @@ const MUTATIONS = [
     why:  "V174 \u2014 7A (116h)",
   },
   {
-    name: "M2419 (V174) Phone Storage keeps the job age while drifting",
+    name: "M2419 (V174) Device Storage keeps the job age while drifting",
     file: "render-settings.js",
     from: "  const drifting = !!(tidyM && tidyM.drift);",
     to:   "  const drifting = false;",
     why:  "V174 \u2014 7A (116a)",
   },
   {
-    name: "M2420 (V174) Phone Storage has no switch",
+    name: "M2420 (V174) Device Storage has no switch",
     file: "render-settings.js",
     from: "      ${cloudOn && typeof driftSectionHTML === 'function' ? driftSectionHTML() : ''}",
     to:   "      ${''}",
@@ -17114,11 +17114,11 @@ const MUTATIONS = [
     why:  "V174 \u2014 the switch is a setting (116i)",
   },
   {
-    name: "M2423 (V174) a handover loses this phone's switch",
+    name: "M2423 (V174) a handover loses this device's switch",
     file: "reset.js",
     from: "  'PHOTO_AGE_KEY', 'DRIFT_ON_KEY', 'SNAPSHOTS_KEY',",
     to:   "  'PHOTO_AGE_KEY', 'SNAPSHOTS_KEY',",
-    why:  "V174 \u2014 this phone's own preference (116i)",
+    why:  "V174 \u2014 this device's own preference (116i)",
   },
   {
     name: "M2424 (V174) a junk count reads as a number",
@@ -17173,8 +17173,8 @@ const MUTATIONS = [
   {
     name: "M2431 (V175) the export badge leaves the tag line",
     file: "render-core.js",
-    from: "[bizTag, lockTag, exportBadge].filter(Boolean)",
-    to:   "[bizTag, lockTag].filter(Boolean)",
+    from: "s.certNo && xStatus === 'certificate' ? '' : exportBadge].filter(Boolean)",   // V205: re-aimed
+    to:   "''].filter(Boolean)",
     why:  "V175 \u2014 R86 1B: the export status is one of the tags (117b)",
   },
   {
@@ -18547,7 +18547,7 @@ const MUTATIONS = [
     why:  "V178 — R88 (122c)",
   },
   {
-    name: "M2628 (V178) a spelling the business fixed stays on this phone",
+    name: "M2628 (V178) a spelling the business fixed stays on this device",
     file: "words.js",
     from: ".filter(r => !off.has(r[0]) && !have.has(r[0]));",
     to:   ".filter(r => !have.has(r[0]));",
@@ -19467,7 +19467,7 @@ const MUTATIONS = [
     why:  "8C (124b)",
   },
   {
-    name: "M2759 (V180) a job made before this phone heard goes to their own",
+    name: "M2759 (V180) a job made before this device heard goes to their own",
     file: "business.js",
     from: "  return (list.length === 1 && !list[0].def && businessAside()) ? list[0].id : '';",
     to:   "  return '';",
@@ -20239,7 +20239,7 @@ const MUTATIONS = [
     why:  "V182 — R91 (126d)",
   },
   {
-    name: "M2871 (V182) an unsigned job prints this phone's",
+    name: "M2871 (V182) an unsigned job prints this device's",
     file: "sign.js",
     from: "  if (sess.locked) return signatureOfJob(sess) || theirs;",
     to:   "  if (sess.locked) return signatureOfJob(sess) || safePicture(state.mySignature) || theirs;",
@@ -21501,14 +21501,14 @@ const MUTATIONS = [
     why:  "V184 — R93 (129c)",
   },
   {
-    name: "M3050 (V184) this phone’s own copy is ignored",
+    name: "M3050 (V184) this device’s own copy is ignored",
     file: "certs.js",
     from: "Object.assign({}, j, here || {}, {",
     to:   "Object.assign({}, j, {",
     why:  "V184 — R93 (129c)",
   },
   {
-    name: "M3051 (V184) a job this phone has is listed twice",
+    name: "M3051 (V184) a job this device has is listed twice",
     file: "certs.js",
     from: "if (here) local.delete(String(j.id));",
     to:   "",
@@ -21690,7 +21690,7 @@ const MUTATIONS = [
     why:  "V184 — R93 (129f)",
   },
   {
-    name: "M3077 (V184) one on this phone is read from the cloud",
+    name: "M3077 (V184) one on this device is read from the cloud",
     file: "certs.js",
     from: "  if (c.job.onPhone) { me.over(); return produceReport(c.job.id).then(() => true, () => false); }\n",
     to:   "",
@@ -22496,7 +22496,7 @@ const MUTATIONS = [
     why:  "V186 — R95 (131b)",
   },
   {
-    name: "M3192 (V186) given to myself among several: not read onto this phone",
+    name: "M3192 (V186) given to myself among several: not read onto this device",
     file: "assign.js",
     from: "  if (got.some(j => j.u === mine)) _bizClient()",
     to:   "  if (false) _bizClient()",
@@ -22756,7 +22756,7 @@ const MUTATIONS = [
     why:  "V187 — R96 (132c)",
   },
   {
-    name: "M3229 (V187) a teammate's job can be brought onto this phone",   // (was: photos — the row's photo count is 0, so the pure guard there is a second one)
+    name: "M3229 (V187) a teammate's job can be brought onto this device",   // (was: photos — the row's photo count is 0, so the pure guard there is a second one)
     file: "also.js",
     from: "client: parts.site ? parts.client : '', date: r.date, mine: false, onPhone: false, photos: 0,",
     to:   "client: parts.site ? parts.client : '', date: r.date, mine: true, onPhone: false, photos: 0,",
@@ -24139,7 +24139,7 @@ const MUTATIONS = [
     why:  "V191 — R100 (136e)",
   },
   {
-    name: "M3426 (V191) a business's site changed on this phone only",
+    name: "M3426 (V191) a business's site changed on this device only",
     file: "retests.js",
     from: "  if (!t.shared) {\n    withPlaceDetails",
     to:   "  if (true) {\n    withPlaceDetails",
@@ -24869,7 +24869,7 @@ const MUTATIONS = [
     why:  "V193 — R101 (138d)",
   },
   {
-    name: "M3531 (V193) the Office lands on On this phone",
+    name: "M3531 (V193) the Office lands on On this device",
     file: "office.js",
     from: "  if (lv && state.view === 'sessions' && officeOnly()) state.jobsTab = 'cloud';\n",
     to:   "",
@@ -25801,17 +25801,11 @@ const MUTATIONS = [
     to:   "",
     why:  "V195 — R101 (140c)",
   },
-  {
-    name: "M3672 (V195) a computer is called a phone",
-    file: "utils.js",
-    from: "? officeDevice() : 'phone'; }",
-    to:   "? 'phone' : 'phone'; }",
-    why:  "V195 — R101 (140g)",
-  },
+  // M3672 retired V205: one word, device, for all of them (152b).
   {
     name: "M3673 (V195) a job in a pop-up says phone",
     file: "render-review.js",
-    from: "${icon('download')} Bring onto this ${thisDevice()}</button>`;",
+    from: "${icon('download')} Bring onto this device</button>`;",
     to:   "${icon('download')} Bring onto this phone</button>`;",
     why:  "V195 — R101 (140g)",
   },
@@ -26353,7 +26347,7 @@ const MUTATIONS = [
   {
     name: "M3750 (V197) storage full isn't said",
     file: "business.js",
-    from: "showToast('The colour couldn’t be saved. This phone’s storage is full.')",
+    from: "showToast('The colour couldn’t be saved. This device’s storage is full.')",
     to:   "void 0",
     why:  "V197 — R103 (143b)",
   },
@@ -26388,8 +26382,8 @@ const MUTATIONS = [
   {
     name: "M3755 (V197) the Jobs list doesn't say",
     file: "render-core.js",
-    from: "[bizTag, lockTag, exportBadge]",
-    to:   "[lockTag, exportBadge]",
+    from: "const tags = [bizTag, lockTag,",   // V205: re-aimed
+    to:   "const tags = [lockTag,",
     why:  "V197 — R103 (143c)",
   },
   {
@@ -26856,7 +26850,7 @@ const MUTATIONS = [
     why:  "V198 — R104 (144d)",
   },
   {
-    name: "M3822 (V198) Back goes to this phone's jobs",
+    name: "M3822 (V198) Back goes to this device's jobs",
     file: "people.js",
     from: "  state.jobsTab = 'cloud';\n  setView('sessions');\n}\n\n// ---- reading",
     to:   "  setView('sessions');\n}\n\n// ---- reading",
@@ -27524,7 +27518,7 @@ const MUTATIONS = [
     name: "M3917 (V199) the first tab not renamed",
     file: "settings-actions.js",
     from: "phone: 'Testing'",
-    to:   "phone: 'On this phone'",
+    to:   "phone: 'On this device'",
     why:  "R105 (145a)",
   },
   {
@@ -28880,6 +28874,203 @@ const MUTATIONS = [
     from: "  style: 'Look', ",
     to:   "  ",
     why:  "R110 (151a)",
+  },
+  // ---- V205 (R111): the polish list. Group 152 + M4111 on. ----
+  {
+    name: "M4111 (V205) the settings offered to a Team leader",
+    file: "certs.js",
+    from: "  return officeCertMine(wide ?",
+    to:   "  return true || officeCertMine(wide ?",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4112 (V205) throws without office.js",
+    file: "certs.js",
+    from: "  if (typeof officeCertMine !== 'function' || ",
+    to:   "  if (",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4113 (V205) the main business's settings under another's name",
+    file: "certs.js",
+    from: "(wide ? officeOrg() : scope",
+    to:   "(false ? officeOrg() : scope",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4114 (V205) a stray tap opens them",
+    file: "certs.js",
+    from: "  if (!certsSettingsMay()) return;\n",
+    to:   "",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4115 (V205) a sole trader's have no home",
+    file: "certs.js",
+    from: "_officeState().cert = officeWide() && officeMay('rules');",
+    to:   "_officeState().cert = officeWide();",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4116 (V205) a computer's button isn't there",
+    file: "certs.js",
+    from: "officeHeadHTML('Certificates', '', certsSettingsMay() ?",
+    to:   "officeHeadHTML('Certificates', '', false ?",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4117 (V205) a phone has no cog",
+    file: "certs.js",
+    from: "      ${certsSettingsMay() ? `<button class=\"icon-btn\"",
+    to:   "      ${false ? `<button class=\"icon-btn\"",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4118 (V205) Back doesn't return to Certificates",
+    file: "settings-actions.js",
+    from: "  if (state.certsReturn && REPORT_SETTINGS_VIEWS",
+    to:   "  if (false && REPORT_SETTINGS_VIEWS",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4119 (V205) the way back outlives the page",
+    file: "session.js",
+    from: "  if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) state.certsReturn = false;   // V205\n",
+    to:   "",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4120 (V205) the way back isn't shown",
+    file: "office.js",
+    from: "    state.certsReturn ? {",
+    to:   "    false ? {",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4121 (V205) the way back isn't remembered",
+    file: "certs.js",
+    from: "  state.certsReturn = true;\n",
+    to:   "",
+    why:  "R111 (152a)",
+  },
+  {
+    name: "M4122 (V205) a page says phone again",
+    file: "render-settings.js",
+    from: "renderSettingsSubHeader('Device Storage')",
+    to:   "renderSettingsSubHeader('This phone')",
+    why:  "R111 (152b)",
+  },
+  {
+    name: "M4123 (V205) searching for phone finds nothing",
+    file: "data.js",
+    from: "aliases: 'phone storage space full",
+    to:   "aliases: 'storage space full",
+    why:  "R111 (152b)",
+  },
+  {
+    name: "M4124 (V205) Sort is cut off",
+    file: "render-core.js",
+    from: ">Newest</option>",
+    to:   ">Date (newest)</option>",
+    why:  "R111 (152c)",
+  },
+  {
+    name: "M4125 (V205) a certificate said twice",
+    file: "render-core.js",
+    from: "s.certNo && xStatus === 'certificate' ? ''",
+    to:   "false ? ''",
+    why:  "R111 (152c)",
+  },
+  {
+    name: "M4126 (V205) no sign of one without a number",
+    file: "render-core.js",
+    from: "s.certNo && xStatus === 'certificate'",
+    to:   "xStatus === 'certificate'",
+    why:  "R111 (152c)",
+  },
+  {
+    name: "M4127 (V205) a number hides the other badges",
+    file: "render-core.js",
+    from: "s.certNo && xStatus === 'certificate'",
+    to:   "s.certNo",
+    why:  "R111 (152c)",
+  },
+  {
+    name: "M4128 (V205) Readings' row is bare",
+    file: "render-settings.js",
+    from: "    case 'settingsReadings': return state",
+    to:   "    case 'settingsReadingz': return state",
+    why:  "R111 (152d)",
+  },
+  {
+    name: "M4129 (V205) the scanner's row says on when it's off",
+    file: "render-settings.js",
+    from: "return state.scannerEnabled ? 'On",
+    to:   "return true ? 'On",
+    why:  "R111 (152d)",
+  },
+  {
+    name: "M4130 (V205) Manage Photos' row is bare",
+    file: "render-settings.js",
+    from: "    case 'photoManager':     return 'See, download or remove photos';",
+    to:   "    case 'photoManager':     return '';",
+    why:  "R111 (152d)",
+  },
+  {
+    name: "M4131 (V205) a page goes in before it's drawn",
+    file: "pdfpreview.js",
+    from: "    const ctx = canvas.getContext('2d');\n",
+    to:   "    container.appendChild(canvas); const ctx = canvas.getContext('2d');\n",
+    why:  "R111 (152e)",
+  },
+  {
+    name: "M4132 (V205) nobody is told a page is in",
+    file: "pdfpreview.js",
+    from: "    if (typeof onPage === 'function') onPage(n);\n",
+    to:   "",
+    why:  "R111 (152e)",
+  },
+  {
+    name: "M4133 (V205) the report goes blank",
+    file: "report.js",
+    from: "        view.appendChild(pagesWrap);   // V205",
+    to:   "        view.innerHTML = ''; view.appendChild(pagesWrap);   // V205",
+    why:  "R111 (152e)",
+  },
+  {
+    name: "M4134 (V205) Preparing stays over the report",
+    file: "report.js",
+    from: "if (say) say.remove(); });",
+    to:   "});",
+    why:  "R111 (152e)",
+  },
+  {
+    name: "M4135 (V205) Overview's boxes out of line",
+    file: "styles.css",
+    from: "  padding: 0 0 8px;   /* V205",
+    to:   "  padding: 0 16px 8px;   /* V205",
+    why:  "R111 (152f)",
+  },
+  {
+    name: "M4136 (V205) Overview's buttons out of line",
+    file: "styles.css",
+    from: "  padding: 4px 0 10px;",
+    to:   "  padding: 4px 16px 10px;",
+    why:  "R111 (152f)",
+  },
+  {
+    name: "M4137 (V205) a Settings row is cut",
+    file: "styles.css",
+    from: "  overflow-wrap: anywhere;   /* V205",
+    to:   "  white-space: nowrap; overflow-wrap: anywhere;   /* V205",
+    why:  "R111 (152f)",
+  },
+  {
+    name: "M4138 (V205) two buttons run off a small page",
+    file: "styles.css",
+    from: ".settings-section .btn-row { flex-wrap: wrap; }",
+    to:   ".settings-section .btn-row { flex-wrap: nowrap; }",
+    why:  "R111 (152f)",
   },
 ];
 
