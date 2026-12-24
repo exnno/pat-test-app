@@ -429,6 +429,23 @@ function _resetCertLabel(rs) {
 
 // Pure apart from reading state and the optional subsystems. Each entry is a
 // plain-text sentence (an email address can be in one) — the sheet escapes them.
+// V207 (c18): the work that is nowhere but here, said on the page as well as on the sheet. Signed out,
+// it is counted from what this device last sent for its owner; with no account, every job is.
+function resetUnsent() {
+  let unsafe = 0;
+  const own = typeof cloudOwner === 'function' ? cloudOwner() : null;
+  if (_resetSignedIn() && typeof syncJobsSafety === 'function') {
+    try { const s = syncJobsSafety(true); if (s) unsafe = s.total - s.safe; } catch (e) {}
+    return { unsafe, warn: unsafe > 0 ? `${_resetPlural(unsafe, 'job hasn’t', 'jobs haven’t')} fully reached the cloud (changes or photos still to send, or not confirmed yet). That work would be gone for good. Sync first.` : '' };
+  }
+  if (own && own.id && typeof syncOwnerPending === 'function') {
+    try { unsafe = syncOwnerPending(own.id).jobs; } catch (e) {}
+    return { unsafe, warn: unsafe > 0 ? `${_resetPlural(unsafe, 'job hasn’t', 'jobs haven’t')} been sent to the cloud, and would be gone for good. Sign in and sync first.` : '' };
+  }
+  const demo = typeof DEMO_SESSION_FLAG === 'string' ? DEMO_SESSION_FLAG : 'isExample';
+  unsafe = (state.sessions || []).filter(s => s && !s[demo]).length;
+  return { unsafe, warn: unsafe > 0 ? `${_resetPlural(unsafe, 'job is', 'jobs are')} only on this device, and would be gone for good.` : '' };
+}
 function resetOverview(level) {
   const sessions = Array.isArray(state.sessions) ? state.sessions : [];
   const clients = Array.isArray(state.clients) ? state.clients.length : 0;
@@ -485,13 +502,7 @@ function resetOverview(level) {
   if (level !== 'work') notes.push('PATGo will then start with the first-time setup, like a new install.');
 
   // 4A: warn, with the count, and carry on if they choose to.
-  let unsafe = 0;
-  if (signedIn && typeof syncJobsSafety === 'function') {
-    try { const s = syncJobsSafety(true); if (s) unsafe = s.total - s.safe; } catch (e) {}
-  }
-  const warn = unsafe > 0
-    ? `${_resetPlural(unsafe, 'job has', 'jobs have')} changes or photos that aren't confirmed in the cloud yet. Those will be lost.`
-    : '';
+  const { unsafe, warn } = resetUnsent();
 
   // 6A, said plainly.
   const final = 'This can\u2019t be undone. No copy is kept \u2014 the daily snapshots go too. Only a backup file you have saved can bring this back.';
@@ -583,6 +594,7 @@ function renderSettingsReset() {
       ${header}
       <div class="settings-section">
         <h2 class="h2">Before you start</h2>
+        ${((w) => w ? `<p class="reset-warn" id="reset-unsent">&#9888; ${escapeHTML(w)}</p>` : '')(resetUnsent().warn)}
         <p class="muted">Resetting deletes things from this device for good. No copy is kept &mdash; not even a daily snapshot. If there is anything you might want back, save a backup file first and keep it somewhere off this device.</p>
         <button class="backup-action-btn primary" id="reset-backup-btn" data-action="backup-export">&#11015; Save a backup file first</button>
         ${photos ? `<p class="muted" style="font-size:0.8125rem">Photos aren't in the backup file. To keep your ${_resetPlural(photos, 'photo', 'photos')}, save them from Backup &amp; Restore first.</p>

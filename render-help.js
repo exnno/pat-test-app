@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V206: rolled forward — V206 on top, V203 dropped. -->
+      <!-- v8: rolling 3-version changelog. V207: rolled forward — V207 on top, V204 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V207</strong> &middot; December 2026</p>
+        <p class="muted">The rest of what the full test found. Jobs: search finds certificate numbers, a locked job&rsquo;s notes can be read, a job waiting for your decision says so on the list, and a new job can start at a number like A9. Retests: Not now hides a site until its date, a change to how often shows at once, and an empty page says what&rsquo;s next. Certificates: the next number shows as you type, a template keeps what you&rsquo;ve just typed, and in Classic every later page says whose it is. Today shows each person testing in one place. Reset says what never reached the cloud, and a backup from a newer PATGo is refused. Plus clearer words, better fitting tables and bigger places to tap.</p>
 
         <p><strong>V206</strong> &middot; December 2026</p>
         <p class="muted">Tested from end to end, and the serious faults fixed. PATGo works in one window at a time, so two can&rsquo;t undo each other&rsquo;s work. A certificate number is never given out twice. An engineer&rsquo;s changes and an office correction are both kept, and a correction is never undone without saying. A file can&rsquo;t be added to a locked job. A renamed client keeps its jobs and its retests. The Office can change the business&rsquo;s certificate settings and see its deleted jobs.</p>
 
         <p><strong>V205</strong> &middot; December 2026</p>
         <p class="muted">Tidied up. The Certificates page has a button for your certificate settings, for whoever may change them. Drop-downs all have the same arrow and Sort is no longer cut off. On a job&rsquo;s Overview everything lines up, and there&rsquo;s more room for job notes. Settings says &ldquo;device&rdquo; where it means the phone, tablet or computer you&rsquo;re using, and every row says what it&rsquo;s for in full. A report says it&rsquo;s being prepared until its first page is ready.</p>
-
-        <p><strong>V204</strong> &middot; December 2026</p>
-        <p class="muted">Certificate looks, and a preview. Choose how every certificate is laid out in Settings &rarr; Company &amp; Branding: Classic, as it has always been; Modern, with the counts in boxes and the engineer and tester in a table; or Bold, with a band of your colour across the top and results in colour. Any look works with any colours. You stay on Classic until you change it, and in a business the Owner or Office chooses for everyone. Preview, beside Save, shows a made-up job with your settings, including changes you haven&rsquo;t saved, and never uses a certificate number; where there&rsquo;s room, on a computer or a tablet, it sits beside the form and changes as you type. Combined certificates follow the look too.</p>
 
       </div>
 
@@ -131,7 +131,7 @@ const GLOSSARY_GROUPS = [
       ['Quick Pick', 'The row of buttons on the test screen that fill in the item type with one tap, so you rarely have to type it. What sits on those buttons is your active preset.'],
       ['Smart Quick Pick', 'An option that reorders the Quick Pick buttons based on the location you are in. If you usually test extension leads in the office, they drift to the front when you type that location. Turn it off and the order stays exactly as you set it.'],
       ['Preset', 'A named set of Quick Pick buttons. You might have one for offices, one for a workshop, one for a kitchen. Press and hold the Quick Pick row to switch between them.'],
-      ['Multi Pick', 'Logs several identical items in one go — five identical monitors, say — instead of tapping through them one at a time.'],
+      ['Multi Pick', 'Logs a set of items in one go, each with its own asset number: a desk’s PC, monitor and leads, say. You make the sets yourself, and each can sit on a Quick Pick button.'],
       ['Item type', 'What the appliance is: kettle, extension lead, monitor. Either tap a Quick Pick button or type it, and the app suggests item types you have used before.'],
       ['Location', 'Where in the building the item is. It sticks between items, so you set it once per room and it carries down the list.'],
       ['Asset number', 'The number identifying the item. The app fills in the next one automatically, and you can set a prefix so they come out as OFF-001, OFF-002 and so on.'],
@@ -731,7 +731,7 @@ function renderCloudSync() {
       <div class="info-card">
         <h3>Jobs</h3>
         <p id="sync-counts"><strong>${sum.upToDate}</strong> of ${sum.total} job${sum.total === 1 ? '' : 's'} in the cloud and up to date${sum.waiting ? ` &middot; <strong>${sum.waiting}</strong> waiting to send` : ''}</p>
-        ${sum.recTotal ? `<p id="sync-rec-counts" style="font-size:0.875rem">Clients &amp; sites: <strong>${sum.recUpToDate}</strong> of ${sum.recTotal} up to date</p>` : ''}
+        ${sum.recTotal ? `<p id="sync-rec-counts" style="font-size:0.875rem">Clients &amp; Sites: <strong>${sum.recUpToDate}</strong> of ${sum.recTotal} up to date</p>` : ''}
         ${sum.listTotal ? `<p id="sync-list-counts" style="font-size:0.875rem">Instruments &amp; presets: <strong>${sum.listUpToDate}</strong> of ${sum.listTotal} up to date</p>` : ''}
         ${sum.rpTotal ? `<p id="sync-rp-counts" style="font-size:0.875rem">Report settings &amp; templates: <strong>${sum.rpUpToDate}</strong> of ${sum.rpTotal} up to date</p>` : ''}
         ${sum.gsTotal ? `<p id="sync-gs-counts" style="font-size:0.875rem">General settings: <strong>${sum.gsUpToDate}</strong> of ${sum.gsTotal} up to date</p>` : ''}
@@ -964,7 +964,7 @@ function renderSyncHeld(sy) {
     </div>
     ${jobs.length && groups > 1 ? sub('sync-held-jobs', 'Jobs') : ''}
     ${jobs.map(jobRow).join('')}
-    ${recs.length ? sub('sync-held-records', 'Clients &amp; sites') : ''}
+    ${recs.length ? sub('sync-held-records', 'Clients &amp; Sites') : ''}
     ${recs.map(recRow).join('')}
     ${lists.length ? sub('sync-held-lists', 'Instruments &amp; presets') : ''}
     ${lists.map(listRow).join('')}
@@ -984,7 +984,7 @@ function openSyncDiffSheet(entry, diff) {
   const n = (v, one, many) => `${v} ${v === 1 ? one : many}`;
   const val = (v) => v == null ? '' : `<strong>${escapeHTML(v)}</strong>`;
   const pair = (f) => (f.here == null && f.cloud == null)
-    ? `${escapeHTML(f.label)} is different`
+    ? `${escapeHTML(f.label)} ${/details$|Readings$/.test(f.label) ? 'are' : 'is'} different`
     : `${escapeHTML(f.label)} &mdash; this device: ${val(f.here)} &middot; cloud: ${val(f.cloud)}`;
   const row = (inner) => `<div style="padding:6px 0;border-top:1px solid var(--border);font-size:0.8125rem;line-height:1.45">${inner}</div>`;
   const more = (total) => total > max ? `<p class="muted" style="font-size:0.75rem;margin:6px 0 0">and ${total - max} more</p>` : '';

@@ -166,7 +166,7 @@ function settingsPageRowHTML(pageId, context) {
     <button class="settings-row" data-action="${meta.action || 'settings-page'}" data-arg="${pageId}" data-page="${pageId}">
       <span class="settings-row-icon">${icon(meta.icon)}</span>
       <div class="settings-row-text">
-        <div class="settings-row-title">${escapeHTML(meta.title)}${ctx}</div>
+        <div class="settings-row-title">${escapeHTML(settingsTitleOf(pageId, meta.title))}${ctx}</div>
         ${sub ? `<div class="settings-row-sub">${escapeHTML(sub)}</div>` : ''}
       </div>
       <span class="settings-row-chevron">${icon('chevron-right')}</span>
@@ -232,8 +232,14 @@ function settingsCategoryBlurb(cat) {
   if (cat.id === 'catCloud' && !(typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked())) {
     return 'Invite-only test: your account, sync and subscription';
   }
+  // V207 (c25): nothing promised that isn't there for this person.
+  if (cat.id === 'catUser' && _settingsOfficeOnly()) return 'Your name and signature';
+  if (cat.id === 'catCloud' && !settingsPageVisible('cloudSubscription')) return 'Your account and business, and syncing between phones';
   return (typeof simpleBlurb === 'function' && simpleBlurb(cat.id)) || cat.blurb;   // V181
 }
+// Somebody who only does office work has a name and a signature, and no tester.
+function _settingsOfficeOnly() { return typeof officeOnly === 'function' && officeOnly(); }
+function settingsTitleOf(id, title) { return (id === 'catUser' || id === 'settingsUser') && _settingsOfficeOnly() ? 'Your Name' : title; }
 
 // The pages of a group that are drawn right now, in order.
 function settingsCategoryPages(cat) {
@@ -266,7 +272,7 @@ function renderSettingsHubBodyHTML() {
       <button class="settings-row" data-action="settings-category" data-arg="${cat.id}">
         <span class="settings-row-icon">${icon(cat.icon)}</span>
         <div class="settings-row-text">
-          <div class="settings-row-title">${escapeHTML(cat.title)}</div>
+          <div class="settings-row-title">${escapeHTML(settingsTitleOf(cat.id, cat.title))}</div>
           <div class="settings-row-sub">${escapeHTML(settingsCategoryBlurb(cat))}</div>
         </div>
         <span class="settings-row-chevron">${icon('chevron-right')}</span>
@@ -339,13 +345,13 @@ function _settingsAccountPaneHTML() {
 function settingsPaneHTML(cat) {
   if (!cat) return '';
   if (cat.id === 'catCloud') return _settingsAccountPaneHTML();   // only ever drawn signed in (officeOrgs)
-  return `<h2 class="h2 set-pane-h">${escapeHTML(cat.title)}</h2>
+  return `<h2 class="h2 set-pane-h">${escapeHTML(settingsTitleOf(cat.id, cat.title))}</h2>
       <p class="settings-category-blurb">${escapeHTML(settingsCategoryBlurb(cat))}</p>
       <div class="settings-list">${settingsCategoryPages(cat).map(id => settingsPageRowHTML(id)).join('')}</div>`;
 }
 function renderSettingsWideHTML(html) {
   const cat = settingsWideCategory(), hub = state.view === 'settings' || state.view === 'settingsCategory';
-  const row = (c) => `<button class="set-nav-row${cat && c.id === cat.id ? ' is-on' : ''}" id="set-nav-${escapeHTML(c.id)}" data-action="office-settings-group" data-arg="${escapeHTML(c.id)}"${cat && c.id === cat.id ? ' aria-current="true"' : ''}>${icon(c.icon)}<span>${escapeHTML(c.title)}</span></button>`;
+  const row = (c) => `<button class="set-nav-row${cat && c.id === cat.id ? ' is-on' : ''}" id="set-nav-${escapeHTML(c.id)}" data-action="office-settings-group" data-arg="${escapeHTML(c.id)}"${cat && c.id === cat.id ? ' aria-current="true"' : ''}>${icon(c.icon)}<span>${escapeHTML(settingsTitleOf(c.id, c.title))}</span></button>`;
   return `<div class="screen screen-wide set-wide">
       <header class="header office-head">${hub ? '<h1 class="h1" id="screen-title" tabindex="-1">Settings</h1>' : '<p class="h1">Settings</p>'}</header>
       ${officeChooserBarHTML()}
@@ -453,20 +459,20 @@ function renderSettingsUser() {
   // global chip would be meaningless.
   return `
     <div class="screen">
-      ${renderSettingsSubHeader('Engineer & Tester')}
-      ${settingsHowToHTML('settingsUser')}
+      ${renderSettingsSubHeader(settingsTitleOf('settingsUser', 'Engineer & Tester'))}
+      ${_settingsOfficeOnly() ? '' : settingsHowToHTML('settingsUser')}
       <div class="settings-section">
-        <h2 class="h2">Engineer name</h2>
-        <p class="muted">Used as the default for new jobs and shown on exported CSVs.</p>
+        <h2 class="h2">${_settingsOfficeOnly() ? 'Your name' : 'Engineer name'}</h2>
+        ${_settingsOfficeOnly() ? '' : '<p class="muted">Used as the default for new jobs and shown on exported CSVs.</p>'}
         <input aria-label="Engineer name" class="input" id="settings-engineer" value="${escapeHTML(state.engineer)}" placeholder="Your name">
       </div>
 
-      <div class="settings-section">
+      ${_settingsOfficeOnly() ? '' : `<div class="settings-section">
         <h2 class="h2">Test instruments</h2>
         <p class="muted">The PAT testers you use, and their calibration details. The one marked <strong>In use</strong> is recorded against every new job you start, and its details print on that job's certificate — even if you recalibrate or switch instrument later.</p>
         ${typeof renderInstrumentListHTML === 'function' ? renderInstrumentListHTML() : ''}
       </div>
-      ${typeof testersNoteHTML === 'function' ? testersNoteHTML() : ''}
+      ${typeof testersNoteHTML === 'function' ? testersNoteHTML() : ''}`}
       ${typeof signSettingsHTML === 'function' ? signSettingsHTML() : ''}
 
       <button class="btn-primary" id="settings-user-save" data-action="settings-user-save" style="margin-top:24px">Save</button>
@@ -1412,7 +1418,7 @@ function renderSettingsRetest() {
       </div>
       <div class="settings-section">
         <h2 class="h2">How it works</h2>
-        <p class="muted">Tick Repeat site in Settings &rarr; Clients, on the site’s page in Retests, or in a job’s settings while this switch is on. A retest is due for a whole month, and shows from the 1st of the month before.</p>
+        <p class="muted">Tick Repeat site in ${escapeHTML(clientsPath())}, on the site’s page in Retests, or in a job’s settings while this switch is on. A retest is due for a whole month, and shows from the 1st of the month before.</p>
         <p class="muted" style="margin-top:8px">With no signal you see the list as it was last read, and any marks you make are sent when there’s a signal.</p>
       </div>` : `<div class="settings-section"><p class="muted" style="margin:0">Your business looks after retests. The work comes to you as planned jobs.</p></div>`}
     </div>`;
@@ -1450,7 +1456,7 @@ function renderSettingsRetest() {
         <p class="muted" style="margin-top:8px">When you've contacted the customer, mark the job <strong>Rebooked</strong> or <strong>Declined</strong> to clear it from the list.</p>
       </div>
       <div class="settings-section">
-        <p class="muted" style="margin:0"><strong>Note:</strong> reminders show inside the app when you open it — they aren't push notifications to your phone. Scheduled notifications are planned for the upcoming PAT Cloud service.</p>
+        <p class="muted" style="margin:0"><strong>Note:</strong> reminders show inside the app when you open it — they aren't push notifications to your phone.</p>
       </div>
       ` : ''}
       ${viewLink}
@@ -1778,13 +1784,7 @@ function renderSettingsReport(part) {
 
   // v36: live preview of the next certificate number from the current prefix +
   // counter + padding (matches the stamping logic in report.js).
-  const certPreview = (() => {
-    const year = String(new Date().getFullYear());
-    const prefix = String(rs.certPrefix || '').replace(/\{year\}/gi, year);
-    const pad = Number.isFinite(rs.certPadding) ? rs.certPadding : 4;
-    const n = Number.isFinite(rs.certNextNumber) ? rs.certNextNumber : 1;
-    return prefix + String(n).padStart(pad, '0');
-  })();
+  const certPreview = certNextPreview(rs);
 
   // v36: saved templates list — each row applies / renames / deletes. Empty
   // state nudges the user to save their first one.
@@ -1895,20 +1895,20 @@ function renderSettingsReport(part) {
           ${toggle('report-cert-enabled', 'Use certificate numbers', rs.certEnabled)}
           <div${rs.certEnabled ? '' : ' style="opacity:.5"'}>
             <label class="label" style="margin-top:12px">Prefix</label>
-            <input aria-label="Certificate number prefix" class="input" id="report-cert-prefix" value="${escapeHTML(rs.certPrefix || '')}" placeholder="e.g. BPS- or BPS-{year}-" autocapitalize="characters" autocomplete="off" spellcheck="false"${rs.certEnabled ? '' : ' disabled'}>
+            <input aria-label="Certificate number prefix" class="input" id="report-cert-prefix" data-input-action="report-cert-live" value="${escapeHTML(rs.certPrefix || '')}" placeholder="e.g. BPS- or BPS-{year}-" autocapitalize="characters" autocomplete="off" spellcheck="false"${rs.certEnabled ? '' : ' disabled'}>
             <p class="muted" style="font-size:0.75rem;margin-top:4px">Use <code>{year}</code> to insert the test year, e.g. <code>BPS-{year}-</code> → <code>BPS-2026-0001</code>.</p>
             <div class="cert-number-row">
               <div>
                 <label class="label">Digits</label>
-                <input aria-label="Certificate number digits" class="input" id="report-cert-padding" type="number" inputmode="numeric" min="0" max="10" value="${escapeHTML(String(rs.certPadding))}"${rs.certEnabled ? '' : ' disabled'}>
+                <input aria-label="Certificate number digits" class="input" id="report-cert-padding" data-input-action="report-cert-live" type="number" inputmode="numeric" min="0" max="10" value="${escapeHTML(String(rs.certPadding))}"${rs.certEnabled ? '' : ' disabled'}>
               </div>
               <div>
                 <label class="label">Next number</label>
-                <input aria-label="Next certificate number" class="input" id="report-cert-next" type="number" inputmode="numeric" min="1" value="${escapeHTML(String(rs.certNextNumber))}"${rs.certEnabled ? '' : ' disabled'}>
+                <input aria-label="Next certificate number" class="input" id="report-cert-next" data-input-action="report-cert-live" type="number" inputmode="numeric" min="1" value="${escapeHTML(String(rs.certNextNumber))}"${rs.certEnabled ? '' : ' disabled'}>
               </div>
             </div>
             ${state.reportCertBad ? `<p class="pm-note pm-error" id="report-cert-bad" role="alert">${escapeHTML(state.reportCertBad)}</p>` : ''}
-            <p class="muted" style="font-size:0.75rem;margin-top:8px">Next certificate will look like: <strong>${escapeHTML(certPreview)}</strong></p>
+            <p class="muted" style="font-size:0.75rem;margin-top:8px">Next certificate will look like: <strong id="report-cert-looks">${escapeHTML(certPreview)}</strong></p>
           </div>
         </div>
 

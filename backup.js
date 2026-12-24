@@ -22,7 +22,7 @@
 function buildBackup() {
   return {
     appVersion: APP_VERSION,
-    backupVersion: 5,                         // v26 bumped 4 → 5 (orphan sites: clientId may be empty)
+    backupVersion: BACKUP_VERSION,            // v26 bumped 4 → 5 (orphan sites: clientId may be empty)
     exportedAt: new Date().toISOString(),
     sessions: state.sessions,
     itemPresets: state.itemPresets,           // v9
@@ -252,6 +252,9 @@ function backupDroppedPictures(data) {
   return Array.isArray(data.reportTemplates) && data.reportTemplates.some(t => t && has(t.settings));
 }
 
+// What this PATGo writes, and the newest it can read (V207 c19). Moves only for a change an older
+// PATGo couldn't understand (MAP rule 10).
+const BACKUP_VERSION = 5;
 function restoreBackupFromFile(file) {
   if (!file) return;
   const reader = new FileReader();
@@ -261,6 +264,14 @@ function restoreBackupFromFile(file) {
       data = JSON.parse(e.target.result);
     } catch (err) {
       openInfoSheet({ title: 'Not a valid backup', message: 'That file couldn\u2019t be read as a backup \u2014 the data wasn\u2019t in the expected format.' });
+      return;
+    }
+    if (data && data.kind === SETUP_KIND) {   // V207 (c20)
+      openInfoSheet({ title: 'That’s a setup file', message: 'It holds settings, not jobs. To use it, go to Settings → Data → Export / Import Setup and choose Import.' });
+      return;
+    }
+    if (data && Number(data.backupVersion) > BACKUP_VERSION) {   // V207 (c19)
+      openInfoSheet({ title: 'This backup is from a newer PATGo', message: 'Update PATGo on this device, then restore it. Nothing here has been changed.' });
       return;
     }
     if (!data || !Array.isArray(data.sessions)) {
@@ -290,6 +301,8 @@ function restoreBackupFromFile(file) {
       return;
     }
     const jobs = data.sessions.length;
+    // V207 (y2): signed in, what is in the cloud comes back too, and the words say so.
+    const back = typeof syncActive === 'function' && syncActive() ? ' Jobs already in the cloud aren’t lost: recent ones made since this backup come back at the next sync.' : '';
     // v40: in-app confirm sheet (was native confirm). The apply block runs only
     // when the user confirms; dismissing leaves all current data untouched.
     const replace = () => openConfirmSheet({
@@ -298,7 +311,7 @@ function restoreBackupFromFile(file) {
         `This file contains ${data.sessions.length} job${data.sessions.length === 1 ? '' : 's'} ` +
         `and ${itemCount} item${itemCount === 1 ? '' : 's'} in total` +
         (data.exportedAt ? `, exported ${new Date(data.exportedAt).toLocaleString('en-GB')}` : '') +
-        `. This will REPLACE all current data on this device. A copy of what's here now is kept first, so you can undo it from Daily snapshots on the Backup page.` +
+        `. This will REPLACE all current data on this device.${back} A copy of what's here now is kept first, so you can undo it from Daily snapshots on the Backup page.` +
         (backupDroppedPictures(data) ? ' Its company logo or signature isn’t a picture PATGo can use, so it will be left out.' : ''),
       confirmLabel: 'Replace & restore',
       onConfirm: () => restoreWithSafetyCopy(() => {

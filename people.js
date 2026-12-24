@@ -246,7 +246,7 @@ function _peopleCardsHTML(rows, left) {
   }).join('')}</div>`;
 }
 function _peopleInvitesHTML(org) {
-  const list = businessTeam().invites.filter(v => v.org === org);
+  const list = businessTeam().invites.filter(v => v.org === org && v.st !== 'joined');   // V207: they are in the list above now
   if (!list.length) return '';
   return `<h2 class="h2 pp-h">Invites</h2><section class="td-card pp-invites" id="people-invites">${list.map((v, k) => {
     const when = v.st === 'waiting' ? (_bizUntil(v.until) ? ' until ' + _bizUntil(v.until) : '') : (_bizUntil(v.at) ? ' ' + _bizUntil(v.at) : '');

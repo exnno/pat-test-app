@@ -278,7 +278,7 @@ function _combinePaint() {
   const label = m.cert && m.cert.no ? m.cert.no : '';
   const what = m.busy ? m.busy : (on.length < 2 ? 'Tick at least two jobs.'
     : on.length > COMBINE_MAX ? `${COMBINE_MAX} jobs at most.`
-    : `${on.length} jobs, ${items} items. ` + (same ? `The same certificate${label ? ' ' + label : ''}, made again.`
+    : `${on.length} jobs, ${items} item${items === 1 ? '' : 's'}. ` + (same ? `The same certificate${label ? ' ' + label : ''}, made again.`
       : m.cert ? `Different jobs from ${label ? 'certificate ' + label : 'before'}, so it’s a new certificate${m.rs.certEnabled ? ' with its own number' : ''}.`
       : (m.rs.certEnabled ? 'It takes the next certificate number.' : '')))
     + (gone && !m.busy ? ` ${gone === 1 ? 'One job' : gone + ' jobs'} on it ${gone === 1 ? 'has' : 'have'} since been unlocked, deleted or changed site.` : '');
@@ -551,7 +551,7 @@ function _combineBuild(session, photoData, tail) {
       try {
         const p = doc.getImageProperties(c.sig), r = Math.min(150 / p.width, 44 / p.height), right = rs.signaturePosition === 'right';
         // Someone's own is trimmed to its ink: on the line after "Signed:" (report.js, V182).
-        doc.addImage(c.sig, 'PNG', right ? pageW - margin - p.width * r : margin + (c.own ? 44 : 0), dy - p.height * r - (c.own ? (right ? 12 : 1) : 2), p.width * r, p.height * r);
+        doc.addImage(c.sig, 'PNG', right ? pageW - margin - p.width * r : margin + (c.own || sigSquare(p.width, p.height) ? 44 : 0), dy - p.height * r - (c.own ? (right ? 12 : 1) : 2), p.width * r, p.height * r);
       } catch (e) { /* a bad signature never blocks the report */ }
     }
     doc.text('Signed: ____________________________', margin, dy);

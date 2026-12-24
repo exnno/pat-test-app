@@ -396,7 +396,9 @@ function businessSamePlace(line, target) {
 
 // Settings → Theme & Sound: each business's colour, this device only.
 function businessColoursHTML() {
-  const list = businessList(), now = businessColours();
+  // V207 (c25): not a business that is out of sight for this person (V180), nor one never used.
+  const all = businessList(), now = businessColours();
+  const list = all.filter(b => !businessIsAside(b) && !(typeof _officeOwnIdle === 'function' && _officeOwnIdle(b, all)));
   if (list.length < 2) return '';
   return `
       <div class="settings-section" id="biz-colours">
@@ -1592,7 +1594,7 @@ function businessRoleSet(orgId, user, r) {
 function businessRoleOfficeAsk(orgId, user, name) {
   openConfirmSheet({
     title: `Make ${name || 'them'} Office?`,
-    message: 'They can finish jobs they’ve already started here. New jobs go to their own business.',
+    message: 'They can finish jobs they’ve already started here. New jobs go to their own business. Any job planned for them and not started goes back to To assign, and a tester they have from your list is free for somebody else. Changing them back later doesn’t undo that.',   // V207 (c13)
     confirmLabel: 'Make Office', cancelLabel: 'Cancel', danger: false,
     onConfirm: () => { businessRoleSet(orgId, user, 'office'); },
   });
@@ -1742,7 +1744,7 @@ function businessMyInvitesHTML() {
 function businessPeopleHTML(b, i) {
   const team = businessTeam();
   const people = team.people.filter(p => p.org === b.id);
-  const invites = team.invites.filter(v => v.org === b.id);
+  const invites = team.invites.filter(v => v.org === b.id && v.st !== 'joined');   // V207
   const invite = businessMayInvite(b);
   if (!people.length && !invite) return '';
   const rows = people.map((p, k) => {
@@ -3259,7 +3261,7 @@ function businessDelOverview(w) {
     certNo: w.cert, locked: w.locked, who: w.engineer };
   const at = (typeof CLOUD_DELETE_TYPE_AT === 'number') ? CLOUD_DELETE_TYPE_AT : 5;
   return { ids: [w.job], jobs: [job], n: 1, items: w.items, photos: w.photos, photosKnown: true,
-    certs: w.cert ? [w.cert] : [], certJobs: (w.cert || w.locked) ? 1 : 0, needWord: 1 >= at || !!(w.cert || w.locked),
+    certs: w.cert ? [w.cert] : [], certJobs: w.cert ? 1 : 0, needWord: 1 >= at || !!(w.cert || w.locked),
     open: !w.locked, who: w.engineer, own: false, request: { who: w.who + _bizDelRole(w.role), reason: w.reason } };
 }
 

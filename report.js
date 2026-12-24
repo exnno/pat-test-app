@@ -697,6 +697,9 @@ function _reportReadingCols(session) {
   return readingCols;
 }
 
+// V207 (l5): a signature picture so narrow for its height that all of it would sit on "Signed:".
+function sigSquare(w, h) { return w < h * 2.2; }
+
 // V204: `tail` — register rows held back to go with a signature that would sit alone (the looks
 // only; Classic never passes it). `look` is '' for Classic, which is drawn exactly as before.
 function buildReportDoc(session, photoData, tail) {
@@ -926,7 +929,8 @@ function buildReportDoc(session, photoData, tail) {
         // V182: an engineer's own is trimmed to its ink, with no blank edge to clear the
         // words: it sits on the line after "Signed:", or above the date. The business's is as it was.
         const own = sigImg !== rs.signature, right = rs.signaturePosition === 'right';
-        const sigX = right ? (pageW - margin - w) : margin + (own ? 44 : 0);
+        // V207 (l5): nor a squarish one of the business's, which sat on the words. A wide one stays where it was.
+        const sigX = right ? (pageW - margin - w) : margin + (own || sigSquare(w, h) ? 44 : 0);
         doc.addImage(sigImg, 'PNG', sigX, dy - h - (own ? (right ? 12 : 1) : 2), w, h);
       } catch (e) { /* a bad signature never blocks the report */ }
     }
@@ -939,6 +943,7 @@ function buildReportDoc(session, photoData, tail) {
     const dateLabel = dateStr ? `Date: ${dateStr}` : 'Date: ______________';
     doc.text(dateLabel, pageW - margin - 150, dy);
   }
+  const certPages = doc.internal.getNumberOfPages();   // V207: before the photo pages
 
   // ----- v64: photographic evidence appendix (decision Q1A) -----
   // Last in the document, after the declaration, on its own pages. Placing it
@@ -971,7 +976,9 @@ function buildReportDoc(session, photoData, tail) {
   // actually had N+1. Appending photo pages after it would have made that wrong on
   // every photo report, so the pass now runs LAST, once the document is complete.
   // Existing output changes only in the case that was already wrong.
-  if (look) certLookLater(doc, rs, session, margin, pageW);   // V204
+  // V204. V207 (l4): Classic too, on the certificate's own later pages: a signature alone on page 2 said
+  // nothing about whose it was. In the top margin, so nothing else on the page moves; page 1 is untouched.
+  if (typeof certLookLater === 'function') certLookLater(doc, rs, session, margin, pageW, look ? 0 : certPages);
   _drawReportFooter(doc, margin, pageW);
 
   return doc;
@@ -1246,7 +1253,7 @@ function _reportNeedsSignal(name) {
 }
 function _reportCloudFailed(err) {
   openInfoSheet({ title: 'Couldn\u2019t reach the cloud',
-    message: `The certificate wasn\u2019t made${err ? ' (' + err + ')' : ''}. Nothing was used up \u2014 please try again.` });
+    message: `The certificate wasn\u2019t made${err ? ' (' + String(err).replace(/[.\s]+$/, '') + ')' : ''}. Nothing was used up \u2014 please try again.` });
 }
 
 // ==== V171 (R82): Office makes the certificate for a job held in the cloud ========

@@ -452,7 +452,16 @@ function freezeInstrumentOntoJobs(id, snap) {
 
 // ---------- CRUD ----------
 
+// V207 (c16): Engineer & Tester's name box, kept before the page is left or drawn again.
+function engineerNameKeep() {
+  const el = document.getElementById('settings-engineer'), v = el ? String(el.value || '').trim() : '';
+  if (!v || v === state.engineer) return;
+  state.engineer = v;
+  state.newForm.engineer = v;
+  save();
+}
 function addInstrument() {
+  engineerNameKeep();
   if (!Array.isArray(state.instruments)) state.instruments = [];
   if (state.instruments.length >= INSTRUMENTS_MAX) {
     showToast(`You can save up to ${INSTRUMENTS_MAX} instruments`);
@@ -467,6 +476,7 @@ function addInstrument() {
 
 function openInstrumentEditor(id) {
   if (!findInstrument(id)) return;
+  engineerNameKeep();
   state.instrumentEditorId = id;
   setView('settingsInstrument');
 }
@@ -519,6 +529,7 @@ function saveInstrumentFromEditor() {
 
 function setActiveInstrument(id) {
   if (!findInstrument(id)) return;
+  engineerNameKeep();
   state.activeInstrumentId = id;
   syncActiveInstrumentMirror();
   save();

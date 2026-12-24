@@ -699,7 +699,7 @@ function wordsShare() {
     message: `A copy of your ${_wordsCount(list.length)} goes to ${businessLabel(b)}. Everyone there sees them on that business’s jobs, and anything new typed on those jobs is added. Yours stay as they are.`
       + (typos ? ` ${typos === 1 ? 'One looks' : typos + ' look'} like a typo — you can fix ${typos === 1 ? 'it' : 'them'} on the next page.` : '')
       + (long ? ` ${long === 1 ? 'One is' : long + ' are'} too long to share (over ${WORD_MAX} letters).` : ''),
-    confirmLabel: 'Share',
+    confirmLabel: 'Share', danger: false,   // V207: nothing is lost by it
     onConfirm: () => _wordsDo('words_share', { list }, `Shared with ${businessLabel(b)}`),
   });
 }

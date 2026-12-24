@@ -278,7 +278,7 @@ function certsStatus(c) {
   const jobs = c.kind === 'combined' ? `Combined, ${c.jobs.length} jobs` : '';
   if (c.changed) return { words: /may have/.test(c.changed) ? 'May have changed' : 'Changed since', cls: 'is-warn', sub: jobs };
   if (c.kind === 'combined') return { words: jobs, cls: 'is-accent', sub: c.newer ? _certsNewer(c) : (c.made ? '' : 'Not sent yet') };
-  return c.made ? { words: 'Sent', cls: '', sub: '' } : { words: '', cls: '', sub: '' };   // a number and no time: nobody can say
+  return { words: c.made ? 'Sent' : 'Not sent yet', cls: '', sub: '' };   // V207 (c21)
 }
 function _certsTableHTML(m, rows) {
   const open = officeDockKey('certificates'), solo = m.scope === 'mine';
@@ -298,7 +298,7 @@ function _certsTableHTML(m, rows) {
 function _certsRowHTML(c) {
   const tags = [];
   if (c.kind === 'combined') tags.push(`<span class="cloud-cert">${icon('layers')} Combined, ${c.jobs.length} jobs</span>`);
-  if (c.kind === 'combined' && !c.made) tags.push('<span class="cloud-cert">Not sent yet</span>');
+  if (!c.made) tags.push('<span class="cloud-cert">Not sent yet</span>');
   if (c.newer) tags.push(`<span class="cloud-cert">${escapeHTML(_certsNewer(c))}</span>`);
   if (c.changed) tags.push(`<span class="cloud-redo">${icon('pencil')} ${escapeHTML(c.changed)}</span>`);
   const meta = [c.client, c.who.slice(0, 3).join(', ') + (c.who.length > 3 ? ` and ${c.who.length - 3} more` : ''), Number.isFinite(c.items) ? `${c.items} item${c.items === 1 ? '' : 's'}` : ''].filter(Boolean);

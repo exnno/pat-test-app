@@ -609,6 +609,12 @@ function splitSiteSnapshot(snapshot) {
   return { client: '', site: snap };
 }
 
+// V207 (c26): where the page is, in the words on this screen: the office menu's own line, else the
+// Settings group.
+function clientsPath() {
+  return typeof officeWide === 'function' && officeWide() ? 'Clients & Sites' : 'Settings → Clients & Retests';
+}
+
 // ----- Settings → Clients page actions -----
 // All confirm-on-destructive, save() + render() at the end. Deleting a client
 // also deletes its sites (after a count-aware confirm). None of this touches any

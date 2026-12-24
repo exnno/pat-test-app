@@ -294,13 +294,18 @@ function renderOverview() {
     </div>
   ` : '';
 
-  const stats = `<div class="progress">${sess.items.length} items · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span>${sess.engineer ? ' · ' + escapeHTML(sess.engineer) : ''}</div>`;
+  const stats = `<div class="progress">${sess.items.length} item${sess.items.length === 1 ? '' : 's'} · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span>${sess.engineer ? ' · ' + escapeHTML(sess.engineer) : ''}</div>`;
 
   // v36: job notes + (when enabled) the certificate number, editable from the
   // overview. Hidden in selection mode to keep that flow uncluttered. Notes save
   // on blur (data-blur-action); the cert field saves on blur too and warns on a
   // duplicate. Only shown when the session isn't locked.
-  const jobDetails = (state.selectionMode || sess.locked) ? '' : `
+  // V207 (c10): a locked job's notes are still there to read.
+  const jobDetails = state.selectionMode ? '' : sess.locked ? (String(sess.notes || '').trim() ? `
+    <div class="overview-jobdetails" id="ov-notes-read">
+      <p class="label">Job notes</p>
+      <p class="ov-notes-text">${escapeHTML(sess.notes)}</p>
+    </div>` : '') : `
     <div class="overview-jobdetails">
       ${state.reportSettings.certEnabled ? `
         <label class="label" for="session-cert-no">Certificate number</label>
@@ -346,6 +351,7 @@ function renderOverview() {
       <!-- V201: .ov-cols / .ov-about / .ov-items only group what was here, in the order it was in. -->
       <div class="ov-cols"><div class="ov-about">
       ${typeof businessJobLineHTML === 'function' ? businessJobLineHTML(sess) : ''}
+      ${heldOverviewHTML(sess)}
       ${stats}
       ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
       ${renderOverviewCorrectedHTML(sess)}
@@ -1153,7 +1159,7 @@ function renderReports() {
         <div class="session-card">
           <div class="session-info" data-action="produce-report" data-arg="${escapeHTML(s.id)}">
             <div class="session-title">${lockMark}${escapeHTML(s.site || s.name)}</div>
-            <div class="session-meta">${escapeHTML(formatDate(s.date))} · ${s.items.length} items · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span></div>
+            <div class="session-meta">${escapeHTML(formatDate(s.date))} · ${s.items.length} item${s.items.length === 1 ? '' : 's'} · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span></div>
             ${biz ? `<div class="session-meta cloud-tags">${biz}</div>` : ''}
           </div>
           <button class="icon-btn-sm" data-action="produce-report" data-arg="${escapeHTML(s.id)}" aria-label="Produce report">${icon('file-text')}</button>
@@ -1877,6 +1883,15 @@ function renderCloudListAreaHTML(model) {
 // A tall sheet over the Cloud tab: what the list knows at once, the job's items
 // when the read lands (renderCloudLookBody, in place). No inputs — a repaint
 // underneath can't hurt it. Nothing read here is kept: closing forgets it.
+// V207 (b10): the heading of the open job, after a correction gave it another site, client or name.
+function cloudLookTitlePaint(look) {
+  if (!look || state.cloudLook !== look || !look.row) return;
+  const r = look.row, sheet = document.getElementById('cloud-look-sheet');
+  const title = document.getElementById('office-side-title') || (sheet && sheet.querySelector('.bulk-sheet-title'));
+  const sub = document.getElementById('office-side-sub') || (sheet && sheet.querySelector('.cloud-look-sub'));
+  if (title) title.textContent = r.title;
+  if (sub) sub.textContent = [r.client || '', formatDate(r.date)].filter(Boolean).join(' · ');
+}
 function openCloudLookSheet(look) {
   if (typeof _openSheet !== 'function' || !look || !look.row) return;
   if (typeof officeTakesLook === 'function' && officeTakesLook(look)) { officeLookShow(look); return; }   // V192: beside the table
@@ -2305,6 +2320,13 @@ function paintCloudFixState(fix) {
   const save = document.getElementById('cloud-fix-save');
   if (save) { save.disabled = !!fix.busy; save.textContent = fix.busy ? 'Saving…' : 'Save correction'; }
 }
+// V207 (c9): the message under the form had covered the very box it asks for.
+function cloudFixReasonShow() {
+  const el = document.getElementById('cfx-reason');
+  if (!el) return;
+  if (el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+  if (el.focus) el.focus();
+}
 function closeCloudFixSheet() {
   const fix = state.cloudFix;
   if (fix && typeof fix._cleanup === 'function') { const c = fix._cleanup; fix._cleanup = null; c(); }
@@ -2403,7 +2425,7 @@ function openCloudDeleteSheet(o, onYes) {
   const totals = [pl(o.n, 'job'), pl(o.items, 'item')];
   if (o.photos) totals.push(pl(o.photos, 'photo'));
   const certLine = o.certJobs
-    ? `<p class="reset-warn" id="cloud-del-certs">&#9888; ${o.certJobs === 1 ? 'One of these has' : `${o.certJobs} of these have`} a certificate${o.certs.length ? ` (${escapeHTML(o.certs.join(', '))})` : ''}. Once ${o.certJobs === 1 ? 'it&rsquo;s' : 'they&rsquo;re'} gone for good, so is your record of ${o.certJobs === 1 ? 'that test' : 'those tests'}.</p>`
+    ? `<p class="reset-warn" id="cloud-del-certs">&#9888; ${o.n === 1 ? 'This job has' : o.certJobs === 1 ? 'One of these has' : `${o.certJobs} of these have`} a certificate${o.certs.length ? ` (${escapeHTML(o.certs.join(', '))})` : ''}. Once ${o.certJobs === 1 ? 'it&rsquo;s' : 'they&rsquo;re'} gone for good, so is your record of ${o.certJobs === 1 ? 'that test' : 'those tests'}.</p>`
     : '';
   // V172 (3B): a job not locked yet — its engineer may still be on it.
   const openLine = o.open

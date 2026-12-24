@@ -152,6 +152,11 @@ function todayModel(org) {
       if (!r.u || r.d !== day || here.has(r.j)) continue;
       out.rows.push({ key: 'plan|' + r.id, kind: 'planned', u: r.u, w: _assignName(_assignOf(org), r.u), site: r.s, client: r.c, you: r.u === me, sort: 0 });
     }
+    // V207 (c1): somebody is in one place at a time: the open job of theirs heard about last. Their
+    // others were worked on within the hour, but not now.
+    const last = new Map();
+    for (const r of out.rows) if (r.kind === 'now' && !(last.get(r.u) && last.get(r.u).at >= r.at)) last.set(r.u, r);
+    for (const r of out.rows) if (r.kind === 'now' && last.get(r.u) !== r) { r.kind = 'quiet'; r.earlier = true; }
     out.rows.sort((p, q) => RANK[p.kind] - RANK[q.kind] || q.sort - p.sort || (p.w < q.w ? -1 : p.w > q.w ? 1 : 0));
     const busy = new Set(out.rows.map(r => r.u));
     if (team) out.idle = b.people.filter(p => !busy.has(p.u)).map(p => p.u === me ? 'you' : p.n);
@@ -221,10 +226,10 @@ function _todaySubText(org) {
   if (x.error) return `${day ? day + '. ' : ''}${x.error}${x.at ? ` This is as read at ${_todayClock(x.at)}.` : ''}`;
   if (!x.at) return day || 'Reading the cloud…';
   const when = `${small ? 'u' : 'U'}pdated ${_todayClock(x.at)}`;
-  return small ? `${day}, ${when}` : `${when}, as ${todayTeam(org) ? 'each' : 'your'} phone last sent its work`;
+  return small ? `${day}, ${when}` : `${when}, as ${todayTeam(org) ? 'each phone last sent its work' : 'your work was last sent'}`;
 }
 function _todayRowHTML(r, i, now) {
-  const [cls, chip] = _TODAY_CHIPS[r.kind], who = r.you ? `${r.w} (you)` : r.w;
+  const [cls, chip] = r.earlier ? ['', 'Earlier today'] : _TODAY_CHIPS[r.kind], who = r.you ? `${r.w} (you)` : r.w;
   const items = r.kind === 'planned' ? 'Planned today' : `${r.n} item${r.n === 1 ? '' : 's'}${r.ti < r.n ? `<span class="td-sub">${r.ti} today</span>` : ''}`;
   const fails = r.kind === 'planned' ? '' : (r.f ? `<span class="fail-text">${r.f} fail${r.f === 1 ? '' : 's'}</span>` : '<span class="muted">No fails</span>');
   return `<button class="td-row" id="td-row-${i}" data-action="today-row" data-arg="${escapeHTML(r.key)}">
@@ -267,7 +272,7 @@ function renderToday() {
   const pick = lv === '' && list.length > 1 ? `<label class="cloud-scope" for="today-scope"><span class="cloud-scope-label">Showing</span>
       <select class="cloud-scope-select" id="today-scope" data-change-action="today-scope" aria-label="Showing">${list.map(b => `<option value="${escapeHTML(b.id)}"${b.id === org ? ' selected' : ''}>${escapeHTML(businessLabel(b))}</option>`).join('')}</select></label>` : '';
   const b = typeof jobsBanners === 'function' ? jobsBanners() : null;
-  const top = b && lv ? b.version + b.plan + b.invite + b.decided + b.left + b.seat + b.unreadable + b.storage : '';   // approvals waiting are a line of their own below
+  const top = b && lv ? b.version + b.plan + b.invite + b.decided + b.left + b.seat + b.unreadable + b.storage + b.held : '';   // approvals waiting are a line of their own below
   return `<div class="screen screen-wide today-screen">
       <header class="td-head">${lv === '' ? `<button class="icon-btn" data-action="today-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}
         <div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">${title}</h1><p class="muted" id="today-sub" role="status">${escapeHTML(_todaySubText(org))}</p></div>

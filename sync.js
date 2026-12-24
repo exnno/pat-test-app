@@ -4777,7 +4777,7 @@ function syncErrorMessage(err) {
     return 'Before sending anything, this device checks its work against the cloud (it does this after a long time away). ' +
       'That check couldn\u2019t finish this time, so nothing has been sent. Your work is safe on this device and it will try again.';
   }
-  return 'Couldn\u2019t send your jobs' + (msg ? ': ' + msg : '.') + ' They\u2019re safe on this device.';
+  return 'Couldn\u2019t send your jobs' + (msg ? ': ' + String(msg).replace(/[.\s]+$/, '') : '') + '. They\u2019re safe on this device.';
 }
 
 // ---- UI plumbing -----------------------------------------------------------------

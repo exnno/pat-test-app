@@ -52,6 +52,8 @@ remembered after a restart. **Colours:** six, given automatically, changed in Se
 - **History** lists numbers given out and the next number changed, and says a job was taken back, moved on or merged for what it is.
 - A job started just after midnight in summer has that day's date.
 
+**Part 2 (V207).** Search finds certificate numbers · a line on Jobs, Today and Overview when a job waits for a decision · a locked job's notes can be read · A9 as a starting number · Today shows a person in one place · Not now hides a site from Retests until its date; a changed period shows at once; an empty page says what's next · the next certificate number follows the typing; a template takes what is on the screen · Classic carries client, site and number on its later pages · Reset says what never reached the cloud · a newer PATGo's backup is refused, a setup file is called one · somebody who only does office work sees no tester settings.
+
 ## Tidied up (V205)
 - Certificates page → Certificate settings (a cog on a phone), for the Owner or Office and a sole trader (V206: of whichever business is showing); Back and Save return to Certificates.
 - Every word for whatever PATGo is on is "device". Drop-downs share one arrow. Overview lines up; Job notes is taller. Settings rows are never cut and all say what they are.

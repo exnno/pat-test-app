@@ -192,9 +192,10 @@ function certLookStart(doc, look, rs, o) {
 }
 
 // Whose certificate it is, at the top of every later page. Before the footer pass.
-function certLookLater(doc, rs, session, margin, pageW) {
+// `to`: the last page to write on; 0 for them all.
+function certLookLater(doc, rs, session, margin, pageW, to) {
   const parts = splitSiteSnapshot(session.site), site = parts.site || session.site || session.name || '';
-  for (let p = 2; p <= doc.internal.getNumberOfPages(); p++) {
+  for (let p = 2; p <= (to || doc.internal.getNumberOfPages()); p++) {
     doc.setPage(p);
     doc.setFont(undefined, 'normal'); doc.setFontSize(8); doc.setTextColor(110);
     doc.text(doc.splitTextToSize(pdfSafe([parts.client, site].filter(Boolean).join(', ')), pageW - margin * 2 - 170)[0] || '', margin, 26);

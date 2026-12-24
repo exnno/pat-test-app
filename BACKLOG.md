@@ -50,6 +50,18 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V207
+V207 = The full test, part 2 (R112): the other 39. No SQL. Harness 154, M4180–M4219. **Next: PATGuard CSV import (V208): needs one anonymised PATGuard export from Peter.** Then lifetime stats per account, then the tutorials.
+
+### V207 residuals (known, accepted)
+- DELETE is still typed to delete any locked job, with a certificate or not; only the warning's words changed.
+- "Earlier today" goes by when a job was last heard from, not by the moment of its last item.
+- Classic's later pages carry client, site and number in the top margin; nothing else on them moved, but a certificate of two pages or more is no longer the same file as before V207.
+- A wide signature on the left still sits over "Signed:" as it always has; only a squarish one moves.
+- The name typed on Engineer & Tester is saved (not just kept) when a tester is added, opened or chosen.
+- The top of the numeric keypad has no letters: A9 as a starting number is for a computer, or pasted; on a phone use the prefix box.
+- At 320 px with Larger text Overview's column headings are small (9 px) so the results fit.
+
 ### Next after V206
 V206 = The full test, part 1 (R112): the seven urgent faults and what goes with them (18 of 57). supabase/v206-full-test.sql. Harness 153, M4139 on. **Next: V207, the other 39 (wording and looks, no SQL): b6 b7 b8 b9 b10 b12, c1 c5–c11 c13 c15–c26, l1–l11, y2. Then PATGuard import.**
 

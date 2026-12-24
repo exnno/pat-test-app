@@ -456,7 +456,16 @@ function assignPaint() {
   const sum = document.getElementById('assign-sum');
   if (sum) sum.textContent = _assignSumText(assignOrg());
 }
-function _assignName(x, u) { const p = x.people.find(q => q.u === u); return p ? p.n : 'Someone who has left'; }
+// V207: the cloud names here only those who can be GIVEN a job, so somebody moved to the Office isn't
+// among them; the business's own list of people (business.js) still has them.
+function _assignPerson(x, u) {
+  const p = x.people.find(q => q.u === u);
+  if (p) return p;
+  const st = _assignState(), org = Object.keys(st.by).find(k => st.by[k] === x);
+  const m = typeof businessTeam === 'function' ? businessTeam().people.find(q => q.org === org && q.user === u) : null;
+  return m ? { u, n: m.name || m.email || 'Someone' } : null;
+}
+function _assignName(x, u) { const p = _assignPerson(x, u); return p ? p.n : 'Someone who has left'; }
 function _assignAreaHTML(org) {
   const x = _assignOf(org), out = [];
   if (x.loading && !x.ok) return '<p class="muted pm-note" role="status">Reading the cloud…</p>';
@@ -519,7 +528,7 @@ function assignJobLook(id) {
   if (!r || typeof _cloudLookStart !== 'function') return;
   const me = _bizUid(), row = { key: cloudRowKey({ user: r.u, id: r.j }, org), user: r.u, id: r.j, title: r.s, client: r.c, date: '', photos: 0,   // the test date is the job's to say (below), never the planned one
     mine: r.u === me,
-    onPhone: r.u === me && (state.sessions || []).some(s => String(s && s.id) === r.j), who: { user: r.u, name: _assignName(x, r.u), left: !x.people.some(p => p.u === r.u), you: r.u === me } };
+    onPhone: r.u === me && (state.sessions || []).some(s => String(s && s.id) === r.j), who: { user: r.u, name: _assignName(x, r.u), left: !_assignPerson(x, r.u), you: r.u === me } };
   _cloudLookStart(row, org, 'planned');
   const look = state.cloudLook;
   return syncCloudJobPhotos(r.u, r.j).then((res) => {

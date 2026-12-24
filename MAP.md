@@ -1,4 +1,4 @@
-# PATGo — Code Map (V206)
+# PATGo — Code Map (V207)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2869,3 +2869,18 @@ another file having parsed. Don't "DRY" this.
 - "Certificate to make again" = corrected OR locked again since: session.js `jobRelockedSinceCertificate`, sync.js `_syncRedo`, settings-actions.js `cloudJobsModel`, SQL today_counts. Change all together.
 - session.js `assetNoKey` — one asset number, whatever its capitals: the test screen, a correction, an import.
 - harness/rig/ — the test rig. Not run by run.js.
+
+## V207 — what the full test found, part 2 (R112). No SQL, no new script, no storage key
+- A job waiting for a decision: render-core.js `heldJobs` / `heldJobsBannerHTML` (in `jobsBanners().held`: Jobs list, office Jobs, Today) / `heldOverviewHTML`. One that joins by itself (`fix.wait`) is left out.
+- render-review.js `cloudLookTitlePaint`: the open job's heading (sheet or office side) after a correction; `_cloudFixFollow` remakes row.title / client.
+- settings-actions.js `certNextPreview` / `certNextLive`: the next number as typed, display only. ⚠ Anything that redraws a certificate settings page calls `captureReportTextInputs()` first (templates do now).
+- assign.js `_assignPerson`: a name from the planned list's people, else business.js `businessTeam()` (somebody moved to the Office).
+- today.js: one 'now' row a person; the others `kind: 'quiet', earlier: true`.
+- retests.js: `_retRowTake` puts a changed site right at once; ⚠ your OWN list must be sent (`syncPush({ pull: true })`: without pull a run right after a save sends no records) before the page is read again. `hidden` / `soonest` on the model.
+- clients.js `clientsPath()`: the words for where Clients is. ⚠ Never write "Settings → Clients".
+- session.js createSession: the starting number goes through `splitAssetNo` (A9 = prefix A, 9).
+- instruments.js `engineerNameKeep()` before Engineer & Tester is left or redrawn.
+- render-settings.js `settingsTitleOf` / `_settingsOfficeOnly`: somebody who only does office work has "Your Name", no testers.
+- reset.js `resetUnsent()`; backup.js `BACKUP_VERSION` (a higher one is refused).
+- report.js: `certLookLater(…, to)` runs for Classic too, on the certificate's own later pages; page 1 is untouched. `sigSquare`: shared with combine.js.
+- office.js: a changed window redraws pages with boxes, keeping what was typed (`officeTypedTake` / `Put`); `_officeMayRedraw`, not `_syncSafeToRepaint`; tried again when a box is left. `officeWhole`: numbers unsplit.

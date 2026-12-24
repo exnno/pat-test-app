@@ -5241,6 +5241,7 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 .office-back { margin: 0 0 4px; width: auto; min-height: 44px; }
 .oj-h { display: block; padding: 12px 10px; color: var(--text-muted); font-size: 0.8125rem; font-weight: 600; }
 .oj-date .oj-h { padding-left: 0; }
+.oj-table th.oj-date:first-child .oj-h { padding-left: 0; }   /* V207: the cell has the 14px already */
 .oj-table b { font-weight: 600; }
 .oj-table .btn-secondary { width: auto; margin: 0; }
 #certs-table .oj-date { width: 8.5rem; } .oc-when { width: 8.2rem; }
@@ -5303,7 +5304,8 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 .office-main > #rules-page, .office-main > #kit-page, .office-main > #words-page, .office-barred > #rules-page { max-width: 1440px; }
 .office-main > .screen:has(> .office-setup-head) { max-width: 1440px; }
 .office-barred > .screen:has(> .office-setup-head) { max-width: 1000px; }
-.screen:has(> .office-setup-head) > *:not(.office-setup-head):not(.rules-cols) { max-width: 760px; }
+/* V207: a pop-up drawn inside the page isn't part of its column, or its shade stops at 760px. */
+.screen:has(> .office-setup-head) > *:not(.office-setup-head):not(.rules-cols):not(.modal-backdrop):not(.bulk-sheet):not(.fail-sheet) { max-width: 760px; }
 .rules-cols { margin-top: 20px; }
 .rules-col > .settings-section:first-child { margin-top: 0; }
 @media (min-width: 1000px) { .rules-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; } }
@@ -5562,3 +5564,32 @@ select:not([multiple]):not([size]) { -webkit-appearance: none; appearance: none;
 /* PATGo is open in another window (storage.js _windowNotice). */
 #window-gone { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); color: var(--text); }
 .window-gone-in { max-width: 420px; } .window-gone-in p { margin: 10px 0 20px; line-height: 1.5; }
+
+/* ============== @@ V207 — what the full test found, part 2 ============== */
+.ov-notes-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; }
+#ov-notes-read .label { margin-top: 0; }
+/* l7: a message goes to the top while a pop-up is open, whichever of the two came first. */
+body:has(.bulk-sheet, .fail-sheet) .toast { top: calc(12px + env(safe-area-inset-top)); bottom: auto; }
+/* l11: small links, the same to look at, with room round them for a thumb. */
+.pm-note .pm-look-link, .site-notes-add, .client-head-actions .link-btn, .client-site-actions .link-btn, .biz-person .link-btn, .dev-row .link-btn { position: relative; }
+.pm-note .pm-look-link::after, .site-notes-add::after, .client-head-actions .link-btn::after, .client-site-actions .link-btn::after, .biz-person .link-btn::after, .dev-row .link-btn::after { content: ''; position: absolute; inset: -12px -6px; }
+/* l2: numbers whole, and names given the room to break between words: a narrow or large-print tablet folds
+   who, items and fails under the site, as it does with a job open beside the table. */
+.nw, .oj-fold .fail-text { white-space: nowrap; }
+@media (max-width: 819px) {
+  #office-jobs .oj-who, #office-jobs .oj-items, #office-jobs .oj-fails { display: none; } #office-jobs .oj-fold { display: block; } #office-jobs .oj-status { width: 34%; }
+}
+@media (max-width: 999px) {
+  html.ts-larger #office-jobs .oj-who, html.ts-larger #office-jobs .oj-items, html.ts-larger #office-jobs .oj-fails { display: none; } html.ts-larger #office-jobs .oj-fold { display: block; } html.ts-larger #office-jobs .oj-status { width: 34%; }
+}
+/* l3: Overview's table fits a small phone, Larger text too, with the result in view. */
+@media (max-width: 340px) {
+  .overview-body .th, .overview-body .td { padding-left: 4px; padding-right: 4px; } .overview-body .th { letter-spacing: 0; } .overview-body .td { overflow-wrap: anywhere; }
+  .overview-body .td-result { overflow-wrap: normal; } .overview-body .td-action { width: 26px; } .overview-body .td:first-child, .overview-body .td-check + .td { overflow-wrap: break-word; }
+}
+@media (max-width: 440px) {
+  html.ts-larger .overview-body .th, html.ts-larger .overview-body .td { padding-left: 4px; padding-right: 4px; font-size: 0.8125rem; } html.ts-larger .overview-body .th { letter-spacing: 0; font-size: 0.5625rem; }
+  html.ts-larger .overview-body .td { overflow-wrap: anywhere; } html.ts-larger .overview-body .td-result { overflow-wrap: normal; } html.ts-larger .overview-body .td-action { width: 26px; }
+  html.ts-larger .overview-body .td:first-child, html.ts-larger .overview-body .td-check + .td { overflow-wrap: break-word; }
+}
+.office-main .backup-banner-action, .office-barred .backup-banner-action { white-space: nowrap; }

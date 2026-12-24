@@ -450,6 +450,9 @@ function filteredSessions(sortedList, query) {
       (s.name || '').toLowerCase().includes(q) ||
       (s.engineer || '').toLowerCase().includes(q) ||
       (s.date || '').toLowerCase().includes(q) ||
+      // V207: the certificate number the card shows, a combined one's too.
+      String(s.certNo || '').toLowerCase().includes(q) ||
+      String((s.combined && s.combined.no) || '').toLowerCase().includes(q) ||
       formatDate(s.date).toLowerCase().includes(q);
     let firstItemHit = -1;
     let itemMatchCount = 0;
@@ -1392,6 +1395,13 @@ function createSession(without, other, cal) {
     return;
   }
   state.newFormError = '';
+  // V207 (c17): letters are kept, as on the test screen: "A9" is A after the prefix, from 9.
+  const start = splitAssetNo(String(startNo || '').trim());
+  if ((start.prefix && start.number === null) || start.width > 12) {
+    state.newFormError = start.width > 12 ? 'That starting asset number is too long.' : 'The starting asset number needs a number at the end, like A9.';
+    render();
+    return;
+  }
 
   // V179 (6A): the business asks for both. Asked once; nothing is made until answered.
   const placeGap = (typeof rulesNewJobGap === 'function') ? rulesNewJobGap(clientName, siteName) : null;
@@ -1438,9 +1448,9 @@ function createSession(without, other, cal) {
     clientId: refs.clientId,                     // v19: structured refs (convenience)
     siteId: refs.siteId,
     engineer: engineer.trim(),
-    prefix: prefix.trim(),
+    prefix: prefix.trim() + start.prefix,
     date: todayISO(),
-    startNumber: parseInt(startNo, 10) || 1,
+    startNumber: start.number || 1,
     // v60: the digit width the engineer actually typed into New Session, so
     // '001' starts the job at 001 rather than 1. Stored as a plain integer
     // alongside startNumber rather than making startNumber a string — the
@@ -1448,7 +1458,7 @@ function createSession(without, other, cal) {
     // the codec), and this is a purely additive field the storage codec passes
     // through unmapped. Only recorded when zeros were actually typed; a plain
     // '1' stores nothing, so the default behaviour is unpadded (decision 8A).
-    startPad: assetPadFromInput(startNo),
+    startPad: assetPadFromInput(String(startNo || '').trim().slice(start.prefix.length)),
     // v66: stamp the instrument in use at the moment the job is created, so its
     // certificate always names the tester that actually did the work — even
     // after recalibration or a change of instrument. Empty when the user has no

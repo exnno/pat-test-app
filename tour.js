@@ -1081,7 +1081,7 @@ const TUT_STEPS_JOBS = [
   { key: 'list', target: '.session-card',
     text: 'This is your Jobs list — every job on this device, newest first. Tap one to open it. A <strong>shield</strong> by the name means that job is safe in the cloud.' },
   { key: 'backup', target: '.backup-banner', when: true,
-    text: 'Reminders sit at the top. This one says it’s time for a backup — <strong>Export now</strong> makes one. Choose how often in Settings → Phone &amp; Display → Reminders.' },
+    text: 'Reminders sit at the top. This one says it’s time for a backup — <strong>Export now</strong> makes one. Choose how often in Settings → Device &amp; Display → Reminders.' },
   { key: 'retests', target: '.cal-banner', when: true,
     text: 'A job done a year ago is due for its retest. <strong>View</strong> lists the clients to rebook. Switch these on in Settings → Clients &amp; Retests.' },
   { key: 'search', target: '#sessions-search', go: true, pause: true,

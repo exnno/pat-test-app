@@ -262,6 +262,20 @@ function settingsBackNav() {
 // before any toggle-driven re-render so unsaved text isn't lost, and as the
 // first half of the Save handler. Guards each lookup so it's safe to call when
 // some fields aren't present.
+// V207 (l6): what the next certificate number will look like, from settings or from what is being typed.
+function certNextPreview(rs) {
+  const prefix = String(rs.certPrefix || '').replace(/\{year\}/gi, String(new Date().getFullYear()));
+  const pad = Number.isFinite(rs.certPadding) ? rs.certPadding : 4;
+  const n = Number.isFinite(rs.certNextNumber) ? rs.certNextNumber : 1;
+  return prefix + String(n).padStart(pad, '0');
+}
+// In place, and nothing is changed: Save and the page's other buttons read the boxes themselves.
+function certNextLive() {
+  const el = document.getElementById('report-cert-looks'), box = (id) => { const b = document.getElementById(id); return b ? String(b.value == null ? '' : b.value) : ''; };
+  if (!el) return;
+  const pad = parseInt(box('report-cert-padding'), 10), next = parseInt(box('report-cert-next'), 10), was = state.reportSettings;
+  el.textContent = certNextPreview({ certPrefix: box('report-cert-prefix'), certPadding: pad >= 0 && pad <= 10 ? pad : was.certPadding, certNextNumber: next >= 1 ? next : was.certNextNumber });
+}
 function captureReportTextInputs() {
   const rs = state.reportSettings;
   const name = document.getElementById('report-company-name');
@@ -643,6 +657,7 @@ function applyReportTemplate(templateId) {
 function saveCurrentAsTemplate(name) {
   const nm = String(name || '').trim();
   if (!nm) return;
+  captureReportTextInputs();   // V207: what is on the screen, saved or not; the page is drawn again below
   const snapshot = keepSignBy(normaliseReportSettings(state.reportSettings), null);   // V182
   if (!snapshot.style) snapshot.style = 'classic';   // V204: this template says which look it is
   const existing = (state.reportTemplates || []).find(t => t.name.toLowerCase() === nm.toLowerCase());
@@ -664,6 +679,7 @@ function renameReportTemplate(templateId, name) {
   const tpl = (state.reportTemplates || []).find(t => t.id === templateId);
   const nm = String(name || '').trim();
   if (!tpl || !nm) return;
+  captureReportTextInputs();   // V207: the page is drawn again below
   tpl.name = nm;
   saveReportTemplates();
   render();
@@ -675,6 +691,7 @@ function renameReportTemplate(templateId, name) {
 function deleteReportTemplate(templateId) {
   const tpl = (state.reportTemplates || []).find(t => t.id === templateId);
   if (!tpl) return;
+  captureReportTextInputs();   // V207: the page is drawn again below
   // v84: ledger first (MAP rule 5), so the delete travels to your other devices.
   recordTombstone('template', templateId);
   state.reportTemplates = state.reportTemplates.filter(t => t.id !== templateId);
@@ -783,7 +800,11 @@ function startShareSetup() {
 
 function saveItemTypesSettings() {
   const types = document.getElementById('settings-types').value
-    .split('\n').map(s => s.trim()).filter(Boolean).slice(0, 9);
+    .split('\n').map(s => s.trim()).filter(Boolean);
+  if (types.length > 9) {   // V207 (c15): the rest used to go without a word
+    openInfoSheet({ title: 'Only nine fit', message: `Quick Pick has nine buttons and this list has ${types.length} items. Take ${types.length - 9} off, then save.` });
+    return;
+  }
   // v9: writes to the currently active preset, not a global itemTypes array.
   const p = activePreset();
   if (p) {
@@ -2606,6 +2627,7 @@ function cloudFixChanges(from, values, itemId) {
   return out;
 }
 
+const CLOUD_FIX_WHY = 'Add a reason — a result or a reading can only be changed with one.';
 // '' when the correction may be sent, else what to say in the sheet.
 function cloudFixCheck(changes, values, reason, itemId) {
   if (!changes.length) return 'Nothing has changed yet.';
@@ -2617,7 +2639,7 @@ function cloudFixCheck(changes, values, reason, itemId) {
   }
   const why = String(reason == null ? '' : reason).trim();
   if (changes.some(c => c.field === 'result' || _cloudFixIsReading(c.field)) && !why) {
-    return 'Add a reason — a result or a reading can only be changed with one.';
+    return CLOUD_FIX_WHY;
   }
   if (why.length > CLOUD_FIX_MAX.reason) return `The reason is too long — ${CLOUD_FIX_MAX.reason} characters at most.`;
   if (itemId && v.result === 'fail' && !v.notes && changes.some(c => c.field === 'result' || c.field === 'notes')) {
@@ -2674,6 +2696,10 @@ function _cloudFixFollow(look, doc) {
     if (typeof doc.site === 'string') r.site = doc.site;
     if (typeof doc.name === 'string') r.name = doc.name;
   }
+  // V207: the heading of the open job is made from these when it is opened, so it is made again.
+  const at = splitSiteSnapshot(doc.site || '');
+  if (look.row) Object.assign(look.row, { title: at.site || doc.name || doc.site || 'Untitled job', client: at.client || '' });
+  if (typeof cloudLookTitlePaint === 'function') cloudLookTitlePaint(look);
   if (state.view === 'sessions' && state.jobsTab === 'cloud' && typeof refreshCloudListAreaOnly === 'function') refreshCloudListAreaOnly();
 }
 
@@ -2690,7 +2716,11 @@ function cloudFixSave(values, reason) {
   }
   const changes = cloudFixChanges(fix.from, values, fix.item);
   const msg = cloudFixCheck(changes, values, reason, fix.item) || cloudFixTwice(look.doc, changes, fix.item);
-  if (msg) { fix.error = msg; _cloudFixPaint(fix); return Promise.resolve(false); }
+  if (msg) {
+    fix.error = msg; _cloudFixPaint(fix);
+    if (msg === CLOUD_FIX_WHY && typeof cloudFixReasonShow === 'function') cloudFixReasonShow();   // V207 (c9)
+    return Promise.resolve(false);
+  }
   if (typeof syncCorrectJob !== 'function') return Promise.resolve(false);
   fix.busy = true; fix.error = '';
   _cloudFixPaint(fix);
@@ -2730,7 +2760,7 @@ function cloudFixSave(values, reason) {
       : res.needsUpdate ? 'The cloud needs a small update before jobs can be corrected (the V167 database update).'
       // V167.1: a cloud still on V167's function refuses your own job — run the file again.
       : res.code === 'own' ? 'The cloud needs a small update before you can correct your own jobs (run the V167 database update again).'
-      : res.code === 'reason' ? 'Add a reason — a result or a reading can only be changed with one.'
+      : res.code === 'reason' ? CLOUD_FIX_WHY
       : res.code === 'nothing' ? 'Nothing has changed yet.'
       : res.code === 'plan' ? 'This business’s PATGo plan has ended, so the cloud isn’t taking changes.'
       : res.code ? 'The cloud didn’t accept that correction. Check the values and try again.'
@@ -2920,8 +2950,9 @@ function cloudLookBinOverview(look) {
   const who = (!r.mine && r.who) ? String(r.who.name || '') : '';
   const job = { id: String(look.id), title: r.title, client: r.client, date: r.date, items: items.length, photos, certNo, locked, who };
   const at = (typeof CLOUD_DELETE_TYPE_AT === 'number') ? CLOUD_DELETE_TYPE_AT : 5;
+  // V207 (c5): certJobs only when there is one. DELETE is still typed for any locked job.
   return { ids: [job.id], jobs: [job], n: 1, items: items.length, photos, photosKnown: true,
-    certs: certNo ? [certNo] : [], certJobs: (certNo || locked) ? 1 : 0, needWord: 1 >= at || !!(certNo || locked),
+    certs: certNo ? [certNo] : [], certJobs: (certNo || doc.reportAt || doc.combined) ? 1 : 0, needWord: 1 >= at || !!(certNo || locked),
     open: !locked, who, own: !!r.mine };
 }
 
@@ -3109,7 +3140,7 @@ function cloudDeleteOverview(ids, pool) {
     if (j && !jobs.some(x => x.id === id)) jobs.push(j);
   }
   const num = (v) => (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0;
-  const certs = jobs.filter(j => j.certNo || j.locked);
+  const certs = jobs.filter(j => j.certNo || j.rep || j.comb);   // V207: being locked isn't having one
   const items = jobs.reduce((n, j) => n + num(j.items), 0);
   const photos = jobs.reduce((n, j) => n + num(j.photos), 0);
   const at = (typeof CLOUD_DELETE_TYPE_AT === 'number') ? CLOUD_DELETE_TYPE_AT : 5;
@@ -3118,7 +3149,7 @@ function cloudDeleteOverview(ids, pool) {
     photosKnown: pool ? true : !!(state.cloudJobs && state.cloudJobs.photos),
     certs: certs.map(j => j.certNo).filter(Boolean),
     certJobs: certs.length,
-    needWord: jobs.length >= at || certs.length > 0,
+    needWord: jobs.length >= at || certs.length > 0 || jobs.some(j => j.locked),
   };
 }
 
@@ -3606,7 +3637,8 @@ function _binAfter(bl, row, res, what) {
       showToast(row.user === ((typeof _syncCurrentUserId === 'function') ? _syncCurrentUserId() : '')
         ? 'Put back — it’s in the cloud again'
         : `Put back — it’s in the cloud again. ${row.engineer ? row.engineer + '’s' : 'Their'} phone takes it back at its next sync if it’s a recent job`);
-      if (state.cloudJobs) { state.cloudJobs.stale = true; if (state.cloudJobs.biz) state.cloudJobs.biz.ok = false; }
+      // V207 (c11): read now, not when somebody presses Refresh: it is there by the time they are.
+      if (state.cloudJobs) { state.cloudJobs.stale = true; if (state.cloudJobs.biz) state.cloudJobs.biz.ok = false; cloudJobsLoad(false); }
     } else {
       showToast('Deleted for good');
     }

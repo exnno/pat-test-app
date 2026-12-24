@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Tested from end to end.</strong> The faults that could lose work or put something wrong on a certificate are fixed. PATGo now works in one window at a time, and the same certificate number is never given out twice.</li>
+        <li><strong>The rest of the big test’s fixes.</strong> Thirty-nine things that were confusing or out of place are put right, from searching by certificate number on the Testing tab to reading a locked job’s notes. The full list is in Settings → Help → About.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1048,7 +1048,7 @@ function renderSessions() {
   // V100 (Stage 8 part 3): the two in-app reminders — not exported, unlocked.
   const reminderBanners = renderReminderBanners();
   // The lines the Today page shows as well (V193): jobsBanners, below.
-  const { version: versionBanner, plan: planBanner, invite: inviteBanner, wait: waitBanner, decided: decidedBanner, left: leftBanner, seat: seatBanner, unreadable: unreadableBanner, storage: storageBanner } = jobsBanners();
+  const { version: versionBanner, plan: planBanner, invite: inviteBanner, wait: waitBanner, decided: decidedBanner, left: leftBanner, seat: seatBanner, unreadable: unreadableBanner, storage: storageBanner, held: heldBanner } = jobsBanners();
 
   let givenGroup = '';   // V185: what this person has been given and not started, above New job (assign.js)
   try { givenGroup = (typeof assignGroupHTML === 'function') ? assignGroupHTML() : ''; } catch (e) { givenGroup = ''; }
@@ -1074,7 +1074,7 @@ function renderSessions() {
         ${office ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}
       </header>`;
   if (cloudTab && office && !(state.cloudJobs && state.cloudJobs.selecting)) {
-    return officeJobsHTML(versionBanner + planBanner + inviteBanner + waitBanner + decidedBanner + leftBanner + seatBanner + unreadableBanner + storageBanner);
+    return officeJobsHTML(versionBanner + planBanner + heldBanner + inviteBanner + waitBanner + decidedBanner + leftBanner + seatBanner + unreadableBanner + storageBanner);
   }
   if (cloudTab) {
     return `
@@ -1082,6 +1082,7 @@ function renderSessions() {
       ${header}
       ${versionBanner}
       ${planBanner}
+      ${heldBanner}
       ${tabs}
       ${office === 'mid' ? officeSplitHTML(renderCloudJobsHTML()) : renderCloudJobsHTML()}
     </div>
@@ -1093,6 +1094,7 @@ function renderSessions() {
       ${header}
       ${versionBanner}
       ${planBanner}
+      ${heldBanner}
       ${inviteBanner}
       ${waitBanner}
       ${decidedBanner}
@@ -1149,7 +1151,7 @@ function jobsBanners() {
   try { leftBanner = (typeof businessDepartedBannerHTML === 'function') ? businessDepartedBannerHTML() : ''; } catch (e) { leftBanner = ''; }
   let seatBanner = '';   // V169 (4B): a paid seat changed by someone else, until Got it
   try { seatBanner = (typeof businessSeatNewsBannerHTML === 'function') ? businessSeatNewsBannerHTML() : ''; } catch (e) { seatBanner = ''; }
-  return { version: versionBanner, plan: planBanner, invite: inviteBanner, wait: waitBanner, decided: decidedBanner, left: leftBanner, seat: seatBanner, unreadable: unreadableBanner, storage: storageBanner };
+  return { version: versionBanner, plan: planBanner, invite: inviteBanner, wait: waitBanner, decided: decidedBanner, left: leftBanner, seat: seatBanner, unreadable: unreadableBanner, storage: storageBanner, held: heldJobsBannerHTML() };
 }
 
 // ============== PATGo PWA — v61 — Asset history sheet ==============
@@ -1794,7 +1796,8 @@ function syncWaitingBanner() {
     }
     if (stuck) {
       return '<div class="sync-waiting-banner">This job was changed on your other device too. '
-           + 'Nothing here has changed \u2014 pick which copy to keep on the Sync page.</div>';
+           + 'Nothing here has changed \u2014 pick which copy to keep on the Sync page. '
+           + '<button class="link-btn" data-action="sync-held-go" data-arg="cloudSync" style="margin-left:4px;font-weight:600">Choose</button></div>';
     }
   }
 
@@ -1810,6 +1813,27 @@ function syncWaitingBanner() {
        + 'They will apply when you leave this job. '
        + '<button class="link-btn" data-action="sync-apply-waiting"' + (busy ? ' disabled' : '')
        + ' style="margin-left:4px;font-weight:600">' + (busy ? 'Updating\u2026' : 'Update now') + '</button></div>';
+}
+
+// V207 (b6): a job changed in two places waits for its person, and only its test screen and a page
+// deep in Settings said so. One line on the Jobs list (and Today), and one on the job's Overview,
+// each opening the question. A correction that will join by itself (fix.wait) asks nothing.
+function heldJobs() {
+  if (typeof syncHeldList !== 'function') return [];
+  try { return syncHeldList().filter(h => h && (!h.kind || h.kind === 'session') && !(h.fix && h.fix.wait)); } catch (e) { return []; }
+}
+function _heldName(h) { return h.name || 'One job'; }
+function heldJobsBannerHTML() {
+  const list = heldJobs();
+  if (!list.length) return '';
+  const what = list.length === 1 ? `${_heldName(list[0])} was changed in two places. Choose what to keep.` : `${list.length} jobs were changed in two places. Choose what to keep.`;
+  return `<div class="cal-banner cal-due-soon" id="held-banner" role="status">
+      <span class="cal-banner-text">${icon('triangle-alert')} ${escapeHTML(what)}</span>
+      <button class="cal-banner-action" data-action="sync-held-go" data-arg="cloudSync">Choose</button>
+    </div>`;
+}
+function heldOverviewHTML(sess) {
+  return heldJobs().some(h => String(h.id) === String(sess.id)) ? syncWaitingBanner() : '';
 }
 
 // V104 (S10): the plain-words note for one over-limit reading (an entry from

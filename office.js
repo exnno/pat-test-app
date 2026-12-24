@@ -129,16 +129,48 @@ function officePageHidden(pageId) { return OFFICE_ONLY_HIDES.indexOf(pageId) !==
 function officeWatch() {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   window.addEventListener('resize', officeResized);
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('keydown', officeKey);
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') { document.addEventListener('keydown', officeKey); document.addEventListener('focusout', _officeLeftBox); }
 }
 function officeResized() {
   const st = _officeState(), now = officeLevel();
   if (now === st.level) return false;
   if (OFFICE_UNFRAMED.indexOf(state.view) !== -1) return false;   // drawn when they come out
-  if (typeof _syncSafeToRepaint === 'function' && !_syncSafeToRepaint()) return false;
+  if (!_officeMayRedraw()) return false;
+  // V207 (l1): a page with boxes on it is drawn again too, and what was typed goes back in them.
+  const typed = officeTypedTake();
   render();
+  officeTypedPut(typed);
   return true;
 }
+// Never under a sheet, a signature being drawn or the cursor. (_syncSafeToRepaint also holds back whole
+// pages because of their boxes; here the boxes are kept.)
+function _officeMayRedraw() {
+  if (state.signaturePadOpen || state.moveJob || state.moveTo || state.dupJob) return false;
+  try {
+    const a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return false;
+    if (document.querySelector('body > .bulk-sheet, body > .fail-sheet, body > .modal-backdrop')) return false;
+  } catch (e) { /* no DOM to inspect */ }
+  return true;
+}
+function officeTypedTake() {
+  const out = {};
+  try {
+    document.querySelectorAll('#app input[id], #app textarea[id], #app select[id]').forEach((el) => {
+      if (el.type !== 'file') out[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+    });
+  } catch (e) { /* no DOM */ }
+  return out;
+}
+function officeTypedPut(typed) {
+  for (const id of Object.keys(typed)) {
+    const el = document.getElementById(id), v = typed[id];
+    if (!el) continue;
+    if (typeof v === 'boolean') { if (el.checked !== v) el.checked = v; } else if (el.value !== v) el.value = v;
+  }
+}
+// The box is left: draw what the window's new size was waiting for. After the tap that left it has landed.
+function _officeLeftBox() { if (officeLevel() !== _officeState().level) setTimeout(officeResized, 400); }
 // Esc shuts the business chooser, else the job beside the table — never while a sheet is over it.
 function officeKey(e) {
   if (!e || e.key !== 'Escape' || !officeLevel()) return false;
@@ -472,6 +504,8 @@ const OFFICE_COLS = [
 ];
 // One thing said about a job: what it needs first, else where it has got to. "Needs
 // certificate" here is exactly the filter's own rule (settings-actions.js cloudJobsModel).
+// V207 (l2): a number with a hyphen in it stays in one piece: "Certificate" may sit above "BT-0001".
+function officeWhole(words) { return escapeHTML(words).replace(/\S*-\S*/g, (w) => `<span class="nw">${w}</span>`); }
 function officeStatus(r) {
   if (r.locked !== true) return { words: 'Not locked', cls: '', rank: 2 };
   if (r.redo || r.combRedo) return { words: 'Certificate to make again', cls: 'is-warn', rank: 0 };
@@ -530,7 +564,7 @@ function officeTableHTML(m) {
       who: escapeHTML(who),
       items: String(n),
       fails: f ? `<span class="fail-text">${f}</span>` : String(f),
-      status: `<span class="office-chip ${s.cls}">${escapeHTML(s.words)}</span>${r.onPhone ? `<div class="oj-sub">On this device</div>` : ''}`,
+      status: `<span class="office-chip ${s.cls}">${officeWhole(s.words)}</span>${r.onPhone ? `<div class="oj-sub">On this device</div>` : ''}`,
     };
     return `<tr class="oj-row${r.key === sel ? ' is-sel' : ''}" data-action="cloud-tap" data-arg="${escapeHTML(r.key)}">` + cols.map(([k]) => `<td class="oj-${k}">${cell[k]}</td>`).join('') + '</tr>';
   };
@@ -723,7 +757,7 @@ function officeLookHTML(look) {
   const sub = [r.client ? escapeHTML(r.client) : '', escapeHTML(formatDate(r.date))].filter(Boolean).join(' · ');
   const bring = r.mine ? `<button class="btn-secondary" id="cloud-look-bring" data-action="office-look-bring">${r.onPhone ? `Open on this device` : `${icon('download')} Bring onto this device`}</button>` : '';
   return `<aside class="oj-side" id="office-side" aria-labelledby="office-side-title">
-      <div class="oj-side-head"><div><h2 class="oj-side-title" id="office-side-title" tabindex="-1">${escapeHTML(r.title)}</h2><p class="muted oj-side-sub">${sub}</p></div>
+      <div class="oj-side-head"><div><h2 class="oj-side-title" id="office-side-title" tabindex="-1">${escapeHTML(r.title)}</h2><p class="muted oj-side-sub" id="office-side-sub">${sub}</p></div>
         <button class="icon-btn-sm" id="office-side-close" data-action="office-look-close" aria-label="Close job">${icon('x')}</button></div>
       <div class="cloud-look-body" id="cloud-look-body"></div>
       ${bring}

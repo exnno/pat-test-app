@@ -1362,6 +1362,7 @@ registerInputActions({
   'nf-name': (v) => { state.newForm.name = v; },
   'nf-prefix': (v) => { state.newForm.prefix = v; },
   'nf-start': (v) => { state.newForm.startNo = v; },
+  'report-cert-live': () => certNextLive(),   // V207 (l6)
 
   // Migration prompt (first launch)
   'migration-name': (v) => { state.migrationPrompt.name = v; },
