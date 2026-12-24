@@ -32,7 +32,7 @@ const read = (f) => fs.readFileSync(path.join(APP_DIR, f), 'utf8');
 const html = (app) => app.doc.getElementById('app').innerHTML;
 function draw(app, v) { app.fn('setView')(v); app.fn('render')(); return html(app); }
 
-const BRAND   = ['Reports', 'Company details', 'Report title', 'Colours', 'Signature'];
+const BRAND   = ['Reports', 'Company details', 'Report title', 'Look', 'Colours', 'Signature'];   // V204: + Look
 const CONTENT = ['What to include', 'Recommended retest', 'Declaration text', 'PDF file name', 'Certificate numbers', 'Templates'];
 const heads = (h) => [...h.matchAll(/<h2 class="h2">([^<]+)<\/h2>/g)].map(m => m[1]);
 
@@ -117,7 +117,7 @@ module.exports = async function () {
     const rs = read('render-settings.js');
     t.includes(rs, 'switch them on or off under Certificate Content → What to include.', 'Test Readings points at Certificate Content');
     t.includes(rs, 'The interval is taken from your Certificate Content default', 'Retest Reminders points at Certificate Content');
-    t.includes(rs, 'replaces all your report settings on both pages — including the logo, signature and colours on Company &amp; Branding.', 'Templates: a template covers both pages');
+    t.includes(rs, 'replaces all your report settings on both pages — including the logo, signature, colours and look on Company &amp; Branding.', 'Templates: a template covers both pages');
     t.excludes(rs, 'under Report Settings →', 'no page still sends people to Report Settings');
     const rv = read('render-review.js');
     t.includes(rv, 'add your company name and logo in Company &amp; Branding', 'the Reports tip names Company & Branding');

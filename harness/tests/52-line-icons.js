@@ -220,6 +220,6 @@ module.exports = async function () {
     t.includes(read('sw.js'), "  './icons.js',", 'and is precached');
     t.includes(read('boot.js'), "    'icon'\n  ];", 'the boot guard probes for it');
     const scripts = (idx.match(/<script src="[^"]+\.js"><\/script>/g) || []).filter(s => !/min\.js|umd/.test(s)).length;
-    t.eq(scripts, 55, 'first-party scripts: 55 (V203 + testers.js, V202 + history.js, V198 + people.js, V193 + today.js, V192 + office.js, 33 + icons.js, V125 + exportall.js, V127 + plan.js, V149 + business.js, V174 + drift.js, V176 + places.js, V177 + kit.js, V178 + words.js, V179 + rules.js, V181 + simple.js, V182 + sign.js, V183 + combine.js, V184 + certs.js, V185 + assign.js, V187 + also.js, V189 + tidy.js, V190 + retests.js)');
+    t.eq(scripts, 56, 'first-party scripts: 56 (V204 + certlook.js, V203 + testers.js, V202 + history.js, V198 + people.js, V193 + today.js, V192 + office.js, 33 + icons.js, V125 + exportall.js, V127 + plan.js, V149 + business.js, V174 + drift.js, V176 + places.js, V177 + kit.js, V178 + words.js, V179 + rules.js, V181 + simple.js, V182 + sign.js, V183 + combine.js, V184 + certs.js, V185 + assign.js, V187 + also.js, V189 + tidy.js, V190 + retests.js)');
   });
 };

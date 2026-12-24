@@ -68,7 +68,7 @@ module.exports = async function run() {
     t.excludes(part, 'overflow: hidden', 'never a page that can’t scroll (v12.1)');
     const app = dev(1180, 820); t.includes(app.fn('renderTabletSettingsHTML')(), 'Makes the testing screen, Overview, New job and Job settings fill a tablet or a computer.', 'Settings says so'); t.includes(app.fn('renderTabletSettingsHTML')(), 'The testing screen, when it is wider', '…and the layouts are the testing screen’s');
   });
-  await t.group('148e — V201’s About line (V202: the release checks → 149g)', async () => {
-    t.includes(read('render-help.js'), 'Overview, New job and Job settings fill a tablet or a computer.', 'V201’s line'); t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v201/.test(f)).length, 0, 'no SQL');
+  await t.group('148e — V201: no SQL (V202: the release checks → 149g; V204: its About line rolled off)', async () => {
+    t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v201/.test(f)).length, 0, 'no SQL');
   });
 };

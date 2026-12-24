@@ -7,7 +7,7 @@
      150e  adding, changing, taking off; somebody else first; the Owner's ticks.
      150f  the serial number: the person's own too; blank leaves everything as V202; both certificates; sync.
      150g  reading, leaving, junk, no SQL; without testers.js, and without business.js; History's words.
-     150h  the SQL, and release V203.
+     150h  the SQL.
    ⚠ CANNOT PROVE: how it looks, or what the SQL does. Real Chrome, and a real Postgres 16 (51 checks each
    way, 24 broken copies), did. */
 'use strict';
@@ -162,14 +162,11 @@ module.exports = async function run() {
     t.eq(say('tester_held', Object.assign({ u: ED, y: 'Ed', x: 'Tom' }, W), ED), 'took a tester | Kew 7 (S1) | Tom had it before.', 'taken'); t.eq(say('tester_held', Object.assign({ u: ED, y: 'Ed' }, W)), 'gave Ed a tester | Kew 7 (S1)', 'handed out'); t.eq(say('tester_held', Object.assign({ x: 'Ed' }, W)), 'marked a tester as with nobody | Kew 7 (S1) | Ed had it before.', 'put down');
   });
 
-  await t.group('150h — the SQL, and release V203', async () => {
+  await t.group('150h — the SQL, and V203’s About line (V204: the release checks → 151g)', async () => {
     const sql = read('supabase/v203-testers.sql'), a = sql.indexOf('-- ================================================================ V203\n'), z = '-- ================================================================ end V203\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
     t.ok(a > 0 && block.length > 15000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v202-history.sql first', 'it says what it needs'); t.includes(sql, 'run this file again after it', '…and what puts an older function back');
     for (const n of ['tester_save', 'tester_remove', 'testers_setup', 'testers_share']) t.includes(block.split(`function public.${n}(`)[1].split('$$;')[0], 'public._tester_gate(o, true)', n + ' is for those who run the business'); t.includes(block, 'revoke all on public.business_testers from public, anon, authenticated;', 'closed to the app'); t.includes(block, 'm.is_default and m.role', 'a subcontractor’s own testers are never shown to the Owner');
     for (const f of ['tester_new', 'tester_gone', "'tester',", 'tester_held']) t.includes(block, f, 'History: the cloud writes ' + f);
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V203V203', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v203';", 'cache key pat-v203'); t.includes(read('sw.js'), "'./testers.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="testers.js"></script>', 'loaded');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Shared testers.</strong>', '…this one'); t.includes(copy, 'which prints on certificates.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V203', 'V202', 'V201']), 'About: three versions'); t.includes(help, 'Shared testers. A business can keep one list', 'V203’s line'); t.includes(help, 'It is kept for 7 years and nobody can change it', 'V202’s'); t.includes(help, 'A computer now opens on Today', '…and V201’s, the oldest');
+    t.includes(read('sw.js'), "'./testers.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="testers.js"></script>', 'loaded'); t.includes(read('render-help.js'), 'Shared testers. A business can keep one list', 'V203’s About line');
   });
 };
