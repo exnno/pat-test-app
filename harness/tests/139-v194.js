@@ -152,7 +152,7 @@ module.exports = async function () {
     const h = html(app), keys = cells(h, 'certs-tap');
     t.includes(h, 'id="certs-table"', 'a table'); t.excludes(h, 'certs-card', '…no cards'); t.excludes(h, 'cloud-month', '…nor months: the dates are in a column'); t.excludes(h, '<i>1040', 'a number is text');
     const st = (x) => { const s = app.fn('certsStatus')(x); return [s.words, s.cls, s.sub]; };
-    t.deepEq(st({ kind: 'job', made: 'x', changed: '' }), ['Sent', '', ''], 'sent'); t.deepEq(st({ kind: 'job', made: '', changed: '' }), ['', '', ''], 'a number and no time: nothing is claimed');
+    t.deepEq(st({ kind: 'job', made: 'x', changed: '' }), ['Sent', '', ''], 'sent'); t.deepEq(st({ kind: 'job', made: '', changed: '' }), ['Not sent yet', '', ''], 'a number and no time: not sent (V207)');
     t.deepEq(st({ kind: 'job', made: 'x', changed: 'Corrected since' }), ['Changed since', 'is-warn', ''], 'corrected'); t.eq(st({ kind: 'job', made: 'x', changed: 'Locked after this was made, so it may have changed' })[0], 'May have changed', 'only perhaps');
     t.deepEq(st({ kind: 'combined', jobs: [1, 2], made: 'x', changed: '' }), ['Combined, 2 jobs', 'is-accent', ''], 'combined'); t.eq(st({ kind: 'combined', jobs: [1, 2], made: '', changed: '' })[2], 'Not sent yet', '…not sent'); t.deepEq(st({ kind: 'combined', jobs: [1, 2], made: 'x', changed: 'Changed since' }), ['Changed since', 'is-warn', 'Combined, 2 jobs'], '…changed');
     t.includes(h, '04/12/2026 to 05/12/2026', 'first to last'); t.includes(h, 'Eddie, Olive', 'everyone on it');

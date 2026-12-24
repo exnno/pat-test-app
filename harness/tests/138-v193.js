@@ -82,13 +82,13 @@ async function runToday() {
     const srv = sky();
     srv.board.jobs = [
       job({ id: 'DONE', u: O.id, w: 'Olive', lk: true, la: ago(140), at: ago(1), n: 27, ti: 27 }),
-      job({ id: 'LATE', at: ago(60), u: TOMM, w: 'Tom', n: 50, ti: 8, f: 2, tf: 1 }), job({ id: 'EDGE', at: ago(59), n: 5, ti: 5 }), job({ id: 'LIVE', at: ago(2), n: 100, ti: 100, f: 3, tf: 2 }),
+      job({ id: 'LATE', at: ago(60), u: TOMM, w: 'Tom', n: 50, ti: 8, f: 2, tf: 1 }), job({ id: 'EDGE', u: LEE, w: 'Lee', at: ago(59), n: 5, ti: 5 }), job({ id: 'LIVE', at: ago(2), n: 100, ti: 100, f: 3, tf: 2 }),
       job({ id: 'OLDLOCK', u: LEE, w: 'Lee', lk: true, la: '2026-12-20T09:00:00.000Z', at: ago(3), n: 1, ti: 1 })];
     srv.plans = [plan(1, { u: TOMM, j: 'NOTYET' }), plan(2, { j: 'LIVE' }), plan(3, { u: undefined }), plan(4, { d: '2026-12-23' }), plan(5, { st: ago(5), j: 'X' })];
     const app = await open(srv), m = model(app);
     t.deepEq(m.rows.map(r => r.id || r.key.split('|')[0]), ['LIVE', 'EDGE', 'LATE', 'plan', 'DONE', 'OLDLOCK'], 'testing now first (latest heard), then not heard from, not started, finished');
     t.deepEq(m.rows.map(r => r.kind), ['now', 'now', 'quiet', 'planned', 'done', 'done'], '59 minutes is testing now; an hour isn’t (9B)');
-    t.deepEq(m.fig.map(f => f[0]), [1, 1, 141, 3], 'people testing (Eddie once, on two jobs), jobs finished today, today’s items and fails — never the older ones');
+    t.deepEq(m.fig.map(f => f[0]), [2, 1, 141, 3], 'people testing (Eddie and Lee), jobs finished today, today’s items and fails — never the older ones');
     t.eq(m.rows[3].w, 'Tom', 'planned for today, not started: who'); t.deepEq(m.idle, [], 'nobody spare');
     const h = area(app);
     t.includes(h, 'Last heard 2 min ago', 'heard lately: how long'); t.includes(h, `Last heard ${new Date(NOW - 3600000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`, 'quiet: the time');

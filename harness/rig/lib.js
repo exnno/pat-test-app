@@ -6,7 +6,7 @@ async function open(gate,{email,w=390,h=844,dark,large,state,pre}={}){br=br||awa
  await c.route('**/*',async r=>{const q=r.request(),u=q.url();if(u.startsWith('https://exnno.github.io/pat-test-app/')){const f=R+(u.split('?')[0].slice(37)||'index.html');return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''})}
   if(/supabase\.co/.test(u)){if(p.net.off)return r.abort('internetdisconnected');try{const x=await fetch(`http://127.0.0.1:${gate}`+u.replace(/^https:\/\/[^/]+/,''),{method:q.method(),headers:Object.fromEntries(Object.entries(q.headers()).filter(([k])=>!/^(host|content-length|connection|accept-encoding)$/i.test(k))),body:q.method()==='GET'||q.method()==='OPTIONS'?undefined:q.postDataBuffer()||undefined});const t=Buffer.from(await x.arrayBuffer());const h=Object.fromEntries(x.headers);delete h['content-length'];delete h['content-encoding'];delete h['transfer-encoding'];return await r.fulfill({status:x.status,headers:h,body:t})}catch(e){return r.abort().catch(()=>{})}}
   return r.abort().catch(()=>{})});
- const ls={'pat:onboardedV33':'1','pat:v206welcome':'1','pat:cloudUnlocked':'1',...(dark?{'pat:theme':'dark'}:{}),...(pre||{})};
+ const ls={'pat:onboardedV33':'1','pat:v207welcome':'1','pat:cloudUnlocked':'1',...(dark?{'pat:theme':'dark'}:{}),...(pre||{})};
  await c.addInitScript(l=>{try{for(const k in l)if(localStorage.getItem(k)===null)localStorage.setItem(k,l[k])}catch(e){}},ls);
  await p.goto('https://exnno.github.io/pat-test-app/index.html');await p.waitForTimeout(700);
  if(email){await p.evaluate(async([e,pw])=>{const c=await cloudClient();const r=await c.auth.signInWithPassword({email:e,password:pw});if(r.error)throw new Error(r.error.message)},[email,PW]);await p.reload();await p.waitForTimeout(1800)}

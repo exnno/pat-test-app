@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V206';",   // V206: re-aimed.
+    from: "const APP_VERSION = 'V207';",   // V207: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V204</strong> &middot; December 2026</p>',   // V206: re-aimed.
+    from: '        <p><strong>V205</strong> &middot; December 2026</p>',   // V207: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -5142,8 +5142,8 @@ const MUTATIONS = [
   {
     name: "M712 (V106) the unsafe-jobs warning is dropped",
     file: "reset.js",
-    from: "  const warn = unsafe > 0\n",
-    to:   "  const warn = false\n",
+    from: "  const { unsafe, warn } = resetUnsent();\n",   // V207: re-aimed.
+    to:   "  const { unsafe } = resetUnsent(), warn = false;\n",
     why:  "4A: work not yet in the cloud would be lost without a word (43g)",
   },
   {
@@ -5305,15 +5305,15 @@ const MUTATIONS = [
   {
     name: "M735 (V107) DELETE is not asked for 5 or more jobs",
     file: "settings-actions.js",
-    from: "    needWord: jobs.length >= at || certs.length > 0,",
-    to:   "    needWord: certs.length > 0,",
+    from: "    needWord: jobs.length >= at || certs.length > 0 ||",   // V207: re-aimed.
+    to:   "    needWord: certs.length > 0 ||",
     why:  "4B: a batch of plain jobs goes on two taps (44i)",
   },
   {
     name: "M736 (V107) DELETE is not asked when a job has a certificate",
     file: "settings-actions.js",
-    from: "  const certs = jobs.filter(j => j.certNo || j.locked);",
-    to:   "  const certs = jobs.filter(j => j.certNo);",
+    from: "    needWord: jobs.length >= at || certs.length > 0 || jobs.some(j => j.locked),",   // V207: re-aimed.
+    to:   "    needWord: jobs.length >= at || certs.length > 0,",
     why:  "a locked job without a printed number goes without the word, and is left out of the warning (44i)",
   },
   {
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Tested from end to end.</strong>",   // V206: re-aimed.
+    from: "<li><strong>The rest of the big test’s fixes.</strong>",   // V207: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -7752,8 +7752,8 @@ const MUTATIONS = [
   {
     name: "M1091 (V127) the Jobs list loses the plan line",
     file: "render-core.js",
-    from: "      ${header}\n      ${versionBanner}\n      ${planBanner}\n      ${inviteBanner}\n      ${waitBanner}",   // V157: re-anchored (the approval lines below)   // V151: re-anchored (the version line above it). V152: (the unreadable banner below). V155: (the invite line below)
-    to:   "      ${header}\n      ${versionBanner}\n      ${inviteBanner}\n      ${waitBanner}",
+    from: "      ${header}\n      ${versionBanner}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}\n      ${waitBanner}",   // V207: re-aimed.
+    to:   "      ${header}\n      ${versionBanner}\n      ${heldBanner}\n      ${inviteBanner}\n      ${waitBanner}",
     why:  "4A 6b: the countdown is on the Jobs list (65e)",
   },
   {
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V206';",   // V206: re-aimed.
+    from: "const WELCOME_VERSION = 'V207';",   // V207: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "never given out twice.</li>",   // V206: re-aimed.
+    from: "is in Settings → Help → About.</li>",   // V207: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (150h)",
   },
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Tidied up. The Certificates page has a button",   // V205: re-aimed.
+    from: "Not now hides a site until its date",   // V207: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (154i)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Certificate looks, and a preview. Choose how",   // V206: re-aimed.
+    from: "Tidied up. The Certificates page has a button",   // V207: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,9 +8931,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Certificate looks, and a preview. Choose how",   // V205: re-aimed.
+    from: "The Office can change the business&rsquo;s certificate settings",   // V207: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (153i)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v206';",   // V206: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v207';",   // V207: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -9362,7 +9362,7 @@ const MUTATIONS = [
   {
     name: "M1319 (V137) Engineer & Tester loses its Show me how",
     file: "render-settings.js",
-    from: "${settingsHowToHTML('settingsUser')}",
+    from: "${_settingsOfficeOnly() ? '' : settingsHowToHTML('settingsUser')}",
     to:   "",
     why:  "1A: on each page a tutorial covers (76a)",
   },
@@ -12415,8 +12415,8 @@ const MUTATIONS = [
   {
     name: "M1752 (V151) the Jobs list loses the version line",
     file: "render-core.js",
-    from: "      ${header}\n      ${versionBanner}\n      ${planBanner}\n      ${inviteBanner}\n      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${tabs}\n      ${unreadableBanner}",   // V169: + the seat line. V163: + the left line. V157: re-anchored (the approval lines)   // V152: re-anchored (the unreadable banner below). V155: (the invite line)
-    to:   "      ${header}\n      ${planBanner}\n      ${inviteBanner}\n      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${tabs}\n      ${unreadableBanner}",
+    from: "      ${header}\n      ${versionBanner}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}",   // V207: re-aimed.
+    to:   "      ${header}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}",
     why:  "syncing stops with nothing on the Jobs list to say why (90c)",
   },
   {
@@ -14878,8 +14878,8 @@ const MUTATIONS = [
   {
     name: "M2104 (V167) Save goes to the cloud with the rules broken",
     file: "settings-actions.js",
-    from: "  if (msg) { fix.error = msg; _cloudFixPaint(fix); return Promise.resolve(false); }",
-    to:   "  if (false) { fix.error = msg; _cloudFixPaint(fix); return Promise.resolve(false); }",
+    from: "  if (msg) {\n    fix.error = msg;",   // V207: re-aimed.
+    to:   "  if (false) {\n    fix.error = msg;",
     why:  "nothing sent until the sheet's rules pass (106c)",
   },
   {
@@ -16464,8 +16464,8 @@ const MUTATIONS = [
   {
     name: "M2329 (V172) a locked job needs no word",
     file: "settings-actions.js",
-    from: "    certs: certNo ? [certNo] : [], certJobs: (certNo || locked) ? 1 : 0, needWord: 1 >= at || !!(certNo || locked),",
-    to:   "    certs: certNo ? [certNo] : [], certJobs: (certNo || locked) ? 1 : 0, needWord: false,",
+    from: "(certNo || doc.reportAt || doc.combined) ? 1 : 0, needWord: 1 >= at || !!(certNo || locked),",   // V207: re-aimed.
+    to:   "(certNo || doc.reportAt || doc.combined) ? 1 : 0, needWord: false,",
     why:  "V172 — V107 4B (114d)",
   },
   {
@@ -20591,7 +20591,7 @@ const MUTATIONS = [
   {
     name: "M2922 (V182) it prints over the word Signed",
     file: "report.js",
-    from: "margin + (own ? 44 : 0);",
+    from: "margin + (own || sigSquare(w, h) ? 44 : 0);",   // V207: re-aimed.
     to:   "margin;",
     why:  "V182 — R91 (126d)",
   },
@@ -21552,7 +21552,7 @@ const MUTATIONS = [
   {
     name: "M3057 (V184) not sent yet isn’t said",
     file: "certs.js",
-    from: "if (c.kind === 'combined' && !c.made) tags",
+    from: "  if (!c.made) tags",   // V207: re-aimed.
     to:   "if (false) tags",
     why:  "V184 — R93 (129c)",
   },
@@ -23580,8 +23580,8 @@ const MUTATIONS = [
   {
     name: "M3346 (V190) declined and lost always shown",
     file: "retests.js",
-    from: "    if ((act === 'declined' || act === 'lost') && !ui.all) return;\n",
-    to:   "",
+    from: "{ out.hidden++; if (!ui.all) return; }",   // V207: re-aimed.
+    to:   "{ out.hidden++; }",
     why:  "V190 — R99 (135b)",
   },
   {
@@ -24134,8 +24134,8 @@ const MUTATIONS = [
   {
     name: "M3425 (V191) the list doesn't follow the tick",
     file: "retests.js",
-    from: "if (on) { r.r = true; r.e = e; } else { delete r.r; delete r.e; }",
-    to:   "",
+    from: "if (on) { r.r = true; r.e = e; if (r.on)",   // V207: re-aimed.
+    to:   "if (on) { if (r.on)",
     why:  "V191 — R100 (136e)",
   },
   {
@@ -24534,8 +24534,8 @@ const MUTATIONS = [
   {
     name: "M3483 (V192) a status is drawn as code",
     file: "office.js",
-    from: "${escapeHTML(s.words)}</span>",
-    to:   "${s.words}</span>",
+    from: "return escapeHTML(words).replace(",   // V207: re-aimed.
+    to:   "return words.replace(",
     why:  "V192 — R101 (137e)",
   },
   {
@@ -24590,7 +24590,7 @@ const MUTATIONS = [
   {
     name: "M3491 (V192) a changed window redraws over typing",
     file: "office.js",
-    from: "  if (typeof _syncSafeToRepaint === 'function' && !_syncSafeToRepaint()) return false;\n",
+    from: "  if (!_officeMayRedraw()) return false;\n",   // V207: re-aimed.
     to:   "",
     why:  "V192 — R101 (137g)",
   },
@@ -25348,8 +25348,8 @@ const MUTATIONS = [
   {
     name: "M3599 (V194) a certificate with no time says Sent",
     file: "certs.js",
-    from: ": { words: '', cls: '', sub: '' };   // a number",
-    to:   ": { words: 'Sent', cls: '', sub: '' };   // a number",
+    from: "c.made ? 'Sent' : 'Not sent yet', cls",   // V207: re-aimed.
+    to:   "'Sent', cls",
     why:  "V194 — R101 (139d)",
   },
   {
@@ -25763,8 +25763,8 @@ const MUTATIONS = [
   {
     name: "M3667 (V195) an unread due list says not tested",
     file: "places.js",
-    from: ": due ? 'Not tested yet' : '';",
-    to:   ": 'Not tested yet';",
+    from: ": due ? 'No locked job yet' : '';",   // V207: re-aimed.
+    to:   ": 'No locked job yet';",
     why:  "V195 — R101 (140c)",
   },
   {
@@ -27119,8 +27119,8 @@ const MUTATIONS = [
   {
     name: "M3861 (V198) another business's invites",
     file: "people.js",
-    from: "businessTeam().invites.filter(v => v.org === org)",
-    to:   "businessTeam().invites.slice()",
+    from: "filter(v => v.org === org && v.st !== 'joined')",   // V207: re-aimed.
+    to:   "filter(v => v.st !== 'joined')",
     why:  "V198 — R104 (144b)",
   },
   {
@@ -28725,8 +28725,8 @@ const MUTATIONS = [
   {
     name: "M4090 (V204) later pages don't say whose",
     file: "report.js",
-    from: "  if (look) certLookLater(doc, rs, session, margin, pageW);   // V204\n",
-    to:   "",
+    from: "certLookLater(doc, rs, session, margin, pageW, look ? 0 : certPages);",   // V207: re-aimed.
+    to:   "if (!look) certLookLater(doc, rs, session, margin, pageW, look ? 0 : certPages);",
     why:  "R110 (151c)",
   },
   {
@@ -29352,6 +29352,286 @@ const MUTATIONS = [
     from: " or coalesce(public.my_role(b.org_id) = 'office', false))",
     to:   ")",
     why:  "R112 (153i)",
+  },
+  {
+    name: "M4180 (V207) a certificate number isn't searched",
+    file: "session.js",
+    from: "      String(s.certNo || '').toLowerCase().includes(q) ||\n",
+    to:   "",
+    why:  "R112 (154a)",
+  },
+  {
+    name: "M4181 (V207) nor a combined one",
+    file: "session.js",
+    from: "      String((s.combined && s.combined.no) || '').toLowerCase().includes(q) ||\n",
+    to:   "",
+    why:  "R112 (154a)",
+  },
+  {
+    name: "M4182 (V207) a waiting job isn't on the Jobs list",
+    file: "render-core.js",
+    from: "      ${versionBanner}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}",
+    to:   "      ${versionBanner}\n      ${planBanner}\n      ${inviteBanner}",
+    why:  "R112 (154a)",
+  },
+  {
+    name: "M4183 (V207) nor on Overview",
+    file: "render-review.js",
+    from: "      ${heldOverviewHTML(sess)}\n",
+    to:   "",
+    why:  "R112 (154a)",
+  },
+  {
+    name: "M4184 (V207) one that joins by itself asks",
+    file: "render-core.js",
+    from: " && !(h.fix && h.fix.wait)); }",
+    to:   "); }",
+    why:  "R112 (154a)",
+  },
+  {
+    name: "M4185 (V207) a locked job's notes are hidden",
+    file: "render-review.js",
+    from: "sess.locked ? (String(sess.notes || '').trim() ?",
+    to:   "sess.locked ? (false ?",
+    why:  "R112 (154a)",
+  },
+  {
+    name: "M4186 (V207) the heading keeps the old site",
+    file: "settings-actions.js",
+    from: "  if (typeof cloudLookTitlePaint === 'function') cloudLookTitlePaint(look);\n",
+    to:   "",
+    why:  "R112 (154b)",
+  },
+  {
+    name: "M4187 (V207) the reason box stays covered",
+    file: "render-review.js",
+    from: "  if (el.scrollIntoView) el.scrollIntoView({ block: 'center' });\n  if (el.focus) el.focus();\n",
+    to:   "",
+    why:  "R112 (154b)",
+  },
+  {
+    name: "M4188 (V207) a number is split",
+    file: "office.js",
+    from: "`<span class=\"nw\">${w}</span>`",
+    to:   "w",
+    why:  "R112 (154b)",
+  },
+  {
+    name: "M4189 (V207) the next number doesn't follow typing",
+    file: "settings-actions.js",
+    from: "certPrefix: box('report-cert-prefix')",
+    to:   "certPrefix: was.certPrefix",
+    why:  "R112 (154c)",
+  },
+  {
+    name: "M4190 (V207) showing it changes the setting",
+    file: "settings-actions.js",
+    from: "  if (!el) return;\n  const pad = parseInt(box(",
+    to:   "  if (!el) return;\n  state.reportSettings.certPrefix = box('report-cert-prefix');\n  const pad = parseInt(box(",
+    why:  "R112 (154c)",
+  },
+  {
+    name: "M4191 (V207) a template takes the saved values",
+    file: "settings-actions.js",
+    from: "  captureReportTextInputs();   // V207: what is on the screen, saved or not; the page is drawn again below\n",
+    to:   "",
+    why:  "R112 (154c)",
+  },
+  {
+    name: "M4192 (V207) renaming one loses typing",
+    file: "settings-actions.js",
+    from: "  captureReportTextInputs();   // V207: the page is drawn again below\n  tpl.name = nm;",
+    to:   "  tpl.name = nm;",
+    why:  "R112 (154c)",
+  },
+  {
+    name: "M4193 (V207) deleting one loses typing",
+    file: "settings-actions.js",
+    from: "  captureReportTextInputs();   // V207: the page is drawn again below\n  // v84",
+    to:   "  // v84",
+    why:  "R112 (154c)",
+  },
+  {
+    name: "M4194 (V207) one person tests in several places",
+    file: "today.js",
+    from: "last.get(r.u) !== r)",
+    to:   "false)",
+    why:  "R112 (154d)",
+  },
+  {
+    name: "M4195 (V207) the earliest place wins",
+    file: "today.js",
+    from: "last.get(r.u).at >= r.at",
+    to:   "last.get(r.u).at <= r.at",
+    why:  "R112 (154d)",
+  },
+  {
+    name: "M4196 (V207) Earlier today isn't said",
+    file: "today.js",
+    from: "r.earlier ? ['', 'Earlier today'] : ",
+    to:   "",
+    why:  "R112 (154d)",
+  },
+  {
+    name: "M4197 (V207) somebody in the Office loses their name",
+    file: "assign.js",
+    from: "return m ? { u, n: m.name || m.email || 'Someone' } : null;",
+    to:   "return null;",
+    why:  "R112 (154d)",
+  },
+  {
+    name: "M4198 (V207) another business's people are named",
+    file: "assign.js",
+    from: "q.org === org && q.user === u",
+    to:   "q.user === u",
+    why:  "R112 (154d)",
+  },
+  {
+    name: "M4199 (V207) Not now stays on the list",
+    file: "retests.js",
+    from: " || act === 'notnow') { out",
+    to:   "){ out",
+    why:  "R112 (154e)",
+  },
+  {
+    name: "M4200 (V207) an empty page doesn't say what's next",
+    file: "retests.js",
+    from: "if (!act && !r0.next && r0.due > month",
+    to:   "if (false",
+    why:  "R112 (154e)",
+  },
+  {
+    name: "M4201 (V207) a changed period waits for the read",
+    file: "retests.js",
+    from: "if (d.e && r.on) r.due = retestsMonthAdd(String(r.on).slice(0, 7), d.e) || r.due; } else { delete r.r; delete r.e; }\n",
+    to:   "} else { delete r.r; delete r.e; }\n",
+    why:  "R112 (154e)",
+  },
+  {
+    name: "M4202 (V207) letters in the first number are dropped",
+    file: "session.js",
+    from: "prefix: prefix.trim() + start.prefix,",
+    to:   "prefix: prefix.trim(),",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4203 (V207) a first number with no number starts",
+    file: "session.js",
+    from: "if ((start.prefix && start.number === null) ||",
+    to:   "if (",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4204 (V207) its noughts go",
+    file: "session.js",
+    from: ".trim().slice(start.prefix.length)),",
+    to:   ".trim()),",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4205 (V207) the tenth Quick Pick line goes quietly",
+    file: "settings-actions.js",
+    from: "  if (types.length > 9) {",
+    to:   "  if (types.length > 9 && !types.splice(9)) {",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4206 (V207) the name is lost when a tester is added",
+    file: "instruments.js",
+    from: "function addInstrument() {\n  engineerNameKeep();\n",
+    to:   "function addInstrument() {\n",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4207 (V207) an emptied name box wipes the name",
+    file: "instruments.js",
+    from: "  if (!v || v === state.engineer) return;",
+    to:   "  if (v === state.engineer) return;",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4208 (V207) the Office sees testers",
+    file: "render-settings.js",
+    from: "${_settingsOfficeOnly() ? '' : `<div class=\"settings-section\">",
+    to:   "${false ? '' : `<div class=\"settings-section\">",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4209 (V207) a business out of sight has a colour",
+    file: "business.js",
+    from: "all.filter(b => !businessIsAside(b) && ",
+    to:   "all.filter(b => ",
+    why:  "R112 (154f)",
+  },
+  {
+    name: "M4210 (V207) Reset doesn't count what a signed-out device owes",
+    file: "reset.js",
+    from: "    try { unsafe = syncOwnerPending(own.id).jobs; } catch (e) {}\n",
+    to:   "",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4211 (V207) nor says it on the page",
+    file: "reset.js",
+    from: "(resetUnsent().warn)}",
+    to:   "('')}",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4212 (V207) a newer backup is taken",
+    file: "backup.js",
+    from: "Number(data.backupVersion) > BACKUP_VERSION",
+    to:   "false",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4213 (V207) a setup file is just not a backup",
+    file: "backup.js",
+    from: "if (data && data.kind === SETUP_KIND) {",
+    to:   "if (false) {",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4214 (V207) restore promises everything goes",
+    file: "backup.js",
+    from: "this device.${back} A copy",
+    to:   "this device. A copy",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4215 (V207) locked counts as a certificate",
+    file: "settings-actions.js",
+    from: "jobs.filter(j => j.certNo || j.rep || j.comb);",
+    to:   "jobs.filter(j => j.certNo || j.locked);",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4216 (V207) a certificate with no number isn't one",
+    file: "settings-actions.js",
+    from: "certJobs: (certNo || doc.reportAt || doc.combined) ? 1 : 0",
+    to:   "certJobs: certNo ? 1 : 0",
+    why:  "R112 (154g)",
+  },
+  {
+    name: "M4217 (V207) every signature moves",
+    file: "report.js",
+    from: "return w < h * 2.2;",
+    to:   "return true;",
+    why:  "R112 (154h)",
+  },
+  {
+    name: "M4218 (V207) Classic's later pages say nothing",
+    file: "report.js",
+    from: "pageW, look ? 0 : certPages);",
+    to:   "pageW, look ? 0 : 1);",
+    why:  "R112 (151b)",
+  },
+  {
+    name: "M4219 (V207) a narrowed window loses the typing",
+    file: "office.js",
+    from: "  officeTypedPut(typed);\n",
+    to:   "",
+    why:  "R112 (154i)",
   },
 ];
 

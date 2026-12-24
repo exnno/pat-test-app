@@ -62,7 +62,7 @@ module.exports = async function run() {
 
   await t.group('151b — Classic untouched; the others print what it prints', () => {
     const app = engine({}), s = job(12), classic = pages(app, s); set(app, { style: 'classic' }); t.eq(J(pages(app, s)), J(classic), 'Classic chosen is Classic untouched');
-    t.includes(classic[0].words, 'Items tested: 12    Passed: 11    Failed: 1', '…its own line of counts'); t.excludes(all(pages(engine({}), job(60))), 'Certificate APT-7', '…and no line on later pages, as ever');
+    t.includes(classic[0].words, 'Items tested: 12    Passed: 11    Failed: 1', '…its own line of counts'); t.includes(all(pages(engine({}), job(60)).slice(1)), 'Certificate APT-7', '…and since V207 its later pages say whose they are');
     const must = ['Ashdown', 'Mill Lane', 'Portable Appliance Test Report', 'APT-7', 'Harwood', 'Mill House', '22/12/2026', 'Alex Reed', 'Seaward P250', 'SN9', '02/03/2026', 'CAL-8', '02/03/2027', 'December 2027', 'ZZNOTE', 'Asset ID', '101', '112', 'Cut', 'ZZDECLARED', 'Page 1 of 1'];
     for (const k of ['modern', 'bold']) { set(app, { style: k }); const p = pages(app, s), w = all(p); for (const x of must) t.includes(w, x, `${k}: ${x}`); t.eq(p.length, 1, k + ': one page'); t.includes(w, '\n11\n', k + ': the passes counted'); t.notEq(J(p), J(classic), k + ': not Classic');
       set(app, { style: k, showEngineer: false, showInstrument: false, showCalibration: false, showFails: false }); const q = all(pages(app, s)); for (const x of ['Alex Reed', 'Seaward', 'SN9', 'CAL-8', 'Cut', '\n102\n']) t.excludes(q, x, `${k}, switched off: no ${x.trim()}`); t.excludes(q, 'test equipment', k + ': no empty table'); }
@@ -119,8 +119,8 @@ module.exports = async function run() {
     const pv = freshApp(); pv.run("state.reportSettings = normaliseReportSettings({ enabled: true }); globalThis._cap = 0; const _cr = captureReportTextInputs; captureReportTextInputs = () => { _cap++; _cr(); }; _certSampleInto = () => Promise.reject(new Error('x'))"); page(pv); pv.run('_cap = 0; unsavedChanges = () => false'); pv.sandbox.console = Object.assign({}, console, { error() {} }); tap(pv, 'cert-preview'); await tick(3); t.ok(pv.run('_cap') > 0, 'Preview reads what is typed first'); t.includes(read('certlook.js'), 'say.textContent = CERT_SAMPLE_FAILED;', 'it couldn’t be drawn: said');
   });
 
-  await t.group('151g — without certlook.js, and V204’s About line (V205: the release checks → 152f)', () => {
+  await t.group('151g — without certlook.js, (V205: the release checks → 152f; V207: its About line rolled off)', () => {
     const no = engine({ style: 'bold' }); no.run("for (const k of Object.keys(globalThis)) if (/^_?cert(Look|Sample|Panel|Preview)/.test(k)) globalThis[k] = undefined"); t.includes(all(pages(no, job(4))), 'Items tested: 4    Passed: 3    Failed: 1', 'without it: Classic'); t.includes(page(no), 'id="settings-report-save"', '…the page still draws and saves'); t.eq(no.run("(() => { try { ACTIONS['cert-look']('bold'); ACTIONS['cert-preview'](); CHANGE_ACTIONS['report-enabled'](true); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…every button quiet');
-    t.includes(read('sw.js'), "'./certlook.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="certlook.js"></script>', 'loaded'); t.includes(read('render-help.js'), 'Certificate looks, and a preview. Choose how', 'V204’s About line');
+    t.includes(read('sw.js'), "'./certlook.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="certlook.js"></script>', 'loaded');
   });
 };

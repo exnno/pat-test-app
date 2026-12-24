@@ -76,13 +76,13 @@ module.exports = async function () {
   await t.group('140c — Clients and sites: the table, the search, the client beside it, what each site says', async () => {
     const app = await clients(), h = html(app);
     t.deepEq(rowsOf(h), [pid(3), pid(2), pid(1), '-'], 'by name, with sites under no client last'); t.excludes(h, '<i>Odd', 'a name is text'); t.includes(h, '3 clients, 7 sites. Shared with everyone in Big Co.', 'how many, and whose');
-    t.includes(h, 'Jo Patel', 'the contact'); t.includes(h, '<td class="op-last">05/12/2026</td>', 'last tested: the latest of its sites'); t.includes(h, '<span class="muted">Not yet</span>', '…or not yet');
+    t.includes(h, 'Jo Patel', 'the contact'); t.includes(h, '<td class="op-last">05/12/2026</td>', 'last tested: the latest of its sites'); t.includes(h, '<span class="muted">No locked job yet</span>', '…or not yet');
     t.excludes(h, 'id="places-side"', 'nothing open'); tap(app, 'client-toggle', pid(1)); const s = html(app).slice(html(app).indexOf('id="places-side"'));
     t.includes(html(app), 'oj-row is-sel" data-action="client-toggle" data-arg="' + pid(1), 'its row is marked'); t.includes(s, 'Sample Foods</h2>', 'the client, beside the table');
     t.ok(s.indexOf('Unit 3') < s.indexOf('Unit 7') && s.indexOf('Unit 9') < s.indexOf('Unit 12'), 'its sites in number order: 9 before 12'); t.excludes(s, 'Workshop', '…only its own');
     const site = (n) => { const a = s.indexOf('</b>', s.indexOf(n + '</b>')); return s.slice(a, s.indexOf('op-btns', a)); };
     t.includes(site('Unit 3'), 'Repeat, 12 months', 'a repeat site'); t.includes(site('Unit 3'), 'Tested 02/12/2026', '…and when'); t.includes(site('Unit 7'), 'is-bad">Overdue', 'overdue'); t.includes(site('Unit 8'), 'is-warn">Due this month', 'due this month');
-    t.includes(site('Unit 9'), 'Planned for Tom', 'in hand: says so'); t.excludes(site('Unit 9'), 'Overdue', '…and isn’t called overdue'); t.includes(site('Unit 12'), 'Not tested yet', 'never tested');
+    t.includes(site('Unit 9'), 'Planned for Tom', 'in hand: says so'); t.excludes(site('Unit 9'), 'Overdue', '…and isn’t called overdue'); t.includes(site('Unit 12'), 'No locked job yet', 'never tested');
     t.eq(app.run("JSON.stringify(_placesSiteState({ id: 'x', regular: true, every: 1 }, null))"), J({ sub: '', chip: ['Repeat, 1 month', 'is-accent'] }), 'with no due list nothing is claimed about when');
     t.includes(s, 'data-action="places-edit" data-arg="' + pid(11), 'Edit a site'); t.includes(s, 'data-action="places-remove" data-arg="' + pid(11), 'Remove'); t.includes(s, 'data-action="places-add" data-arg="' + pid(1), 'Add a site here');
     tap(app, 'places-edit', pid(11)); t.includes(html(app), 'id="places-sheet"', 'the same sheet as the phone’s'); t.eq(app.fn('officeKey')({ key: 'Escape' }), true, 'Esc'); 

@@ -6,7 +6,8 @@ The real app in Chrome, signed in as made-up people, against a real Postgres wit
 Never point it at the live or the test project: it is its own database on one computer.
 
 Needs: Postgres 16, PostgREST 12, Node, Playwright with Chrome. Moved here from Claude's workspace, so
-paths near the top of each file may need setting; it has not been run from this folder yet.
+paths near the top of each file may need setting. Run again for V207 from a copy of this folder:
+`npm i pg` beside it, Postgres on port 5544 with its socket in /tmp, `postgrest` on the PATH, and lib.js's R set to the app's folder.
 
 1. A database: `stub.sql` (stands in for Supabase's sign-in and storage), then `schema.sql` without its
    two `create extension` lines, then `people.sql`.
@@ -15,6 +16,8 @@ paths near the top of each file may need setting; it has not been run from this 
 4. `runcrawl.sh <database> <port> <who> <w> <h> [dark] [large]`: presses every button it finds.
 5. `pat.js`: a remote control, for somebody (or an agent) working through whole jobs.
 6. `v206-check.js`: V206's faults replayed. `v206-scenarios.sql`: its database rules, person by person.
+
+7. `v207-check.js [names]`: V207's fixes looked at, with pictures in `shots/` (gate on 9100).
 
 Owner Peter, Engineer Eddie, Team leader Tom, Office Una, Mo (engineer with his own paid business), Sam
 (sole trader), and one whose plan has ended.

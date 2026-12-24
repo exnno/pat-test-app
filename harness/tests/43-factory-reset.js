@@ -329,7 +329,7 @@ module.exports = async function run() {
     const si = app.fn('resetOverview')('work');
     t.ok(si.kept.some(s => s.includes('You stay signed in as zz<b>@example.com')), 'signed in: the account is named as kept');
     t.ok(si.notes.some(s => /last 30 days/.test(s)), 'and what comes back on the next sync is explained');
-    t.includes(si.warn, '2 jobs have changes', '4A: the warning carries the count');
+    t.includes(si.warn, '2 jobs haven’t fully reached the cloud', '4A: the warning carries the count');
     const sa = app.fn('resetOverview')('everything');
     t.ok(sa.gone.some(s => s.includes('Your sign-in on this device (zz<b>@example.com)')), 'everything: the sign-in is listed as deleted');
     app.fn('resetOpen')('work');

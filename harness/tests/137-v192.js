@@ -245,8 +245,8 @@ module.exports = async function () {
   await t.group('137g — a changed window; without office.js; phones and Engineers as they were', async () => {
     const app = await office(); size(app, 1300, 900); t.eq(app.fn('officeResized')(), false, 'same layout: nothing redrawn');
     size(app, 820, 1180); t.eq(app.fn('officeResized')(), true, 'turned upright: redrawn'); t.excludes(html(app), 'office-nav', '…no menu');
-    app.run('_syncSafeToRepaint = () => false'); size(app, 1440, 900); t.eq(app.fn('officeResized')(), false, 'never over typing or a sheet');
-    app.run("_syncSafeToRepaint = () => true; state.view = 'entry'"); t.eq(app.fn('officeResized')(), false, 'nor the testing screen');
+    app.run("globalThis._omr = _officeMayRedraw; _officeMayRedraw = () => false"); size(app, 1440, 900); t.eq(app.fn('officeResized')(), false, 'never over typing or a sheet');
+    app.run("_officeMayRedraw = globalThis._omr; state.view = 'entry'"); t.eq(app.fn('officeResized')(), false, 'nor the testing screen');
 
     const shot = (w, h, list, off) => { const a = dev(w, h, list); a.run('todayLineHTML = undefined; peopleLineHTML = undefined; historyLineHTML = undefined'); if (off) a.run("for (const k of Object.keys(globalThis)) if (/^_?(render)?[oO]ffice[A-Z]/.test(k)) globalThis[k] = undefined;");   // V193: Today's button is 138's
       const out = []; for (const v of ["state.view='sessions';state.jobsTab='phone'", "state.view='sessions';state.jobsTab='cloud'", "state.view='settings'"]) { a.run(v + ';render()'); out.push(html(a)); } a.out = out; return a; };

@@ -212,7 +212,7 @@ module.exports = async function () {
     t.notOk(syncState(app).rec.pulledAt, 'the cursor stays at the first unresolved row');
 
     const html = app.fn('renderCloudSync')();
-    t.includes(html, 'Clients &amp; sites', 'records have their own heading');
+    t.includes(html, 'Clients &amp; Sites', 'records have their own heading');
     t.includes(html, 'ZZ Mine', 'the card names this device\u2019s version');
     t.includes(html, 'ZZ Theirs', 'and the cloud\u2019s, without a tap (decision 7A)');
     t.includes(html, 'data-arg="client/client_ZZB"', 'the answers carry the record\u2019s key');
