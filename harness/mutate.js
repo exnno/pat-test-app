@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V205';",   // V205: re-aimed.
+    from: "const APP_VERSION = 'V206';",   // V206: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V203</strong> &middot; December 2026</p>',   // V205: re-aimed.
+    from: '        <p><strong>V204</strong> &middot; December 2026</p>',   // V206: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -1247,8 +1247,8 @@ const MUTATIONS = [
   {
     name: 'M165 (V81) a job changed in both places is applied rather than held',
     file: 'sync.js',
-    from: "    if (st.sent[id] !== localHash) {\n      _syncHeldNote({ id, reason: 'both-changed', name,",
-    to:   "    if (false) {\n      _syncHeldNote({ id, reason: 'both-changed', name,",
+    from: "    if (st.sent[id] !== localHash) {\n      // V206: unless",
+    to:   "    if (false) {\n      // V206: unless",
     why:  'the one failure this app cannot have. Unsent work on the phone is overwritten by the cloud copy with nothing asked and nothing said \u2014 decision 2A exists for this single line (17b)',
   },
   {
@@ -5769,7 +5769,7 @@ const MUTATIONS = [
   {
     name: "M801 (V112) Discard leaves Report Settings switches flipped in memory",
     file: "settings-actions.js",
-    from: "  if (page.report) state.reportSettings = loadReportSettings();",
+    from: "  if (page.report) state.reportSettings = savedReportSettings();",
     to:   "",
     why:  "the pre-V112 half-state: a discarded switch still changes the next report until the app restarts (49f)",
   },
@@ -5790,7 +5790,7 @@ const MUTATIONS = [
   {
     name: "M804 (V112) an instant save on Report Settings reads as unsaved",
     file: "settings-actions.js",
-    from: "    return now !== _unsaved.report && now !== _unsavedText(loadReportSettings());",
+    from: "    return now !== _unsaved.report && now !== _unsavedText(savedReportSettings());",
     to:   "    return now !== _unsaved.report;",
     why:  "switching reports on (saved instantly) then tapping Back asks about a change that is already saved (49f)",
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Tidied up.</strong>",   // V205: re-aimed.
+    from: "<li><strong>Tested from end to end.</strong>",   // V206: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -7572,8 +7572,8 @@ const MUTATIONS = [
   {
     name: "M1066 (V126) the controller is read at the takeover, not at boot",
     file: "boot.js",
-    from: "  if (_updateReloading || !updateShouldReload()) return false;\n",
-    to:   "  try { _updateHadController = !!navigator.serviceWorker.controller; } catch (e) {}\n  if (_updateReloading || !updateShouldReload()) return false;\n",
+    from: "  if (_updateReloading || !updateShouldReload() || windowGone()) return false;",
+    to:   "  try { _updateHadController = !!navigator.serviceWorker.controller; } catch (e) {}\n  if (_updateReloading || !updateShouldReload() || windowGone()) return false;",
     why:  "1A: by then the claim has set a controller, so a first visit looks installed and reloads (64a 64c 64d)",
   },
   {
@@ -7586,8 +7586,8 @@ const MUTATIONS = [
   {
     name: "M1068 (V126) the reload is not guarded against a second takeover",
     file: "boot.js",
-    from: "  if (_updateReloading || !updateShouldReload()) return false;\n",
-    to:   "  if (!updateShouldReload()) return false;\n",
+    from: "  if (_updateReloading || !updateShouldReload() || windowGone()) return false;",
+    to:   "  if (!updateShouldReload()) return false;",
     why:  "two takeover events in one page reload twice (64b 64c)",
   },
   {
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V205';",   // V205: re-aimed.
+    from: "const WELCOME_VERSION = 'V206';",   // V206: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "a button for your certificate settings.</li>",   // V205: re-aimed.
+    from: "never given out twice.</li>",   // V206: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (150h)",
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Shared testers. A business can keep one list",   // V205: re-aimed.
+    from: "Certificate looks, and a preview. Choose how",   // V206: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v205';",   // V205: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v206';",   // V206: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -14829,7 +14829,7 @@ const MUTATIONS = [
   {
     name: "M2097 (V167) the list row doesn't follow a correction",
     file: "settings-actions.js",
-    from: "    r.fails = fails; r.items = items.length; r.redo = redo;",
+    from: "    Object.assign(r, bits, { fails, items: items.length });",
     to:   "    r.fails = fails; r.items = items.length;",
     why:  "the Cloud tab says make it again straight after the correction (106b)",
   },
@@ -15949,8 +15949,8 @@ const MUTATIONS = [
   {
     name: "M2256 (V171) a business of one takes the cloud's number",
     file: "report.js",
-    from: "    if (mode.kind === 'cloud') {\n      const t = await businessCertTake(mode.org);",
-    to:   "    if (mode.kind === 'cloud' || mode.kind === 'solo') {\n      const t = await businessCertTake(mode.org);",
+    from: "    if (mode.kind === 'cloud') {\n      const t = await businessCertTake(mode.org, certPrefixOf(rs, session));",
+    to:   "    if (mode.kind === 'cloud' || mode.kind === 'solo') {\n      const t = await businessCertTake(mode.org, certPrefixOf(rs, session));",
     why:  "8A: a business of one, the phone's counter (112b)",
   },
   {
@@ -21194,7 +21194,7 @@ const MUTATIONS = [
   {
     name: "M3006 (V183) Needs certificate lists it",
     file: "settings-actions.js",
-    from: "(!noCert && !j.certNo && !j.combDone && !jobRowCertDone(j))",   // V193: re-aimed
+    from: "(!noCert && !j.certNo && !j.combDone && !j.comb && !jobRowCertDone(j))",   // V193: re-aimed
     to:   "(!noCert && !j.certNo && !jobRowCertDone(j))",
     why:  "V183 — R92 (128f)",
   },
@@ -25563,13 +25563,7 @@ const MUTATIONS = [
     to:   "&& typeof _bizCertEditor === 'function';",
     why:  "V195 — R101 (140e)",
   },
-  {
-    name: "M3631 (V195) another business's certificate settings are offered",
-    file: "office.js",
-    from: "return !!b && b.id === org && typeof _bizCertEditor",
-    to:   "return !!b && typeof _bizCertEditor",
-    why:  "V195 — R101 (140e)",
-  },
+  // M3631 (V195) retired at V206: another business's certificate settings ARE offered now, read from the cloud (153c).
   {
     name: "M3632 (V195) the tabs are drawn twice",
     file: "office.js",
@@ -27937,7 +27931,7 @@ const MUTATIONS = [
   {
     name: "M3977 (V200) schema.sql out of step",
     file: "supabase/schema.sql",
-    from: "coalesce(k.need, pc.cert, case when off_ then 'no' end, 'yes') <> 'no'",
+    from: "k.made and k.n > 0\n           and case when k.la <> ''",   // V206: re-aimed (V206 makes today_counts again)
     to:   "true",
     why:  "R106 (146g)",
   },
@@ -28935,8 +28929,8 @@ const MUTATIONS = [
   {
     name: "M4119 (V205) the way back outlives the page",
     file: "session.js",
-    from: "  if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) state.certsReturn = false;   // V205\n",
-    to:   "",
+    from: "{ state.certsReturn = false; state.reportCertBad = ''; if (state.certFor) businessCertLeave(); }   // V205; V206",   // V206: re-aimed
+    to:   "{ state.reportCertBad = ''; if (state.certFor) businessCertLeave(); }",
     why:  "R111 (152a)",
   },
   {
@@ -29071,6 +29065,293 @@ const MUTATIONS = [
     from: ".settings-section .btn-row { flex-wrap: wrap; }",
     to:   ".settings-section .btn-row { flex-wrap: nowrap; }",
     why:  "R111 (152f)",
+  },
+  {
+    name: "M4139 (V206) a second window saves over the first",
+    file: "storage.js",
+    from: "  if (!windowMine()) return;   // V206\n  // v14: sessions stored",
+    to:   "  // v14: sessions stored",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4140 (V206) settings are saved from a window that has stopped",
+    file: "storage.js",
+    from: "  if (!windowMine()) return;   // V206\n  try { _saveSettingsWrites(); }",
+    to:   "  try { _saveSettingsWrites(); }",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4141 (V206) where the sync has got to is written by a window that has stopped",
+    file: "sync.js",
+    from: "  if (!windowMine()) return;\n  try { localStorage.setItem(SYNC_STATE_KEY",
+    to:   "  try { localStorage.setItem(SYNC_STATE_KEY",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4142 (V206) a window that has stopped goes on drawing",
+    file: "render-core.js",
+    from: "  if (windowGone()) return;",
+    to:   "",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4143 (V206) a window that has stopped goes on syncing",
+    file: "sync.js",
+    from: "  return !windowGone() && typeof cloudAvailable",
+    to:   "  return typeof cloudAvailable",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4144 (V206) nobody named reads as somebody else",
+    file: "storage.js",
+    from: "  if (!now || now === _windowId) return true;",
+    to:   "  if (now === _windowId) return true;",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4145 (V206) an update brings back a window that has stopped",
+    file: "boot.js",
+    from: " || windowGone()) return false;   // V206",
+    to:   ") return false;   // V206",
+    why:  "R112 (153a)",
+  },
+  {
+    name: "M4146 (V206) today by the world clock",
+    file: "session.js",
+    from: "const todayISO = () => reminderLocalDay();",
+    to:   "const todayISO = () => new Date().toISOString().slice(0, 10);",
+    why:  "R112 (153b)",
+  },
+  {
+    name: "M4147 (V206) only the main business's settings are offered",
+    file: "office.js",
+    from: "  const b = (org && typeof businessList === 'function') ? businessList().find(x => x.id === org) : null;",
+    to:   "  const b = businessDefault() && businessDefault().id === org ? businessDefault() : null;",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4148 (V206) this device's own settings are written over by the business's",
+    file: "storage.js",
+    from: "JSON.stringify(ownReportSettings() || makeDefault",
+    to:   "JSON.stringify(state.reportSettings || makeDefault",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4149 (V206) the business's settings sync as this person's own",
+    file: "sync.js",
+    from: "settings: ownReportSettings() };",
+    to:   "settings: state.reportSettings };",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4150 (V206) the business's settings stay after leaving the page",
+    file: "session.js",
+    from: "if (state.certFor) businessCertLeave(); }",
+    to:   "}",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4151 (V206) a save the cloud refused looks saved",
+    file: "business.js",
+    from: "      if (f.saved === rs) f.saved = was;\n",
+    to:   "",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4152 (V206) the next number is sent when it wasn't changed",
+    file: "business.js",
+    from: "n = rs.certNextNumber !== f.saved.certNextNumber ? rs.certNextNumber : null",
+    to:   "n = rs.certNextNumber",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4153 (V206) the cloud isn't asked about a lower number",
+    file: "settings-actions.js",
+    from: "    if (rs.certNextNumber < a.low) { no(a.low); return; }\n",
+    to:   "",
+    why:  "R112 (153c)",
+  },
+  {
+    name: "M4154 (V206) a combined certificate's number isn't counted",
+    file: "report.js",
+    from: "s && s.combined && s.combined.no]",
+    to:   "null]",
+    why:  "R112 (153d)",
+  },
+  {
+    name: "M4155 (V206) a lower number is saved",
+    file: "settings-actions.js",
+    from: "  if (rs.certNextNumber < low) { no(low); return; }\n",
+    to:   "",
+    why:  "R112 (153d)",
+  },
+  {
+    name: "M4156 (V206) a switch on the page saves a number given out",
+    file: "storage.js",
+    from: "rs.certNextNumber = Math.max(rs.certNextNumber || 1, certNextLowest(",
+    to:   "void (certNextLowest(",
+    why:  "R112 (153d)",
+  },
+  {
+    name: "M4157 (V206) the cloud isn't told the prefix",
+    file: "business.js",
+    from: "asked ? { o: org, pre } : { o: org }",
+    to:   "{ o: org }",
+    why:  "R112 (153d)",
+  },
+  {
+    name: "M4158 (V206) an older cloud gives no number",
+    file: "business.js",
+    from: "(asked && res && res.error && _certOldCloud(res.error))",
+    to:   "(false)",
+    why:  "R112 (153d)",
+  },
+  {
+    name: "M4159 (V206) a file goes into a locked job",
+    file: "csv.js",
+    from: "    if (target && target.locked) return;   // V206: a locked job takes nothing; the sheet doesn't offer it\n",
+    to:   "",
+    why:  "R112 (153e)",
+  },
+  {
+    name: "M4160 (V206) the sheet offers a locked job",
+    file: "render-core.js",
+    from: "${shut || all ? '' : `<button",
+    to:   "${all ? '' : `<button",
+    why:  "R112 (153e)",
+  },
+  {
+    name: "M4161 (V206) repeats go in unasked",
+    file: "csv.js",
+    from: "state.importDialog.addTwice === true ? [] : importRepeats(target, incoming)",
+    to:   "[]",
+    why:  "R112 (153e)",
+  },
+  {
+    name: "M4162 (V206) a9 isn't A9",
+    file: "session.js",
+    from: "{ return String(v == null ? '' : v).trim().toLowerCase(); }",
+    to:   "{ return String(v == null ? '' : v).trim(); }",
+    why:  "R112 (153e 153f)",
+  },
+  {
+    name: "M4163 (V206) a correction can use a number twice",
+    file: "settings-actions.js",
+    from: " || cloudFixTwice(look.doc, changes, fix.item);",
+    to:   ";",
+    why:  "R112 (153f)",
+  },
+  {
+    name: "M4164 (V206) a client without a site is saved as a site",
+    file: "settings-actions.js",
+    from: "  if (!itemId && values && values.clientOnly === true) return 'Add the site as well as the client.';   // V206\n",
+    to:   "",
+    why:  "R112 (153f)",
+  },
+  {
+    name: "M4165 (V206) an untouched site is rewritten",
+    file: "render-review.js",
+    from: "  if (c === p.client && s === p.site) return { site: was };\n",
+    to:   "",
+    why:  "R112 (153f)",
+  },
+  {
+    name: "M4166 (V206) a rename forgets the old name",
+    file: "clients.js",
+    from: "{ aka: [was].concat(rec.aka || [])",
+    to:   "{ aka: (rec.aka || [])",
+    why:  "R112 (153f)",
+  },
+  {
+    name: "M4167 (V206) anything in the cloud counts as a correction",
+    file: "sync.js",
+    from: "    if (syncHash(_syncCanonical(t)) === sentHash) base = t;",
+    to:   "    base = t;",
+    why:  "R112 (153g)",
+  },
+  {
+    name: "M4168 (V206) a clash goes in unasked",
+    file: "sync.js",
+    from: "  return { doc: clash.length && force !== true ? null : doc,",
+    to:   "  return { doc,",
+    why:  "R112 (153g)",
+  },
+  {
+    name: "M4169 (V206) only the same box is a clash",
+    file: "sync.js",
+    from: "!it || _syncCanonical(it) !== _syncCanonical(itemOf(base, c.item))",
+    to:   "!it || (p && flat(p[0][p[1]]) !== flat(c.from))",
+    why:  "R112 (153g)",
+  },
+  {
+    name: "M4170 (V206) undoing it is silent",
+    file: "sync.js",
+    from: "reason: 'Kept the copy on their own device', undone: true, changes: ch }]) });",
+    to:   "reason: '', changes: [] }]) });",
+    why:  "R112 (153g)",
+  },
+  {
+    name: "M4171 (V206) a field that wasn't there makes it unprovable",
+    file: "sync.js",
+    from: "    if (k === 8) { if (!blank.length) break; for (const [o, f] of blank) delete o[f]; }\n",
+    to:   "    if (k === 8) break;\n",
+    why:  "R112 (153g)",
+  },
+  {
+    name: "M4172 (V206) locked again since isn't said",
+    file: "sync.js",
+    from: " || jobRelockedSinceCertificate(x);   // V206",
+    to:   ";   // V206",
+    why:  "R112 (153h)",
+  },
+  {
+    name: "M4173 (V206) only the changed job on a combined certificate says so",
+    file: "settings-actions.js",
+    from: "j0.combDone && oldComb.has(j0.comb) ?",
+    to:   "false ?",
+    why:  "R112 (153h 128f)",
+  },
+  {
+    name: "M4174 (V206) a combined certificate numbered but not sent still needs one",
+    file: "settings-actions.js",
+    from: "!j.combDone && !j.comb && !jobRowCertDone(j))",
+    to:   "!j.combDone && !jobRowCertDone(j))",
+    why:  "R112 (153h)",
+  },
+  {
+    name: "M4175 (V206) the Office is offered Put back",
+    file: "settings-actions.js",
+    from: "  return !b || b.role === 'owner';",
+    to:   "  return true;",
+    why:  "R112 (153h)",
+  },
+  {
+    name: "M4176 (V206) a job handed on reads as planned anew",
+    file: "history.js",
+    from: "from && d.w ? `moved a planned job",
+    to:   "false ? `moved a planned job",
+    why:  "R112 (153h)",
+  },
+  {
+    name: "M4177 (V206) the first set-up lists every setting",
+    file: "history.js",
+    from: "return d.first === true ? some('set up the certificates') : some(",
+    to:   "return some(",
+    why:  "R112 (153h)",
+  },
+  {
+    name: "M4178 (V206) Close fills the window again",
+    file: "styles.css",
+    from: "#report-preview-share, #report-preview-close, #cert-preview-close { width: auto;",
+    to:   "#report-preview-share { width: auto;",
+    why:  "R112 (153i)",
+  },
+  {
+    name: "M4179 (V206) the Office can't see Recently deleted",
+    file: "supabase/schema.sql",
+    from: " or coalesce(public.my_role(b.org_id) = 'office', false))",
+    to:   ")",
+    why:  "R112 (153i)",
   },
 ];
 

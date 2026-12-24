@@ -164,9 +164,9 @@ module.exports = async function run() {
 
   await t.group('150h — the SQL, and V203’s About line (V204: the release checks → 151g)', async () => {
     const sql = read('supabase/v203-testers.sql'), a = sql.indexOf('-- ================================================================ V203\n'), z = '-- ================================================================ end V203\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
-    t.ok(a > 0 && block.length > 15000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v202-history.sql first', 'it says what it needs'); t.includes(sql, 'run this file again after it', '…and what puts an older function back');
+    t.ok(a > 0 && block.length > 15000 && read('supabase/schema.sql').includes(block), 'a new project gets the SQL byte for byte, in schema.sql'); t.includes(sql, 'Run supabase/v202-history.sql first', 'it says what it needs'); t.includes(sql, 'run this file again after it', '…and what puts an older function back');
     for (const n of ['tester_save', 'tester_remove', 'testers_setup', 'testers_share']) t.includes(block.split(`function public.${n}(`)[1].split('$$;')[0], 'public._tester_gate(o, true)', n + ' is for those who run the business'); t.includes(block, 'revoke all on public.business_testers from public, anon, authenticated;', 'closed to the app'); t.includes(block, 'm.is_default and m.role', 'a subcontractor’s own testers are never shown to the Owner');
     for (const f of ['tester_new', 'tester_gone', "'tester',", 'tester_held']) t.includes(block, f, 'History: the cloud writes ' + f);
-    t.includes(read('sw.js'), "'./testers.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="testers.js"></script>', 'loaded'); t.includes(read('render-help.js'), 'Shared testers. A business can keep one list', 'V203’s About line');
+    t.includes(read('sw.js'), "'./testers.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="testers.js"></script>', 'loaded');   // its About line rolled off at V206
   });
 };

@@ -121,7 +121,7 @@ module.exports = async function () {
     tap(app, 'office-go', 'settings'); app.run("setView('settingsReport')"); t.eq(app.fn('officeAt')(), 'settings', 'the same page from Settings is Settings’'); t.includes(html(app), 'set-nav', '…beside its groups');
     app.run(`state.view = 'settingsFails'; kitOpen(${J(BIG)})`); t.eq(lit(app), 'fails', 'opened from your own Fail reasons: that tab');
     const tl = await dev(1440, 900, [biz(BIG, 'team_leader', 3, { def: true })], world([], [biz(BIG, 'team_leader', 3, { def: true })])); shared(tl); tap(tl, 'office-go', 'rules'); t.excludes(html(tl), 'office-tab-cert', 'a Team leader can’t change certificates: no tab'); t.includes(html(tl), 'office-tab-screens', '…the rest are there');
-    const other = [biz(BIG, 'owner', 3), biz(ONE, 'owner', 1, { def: true })], o = await dev(1440, 900, other, world([], other)); tap(o, 'office-pick', BIG); tap(o, 'office-go', 'rules'); t.excludes(html(o), 'office-tab-cert', 'not the main business: the settings here are another’s, so no tab');
+    const other = [biz(BIG, 'owner', 3), biz(ONE, 'owner', 1, { def: true })], o = await dev(1440, 900, other, world([], other)); tap(o, 'office-pick', BIG); tap(o, 'office-go', 'rules'); t.includes(html(o), 'office-tab-cert', 'V206: not the main business: a tab all the same, read from the cloud as it opens (153c)');
     size(app, 390, 844); app.run(`kitOpen(${J(BIG)}, 'multi')`); t.ok(has('Quick Pick presets</h2>') && has('Fail reasons</h2>') && has('Multi Pick</h2>'), 'a phone: the whole page, whichever was asked for'); app.run(`rulesOpen(${J(BIG)}, 'screens')`); t.ok(has('id="simple-section"') && has('Test readings</h2>'), '…Rules too');
   });
 

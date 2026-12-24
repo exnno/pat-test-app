@@ -309,10 +309,10 @@ module.exports = async function () {
     const p = await phone(srv, '');
     const h = p.doc.getElementById('app').innerHTML;
     t.eq((h.match(/Combined BC-7/g) || []).length, 2, 'the cloud rows name it');
-    t.eq((h.match(/combined certificate to make again/g) || []).length, 1, '…and the one that changed');
+    t.eq((h.match(/combined certificate to make again/g) || []).length, 2, '…and both say so once one has changed (V206)');
     p.run('state.reportSettings.enabled = true'); tap(p, 'cloud-lockf', 'cert'); await tick(2);
     const rows = p.run("JSON.stringify(Array.from(cloudJobsModel().byId.keys()))");
-    t.eq(rows, J([ED + '|CX1']), 'Needs certificate: not one on a current combined certificate, but one that changed (Olive’s has its own)');
+    t.eq(rows, J([ED + '|CE1', ED + '|CX1']), 'Needs certificate: every job on a combined certificate one of them has put out of date (V206), and not Olive’s, which has its own');
     b('CO1').combined = C; b('CO1').lockedAt = '2026-12-19T10:00:00.000Z'; p.run('cloudJobsLoad(true)'); await until(() => p.state().cloudJobs.biz.ok);
     t.ok(p.run(`cloudJobsModel().byId.has('${O.id}|CO1')`), '…and one with its own certificate whose combined one is out of date');
     b('CO1').combined = undefined; p.run('cloudJobsLoad(true)'); await until(() => p.state().cloudJobs.biz.ok);
