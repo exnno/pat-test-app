@@ -651,6 +651,10 @@ try {
   try { localStorage.removeItem(MAP_PIN_OPEN_KEY); } catch (e2) { /* ignore */ }
 }
 
+// V200.1: a computer opens on Today, not on the last unlocked job (office.js, optional). AFTER
+// the map pin, which keeps its job; BEFORE loadFormForCursor() / render().
+try { if (typeof officeOpenFresh === 'function') officeOpenFresh(); } catch (e) { console.error('officeOpenFresh failed (non-fatal).', e); }
+
 // v16.1: boot-level safety net. A throw inside render() (e.g. a screen-specific
 // bug like the v16 entry-screen TDZ error) used to leave #app permanently
 // blank — and because the service worker serves the cached build, a plain

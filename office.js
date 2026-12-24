@@ -158,6 +158,21 @@ function officeKey(e) {
   return false;
 }
 
+// V200.1: a computer, whatever the size of its window. A tablet or a phone answers coarse.
+function officeOnComputer() {
+  try { return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches && window.matchMedia('(hover: hover)').matches); } catch (e) { return false; }
+}
+// boot.js, once, before the first screen (Peter, 24 Dec: "i just want it to open to today").
+// load() goes back to the last unlocked job. On a computer, for anyone who has Today, start from
+// the Jobs screen instead, which officeBeforeRender turns into Today. A phone or tablet still goes
+// back to the job: it may have shut PATGo in the middle of testing. So does a map pin half added
+// (V99). Only the screen changes: the job, and ACTIVE_KEY, are left as they were.
+function officeOpenFresh() {
+  if (state.view !== 'entry' || state.mapPinSheet || !officeOnComputer() || !officeMay('today')) return false;
+  state.view = 'sessions';
+  return true;
+}
+
 // ---- render()'s three calls ---------------------------------------------------------------
 
 function officeBeforeRender() {
@@ -174,7 +189,7 @@ function officeBeforeRender() {
     // no jobs of its own starts with New job's form open, empty); a tablet turned round later
     // stays where it was.
     const nf = state.newForm;
-    if ((lv === 'full' || (lv && officeOnly())) && state.view === 'sessions' && !(nf.show && (nf.clientId || nf.site || nf.name)) && !state.sessionsSearchQuery) {
+    if ((lv === 'full' || (lv && officeOnly()) || officeOnComputer()) && state.view === 'sessions' && !(nf.show && (nf.clientId || nf.site || nf.name)) && !state.sessionsSearchQuery) {
       state.jobsTab = 'cloud';
       if (officeMay('today')) state.view = 'today';
     }

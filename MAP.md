@@ -2450,6 +2450,7 @@ R104. View 'people' (render-core.js; `peopleMay(peopleOrg())`). Who: `peopleChoi
   drawn there only when `peopleMay` is false. Harness 144. CSS: the V198 block.
 
 ### office.js (~700 ln) — the office layout — NEW V192 — OPTIONAL SUBSYSTEM
+- V200.1: where PATGo opens on a computer: `officeOpenFresh` (boot.js, once, after mapPinResume, before the first render) then `officeBeforeRender`. storage.js load() chooses the last unlocked job first. Harness 147.
 R101. For whoever RUNS a business, by the room on screen (`officeLevel()`: 'full' >= 1000 wide / 'mid' >= 700x600 / 'phone' V193, only for `officeOnly()` / ''). One page of its own, More (view 'officeMore', V193):
 otherwise it frames the pages there are. 'mid' and 'phone' have the bar along the bottom (`officeBarHTML`), not on OFFICE_UNFRAMED or while ticking. render-core.js calls `officeBeforeRender` (tab, business, reads) → `officeFrameHTML` (the menu) → `officeAfterRender`
 (fills the open job). NEVER framed: OFFICE_UNFRAMED (entry, overview, editSession, tour).

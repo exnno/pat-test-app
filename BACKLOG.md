@@ -50,6 +50,11 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### V200.1 (24 Dec, no SQL)
+A computer reopened the last unlocked job at every start (Peter: "i just want it to open to today"): Back never clears ACTIVE_KEY, and load() goes to it. office.js `officeOpenFresh`,
+`officeOnComputer`; boot.js calls it before the first render. Harness 147 + M3978-M3985. Phones, tablets and Engineers still go back to the job. Today's Carry on is still for a job dated
+today only: an older unlocked one is under My Testing.
+
 ### Next after V200
 V200 = jobs that don't need a certificate (R106): clients.js (the rule), places.js, session.js, render-review.js, settings-actions.js, sync.js, office.js, people.js. One SQL file
 (v200-no-certificate.sql — N1–N6), no new script or storage key. Harness 146 + M3944–M3977.
