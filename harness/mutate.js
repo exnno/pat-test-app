@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V203';",   // V203: re-aimed.
+    from: "const APP_VERSION = 'V204';",   // V204: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V201</strong> &middot; December 2026</p>',   // V203: re-aimed.
+    from: '        <p><strong>V202</strong> &middot; December 2026</p>',   // V204: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Shared testers.</strong>",   // V203: re-aimed.
+    from: "<li><strong>Certificate looks.</strong>",   // V204: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -6367,7 +6367,7 @@ const MUTATIONS = [
   {
     name: "M888 (V117) the templates note forgets the other page",
     file: "render-settings.js",
-    from: "replaces all your report settings on both pages — including the logo, signature and colours on Company &amp; Branding.",
+    from: "replaces all your report settings on both pages — including the logo, signature, colours and look on Company &amp; Branding.",
     to:   "replaces all your report settings — including logo, signature and colours.",
     why:  "applying a template changes settings on a page the engineer is not looking at; the note must say so (54d)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V203';",   // V203: re-aimed.
+    from: "const WELCOME_VERSION = 'V204';",   // V204: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "which prints on certificates.</li>",   // V203: re-aimed.
+    from: "until you change them.</li>",   // V204: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (150h)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Shared testers. A business can keep one list",   // V203: re-aimed.
+    from: "Certificate looks, and a preview. Choose how",   // V204: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (133f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A computer now opens on Today",   // V203: re-aimed.
+    from: "It is kept for 7 years and nobody can change it",   // V204: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "It is kept for 7 years and nobody can change it",   // V203: re-aimed.
+    from: "Shared testers. A business can keep one list",   // V204: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,7 +9060,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v203';",   // V203: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v204';",   // V204: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -28613,6 +28613,273 @@ const MUTATIONS = [
     from: "  './testers.js',        // V203\n",
     to:   "",
     why:  "R109 (150h)",
+  },
+  // ---- V204 (R110): certificate looks, and the Preview. Group 151 + M4073 on. ----
+  {
+    name: "M4073 (V204) junk is kept as a look",
+    file: "storage.js",
+    from: "  if (REPORT_LOOKS.indexOf(stored.style) === -1) delete out.style;\n",
+    to:   "",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4074 (V204) nothing chosen counts as chosen",
+    file: "certlook.js",
+    from: "return k === 'classic' ? '' : k;",
+    to:   "return k;",
+    why:  "R110 (151b)",
+  },
+  {
+    name: "M4075 (V204) a number used before still gets Modern",
+    file: "certlook.js",
+    from: "if (rs.certNextNumber > 1 || ",
+    to:   "if (",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4076 (V204) a certificate made before still gets Modern",
+    file: "certlook.js",
+    from: "s && (s.certNo || s.reportAt)",
+    to:   "s && s.certNo",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4077 (V204) one chosen is written over",
+    file: "certlook.js",
+    from: "if (!rs || rs.style || was) return;",
+    to:   "if (!rs || was) return;",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4078 (V204) on already, moved to Modern",
+    file: "certlook.js",
+    from: "if (!rs || rs.style || was) return;",
+    to:   "if (!rs || rs.style) return;",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4079 (V204) off and on moves Classic to Modern",
+    file: "dispatch.js",
+    from: "    else if (!state.reportSettings.style) state.reportSettings.style = 'classic';\n",
+    to:   "",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4080 (V204) the first-time setup leaves a new person on Classic",
+    file: "onboarding.js",
+    from: "if (state.wizardReportsOn && typeof certLookFirst",
+    to:   "if (false && typeof certLookFirst",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4081 (V204) an old template puts Classic back",
+    file: "storage.js",
+    from: "  if (!to.style && was && was.style) to.style = was.style;\n",
+    to:   "",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4082 (V204) a template doesn't say Classic",
+    file: "settings-actions.js",
+    from: "  if (!snapshot.style) snapshot.style = 'classic';   // V204: this template says which look it is\n",
+    to:   "",
+    why:  "R110 (151a)",
+  },
+  {
+    name: "M4083 (V204) Modern leaves the engineer's part out",
+    file: "certlook.js",
+    from: "    if (kit.length) {",
+    to:   "    if (false) {",
+    why:  "R110 (151b)",
+  },
+  {
+    name: "M4084 (V204) Modern says the tester twice",
+    file: "certlook.js",
+    from: "o.pairs.filter(p => CERT_LOOK_KIT.indexOf(p[0]) === -1)",
+    to:   "o.pairs.filter(p => p[0] !== 'Engineer' && p[0] !== 'zz')",
+    why:  "R110 (151b)",
+  },
+  {
+    name: "M4085 (V204) job notes left off",
+    file: "certlook.js",
+    from: "  if (notes) {",
+    to:   "  if (false) {",
+    why:  "R110 (151b)",
+  },
+  {
+    name: "M4086 (V204) Bold: passes in the fails' colour",
+    file: "certlook.js",
+    from: ": it.result === 'pass' ? CERT_LOOK_PASS",
+    to:   ": it.result === 'pass' ? CERT_LOOK_FAIL",
+    why:  "R110 (151d)",
+  },
+  {
+    name: "M4087 (V204) the passes counted wrong",
+    file: "certlook.js",
+    from: "[['Items tested', n.tested], ['Passed', n.tested - n.failed]",
+    to:   "[['Items tested', n.tested], ['Passed', n.tested]",
+    why:  "R110 (151b)",
+  },
+  {
+    name: "M4088 (V204) a signature alone",
+    file: "report.js",
+    from: "      if (look && !held && rows.length) return buildReportDoc(session, photoData, CERT_LOOK_TAIL);   // V204: never a signature alone on a page\n",
+    to:   "",
+    why:  "R110 (151c)",
+  },
+  {
+    name: "M4089 (V204) the rows held back are printed twice",
+    file: "report.js",
+    from: "register(rows.slice(0, rows.length - held), y + 6)",
+    to:   "register(rows, y + 6)",
+    why:  "R110 (151c)",
+  },
+  {
+    name: "M4090 (V204) later pages don't say whose",
+    file: "report.js",
+    from: "  if (look) certLookLater(doc, rs, session, margin, pageW);   // V204\n",
+    to:   "",
+    why:  "R110 (151c)",
+  },
+  {
+    name: "M4091 (V204) a number printed with numbers off",
+    file: "certlook.js",
+    from: "    if (rs.certEnabled && session.certNo) doc.text('Certificate '",
+    to:   "    if (session.certNo) doc.text('Certificate '",
+    why:  "R110 (151c)",
+  },
+  {
+    name: "M4092 (V204) a pale colour for words on white",
+    file: "certlook.js",
+    from: "return contrastColor(rgb)[0] === 0 ? [40, 40, 40] : rgb;",
+    to:   "return rgb;",
+    why:  "R110 (151c)",
+  },
+  {
+    name: "M4093 (V204) long notes run off the page",
+    file: "certlook.js",
+    from: "      if (y > pageH - 46) { doc.addPage(); y = margin + 10; font(); }\n",
+    to:   "",
+    why:  "R110 (151c)",
+  },
+  {
+    name: "M4094 (V204) the combined one never follows",
+    file: "certlook.js",
+    from: "return certLookOf(rs) === 'bold';",
+    to:   "return false;",
+    why:  "R110 (151d)",
+  },
+  {
+    name: "M4095 (V204) the combined one changed for Modern",
+    file: "certlook.js",
+    from: "return certLookOf(rs) === 'bold';",
+    to:   "return !!certLookOf(rs);",
+    why:  "R110 (151d)",
+  },
+  {
+    name: "M4096 (V204) no retest month in Bold",
+    file: "certlook.js",
+    from: "    if (retest) boxes.push(",
+    to:   "    if (false) boxes.push(",
+    why:  "R110 (151b)",
+  },
+  {
+    name: "M4097 (V204) the sample has no SAMPLE",
+    file: "certlook.js",
+    from: "    doc.text('SAMPLE',",
+    to:   "    doc.text('',",
+    why:  "R110 (151e)",
+  },
+  {
+    name: "M4098 (V204) the sample takes a number",
+    file: "certlook.js",
+    from: "  if (rs.certEnabled) s.certNo = certNoFormat(rs, s, rs.certNextNumber);",
+    to:   "  if (rs.certEnabled) s.certNo = certNoFormat(rs, s, state.reportSettings.certNextNumber++);",
+    why:  "R110 (151e)",
+  },
+  {
+    name: "M4099 (V204) what the sample borrowed isn't given back",
+    file: "certlook.js",
+    from: "  } finally { _reportRsUse = was; _reportCloud = cloud; }",
+    to:   "  } finally { _reportCloud = cloud; }",
+    why:  "R110 (151e)",
+  },
+  {
+    name: "M4100 (V204) the sample ignores your tester",
+    file: "certlook.js",
+    from: "if (!mine || !(mine.make || mine.model)) Object.assign(s,",
+    to:   "Object.assign(s,",
+    why:  "R110 (151e)",
+  },
+  {
+    name: "M4101 (V204) the sample shows what is saved, not what is typed",
+    file: "certlook.js",
+    from: "const rs = normaliseReportSettings(state.reportSettings), s = certSampleSession(rs);",
+    to:   "const rs = loadReportSettings(), s = certSampleSession(rs);",
+    why:  "R110 (151e)",
+  },
+  {
+    name: "M4102 (V204) readings in the sample whatever the switch",
+    file: "certlook.js",
+    from: "const readings = !!state.readingsEnabled ||",
+    to:   "const readings = true ||",
+    why:  "R110 (151e)",
+  },
+  {
+    name: "M4103 (V204) a look tapped isn't saved",
+    file: "certlook.js",
+    from: "  state.reportSettings.style = k;\n  saveReportSettings();\n",
+    to:   "  state.reportSettings.style = k;\n",
+    why:  "R110 (151f)",
+  },
+  {
+    name: "M4104 (V204) the panel on a phone",
+    file: "certlook.js",
+    from: "form.parentElement.clientWidth >= CERT_PANEL_ROOM",
+    to:   "form.parentElement.clientWidth >= 0",
+    why:  "R110 (151f)",
+  },
+  {
+    name: "M4105 (V204) the panel drawn again for nothing",
+    file: "certlook.js",
+    from: "  if (sig === p.sig) return Promise.resolve(false);\n",
+    to:   "",
+    why:  "R110 (151f)",
+  },
+  {
+    name: "M4106 (V204) a late drawing goes over a newer one",
+    file: "certlook.js",
+    from: "    if (_certPanel !== p || run !== p.run) { next.remove(); return false; }\n",
+    to:   "",
+    why:  "R110 (151f)",
+  },
+  {
+    name: "M4107 (V204) typing isn't read before the panel is drawn",
+    file: "certlook.js",
+    from: "{ captureReportTextInputs(); certPanelDraw(); }",
+    to:   "{ certPanelDraw(); }",
+    why:  "R110 (151f)",
+  },
+  {
+    name: "M4108 (V204) Preview doesn't read what is typed",
+    file: "certlook.js",
+    from: "  captureReportTextInputs();   // what's typed, as Save would read it. Nothing is saved.\n",
+    to:   "",
+    why:  "R110 (151f)",
+  },
+  {
+    name: "M4109 (V204) certlook.js isn't kept for no signal",
+    file: "sw.js",
+    from: "  './certlook.js',       // V204\n",
+    to:   "",
+    why:  "R110 (151g)",
+  },
+  {
+    name: "M4110 (V204) History doesn't name the look",
+    file: "history.js",
+    from: "  style: 'Look', ",
+    to:   "  ",
+    why:  "R110 (151a)",
   },
 ];
 
