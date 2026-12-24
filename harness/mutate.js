@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V201';",   // V201: re-aimed.
+    from: "const APP_VERSION = 'V202';",   // V202: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V199</strong> &middot; December 2026</p>',   // V201: re-aimed.
+    from: '        <p><strong>V200</strong> &middot; December 2026</p>',   // V202: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 148e)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 149g)',
   },
 
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>More pages fill a tablet or a computer.</strong>",   // V201: re-aimed.
+    from: "<li><strong>History: who changed what.</strong>",   // V202: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (148e)",
+    why:  "11A: the welcome says plainly what changed on screen (149g)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V201';",   // V201: re-aimed.
+    from: "const WELCOME_VERSION = 'V202';",   // V202: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (148e)",
+    why:  "What's new is rolled on a feature release (149g)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Phones haven&rsquo;t changed.</li>",   // V201: re-aimed.
+    from: "in the Business tab, and on each job.</li>",   // V202: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (148e)",
+    why:  "one line (149g)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "all behind one Filter button",   // V201: re-aimed.
+    from: "These jobs say No certificate needed",   // V202: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8931,7 +8931,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "all behind one Filter button",
+    from: "A computer now opens on Today",   // V202: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (134f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9060,9 +9060,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v201';",   // V201: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v202';",   // V202: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v171-1';",
-    why:  "a release needs its cache bump or phones never get it (148e)",
+    why:  "a release needs its cache bump or phones never get it (149g)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -22751,7 +22751,7 @@ const MUTATIONS = [
   {
     name: "M3228 (V187) a teammate's job offers delete",
     file: "render-review.js",
-    from: "  const binHTML = pure ? '' : renderCloudLookBinHTML(look);",
+    from: "  const binHTML = pure ? '' : (typeof historyLookHTML === 'function' ? historyLookHTML(look) : '') + renderCloudLookBinHTML(look);",
     to:   "  const binHTML = renderCloudLookBinHTML(look);",
     why:  "V187 — R96 (132c)",
   },
@@ -25292,7 +25292,7 @@ const MUTATIONS = [
   {
     name: "M3591 (V194) a started job comes up as a sheet",
     file: "office.js",
-    from: "{ planned: 'plannedJobs', store: 'cloudStorage', people: 'people' }",
+    from: "{ planned: 'plannedJobs', store: 'cloudStorage', people: 'people', history: 'history' }",
     to:   "{ store: 'cloudStorage', people: 'people' }",
     why:  "V194 — R101 (139c)",
   },
@@ -25488,7 +25488,7 @@ const MUTATIONS = [
   {
     name: "M3619 (V194) a big job comes up as a sheet",
     file: "office.js",
-    from: "{ planned: 'plannedJobs', store: 'cloudStorage', people: 'people' }",
+    from: "{ planned: 'plannedJobs', store: 'cloudStorage', people: 'people', history: 'history' }",
     to:   "{ planned: 'plannedJobs', people: 'people' }",
     why:  "V194 — R101 (139f)",
   },
@@ -27292,7 +27292,7 @@ const MUTATIONS = [
   {
     name: "M3884 (V198) a job opens as a phone's sheet",
     file: "office.js",
-    from: "store: 'cloudStorage', people: 'people' }",
+    from: "store: 'cloudStorage', people: 'people', history: 'history' }",
     to:   "store: 'cloudStorage' }",
     why:  "V198 — R104 (144e)",
   },
@@ -27705,8 +27705,8 @@ const MUTATIONS = [
   {
     name: "M3943 (V199) Recently Deleted not under the list",
     file: "render-review.js",
-    from: ": ''}${renderBinLineHTML('tab')}</div>`;",
-    to:   ": ''}</div>`;",
+    from: ": ''}${renderBinLineHTML('tab')}${typeof historyLineHTML",
+    to:   ": ''}${typeof historyLineHTML",
     why:  "R105 (145a)",
   },
   {
@@ -28114,6 +28114,224 @@ const MUTATIONS = [
     from: "        ${durationBlock}\n        </div></div>\n",
     to:   "        ${durationBlock}\n",
     why:  "R107 (148c)",
+  },
+  // ---- V202 (R108): History. Group 149 + M4002 on. The SQL's own were broken in a real Postgres. ----
+  {
+    name: "M4002 (V202) an Engineer is offered a job's history",
+    file: "history.js",
+    from: "return typeof cloudFixOwnOk === 'function' && cloudFixOwnOk(org);",
+    to:   "return !!org;",
+    why:  "R108 (149e)",
+  },
+  {
+    name: "M4003 (V202) a business of one gets the page",
+    file: "history.js",
+    from: "return cloudScopeChoices().filter(c => run.some(b => b.id === c.id));\n}\nfunction historyMay",
+    to:   "return run.map(b => ({ id: b.id, label: b.name }));\n}\nfunction historyMay",
+    why:  "R108 (149a)",
+  },
+  {
+    name: "M4004 (V202) the page is drawn for whoever has a stray view",
+    file: "render-core.js",
+    from: "(typeof renderHistory === 'function' && historyMay(historyOrg()))",
+    to:   "(typeof renderHistory === 'function')",
+    why:  "R108 (149a)",
+  },
+  {
+    name: "M4005 (V202) a phone's Back stays put",
+    file: "history.js",
+    from: "function historyBack() { state.jobsTab = 'cloud';",
+    to:   "function historyBack() {",
+    why:  "R108 (149a)",
+  },
+  {
+    name: "M4006 (V202) read again each time it's opened",
+    file: "history.js",
+    from: "(!more && !force && x.at && Date.now() - x.at < HISTORY_HOLD_MS)",
+    to:   "false",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4007 (V202) Show more reads the first page again",
+    file: "history.js",
+    from: "const last = more ? x.rows[x.rows.length - 1].n : null;",
+    to:   "const last = null;",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4008 (V202) Show more loses what was held",
+    file: "history.js",
+    from: "x.rows = more ? x.rows.concat(rows) : rows;",
+    to:   "x.rows = rows;",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4009 (V202) the person picked isn't asked for",
+    file: "history.js",
+    from: "who: st.who || null, g: st.g",
+    to:   "who: null, g: st.g",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4010 (V202) the kind picked isn't asked for",
+    file: "history.js",
+    from: "who: st.who || null, g: st.g",
+    to:   "who: st.who || null, g: ''",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4011 (V202) microseconds aren't read (Safari)",
+    file: "history.js",
+    from: ".map(r => ({\n    n: r.n, ms: _historyMs(r.at)",
+    to:   ".map(r => ({\n    n: r.n, ms: 0",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4012 (V202) a line that isn't one is kept",
+    file: "history.js",
+    from: "Number.isSafeInteger(r.n) && _historyMs(r.at))",
+    to:   "true)",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4013 (V202) an answer redraws another page",
+    file: "history.js",
+    from: "|| state.view !== 'history') return false;",
+    to:   ") return false;",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4014 (V202) no signal: still asks",
+    file: "history.js",
+    from: "  if (_bizOffline()) { x.error = 'No signal.'; historyPaint(); return Promise.resolve(false); }\n",
+    to:   "",
+    why:  "R108 (149b)",
+  },
+  {
+    name: "M4015 (V202) a kind it doesn't know draws nothing",
+    file: "history.js",
+    from: "return some('changed something this version of PATGo doesn’t know about');",
+    to:   "return some('');",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4016 (V202) how many more isn't said",
+    file: "history.js",
+    from: "if (d.n > c.length) out.push",
+    to:   "if (false) out.push",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4017 (V202) locked again unchanged says nothing",
+    file: "history.js",
+    from: "l.length ? l : ['Nothing on it was different.']",
+    to:   "l",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4018 (V202) the certificate it was on isn't said",
+    file: "history.js",
+    from: "cert = no ? [`It was on certificate${no}.`] : [];",
+    to:   "cert = [];",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4019 (V202) a role's old and new swapped",
+    file: "history.js",
+    from: "from ${role(d.x)} to ${role(d.y)}",
+    to:   "from ${role(d.y)} to ${role(d.x)}",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4020 (V202) the 30 days up is somebody's doing",
+    file: "history.js",
+    from: "case 'gone': return r.b ? job",
+    to:   "case 'gone': return true ? job",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4021 (V202) your own aren't You",
+    file: "history.js",
+    from: "r.b === _historyState().uid ? 'You' :",
+    to:   "false ? 'You' :",
+    why:  "R108 (149c)",
+  },
+  {
+    name: "M4022 (V202) a job's name isn't escaped",
+    file: "history.js",
+    from: "<p class=\"hy-on\">${escapeHTML(q.on)}</p>",
+    to:   "<p class=\"hy-on\">${q.on}</p>",
+    why:  "R108 (149d)",
+  },
+  {
+    name: "M4023 (V202) a value isn't escaped",
+    file: "history.js",
+    from: "few.map(l => `<li>${escapeHTML(l)}</li>`)",
+    to:   "few.map(l => `<li>${l}</li>`)",
+    why:  "R108 (149d)",
+  },
+  {
+    name: "M4024 (V202) a long list isn't folded",
+    file: "history.js",
+    from: "q.lines.length > 4 && !open",
+    to:   "false",
+    why:  "R108 (149d)",
+  },
+  {
+    name: "M4025 (V202) Open job offered where there's none",
+    file: "history.js",
+    from: "const go = !job && r.live && r.u && r.j ?",
+    to:   "const go = !job && r.u && r.j ?",
+    why:  "R108 (149d)",
+  },
+  {
+    name: "M4026 (V202) a job from a line opens as a phone's sheet",
+    file: "office.js",
+    from: "people: 'people', history: 'history' };   // V198: a person's job; V202: a line's",
+    to:   "people: 'people' };",
+    why:  "R108 (149d)",
+  },
+  {
+    name: "M4027 (V202) the look asks for the wrong job",
+    file: "history.js",
+    from: "look.jobOrg || look.org : look.org, look.user, look.id)",
+    to:   "look.jobOrg || look.org : look.org, look.user, '')",
+    why:  "R108 (149e)",
+  },
+  {
+    name: "M4028 (V202) Overview breaks without business.js",
+    file: "history.js",
+    from: "  if (typeof businessOfJob !== 'function') return '';\n",
+    to:   "",
+    why:  "R108 (149e)",
+  },
+  {
+    name: "M4029 (V202) a teammate's look offers the history",
+    file: "render-review.js",
+    from: "  const binHTML = pure ? '' : (typeof historyLookHTML",
+    to:   "  const binHTML = (typeof historyLookHTML",
+    why:  "R108 (149e)",
+  },
+  {
+    name: "M4030 (V202) a history fault stops the sync",
+    file: "supabase/v202-history.sql",
+    from: "    raise warning 'patgo history (job): %', sqlerrm;",
+    to:   "    raise;",
+    why:  "R108 (149f)",
+  },
+  {
+    name: "M4031 (V202) the page is read before asking who it is",
+    file: "supabase/v202-history.sql",
+    from: "declare ids bigint[]; rows_ jsonb; ppl jsonb; la timestamptz;\nbegin\n  perform public._history_gate(o);",
+    to:   "declare ids bigint[]; rows_ jsonb; ppl jsonb; la timestamptz;\nbegin",
+    why:  "R108 (149f)",
+  },
+  {
+    name: "M4032 (V202) history.js isn't kept for no signal",
+    file: "sw.js",
+    from: "  './history.js',        // V202\n",
+    to:   "",
+    why:  "R108 (149g)",
   },
 ];
 
