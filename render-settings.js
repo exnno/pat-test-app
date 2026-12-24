@@ -1396,7 +1396,7 @@ function renderSettingsRetest() {
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Show retests that are due</div>
-            <div class="toggle-row-sub">${on ? 'On — on the Jobs list: overdue, this month and next month' : 'Off — Retests is still in the Cloud tab'}</div>
+            <div class="toggle-row-sub">${on ? 'On — on the Jobs list: overdue, this month and next month' : 'Off — Retests is still in ' + jobsTabNames().cloud}</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="retest-reminders-toggle" aria-label="Show retests that are due" data-change-action="retest-reminders-toggle" ${on ? 'checked' : ''}>

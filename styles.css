@@ -4290,17 +4290,11 @@ body.has-selection-bar .screen.jm-screen { padding-bottom: 120px; }
   font-weight: 600;
 }
 .jobs-tab.is-on { background: var(--accent-soft); color: var(--accent-text); }
-.cloud-head { display: flex; justify-content: flex-end; min-height: 4px; }
-.cloud-head:empty { display: none; }
-/* V109 (2A): Cloud Storage on the cloud tab — left of Select, a full-height tap target. */
-.cloud-head .cloud-storage-link { margin-right: auto; align-self: center; min-height: 40px; font-size: 0.875rem; text-decoration: none; }
 .cloud-month {
   margin: 16px 2px 6px;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 .cloud-card .session-title { display: flex; align-items: center; gap: 4px; }
 .cloud-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
@@ -4363,8 +4357,8 @@ body.has-selection-bar .cloud-tab { padding-bottom: 100px; }
 .cs-card.cs-on-phone { opacity: 0.92; }
 /* V166 (1A): the Cloud tab's line carries the figures; (2A) a business's page —
    the business named under the title, and a line per person. */
-.cloud-head .cloud-storage-link { display: inline-flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; text-align: left; }
-.cloud-head .cloud-storage-link .ic-trail { flex: none; }
+.cloud-foot .cloud-storage-link { display: flex; min-height: 44px; font-size: 0.875rem; text-decoration: none; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; text-align: left; }
+.cloud-foot .cloud-storage-link .ic-trail { flex: none; }
 .cloud-storage-figures { min-width: 0; }   /* wraps rather than cut the size off beside Select */
 .cloud-storage-figures .cs-part { white-space: nowrap; }
 .cs-scope { margin: -4px 2px 8px; display: flex; align-items: center; gap: 6px; }
@@ -4674,8 +4668,7 @@ li.cloud-redo { font-size: 0.875rem; }
 .finish-lock-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .finish-lock-hint { margin: 8px 0 0; font-size: 0.8125rem; }
 .cert-made-line { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 0.875rem; }
-.cloud-lockf-row { margin-top: 2px; }
-.cloud-lockf-note { margin: 0 0 8px; }
+.cloud-lockf-note { margin: 8px 0 0; }
 /* V172 (R83): Recently Deleted — the Delete at the foot of the look-only job, the
    way in (Cloud tab, Cloud Storage) and the page's cards. */
 .cloud-bin-row { margin: 16px 0 4px; padding-top: 12px; border-top: 1px solid var(--border); }
@@ -5206,10 +5199,27 @@ body.office-on .selection-bar { left: 236px; }
   html.ts-larger .office .td-grid { display: block; }
 }
 @media (min-width: 700px) and (max-width: 1239px) { html.ts-larger .td-row { grid-template-columns: 2.6rem 5.5rem minmax(0, 1fr) 5.4rem 3.6rem 6.4rem; gap: 10px; } }
-/* The Cloud tab's pages as buttons, on the phone of whoever runs a business. */
-.cloud-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 14px; }
-.cloud-pages .pm-look-link { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; margin: 0; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--card-bg); color: var(--text); font-size: 0.9375rem; font-weight: 600; text-align: left; }
-.cloud-pages .ic-trail { display: none; } .cloud-pages .retests-count, .cloud-pages .office-count { margin-left: auto; }
+/* V199 (1A): the pages in one row of icons, on the phone of whoever runs a business. */
+.cloud-pages { display: flex; margin: -4px 0 10px; }
+.cloud-pages .pm-look-link { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-width: 0; min-height: 64px; margin: 0; padding: 9px 2px 4px; color: var(--text); font-size: clamp(11px, 0.75rem, 3.6vw); font-weight: 600; white-space: nowrap; }
+.cloud-pages .ic { width: 24px; height: 24px; color: var(--accent-word); } .cloud-pages .ic-trail, .cloud-pages .pg-more { display: none; }
+.cloud-pages .retests-count, .cloud-pages .office-count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 18px; padding: 0 5px; font-size: 0.6875rem; line-height: 18px; }
+/* V199 (2A): the Filter button, the tags for what is on, and its sheet. */
+.cloud-tab .cloud-search-row { margin: 0 0 4px; } .cloud-tab .cloud-search-row .search-input { margin: 0; min-height: 48px; }
+.cloud-filter-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card-bg); color: var(--text); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.cloud-filter-btn .ic { width: 20px; height: 20px; }
+.cloud-whose { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.cloud-tags-on { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.cloud-tags-on .cloud-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; }
+.cloud-count-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.cloud-count-row .cloud-count { margin: 0; min-width: 0; color: var(--text-muted); font-size: 0.875rem; overflow-wrap: anywhere; } .cloud-count-row b { color: var(--text); font-weight: 600; }
+.cloud-again { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--accent-word); cursor: pointer; } .cloud-again .ic { width: 20px; height: 20px; }
+.cloud-count-row + .cloud-month { margin-top: 0; }
+.cloud-foot { display: flex; flex-direction: column; align-items: flex-start; margin-top: 12px; } .cloud-foot .bin-line { margin: 0; min-height: 44px; }
+.cf-h { margin: 14px 0 8px; color: var(--text-muted); font-size: 0.875rem; font-weight: 600; } .cf-h:first-child { margin-top: 0; }
+.cf-chips { display: flex; flex-wrap: wrap; gap: 8px; } .cf-chips .cloud-chip { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cf-clear { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent-word); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; } .cf-clear:disabled { visibility: hidden; }
+.cf-select { width: 100%; margin-top: 18px; } .cf-show { margin-top: 14px; }
 /* The bar along the bottom. */
 .office-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--card-bg); border-top: 1px solid var(--border); }
 .office-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 2px; border: 0; border-radius: 10px; background: none; color: var(--text-muted); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }

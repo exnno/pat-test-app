@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The Jobs screen on a phone (V199)
+Peter, 23 Dec — R105: 1A 2A 3A 4A 5A 6A, names 1, icon 1. A computer, a tablet run as an office and the Office's own phone are as they were.
+- **Two tabs:** *Testing* (this phone's jobs) and *Business* (everything in the cloud, and the pages for running it). Somebody who is only an Engineer sees *All Jobs*.
+- **One row of pages:** Today, Planned, Retests, Certificates, People, with their counts; working alone: Today, Retests, Certificates.
+- **Filter:** whose jobs, who tested, needs certificate, not locked yet, has fails; Select (to bring back or delete) for your own. What is on shows as a tag; tap it off.
+- **The line above the list:** whose jobs and how many, with Read again. Cloud Storage and Recently Deleted are under the last job.
+- **Opens on** whichever was last picked, your jobs or the business's, on that phone. Today's icon is a calendar everywhere.
+
 ## The People page (V198)
 Peter, 23 Dec — R104. For whoever runs a business with people in it: the Owner, a Team leader, the Office. Never an Engineer (they keep names and roles on the Business page). In the menu on
 a computer or tablet, a button in the Cloud tab on a phone. **The list**, by name: role; testing now and where, last heard, or last tested; this month's jobs, items and fails. Those who have

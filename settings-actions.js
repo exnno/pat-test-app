@@ -1886,6 +1886,9 @@ function jobMgrRemoveSelected() {
 
 // V93 (7A): the Cleared section is now a way to the cloud tab — one path.
 function jobMgrCloudLink() {
+  // V199: these are your own jobs, whatever was last looked at there (a look, not a pick: not kept).
+  if (!state.cloudJobs) _cloudReset();
+  if (!state.cloudJobs.busy) Object.assign(state.cloudJobs, { scope: 'mine', person: '', fails: false, lockf: '' });
   state.jobsTab = 'cloud';
   setView('sessions');
   cloudJobsLoad(false);
@@ -1941,9 +1944,22 @@ function _cloudReset() {
   state.cloudJobs = { loading: false, ok: false, error: '', at: '', uid: '', jobs: [],
     capped: false, photos: false, stale: false, q: old.q || '',
     selecting: false, selected: {}, busy: '',
-    scope: 'mine', person: '', fails: !!old.fails, biz: null,   // V164
+    scope: '', person: '', fails: !!old.fails, biz: null,   // V164; V199: '' = what was last picked on this device
     lockf: old.lockf === 'cert' || old.lockf === 'open' ? old.lockf : '',   // V171 (6B 8C)
     store: null, storeAsk: null };   // V166 (1A): the Cloud Storage line's figures
+}
+
+let _cloudFilter = null;   // V199: the open Filter sheet { sheet, close } (render-review.js)
+
+// V199 (7): the Jobs screen's two tabs. Testing: the work on this phone. Business: everything
+// in the cloud and the pages for running it — "All Jobs" for somebody who runs none (an Engineer).
+// A tutorial's practice phone has no business, so it says All Jobs.
+function cloudRunsBusiness() {
+  return (typeof officeOrgs === 'function' ? officeOrgs() : cloudScopeChoices()).length > 0;
+}
+function jobsTabNames() {
+  const runs = cloudRunsBusiness();
+  return { runs, phone: 'Testing', cloud: runs ? 'Business' : 'All Jobs' };
 }
 
 function cloudTabActive() {
@@ -1995,9 +2011,29 @@ function cloudScopeChoices() {
 // role changed to Engineer, or removed, falls back to Your jobs at once).
 function cloudScope() {
   const cj = state.cloudJobs || {};
-  const s = String(cj.scope || 'mine');
+  const s = String(cj.scope || _cloudScopeKept());
   if (s === 'mine') return 'mine';
   return cloudScopeChoices().some(c => c.id === s) ? s : 'mine';
+}
+
+// V199 (4A): the tab opens on whichever was last picked on this device. Kept beside the
+// office layout's business (OFFICE_KEY: { u, org, s }), so it goes when that does.
+function officeKeyKeep(uid, patch) {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(OFFICE_KEY) || 'null'); } catch (e) { v = null; }
+  const rec = (v && typeof v === 'object' && v.u === uid) ? v : { u: uid };
+  try { localStorage.setItem(OFFICE_KEY, JSON.stringify(Object.assign(rec, patch))); } catch (e) { /* no room: this visit only */ }
+}
+function _cloudScopeKept() {
+  const uid = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
+  try {
+    const v = JSON.parse(localStorage.getItem(OFFICE_KEY) || 'null');
+    return (v && uid && v.u === uid && typeof v.s === 'string' && v.s) ? v.s : 'mine';
+  } catch (e) { return 'mine'; }
+}
+function _cloudScopeKeep(s) {
+  const uid = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
+  if (uid && !(typeof officeLevel === 'function' && officeLevel())) officeKeyKeep(uid, { s });
 }
 
 function cloudScopeSet(v) {
@@ -2007,6 +2043,7 @@ function cloudScopeSet(v) {
   const next = (want !== 'mine' && cloudScopeChoices().some(c => c.id === want)) ? want : 'mine';
   if (cj.busy) return;
   cj.scope = next;
+  _cloudScopeKeep(next);   // V199 (4A)
   cj.lockMine = false;   // V193
   cj.person = '';
   cj.selecting = false;
@@ -2044,6 +2081,7 @@ function _cloudOfflineWords() { return 'No signal — the cloud list needs a con
 // V184: the list is drawn on two screens — the Cloud tab, and the Certificates page, which
 // paints in place (its search box may have the keyboard).
 function _cloudListPaint() {
+  if (typeof cloudFilterPaint === 'function') cloudFilterPaint();   // V199: the sheet's count, if it is up
   if (state.view === 'sessions') render();
   else if (state.view === 'certificates' && typeof certsPaint === 'function') certsPaint();
 }
@@ -2239,7 +2277,7 @@ function cloudJobsModel() {
   const inScope = source.filter(j => !person || j.user === person);
   const q = String(cj.q || '').trim().toLowerCase();
   const rows = [];
-  const lockf = (scope !== 'mine' || cj.lockMine || (typeof officeFiltersOn === 'function' && officeFiltersOn())) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too; V193: and from Today on a phone (lockMine), until it's tapped off
+  const lockf = (scope !== 'mine' || cj.lockMine || cloudRunsBusiness() || (typeof officeFiltersOn === 'function' && officeFiltersOn())) ? (cj.lockf || '') : '';   // V171 (6B 8C): a business's view only — V192: and the office table, a sole trader's too; V193: and from Today on a phone (lockMine), until it's tapped off
   for (const j of inScope) {
     if (cj.fails && !(j.fails > 0)) continue;
     if (lockf === 'cert' && !(j.locked === true && ((!j.certNo && !j.combDone && !jobRowCertDone(j)) || j.redo || j.combRedo))) continue;   // never made, or corrected since (V167 4A)

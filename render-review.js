@@ -1567,7 +1567,7 @@ function renderJobManager() {
 
   // V93 (7A): cleared jobs live with every other cloud job — on the Jobs
   // screen's cloud tab. One path, not two.
-  const cleared = `<p class="muted pm-note">Jobs you remove from this phone stay in the cloud, with every older job. <button class="pm-look-link" data-action="jm-cloud-link">See them in ${icon('cloud')} In the cloud</button> on the Jobs screen \u2014 tap one to bring it back.</p>`;
+  const cleared = `<p class="muted pm-note">Jobs you remove from this phone stay in the cloud, with every older job. <button class="pm-look-link" data-action="jm-cloud-link">See them in ${icon(jobsTabNames().runs ? 'building-2' : 'layers')} ${jobsTabNames().cloud}</button> on the Jobs screen \u2014 tap one to bring it back.</p>`;
 
   let bar = '';
   if (jm.selecting) {
@@ -1601,80 +1601,145 @@ function renderJobManager() {
 // and model in settings-actions.js (cloudJobsModel). The search box sits OUTSIDE
 // #cloud-list-area so typing refreshes the list without rebuilding the input
 // (MAP rule 3).
-// V164 (1A 2A 3A): one Cloud tab — "Showing ▾" (only when there is a business to
-// pick), person chips for a business, Fails only, every job in the cloud with
+// V164 (1A 2A 3A): one tab — your jobs or a business's, every job in the cloud with
 // those also on this phone marked, a tap opens it look-only (openCloudLookSheet).
+// V199 (R105): the tab is called Business (or All Jobs — jobsTabNames); the pages are a
+// row of icons, everything that narrows the list is behind Filter.
 // A person chip's words (plain text — chip() escapes them).
 function cloudChipLabel(p) {
   if (!p) return '';
   return String(p.name || '') + (p.you ? ' (you)' : (p.left ? ' (left)' : ''));
 }
 
-function renderCloudScopeHTML(m) {
-  const cj = state.cloudJobs || {};
-  const choices = (typeof cloudScopeChoices === 'function') ? cloudScopeChoices() : [];
-  let picker = '';
-  if (choices.length && !cj.selecting) {
-    const opts = [`<option value="mine"${m.scope === 'mine' ? ' selected' : ''}>Your jobs</option>`]
-      .concat(choices.map(c => `<option value="${escapeHTML(c.id)}"${m.scope === c.id ? ' selected' : ''}>${escapeHTML(c.label)} · everyone</option>`));
-    picker = `
-      <label class="cloud-scope" for="cloud-scope">
-        <span class="cloud-scope-label">Showing</span>
-        <select class="cloud-scope-select" id="cloud-scope" data-change-action="cloud-scope" aria-label="Showing">${opts.join('')}</select>
-      </label>`;
-  }
-  let chips = '';
-  if (m.scope !== 'mine' && m.people.length) {
-    const chip = (u, label, on) => `<button class="cloud-chip${on ? ' is-on' : ''}" data-action="cloud-person" data-arg="${escapeHTML(u)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHTML(label)}</button>`;
-    chips = `<div class="cloud-chips" role="group" aria-label="Whose jobs">` +
-      chip('', 'Everyone', !m.person) +
-      m.people.map(p => chip(p.user, cloudChipLabel(p), m.person === p.user)).join('') +
-      `</div>`;
-  }
-  return picker + chips;
-}
-
 // The pages opened from here: a line each — or, for whoever runs a business (V193, R101 10A),
-// Today first and all of them as buttons, two to a row. `scope` '': the list isn't read yet.
+// all of them in one row of icons, Today first (V199 1A). `scope` '': the list isn't read yet.
 function renderCloudPagesHTML(scope) {
   const today = (typeof todayLineHTML === 'function') ? todayLineHTML() : '';
-  const certs = (scope && typeof certsLineHTML === 'function') ? certsLineHTML(scope) : '';
+  // V199: the row is whole from the start (the page reads its own list), so nothing shifts under a thumb.
+  const at = scope || (today ? cloudScope() : '');
+  const certs = (at && typeof certsLineHTML === 'function') ? certsLineHTML(at) : '';
   const plan = (typeof assignLineHTML === 'function') ? assignLineHTML() : '';
   const ret = (typeof retestsLineHTML === 'function') ? retestsLineHTML() : '';
   const ppl = (typeof peopleLineHTML === 'function') ? peopleLineHTML() : '';   // V198 (5A)
-  return today ? `<div class="cloud-pages">${today}${plan}${ret}${certs}${ppl}</div>` : certs + plan + ret + ppl;
+  return today ? `<nav class="cloud-pages" aria-label="Pages">${today}${plan}${ret}${certs}${ppl}</nav>` : certs + plan + ret + ppl;
+}
+
+// ---- V199 (2A): Filter --------------------------------------------------------------------
+// Everything that narrows the list is in one sheet; what is on shows above the list as a tag
+// that takes it off. The sheet has no boxes to type in, so the list behind it is repainted
+// with every tap (MAP rule 3).
+function cloudFilterTags(m) {
+  const cj = state.cloudJobs || {}, out = [];
+  if (m.person) { const p = m.people.find(x => x.user === m.person); out.push(['cloud-person', '', p ? cloudChipLabel(p) : '']); }
+  if (m.lockf) out.push(['cloud-lockf', m.lockf, m.lockf === 'cert' ? 'Needs certificate' : 'Not locked yet']);
+  if (cj.fails) out.push(['cloud-fails', '', 'Has fails']);
+  return out;
+}
+function renderCloudTagsHTML(m) {
+  const tags = cloudFilterTags(m);
+  if (!tags.length) return '';
+  const note = m.lockf === 'open' ? `<p class="muted pm-note cloud-lockf-note" id="cloud-lockf-note">Not locked in the cloud yet &mdash; a job locked with no signal shows here until that phone next syncs.</p>` : '';
+  return `<div class="cloud-tags-on" role="group" aria-label="Filters on">${tags.map(([a, arg, w]) =>
+    `<button class="cloud-chip is-on" data-action="${a}" data-arg="${escapeHTML(arg)}" aria-label="Take off: ${escapeHTML(w)}">${escapeHTML(w)} ${icon('x')}</button>`).join('')}</div>${note}`;
+}
+// Who the list is of, and how much of it: "Birchley Testing, 214 jobs" / "3 of 214 jobs match".
+function cloudCountHTML(m) {
+  const cj = state.cloudJobs || {};
+  const n = m.total.toLocaleString('en-GB') + (m.total === 1 ? ' job' : ' jobs');
+  const words = (String(cj.q || '').trim() || cj.fails || m.lockf) ? `${m.shown.toLocaleString('en-GB')} of ${n} match` : n;
+  const choices = cloudScopeChoices(), c = choices.find(x => x.id === m.scope);
+  return choices.length ? `<b>${escapeHTML(c ? c.label : 'Your jobs')}</b>, ${words}` : words;
+}
+
+function openCloudFilterSheet() {
+  const cj = state.cloudJobs;
+  if (_cloudFilter || !cj || cj.busy || cj.selecting) return;
+  const { sheet, backdrop, cleanup } = _openSheet('Filter');
+  const close = () => { _cloudFilter = null; cleanup(); };
+  sheet.classList.add('cloud-filter-sheet');
+  _cloudFilter = { sheet, close };
+  backdrop.addEventListener('click', () => { _cloudFilter = null; });
+  sheet.addEventListener('click', cloudFilterClick);
+  cloudFilterPaint();
+  document.body.appendChild(backdrop);
+  document.body.appendChild(sheet);
+  focusSheetOpened(sheet);
+}
+function cloudFilterHTML() {
+  const cj = state.cloudJobs || {}, m = cloudJobsModel(), st = cloudScopeStatus(), choices = cloudScopeChoices();
+  const chip = (what, arg, words, on) => `<button class="cloud-chip${on ? ' is-on' : ''}" data-cf="${what}" data-arg="${escapeHTML(arg)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHTML(words)}</button>`;
+  const group = (head, chips) => `<h4 class="cf-h">${head}</h4><div class="cf-chips" role="group" aria-label="${head}">${chips.join('')}</div>`;
+  const whose = choices.length ? group('Whose jobs', [chip('scope', 'mine', 'Your jobs', m.scope === 'mine')].concat(choices.map(c => chip('scope', c.id, c.label, m.scope === c.id)))) : '';
+  const who = m.people.length > 1 ? group('Tested by', [chip('person', '', 'Everyone', !m.person)].concat(m.people.map(p => chip('person', p.user, cloudChipLabel(p), m.person === p.user)))) : '';
+  const lock = (m.scope !== 'mine' || cloudRunsBusiness()) ? [chip('lockf', 'cert', 'Needs certificate', m.lockf === 'cert'), chip('lockf', 'open', 'Not locked yet', m.lockf === 'open')] : [];
+  const only = group('Only show', lock.concat(chip('fails', '', 'Has fails', !!cj.fails)));
+  const select = (st.ok && m.scope === 'mine' && m.cloudOnly) ? `<button class="btn-secondary cf-select" data-cf="select">Select jobs to bring back or delete</button>` : '';
+  const show = st.ok ? `Show ${m.shown.toLocaleString('en-GB')} job${m.shown === 1 ? '' : 's'}` : (st.loading ? 'Reading the cloud…' : 'Close');
+  return `<div class="bulk-sheet-handle"></div>
+    <div class="bulk-sheet-header">
+      <button class="cf-clear" data-cf="clear"${cloudFilterTags(m).length ? '' : ' disabled'}>Clear</button>
+      <h3 class="bulk-sheet-title">Filter</h3>
+      <button class="fail-close-btn" data-cf="close" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-scroll">${whose}${who}${only}${select}</div>
+    <button class="btn-primary cf-show" data-cf="close">${show}</button>`;
+}
+// In place, keeping the scroll and the button that was tapped (VoiceOver's place).
+function cloudFilterPaint() {
+  if (!_cloudFilter) return;
+  const sheet = _cloudFilter.sheet, box = sheet.querySelector('.sheet-scroll'), top = box ? box.scrollTop : 0;
+  const was = (typeof document !== 'undefined' && document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset : null;
+  const cf = was && was.cf, arg = was && was.arg;
+  sheet.innerHTML = cloudFilterHTML();
+  const now = sheet.querySelector('.sheet-scroll');
+  if (now && top) now.scrollTop = top;
+  if (cf) for (const b of sheet.querySelectorAll('[data-cf]')) if (b.dataset.cf === cf && b.dataset.arg === arg) { b.focus(); break; }
+}
+function cloudFilterClick(e) {
+  const b = e && e.target && e.target.closest ? e.target.closest('[data-cf]') : null;
+  if (b && !b.disabled) cloudFilterTap(b.dataset.cf, b.dataset.arg || '');
+}
+function cloudFilterTap(what, arg) {
+  if (!_cloudFilter) return;
+  const cj = state.cloudJobs;
+  if (what === 'close') { _cloudFilter.close(); return; }
+  if (what === 'select') { _cloudFilter.close(); cloudJobsToggleSelecting(); return; }
+  if (what === 'scope') cloudScopeSet(arg);
+  else if (what === 'person') cloudPersonSet(arg);
+  else if (what === 'lockf') cloudLockFilter(arg);
+  else if (what === 'fails') cloudFailsToggle();
+  else if (what === 'clear') { Object.assign(cj, { person: '', fails: false, lockf: '', lockMine: false }); render(); }
+  cloudFilterPaint();
 }
 
 function renderCloudJobsHTML() {
   const cj = state.cloudJobs || {};
   const busy = cj.busy ? `<p class="pm-busy" id="cloud-busy" role="status">${escapeHTML(cj.busy)}</p>` : '';
-  // V109 (2A): Cloud Storage one tap from the cloud tab — the roadmap's original
-  // placement (cloud views live where jobs live). Shown whether or not the list
-  // has been read, and even with no cloud-only jobs: jobs on this phone take
-  // cloud space too. Hidden while ticking jobs, so it never sits beside the
-  // selection bar. Settings → Data → Cloud Storage stays (3A). Back returns
-  // here: cloudStoreOpen notes 'sessions' as the view to go back to, and the
-  // Jobs screen remembers its tab.
-  // V166 (1A): the link carries the figures, for the scope in force — Your jobs,
-  // or the picked business (2A, opening that business's page).
   const m = cloudJobsModel();
   const st = (typeof cloudScopeStatus === 'function') ? cloudScopeStatus() : { ok: !!cj.ok, loading: !!cj.loading, error: cj.error || '' };
-  const storageBtn = (cj.selecting || typeof cloudStoreOpen !== 'function') ? '' : renderCloudStorageLineHTML(m.scope);
-  const binLine = cj.selecting ? '' : renderBinLineHTML('tab');   // V172 (12): Recently Deleted
-  const scopeHTML = renderCloudScopeHTML(m);
+  // V109 (2A), V166 (1A), V172 (12): Cloud Storage, with the figures for the scope in force, and
+  // Recently Deleted. V199 (3A): under the last job. Never beside the selection bar. Back from
+  // Cloud Storage returns here: cloudStoreOpen notes 'sessions', and Jobs remembers its tab.
+  const foot = cj.selecting ? '' : `<div class="cloud-foot">${typeof cloudStoreOpen === 'function' ? renderCloudStorageLineHTML(m.scope) : ''}${renderBinLineHTML('tab')}</div>`;
+  const pages = cj.selecting ? '' : renderCloudPagesHTML(st.ok ? m.scope : '');
+  // The button is there whenever it could change what is shown: a business with no jobs, or one
+  // that couldn't be read, must still be left.
+  const filterBtn = (m.total || cloudScopeChoices().length) ? `<button class="cloud-filter-btn" id="cloud-filter-btn" data-action="cloud-filter" aria-haspopup="dialog">${icon('list-filter')} Filter</button>` : '';
   if (!st.ok) {
     let msg;
     if (st.loading) msg = `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
     else if (st.error) msg = `<p class="pm-note pm-error">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`;
     else msg = `<p class="muted pm-note">Jobs that aren't on this phone stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
-    return `<div class="cloud-tab">${scopeHTML}<div class="cloud-head">${storageBtn}</div>${renderCloudPagesHTML('')}${msg}${binLine}</div>`;
+    const c = cloudScopeChoices().find(x => x.id === m.scope);
+    const head = filterBtn ? `<div class="cloud-search-row"><b class="cloud-whose">${escapeHTML(c ? c.label : 'Your jobs')}</b>${filterBtn}</div>` : '';
+    return `<div class="cloud-tab">${pages}${head}${msg}${foot}</div>`;
   }
-  const search = m.total ? `
+  const right = cj.selecting ? `<button class="pm-select-btn cloud-select-btn" data-action="cloud-select-toggle" ${cj.busy ? 'disabled' : ''}>Done</button>` : filterBtn;
+  const search = (m.total || right) ? `
     <div class="sessions-search-row cloud-search-row">
-      <input aria-label="Search jobs in the cloud" type="search" class="search-input" id="cloud-search" data-input-action="cloud-search" placeholder="Search client, site or certificate…" value="${escapeHTML(cj.q || '')}" autocomplete="off">
-      <button class="cloud-chip cloud-fails${cj.fails ? ' is-on' : ''}" data-action="cloud-fails" aria-pressed="${cj.fails ? 'true' : 'false'}">Fails only</button>
-    </div>${m.scope !== 'mine' || m.lockf ? renderCloudLockChipsHTML(m.lockf) : ''}` : '';
-  const selectBtn = (m.scope === 'mine' && m.cloudOnly) ? `<button class="pm-select-btn cloud-select-btn" data-action="cloud-select-toggle" ${cj.busy ? 'disabled' : ''}>${cj.selecting ? 'Done' : 'Select'}</button>` : '';
+      ${m.total ? `<input aria-label="Search jobs in the cloud" type="search" class="search-input" id="cloud-search" data-input-action="cloud-search" placeholder="Client, site or certificate" value="${escapeHTML(cj.q || '')}" autocomplete="off">` : '<span class="cloud-whose"></span>'}
+      ${right}
+    </div>` : '';
   let bar = '';
   if (cj.selecting) {
     const n = Object.keys(cj.selected || {}).filter((id) => m.byId.has(id)).length;
@@ -1687,13 +1752,12 @@ function renderCloudJobsHTML() {
   }
   return `
     <div class="cloud-tab">
-      ${scopeHTML}
-      <div class="cloud-head">${storageBtn}${selectBtn}</div>
-      ${cj.selecting ? '' : renderCloudPagesHTML(m.scope)}
+      ${pages}
       ${search}
       ${busy}
+      ${renderCloudTagsHTML(m)}
       <div id="cloud-list-area">${renderCloudListAreaHTML(m)}</div>
-      ${binLine}
+      ${foot}
     </div>
     ${bar}`;
 }
@@ -1752,14 +1816,6 @@ function renderCloudRowHTML(j, cj) {
         </div>`;
 }
 
-// V171 (6B 8C): a business's view — what's waiting for the office.
-function renderCloudLockChipsHTML(lockf) {
-  const chip = (v, label) => `<button class="cloud-chip cloud-lockf${lockf === v ? ' is-on' : ''}" id="cloud-lockf-${v}" data-action="cloud-lockf" data-arg="${v}" aria-pressed="${lockf === v ? 'true' : 'false'}">${label}</button>`;
-  const note = lockf === 'open'
-    ? `<p class="muted pm-note cloud-lockf-note" id="cloud-lockf-note">Not locked in the cloud yet &mdash; a job locked with no signal shows here until that phone next syncs.</p>` : '';
-  return `<div class="cloud-chips cloud-lockf-row" role="group" aria-label="Certificates">${chip('cert', 'Needs certificate')}${chip('open', 'Not locked yet')}</div>${note}`;
-}
-
 function renderCloudListAreaHTML(model) {
   const cj = state.cloudJobs || {};
   const m = model || cloudJobsModel();
@@ -1768,13 +1824,16 @@ function renderCloudListAreaHTML(model) {
   const filtered = String(cj.q || '').trim() || cj.fails || m.lockf;
   const pl = (n) => `${n} job${n === 1 ? '' : 's'}`;
   const count = filtered ? `${m.shown} of ${pl(m.total)} match` : `${pl(m.total)} in the cloud`;
-  const head = `<p class="muted pm-note cloud-count">${count} · checked ${when} · <button class="pm-look-link" data-action="cloud-refresh" aria-label="Read the cloud list again">${icon('refresh-cw')} Refresh</button></p>` +
+  // V199: on a phone, whose they are and how many, with Read again as an icon; the office's page as it was.
+  const phone = !(typeof officeLevel === 'function' && officeLevel());
+  const head = (phone ? `<div class="cloud-count-row"><p class="cloud-count">${cloudCountHTML(m)}</p><button class="cloud-again" data-action="cloud-refresh" aria-label="Read the list again (checked ${when})">${icon('refresh-cw')}</button></div>`
+    : `<p class="muted pm-note cloud-count">${count} · checked ${when} · <button class="pm-look-link" data-action="cloud-refresh" aria-label="Read the cloud list again">${icon('refresh-cw')} Refresh</button></p>`) +
     (st.capped ? `<p class="muted pm-note">Showing the first ${SYNC_CLOUD_MAX.toLocaleString('en-GB')} jobs.</p>` : '');
   if (!m.total) return head + `<p class="muted pm-note">${m.scope === 'mine' ? 'No jobs in the cloud yet.' : 'No jobs in this business yet.'}</p>`;
   if (!m.shown) {
     const none = (m.lockf === 'cert' && !cj.fails && !String(cj.q || '').trim()) ? 'No jobs waiting for a certificate.'
       : (m.lockf === 'open' && !cj.fails && !String(cj.q || '').trim()) ? 'Every job here is locked.'
-      : (cj.fails && !String(cj.q || '').trim()) ? 'No jobs with fails.' : 'No cloud jobs match.';
+      : (cj.fails && !m.lockf && !String(cj.q || '').trim()) ? 'No jobs with fails.' : 'No cloud jobs match.';
     return head + `<p class="muted pm-note">${none}</p>`;
   }
   if (typeof officeTableOn === 'function' && officeTableOn()) return head + officeTableHTML(m);   // V192: room for a table

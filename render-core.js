@@ -333,7 +333,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A People page.</strong> If you run a business, see who is testing now, what each person has done this month, and open anyone to see their jobs or plan one for them. It’s in the menu on a computer, and in the Cloud tab on a phone.</li>
+        <li><strong>Jobs is tidier on a phone.</strong> The two tabs are now Testing and ${jobsTabNames().cloud}. Your other pages sit in one row, the choices are behind one Filter button, and more jobs fit on the screen.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1053,10 +1053,11 @@ function renderSessions() {
   const cloudTab = signedIn && state.jobsTab === 'cloud' && typeof renderCloudJobsHTML === 'function';
   // V192 (office.js): not '' — its menu (the side menu, or V193's bar) has Jobs and My Testing, so no tabs.
   const office = (typeof officeLevel === 'function') ? officeLevel() : '';
+  const tabNames = jobsTabNames();   // V199 (7): Testing / Business
   const tabs = (signedIn && !office) ? `
       <div class="jobs-tabs" role="tablist">
-        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">On this phone</button>
-        <button class="jobs-tab${cloudTab ? ' is-on' : ''}" role="tab" aria-selected="${cloudTab ? 'true' : 'false'}" data-action="jobs-tab" data-arg="cloud">${icon('cloud')} In the cloud</button>
+        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">${icon('plug')} ${tabNames.phone}</button>
+        <button class="jobs-tab${cloudTab ? ' is-on' : ''}" role="tab" aria-selected="${cloudTab ? 'true' : 'false'}" data-action="jobs-tab" data-arg="cloud">${icon(tabNames.runs ? 'building-2' : 'layers')} ${tabNames.cloud}</button>
       </div>` : '';
   const header = `
       <header class="header">

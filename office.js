@@ -106,7 +106,7 @@ function officeOrgPick(id) {
 function _officeOrgPick(id) {
   const st = _officeState();
   st.org = id; st.rows = OFFICE_ROWS; st.choosing = false; st.binAll = false;
-  try { localStorage.setItem(OFFICE_KEY, JSON.stringify({ u: st.uid, org: id })); } catch (e) { /* no room: this visit only */ }
+  officeKeyKeep(st.uid, { org: id });
   if (state.cloudLook) cloudLookClose();
   officeGo(/^(today|officeMore)$/.test(state.view) ? officeAt() : 'jobs');
 }
@@ -231,7 +231,7 @@ function officeAfterRender() {
 
 // [key, words, icon, heading above it]
 const OFFICE_MENU = [
-  ['today', 'Today', 'activity', ''],
+  ['today', 'Today', 'calendar-check', ''],
   ['jobs', 'Jobs', 'briefcase', 'Work'],
   ['planned', 'Planned Jobs', 'clipboard-list', ''],
   ['retests', 'Retests', 'bell', ''],
@@ -326,7 +326,7 @@ function officeNavHTML() {
 
 // ---- V193: the bar along the bottom, and More -------------------------------------------------
 // An upright tablet's menu, and the phone's of somebody who only does office work (R101 3, 6A).
-const OFFICE_BAR = [['today', 'Today', 'activity'], ['jobs', 'Jobs', 'briefcase'], ['planned', 'Planned', 'clipboard-list'], ['retests', 'Retests', 'bell'],
+const OFFICE_BAR = [['today', 'Today', 'calendar-check'], ['jobs', 'Jobs', 'briefcase'], ['planned', 'Planned', 'clipboard-list'], ['retests', 'Retests', 'bell'],
   ['testing', 'My Testing', 'zap'], ['more', 'More', 'menu']];
 function officeBarHTML() {
   const here = officeAt(), at = OFFICE_BAR.some(b => b[0] === here) ? here : 'more';

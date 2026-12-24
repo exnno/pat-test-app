@@ -1098,7 +1098,7 @@ const TUT_STEPS_JOBS = [
   { key: 'tabs', target: '.jobs-tabs',
     text: 'Signed in to your account, the Jobs list has two tabs. <strong>On this phone</strong> is what’s here now.' },
   { key: 'cloud-tab', target: '.jobs-tab[data-arg="cloud"]', go: true,
-    text: 'Jobs you clear off this phone are still kept in the cloud. Tap <strong>In the cloud</strong>.',
+    text: 'Jobs you clear off this phone are still kept in the cloud. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
     run: () => _tutJobsTab('cloud') },
   { key: 'done', target: '',
     text: 'That’s the Jobs list. Next up: finding a job in the cloud and bringing it back.' }
@@ -1106,7 +1106,7 @@ const TUT_STEPS_JOBS = [
 
 const TUT_STEPS_CLOUD = [
   { key: 'tab', target: '.jobs-tab[data-arg="cloud"]', go: true,
-    text: 'This is your Jobs list. Every job you’ve saved is kept in the cloud too — even ones cleared off this phone. Tap <strong>In the cloud</strong>.',
+    text: 'This is your Jobs list. Every job you’ve saved is kept in the cloud too — even ones cleared off this phone. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
     run: () => _tutJobsTab('cloud') },
   { key: 'show', target: '.cloud-tab .pm-note [data-tut-action="cloud-refresh"]', go: true,
     text: 'Old jobs aren’t downloaded until you ask, so a phone isn’t filled up with them. Tap <strong>Show them</strong>.',
@@ -1118,8 +1118,8 @@ const TUT_STEPS_CLOUD = [
   { key: 'search', target: '#cloud-search', go: true, pause: true,
     text: 'Looking for one? Search by client, site or certificate number. Tap the box — we’ll search for Riverside.',
     run: () => _tutCloudSearch('Riverside') },
-  { key: 'select', target: '.cloud-select-btn', go: true,
-    text: 'To bring a job back onto this phone, tap <strong>Select</strong>.',
+  { key: 'select', target: '.cloud-filter-btn', go: true,
+    text: 'To bring a job back onto this phone, tap <strong>Filter</strong>, then <strong>Select jobs</strong> at the bottom. Tap it now and the practice does both.',
     run: () => _tutCloudSelect() },
   { key: 'tick', target: '.cloud-card:not(.is-on-phone) .session-info', go: true,
     text: 'Tap the first job to tick it.',

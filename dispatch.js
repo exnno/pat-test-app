@@ -271,6 +271,7 @@ registerActions({
   'cloud-bring':        () => cloudJobsBringSelected(),
   'cloud-delete':       () => cloudJobsDeleteSelected(),        // V107 (Stage 5 pt 3)
   'cloud-person':       (arg) => cloudPersonSet(arg),            // V164 (1A): a business's person chips
+  'cloud-filter':       () => openCloudFilterSheet(),            // V199 (2A)
   'cloud-fails':        () => cloudFailsToggle(),                // V164 (3A): Fails only
   'cloud-lockf':        (arg) => cloudLockFilter(arg),           // V171 (6B 8C): Needs certificate / Not locked yet
   // V108 (Stage 5 pt 3, second half): Settings → Data → Cloud Storage.
@@ -1450,7 +1451,6 @@ registerInputActions({
 // render-core.js (bindSessionsListAreaEvents / bindOverviewBodyEvents).
 // ===========================================================================
 registerChangeActions({
-  'cloud-scope': (v) => cloudScopeSet(v),   // V164 (1A): the Cloud tab's "Showing ▾"
   'office-person': (v) => cloudPersonSet(v),   // V192
   'people-scope': (v) => { if (typeof peopleOrgSet === 'function') peopleOrgSet(v); },   // V198
   'today-scope': (v) => { if (typeof todayOrgSet === 'function') todayOrgSet(v); },   // V193

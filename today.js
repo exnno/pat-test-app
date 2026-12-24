@@ -358,5 +358,5 @@ function todayNew() {
 function todayLineHTML() {
   if (!todayMay() || officeLevel()) return '';
   const n = officeOrgs().reduce((t, b) => t + _officeWaiting(b.id), 0);
-  return `<button class="pm-look-link bin-line certs-line" id="today-line" data-action="today-open">${icon('activity')} Today<span class="office-count is-bad" id="today-count"${n ? '' : ' hidden'}>${n || ''}</span> ${icon('chevron-right', 'ic-trail')}</button>`;
+  return `<button class="pm-look-link bin-line certs-line" id="today-line" data-action="today-open">${icon('calendar-check')} Today<span class="office-count is-bad" id="today-count"${n ? '' : ' hidden'}>${n || ''}</span> ${icon('chevron-right', 'ic-trail')}</button>`;
 }

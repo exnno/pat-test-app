@@ -336,7 +336,7 @@ function _assignOf(org) {
   return st.by[org] || (st.by[org] = { ok: false, loading: false, error: '', stamp: '', rows: [], people: [], at: 0 });
 }
 function assignLineHTML() {
-  return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned Jobs ${icon('chevron-right', 'ic-trail')}</button>` : '';
+  return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned<span class="pg-more"> Jobs</span> ${icon('chevron-right', 'ic-trail')}</button>` : '';
 }
 function assignOpen() { const st = _assignState(); st.org = ''; st.f = ''; setView('plannedJobs'); return assignListRead(); }
 function assignBack() { state.jobsTab = 'cloud'; setView('sessions'); }
@@ -368,7 +368,7 @@ function assignErrorWords(t) {
   return { role: 'Only the Owner, a Team leader or the Office can give out jobs.',
     plan: 'This business’s plan has ended, so jobs can’t be given out until it’s renewed.',
     who: 'They can’t be given jobs here any more. Choose someone else.',
-    started: 'It’s been started, so it can’t be changed here. You can correct it from the Cloud tab.',
+    started: 'It’s been started, so it can’t be changed here. You can correct it from the list of jobs.',
     gone: 'This planned job has been cancelled.',
     stale: 'Someone changed this job while you had it open. Close it to see theirs, then make your change again.',
     full: 'There are already 500 jobs waiting. Cancel some first.',

@@ -284,7 +284,7 @@ function driftNoteHTML() {
       <div class="backup-banner-body">
         <div class="backup-banner-text">${icon('cloud')} ${escapeHTML(words)}</div>
         <div class="backup-banner-actions">
-          <button class="backup-banner-action primary" id="drift-note-cloud" data-action="jobs-tab" data-arg="cloud">In the cloud</button>
+          <button class="backup-banner-action primary" id="drift-note-cloud" data-action="jm-cloud-link">See them</button>
         </div>
       </div>
       <button class="backup-banner-dismiss" id="drift-note-dismiss" data-action="drift-note-dismiss" aria-label="Got it">×</button>

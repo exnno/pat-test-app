@@ -50,6 +50,18 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V199
+V199 = the phone's Jobs screen redrawn (R105): render-review.js, settings-actions.js, render-core.js, styles.css, icons.js. No SQL, no new script or storage key
+(OFFICE_KEY gains `s`). Harness 145 + M3916-M3943.
+**Next: V200, jobs that don't need a certificate** (R105 6A, locked 23 Dec): a "No certificates" tick on a client or site, "No certificate needed" on a single job; they leave
+Needs certificate, the Jobs table's status and Today's count. One SQL file (today_counts, and where the ticks are kept). Then the phone's card can say "Needs certificate" (R105 5A).
+
+### V199 residuals (known, accepted)
+- The phone's card says "Locked", not "Needs certificate", until V200.
+- A third tab holding the pages (mock-up C) is the way out if the row gets too full: five fit at 320 px, six would not with Larger text.
+- "Has fails" on a phone is "With fails" in the office's table.
+- Cloud Storage and Recently Deleted are a long scroll on a long list; Cloud Storage is also in Settings, Data.
+
 ### Next after V198
 V198 = the People page (R104): people.js (new), business.js (the details cards), office.js, render-settings.js, render-core.js, render-review.js, settings-actions.js, assign.js, styles.css; page names in
 capitals across the app. One SQL file (v198-people.sql — P1–P5), no storage key. Harness 144 + M3816–M3915.

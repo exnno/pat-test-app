@@ -1,4 +1,4 @@
-# PATGo — Code Map (V198)
+# PATGo — Code Map (V199)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -1243,6 +1243,11 @@ Old photos → `photosRemoveQuiet`. Offer timer TIDY_OFFER_KEY (`tidyOfferDue`/
 Storage page block (V97, was Backup) in **render-settings.js**; actions `jm-*`, `tidy-*`,
 `photo-age-save` in **dispatch.js**; `setView()` calls `jobMgrLeave()`.
 v93: the Cleared section is a link (`jobMgrCloudLink`, `jm-cloud-link`) to the cloud tab.
+⚠ V199 (R105): what narrows the phone's list is in the Filter sheet (render-review.js `openCloudFilterSheet`, `cloudFilterTap`; the open
+sheet is `_cloudFilter` here). A new filter goes in `cloudFilterHTML` AND `cloudFilterTags`, or it is on with nothing to say so.
+`_cloudListPaint` repaints the sheet too. `state.cloudJobs.scope` '' = what was last picked on this device (`_cloudScopeKept`, in
+OFFICE_KEY as `s`): ask `cloudScope()`, never the field. OFFICE_KEY has two writers' fields (org, s): write it by `officeKeyKeep`.
+The office layout keeps its own filters (office.js `officeFilterHTML`). Harness 145.
 ⚠ v93: THE "IN THE CLOUD" TAB (`cloudJobs*`, `_cloud*`, `jobsTabSet`,
 `cloudTabActive`). `state.jobsTab` / `state.cloudJobs` (state.js, transient).
 `cloudJobsLoad` → **sync.js** `syncCloudList` (memory only; kept for the session,
@@ -1374,6 +1379,8 @@ The **calibration banner is ONE banner** covering the worst instrument with
 ⚠ v85: the dispatcher paints the three cloud views only when
 `cloudPagesUnlocked()` (cloud.js); otherwise `renderCloudLocked()`. The V43 About
 long-press is gone (V109 removed the dead `setupLongPress`).
+⚠ V199: the two tabs are **Testing | Business** (All Jobs for somebody who runs no business). Never write a
+tab's name in words: `jobsTabNames()` (settings-actions.js). "The Cloud tab" in this file is that second tab.
 ⚠ v93: `renderSessions()` draws the "On this phone | ☁ In the cloud" tabs when
 `syncActive()`; the cloud tab returns early with **render-review.js**
 `renderCloudJobsHTML()` (no banners, no new-session form there).
@@ -2421,7 +2428,7 @@ waits for "the Jobs list" to be quiet (boot.js update, business.js lines, plan.j
   jobCorrectedSinceCertificate) in SQL: change one, change both.
 - Which business: the office layout's; at level '' `_todayPoint` hands this page's to the page a tap opens.
 - `jobsBanners()` (render-core.js) = the lines above the jobs, shared by renderSessions and this page.
-- The phone's button: `todayLineHTML` in render-review.js `renderCloudPagesHTML` (with it, the Cloud tab's page links are drawn as buttons).
+- The phone's button: `todayLineHTML` in render-review.js `renderCloudPagesHTML` (with it, the Cloud tab's page links are one row of icons, V199).
 Harness 138. CSS: the V193 block.
 
 ### people.js (~410 ln) — the People page — NEW V198 — OPTIONAL SUBSYSTEM (needs office.js)
