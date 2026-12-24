@@ -138,6 +138,9 @@
   <!-- V183: the combined certificate. Optional subsystem (MAP rule 6): every call into it is
        typeof-guarded; without it, ordinary certificates only. After report.js and sign.js. -->
   <script src="combine.js"></script>
+  <!-- V204: certificate looks, and the Preview. Optional subsystem (MAP rule 6): every call into
+       it is typeof-guarded; without it every certificate is Classic. After report.js. -->
+  <script src="certlook.js"></script>
   <!-- V184: the Certificates page. Optional subsystem (MAP rule 6): every call into it is
        typeof-guarded; without it the Cloud tab has no Certificates line. After combine.js. -->
   <script src="certs.js"></script>
