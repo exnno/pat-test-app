@@ -20,7 +20,9 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app"></div>
+  <!-- V215: what a slow start shows. It fades in after half a second, so an ordinary start never does;
+       the first render() writes over it. styles.css .boot-wait. -->
+  <div id="app"><p class="boot-wait" role="status">Opening PATGo&hellip;</p></div>
   <!-- V120: the one screen-reader announcer. OUTSIDE #app on purpose: render() rebuilds #app
        wholesale, and a live region only speaks reliably if it already exists when its text changes. -->
   <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
