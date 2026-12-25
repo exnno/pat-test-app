@@ -225,6 +225,7 @@ function renderCertificates() {
     <div class="sessions-search-row cloud-search-row">
       <input aria-label="Search certificates" type="search" class="search-input" id="certs-search" data-input-action="certs-search" placeholder="Number, client, site, engineer, date…" value="${escapeHTML(st.q)}" autocomplete="off">
     </div>
+    ${jobsReportsMay() ? `<button class="pm-look-link certs-make" id="certs-make" data-action="certs-make">${icon('file-text')} Make one from a job on this device ${icon('chevron-right', 'ic-trail')}</button>` : ''}
     <div id="certs-area">${_certsAreaHTML()}</div>
   </div>`;
 }

@@ -152,7 +152,7 @@ module.exports = async function () {
     t.eq(st.cloud.email, 'peter@example.com', 'email taken from the stored session');
     t.eq(calls.length, 0, 'offline boot made no request');
     t.eq(app.run('_cloudClientPromise'), null, 'offline boot did not load the library');
-    t.includes(app.doc.getElementById('app').innerHTML, 'id="cloud-test-strip"', 'TEST strip on the first paint');
+    t.excludes(app.doc.getElementById('app').innerHTML, 'cloud-test-strip', 'V211: no TEST strip');
     t.eq(app.fn('cloudVersionTag')(), ' TEST', 'version string carries TEST');
     // Sign-out with the library never loaded (offline all along) must still
     // remove the session — the direct-removal fallback in cloudSignOut().
@@ -240,12 +240,12 @@ module.exports = async function () {
     t.ok(saved && saved.includes(REFRESH_CANARY), 'the library persisted the session under OUR key');
     t.ok(srv.calls.some(c => c.url.includes('/rest/v1/profiles')), 'sign-in was followed by a profile read');
     t.eq(st.cloud.plan, 'trial', 'plan read back from the profile row');
-    t.includes(app.doc.getElementById('app').innerHTML, 'id="cloud-test-strip"', 'TEST strip now showing');
+    t.eq(app.fn('cloudVersionTag')(), ' TEST', 'About says TEST');
 
     t.ok(await app.fn('cloudSignOut')(), 'sign-out resolved');
     t.eq(st.cloud.status, 'signed-out', 'signed out');
     t.eq(app.storage.getItem('patgo:cloudAuth:test'), null, 'session removed from storage');
-    t.excludes(app.doc.getElementById('app').innerHTML, 'id="cloud-test-strip"', 'strip gone');
+    t.eq(app.fn('cloudVersionTag')(), '', '…and not signed out');
     t.eq(app.storage.getItem('pat:cloudUnlocked'), '1', 'the sign-in remembered the Cloud unlock; signing out kept it (V85 2A)');
   });
 

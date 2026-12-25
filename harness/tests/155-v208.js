@@ -95,12 +95,12 @@ module.exports = async function () {
     t.includes(read('reset.js'), "['TESTED_KEY', TESTED_KEY, 'work']", 'Reset takes it with the work'); t.excludes(read('backup.js'), 'TESTED_KEY', 'never in a backup'); t.includes(read('sw.js'), "'./tested.js'", 'there with no signal');
   });
 
-  await t.group('155f — the SQL; V208’s line', () => {
+  await t.group('155f — the SQL', () => {
     const sql = read('supabase/v208-lifetime.sql'), a = sql.indexOf('-- ================================================================ V208\n'), z = '-- ================================================================ end V208\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
     t.ok(a > 0 && block.length > 9000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v206-full-test.sql first', 'it says what it needs');
     const f = (n) => block.split(`function public.${n}(`)[1].split('$$;')[0]; t.eq((f('tested_mine').match(/user_id = me/g) || []).length, 7, 'every read is the caller’s own (5A)'); t.excludes(f('tested_mine').replace('tested_jobs', ''), 'org', '…whichever business (3A)');
     t.includes(f('tested_note'), "raise warning 'patgo tested_note: %'", 'a fault never stops a job'); t.ok(f('tested_note').indexOf("'deleted') = 'true'") < f('tested_note').indexOf('_tested_put'), 'a deleted job keeps its count (2A)'); t.includes(f('tested_seed'), 'where excluded.n > x.n', 'the largest device, never added (1A)'); t.includes(f('_tested_tally'), "like 'Imported: %'", 'the same rule for a file as the app’s');
     t.eq((block.match(/enable row level security/g) || []).length, 2, 'both tables closed');
-const help = read('render-help.js'); t.includes(help, 'at the foot of Settings, now follows your account', 'V208’s line');
+
   });
 };

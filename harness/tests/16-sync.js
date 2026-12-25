@@ -135,7 +135,7 @@ module.exports = async function () {
     // same way; 62b pins that one.
     const snapHook = (a) => a.run('_snapOnVisible');
     const updHook = (a) => a.run('updateOnResume');
-    const vis = (a) => ((a.doc._listeners || {}).visibilitychange || []).filter(fn => fn !== snapHook(a) && fn !== updHook(a)).length;
+    const vis = (a) => ((a.doc._listeners || {}).visibilitychange || []).filter(fn => fn !== snapHook(a) && fn !== updHook(a) && !/cloudMarkSoon/.test(String(fn))).length;
     t.eq(((app.doc._listeners || {}).visibilitychange || []).filter(fn => fn === snapHook(app)).length, 1,
       'snapshots registered its reopen hook once (V105)');
     t.eq(vis(app), 1, 'test host: syncBoot registered the app-reopen trigger');

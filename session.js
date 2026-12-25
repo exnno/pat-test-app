@@ -3429,6 +3429,7 @@ function setView(v) {
   // consumption is deliberate: consumption alone would leave it set if the user
   // left the page by a path that never reads it.
   if (v !== 'settingsItems') state.presetEditReturnView = null;
+  if (v !== 'reports') state.reportsBack = '';   // V211
   if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) { state.certsReturn = false; state.reportCertBad = ''; if (state.certFor) businessCertLeave(); }   // V205; V206
   closeReadingsSheetState();          // v53
   discardPendingPhotos();             // v62

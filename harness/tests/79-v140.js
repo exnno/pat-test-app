@@ -303,7 +303,7 @@ module.exports = async function () {
     t.ok(srv.calls.some(c => c.path.startsWith('/rest/v1/profiles')), 'followed by the profile read, as any sign-in');
     t.eq(st.cloud.plan, 'trial', 'plan read back');
     t.eq(app.storage.getItem('pat:cloudUnlocked'), '1', 'the Cloud unlock remembered');
-    t.includes(html(app), 'id="cloud-test-strip"', 'TEST strip showing');
+    t.eq(app.fn('cloudVersionTag')(), ' TEST', 'the test cloud, on About (V211: no strip)');
     t.includes(html(app), 'id="cloud-google-email"', 'the Account page shows the Google address');
     t.includes(read('cloud.js'), 'detectSessionInUrl: false', 'and nothing is ever read from the app’s own address');
     handBack(app, { access_token: access, refresh_token: REFRESH });

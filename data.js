@@ -160,7 +160,7 @@ const SETTINGS_PAGE_META = {
   // bare setView. `whenVisible` is checked in render-settings.js
   // settingsPageVisible: Jobs on this phone exists only while syncing.
   photoManager:        { icon: 'images', title: 'Manage Photos',          aliases: 'photos pictures images storage space delete remove download cloud', action: 'pm-open' },
-  jobManager:          { icon: 'shield-check', title: 'Jobs on This Device',     aliases: 'phone jobs sessions remove clear safe cloud storage space tidy', action: 'jm-open' },
+  jobManager:          { icon: 'smartphone', title: 'Jobs on This Device',     aliases: 'phone jobs sessions remove clear safe cloud storage space tidy', action: 'jm-open' },
   // V108 (Stage 5 part 3, 1A): the cloud's figures beside the phone's. Signed in
   // only (render-settings.js settingsPageVisible); opened by its own function.
   cloudStorage:        { icon: 'cloud', title: 'Cloud Storage',          aliases: 'cloud storage space used size sizes biggest largest jobs photos total account megabytes mb gb delete free up', action: 'cs-open' },

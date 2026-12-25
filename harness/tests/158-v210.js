@@ -124,11 +124,8 @@ module.exports = async function run() {
     t.eq(S(400, 60, 120, 560, 320, 640), 425, 'a small screen: into the bigger space the card leaves'); t.eq(S(400, 700, 120, 560, 200, 640), 132, 'taller than the space: its top');
   });
 
-  await t.group('158g — release V210', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V210V210', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v210-2';", 'cache key pat-v210-2'); t.includes(read('sw.js'), "'./tourbiz.js',", 'the new script is kept for no signal');
+  await t.group('158g — V210’s script (its release checks moved to 160h)', () => {
+    t.includes(read('sw.js'), "'./tourbiz.js',", 'kept for no signal');
     const index = read('index.html'); t.ok(index.indexOf('src="tourbiz.js"') > index.indexOf('src="tested.js"') && index.indexOf('src="tourbiz.js"') < index.indexOf('src="dispatch.js"'), '…and loads after the pages it draws');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Seven new tutorials.</strong>', '…this one');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V210', 'V209', 'V208']), 'About: three versions'); t.includes(help, 'Seven new tutorials for businesses', 'V210’s line'); t.includes(help, 'The tutorials are smoother and easier to follow.', 'V209’s as it was'); t.includes(help, 'at the foot of Settings, now follows your account', 'V208’s as it was');
   });
 };

@@ -1445,17 +1445,11 @@ function cloudWallBack() {
 }
 
 // ---- render helpers (render-core / render-help / render-settings) ------------
-// The TEST marker (decision 3A): shown ONLY while signed in to the test cloud,
-// so free users on the same URL who never sign in never see it.
+// The TEST marker (decision 3A): only while signed in to the test cloud. V211: the strip across the
+// top is gone (Peter: "quite annoying"); the version on About still says TEST.
 function cloudIsTestSignedIn() {
   return typeof CLOUD_ENV !== 'undefined' && CLOUD_ENV === 'test'
       && state.cloud && state.cloud.status === 'signed-in';
-}
-
-function cloudTestStripHTML() {
-  return cloudIsTestSignedIn()
-    ? '<div class="cloud-test-strip" id="cloud-test-strip" role="note">TEST &middot; signed in to the cloud test</div>'
-    : '';
 }
 
 function cloudVersionTag() {

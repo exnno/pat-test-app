@@ -4052,18 +4052,6 @@ body.en-fill .tut-wrap, body.en-fill .tut-practice { flex: 1 0 auto; display: fl
    purpose — a fixed bar would sit over every screen's header and need its own
    safe-area and keyboard handling. It exists only while signed in to the test
    cloud (cloudTestStripHTML in cloud.js). */
-.cloud-test-strip {
-  background: var(--warn-soft-bg);
-  color: var(--warn-soft-text);
-  border-bottom: 2px solid var(--warn-soft-border);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-align: center;
-  padding: 6px 12px;
-  margin: 0 0 8px;
-  border-radius: 8px;
-}
 .cloud-msg { margin: 10px 0 0; font-size: 0.8125rem; }
 .cloud-code-input { font-size: 1.375rem; letter-spacing: 0.2em; text-align: center; }
 /* V139: password sign-in. The form is only there for the iPhone's Passwords —
@@ -4244,12 +4232,6 @@ body.has-selection-bar .screen.pm-screen { padding-bottom: 140px; }
 
 /* ============== V91 (Stage 4) — safe in the cloud ============== */
 /* 🛡 on a job card: on this phone AND safe in the cloud. ☁ stays "only in the cloud". */
-.session-safe {
-  display: inline-block;
-  margin-right: 4px;
-  font-size: 0.8125rem;
-  opacity: 0.85;
-}
 /* The tidy-up block (Jobs on this phone, Backup page) */
 .tidy-block {
   margin: 12px 0;
@@ -4725,16 +4707,16 @@ li.cloud-redo { font-size: 0.875rem; }
 /* V175 (R86), V175.1, V175.2: one row shape for EVERY .cloud-card — the phone's
    jobs, the cloud group under them, the Cloud tab, Cloud Storage. The title takes two
    lines (three on the narrowest phones), then "…"; the date never wraps and sits
-   level with the first line, as do the shield, the cloud icon and the tick.
+   level with the first line, as do the cloud icon and the tick.
    ⚠ Never flex-wrap the title line: the icon and the title then land on separate
-   lines (V175's rule under 360 px put the shield above the name). */
+   lines (V175's rule under 360 px put the mark above the name). */
 .cloud-card .session-title { white-space: normal; align-items: flex-start; }
 .cloud-card .cloud-title-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .cloud-card .cloud-date { white-space: nowrap; padding-left: 6px; padding-top: 3px; }
 @media (max-width: 359px) {
   .cloud-card .cloud-title-text { -webkit-line-clamp: 3; line-clamp: 3; }
 }
-.phone-card .session-safe, .cloud-card .drift-cloud { display: inline-flex; align-items: center; align-self: flex-start; height: 1.25rem; margin-right: 2px; flex: 0 0 auto; font-size: 0.8125rem; }
+.cloud-card .drift-cloud { display: inline-flex; align-items: center; align-self: flex-start; height: 1.25rem; margin-right: 2px; flex: 0 0 auto; font-size: 0.8125rem; }
 .cloud-card .session-title .jm-tick { width: 20px; height: 20px; margin-right: 2px; }
 .cloud-card .photo-text, .cloud-card .pass-text, .cloud-card .fail-text { white-space: nowrap; }
 /* V175.2: the phone's card keeps its three buttons (2C), but they no longer squeeze
@@ -5633,3 +5615,47 @@ body:has(.bulk-sheet, .fail-sheet) .toast { top: calc(12px + env(safe-area-inset
 .ts-top li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; }
 .ts-top li span:first-child { overflow-wrap: anywhere; }
 .ts-note { margin: 14px 0 4px; font-size: 0.8125rem; line-height: 1.5; }
+
+/* @@ V211: the top of the Jobs screen, and the cloud (cloudmark.js) */
+.jobs-tools { display: flex; flex: 0 0 auto; gap: 2px; margin-left: auto; }
+.jobs-tools .icon-btn, .icon-btn.cloud-mark { background: transparent; width: 44px; height: 44px; }
+.jobs-head { gap: 8px; margin-bottom: 12px; }
+/* The two words are the title. They follow Text size, but never past the room a phone has. */
+.jobs-head .jobs-tabs { flex: 0 1 auto; min-width: 0; gap: clamp(10px, 4.4vw, 18px); margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.jobs-head .jobs-tab { flex: 0 0 auto; min-height: 44px; padding: 0; border-radius: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted);
+  font-size: min(1.625rem, 6.4vw); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+.jobs-head .jobs-tab.is-on { background: none; color: var(--text); font-weight: 800; border-bottom-color: var(--accent); }
+.jobs-head:has(.jobs-tools > :nth-child(3)) .jobs-tab { font-size: min(1.625rem, 5.6vw); }   /* three buttons beside them */
+.cloud-mark { color: var(--text-muted); }
+.cloud-mark.is-ok { color: var(--pass-word); }
+.cloud-mark.is-send { color: var(--accent-word); }
+.cloud-mark.is-ask { color: var(--warn-soft-text); }
+.icon-btn.cloud-mark .ic { width: 25px; height: 25px; }
+.office-link.cloud-mark-line { margin-top: auto; }
+.office-testing-link + .cloud-mark-line { margin-top: 6px; }
+.office-link.cloud-mark-line span { color: var(--text); }
+.header > .icon-btn.cloud-mark { margin-left: auto; }
+
+.cloud-note { position: fixed; left: 50%; top: 42%; z-index: 400; width: min(240px, 76vw); box-sizing: border-box; padding: 24px 18px 18px; border-radius: 24px; background: #111827; color: #fff; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32); pointer-events: none;
+  opacity: 0; transform: translate(-50%, -50%) scale(0.94); transition: opacity 0.22s ease, transform 0.22s ease; }
+.cloud-note.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cloud-note .ic { width: 52px; height: 52px; margin-bottom: 4px; }
+.cloud-note b { font-size: 1.1875rem; }
+.cloud-note span { font-size: 0.9375rem; line-height: 1.4; }
+.cloud-note small { margin-top: 6px; font-size: 0.8125rem; color: #d1d5db; }
+@media (prefers-color-scheme: dark) { :root:not(.theme-force-light) .cloud-note { border: 1px solid #4b5563; } }
+.theme-force-dark .cloud-note { border: 1px solid #4b5563; }
+@media (prefers-reduced-motion: reduce) { .cloud-note, .cloud-note.is-on { transition: none; transform: translate(-50%, -50%); } }
+
+.cloud-sheet-body { text-align: center; color: var(--text); }
+.cloud-sheet-body > .ic { width: 48px; height: 48px; margin: 2px auto 8px; display: block; color: var(--text-muted); }
+.cloud-sheet-body.is-ok > .ic { color: var(--pass-word); }
+.cloud-sheet-body.is-send > .ic { color: var(--accent-word); }
+.cloud-sheet-body.is-ask > .ic { color: var(--warn-soft-text); }
+.cloud-sheet-body p { margin: 0 0 10px; line-height: 1.5; }
+.cloud-sheet-jobs { list-style: none; margin: 4px 0 12px; padding: 0; text-align: left; border-top: 1px solid var(--border); }
+.cloud-sheet-jobs li { padding: 10px 2px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.cloud-sheet-h { margin: 6px 0 4px; text-align: left; font-size: 0.8125rem; color: var(--text-muted); }
+.cloud-sheet-last { font-size: 0.875rem; color: var(--text-muted); }
+.cloud-sheet-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }

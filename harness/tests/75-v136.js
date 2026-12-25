@@ -54,7 +54,7 @@ const read = (f) => fs.readFileSync(path.join(APP_DIR, f), 'utf8');
 const html = (app) => app.doc.getElementById('app').innerHTML;
 
 const IDS = ['jobs', 'cloud', 'sync'];
-const COUNTS = { jobs: 10, cloud: 11, sync: 9 };
+const COUNTS = { jobs: 11, cloud: 11, sync: 9 };
 const STUBS = ['cloudAvailable', 'cloudPagesUnlocked', 'syncStatusSummary', 'syncHeldList', 'syncJobsSafety', 'planBannerHTML'];
 
 function stepKey(app) { return app.run('_tutSteps()[state.tourStep].key'); }
@@ -238,7 +238,7 @@ module.exports = async function () {
     t.ok(inMarkup(shown, '.backup-banner'), 'jobs: the backup reminder is there for its step');
     t.ok(inMarkup(shown, '.cal-banner'), 'jobs: …and the retest reminder for its');
     t.includes(shown, '1 client due for retest', '…last year\'s job, due this month');
-    t.eq((shown.match(/class="session-safe"/g) || []).length, 2, 'jobs: the shield on the two jobs safe in the cloud');
+    t.ok(/id="cloud-mark" [^>]*data-kind="send"/.test(shown), 'jobs: the cloud says one is still to go (V211)');
     t.ok(inMarkup(shown, '.jobs-tabs'), 'jobs: signed in, the two tabs');
     stepTo(app, 'history');
     shown = html(app);
@@ -290,7 +290,7 @@ module.exports = async function () {
     // V175 (R86 1B): the card's title is the site; the client is on line 2.
     t.includes(shown, '<span class="cloud-title-text">Branch Surgery</span>', '…on the Jobs list, the site as the title');
     t.includes(shown, 'Riverside Dental · 18 items', '…the client on the line below');
-    t.eq((shown.match(/class="session-safe"/g) || []).length, 3, '…safe in the cloud, as it came from there');
+    t.ok(/id="cloud-mark"/.test(html(app)), '…with the cloud at the top');
     t.eq(app.run('_tut.st.cloudJobs.selecting'), false, '…and nothing left ticked');
 
     // 6A — Sync.

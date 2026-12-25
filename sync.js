@@ -565,7 +565,10 @@ function syncJobsSafety(fresh, list) {
 // ⚠ Mirror of the three pushes' "would send" tests (_syncPushHalf,
 // _syncPushRecords, the photos half). A new thing that syncs must be counted here
 // too, or a takeover could wipe it unsent (harness 84b).
-function syncOwnerPending(ownerId) {
+// V211: `quick` — for the cloud at the top of the page (cloudmark.js), which asks often: a job's
+// fingerprint is reused while storage.js reuses its saved encoding. Never for a takeover.
+// `unread` on the answer: the photo list hasn't been read yet.
+function syncOwnerPending(ownerId, quick) {
   const out = { jobs: 0, photos: 0, other: 0, total: 0 };
   const st = _syncLoad();
   const mine = !!ownerId && st.userId === ownerId;
@@ -576,7 +579,7 @@ function syncOwnerPending(ownerId) {
   for (const s of _syncSessions()) {
     const id = String(s.id);
     live.add(id);
-    if (!mine || heldJobs.has(id) || st.resend[id] || st.sent[id] !== _syncJobHash(s, true)) out.jobs++;
+    if (!mine || heldJobs.has(id) || st.resend[id] || st.sent[id] !== _syncJobHash(s, !quick)) out.jobs++;
   }
   if (mine) {
     // Deletes the cloud hasn't heard of (the jobs push's own test, less the stale ones).
@@ -616,7 +619,7 @@ function syncOwnerPending(ownerId) {
   }
   // Photos of jobs that sync, not yet known to be in the cloud.
   const pend = _syncPhotosPendingByJob(mine ? st : _syncEmpty(''));
-  if (pend === null) { if (typeof photosSupported === 'function') out.other++; }   // no photos.js: no photos
+  if (pend === null) { if (typeof photosSupported === 'function') { out.other++; out.unread = true; } }   // no photos.js: no photos
   else for (const n of pend.values()) out.photos += n;
   out.total = out.jobs + out.photos + out.other;
   return out;
@@ -704,7 +707,7 @@ function _syncSafetyRepaint() {
     const sig = safety ? Array.from(safety.map.entries()).map(([id, r]) => id + ':' + r.why).sort().join('|') : '';
     if (sig === _syncLastSafeSig) return;
     _syncLastSafeSig = sig;
-    if (state.view === 'sessions' || state.view === 'jobManager') _syncRepaintApp();
+    if (state.view === 'jobManager') _syncRepaintApp();   // V211: the Jobs list no longer marks each job
   } catch (e) { /* display only */ }
 }
 
@@ -1940,13 +1943,20 @@ function syncPush(opts) {
   state.sync.busy = true;
   state.sync.message = '';
   _syncRepaint();
+  if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211
   _syncRunning = _syncRun({ force: !!o.force, pull: !!o.pull, manual: !!o.manual })
     .then((r) => {
       state.sync.message = (r && r.paused) ? syncPlanPausedWords() : _syncOutcome(r);
+      state.sync.netFails = 0;   // V211: it got through (cloudmark.js)
+      state.sync.authFail = false;
       return true;
     }, (e) => {
       _syncNotePlanRefusal(e);
       state.sync.message = syncErrorMessage(e);
+      // V211: what kind of failure, for the cloud at the top of the page — by the words just chosen,
+      // so the two can never disagree.
+      state.sync.netFails = /^Couldn\u2019t reach the server/.test(state.sync.message) ? (state.sync.netFails || 0) + 1 : 0;
+      state.sync.authFail = /^Your sign-in has lapsed/.test(state.sync.message);
       return false;
     })
     .then((ok) => {
@@ -1955,6 +1965,7 @@ function syncPush(opts) {
       _syncLastRunAt = Date.now();
       _syncRepaint();
       _syncSafetyRepaint();
+      if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211
       // V174 (R85): jobs drift to the cloud after a run that went well and has
       // no run queued behind it. drift.js is optional (MAP rule 6) and keeps its
       // own gap, so the sync its own save starts doesn't drift again at once.

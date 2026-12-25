@@ -69,11 +69,11 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 118c */
-  await t.group('118c — the stylesheet: wrapping on every cloud card; shield level; photo count whole; solid card', () => {
+  await t.group('118c — the stylesheet: wrapping on every cloud card; cloud icon level; photo count whole; solid card', () => {
     const css = read('styles.css');
     t.ok(/\.cloud-card \.cloud-title-text \{[^}]*-webkit-line-clamp: 2;/.test(css), 'the title: two lines then cut — on every cloud card, so the Cloud tab’s long names no longer run under the date');
     t.ok(/\.cloud-card \.cloud-date \{[^}]*white-space: nowrap;/.test(css), 'the date never wraps — on every cloud card');
-    t.ok(/\.phone-card \.session-safe, \.cloud-card \.drift-cloud \{[^}]*align-self: flex-start;[^}]*height: 1\.25rem;/.test(css), 'the shield and the cloud icon sit level with the title’s first line');
+    t.ok(/\n\.cloud-card \.drift-cloud \{[^}]*align-self: flex-start;[^}]*height: 1\.25rem;/.test(css), 'the cloud icon sits level with the title’s first line');
     t.ok(/\.cloud-card \.photo-text, \.cloud-card \.pass-text, \.cloud-card \.fail-text \{ white-space: nowrap; \}/.test(css), 'the photo count stays whole when the line wraps');
     t.ok(/\.drift-card \{ opacity: 0\.88; \}/.test(css), 'the cloud group’s card is solid, not dashed');
     t.excludes(css, '.drift-card { opacity: 0.88; border-style: dashed; }', '…the dashed border is gone');

@@ -1223,7 +1223,7 @@ function renderSettingsStorage() {
     : `Nothing older than ${ageMonths} month${ageMonths === 1 ? '' : 's'} is ready to come off this device right now.`;
   const pruneBlock = cloudOn ? `
           ${renderTidyBlock(tidyM, 'backup-tidy') || `<p class="muted" style="margin-top:10px;font-size:0.75rem">${nothingYet}</p>`}
-          <button class="backup-action-btn" id="jobs-manage-btn" data-action="jm-open" style="margin-top:10px">${icon('shield-check')} Jobs on This Device ${icon('chevron-right', 'ic-trail')}</button>
+          <button class="backup-action-btn" id="jobs-manage-btn" data-action="jm-open" style="margin-top:10px">${icon('smartphone')} Jobs on This Device ${icon('chevron-right', 'ic-trail')}</button>
           ${typeof renderCloudStorage === 'function' ? `<button class="backup-action-btn" id="cloud-storage-btn" data-action="cs-open" style="margin-top:6px">${icon('cloud')} Cloud Storage ${icon('chevron-right', 'ic-trail')}</button>` : ''}
   ` : prunable.length > 0 ? `
           <div class="prune-suggestion">

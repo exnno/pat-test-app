@@ -637,6 +637,7 @@ try {
 // host with no cloud it does nothing at all. Optional subsystem, same wrapping.
 try {
   if (typeof syncBoot === 'function') syncBoot();
+  if (typeof cloudMarkBoot === 'function') { try { cloudMarkBoot(); } catch (e) { console.error('cloudMarkBoot failed (non-fatal).', e); } }   // V211
 } catch (e) {
   console.error('Sync failed to start (non-fatal).', e);
 }

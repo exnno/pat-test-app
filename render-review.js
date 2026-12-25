@@ -1171,7 +1171,7 @@ function renderReports() {
   return `
     <div class="screen">
       <header class="header-row">
-        <button class="icon-btn" id="reports-back-btn" data-action="go-sessions" aria-label="Back">${icon('chevron-left')}</button>
+        <button class="icon-btn" id="reports-back-btn" data-action="${state.reportsBack || 'go-sessions'}" aria-label="Back">${icon('chevron-left')}</button>
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Reports</div>
         ${settingsPageVisible('settingsReport') ? `<button class="icon-btn" id="reports-settings-btn" data-action="settings-page" data-arg="settingsReport" data-page="settingsReport" aria-label="Company and Branding">${icon('settings')}</button>` : '<span style="width:40px"></span>'}
       </header>
@@ -1552,7 +1552,7 @@ function renderJobManager() {
 
   const summary = `
     <div class="settings-section pm-totals">
-      <div class="pm-total-row"><span>${icon('shield-check')} Safe in the cloud</span><strong>${m.counts.safe} of ${m.counts.all}</strong></div>
+      <div class="pm-total-row"><span>${icon('cloud-check')} Safe in the cloud</span><strong>${m.counts.safe} of ${m.counts.all}</strong></div>
       <p class="muted pm-note">A job can come off this device once the cloud copy matches it and all its photos are uploaded. It stays in the cloud and on your other phones, and you can bring it back.</p>
     </div>`;
 
@@ -1583,7 +1583,7 @@ function renderJobManager() {
       // V115: the photo count's camera is markup, so it joins after the escaped text.
       const photoBit = x.photos ? ` \u00b7 ${icon('camera')} ${x.photos}` : '';
       const status = x.r.safe
-        ? `<span class="jm-status is-safe">${icon('shield-check')} ${escapeHTML(syncSafetyText(x.r))}</span>`
+        ? `<span class="jm-status is-safe">${icon('cloud-check')} ${escapeHTML(syncSafetyText(x.r))}</span>`
         : `<span class="jm-status">${escapeHTML(syncSafetyText(x.r))}</span>`;
       const tick = jm.selecting
         ? `<span class="jm-tick${sel ? ' is-on' : ''}${x.removable ? '' : ' is-off'}" role="img" aria-label="${sel ? 'Selected' : (x.removable ? 'Not selected' : 'Can\u2019t be selected')}">${sel ? icon('check') : ''}</span>`

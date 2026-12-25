@@ -69,6 +69,10 @@ module.exports = {
   'render-settings.js · Assign site to client':
     'one input (its client list is a native picker, not part of the sheet) and Assign',
 
+  // cloudmark.js (V211)
+  'cloudmark.js · The cloud':
+    'its body is cloudSheetHTML(), which marks a .sheet-scroll and pins its buttons; the opener only fills it',
+
   // exportall.js (V125)
   'exportall.js · _exportAllProgress()':
     'one status line of a few words ("Certificate 12 of 48"), changed in place, and Cancel',

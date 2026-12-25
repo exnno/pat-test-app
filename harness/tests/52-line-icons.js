@@ -166,7 +166,7 @@ module.exports = async function () {
     t.ok(/data-action="report-template-save-new"[^>]*>Save current settings/.test(h), 'the template save is plain words (💾 is Backup’s)');
     const rs = read('render-settings.js');
     // Signed in only (needs the cloud), so source-guarded like Account below.
-    t.includes(rs, `data-action="jm-open" style="margin-top:10px">\${icon('shield-check')} Jobs on This Device \${icon('chevron-right', 'ic-trail')}</button>`, 'Jobs on This Device opens a page: its icon and \u203a');
+    t.includes(rs, `data-action="jm-open" style="margin-top:10px">\${icon('smartphone')} Jobs on This Device \${icon('chevron-right', 'ic-trail')}</button>`, 'Jobs on This Device opens a page: its icon and \u203a');
     t.includes(rs, `data-arg="settingsRetest">\${icon('bell')} Retest reminders \${icon('chevron-right', 'ic-trail')}</button>`, 'Retest reminders opens a page: ›');
     t.includes(read('render-help.js'), `>\${icon('user')} Account \${icon('chevron-right', 'ic-trail')}</button>`, 'Account opens a page: ›');
     t.ok(/data-client-delete="\$\{escapeHTML\(c\.id\)\}">\$\{icon\('trash-2'\)\} Delete<\/button>/.test(rs), 'Clients: Delete gains trash');
@@ -220,6 +220,6 @@ module.exports = async function () {
     t.includes(read('sw.js'), "  './icons.js',", 'and is precached');
     t.includes(read('boot.js'), "    'icon'\n  ];", 'the boot guard probes for it');
     const scripts = (idx.match(/<script src="[^"]+\.js"><\/script>/g) || []).filter(s => !/min\.js|umd/.test(s)).length;
-    t.eq(scripts, 58, 'first-party scripts: 58 (V210 + tourbiz.js, V208 + tested.js, V204 + certlook.js, V203 + testers.js, V202 + history.js, V198 + people.js, V193 + today.js, V192 + office.js, 33 + icons.js, V125 + exportall.js, V127 + plan.js, V149 + business.js, V174 + drift.js, V176 + places.js, V177 + kit.js, V178 + words.js, V179 + rules.js, V181 + simple.js, V182 + sign.js, V183 + combine.js, V184 + certs.js, V185 + assign.js, V187 + also.js, V189 + tidy.js, V190 + retests.js)');
+    t.eq(scripts, 59, 'first-party scripts: 59 (V211 + cloudmark.js, V210 + tourbiz.js, V208 + tested.js, V204 + certlook.js, V203 + testers.js, V202 + history.js, V198 + people.js, V193 + today.js, V192 + office.js, 33 + icons.js, V125 + exportall.js, V127 + plan.js, V149 + business.js, V174 + drift.js, V176 + places.js, V177 + kit.js, V178 + words.js, V179 + rules.js, V181 + simple.js, V182 + sign.js, V183 + combine.js, V184 + certs.js, V185 + assign.js, V187 + also.js, V189 + tidy.js, V190 + retests.js)');
   });
 };

@@ -389,7 +389,7 @@ module.exports = async function () {
     setBiz(app, null, [seatRow({ plan: 'trial', billed: false, unseen: 1, changes: [ch()] })]);
     app.fn('render')();
     t.includes(html(app), 'Seats are free until you subscribe.', 'the trial: no money said');
-    t.includes(read('render-core.js'), "      ${leftBanner}\n      ${seatBanner}\n      ${tabs}", 'the line sits with the other business lines on the Jobs list');
+    t.includes(read('render-core.js'), "      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}", 'the line sits with the other business lines on the Jobs list');
 
     // The nudge — the real library's functions.invoke after each seat step.
     setBiz(app);

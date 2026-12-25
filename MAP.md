@@ -1,4 +1,4 @@
-# PATGo — Code Map (V210)
+# PATGo — Code Map (V211)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `cloudmark.js` (V211), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -2921,3 +2921,11 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
 - V210.1: a step that goes on to another page is `_tutBizNext` (lit and tapped); the step before runs `_tutBizPath(key)`, which moves the practice to where that page's button really is (phone: Settings' Business page or the Business tab; bar: More; computer: stays). Sheet still rising: `_tutToRise`, `_tutOverSpot`.
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
+
+## V211 — the top of the Jobs screen, and the cloud (R115). One script (cloudmark.js); no SQL, no storage key
+cloudmark.js (after tested.js; optional) — which cloud (`cloudMarkState`: look / ok / send / off / ask), drawing it (`cloudMarkHTML`), the card in the middle (`_cloudMarkSay`, `cloudNoteShow`, `cloudNoteMay`), "Last synced" (`cloudMarkLastWords`), the sheet (`cloudMarkOpen`, `cloudSheetHTML`).
+- Coupling: sync.js `syncOwnerPending(uid, quick)` (what is left; `quick` reuses fingerprints, NEVER for a takeover), `state.sync.netFails` / `authFail` (set by syncPush's own ending, from the words it chose), `cloudMarkSoon` called there and at the end of render(). boot.js `cloudMarkBoot`.
+- ⚠ A page being drawn never works the state out: `cloudMarkHTML` draws the last answer, `cloudMarkSoon` asks after. ⚠ `#cloud-mark` is once a page: the menu's foot at 'full' (office.js), the header otherwise. ⚠ A card only on a page with `#cloud-mark`, never the testing screen.
+- ⚠ A new reason only a person can settle: a line in `cloudMarkAsks`, or the cloud shows a tick over it.
+- render-core.js renderSessions: signed in with no office level, `.jobs-tabs` IS the title; `#screen-title` is an sr-only heading. `jobsReportsMay` = may this person use the Reports list; its button is gone where Business has Certificates, and certs.js `certs-make` is the way there (`state.reportsBack`).
+- Gone: the TEST strip (cloud.js), the shield on job cards. A practice (tour.js) works its cloud out from its own sample jobs.

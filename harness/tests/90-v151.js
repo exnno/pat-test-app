@@ -243,7 +243,7 @@ module.exports = async function () {
     t.includes(html(app), 'id="version-banner"', 'too old: the line on the Jobs list');
     t.includes(html(app), 'Update PATGo to keep syncing', '…solo words');
     t.includes(html(app), 'data-action="version-update"', '…with Update now');
-    t.ok(html(app).indexOf('id="version-banner"') < html(app).indexOf('jobs-tabs') || html(app).indexOf('jobs-tabs') === -1, '…above the tabs');
+    t.ok(html(app).indexOf('id="version-banner"') < html(app).indexOf('sessions-list-area'), '…above everything but the title');
     st.jobsTab = 'cloud';
     app.fn('render')();
     t.includes(html(app), 'id="version-banner"', '…on the cloud tab too');

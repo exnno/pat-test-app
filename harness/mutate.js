@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V210';",   // V210: re-aimed.
+    from: "const APP_VERSION = 'V211';",   // V211: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V208</strong> &middot; December 2026</p>',   // V210: re-aimed.
+    from: '        <p><strong>V209</strong> &middot; December 2026</p>',   // V211: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6084,8 +6084,8 @@ const MUTATIONS = [
     file: "render-core.js",
     // V122: re-pointed — the list IS Jobs now (2A). V123: re-anchored on the
     // heading's new id + tabindex.
-    from: "<h1 class=\"h1\" id=\"screen-title\" tabindex=\"-1\">Jobs</h1>",
-    to:   "<h1 class=\"h1\" id=\"screen-title\" tabindex=\"-1\">PAT Jobs</h1>",
+    from: "(office && !cloudTab ? 'My Testing' : 'Jobs');",   // V211: re-aimed.
+    to:   "(office && !cloudTab ? 'My Testing' : 'PAT Jobs');",
     why:  "Settings would name a screen the engineer cannot find (51b)",
   },
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Seven new tutorials.</strong>",   // V210: re-aimed.
+    from: "<li><strong>A clearer top to your jobs.</strong>",   // V211: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (150h)",
+    why:  "11A: the welcome says plainly what changed on screen (160h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V210';",   // V210: re-aimed.
+    from: "const WELCOME_VERSION = 'V211';",   // V211: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (150h)",
+    why:  "What's new is rolled on a feature release (160h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Find them in Settings → Help → Tutorials.</li>",   // V209: re-aimed.
+    from: "If the signal goes, or comes back, PATGo tells you.</li>",   // V211: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (150h)",
+    why:  "one line (160h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Seven new tutorials for businesses",   // V210: re-aimed.
+    from: "The Jobs screen has a new top.",   // V211: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (154i)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (160h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "at the foot of Settings, now follows your account",   // V210: re-aimed.
+    from: "The tutorials are smoother and easier to follow.",   // V211: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (160h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The tutorials are smoother and easier to follow.",   // V210: re-aimed.
+    from: "Seven new tutorials for businesses",   // V211: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (153i)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (160h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v210-2';",   // V210.2: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v211';",   // V211: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (150h)",
+    why:  "a release needs its cache bump or phones never get it (160h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -10996,7 +10996,7 @@ const MUTATIONS = [
   {
     name: "M1552 (V145) the photo index still loading counts as safe",
     file: "sync.js",
-    from: "  if (pend === null) { if (typeof photosSupported === 'function') out.other++; }",
+    from: "  if (pend === null) { if (typeof photosSupported === 'function') { out.other++; out.unread = true; } }",   // V211: re-aimed.
     to:   "  if (pend === null) { }",
     why:  "unknown is never safe — a takeover mid-load could wipe photos not yet up (84b)",
   },
@@ -12588,8 +12588,8 @@ const MUTATIONS = [
   {
     name: "M1781 (V152) the Jobs list never shows the banner",
     file: "render-core.js",
-    from: "      ${tabs}\n      ${unreadableBanner}\n",
-    to:   "      ${tabs}\n",
+    from: "      ${seatBanner}\n      ${unreadableBanner}\n",   // V211: re-aimed.
+    to:   "      ${seatBanner}\n",
     why:  "the engineer would never know work was set aside (91f)",
   },
   {
@@ -13004,8 +13004,8 @@ const MUTATIONS = [
   {
     name: "M1840 (V155) the Jobs list loses the invite line",
     file: "render-core.js",
-    from: "      ${inviteBanner}\n      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${tabs}",   // V169: + the seat line. V163: + the left line. V157: re-anchored (the approval lines)
-    to:   "      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${tabs}",
+    from: "      ${inviteBanner}\n      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}",   // V211: re-aimed.
+    to:   "      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}",
     why:  "1A: the invitee must be told (94b)",
   },
   {
@@ -15338,8 +15338,8 @@ const MUTATIONS = [
   {
     name: "M2174 (V169) the seat line is drawn on the Jobs list",
     file: "render-core.js",
-    from: "      ${leftBanner}\n      ${seatBanner}\n      ${tabs}\n      ${unreadableBanner}",
-    to:   "      ${leftBanner}\n      ${tabs}\n      ${unreadableBanner}",
+    from: "      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}",   // V211: re-aimed.
+    to:   "      ${leftBanner}\n      ${unreadableBanner}",
     why:  "the seat line is drawn on the Jobs list (109b)",
   },
   {
@@ -16066,8 +16066,8 @@ const MUTATIONS = [
   {
     name: "M2277 (V171) the Reports button for an all-Engineer phone",
     file: "render-core.js",
-    from: "        ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides",
-    to:   "        ${(state.reportSettings.enabled && !(typeof simpleHides",
+    from: " && !(typeof businessReportsHidden === 'function' && businessReportsHidden())",   // V211: re-aimed.
+    to:   "",
     why:  "7B: no Reports (112e)",
   },
   {
@@ -20014,8 +20014,8 @@ const MUTATIONS = [
   {
     name: "M2841 (V181) the Reports button still there",
     file: "render-core.js",
-    from: " && !(typeof simpleHides === 'function' && simpleHides('reports')))",
-    to:   ")",
+    from: " && !(typeof simpleHides === 'function' && simpleHides('reports'));",   // V211: re-aimed.
+    to:   ";",
     why:  "V181 — R90 (125d)",
   },
   {
@@ -24287,8 +24287,8 @@ const MUTATIONS = [
   {
     name: "M3451 (V192) the tabs stay beside the menu",
     file: "render-core.js",
-    from: "(signedIn && !office) ?",   // V193: re-aimed
-    to:   "signedIn ?",
+    from: "const tabbed = signedIn && !office;",   // V211: re-aimed.
+    to:   "const tabbed = signedIn;",
     why:  "V192 — R101 (137b)",
   },
   {
@@ -30408,6 +30408,364 @@ const MUTATIONS = [
     from: "const id = setInterval(fn, ms, ...args); _appTimers.add(id); return id;",
     to:   "return setInterval(fn, ms, ...args);",
     why:  "V210.2 (159c)",
+  },
+  // ---- V211 (R115): the top of the Jobs screen, and the cloud (cloudmark.js). Group 160 + M4338 on. ----
+  {
+    name: "M4338 (V211) cloud worked out from the photos not read yet as an arrow",
+    file: "cloudmark.js",
+    from: "kind: w.unread && w.total === 1 ? 'look' : 'send'",
+    to:   "kind: 'send'",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4339 (V211) one lost run reads as no signal",
+    file: "cloudmark.js",
+    from: "const CLOUD_NET_FAILS = 2; ",
+    to:   "const CLOUD_NET_FAILS = 1; ",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4340 (V211) a tick with work still to go",
+    file: "cloudmark.js",
+    from: "  if (w.total) return",
+    to:   "  if (w.jobs > 99) return",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4341 (V211) no signal comes second",
+    file: "cloudmark.js",
+    from: "(sy.netFails || 0) >= CLOUD_NET_FAILS) return",
+    to:   "(sy.netFails || 0) >= CLOUD_NET_FAILS) if (!cloudMarkAsks().length) return",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4342 (V211) an old PATGo gets a tick",
+    file: "cloudmark.js",
+    from: "  if (syncTooOld()) out.push('This PATGo is too old to sync. Update it to carry on.');\n",
+    to:   "",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4343 (V211) an ended plan gets a tick",
+    file: "cloudmark.js",
+    from: "  if (syncPlanRefused()) out.push(syncPlanPausedWords());\n",
+    to:   "",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4344 (V211) a lapsed sign-in gets a tick",
+    file: "cloudmark.js",
+    from: "  if (sy.authFail) out.push('Your sign-in has lapsed. Sign out and back in.');\n",
+    to:   "",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4345 (V211) a job that can't be sent gets a tick",
+    file: "cloudmark.js",
+    from: "  if (bad) out.push(",
+    to:   "  if (bad > 9) out.push(",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4346 (V211) a clash gets a tick",
+    file: "cloudmark.js",
+    from: "  if (held) out.push(",
+    to:   "  if (held > 9) out.push(",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4347 (V211) jobs still to go aren't named",
+    file: "cloudmark.js",
+    from: "/^(unsent|photos)$/.test(r.why)",
+    to:   "/^(held)$/.test(r.why)",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4348 (V211) the earlier of heard and sent",
+    file: "cloudmark.js",
+    from: "[st.lastPullAt, st.lastPushAt].filter(Boolean).sort().pop()",
+    to:   "[st.lastPullAt, st.lastPushAt].filter(Boolean).sort().shift()",
+    why:  "V211 (160e)",
+  },
+  {
+    name: "M4349 (V211) just now gives a time",
+    file: "cloudmark.js",
+    from: "  if (n - t < 60 * 1000) return 'Last synced now';\n",
+    to:   "",
+    why:  "V211 (160e)",
+  },
+  {
+    name: "M4350 (V211) late last night reads as today",
+    file: "cloudmark.js",
+    from: "  const days = Math.round((day(new Date(n)) - day(d)) / 86400000);",
+    to:   "  const days = Math.floor((n - t) / 86400000);",
+    why:  "V211 (160e)",
+  },
+  {
+    name: "M4351 (V211) the card doesn't say when",
+    file: "cloudmark.js",
+    from: "<small>${escapeHTML(last)}</small>",
+    to:   "",
+    why:  "V211 (160e)",
+  },
+  {
+    name: "M4352 (V211) a card's words go in as markup",
+    file: "cloudmark.js",
+    from: "<b>${escapeHTML(title)}</b>",
+    to:   "<b>${title}</b>",
+    why:  "V211 (160e)",
+  },
+  {
+    name: "M4353 (V211) five clouds share a shape",
+    file: "cloudmark.js",
+    from: "  off:  ['cloud-off', ",
+    to:   "  off:  ['cloud', ",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4354 (V211) signed out draws a cloud",
+    file: "cloudmark.js",
+    from: "function cloudMarkHTML(where) {\n  if (typeof syncActive !== 'function' || !syncActive()) return '';\n",
+    to:   "function cloudMarkHTML(where) {\n",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4355 (V211) drawing the page counts the jobs",
+    file: "cloudmark.js",
+    from: "  let kind = _cmark.kind || (_syncOffline() ? 'off' : 'look');",
+    to:   "  let kind = (cloudMarkState() || {}).kind;",
+    why:  "V211 (160c)",
+  },
+  {
+    name: "M4356 (V211) a blink of the signal is announced",
+    file: "cloudmark.js",
+    from: "      if (now - _cmOffAt < CLOUD_OFF_WAIT_MS) {",
+    to:   "      if (false) {",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4357 (V211) opening with no signal shows a card",
+    file: "cloudmark.js",
+    from: "  if (!was.kind || was.kind === 'look') return;",
+    to:   "  if (was.kind === 'look') return;",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4358 (V211) every sync says All safe",
+    file: "cloudmark.js",
+    from: "if (s.kind === 'ok' && _cmOwed) {",
+    to:   "if (s.kind === 'ok' && was.kind !== 'ok') {",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4359 (V211) All safe is never said",
+    file: "cloudmark.js",
+    from: "_cmOwed = _cloudNoteSignal('send',",
+    to:   "_cloudNoteSignal('send',",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4360 (V211) flickering signal, card after card",
+    file: "cloudmark.js",
+    from: "  if (_cmNoteAt && now - _cmNoteAt < CLOUD_NOTE_GAP_MS) return false;\n",
+    to:   "",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4361 (V211) the same need is said again and again",
+    file: "cloudmark.js",
+    from: "  if (s.kind === 'ask' && was.kind !== 'ask') {",
+    to:   "  if (s.kind === 'ask') {",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4362 (V211) a card over the testing screen",
+    file: "cloudmark.js",
+    from: "|| state.view === 'entry' ||",
+    to:   "||",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4363 (V211) a card over New job",
+    file: "cloudmark.js",
+    from: " || (state.newForm && state.newForm.show)) return false;",
+    to:   ") return false;",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4364 (V211) a card over somebody typing",
+    file: "cloudmark.js",
+    from: "  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '')) return false;\n",
+    to:   "",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4365 (V211) a card over an open sheet",
+    file: "cloudmark.js",
+    from: "  return !document.querySelector('.bulk-sheet, .fail-sheet, .modal-backdrop');",
+    to:   "  return true;",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4366 (V211) a card on a page with no cloud",
+    file: "cloudmark.js",
+    from: "  if (!document.getElementById('cloud-mark') || state",
+    to:   "  if (state",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4367 (V211) a card in the background",
+    file: "cloudmark.js",
+    from: "document.visibilityState === 'hidden' || (typeof windowGone",
+    to:   "(typeof windowGone",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4368 (V211) the card eats the tap",
+    file: "styles.css",
+    from: "box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32); pointer-events: none;",
+    to:   "box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32);",
+    why:  "V211 (160d)",
+  },
+  {
+    name: "M4369 (V211) a job's name goes in as markup",
+    file: "cloudmark.js",
+    from: "map(x => `<li>${escapeHTML(x)}</li>`)",
+    to:   "map(x => `<li>${x}</li>`)",
+    why:  "V211 (160f)",
+  },
+  {
+    name: "M4370 (V211) twenty jobs, twenty lines",
+    file: "cloudmark.js",
+    from: "names.slice(0, 5)",
+    to:   "names.slice(0, 50)",
+    why:  "V211 (160f)",
+  },
+  {
+    name: "M4371 (V211) Send now with no signal",
+    file: "cloudmark.js",
+    from: "const go = s.kind === 'off' && _syncOffline() ? '' :",
+    to:   "const go =",
+    why:  "V211 (160f)",
+  },
+  {
+    name: "M4372 (V211) Send now doesn't read first",
+    file: "cloudmark.js",
+    from: "syncPush({ manual: true, pull: true }); draw();",
+    to:   "syncPush({ manual: true }); draw();",
+    why:  "V211 (160f)",
+  },
+  {
+    name: "M4373 (V211) the sheet is never let go",
+    file: "cloudmark.js",
+    from: "  const shut = () => { _cmSheet = null; cleanup(); };",
+    to:   "  const shut = () => { cleanup(); };",
+    why:  "V211 (160f)",
+  },
+  {
+    name: "M4374 (V211) the way to what it needs comes second",
+    file: "cloudmark.js",
+    from: "${s.kind === 'ask' ? page + go : go + page}",
+    to:   "${go + page}",
+    why:  "V211 (160f)",
+  },
+  {
+    name: "M4375 (V211) certificates button beside Business",
+    file: "render-core.js",
+    from: "jobsReportsMay() && !(tabbed && tabNames.runs && typeof certsOpen === 'function');",
+    to:   "jobsReportsMay();",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4376 (V211) certificates button lost for everybody signed in",
+    file: "render-core.js",
+    from: "!(tabbed && tabNames.runs && typeof",
+    to:   "!(tabbed && typeof",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4377 (V211) two clouds on a computer",
+    file: "render-core.js",
+    from: "(office !== 'full' && typeof cloudMarkHTML === 'function')",
+    to:   "(typeof cloudMarkHTML === 'function')",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4378 (V211) the heading says the other list",
+    file: "render-core.js",
+    from: "(cloudTab ? tabNames.cloud : tabNames.phone)",
+    to:   "(cloudTab ? tabNames.phone : tabNames.cloud)",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4379 (V211) the computer's menu has no cloud",
+    file: "office.js",
+    from: "      ${typeof cloudMarkHTML === 'function' ? cloudMarkHTML('menu') : ''}\n",
+    to:   "",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4380 (V211) an upright tablet's Jobs has no cloud",
+    file: "office.js",
+    from: "${officeLevel() !== 'full' && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}",
+    to:   "",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4381 (V211) an upright tablet's Today has no cloud",
+    file: "today.js",
+    from: "${lv && lv !== 'full' && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}",
+    to:   "",
+    why:  "V211 (160a)",
+  },
+  {
+    name: "M4382 (V211) no way left to the Reports list",
+    file: "certs.js",
+    from: "    ${jobsReportsMay() ? `<button",
+    to:   "    ${false ? `<button",
+    why:  "V211 (160g)",
+  },
+  {
+    name: "M4383 (V211) Back from it lands on Jobs",
+    file: "render-review.js",
+    from: "data-action=\"${state.reportsBack || 'go-sessions'}\"",
+    to:   "data-action=\"go-sessions\"",
+    why:  "V211 (160g)",
+  },
+  {
+    name: "M4384 (V211) Back is remembered for ever",
+    file: "session.js",
+    from: "  if (v !== 'reports') state.reportsBack = '';   // V211\n",
+    to:   "",
+    why:  "V211 (160g)",
+  },
+  {
+    name: "M4385 (V211) the quick count never looks again",
+    file: "sync.js",
+    from: "_syncJobHash(s, !quick)) out.jobs++;",
+    to:   "'x') out.jobs++;",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4386 (V211) a good run doesn't clear a bad one",
+    file: "sync.js",
+    from: "      state.sync.netFails = 0;   // V211: it got through (cloudmark.js)\n",
+    to:   "",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4387 (V211) a lapsed sign-in isn't noticed",
+    file: "sync.js",
+    from: "      state.sync.authFail = /^Your sign-in has lapsed/.test(state.sync.message);\n",
+    to:   "",
+    why:  "V211 (160b)",
+  },
+  {
+    name: "M4388 (V211) the cloud isn't kept for no signal",
+    file: "sw.js",
+    from: "  './cloudmark.js',      // V211\n",
+    to:   "",
+    why:  "V211 (160h)",
   },
 ];
 

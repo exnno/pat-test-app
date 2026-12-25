@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V211
+V211 = The top of the phone's Jobs screen, and the cloud in place of the TEST line and the shields (R115). No SQL; one new script (cloudmark.js). Harness 160, M4338–M4388. **Next: V212, speed (the Jobs list draws every card, every save writes every job); V213, five known faults + the database's warnings; V214, the final tidy; then the full test again, a clean overnight sweep and the production move.** Wanted "at some point" (Peter, 25 Dec): an automatic error report. Later: a notice for free users that the free PATGo is ending.
+
+### V211 residuals (known, accepted)
+- "No signal" goes by the device's own word, or by two syncs in a row that never got through: weak signal can take up to a couple of minutes to show.
+- A change of signal while testing isn't said afterwards; the cloud shows it on the way back to Jobs.
+- The other pages on a phone (Settings, Overview, Certificates) have no cloud.
+- The Sync page's own heading still says "Sync (test)": V214's wording pass.
+- Not seen on a real iPhone or iPad, or in Safari.
+
 ### Next after V210
 V210.2 = the right sw.js (V209's went up with V210.1), and the tests let go of each copy of the app they make (they reached 5 GB); a sweep run out of memory is NOT CHECKED, not caught. Harness 159c, M4336–M4337.
 V210.1 = Peter's three from V210: the way to History, shared setup, Descriptions and Clients & Sites is lit and tapped on every size; the card no longer jumps as a sheet opens. Harness 159, M4324–M4335.

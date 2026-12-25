@@ -892,8 +892,8 @@ const TUT_STEPS_BACKUP = [
 // read or changed.
 //
 // ⚠ Those screens don't read everything from `state`. Whether the cloud is
-// there, the Sync page's counts, the jobs waiting for an answer and the shield
-// on a job card come from the PHONE's own sync records (localStorage, through
+// there, the Sync page's counts, the jobs waiting for an answer and what
+// has been sent come from the PHONE's own sync records (localStorage, through
 // sync.js / cloud.js / plan.js) — so the practice would show this phone's real
 // numbers and real held jobs. For these three tutorials _tutDraw also swaps
 // those few functions for the practice's own (TUT_CLOUD_STUBS), inside the
@@ -943,7 +943,7 @@ function _tutDone(certNo, date) {
 
 // Three jobs on the phone. Asset 1042 is in two of them (the asset history);
 // last year's is due for its retest this month (the retest banner); the newest
-// isn't in the cloud yet (no shield — "waiting" on the Sync page).
+// isn't in the cloud yet ("waiting" on the Sync page, an arrow in the cloud at the top).
 function _tutPhoneJobs() {
   const y = (d) => d.slice(0, 4);
   const a = _tutAgo(0, 2), b = _tutAgo(0, 9), c = _tutAgo(12, 0);
@@ -1135,7 +1135,7 @@ function _tutSyncPull() {
 
 const TUT_STEPS_JOBS = [
   { key: 'list', target: '.session-card',
-    text: 'This is your Jobs list — every job on this device, newest first. Tap one to open it. A <strong>shield</strong> by the name means that job is safe in the cloud.' },
+    text: 'This is your Jobs list — every job on this device, newest first. Tap one to open it. The card says its items, passes and fails.' },
   { key: 'backup', target: '.backup-banner', when: true,
     text: 'Reminders sit at the top. This one says it’s time for a backup — <strong>Export now</strong> makes one. Choose how often in Settings → Device &amp; Display → Reminders.' },
   { key: 'retests', target: '.cal-banner', when: true,
@@ -1152,7 +1152,9 @@ const TUT_STEPS_JOBS = [
   { key: 'import', target: '#import-session-btn',
     text: '<strong>Import (.csv)</strong> brings in a job from a PATGo spreadsheet — one you exported earlier, or sent from another phone.' },
   { key: 'tabs', target: '.jobs-tabs',
-    text: 'Signed in to your account, the Jobs list has two tabs. <strong>Testing</strong> is the jobs on this device.' },
+    text: 'Signed in to your account, there are two lists at the top. <strong>Testing</strong> is the jobs on this device.' },
+  { key: 'mark', target: '#cloud-mark', when: true,
+    text: 'The cloud says how this device stands. A tick: everything is safe in the cloud. An arrow: some work is still to go. A line through it: no signal, so carry on, it’s all saved here. Tap it any time for the details.' },
   { key: 'cloud-tab', target: '.jobs-tab[data-arg="cloud"]', go: true,
     text: 'Jobs you clear off this device are still kept in the cloud. Tap <strong>All Jobs</strong> (it says <strong>Business</strong> if you run one).',
     run: () => _tutJobsTab('cloud') },

@@ -190,7 +190,7 @@ module.exports = async function () {
     t.ok(srv.calls.some(c => c.path.startsWith('/rest/v1/profiles')), 'followed by the profile read (the round trip)');
     t.eq(st.cloud.plan, 'trial', 'plan read back');
     t.eq(app.storage.getItem('pat:cloudUnlocked'), '1', 'the Cloud unlock remembered, as a code sign-in does');
-    t.includes(html(app), 'id="cloud-test-strip"', 'TEST strip showing');
+    t.eq(app.fn('cloudVersionTag')(), ' TEST', 'the test cloud, on About (V211: no strip)');
     t.excludes(kept(app), PW_CANARY, 'the password is nowhere: not in state, storage or a backup');
     await app.fn('cloudSignOut')();
     t.eq(st.cloud.status, 'signed-out', 'signs out as before');

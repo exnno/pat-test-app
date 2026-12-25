@@ -265,6 +265,7 @@ registerActions({
   'jm-cloud-link':      () => jobMgrCloudLink(),              // V93 (7A)
   // V93 (Stage 5 part 2): the Jobs screen's tabs and the cloud tab.
   'jobs-tab':           (arg) => jobsTabSet(arg),
+  'cloud-mark':         () => { if (typeof cloudMarkOpen === 'function') cloudMarkOpen(); },   // V211
   'search-cloud':       () => searchCloudFromPhone(),            // V175 (R86 5A): the phone search, carried to the Cloud tab
   'cloud-refresh':      () => cloudJobsLoad(true),
   'cloud-tap':          (arg) => cloudJobsTap(arg),
@@ -678,6 +679,7 @@ registerActions({
 
   // v30: Reports hub nav + actions. open-reports is defence-checked against the
   // master switch (the button is already hidden when off, this is a backstop).
+  'certs-make': () => { state.reportsBack = 'certs-open'; setView('reports'); },   // V211: the Jobs screen's certificates button, for whoever has this page
   'open-reports': () => { if (state.reportSettings.enabled) setView('reports'); else setView('settings'); },
   'settings-report-save': () => saveReportSettingsForm(),
   'report-logo-pick': () => { const inp = document.getElementById('report-logo-file'); if (inp) inp.click(); },

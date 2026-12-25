@@ -317,27 +317,19 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 28b */
-  await t.group('28b — 🛡 on a safe job card, appearing by itself after the read-back; an in-place change takes it away at once (4A)', async () => {
+  await t.group('28b — V211: no mark on a job card; an in-place change stops a job being safe at once (4A)', async () => {
     const app = await signedIn();
     const id = plainJob(app, 'ZZSHIELD');
     away(app);
-    // V95: the same wait V94 gave 16i/26k. Safe needs the photo mirror read
-    // ("photos-unknown" until then); under a full run's load it could still be
-    // loading when the run's safety repaint fired — 28b failed about one run in
-    // three at V95 with no code involved. Meaning unchanged.
     for (let i = 0; i < 100 && !app.state().photoMetaReady; i++) await tick(5);
     t.ok(app.state().photoMetaReady, 'the photo mirror has loaded (precondition)');
-    app.fn('render')();
-    t.excludes(app.html(), 'title="Safe in the cloud"', 'not sent yet: no 🛡');
     await run(app);
-    // Nothing on screen changed in that run (a push changes no job), so only
-    // the safety repaint can have drawn it. V92 (4A): in the same sync.
-    t.includes(app.html(), 'title="Safe in the cloud"', 'the 🛡 appears after the read-back, without another repaint');
-    t.excludes(app.html().split('title="Safe in the cloud"')[0].slice(-600), 'ic-cloud', '…and it is not the cloud mark (which means only in the cloud)');   // V115: was the ☁ glyph
+    t.eq(why(app, id), 'safe', 'sent and read back');
+    app.fn('render')();
+    t.excludes(app.html().split('id="sessions-list-area"')[1], 'Safe in the cloud', 'the card says nothing about it: the cloud at the top does (cloudmark.js)');
     // In place, same array — as storage.js's own cache test sees it.
     app.run(`state.sessions.find(x => x.id === ${J(id)}).items.push({ id: 'ZZINPLACE', assetNo: 'ZZIP', result: 'pass' })`);
-    app.fn('render')();
-    t.excludes(app.html(), 'title="Safe in the cloud"', 'changed in place: the 🛡 goes at once (the display memo follows storage\u2019s reuse test)');
+    t.eq(app.run(`syncJobsSafety(false).map.get(${J(id)}).why`), 'unsent', 'changed in place: not safe at once (the display memo follows storage\u2019s reuse test)');
   });
 
   /* ------------------------------------------------------------------ 28c */
@@ -591,12 +583,12 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 28i */
-  await t.group('28i — signed out nothing changes: no shield, no offer, no Jobs on this device, the old clear', async () => {
+  await t.group('28i — signed out nothing changes: no mark, no offer, no Jobs on this device, the old clear', async () => {
     const app = await signedOut();
     plainJob(app, 'ZZOUT1', '2020-01-01');
     app.run('state.activeId = null; state.view = "sessions";');
     app.fn('render')();
-    t.excludes(app.html(), 'session-safe', 'no 🛡');
+    t.excludes(app.html(), 'cloud-mark', 'no cloud');
     t.excludes(app.html(), 'Tidy up', 'no offer');
     app.fn('setView')('settingsStorage');   // V97
     const html = app.html();

@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Seven new tutorials.</strong> Today, Planned Jobs, Retests, Certificates, People, Rules, and the jobs you’re given: each shown on the real pages with a made-up business. Find them in Settings → Help → Tutorials.</li>
+        <li><strong>A clearer top to your jobs.</strong> Signed in, a small cloud by the settings button says how you stand: a tick means everything is safely in the cloud. Tap it for the details. If the signal goes, or comes back, PATGo tells you.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -569,9 +569,6 @@ function render() {
     `;
   }
 
-  // v79: the TEST strip (decision 3A) sits above everything, and only exists
-  // while signed in to the test cloud. typeof-guarded — cloud.js is optional.
-  const cloudStrip = (typeof cloudTestStripHTML === 'function') ? cloudTestStripHTML() : '';
   // V87 (4A): a save just failed. Painted LAST and above everything (z 400), on
   // every screen, because the thing on screen is not on disk. Not dismissible by
   // the backdrop — only by a button — so a stray tap can't hide it.
@@ -591,7 +588,7 @@ function render() {
   }
   // V192: the menu down the left, for whoever runs a business, on a screen with room (office.js).
   if (typeof officeFrameHTML === 'function') { try { html = officeFrameHTML(html); } catch (e) { console.error('The office menu failed to draw (non-fatal).', e); } }
-  const finalHTML = cloudStrip + banner + html + migrationModal + welcomeModal + wizardModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
+  const finalHTML = banner + html + migrationModal + welcomeModal + wizardModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
   applyEntryFill();   // V196: before the paint, so the testing screen never shows small first
   app.innerHTML = finalHTML;
   overlaysCarryOn(app);   // V195.1
@@ -638,6 +635,7 @@ function render() {
   // Record the view actually committed this render, for next render's comparison.
   _lastRenderedView = state.view;
   bindFocusFields();
+  if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211: worked out after the page is up, never while it is drawn
   if (typeof officeAfterRender === 'function') { try { officeAfterRender(); } catch (e) { console.error('officeAfterRender failed (non-fatal).', e); } }   // V192: fills the open job's panel
   // V112: the unsaved-changes guard reads what this paint put on the page
   // (settings-actions.js). After the DOM is in, before anything focuses.
@@ -948,6 +946,10 @@ function renderRetestBanner() {
   `;
 }
 
+// The Reports list (every job on this device, to make a certificate from): switched on, and this person's to make.
+function jobsReportsMay() {
+  return state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'));
+}
 function renderSessions() {
   const nfError = state.newFormError && !(typeof NF_BIZ_ASK === 'string' && state.newFormError === NF_BIZ_ASK) ? `
       <p class="nf-error" role="alert">${escapeHTML(state.newFormError)}</p>
@@ -1062,16 +1064,22 @@ function renderSessions() {
   // V192 (office.js): not '' — its menu (the side menu, or V193's bar) has Jobs and My Testing, so no tabs.
   const office = (typeof officeLevel === 'function') ? officeLevel() : '';
   const tabNames = jobsTabNames();   // V199 (7): Testing / Business
-  const tabs = (signedIn && !office) ? `
-      <div class="jobs-tabs" role="tablist">
-        <button class="jobs-tab${cloudTab ? '' : ' is-on'}" role="tab" aria-selected="${cloudTab ? 'false' : 'true'}" data-action="jobs-tab" data-arg="phone">${icon('plug')} ${tabNames.phone}</button>
-        <button class="jobs-tab${cloudTab ? ' is-on' : ''}" role="tab" aria-selected="${cloudTab ? 'true' : 'false'}" data-action="jobs-tab" data-arg="cloud">${icon(tabNames.runs ? 'building-2' : 'layers')} ${tabNames.cloud}</button>
-      </div>` : '';
+  // V211 (R115 1A): with two tabs, the tabs ARE the title: two big words, the one showing underlined.
+  // The heading itself stays for VoiceOver (V123). Signed out, one list, one title: Jobs.
+  const tabbed = signedIn && !office;
+  const showing = tabbed ? (cloudTab ? tabNames.cloud : tabNames.phone) : (office && !cloudTab ? 'My Testing' : 'Jobs');
+  const tab = (key, on, words) => `<button class="jobs-tab${on ? ' is-on' : ''}" role="tab" aria-selected="${on ? 'true' : 'false'}" data-action="jobs-tab" data-arg="${key}">${words}</button>`;
+  const title = tabbed ? `<h1 class="sr-only" id="screen-title" tabindex="-1">${showing}</h1>
+        <div class="jobs-tabs" role="tablist" aria-label="Jobs">${tab('phone', !cloudTab, tabNames.phone)}${tab('cloud', cloudTab, tabNames.cloud)}</div>`
+    : `<h1 class="h1" id="screen-title" tabindex="-1">${showing}</h1>`;
+  // The certificates button: not where the Business tab has Certificates (certs.js has the way on to this list).
+  const reports = jobsReportsMay() && !(tabbed && tabNames.runs && typeof certsOpen === 'function');
+  // The menu down the side has the cloud at its foot (office.js); everywhere else it is up here.
+  const mark = (office !== 'full' && typeof cloudMarkHTML === 'function') ? cloudMarkHTML('') : '';
   const header = `
-      <header class="header">
-        ${office && !cloudTab ? '<h1 class="h1" id="screen-title" tabindex="-1">My Testing</h1>' : '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>'}
-        ${(state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'))) ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}
-        ${office ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}
+      <header class="header${tabbed ? ' jobs-head' : ''}">
+        ${title}
+        <div class="jobs-tools">${reports ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}${mark}${office ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}</div>
       </header>`;
   if (cloudTab && office && !(state.cloudJobs && state.cloudJobs.selecting)) {
     return officeJobsHTML(versionBanner + planBanner + heldBanner + inviteBanner + waitBanner + decidedBanner + leftBanner + seatBanner + unreadableBanner + storageBanner);
@@ -1083,7 +1091,6 @@ function renderSessions() {
       ${versionBanner}
       ${planBanner}
       ${heldBanner}
-      ${tabs}
       ${office === 'mid' ? officeSplitHTML(renderCloudJobsHTML()) : renderCloudJobsHTML()}
     </div>
   `;
@@ -1100,7 +1107,6 @@ function renderSessions() {
       ${decidedBanner}
       ${leftBanner}
       ${seatBanner}
-      ${tabs}
       ${unreadableBanner}
       ${storageBanner}
       ${tidyBanner}
@@ -1536,11 +1542,8 @@ function renderSessionsListAreaHTML() {
     list = `<p class="muted">No jobs match the current filters.</p>
       <button type="button" class="btn-tertiary" id="clear-filters-btn" data-action="clear-session-filters">Show all jobs</button>`;
   } else {
-    // V91 (Stage 4, 4A): 🛡 on jobs safe in the cloud, signed in only. Display
-    // check (fingerprints reused while storage.js reuses the saved encoding).
-    // ☁ is kept for "only in the cloud" (Peter, V91 round).
-    let safety = null;
-    try { safety = (typeof syncJobsSafety === 'function') ? syncJobsSafety(false) : null; } catch (e) { safety = null; }
+    // V211: no mark on each job (V91's shield: "That was confusing", Peter). The cloud at the top
+    // speaks for all of them, and a tap on it names the ones still to go (cloudmark.js).
     const certFind = certNeedFinder();   // V200
     const cardHTMLs = filtered.map(({ session: s, matchedItemIndex, itemMatchCount }) => {
       const passes = s.items.filter(i => i.result === 'pass').length;
@@ -1551,8 +1554,6 @@ function renderSessionsListAreaHTML() {
       const photoMeta = pc.total
         ? ` · <span class="photo-text">${icon('camera')} ${pc.total}${pc.cloud ? ` (${pc.cloud} in cloud)` : ''}</span>`
         : '';
-      const safeR = safety ? safety.map.get(String(s.id)) : null;
-      const safeMark = (safeR && safeR.safe) ? '<span class="session-safe" title="Safe in the cloud" aria-label="Safe in the cloud">' + icon('shield-check') + '</span>' : '';
       // v14: export-status badge in the meta row. V131 (3A 4A): certificates
       // count — jobDoneStatus(). 'exported' → ✓ Exported; 'certificate' →
       // ✓ Certificate; 'modified' → ✓✎ Modified since export; 'reopened' →
@@ -1612,7 +1613,7 @@ function renderSessionsListAreaHTML() {
       return `
         <div class="session-card cloud-card phone-card${btns < 3 ? ' btns-' + btns : ''}${s.locked ? ' locked' : ''}">
           <div class="session-info" ${openAttr}>
-            <div class="session-title cloud-title">${safeMark}<span class="cloud-title-text">${escapeHTML(title)}</span><span class="cloud-date">${escapeHTML(formatDate(s.date))}</span></div>
+            <div class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(title)}</span><span class="cloud-date">${escapeHTML(formatDate(s.date))}</span></div>
             <div class="session-meta">${meta}</div>
             ${tags ? `<div class="session-meta cloud-tags">${tags}</div>` : ''}
             ${retestChip}

@@ -372,6 +372,7 @@ function officeNavHTML() {
       ${chooser}${st.choosing && more ? officeChooserHTML(list, b) : ''}
       ${OFFICE_MENU.map(row).join('')}
       ${mine}
+      ${typeof cloudMarkHTML === 'function' ? cloudMarkHTML('menu') : ''}
     </nav>`;
 }
 
@@ -628,7 +629,7 @@ function officeJobsHTML(top) {
       ${m.scope === 'mine' && _officeState().other ? `<button class="pm-look-link office-other" data-action="office-mine">${_officeState().allMine ? 'Hide the jobs you tested for other businesses' : `Show ${_officeState().other} more you tested for other businesses`}</button>` : ''}`;
   }
   return `<div class="screen screen-wide office-jobs">
-      <header class="header"><h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>${low ? '' : links}</header>
+      <header class="header"><h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>${low ? '' : links}${officeLevel() !== 'full' && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}</header>
       ${officeChooserBarHTML()}${top || ''}${officeMay('today') ? '' : officeCarryHTML()}
       ${officeSplitHTML(main)}${low ? links : ''}
     </div>`;
