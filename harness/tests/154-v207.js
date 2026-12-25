@@ -123,6 +123,6 @@ module.exports = async function () {
     const every = ['render-core.js', 'render-help.js', 'render-settings.js', 'places.js', 'retests.js', 'tour.js'].map(read).join('\n').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''); for (const w of ['PAT Cloud', 'Phone &amp; Display', 'in Settings → Clients.', 'five identical monitors']) t.excludes(every, w, 'gone: ' + w); t.eq(app.fn('clientsPath')(), 'Settings → Clients & Retests', 'where the page is, by its name');
     t.includes(read('words.js'), "confirmLabel: 'Share', danger: false", 'Share is blue');
     const css = read('styles.css'); t.includes(css, ':not(.modal-backdrop):not(.bulk-sheet):not(.fail-sheet) { max-width: 760px; }', 'a pop-up on Rules & Setup isn’t held to the column'); t.includes(css, 'body:has(.bulk-sheet, .fail-sheet) .toast { top:', 'a message clears a pop-up’s buttons'); t.includes(css, '.oj-table th.oj-date:first-child .oj-h { padding-left: 0; }', 'headings in line'); t.includes(css, "position: absolute; inset: -12px -6px; }", 'bigger places to tap');
-    t.includes(read('render-help.js'), 'Not now hides a site until its date', 'V207’s About line');   // V208: the release checks → 155f
+    // V207’s About line rolled off at V210.
   });
 };

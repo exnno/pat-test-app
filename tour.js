@@ -3,6 +3,7 @@
 // V136: your jobs & the cloud — the Jobs list, the "In the cloud" tab, Sync.
 // V209: painted in place so nothing blinks (tutPaint), laid out as the device lays out
 // the real pages, Back, and only the ones a person has a page for (tutorialMay).
+// V210: seven more, for the business pages: tourbiz.js (optional) — here only `biz` and `also` on a TUTORIALS entry, and the hooks.
 // (c) 2026 Peter Birchley. All rights reserved.
 //
 // The practice job walks a new engineer through a job on the REAL screens:
@@ -156,13 +157,14 @@ function _tutSettingsState(def) {
 
 function _tutBlank(from, id) {
   const def = _tutDef(id);
-  const st = (def && def.cloud) ? _tutCloudState(def)   // V136
+  const made = (def && def.biz) ? tutBizBlank(def) : null;   // V210
+  const st = made ? made.st : (def && def.cloud) ? _tutCloudState(def)   // V136
     : ((def && def.settings) ? _tutSettingsState(def) : _tutNewState());
   // V209 (2A): the practice is laid out as this device lays out the real thing.
   st.tablet = _tutCopy(state.tablet);
   st.textSize = state.textSize;
   return { id: def ? def.id : 'practice', st, trail: [], from: from || 'sessions', cert: null, certNodes: null, said: null, sheet: '', screen: '', free: false, photoUrls: [],
-    sync: (def && def.cloud) ? _tutSyncBlank() : null, held: [] };
+    sync: (def && (def.cloud || def.biz)) ? _tutSyncBlank() : null, held: [], biz: made ? made.biz : null, level: '', steps: null };
 }
 
 // Where storage writes are refused: the object that really holds setItem — the
@@ -194,6 +196,7 @@ function _tutDraw(fn, framing) {   // framing (V209): the office layout may show
   // V136: the cloud tutorials' stand-ins for what the phone's own sync records
   // say (TUT_CLOUD_STUBS). [name, was it there, the real one].
   const swapped = [];
+  let unswap = null;   // V210: the business pages' own memory (tourbiz.js tutBizSwap)
   try {
     const stubs = _tutStubs();
     if (stubs) {
@@ -202,11 +205,13 @@ function _tutDraw(fn, framing) {   // framing (V209): the office layout may show
         globalThis[n] = stubs[n];
       });
     }
+    if (_tut.biz) unswap = tutBizSwap();
     realKeys.forEach((k) => { if (!(k in _tut.st)) delete state[k]; });
     Object.keys(_tut.st).forEach((k) => { state[k] = _tut.st[k]; });
     out = fn();
   } finally {
     _tut.framing = false;
+    if (unswap) { try { unswap(); } catch (e) { console.error('The practice’s pages weren’t all put back.', e); } }
     // Put back even when the render throws (72c) — a half-drawn practice
     // screen must never leave the practice's data standing in for real work.
     // Whatever the render changed belongs to the practice — keep it there.
@@ -258,6 +263,7 @@ const TUT_SETTINGS_VIEWS = {
 // One screen of the practice, drawn by the app's own render function.
 function _tutScreenHTML() {
   return _tutDraw(() => {
+    if (_tut.biz) return tutBizScreenHTML();   // V210
     const v = state.view;
     if (v === 'entry') return renderEntry();
     if (v === 'overview') return renderOverview();
@@ -267,7 +273,7 @@ function _tutScreenHTML() {
 }
 // The menu round it is this device's own: drawn from the real state, standing on the practice's page.
 function _tutShell(html) {
-  if (!_tut || !(_tut.orgs || []).length) return html;
+  if (!_tut || _tut.biz || !(_tut.orgs || []).length) return html;   // V210: a business one has the practice's menu, already round it
   const view = state.view, tab = state.jobsTab;
   try {
     _tut.framing = true;
@@ -282,6 +288,7 @@ function _tutShell(html) {
 function _tutFramed() {
   try {
     const d = _tutDef();
+    if (_tut.biz) { _officeState().level = _tut.level = officeLevel(); return _officeOn(); }   // V210
     if (!(_tut.orgs || []).length || (d && d.cloud && state.view === 'sessions')) return false;
     _officeState().level = officeLevel();
     return _officeOn();
@@ -1050,6 +1057,7 @@ const TUT_CLOUD_STUBS = {
 };
 function _tutStubs() {
   const d = _tut ? _tutDef() : null;
+  if (_tut && _tut.biz) return tutBizStubs();   // V210
   return (d && d.cloud) ? TUT_CLOUD_STUBS : null;
 }
 
@@ -1253,7 +1261,11 @@ function _tutDef(id) {
 const TUT_WALK_KEYS = ['group', 'page'];
 function _tutSteps() {
   const d = _tutDef();
-  const steps = d ? d.steps : TUT_STEPS;
+  if (_tut && _tut.steps) return _tut.steps;   // V210: settled as it opens, or turning a tablet round would renumber them
+  let steps = d ? d.steps : TUT_STEPS;
+  if (_tut && _tut.biz) steps = steps.filter((s) => !s.has || s.has());
+  // V210: opened from another page it teaches: it starts at that page's part.
+  if (_tut && _tut.fromPage && _tut.startAt) return steps.slice(Math.max(0, steps.findIndex((s) => s.key === _tut.startAt)));
   return (_tut && _tut.fromPage) ? steps.filter((s) => TUT_WALK_KEYS.indexOf(s.key) < 0) : steps;
 }
 // The next tutorial under the same heading, or null (8A) — so Backup &
@@ -1283,9 +1295,11 @@ function _tutStepText(s) {
 // the page's own "Show me how ›", so it ends with Finish alone (4A); V138 —
 // and starts on that page (1A).
 function openTutorial(id, from, fromPage) {
-  if (!_tutDef(id || 'practice')) return;
+  const want = _tutDef(id || 'practice');
+  if (!want) return;
   if (_tutTimer) { clearTimeout(_tutTimer); _tutTimer = null; }
   if (_tut) _tutLetGoPhotos(_tut);
+  if (typeof tutBizAsk === 'function') tutBizAsk(!_tut);   // V210: who they are, while it can still be asked
   // Who runs what, asked while the state is still this device's (V209); the next tutorial keeps it.
   let orgs = (_tut && _tut.orgs) || null;
   const may = (_tut && _tut.may) || TUTORIALS.filter(tutorialMay).map((d) => d.id);
@@ -1299,10 +1313,12 @@ function openTutorial(id, from, fromPage) {
   // the state the Settings list → group → page taps leave it (category and all).
   if (_tut.fromPage) {
     const d = _tutDef();
-    ((d && d.steps) || []).forEach((s) => {
+    if (_tut.biz) tutBizArrive(d, want.also && want.also[from]);   // V210
+    else ((d && d.steps) || []).forEach((s) => {
       if (TUT_WALK_KEYS.indexOf(s.key) >= 0 && typeof s.run === 'function') s.run();
     });
-  }
+  } else if (_tut.biz) tutBizArrive(_tutDef());
+  if (_tut.biz) _tut.steps = _tutSteps();
   state.tourOpen = true;
   state.tourStep = 0;
   state.view = 'tour';
@@ -1336,6 +1352,7 @@ function tutorialMay(d) {
   if (!d) return false;
   try {
     if (typeof officeOnly === 'function' && officeOnly() && (d.free || d.id === 'jobs')) return false;
+    if (d.biz) return tutBizMay(d);   // V210
     if (!d.page) return true;
     if (typeof officePageHidden === 'function' && officePageHidden(d.page)) return false;
     if (typeof simplePageHidden === 'function' && simplePageHidden(d.page)) return false;
@@ -1343,7 +1360,7 @@ function tutorialMay(d) {
   return true;
 }
 function tutorialForPage(view) {
-  return TUTORIALS.find((d) => d.page && d.page === view) || null;
+  return TUTORIALS.find((d) => (d.page && d.page === view) || (d.also && d.also[view])) || null;
 }
 // Never drawn while a tutorial is open: a tutorial draws these same pages from
 // its practice copy (_tutDraw), and a link to itself inside it would only
@@ -1351,7 +1368,7 @@ function tutorialForPage(view) {
 function tutShowMeHowHTML(view) {
   if (_tut || state.tourOpen) return '';
   const d = tutorialForPage(view);
-  if (!d) return '';
+  if (!d || (d.biz && !tutorialMay(d))) return '';
   return `<div class="tut-howto-row"><button class="link-btn tut-howto" id="tut-howto" data-action="tut-show-me-how" data-arg="${escapeHTML(d.id)}">${icon('compass')} Show me how ${icon('chevron-right', 'ic-trail')}</button></div>`;
 }
 // The tap. Only from the page the tutorial covers (a stale tap elsewhere does
@@ -1362,7 +1379,7 @@ function tutShowMeHowHTML(view) {
 // Back from it still goes where it did (4A).
 function tutShowMeHow(id) {
   const d = _tutDef(id);
-  if (!d || !id || d.page !== state.view || state.tourOpen) return;
+  if (!d || !id || tutorialForPage(state.view) !== d || state.tourOpen) return;
   const from = state.view;
   const go = () => openTutorial(d.id, from, true);
   if (typeof unsavedLeave === 'function') unsavedLeave(go, go);
@@ -1414,7 +1431,7 @@ function _tutKeep(v) {
 }
 function _tutMark() {
   if (!_tut || _tut.free || (_tut.mark && _tut.mark.step === state.tourStep)) return;
-  _tut.mark = { step: state.tourStep, st: _tutKeep(_tut.st), sync: _tutKeep(_tut.sync), held: _tutKeep(_tut.held), cert: _tut.cert, certNodes: _tut.certNodes };
+  _tut.mark = { step: state.tourStep, st: _tutKeep(_tut.st), sync: _tutKeep(_tut.sync), held: _tutKeep(_tut.held), biz: _tutKeep(_tut.biz), cert: _tut.cert, certNodes: _tut.certNodes };
 }
 function tourBack() {
   if (!state.tourOpen || !_tut || _tut.free || _tutTimer || !_tut.trail.length) return;
@@ -1425,6 +1442,7 @@ function tourBack() {
   _tut.st.pendingPhotos = [];
   _tut.sync = m.sync;
   _tut.held = m.held;
+  _tut.biz = m.biz;
   if (m.cert !== 'making') _tut.cert = m.cert;   // it may have been drawn since
   if (m.cert === 'ready') _tut.certNodes = m.certNodes;
   _tut.mark = null;
@@ -1601,7 +1619,7 @@ function renderTour() {
   const pd = _tut.st.presetDialog;
   const sheet = _tut.st.failModalOpen ? 'fail' : (_tut.st.presetSheetOpen ? 'preset'
     : ((pd && (pd.mode === 'new' || pd.mode === 'rename')) ? 'preset-dialog'   // V135
-      : (_tut.st.assetHistorySheetOpen ? 'history' : (cert ? 'cert' : ''))));   // V136; V209: + the sample certificate
+      : (_tut.st.assetHistorySheetOpen ? 'history' : (_tut.biz && _tut.biz.sheet) || (cert ? 'cert' : ''))));   // V136; V209: + the sample certificate
   const still = !!(sheet && sheet === _tut.sheet);
   _tut.sheet = sheet;
   const screen = _tutInert(_tutShell(_tutScreenHTML()));
@@ -1835,6 +1853,7 @@ function _tutTarget(s) {
   if (el && s.box === 'row') el = el.closest('.toggle-row') || el;
   else if (el && s.box === 'section') el = el.closest('.settings-section') || el;
   else if (el && s.box === 'card') el = el.closest('.session-card') || el;   // V136
+  else if (el && s.box === 'note') el = el.closest('.site-notes-card') || el;   // V210
   return el;
 }
 
@@ -1961,6 +1980,9 @@ function tutPlace(snap, follow, fresh) {
   // A sheet slides up as it opens: measured now, its controls are still below the screen (found
   // in the browser check). All dim until it has arrived.
   const sheet = el.closest('.fail-sheet, .bulk-sheet');   // V135: + the New preset sheet
+  // V210: a business page's sheet or side panel is longer than the screen: the part it is in is
+  // rolled, not the page, and the card goes by the control, not the sheet.
+  const over = _tut.biz ? _tutRoll(el, sheet, !follow) : false;
   const moving = (sheet && typeof sheet.getAnimations === 'function')
     ? sheet.getAnimations().filter((a) => a.playState === 'running') : [];
   if (moving.length) {
@@ -1981,7 +2003,11 @@ function tutPlace(snap, follow, fresh) {
   if (beside) {
     pick = beside;
     // Only a control that is off the screen moves the page: to the middle, or its top in view.
-    if (!sheet && (r.top < TUT_GAP * 5 || r.bottom > vh - TUT_GAP * 2)) pick.dy = Math.round(Math.min((r.top + r.bottom - vh) / 2, r.top - TUT_GAP * 6));
+    if (!sheet && !over && (r.top < TUT_GAP * 5 || r.bottom > vh - TUT_GAP * 2)) pick.dy = Math.round(Math.min((r.top + r.bottom - vh) / 2, r.top - TUT_GAP * 6));
+  } else if (over) {
+    pick = tutCardSpot(r, c, vw, vh, _tut.spot, ins);
+    if (pick.dy) pick = { end: (r.top + r.bottom) / 2 > vh / 2 ? 'top' : 'bottom', side: '' };
+    pick.dy = 0;
   } else if (sheet) {
     const q = sheet.getBoundingClientRect();
     pick = vw >= TUT_WIDE_W ? tutCardSpot(q, c, vw, vh, _tut.spot, ins) : { end: 'top', side: '' };
@@ -2011,6 +2037,28 @@ function tutPlace(snap, follow, fresh) {
     r = el.getBoundingClientRect();
   }
   _tutHole(holeOf(r), snap, true);
+}
+
+// How far. Pure, for the harness: the middle of what shows (t to foot), unless the card, at either end of
+// the screen, would then cover it: the middle of the bigger space the card leaves.
+function tutRollBy(top, bottom, t, foot, cardH, vh) {
+  const h = bottom - top, edge = cardH + TUT_GAP * 2 + TUT_PAD, mid = (t + foot) / 2, clear = (a) => a - h / 2 >= edge || a + h / 2 <= vh - edge;
+  const above = [t, Math.min(foot, vh - edge)], below = [Math.max(t, edge), foot];
+  const best = above[1] - above[0] > below[1] - below[0] ? above : below, at = clear(mid) ? mid : (best[0] + best[1]) / 2;
+  return h > foot - t - TUT_GAP * 2 ? top - t - TUT_GAP : (top + bottom) / 2 - at;
+}
+// V210: roll what the control is inside (a sheet's middle, a panel beside the list) so that it is in the
+// middle of it. Answers whether that is something over the page, which the page's own scroll won't move.
+function _tutRoll(el, sheet, move) {
+  if (el.closest('.office-bar')) return true;   // the menu along the bottom doesn't move with the page either
+  // (Beside a list the sheet's middle isn't a scroller: the panel is, and the sheet's buttons stay at its foot.)
+  const box = el.closest(el.closest('.office-dock') ? '.oj-side' : '.sheet-scroll, .oj-side, .ret-site'), pin = box && box.querySelector('.sheet-pin');
+  if (box && move && !(pin && pin.contains(el)) && box.scrollHeight > box.clientHeight + 1) {
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), t = Math.max(b.top, 0), foot = Math.min(b.bottom, window.innerHeight || 844) - (pin ? pin.offsetHeight : 0);
+    box.scrollTop += tutRollBy(r.top, r.bottom, t, foot, (document.getElementById('tut-card') || {}).offsetHeight || 0, window.innerHeight || 844);
+  }
+  if (sheet) return true;
+  try { return !!box && getComputedStyle(box).position === 'fixed'; } catch (e) { return false; }
 }
 
 // V209: the page moved by the tutorial. _tutScrolling is up until its scroll events have been

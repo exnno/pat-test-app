@@ -136,7 +136,7 @@ module.exports = async function () {
       t.ok(header > -1 && at > header && at < header + firstAfter, `${view}: under the title, before the page's first section (2A)`);
       t.ok(/Show me how <svg[^]*?<\/svg><\/button>/.test(page.slice(at)) || page.slice(at, at + 400).includes('Show me how'), `${view}: says Show me how`);
     }
-    t.eq(app.run("TUTORIALS.filter(d => d.page).map(d => d.id + ':' + d.page).join()"),
+    t.eq(app.run("TUTORIALS.filter(d => d.page && !d.biz).map(d => d.id + ':' + d.page).join()"),
       'engineer:settingsUser,branding:settingsReport,content:settingsReportContent,items:settingsItems,backup:settingsBackup,sync:cloudSync',
       'each tutorial names the page it teaches; the practice job, Jobs list and cloud have none (1A)');
     // Every other page: no link. Through render(), as the phone draws them.

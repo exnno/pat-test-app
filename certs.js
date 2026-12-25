@@ -220,7 +220,7 @@ function renderCertificates() {
       <button class="icon-btn" data-action="certs-back" aria-label="Back">${icon('chevron-left')}</button>
       <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Certificates</div>
       ${certsSettingsMay() ? `<button class="icon-btn" id="certs-settings" data-action="certs-settings" aria-label="Certificate settings" title="Certificate settings">${icon('settings')}</button>` : '<span style="width:40px"></span>'}
-    </header>
+    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
     ${picker}
     <div class="sessions-search-row cloud-search-row">
       <input aria-label="Search certificates" type="search" class="search-input" id="certs-search" data-input-action="certs-search" placeholder="Number, client, site, engineer, date…" value="${escapeHTML(st.q)}" autocomplete="off">

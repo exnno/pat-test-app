@@ -194,7 +194,7 @@ module.exports = async function () {
       'engineer,branding,content,items,backup,sync', 'the six page tutorials have the words, no other');
     t.eq(populated().run("TUTORIALS.reduce((n, d) => n + d.steps.filter(s => s.fromPage && s.key !== 'done').length, 0)"), 0,
       '…and only on their last card');
-    const said = populated().run("TUTORIALS.filter(d => d.page).map(d => d.steps.find(s => s.key === 'done').fromPage)");
+    const said = populated().run("TUTORIALS.filter(d => d.page && !d.biz).map(d => d.steps.find(s => s.key === 'done').fromPage)");
     t.ok(said.every(s => s.startsWith('That’s ') && s.includes(BACK_HERE)), '…each names its page and says Finish brings you back');
     t.includes(said[4], 'Nothing in this tutorial made a file.', 'Backup: still says no file was made');
     t.includes(said[5], 'Nothing in this tutorial was sent, checked or changed.', 'Sync: still says nothing was sent');

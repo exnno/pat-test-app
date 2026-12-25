@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V210
+V210 = The seven tutorials for the business pages (R114 4A 5A 6A). No SQL; one new script (tourbiz.js). Harness 158, M4295–M4323 (M4314 retired). **Next: the order in PATGo_Teams_Plan.md. PATGuard import waits for a PATGuard file; the fourth GPT audit waits for Peter's subscription; then the production move, whenever Peter chooses.**
+
+### V210 residuals (known, accepted)
+- The smallest phone (320 px) with Larger text: on four or five steps the control and the card can't both fit, so part of the control is under the card. It can still be tapped, and Skip does it.
+- Somebody who runs several businesses practises on one made-up one: the chooser isn't taught.
+- An Owner opening "Jobs for you & testers" sees an engineer's screens, with no side menu.
+- Opening a job from the business's list, and moving or deleting one, aren't taught.
+- Not seen on a real iPhone or iPad, or in Safari itself.
+
 ### Next after V209
 V209 = The tutorials, smooth and in the device's own layout (R114). No SQL. Harness 156, M4254–M4281. **Next: V210, the seven new tutorials (R114 4A): Today and the menu · Plan a job and give it out · Retests · Certificates, combined ones too · People and History · Rules and shared lists · Jobs for you and the business's testers.** Offered by `tutorialMay`, and by Show me how on the page itself (6A).
 

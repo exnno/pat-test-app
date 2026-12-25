@@ -649,7 +649,7 @@ function officeWide() { return _officeOn() && /^(full|mid)$/.test(_officeState()
 // The top of a wide page. `back`: where it was opened from, for a page the menu has no line for.
 function officeHeadHTML(title, sub, right, back) {
   return `${back ? `<button class="pm-look-link office-back" data-action="${back.action}">${icon('chevron-left')} ${escapeHTML(back.words)}</button>` : ''}
-    <header class="header office-head"><div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">${escapeHTML(title)}</h1>${sub || ''}</div>${right || ''}</header>
+    <header class="header office-head"><div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">${escapeHTML(title)}</h1>${sub || ''}</div>${right || ''}</header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
     ${officeChooserBarHTML()}`;
 }
 function officeThHTML(cols) { return `<thead><tr>${cols.map(([cls, words]) => `<th scope="col" class="${cls}"><span class="oj-h">${words}</span></th>`).join('')}</tr></thead>`; }

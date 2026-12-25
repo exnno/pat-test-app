@@ -277,7 +277,7 @@ function renderToday() {
       <header class="td-head">${lv === '' ? `<button class="icon-btn" data-action="today-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}
         <div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">${title}</h1><p class="muted" id="today-sub" role="status">${escapeHTML(_todaySubText(org))}</p></div>
         <button class="icon-btn" id="today-refresh" data-action="today-refresh" aria-label="Read again">${icon('refresh-cw')}</button>
-        ${plan}</header>
+        ${plan}</header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
       ${officeChooserBarHTML()}${pick}${top}${lv && lv !== 'phone' ? officeCarryHTML() : ''}
       <div id="today-area">${_todayAreaHTML(org)}</div>
     </div>`;

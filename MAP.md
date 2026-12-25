@@ -1,4 +1,4 @@
-# PATGo — Code Map (V209)
+# PATGo — Code Map (V210)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -2910,3 +2910,13 @@ tested.js (after history.js) — the account's figures as last heard + items log
 - ⚠ The line (`renderStatsFooterHTML`, render-settings.js; phone hub and the wide layout's `.set-nav`) is an EASTER EGG: no role, icon, underline or pointer, no word of it in Help / About / What's new (155d).
 - ⚠ Never add the cloud's figure to state.archivedStats: a job that left this device is in both.
 - SQL: `tested_note` triggers on sessions and job_bin → one line a job in tested_jobs, kept when the job goes. A fault there is a warning, never a refused job.
+
+## V210 — the tutorials for the business pages (R114 4A–6A). One script (tourbiz.js); no SQL, no storage key
+tourbiz.js (after every page it draws, before scanner.js; optional) — the made-up business (`tutBizMake`), its seven step lists, `TUTORIALS_BIZ` pushed onto tour.js's `TUTORIALS`. tour.js holds only the hooks: `_tut.biz`, `_tut.level`, `_tut.steps`, `_tutRoll`.
+- A draw swaps three more things than V134's: each page's own `let` memory (`TUT_BIZ_VARS`), functions (`tutBizStubs`) and `localStorage.getItem`. All put back in `_tutDraw`'s `finally`.
+- ⚠ A business page that gains a new top-level `let` it draws from needs a line in `TUT_BIZ_VARS`; one that asks a new function about the account needs a stand-in, or the real business shows in the practice (158b, 158c).
+- ⚠ The cloud's stand-in must never answer (`_tutNever`): what followed would run with the real state back.
+- ⚠ `_tutBizCatch` builds a page's sheet by its real function (`assignEdit`, `certsTap`, `retestsMarkOpen`, `_combineStart`, `assignLook`). Renaming a sheet's ids or those functions: look at `TUT_BIZ_SHEETS`.
+- ⚠ A business page's heading or button ids are step targets: grep tourbiz.js before renaming one.
+- `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
+- "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.

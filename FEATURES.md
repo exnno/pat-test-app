@@ -8,6 +8,13 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Tutorials for the business pages (V210)
+Round R114 (24 Dec, Peter: 4A 5A 6A). Seven more, on the real pages with a made-up business (Practice PAT Services). Nothing is sent, marked, given out or numbered.
+- **Running your business:** Today and the menu · Planned Jobs (plan one, give it to two engineers) · Retests (who to ring, Booked, Plan this) · Certificates (find one, make it again, combine two jobs) · People & History · Rules & shared lists.
+- **Testing for a business:** Jobs for you & testers.
+- **Offered:** an Owner or Team leader all seven; the Office all but the last; an Engineer the last alone; a sole trader Today, Retests and Certificates, in a sole trader's words. In Settings → Help → Tutorials, and by Show me how at the top of each page. It never pops up.
+- **Layout:** the device's own: the phone's row of buttons, the side menu, the bar and More, panels beside the list. The practice plays the part the person has in the business they run.
+
 ## Tutorials, smooth and in the layout you use (V209)
 Round R114 (24 Dec, Peter — 1A 2A 3A 4A 5A 6A, "We really need to make sure these look good and professional"). The nine tutorials there already; the new ones are V210.
 - **Movement (V209.1):** nothing flies. The card's words change where it is; when it must go to the other end it fades in there. The lit hole closes at one control as it opens at the next. Off-screen controls: the page glides, all dim, then the hole opens. A soft breathing line means tap here; the box alone means look here. The card keeps clear of an iPhone's clock and home bar. The sample certificate has one fixed frame, its page as wide as the sheet. Reduce Motion: no fades.

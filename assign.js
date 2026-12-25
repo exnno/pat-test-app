@@ -436,7 +436,7 @@ function renderPlannedJobs() {
       <button class="icon-btn" data-action="assign-back" aria-label="Back">${icon('chevron-left')}</button>
       <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Planned Jobs</div>
       <span style="width:40px"></span>
-    </header>
+    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
     ${list.length > 1 ? `
       <label class="cloud-scope" for="assign-scope">
         <span class="cloud-scope-label">Business</span>

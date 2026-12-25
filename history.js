@@ -246,7 +246,7 @@ function renderHistory() {
   const main = `${picks}${note}${body}${more}<p class="muted pp-note hy-foot">Kept for 7 years. Nobody can change it. Testing a job isn’t listed, only what changes once it’s been locked.</p>`;
   const sub = `<p class="muted office-more-sub" id="history-sub">${escapeHTML(businessLabel(b))}. Who changed what.</p>`;
   if (wide) return `<div class="screen screen-wide" id="history-page">${officeHeadHTML('History', sub, again)}${officeSplitHTML(main)}</div>`;
-  return `<div class="screen" id="history-page"><header class="td-head">${lv === '' ? `<button class="icon-btn" id="history-back" data-action="history-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}<div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">History</h1>${sub}</div>${again}</header>${officeChooserBarHTML()}${main}</div>`;
+  return `<div class="screen" id="history-page"><header class="td-head">${lv === '' ? `<button class="icon-btn" id="history-back" data-action="history-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}<div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">History</h1>${sub}</div>${again}</header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}${officeChooserBarHTML()}${main}</div>`;
 }
 // An answer landed: this page only, and the focus kept (nothing on it is typed in).
 function historyPaint() {

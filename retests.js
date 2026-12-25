@@ -480,7 +480,7 @@ function renderRetests() {
       <button class="icon-btn" data-action="retests-back" aria-label="Back">${icon('chevron-left')}</button>
       <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Retests</div>
       <button class="icon-btn" data-action="retests-refresh" aria-label="Read again">${icon('refresh-cw')}</button>
-    </header>`}
+    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}`}
     ${picker}
     <div class="ret-wrap${site ? ' has-site' : ''}">
       <div class="ret-main">

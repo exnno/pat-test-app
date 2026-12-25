@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V209: rolled forward — V209 on top, V206 dropped. -->
+      <!-- v8: rolling 3-version changelog. V210: rolled forward — V210 on top, V207 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V210</strong> &middot; December 2026</p>
+        <p class="muted">Seven new tutorials for businesses: Today, Planned Jobs, Retests, Certificates, People &amp; History, Rules &amp; shared lists, and Jobs for you &amp; testers. Each one uses the real pages with a made-up business, so nothing you do is sent and nobody is given a job. You&rsquo;re offered the ones for pages you have, in Settings &rarr; Help &rarr; Tutorials, or tap Show me how at the top of the page itself.</p>
 
         <p><strong>V209</strong> &middot; December 2026</p>
         <p class="muted">The tutorials are smoother and easier to follow. The card stays put and only its words change, nothing flies about or blinks, and a soft ring shows where to tap. On a tablet or a computer you practise on the layout you really use, with the menu if you run a business. Back takes you to the step before and undoes what it did. You&rsquo;re only offered tutorials for pages you have, and their words are brought up to date.</p>
 
         <p><strong>V208</strong> &middot; December 2026</p>
         <p class="muted">Your lifetime total, at the foot of Settings, now follows your account. Signed in, it is everything you&rsquo;ve tested on any phone, tablet or computer, for any business, and it reads the same on all of them. Deleting a job doesn&rsquo;t take its items off, putting one back doesn&rsquo;t count them twice, and items brought in from a file aren&rsquo;t counted as tested by you.</p>
-
-        <p><strong>V207</strong> &middot; December 2026</p>
-        <p class="muted">The rest of what the full test found. Jobs: search finds certificate numbers, a locked job&rsquo;s notes can be read, a job waiting for your decision says so on the list, and a new job can start at a number like A9. Retests: Not now hides a site until its date, a change to how often shows at once, and an empty page says what&rsquo;s next. Certificates: the next number shows as you type, a template keeps what you&rsquo;ve just typed, and in Classic every later page says whose it is. Today shows each person testing in one place. Reset says what never reached the cloud, and a backup from a newer PATGo is refused. Plus clearer words, better fitting tables and bigger places to tap.</p>
 
       </div>
 
@@ -236,6 +236,7 @@ function renderSettingsTutorials() {
   }).join('');
   const rows = rowsFor(all.filter((d) => d.settings));
   const cloudRows = rowsFor(all.filter((d) => d.group === 'cloud'));
+  const bizRows = rowsFor(all.filter((d) => d.group === 'biz')), forBizRows = rowsFor(all.filter((d) => d.group === 'forbiz'));   // V210 (tourbiz.js)
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Tutorials')}
@@ -257,6 +258,18 @@ function renderSettingsTutorials() {
         <p class="muted">Getting around your Jobs list, finding jobs kept in the cloud, and how your phones keep in step — on a pretend account, so you can try them before you sign in. Nothing is sent and your own jobs aren’t touched.</p>
       </div>
       <div class="settings-list" id="tutorials-cloud-list">${cloudRows}</div>` : ''}
+      ${forBizRows ? `
+      <div class="settings-section">
+        <h2 class="h2">Testing for a business</h2>
+        <p class="muted">Jobs the office gives you, and the business&rsquo;s testers. It&rsquo;s a made-up business, so nothing is started or taken.</p>
+      </div>
+      <div class="settings-list" id="tutorials-forbiz-list">${forBizRows}</div>` : ''}
+      ${bizRows ? `
+      <div class="settings-section">
+        <h2 class="h2">Running your business</h2>
+        <p class="muted">The office pages, on a made-up business. About a minute or two each. Nothing is sent, and your own jobs, people and customers aren&rsquo;t touched.</p>
+      </div>
+      <div class="settings-list" id="tutorials-biz-list">${bizRows}</div>` : ''}
     </div>
   `;
 }

@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V209';",   // V209: re-aimed.
+    from: "const APP_VERSION = 'V210';",   // V210: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V207</strong> &middot; December 2026</p>',   // V209: re-aimed.
+    from: '        <p><strong>V208</strong> &middot; December 2026</p>',   // V210: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Smoother tutorials.</strong>",   // V209: re-aimed.
+    from: "<li><strong>Seven new tutorials.</strong>",   // V210: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (150h)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V209';",   // V209: re-aimed.
+    from: "const WELCOME_VERSION = 'V210';",   // V210: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (150h)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "at the foot of Settings, now follows your account",   // V208: re-aimed.
+    from: "Seven new tutorials for businesses",   // V210: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (154i)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Reset says what never reached the cloud, and a backup from a newer PATGo is refused.",   // V209: re-aimed.
+    from: "at the foot of Settings, now follows your account",   // V210: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (135f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8822,7 +8822,7 @@ const MUTATIONS = [
   {
     name: "M1245 (V134) a practice draw that throws leaves the practice in place",
     file: "tour.js",
-    from: "  } finally {\n    _tut.framing = false;\n    // Put back even when the render throws (72c)",   // V209: re-aimed.
+    from: "  } finally {\n    _tut.framing = false;\n    if (unswap) { try { unswap(); } catch (e) { console.error('The practice’s pages weren’t all put back.', e); } }\n    // Put back even when the render throws (72c)",   // V210: re-aimed.
     to:   "  } catch (e) { throw e; }\n  {\n    _tut.framing = false;\n    // Put back even when the render throws (72c)",
     why:  "a half-drawn screen must never leave the practice's data standing in for real work (72c)",
   },
@@ -8919,7 +8919,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Not now hides a site until its date",   // V208: re-aimed.
+    from: "The tutorials are smoother and easier to follow.",   // V210: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (153i)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v209-1';",   // V209.1: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v210';",   // V210: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -9195,8 +9195,8 @@ const MUTATIONS = [
   {
     name: "M1297 (V136) a cloud tutorial starts as a signed-out Settings practice",
     file: "tour.js",
-    from: "const st = (def && def.cloud) ? _tutCloudState(def)   // V136",
-    to:   "const st = false ? _tutCloudState(def)   // V136",
+    from: "made ? made.st : (def && def.cloud) ? _tutCloudState(def)   // V136",   // V210: re-aimed.
+    to:   "made ? made.st : false ? _tutCloudState(def)   // V136",
     why:  "3A 4A: the pretend signed-in phone with its sample jobs (75b 75d)",
   },
   {
@@ -9293,7 +9293,7 @@ const MUTATIONS = [
   {
     name: "M1311 (V136) the open asset history sheet slides in again every step",
     file: "tour.js",
-    from: "(_tut.st.assetHistorySheetOpen ? 'history' : (cert ? 'cert' : ''))",   // V209: re-aimed.
+    from: "(_tut.st.assetHistorySheetOpen ? 'history' : (_tut.biz && _tut.biz.sheet) || (cert ? 'cert' : ''))",   // V210: re-aimed.
     to:   "(cert ? 'cert' : '')",
     why:  "an open sheet must not slide up again under the box (75d)",
   },
@@ -9371,7 +9371,7 @@ const MUTATIONS = [
   {
     name: "M1322 (V137) any tutorial with a page answers for every page",
     file: "tour.js",
-    from: "return TUTORIALS.find((d) => d.page && d.page === view) || null;",
+    from: "return TUTORIALS.find((d) => (d.page && d.page === view) || (d.also && d.also[view])) || null;",   // V210: re-aimed.
     to:   "return TUTORIALS.find((d) => d.page) || null;",
     why:  "each page opens its own tutorial (76a)",
   },
@@ -9434,7 +9434,7 @@ const MUTATIONS = [
   {
     name: "M1331 (V137) a stale Show me how opens from any page",
     file: "tour.js",
-    from: "if (!d || !id || d.page !== state.view || state.tourOpen) return;",
+    from: "if (!d || !id || tutorialForPage(state.view) !== d || state.tourOpen) return;",   // V210: re-aimed.
     to:   "if (!d) return;",
     why:  "only from the page it covers (76b)",
   },
@@ -30118,6 +30118,203 @@ const MUTATIONS = [
     from: "Math.max(200, Math.round(vh - top)) + 'px'",
     to:   "'64vh'",
     why:  "V209.1 (157d)",
+  },
+  // ---- V210 (R114 4A 5A 6A): the business tutorials. Group 158 + M4295–M4323 (M4314 retired). ----
+  {
+    name: "M4295 (V210) a stranger to the business is offered its tutorials",
+    file: "tourbiz.js",
+    from: "  if (!w.run) return false;\n",
+    to:   "",
+    why:  "V210 (158a)",
+  },
+  {
+    name: "M4296 (V210) a sole trader is offered the team's",
+    file: "tourbiz.js",
+    from: "return d.team ? w.team : true;",
+    to:   "return true;",
+    why:  "V210 (158a)",
+  },
+  {
+    name: "M4297 (V210) the Office is offered Jobs for you",
+    file: "tourbiz.js",
+    from: "businessList().some(x => x.role !== 'office' &&",
+    to:   "businessList().some(x => true &&",
+    why:  "V210 (158a)",
+  },
+  {
+    name: "M4298 (V210) who they are is asked again inside a tutorial",
+    file: "tourbiz.js",
+    from: "if (first || !_tutBizAsked) _tutBizAsked",
+    to:   "_tutBizAsked",
+    why:  "V210 (158a)",
+  },
+  {
+    name: "M4299 (V210) their heading isn't on the Tutorials page",
+    file: "render-help.js",
+    from: "${bizRows ? `",
+    to:   "${false ? `",
+    why:  "V210 (158a)",
+  },
+  {
+    name: "M4300 (V210) a page's real memory isn't put back",
+    file: "tourbiz.js",
+    from: "      TUT_BIZ_VARS[k][1](was[k]);\n",
+    to:   "",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4301 (V210) storage stays unreadable",
+    file: "tourbiz.js",
+    from: "    if (holder) holder.getItem = get;\n",
+    to:   "",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4302 (V210) what this device keeps can show in the practice",
+    file: "tourbiz.js",
+    from: "  if (holder) holder.getItem = () => null;\n",
+    to:   "",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4303 (V210) the practice asks the cloud",
+    file: "tourbiz.js",
+    from: "    _bizClient: _tutNever, cloudClient: _tutNever,",
+    to:   "    cloudClient: _tutNever,",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4304 (V210) a page of the practice redraws the app",
+    file: "tourbiz.js",
+    from: "    render: nothing, setView: nothing,",
+    to:   "    setView: nothing,",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4305 (V210) the pages' memory isn't put back when one throws",
+    file: "tour.js",
+    from: "    if (unswap) { try { unswap(); }",
+    to:   "    if (unswap && out) { try { unswap(); }",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4306 (V210) a sheet's catcher is left in place",
+    file: "tourbiz.js",
+    from: "    globalThis._openSheet = make;\n    if (had.get)",
+    to:   "    if (had.get)",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4307 (V210) a sheet that can't be drawn takes the page with it",
+    file: "tourbiz.js",
+    from: "non-fatal).', e); return null; }\n  finally {\n    globalThis._openSheet",
+    to:   "non-fatal).', e); throw e; }\n  finally {\n    globalThis._openSheet",
+    why:  "V210 (158b)",
+  },
+  {
+    name: "M4308 (V210) the real business shows in the practice",
+    file: "tourbiz.js",
+    from: "businessLoad: () => ({ u: TUT_ME, at: Date.now(), list: b.list }), businessList: () => b.list,",
+    to:   "",
+    why:  "V210 (158c)",
+  },
+  {
+    name: "M4309 (V210) a sole trader's steps talk of a team",
+    file: "tour.js",
+    from: "steps = steps.filter((s) => !s.has || s.has());",
+    to:   "steps = steps.filter(() => true);",
+    why:  "V210 (158c)",
+  },
+  {
+    name: "M4310 (V210) turning a tablet round renumbers the steps",
+    file: "tour.js",
+    from: "  if (_tut.biz) _tut.steps = _tutSteps();\n",
+    to:   "",
+    why:  "V210 (158c)",
+  },
+  {
+    name: "M4311 (V210) no menu round a business page",
+    file: "tourbiz.js",
+    from: "  if (_officeOn()) html = officeShellHTML",
+    to:   "  if (false) html = officeShellHTML",
+    why:  "V210 (158c)",
+  },
+  {
+    name: "M4312 (V210) the way in under More starts on Jobs",
+    file: "tourbiz.js",
+    from: "  else if (way && _tutBizUnderMore(way.at)) _tut.st.view = 'officeMore';\n",
+    to:   "",
+    why:  "V210 (158c)",
+  },
+  {
+    name: "M4313 (V210) Back forgets the business",
+    file: "tour.js",
+    from: "  _tut.biz = m.biz;\n",
+    to:   "",
+    why:  "V210 (158d)",
+  },
+  {
+    name: "M4315 (V210) ticks are lost as the next box is filled",
+    file: "tourbiz.js",
+    from: "Object.assign({}, _tut.biz.sheetArg, more)",
+    to:   "Object.assign({}, more)",
+    why:  "V210 (158d)",
+  },
+  {
+    name: "M4316 (V210) the mark isn't put on the site",
+    file: "tourbiz.js",
+    from: "  x.data.marks[TUT_RET_SITE] = m;\n",
+    to:   "",
+    why:  "V210 (158d)",
+  },
+  {
+    name: "M4317 (V210) the tester isn't taken",
+    file: "tourbiz.js",
+    from: "r.id === _tutBizId(32) ? Object.assign({}, r, { h: TUT_ME",
+    to:   "r.id === _tutBizId(32) ? Object.assign({}, r, { h: ''",
+    why:  "V210 (158d)",
+  },
+  {
+    name: "M4318 (V210) made-up work from yesterday, just after midnight",
+    file: "tourbiz.js",
+    from: "Math.max(day0.getTime() + 1000, now - min * 60000)",
+    to:   "now - 25 * 3600000 - min",
+    why:  "V210 (158d)",
+  },
+  {
+    name: "M4319 (V210) History's link opens at People",
+    file: "tour.js",
+    from: "tutBizArrive(d, want.also && want.also[from])",
+    to:   "tutBizArrive(d)",
+    why:  "V210 (158e)",
+  },
+  {
+    name: "M4320 (V210) an Engineer is offered the Owner's from the page",
+    file: "tour.js",
+    from: "  if (!d || (d.biz && !tutorialMay(d))) return '';",
+    to:   "  if (!d) return '';",
+    why:  "V210 (158e)",
+  },
+  {
+    name: "M4321 (V210) the certificate settings page has the link twice",
+    file: "tourbiz.js",
+    from: "return d && d.biz ? tutShowMeHowHTML",
+    to:   "return d ? tutShowMeHowHTML",
+    why:  "V210 (158e)",
+  },
+  {
+    name: "M4322 (V210) a rolled sheet leaves its control under the card",
+    file: "tour.js",
+    from: "at = clear(mid) ? mid : (best[0] + best[1]) / 2;",
+    to:   "at = mid;",
+    why:  "V210 (158f)",
+  },
+  {
+    name: "M4323 (V210) the new script isn't kept for no signal",
+    file: "sw.js",
+    from: "  './tourbiz.js',        // V210\n",
+    to:   "",
+    why:  "V210 (158g 52h)",
   },
 ];
 

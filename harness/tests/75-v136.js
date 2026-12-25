@@ -207,7 +207,7 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 75d */
   await t.group('75d — the steps, the results, Next tutorial (5A, 6A, 7A, 8A)', () => {
     const app = populated();
-    t.deepEq(app.run('TUTORIALS.map(d => d.id)'), ['practice', 'engineer', 'branding', 'content', 'items', 'backup'].concat(IDS),
+    t.deepEq(app.run('TUTORIALS.filter(d => !d.biz).map(d => d.id)'), ['practice', 'engineer', 'branding', 'content', 'items', 'backup'].concat(IDS),
       'the practice job, the five Settings ones, then the three');
     for (const id of IDS) {
       app.fn('openTutorial')(id, 'settingsTutorials');

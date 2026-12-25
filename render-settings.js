@@ -449,7 +449,7 @@ function renderSettingsSubHeader(title) {
       <button class="icon-btn" id="back-to-settings-btn" data-action="back-to-settings" aria-label="Back">${icon('chevron-left')}</button>
       <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(title)}</div>
       <span style="width:40px"></span>
-    </header>
+    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
   `;
 }
 

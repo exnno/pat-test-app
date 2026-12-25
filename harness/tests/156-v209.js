@@ -7,7 +7,6 @@
      156e  only the tutorials for what a person has.
      156f  the words and the example jobs.
      156g  painting in place (read, not run: the stand-in page doesn't build #app's markup).
-     156h  release V209.
    ⚠ CANNOT PROVE: that nothing blinks, jumps or covers. Real Chrome did: every step at 320 to 1440, frame by frame. */
 'use strict';
 const fs = require('fs');
@@ -114,12 +113,5 @@ module.exports = async function run() {
     t.eq((tour.match(/window\.scroll(To|By)\(/g) || []).length, 4, 'every move of the page is one of ours, and known to be');
     const css = read('styles.css'), calm = css.split('.tut-ring-do::after { animation: none; }'); t.eq(calm.length, 2, 'Reduce Motion: the ring doesn’t breathe');
   });
-
-  await t.group('156h — release V209', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V209V209', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v209-1';", 'cache key pat-v209-1 (the hotfix)');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Smoother tutorials.</strong>', '…this one');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V209', 'V208', 'V207']), 'About: three versions'); t.includes(help, 'The tutorials are smoother and easier to follow.', 'V209’s line');
-    t.includes(help, 'Reset says what never reached the cloud', 'V207’s line as it was');
-  });
+  // V209’s release checks → 158g (V210).
 };
