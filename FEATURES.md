@@ -12,7 +12,7 @@ Every capability and release entry, one `##` section each.
 
 - Signed in, on a phone: Testing and Business (All Jobs for somebody who is only an Engineer) are the title. Signed out: Jobs.
 - A small cloud by the settings button (at the foot of the menu on a computer): a tick = everything on this device is in the cloud; an arrow = still to send; a line through it = no signal; an exclamation mark = something needs you. Never on the testing screen.
-- A card in the middle of the screen, for about 2½ seconds, when the signal goes, when it comes back, when everything has gone after that, and when something new needs you. It says when this device last synced ("now" under a minute). One a minute at most for the signal; never over a form, a sheet, typing or the testing screen.
+- A card in the middle of the screen, for 4 seconds, when the signal goes (or PATGo opens with none), when it comes back, when everything has gone after that, and when something new needs you. It says when this device last synced ("now" under a minute). "No signal" at most every 20 seconds; never over a form, a sheet, typing or the testing screen: it waits and shows after, if it is still true (V211.1). A tap on the cloud opens the same dark card with what is waiting and the buttons.
 - A tap on the cloud: how it stands, which jobs are still to go, when it last synced, Send now, Sync settings.
 - The shield on each job and the TEST line across the top are gone; About still says TEST on the test site.
 - Certificates has "Make one from a job on this device" for whoever no longer has the certificates button at the top.

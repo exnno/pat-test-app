@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v211';",   // V211: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v211-1';",   // V211.1: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (160h)",
   },
@@ -30544,24 +30544,24 @@ const MUTATIONS = [
     why:  "V211 (160d)",
   },
   {
-    name: "M4357 (V211) opening with no signal shows a card",
+    name: "M4357 (V211; turned round V211.1) opening with no signal says nothing",
     file: "cloudmark.js",
-    from: "  if (!was.kind || was.kind === 'look') return;",
-    to:   "  if (was.kind === 'look') return;",
+    from: "if (!_cmToldOff) _cmToldOff = _cloudNoteSignal(",   // V211.1: re-aimed.
+    to:   "if (was.kind && !_cmToldOff) _cmToldOff = _cloudNoteSignal(",
     why:  "V211 (160d)",
   },
   {
     name: "M4358 (V211) every sync says All safe",
     file: "cloudmark.js",
-    from: "if (s.kind === 'ok' && _cmOwed) {",
-    to:   "if (s.kind === 'ok' && was.kind !== 'ok') {",
+    from: "if (s.kind === 'ok' && _cmOwed && cloudNoteShow(",   // V211.1: re-aimed.
+    to:   "if (s.kind === 'ok' && cloudNoteShow(",
     why:  "V211 (160d)",
   },
   {
     name: "M4359 (V211) All safe is never said",
     file: "cloudmark.js",
-    from: "_cmOwed = _cloudNoteSignal('send',",
-    to:   "_cloudNoteSignal('send',",
+    from: "_cmToldOff = false; _cmOwed = sending; }",   // V211.1: re-aimed.
+    to:   "_cmToldOff = false; }",
     why:  "V211 (160d)",
   },
   {
@@ -30574,8 +30574,8 @@ const MUTATIONS = [
   {
     name: "M4361 (V211) the same need is said again and again",
     file: "cloudmark.js",
-    from: "  if (s.kind === 'ask' && was.kind !== 'ask') {",
-    to:   "  if (s.kind === 'ask') {",
+    from: "was.kind !== 'look' && was.kind !== 'ask') _cmAskDue",   // V211.1: re-aimed.
+    to:   "was.kind !== 'look') _cmAskDue",
     why:  "V211 (160d)",
   },
   {
@@ -30616,8 +30616,8 @@ const MUTATIONS = [
   {
     name: "M4367 (V211) a card in the background",
     file: "cloudmark.js",
-    from: "document.visibilityState === 'hidden' || (typeof windowGone",
-    to:   "(typeof windowGone",
+    from: "document.visibilityState === 'hidden' || _cmAway",   // V211.1: re-aimed.
+    to:   "_cmAway",
     why:  "V211 (160d)",
   },
   {
@@ -30766,6 +30766,62 @@ const MUTATIONS = [
     from: "  './cloudmark.js',      // V211\n",
     to:   "",
     why:  "V211 (160h)",
+  },
+  {
+    name: "M4389 (V211.1) the cloud's pop-up comes up from the bottom again",
+    file: "styles.css",
+    from: "#cloud-sheet { top: 0; bottom: 0; left: 0; right: 0; margin: auto;",
+    to:   "#cloud-sheet {",
+    why:  "V211.1 (160f)",
+  },
+  {
+    name: "M4390 (V211.1) …and isn't the card's twin",
+    file: "styles.css",
+    from: "border-radius: 24px; background: #111827; color: #fff; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32); animation",
+    to:   "border-radius: 24px; animation",
+    why:  "V211.1 (160f)",
+  },
+  {
+    name: "M4391 (V211.1) a card nobody could see is lost",
+    file: "cloudmark.js",
+    from: "if (!_cmToldOff) _cmToldOff = _cloudNoteSignal('off', 'No signal', 'Carry on. Work is saved on this device.');",
+    to:   "if (!_cmToldOff) { _cloudNoteSignal('off', 'No signal', 'Carry on. Work is saved on this device.'); _cmToldOff = true; }",
+    why:  "V211.1 (160d)",
+  },
+  {
+    name: "M4392 (V211.1) back online is lost the same way",
+    file: "cloudmark.js",
+    from: "if (cloudNoteShow(s.kind, 'Back online', words)) {",
+    to:   "cloudNoteShow(s.kind, 'Back online', words); {",
+    why:  "V211.1 (160d)",
+  },
+  {
+    name: "M4393 (V211.1) what needs them is lost the same way",
+    file: "cloudmark.js",
+    from: "    if (_cmAskDue && cloudNoteShow('ask', 'Something needs you', 'Tap the cloud to see what.')) _cmAskDue = false;",
+    to:   "    if (_cmAskDue) { cloudNoteShow('ask', 'Something needs you', 'Tap the cloud to see what.'); _cmAskDue = false; }",
+    why:  "V211.1 (160d)",
+  },
+  {
+    name: "M4394 (V211.1) a card behind Control Centre",
+    file: "cloudmark.js",
+    from: " || _cmAway || (typeof windowGone",
+    to:   " || (typeof windowGone",
+    why:  "V211.1 (160d)",
+  },
+  {
+    name: "M4395 (V211.1) an owed card is never tried again",
+    file: "cloudmark.js",
+    from: "  _cloudMarkSay(_cmark, _cmark);\n",
+    to:   "",
+    why:  "V211.1 (160d)",
+  },
+  {
+    name: "M4396 (V211.1) a quiet change of signal isn't noticed",
+    file: "cloudmark.js",
+    from: "  if (off !== _cmWasOff) { _cmWasOff = off; cloudMarkSoon(); return; }\n",
+    to:   "",
+    why:  "V211.1 (160d)",
   },
 ];
 

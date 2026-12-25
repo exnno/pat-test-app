@@ -87,17 +87,25 @@ module.exports = async function run() {
 
   await t.group('160d — V211: the card speaks only when something changed', () => {
     const app = as('owner'), said = hearing(app); app.run("_cmark = { kind: '', n: 0 }");
-    t.eq(go(app, 'off'), 'off', 'opened with no signal'); t.deepEq(said(), [], '…the cloud shows it, no card'); app.run("_cmark = { kind: 'ok', n: 0 }");
+    t.eq(go(app, 'off'), 'off', 'opened with no signal'); t.deepEq(said().map(x => x[1]), ['No signal'], '…says so (V211.1)'); const fresh = () => app.run("_cmark = { kind: 'ok', n: 0 }; _cmToldOff = _cmOwed = _cmAskDue = false; _cmNoteAt = 0"); fresh();
     go(app, 'send'); go(app, 'ok'); t.deepEq(said(), [], 'logging and its sync: nothing');
     go(app, 'off'); t.deepEq(said(), [['off', 'No signal', 'Carry on. Work is saved on this device.']], 'the signal goes');
     app.run('_cmNoteAt = 0'); go(app, 'send'); t.deepEq(said(), [['send', 'Back online', 'Sending 2 jobs to the cloud.']], 'it comes back'); go(app, 'ok'); t.deepEq(said(), [['ok', 'All safe', 'Everything is in the cloud.']], '…and when it has all gone'); go(app, 'send'); go(app, 'ok'); t.deepEq(said(), [], '…once');
     app.run('_cmNoteAt = 0'); go(app, 'off'); said(); app.run('_cmNoteAt = 0'); go(app, 'ok'); t.deepEq(said(), [['ok', 'Back online', 'Everything is safe in the cloud.']], 'back with nothing to send: one card');
-    go(app, 'off'); go(app, 'send'); go(app, 'ok'); t.deepEq(said(), [], 'signal that comes and goes: one card a minute at most'); go(app, 'ask'); t.deepEq(said(), [['ask', 'Something needs you', 'Tap the cloud to see what.']], 'something new that needs them'); go(app, 'ask'); t.deepEq(said(), [], '…not again');
+    app.run('_cmNoteAt = Date.now()'); go(app, 'off'); go(app, 'send'); go(app, 'ok'); t.deepEq(said(), [], 'signal that comes and goes: not card after card'); go(app, 'ask'); t.deepEq(said(), [['ask', 'Something needs you', 'Tap the cloud to see what.']], 'something new that needs them'); go(app, 'ask'); t.deepEq(said(), [], '…not again');
     app.run('_cmark = { kind: "ok", n: 0 }; _cmOffAt = 0; window.__held = []; window.__off = true; cloudMarkCheck()'); t.eq(app.run('_cmark.kind'), 'ok', 'a blink of the signal is waited out'); app.run('window.__off = false; cloudMarkCheck()'); t.eq(app.run('_cmOffAt'), 0, '…and forgotten');
+    // V211.1 (Peter: "i cant actually recreate the middle popup even"): a card with nowhere to show is owed, not lost.
+    const o = as('owner'), heard = hearing(o); const tick = () => { o.run('cloudMarkTick()'); return heard().map(x => x[1]); };
+    o.run("window.__may = false; const _say = cloudNoteShow; cloudNoteShow = (k, a, b) => window.__may && _say(k, a, b); document.visibilityState = 'visible'; _cmark = { kind: 'ok', n: 0 }; window.__off = false; _syncOffline = () => window.__off");
+    go(o, 'off'); o.run('_cmWasOff = _syncOffline()'); t.deepEq(tick(), [], 'Control Centre over it: nothing yet'); o.run('window.__may = true'); t.deepEq(tick(), ['No signal'], '…then it shows'); t.deepEq(tick(), [], '…once');
+    o.run('window.__may = false'); go(o, 'send'); o.run('_cmWasOff = _syncOffline(); window.__may = true'); t.deepEq(tick(), ['Back online'], 'back online waits too, and never for the gap'); o.run('window.__may = false'); go(o, 'ok'); o.run('window.__may = true'); t.deepEq(tick(), ['All safe'], '…and so does All safe'); t.deepEq(tick(), [], '…once');
+    o.run('window.__may = false'); go(o, 'ask'); o.run('window.__may = true'); t.deepEq(tick(), ['Something needs you'], 'and what needs them'); t.deepEq(tick(), [], '…once');
+    o.run("_cmNoteAt = 0; window.__may = false"); go(o, 'off'); go(o, 'ok'); o.run('window.__may = true; _cmWasOff = _syncOffline()'); t.deepEq(tick(), [], 'gone and back before it could be said: neither');
+    o.run('window.__soon = 0; cloudMarkSoon = () => { window.__soon++; }; _cmWasOff = !_syncOffline()'); tick(); t.eq(o.run('window.__soon'), 1, 'a change the phone didn’t announce is noticed'); tick(); t.eq(o.run('window.__soon'), 1, '…once');
     // Where it may be.
     const b = as('owner'); const may = () => b.run('cloudNoteMay()');
     b.run("window.__el = { 'cloud-mark': {} }; window.__sheet = null; window.__act = null; document.getElementById = (id) => window.__el[id] || null; document.querySelector = () => window.__sheet; Object.defineProperty(document, 'activeElement', { configurable: true, get: () => window.__act }); document.visibilityState = 'visible'");
-    t.eq(may(), true, 'the Jobs screen'); b.run("state.view = 'entry'"); t.eq(may(), false, 'never the testing screen (3A)'); b.run("state.view = 'sessions'; state.newForm.show = true"); t.eq(may(), false, 'nor over New job'); b.run("state.newForm.show = false; window.__act = { tagName: 'INPUT' }"); t.eq(may(), false, 'nor somebody typing');
+    t.eq(may(), true, 'the Jobs screen'); b.run('_cmAway = true'); t.eq(may(), false, 'nor with Control Centre over it (V211.1)'); b.run('_cmAway = false'); b.run("state.view = 'entry'"); t.eq(may(), false, 'never the testing screen (3A)'); b.run("state.view = 'sessions'; state.newForm.show = true"); t.eq(may(), false, 'nor over New job'); b.run("state.newForm.show = false; window.__act = { tagName: 'INPUT' }"); t.eq(may(), false, 'nor somebody typing');
     b.run('window.__act = null; window.__sheet = {}'); t.eq(may(), false, 'nor an open sheet'); b.run('window.__sheet = null; window.__el = {}'); t.eq(may(), false, 'nor a page without the cloud'); b.run("window.__el = { 'cloud-mark': {} }; document.visibilityState = 'hidden'"); t.eq(may(), false, 'nor in the background');
     t.includes(read('styles.css'), 'text-align: center;\n  display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32); pointer-events: none;', 'a tap goes through it');
   });
@@ -119,6 +127,8 @@ module.exports = async function run() {
     kind(app, 'send'); app.run('state.sync.busy = true'); h = app.run('cloudSheetHTML()'); t.ok(/id="cloud-sheet-go" disabled>Syncing…/.test(h), 'while it goes'); app.run('state.sync.busy = false');
     app.run("window.__btn = {}; const _g = document.getElementById.bind(document); document.getElementById = (id) => /^cloud-sheet-/.test(id) ? { addEventListener: (e, f) => { window.__btn[id] = f; } } : _g(id); document.body.contains = () => true; window.__view = ''; setView = (v) => { window.__view = v; }; cloudMarkOpen()");
     app.run("window.__btn['cloud-sheet-go']()"); t.eq(app.run('JSON.stringify(window.__push)'), '[{"manual":true,"pull":true}]', 'Send now reads and sends'); app.run("window.__btn['cloud-sheet-page']()"); t.eq(app.run('window.__view'), 'cloudSync', 'Sync settings goes there'); t.eq(app.run('_cmSheet'), null, '…and the sheet is let go');
+    const css = read('styles.css'), rule = css.slice(css.indexOf('\n#cloud-sheet {'), css.indexOf('}', css.indexOf('\n#cloud-sheet {')));   // V211.1
+    t.includes(rule, 'top: 0; bottom: 0; left: 0; right: 0; margin: auto;', 'in the middle, as the card is (Peter)'); t.includes(rule, 'background: #111827; color: #fff;', '…and the same dark card'); t.ok(/\.cloud-note \{ position: fixed; left: 50%; top: 50%;[^}]*background: #111827; color: #fff;/.test(css), '…as this one');
     t.includes(read('dispatch.js'), "'cloud-mark':         () =>", 'a tap on the cloud opens it');
   });
 
@@ -131,7 +141,7 @@ module.exports = async function run() {
   });
 
   await t.group('160h — release V211', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V211V211', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v211';", 'cache key pat-v211'); t.includes(read('sw.js'), "'./cloudmark.js',", 'the new script is kept for no signal');
+    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V211V211', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v211-1';", 'cache key pat-v211-1'); t.includes(read('sw.js'), "'./cloudmark.js',", 'the new script is kept for no signal');
     const index = read('index.html'); t.ok(index.indexOf('src="cloudmark.js"') > index.indexOf('src="sync.js"') && index.indexOf('src="cloudmark.js"') < index.indexOf('src="dispatch.js"'), '…and loads after sync.js');
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
     t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>A clearer top to your jobs.</strong>', '…this one');

@@ -2923,7 +2923,7 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
 
 ## V211 — the top of the Jobs screen, and the cloud (R115). One script (cloudmark.js); no SQL, no storage key
-cloudmark.js (after tested.js; optional) — which cloud (`cloudMarkState`: look / ok / send / off / ask), drawing it (`cloudMarkHTML`), the card in the middle (`_cloudMarkSay`, `cloudNoteShow`, `cloudNoteMay`), "Last synced" (`cloudMarkLastWords`), the sheet (`cloudMarkOpen`, `cloudSheetHTML`).
+cloudmark.js (after tested.js; optional) — which cloud (`cloudMarkState`: look / ok / send / off / ask), drawing it (`cloudMarkHTML`), the card in the middle (`_cloudMarkSay`, `cloudNoteShow`, `cloudNoteMay`), "Last synced" (`cloudMarkLastWords`), the pop-up a tap opens (`cloudMarkOpen`, `cloudSheetHTML`; V211.1: `#cloud-sheet` in styles.css makes it the card's twin, dark in both themes: no theme colours inside it).
 - Coupling: sync.js `syncOwnerPending(uid, quick)` (what is left; `quick` reuses fingerprints, NEVER for a takeover), `state.sync.netFails` / `authFail` (set by syncPush's own ending, from the words it chose), `cloudMarkSoon` called there and at the end of render(). boot.js `cloudMarkBoot`.
 - ⚠ A page being drawn never works the state out: `cloudMarkHTML` draws the last answer, `cloudMarkSoon` asks after. ⚠ `#cloud-mark` is once a page: the menu's foot at 'full' (office.js), the header otherwise. ⚠ A card only on a page with `#cloud-mark`, never the testing screen.
 - ⚠ A new reason only a person can settle: a line in `cloudMarkAsks`, or the cloud shows a tick over it.

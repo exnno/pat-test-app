@@ -22,8 +22,9 @@
 // ⚠ Never on the testing screen (R115 3A), and never a card over a form, a sheet or the keyboard.
 
 const CLOUD_MARK_DELAY_MS = 120;        // after a draw or a sync, before it is worked out again
-const CLOUD_NOTE_MS = 2600;             // how long the card stays
-const CLOUD_NOTE_GAP_MS = 60 * 1000;    // signal that comes and goes: at most one card a minute
+const CLOUD_NOTE_MS = 4000;             // how long the card stays
+const CLOUD_NOTE_GAP_MS = 20 * 1000;    // signal that comes and goes: "No signal" at most this often
+const CLOUD_TICK_MS = 2000;             // V211.1: how often an owed card is tried again
 const CLOUD_OFF_WAIT_MS = 2500;         // a blink of the signal says nothing
 const CLOUD_NET_FAILS = 2;              // this many syncs in a row that never got through = no signal
 
@@ -41,6 +42,10 @@ let _cmTimer = null;
 let _cmOffAt = 0;                  // when the signal was first seen to be gone
 let _cmNoteAt = 0;                 // when a card about the signal last showed
 let _cmOwed = false;               // said "sending": say so when it has all gone
+let _cmToldOff = false;            // V211.1: the last thing said about the signal was "No signal"
+let _cmAskDue = false;             // "Something needs you" not said yet
+let _cmWasOff = false;             // the signal as last looked at (cloudMarkTick)
+let _cmAway = false;               // something is over PATGo: Control Centre, another window
 let _cmSheet = null;               // the open sheet's own redraw
 
 function _cloudMarkUid() { return typeof _syncCurrentUserId === 'function' ? _syncCurrentUserId() : ''; }
@@ -133,7 +138,7 @@ function cloudMarkCheck() {
   try {
     if (typeof _tut !== 'undefined' && _tut) return;
     const s = cloudMarkState();
-    if (!s) { _cmark = { kind: '', n: 0 }; _cmOffAt = 0; _cmOwed = false; return; }
+    if (!s) { _cmark = { kind: '', n: 0 }; _cmOffAt = 0; _cmOwed = _cmToldOff = _cmAskDue = false; return; }
     if (s.kind === 'off' && _cmark.kind && _cmark.kind !== 'off') {   // is it really gone, or a blink?
       const now = Date.now();
       if (!_cmOffAt) _cmOffAt = now;
@@ -148,19 +153,30 @@ function cloudMarkCheck() {
 }
 
 // ---- the card ---------------------------------------------------------------------------------
-// Only when something CHANGED, and only what a person would want to know: the signal going, the
-// signal back, all of it sent after that, and something new that needs them. Logging an item and
-// its sync a few seconds later say nothing: the cloud itself shows it.
+// Only what a person would want to know: the signal gone (when it goes, and on opening with none),
+// the signal back, all of it sent after that, and something new that needs them. Logging an item
+// and its sync a few seconds later say nothing: the cloud itself shows it.
+// ⚠ V211.1 (Peter: "i cant actually recreate the middle popup even"): a card that couldn't be shown
+//   there and then (Control Centre or Settings over PATGo, a sheet, typing, the testing screen) is
+//   still OWED, and shows at the first chance if it is still true. It goes by what the person was
+//   last TOLD, never by the moment it changed. "Back online" only follows a "No signal" they saw.
 function _cloudMarkSay(was, s) {
-  if (!was.kind || was.kind === 'look') return;   // the first answer isn't a change
+  if (!s.kind || s.kind === 'look') return;
   const jobs = (n) => n === 1 ? '1 job' : `${n} jobs`;
-  if (s.kind === 'off' && was.kind !== 'off') { _cmOwed = false; return void _cloudNoteSignal('off', 'No signal', 'Carry on. Work is saved on this device.'); }
-  if (was.kind === 'off' && s.kind !== 'off') {
-    if (s.kind === 'send') { _cmOwed = _cloudNoteSignal('send', 'Back online', s.n ? `Sending ${jobs(s.n)} to the cloud.` : 'Sending your changes to the cloud.'); return; }
-    if (s.kind === 'ok') return void _cloudNoteSignal('ok', 'Back online', 'Everything is safe in the cloud.');
+  if (s.kind === 'off') { _cmOwed = false; if (!_cmToldOff) _cmToldOff = _cloudNoteSignal('off', 'No signal', 'Carry on. Work is saved on this device.'); return; }
+  if (s.kind === 'ask') {
+    if (was.kind && was.kind !== 'look' && was.kind !== 'ask') _cmAskDue = true;   // the first answer isn't news
+    _cmOwed = false; _cmToldOff = false;
+    if (_cmAskDue && cloudNoteShow('ask', 'Something needs you', 'Tap the cloud to see what.')) _cmAskDue = false;
+    return;
   }
-  if (s.kind === 'ask' && was.kind !== 'ask') { _cmOwed = false; return void cloudNoteShow('ask', 'Something needs you', 'Tap the cloud to see what.'); }
-  if (s.kind === 'ok' && _cmOwed) { _cmOwed = false; cloudNoteShow('ok', 'All safe', 'Everything is in the cloud.'); }
+  _cmAskDue = false;
+  if (_cmToldOff) {
+    const sending = s.kind === 'send', words = !sending ? 'Everything is safe in the cloud.' : s.n ? `Sending ${jobs(s.n)} to the cloud.` : 'Sending your changes to the cloud.';
+    if (cloudNoteShow(s.kind, 'Back online', words)) { _cmToldOff = false; _cmOwed = sending; }
+    return;
+  }
+  if (s.kind === 'ok' && _cmOwed && cloudNoteShow('ok', 'All safe', 'Everything is in the cloud.')) _cmOwed = false;
 }
 function _cloudNoteSignal(kind, title, words) {
   const now = Date.now();
@@ -169,9 +185,17 @@ function _cloudNoteSignal(kind, title, words) {
   _cmNoteAt = now;
   return true;
 }
+// Every couple of seconds while PATGo is on screen: has the signal changed without the phone saying
+// so, and is a card owed? Nothing is counted here, so it costs nothing.
+function cloudMarkTick() {
+  if (document.visibilityState === 'hidden') return;
+  const off = _syncOffline();
+  if (off !== _cmWasOff) { _cmWasOff = off; cloudMarkSoon(); return; }
+  _cloudMarkSay(_cmark, _cmark);
+}
 // A card is only shown on a page that has the cloud on it, with nothing open and nobody typing.
 function cloudNoteMay() {
-  if (typeof document === 'undefined' || document.visibilityState === 'hidden' || (typeof windowGone === 'function' && windowGone())) return false;
+  if (typeof document === 'undefined' || document.visibilityState === 'hidden' || _cmAway || (typeof windowGone === 'function' && windowGone())) return false;
   if (typeof _tut !== 'undefined' && _tut) return false;
   if (!document.getElementById('cloud-mark') || state.view === 'entry' || (state.newForm && state.newForm.show)) return false;
   const a = document.activeElement;
@@ -249,6 +273,11 @@ function cloudMarkBoot() {
   try {
     window.addEventListener('offline', cloudMarkSoon);
     window.addEventListener('online', cloudMarkSoon);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') cloudMarkSoon(); });
+    const back = () => { _cmAway = false; cloudMarkSoon(); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') { _cmAway = false; cloudMarkSoon(); } });
+    window.addEventListener('blur', () => { _cmAway = true; });
+    window.addEventListener('focus', back);
+    window.addEventListener('pointerdown', () => { if (_cmAway) back(); }, { passive: true, capture: true });   // in case 'focus' never comes
+    setInterval(cloudMarkTick, CLOUD_TICK_MS);
   } catch (e) { /* no window events: each sync and each page still asks */ }
 }

@@ -51,6 +51,7 @@ here rather than restating it. Delete an item when it ships.
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
 ### Next after V211
+V211.1 = What a tap on the cloud opens is the same dark card in the middle, not a sheet from the bottom (Peter). And the signal message was easily missed (Peter couldn't make it show): one that can't be seen now waits instead of being lost. Harness 160d and 160f, M4389–M4396.
 V211 = The top of the phone's Jobs screen, and the cloud in place of the TEST line and the shields (R115). No SQL; one new script (cloudmark.js). Harness 160, M4338–M4388. **Next: V212, speed (the Jobs list draws every card, every save writes every job); V213, five known faults + the database's warnings; V214, the final tidy; then the full test again, a clean overnight sweep and the production move.** Wanted "at some point" (Peter, 25 Dec): an automatic error report. Later: a notice for free users that the free PATGo is ending.
 
 ### V211 residuals (known, accepted)

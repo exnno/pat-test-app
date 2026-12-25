@@ -5636,7 +5636,7 @@ body:has(.bulk-sheet, .fail-sheet) .toast { top: calc(12px + env(safe-area-inset
 .office-link.cloud-mark-line span { color: var(--text); }
 .header > .icon-btn.cloud-mark { margin-left: auto; }
 
-.cloud-note { position: fixed; left: 50%; top: 42%; z-index: 400; width: min(240px, 76vw); box-sizing: border-box; padding: 24px 18px 18px; border-radius: 24px; background: #111827; color: #fff; text-align: center;
+.cloud-note { position: fixed; left: 50%; top: 50%; z-index: 400; width: min(240px, 76vw); box-sizing: border-box; padding: 24px 18px 18px; border-radius: 24px; background: #111827; color: #fff; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32); pointer-events: none;
   opacity: 0; transform: translate(-50%, -50%) scale(0.94); transition: opacity 0.22s ease, transform 0.22s ease; }
 .cloud-note.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -5650,12 +5650,26 @@ body:has(.bulk-sheet, .fail-sheet) .toast { top: calc(12px + env(safe-area-inset
 
 .cloud-sheet-body { text-align: center; color: var(--text); }
 .cloud-sheet-body > .ic { width: 48px; height: 48px; margin: 2px auto 8px; display: block; color: var(--text-muted); }
-.cloud-sheet-body.is-ok > .ic { color: var(--pass-word); }
-.cloud-sheet-body.is-send > .ic { color: var(--accent-word); }
-.cloud-sheet-body.is-ask > .ic { color: var(--warn-soft-text); }
 .cloud-sheet-body p { margin: 0 0 10px; line-height: 1.5; }
 .cloud-sheet-jobs { list-style: none; margin: 4px 0 12px; padding: 0; text-align: left; border-top: 1px solid var(--border); }
 .cloud-sheet-jobs li { padding: 10px 2px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .cloud-sheet-h { margin: 6px 0 4px; text-align: left; font-size: 0.8125rem; color: var(--text-muted); }
 .cloud-sheet-last { font-size: 0.875rem; color: var(--text-muted); }
 .cloud-sheet-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+/* V211.1 (Peter): what a tap on the cloud opens is the card's own twin: the same dark card, in the middle,
+   on every size of screen, light or dark. Not drawn up from the bottom, so no handle; a long list still
+   scrolls inside it (.sheet-scroll). */
+#cloud-sheet { top: 0; bottom: 0; left: 0; right: 0; margin: auto; width: min(320px, calc(100vw - 28px)); height: fit-content; max-height: calc(100% - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box; padding: 14px 18px 18px; border: 0; border-radius: 24px; background: #111827; color: #fff; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32); animation: fade-in 0.15s ease-out; }
+#cloud-sheet .bulk-sheet-handle { display: none; }
+#cloud-sheet .bulk-sheet-title { color: #fff; text-align: center; font-size: 1.1875rem; }
+#cloud-sheet .bulk-sheet-header .fail-close-spacer { display: block; }
+#cloud-sheet .fail-close-btn { background: transparent; color: #d1d5db; }
+#cloud-sheet .cloud-sheet-body { color: #fff; }
+#cloud-sheet .cloud-sheet-body > .ic { width: 52px; height: 52px; color: #fff; }
+#cloud-sheet .muted, #cloud-sheet .cloud-sheet-h, #cloud-sheet .cloud-sheet-last { color: #d1d5db; }
+#cloud-sheet .cloud-sheet-jobs, #cloud-sheet .cloud-sheet-jobs li { border-color: #374151; }
+#cloud-sheet .btn-primary { background: #2563eb; color: #fff; }
+#cloud-sheet .btn-secondary { background: transparent; border: 1px solid #6b7280; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not(.theme-force-light) #cloud-sheet { border: 1px solid #4b5563; } }
+.theme-force-dark #cloud-sheet { border: 1px solid #4b5563; }
