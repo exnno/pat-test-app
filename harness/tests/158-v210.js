@@ -67,7 +67,7 @@ module.exports = async function run() {
   });
 
   await t.group('158c — V210: every step, for each part and size', () => {
-    const wants = { today: 7, plan: 11, retests: 10, certs: 10, people: 11, rules: 10, foryou: 12 };
+    const wants = { today: 7, plan: 11, retests: 10, certs: 10, people: 11, rules: 13, foryou: 12 };
     for (const [role, n, w, h] of [['owner', 4, 390, 844], ['owner', 4, 1440, 900], ['owner', 4, 820, 1180], ['office', 4, 390, 844], ['team_leader', 4, 1180, 820], ['owner', 1, 390, 844], ['owner', 1, 1440, 900], ['engineer', 4, 390, 844]]) {
       const ids = offered(person(role, n, w, h)).split(',').filter(Boolean), bad = [];
       for (const id of ids) {
@@ -125,7 +125,7 @@ module.exports = async function run() {
   });
 
   await t.group('158g — release V210', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V210V210', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v210';", 'cache key pat-v210'); t.includes(read('sw.js'), "'./tourbiz.js',", 'the new script is kept for no signal');
+    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V210V210', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v210-1';", 'cache key pat-v210-1'); t.includes(read('sw.js'), "'./tourbiz.js',", 'the new script is kept for no signal');
     const index = read('index.html'); t.ok(index.indexOf('src="tourbiz.js"') > index.indexOf('src="tested.js"') && index.indexOf('src="tourbiz.js"') < index.indexOf('src="dispatch.js"'), '…and loads after the pages it draws');
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
     t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Seven new tutorials.</strong>', '…this one');

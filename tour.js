@@ -1940,6 +1940,15 @@ function _tutCertSize(sheet, top, vh) {
 // Put the hole round the target and the card where it leaves it clear.
 // snap = at once (a resize, the first placing). follow = the reader moved the page: the hole
 // only. fresh = a new screen: the page is put where it needs to be before it is seen.
+// V210.1: how far below its place a sheet still is as it slides up.
+function _tutToRise(sheet) {
+  try { const y = new DOMMatrixReadOnly(getComputedStyle(sheet).transform).m42; return y > 0 ? y : 0; } catch (e) { return 0; }
+}
+// Which end of the screen the card goes to for something over the page: by the control, not the sheet.
+function _tutOverSpot(top, bottom, c, vw, vh, ins) {
+  const p = tutCardSpot({ top, bottom }, c, vw, vh, _tut.spot, ins);
+  return p.dy ? { end: (top + bottom) / 2 > vh / 2 ? 'top' : 'bottom', side: '', dy: 0 } : Object.assign(p, { dy: 0 });
+}
 function tutPlace(snap, follow, fresh) {
   if (!state.tourOpen || !_tut) return;
   const ring = _tutRing();
@@ -1982,12 +1991,15 @@ function tutPlace(snap, follow, fresh) {
   const sheet = el.closest('.fail-sheet, .bulk-sheet');   // V135: + the New preset sheet
   // V210: a business page's sheet or side panel is longer than the screen: the part it is in is
   // rolled, not the page, and the card goes by the control, not the sheet.
-  const over = _tut.biz ? _tutRoll(el, sheet, !follow) : false;
   const moving = (sheet && typeof sheet.getAnimations === 'function')
     ? sheet.getAnimations().filter((a) => a.playState === 'running') : [];
+  const rise = moving.length && _tut.biz ? _tutToRise(sheet) : 0;
+  const over = _tut.biz ? _tutRoll(el, sheet, !follow, rise) : false;
   if (moving.length) {
     if (follow) return;
-    if (card) _tutCardAt(card, beside || (vw >= TUT_WIDE_W && _tut.spot) || { end: 'top', side: '' }, snap);
+    // V210.1: straight to the end it will be at. It went to the top, then down to the bottom as the sheet stopped.
+    const to = over && !beside ? el.getBoundingClientRect() : null;
+    if (card) _tutCardAt(card, beside || (to && _tutOverSpot(to.top - rise, to.bottom - rise, c, vw, vh, ins)) || (vw >= TUT_WIDE_W && _tut.spot) || { end: 'top', side: '' }, snap);
     _tutHole(null, snap);
     const at = state.tourStep, mine = _tut;
     Promise.all(moving.map((a) => a.finished.catch(() => null)))
@@ -2005,9 +2017,7 @@ function tutPlace(snap, follow, fresh) {
     // Only a control that is off the screen moves the page: to the middle, or its top in view.
     if (!sheet && !over && (r.top < TUT_GAP * 5 || r.bottom > vh - TUT_GAP * 2)) pick.dy = Math.round(Math.min((r.top + r.bottom - vh) / 2, r.top - TUT_GAP * 6));
   } else if (over) {
-    pick = tutCardSpot(r, c, vw, vh, _tut.spot, ins);
-    if (pick.dy) pick = { end: (r.top + r.bottom) / 2 > vh / 2 ? 'top' : 'bottom', side: '' };
-    pick.dy = 0;
+    pick = _tutOverSpot(r.top, r.bottom, c, vw, vh, ins);
   } else if (sheet) {
     const q = sheet.getBoundingClientRect();
     pick = vw >= TUT_WIDE_W ? tutCardSpot(q, c, vw, vh, _tut.spot, ins) : { end: 'top', side: '' };
@@ -2049,13 +2059,14 @@ function tutRollBy(top, bottom, t, foot, cardH, vh) {
 }
 // V210: roll what the control is inside (a sheet's middle, a panel beside the list) so that it is in the
 // middle of it. Answers whether that is something over the page, which the page's own scroll won't move.
-function _tutRoll(el, sheet, move) {
+// (`up`: how far a sheet still has to rise, so it is rolled for where it will stop.)
+function _tutRoll(el, sheet, move, up) {
   if (el.closest('.office-bar')) return true;   // the menu along the bottom doesn't move with the page either
   // (Beside a list the sheet's middle isn't a scroller: the panel is, and the sheet's buttons stay at its foot.)
   const box = el.closest(el.closest('.office-dock') ? '.oj-side' : '.sheet-scroll, .oj-side, .ret-site'), pin = box && box.querySelector('.sheet-pin');
   if (box && move && !(pin && pin.contains(el)) && box.scrollHeight > box.clientHeight + 1) {
-    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), t = Math.max(b.top, 0), foot = Math.min(b.bottom, window.innerHeight || 844) - (pin ? pin.offsetHeight : 0);
-    box.scrollTop += tutRollBy(r.top, r.bottom, t, foot, (document.getElementById('tut-card') || {}).offsetHeight || 0, window.innerHeight || 844);
+    const y = up || 0, b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), t = Math.max(b.top - y, 0), foot = Math.min(b.bottom - y, window.innerHeight || 844) - (pin ? pin.offsetHeight : 0);
+    box.scrollTop += tutRollBy(r.top - y, r.bottom - y, t, foot, (document.getElementById('tut-card') || {}).offsetHeight || 0, window.innerHeight || 844);
   }
   if (sheet) return true;
   try { return !!box && getComputedStyle(box).position === 'fixed'; } catch (e) { return false; }

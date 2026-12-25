@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v210';",   // V210: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v210-1';",   // V210.1: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -30239,13 +30239,7 @@ const MUTATIONS = [
     to:   "  if (false) html = officeShellHTML",
     why:  "V210 (158c)",
   },
-  {
-    name: "M4312 (V210) the way in under More starts on Jobs",
-    file: "tourbiz.js",
-    from: "  else if (way && _tutBizUnderMore(way.at)) _tut.st.view = 'officeMore';\n",
-    to:   "",
-    why:  "V210 (158c)",
-  },
+  // M4312 retired in V210.1: its line is now _tutBizPath's, covered by M4329 and M4330.
   {
     name: "M4313 (V210) Back forgets the business",
     file: "tour.js",
@@ -30315,6 +30309,91 @@ const MUTATIONS = [
     from: "  './tourbiz.js',        // V210\n",
     to:   "",
     why:  "V210 (158g 52h)",
+  },
+  // ---- V210.1: the way to the next page, and a rising sheet. Group 159 + M4324–M4335. ----
+  {
+    name: "M4324 (V210.1) the phone's History isn't shown on the Business tab",
+    file: "tourbiz.js",
+    from: "_tut.biz.vars._people.sel = ''; _tutBizPath('history'); } },\n  { key: 'back'",
+    to:   "_tut.biz.vars._people.sel = ''; } },\n  { key: 'back'",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4325 (V210.1) …nor by anybody but the Owner",
+    file: "tourbiz.js",
+    from: "what each may do.', run: () => { _tut.biz.vars._people.sel = ''; _tutBizPath('history'); } }",
+    to:   "what each may do.', run: () => { _tut.biz.vars._people.sel = ''; } }",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4326 (V210.1) a computer's menu line isn't lit",
+    file: "tourbiz.js",
+    from: "'#office-go-history, #office-more-history'",
+    to:   "'#office-more-history'",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4327 (V210.1) a phone's Business page isn't opened for Descriptions",
+    file: "tourbiz.js",
+    from: "['rules', 'kit', 'words', 'clients'].indexOf(key) !== -1 ? 'cloudBusiness'",
+    to:   "['rules', 'kit', 'clients'].indexOf(key) !== -1 ? 'cloudBusiness'",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4328 (V210.1) the step jumps by itself again",
+    file: "tourbiz.js",
+    from: "target: phone, wide, go: true, text,",
+    to:   "target: phone, wide, text,",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4329 (V210.1) on an upright tablet More isn't opened",
+    file: "tourbiz.js",
+    from: "  else if (_tutBizUnderMore(key)) _tut.st.view = 'officeMore';\n",
+    to:   "",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4330 (V210.1) the Rules tutorial opens on the wrong page",
+    file: "tourbiz.js",
+    from: "  else if (way) _tutBizPath(way.at);",
+    to:   "",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4331 (V210.1) a team leader is left on shared setup",
+    file: "tourbiz.js",
+    from: ", run: () => { if (!_tutIs('owner')()) _tutBizPath('words'); } }",
+    to:   " }",
+    why:  "V210.1 (159a)",
+  },
+  {
+    name: "M4332 (V210.1) a rising sheet is rolled for where it is now",
+    file: "tour.js",
+    from: "tutRollBy(r.top - y, r.bottom - y, t, foot,",
+    to:   "tutRollBy(r.top, r.bottom, t, foot,",
+    why:  "V210.1 (159b)",
+  },
+  {
+    name: "M4333 (V210.1) the card goes to the top and then the bottom",
+    file: "tour.js",
+    from: "(to && _tutOverSpot(to.top - rise, to.bottom - rise, c, vw, vh, ins))",
+    to:   "null",
+    why:  "V210.1 (159b)",
+  },
+  {
+    name: "M4334 (V210.1) the card is placed for where the sheet is now",
+    file: "tour.js",
+    from: "_tutOverSpot(to.top - rise, to.bottom - rise,",
+    to:   "_tutOverSpot(to.top, to.bottom,",
+    why:  "V210.1 (159b)",
+  },
+  {
+    name: "M4335 (V210.1) a low control leaves the card on top of it",
+    file: "tour.js",
+    from: "  return p.dy ? { end: (top + bottom) / 2 > vh / 2 ? 'top' : 'bottom', side: '', dy: 0 } : Object.assign(p, { dy: 0 });",
+    to:   "  return Object.assign(p, { end: 'bottom', dy: 0 });",
+    why:  "V210.1 (159b)",
   },
 ];
 

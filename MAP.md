@@ -2919,4 +2919,5 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - ⚠ `_tutBizCatch` builds a page's sheet by its real function (`assignEdit`, `certsTap`, `retestsMarkOpen`, `_combineStart`, `assignLook`). Renaming a sheet's ids or those functions: look at `TUT_BIZ_SHEETS`.
 - ⚠ A business page's heading or button ids are step targets: grep tourbiz.js before renaming one.
 - `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
+- V210.1: a step that goes on to another page is `_tutBizNext` (lit and tapped); the step before runs `_tutBizPath(key)`, which moves the practice to where that page's button really is (phone: Settings' Business page or the Business tab; bar: More; computer: stays). Sheet still rising: `_tutToRise`, `_tutOverSpot`.
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
