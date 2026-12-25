@@ -36,16 +36,15 @@
 const OFFICE_FULL_W = 1000;
 const OFFICE_MID_W = 700;
 const OFFICE_MID_H = 600;        // a phone on its side is wide enough but never this tall
-const OFFICE_ROWS = 200;         // the table's rows at a time: the search repaints it on every key
 const OFFICE_UNFRAMED = ['entry', 'overview', 'editSession', 'tour'];
 const OFFICE_ROLES = ['owner', 'team_leader', 'office'];
 
-let _office = null;              // { uid, org, started, sort, dir, rows, look, level } — memory; the business picked is OFFICE_KEY
+let _office = null;              // { uid, org, started, sort, dir, look, level } — memory; the business picked is OFFICE_KEY
 
 function _officeState() {
   const uid = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
   if (!_office || _office.uid !== uid) {
-    _office = { uid, org: _officeKept(uid), started: false, sort: 'date', dir: -1, rows: OFFICE_ROWS, lookTop: 0, level: '' };
+    _office = { uid, org: _officeKept(uid), started: false, sort: 'date', dir: -1, lookTop: 0, level: '' };
   }
   return _office;
 }
@@ -107,7 +106,7 @@ function officeOrgPick(id) {
 }
 function _officeOrgPick(id) {
   const st = _officeState();
-  st.org = id; st.rows = OFFICE_ROWS; st.choosing = false; st.binAll = false;
+  st.org = id; st.choosing = false; st.binAll = false;
   officeKeyKeep(st.uid, { org: id });
   if (state.cloudLook) cloudLookClose();
   officeGo(/^(today|officeMore)$/.test(state.view) ? officeAt() : 'jobs');
@@ -550,13 +549,11 @@ function officeSort(k) {
   if (!OFFICE_COLS.some(c => c[0] === k)) return;
   if (st.sort === k) st.dir = -st.dir;
   else { st.sort = k; st.dir = (k === 'site' || k === 'who' || k === 'status') ? 1 : -1; }   // A first; the biggest and the newest first
-  st.rows = OFFICE_ROWS;
   refreshCloudListAreaOnly();
 }
-function officeMoreRows() { _officeState().rows += OFFICE_ROWS; refreshCloudListAreaOnly(); }
 
 function officeTableHTML(m) {
-  const st = _officeState(), all = officeRows(m), rows = all.slice(0, st.rows);
+  const st = _officeState(), all = officeRows(m);
   const cols = OFFICE_COLS.filter(c => c[0] !== 'who' || m.scope !== 'mine');
   const sel = (state.cloudLook && state.cloudLook.panel) ? state.cloudLook.key : '';
   const head = cols.map(([k, words]) => {
@@ -578,8 +575,9 @@ function officeTableHTML(m) {
     };
     return `<tr class="oj-row${r.key === sel ? ' is-sel' : ''}" data-action="cloud-tap" data-arg="${escapeHTML(r.key)}">` + cols.map(([k]) => `<td class="oj-${k}">${cell[k]}</td>`).join('') + '</tr>';
   };
-  const more = all.length > rows.length ? `<button class="btn-secondary oj-more" data-action="office-more">Show ${Math.min(OFFICE_ROWS, all.length - rows.length)} more (${(all.length - rows.length).toLocaleString('en-GB')} left)</button>` : '';
-  return `<table class="oj-table" id="office-jobs"><thead><tr>${head}</tr></thead><tbody>${rows.map(line).join('')}</tbody></table>${more}`;
+  // V215: drawn as it is reached (render-core.js listDraw); the "Show 200 more" button is gone.
+  const body = listDraw('table', JSON.stringify([cloudListKey(m), st.sort, st.dir, !!st.allMine]), all.length, (i) => line(all[i]));
+  return `<table class="oj-table" id="office-jobs"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${listTailHTML('table')}`;
 }
 
 // The filters, one at a time but Fails, which goes with any of them.
@@ -591,7 +589,6 @@ function officeFilterHTML(m) {
 function officeFilter(k) {
   if (!state.cloudJobs) _cloudReset();
   const cj = state.cloudJobs;
-  _officeState().rows = OFFICE_ROWS;
   if (k === 'all') { cj.lockf = ''; cj.fails = false; }
   else if (k === 'fails') cj.fails = !cj.fails;
   else if (k === 'cert' || k === 'open') cj.lockf = cj.lockf === k ? '' : k;

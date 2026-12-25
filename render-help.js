@@ -57,22 +57,23 @@ function renderSettingsAbout() {
         <h2 id="about-title" class="about-title-tap" data-action="about-title-tap">PATGo ${APP_VERSION}${typeof cloudVersionTag === 'function' ? cloudVersionTag() : ''}</h2>
         <p>A fast, offline-first portable appliance testing app for working PAT engineers. Built around speed of data entry — pass/fail decisions in two taps, no fighting the interface.</p>
         <p>${aboutWhereDataLives()} The app is in active testing and ships refinements regularly — if something breaks or you've an idea for what's next, get in touch via the Contact page.</p>
+        ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
         <!-- V100 (9A): replay the 100 moment from the V100 welcome. -->
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V214: rolled forward — V214 on top, V211 dropped. -->
+      <!-- v8: rolling 3-version changelog. V215: rolled forward — V215 on top, V212 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V215</strong> &middot; December 2026</p>
+        <p class="muted">Quicker with a lot of jobs. The Testing and Business lists, and the Jobs table on a computer, draw the jobs you can see and bring in the rest as you scroll. PATGo itself opens faster too, and says so if it is taking a while. Search, filters, counts and Select still cover every job.</p>
 
         <p><strong>V214</strong> &middot; December 2026</p>
         <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>
 
         <p><strong>V213</strong> &middot; December 2026</p>
         <p class="muted">The testing screen holds still on a phone. Going back to an item you&rsquo;ve logged no longer pushes PASS and FAIL down: Renumber from here sits beside the Asset number heading, the item&rsquo;s note is one line you tap to read or change, and its photos and map pin are beside it. Multi Pick is beside Copy last. A new item on an iPhone no longer scrolls by a hair.</p>
-
-        <p><strong>V212</strong> &middot; December 2026</p>
-        <p class="muted">The testing screen fits phones where Prev, New and Next were cut off at the bottom. Only the gaps between things are smaller, and only on those phones: every button and box is the same size, in the same order. Pages also no longer slide up and down on an iPhone when there is nothing more to see.</p>
 
       </div>
 

@@ -1,4 +1,4 @@
-# PATGo — Code Map (V214)
+# PATGo — Code Map (V215)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -1381,7 +1381,7 @@ retest/backup banners, asset-history sheet, import conflict/summary modals,
 client/site suggestion markup, tour route.
 **Touch to:** change the Sessions list, the entry screen, or any modal render()
 emits. V175: the phone's job card is the Cloud tab's row shape (`cloud-card phone-card`, shared
-classes in styles.css); `phoneListGroupedHTML` adds month headings; the cloud-search link's action is
+classes in styles.css); `phoneListHeads` (V215) adds month headings; the cloud-search link's action is
 `searchCloudFromPhone` (settings-actions.js). For Overview / Edit Session / Reports / Retest reminders, go to
 render-review.js.
 **Coupling:** `render()` calls `bindFocusFields()` (events.js) after setting
@@ -2921,6 +2921,15 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
 - V210.1: a step that goes on to another page is `_tutBizNext` (lit and tapped); the step before runs `_tutBizPath(key)`, which moves the practice to where that page's button really is (phone: Settings' Business page or the Business tab; bar: More; computer: stays). Sheet still rising: `_tutToRise`, `_tutOverSpot`.
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
+
+## V215 — long lists drawn as they are reached; the start (R119). No SQL or script; one key, STARTS_KEY (text)
+render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lists use it: 'phone' (renderSessionsListAreaHTML), 'cloud' (renderCloudListAreaHTML), 'table' (office.js officeTableHTML).
+- ⚠ A list on the page may be short of jobs. Never count, tick or find jobs by reading the page: ask the model.
+- ⚠ Whatever rewrites a list's markup outside render() calls `listWatch()` after, or the list stops where it is.
+- ⚠ A new filter or sort goes in that list's key (the `key` in renderSessionsListAreaHTML, `cloudListKey`), or it starts part way down.
+- No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
+- ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
+- sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
 
 ## V214 — the solid edge under an iPhone's clock (R118). No SQL, script or storage key
 index.html no longer asks for `black-translucent`; session.js `topStrip()` puts one element, `#top-strip` (12 px, first in <body>), and `top-solid` on <body>; `initTopStrip()` (boot.js) watches the theme. styles.css @@ V214.

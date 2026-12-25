@@ -1257,7 +1257,6 @@ registerActions({
   'office-pick': (arg) => { if (typeof officeOrgPick === 'function') officeOrgPick(arg); },
   'office-setup': (arg) => { if (typeof officeSetupGo === 'function') officeSetupGo(arg); },
   'office-sort': (arg) => { if (typeof officeSort === 'function') officeSort(arg); },
-  'office-more': () => { if (typeof officeMoreRows === 'function') officeMoreRows(); },
   'office-filter': (arg) => { if (typeof officeFilter === 'function') officeFilter(arg); },
   'office-mine': () => { if (typeof officeMineToggle === 'function') officeMineToggle(); },
   'office-settings-group': (arg) => settingsWideGroup(arg),   // V195

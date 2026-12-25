@@ -8,6 +8,10 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Quicker with a lot of jobs (V215)
+- The Testing list, the Business list and the computer's Jobs table draw what the screen can show, and a bit over; the rest comes in as you scroll. A bigger screen starts with more. Search, filters, counts, headings and Select cover every job.
+- An opening that takes more than half a second says "Opening PATGo…". On the test site, Settings → About says how long this opening took and the slowest of the last 20.
+
 ## A clear top on an iPhone and iPad (V214)
 - iOS 26 blurs the top of an app on the Home Screen. A PATGo icon added from V214 on stays sharp up to the clock, on every page. The strip behind the clock is the page's own colour, light or dark, and stays so when a pop-up opens.
 - An icon added before V214 is as it was, blur and all: iOS keeps what it was told when the icon was added. Android and computers are unchanged.

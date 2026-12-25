@@ -294,6 +294,40 @@ function dismissUpdateBanner() {
   document.body.classList.remove('has-update-banner');
   render();
 }
+// ---------- V215: how long an opening took (Peter: "sometimes can take a few seconds but it's inconsistent") ----------
+// It can't be made to happen on a computer, so the device keeps its own last 20: when, the time to the
+// first screen, and how much of that was spent waiting for the page itself and for PATGo's files.
+// Settings → About shows this one and the slowest, on the test site only. Nothing is sent anywhere.
+// ⚠ Counted from when the device starts loading PATGo: what iOS does before that can't be seen.
+const START_KEEP = 20;
+function startsRead() {
+  let raw = '';
+  try { raw = localStorage.getItem(STARTS_KEY) || ''; } catch (e) { return []; }
+  return raw.split('|').map((r) => r.split(',').map(Number))
+    .filter((r) => r.length === 4 && r.every((n) => Number.isFinite(n) && n >= 0)).slice(-START_KEEP);
+}
+function startNote() {
+  try {
+    if (document.visibilityState === 'hidden' || !windowMine()) return false;   // opened out of sight: not a wait
+    const total = Math.round(performance.now());
+    const nav = performance.getEntriesByType('navigation')[0];
+    const files = performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'script' || r.initiatorType === 'link').map((r) => r.responseEnd);
+    if (!nav || !files.length) return false;
+    const row = [Date.now(), total, Math.round(nav.responseEnd), Math.round(Math.max(...files))];
+    localStorage.setItem(STARTS_KEY, startsRead().concat([row]).slice(-START_KEEP).map((r) => r.join(',')).join('|'));
+    return true;
+  } catch (e) { return false; }   // never in the way of a start
+}
+function startWords() {
+  const all = startsRead();
+  if (!all.length || typeof CLOUD_ENV === 'undefined' || CLOUD_ENV !== 'test') return '';
+  const secs = (ms) => (ms / 1000).toFixed(1) + ' s';
+  const last = all[all.length - 1], slow = all.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const when = new Date(slow[0]);
+  const parts = `${secs(slow[2])} for the page, ${secs(Math.max(0, slow[3] - slow[2]))} for the files, ${secs(Math.max(0, slow[1] - slow[3]))} to draw`;
+  return `Opened in ${secs(last[1])}. Slowest of the last ${all.length}: ${secs(slow[1])}, ${when.toLocaleDateString('en-GB')} at ${when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} (${parts}).`;
+}
+
 // ---------- Boot ----------
 // v26 (Q8): boot integrity self-check. The v26-era data-loss bug was caused by
 // two script files both being live for a short window during the refactor, each
@@ -668,6 +702,7 @@ try { if (typeof officeOpenFresh === 'function') officeOpenFresh(); } catch (e) 
 try {
   loadFormForCursor();
   render();
+  startNote();   // V215
 } catch (e) {
   console.error('Initial render failed; falling back to Sessions list.', e);
   try {

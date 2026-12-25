@@ -148,7 +148,7 @@ function render() {
     } else if (v === 'sessions' && inSession(_lastRenderedView)) {
       _pendingScrollTop = 'restore';
     } else {
-      if (v === 'sessions') state.sessionsScrollTop = 0;
+      if (v === 'sessions') { state.sessionsScrollTop = 0; listForget(); }   // V215: opened afresh, from the top
       _pendingScrollTop = 'top';
     }
   }
@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A clear top on iPhone and iPad.</strong> iOS was blurring the top of every page. A PATGo icon added to your Home Screen from now on stays sharp right up to the clock. Keep the icon you have: nothing about it has changed, and removing it can remove jobs that aren’t in the cloud yet.</li>
+        <li><strong>Quicker with a lot of jobs.</strong> The Jobs lists open faster, and so does PATGo itself, however many jobs you have. Nothing has moved: keep scrolling and every job is there.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -635,6 +635,7 @@ function render() {
   // Record the view actually committed this render, for next render's comparison.
   _lastRenderedView = state.view;
   bindFocusFields();
+  try { listWatch(); } catch (e) { console.error('listWatch failed (non-fatal).', e); }   // V215: after the scroll above
   if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211: worked out after the page is up, never while it is drawn
   if (typeof officeAfterRender === 'function') { try { officeAfterRender(); } catch (e) { console.error('officeAfterRender failed (non-fatal).', e); } }   // V192: fills the open job's panel
   // V112: the unsaved-changes guard reads what this paint put on the page
@@ -1402,31 +1403,79 @@ function renderBackupReminderBanner() {
 // heading with the month and how many jobs. sortedSessions() keeps unlocked jobs
 // above locked ones (v13), so a month can come twice: when both kinds are on the
 // list, the locked run's heading says "locked" so the repeat reads clearly.
-// Plain list when not grouped (sorted by name, or searching).
-function phoneListGroupedHTML(rows, cards, grouped) {
-  if (!grouped) return cards.join('');
+// V215: { the place in the list: the heading above it }. Each counts its whole month, drawn yet or not.
+function phoneListHeads(rows) {
+  const heads = {};
   const both = rows.some(r => r.session.locked) && rows.some(r => !r.session.locked);
-  const pl = (n) => `${n} job${n === 1 ? '' : 's'}`;
+  const keyOf = (s) => (/^\d{4}-\d{2}/.test(s.date || '') ? s.date.slice(0, 7) : '') + '|' + (s.locked ? 'L' : 'U');
+  let at = 0;
+  while (at < rows.length) {
+    const first = rows[at].session, key = keyOf(first), ym = key.split('|')[0];
+    let end = at + 1;
+    while (end < rows.length && keyOf(rows[end].session) === key) end++;
+    const n = end - at;
+    const label = ym ? formatMonthIndex(parseInt(ym.slice(0, 4), 10) * 12 + parseInt(ym.slice(5, 7), 10) - 1) : 'No date';
+    heads[at] = `<h3 class="cloud-month phone-month">${escapeHTML(label)} <span class="cloud-month-n">${(both && first.locked) ? '&middot; locked ' : ''}&middot; ${n} job${n === 1 ? '' : 's'}</span></h3>`;
+    at = end;
+  }
+  return heads;
+}
+
+// ---- V215 (R119 1A 2A): long lists, drawn as they are reached ------------------------------------
+// The Testing list, the Business list and the computer's Jobs table drew every job each time, however
+// far below the screen: 0.3 s with 300 jobs on a slow phone, 0.03 s with only what can be seen.
+// A list now starts with more than the screen can show (a taller screen starts with more) and the rest
+// is added well before it is scrolled to. Nothing to tap.
+// ⚠ Only the DRAWING is short. Counts, search, filters, sort, Select and headings are worked out from
+//   every job, as before: never read a list back from the page.
+// ⚠ A redraw keeps what was already drawn, or the page would jump: how far each list has got is kept
+//   here until its key changes (another search, sort or filter) or the Jobs screen is opened afresh.
+// ⚠ No IntersectionObserver (an old browser, the test harness): the whole list, as before V215.
+const LIST_MIN = 20;          // never fewer than this to start with
+const LIST_STEP = 30;         // added at a time
+const LIST_AHEAD = '1500px';  // this far before the end comes into view
+let _lists = {};              // name: { key, n (drawn), total, piece (place → its markup) }
+let _listEye = null;
+function listStart() { return Math.max(LIST_MIN, Math.ceil((Number(window.innerHeight) || 0) / 50) + 6); }
+function listDraw(name, key, total, piece) {
+  const was = _lists[name];
+  const n = typeof IntersectionObserver !== 'function' ? total
+    : Math.min(total, Math.max(listStart(), was && was.key === key ? was.n : 0));
+  _lists[name] = { key, n, total, piece };
   let out = '';
-  let runKey = null;
-  let runStart = 0;
-  const flush = (end) => {
-    if (runKey === null || end <= runStart) return;
-    const first = rows[runStart].session;
-    const ym = /^\d{4}-\d{2}/.test(first.date || '') ? first.date.slice(0, 7) : '';
-    let label = 'No date';
-    if (ym) label = formatMonthIndex(parseInt(ym.slice(0, 4), 10) * 12 + parseInt(ym.slice(5, 7), 10) - 1);
-    const n = end - runStart;
-    out += `<h3 class="cloud-month phone-month">${escapeHTML(label)} <span class="cloud-month-n">${(both && first.locked) ? '&middot; locked ' : ''}&middot; ${pl(n)}</span></h3>` + cards.slice(runStart, end).join('');
-  };
-  rows.forEach((r, i) => {
-    const d = r.session.date || '';
-    const key = (/^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : '') + '|' + (r.session.locked ? 'L' : 'U');
-    if (key !== runKey) { flush(i); runKey = key; runStart = i; }
-  });
-  flush(rows.length);
+  for (let i = 0; i < n; i++) out += piece(i);
   return out;
 }
+// Goes right after the last thing drawn; coming near the screen, it brings the next ones.
+function listTailHTML(name) {
+  const l = _lists[name];
+  return l && l.n < l.total ? `<div class="list-more" id="list-more-${name}" data-list="${name}" aria-hidden="true"></div>` : '';
+}
+function listGrow(name) {
+  const l = _lists[name], tail = document.getElementById('list-more-' + name);
+  if (!l || !tail) return;
+  const to = Math.min(l.total, l.n + LIST_STEP);
+  let out = '';
+  for (let i = l.n; i < to; i++) out += l.piece(i);
+  l.n = to;
+  const body = name === 'table' ? document.querySelector('#office-jobs tbody') : null;
+  if (body) body.insertAdjacentHTML('beforeend', out); else tail.insertAdjacentHTML('beforebegin', out);
+  if (_listEye) _listEye.unobserve(tail);
+  if (l.n >= l.total) tail.remove();
+  else if (_listEye) _listEye.observe(tail);   // looked at afresh: still near the screen → the next ones too
+}
+// After every redraw of a list: the old markers are gone with the old markup.
+function listWatch() {
+  if (_listEye) { _listEye.disconnect(); _listEye = null; }
+  if (typeof IntersectionObserver !== 'function') return;
+  const tails = document.querySelectorAll('.list-more');
+  if (!tails.length) return;
+  _listEye = new IntersectionObserver((seen) => {
+    seen.forEach((e) => { if (e.isIntersecting) { try { listGrow(e.target.dataset.list); } catch (err) { console.error('More of the list could not be drawn.', err); } } });
+  }, { rootMargin: LIST_AHEAD + ' 0px' });
+  tails.forEach((el) => _listEye.observe(el));
+}
+function listForget() { _lists = {}; }
 
 // v10: The dynamic portion of the Sessions screen — count + sort + list. Built
 // as a separate function so we can refresh just this region on every keystroke
@@ -1545,7 +1594,7 @@ function renderSessionsListAreaHTML() {
     // V211: no mark on each job (V91's shield: "That was confusing", Peter). The cloud at the top
     // speaks for all of them, and a tap on it names the ones still to go (cloudmark.js).
     const certFind = certNeedFinder();   // V200
-    const cardHTMLs = filtered.map(({ session: s, matchedItemIndex, itemMatchCount }) => {
+    const card = ({ session: s, matchedItemIndex, itemMatchCount }) => {
       const passes = s.items.filter(i => i.result === 'pass').length;
       const fails = s.items.filter(i => i.result === 'fail').length;
       // v89 (Peter, V89 round): photos after pass/fail, with how many are only in
@@ -1624,9 +1673,11 @@ function renderSessionsListAreaHTML() {
           ${noBin ? '' : `<button class="icon-btn-sm" data-action="delete-session" data-arg="${escapeHTML(s.id)}" data-delete-session="${escapeHTML(s.id)}" aria-label="Delete">${icon('trash-2')}</button>`}
         </div>
       `;
-    });
+    };
     // V175 (R86 3A): months with counts when sorted by date, not while searching.
-    list = phoneListGroupedHTML(filtered, cardHTMLs, !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc');
+    const heads = !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc' ? phoneListHeads(filtered) : {};
+    const key = JSON.stringify([queryTrimmed, state.sort, state.sessionFilter, state.lockFilter, state.bizFilter || '']);
+    list = listDraw('phone', key, filtered.length, (i) => (heads[i] || '') + card(filtered[i])) + listTailHTML('phone');
   }
 
   // V175 (R86 5A): the search is this phone's; the cloud is one tap away with
@@ -1645,6 +1696,7 @@ function refreshSessionsListAreaOnly() {
   const wrap = document.getElementById('sessions-list-area');
   if (!wrap) return;
   wrap.innerHTML = renderSessionsListAreaHTML();
+  listWatch();   // V215
 }
 
 // v32: re-render only the settings hub body (search results / category list) so

@@ -50,6 +50,14 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V215
+V215 = Speed: long lists drawn as they are reached, a leaner offline worker, a slow start that says so and is timed (R119: 1A, 2A "if a computer or tablet can see more it sees more", 3 left as it was, 4A). No SQL, no new script; one storage key. Harness 164, M4449–M4477. **Next: what About says after a slow opening on Peter's phone; V216, five known faults + the database's warnings; V217, the final tidy.**
+
+### V215 residuals (known, accepted)
+- Why an opening sometimes takes a few seconds on a real iPhone isn't proven. If About shows the time going on the files, next try: the offline worker keeps PATGo's scripts as one file.
+- The browser's own Find on a computer sees only the jobs drawn so far; PATGo's search sees them all.
+- Every save still writes every job (30 ms with 100 jobs on a slowed computer).
+
 ### Next after V214
 V214 = The cure for iOS's blur at the top, on every page (R118: 1B, then A on Peter's phone: V214.1, the clock's strip keeps one colour, as darkening with a pop-up looked wrong there). No SQL, no new script; blur-test.html is gone. Harness 163, M4427–M4448; M4410, M4411 retired. **Next: V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
 

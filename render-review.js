@@ -1851,6 +1851,11 @@ function renderCloudRowHTML(j, cj) {
         </div>`;
 }
 
+// V215: what the cloud's list is showing. Another answer starts it from the top again.
+function cloudListKey(m) {
+  const cj = state.cloudJobs || {};
+  return JSON.stringify([m.scope, String(cj.q || '').trim(), !!cj.fails, m.lockf || '', m.person || '']);
+}
 function renderCloudListAreaHTML(model) {
   const cj = state.cloudJobs || {};
   const m = model || cloudJobsModel();
@@ -1872,11 +1877,10 @@ function renderCloudListAreaHTML(model) {
     return head + `<p class="muted pm-note">${none}</p>`;
   }
   if (typeof officeTableOn === 'function' && officeTableOn()) return head + officeTableHTML(m);   // V192: room for a table
-  const groups = m.groups.map((g) => {
-    const n = g.rows.length;
-    return `<h3 class="cloud-month">${escapeHTML(g.label)} <span class="cloud-month-n">· ${pl(n)}</span></h3>` + g.rows.map(j => renderCloudRowHTML(j, cj)).join('');
-  }).join('');
-  return head + groups;
+  // V215: drawn as they are reached (render-core.js listDraw).
+  const rows = [], heads = {};
+  m.groups.forEach((g) => { heads[rows.length] = `<h3 class="cloud-month">${escapeHTML(g.label)} <span class="cloud-month-n">· ${pl(g.rows.length)}</span></h3>`; rows.push(...g.rows); });
+  return head + listDraw('cloud', cloudListKey(m), rows.length, (i) => (heads[i] || '') + renderCloudRowHTML(rows[i], state.cloudJobs || {})) + listTailHTML('cloud');
 }
 
 // ---- V164 (2A): the look-only job --------------------------------------------------
@@ -2600,6 +2604,7 @@ function refreshCloudListAreaOnly() {
   const wrap = document.getElementById('cloud-list-area');
   if (!wrap) return;
   wrap.innerHTML = renderCloudListAreaHTML();
+  listWatch();   // V215
 }
 
 // V108 (Stage 5 part 3, second half): Settings → Data → Cloud Storage. Markup

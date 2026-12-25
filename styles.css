@@ -5093,7 +5093,6 @@ body.has-update-banner .office-nav { padding-top: 4rem; }
 .oj-sub { font-size: 0.8125rem; color: var(--text-muted); }
 .oj-fold { display: none; }
 .oj-date { width: 7.4rem; } .oj-who { width: 17%; } .oj-items { width: 4.6rem; } .oj-fails { width: 4.4rem; } .oj-status { width: 24%; }
-.oj-more { margin: 10px 0 0; }
 .oj-backdrop { display: none; }
 .oj-side { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .oj-side-head { display: flex; align-items: flex-start; gap: 8px; }
@@ -5728,3 +5727,9 @@ body.top-solid.bf-over.bf-side .ov-about { top: 68px; }
 body.top-solid .update-banner { top: 12px; }
 body.top-solid.has-update-banner .screen, body.top-solid.has-update-banner .entry-screen, body.top-solid.has-update-banner .office-nav { padding-top: calc(4rem + 12px); }
 body.top-solid .report-preview-bar { padding-top: 14px; }
+
+/* @@ V215: a slow start says so. Half a second first, so an ordinary one never flashes it. */
+.boot-wait { margin: 0; padding: 40vh 24px 0; text-align: center; color: var(--text-muted); font-size: 1rem; opacity: 0; animation: boot-wait 0.3s ease-out 0.5s forwards; }
+@keyframes boot-wait { to { opacity: 1; } }
+/* The unseen end of a list drawn as it is reached (render-core.js listTailHTML). */
+.list-more { height: 1px; }
