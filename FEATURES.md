@@ -8,6 +8,10 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## A clear top on an iPhone and iPad (V214)
+- iOS 26 blurs the top of an app on the Home Screen. A PATGo icon added from V214 on stays sharp up to the clock, on every page. The strip behind the clock is the page's own colour, light or dark, and darkens with the page when a pop-up or a tutorial is open.
+- An icon added before V214 is as it was, blur and all: iOS keeps what it was told when the icon was added. Android and computers are unchanged.
+
 ## The testing screen holds still on a phone (V213)
 - PASS, FAIL and everything above them stay where they are when you go back to a completed item. Renumber from here is on the Asset number heading's line; the bin takes no height.
 - A completed item's note is one line where Add note sits, cut short with "…" if it's long. Tap it for the whole note in a box of up to six lines, longer ones scrolling inside. Its photos and map pin are links beside it.
@@ -18,7 +22,6 @@ Every capability and release entry, one `##` section each.
 - On a phone where Prev / New / Next was cut off, the gaps between things are smaller, about 50 px in all. Every button and box keeps its size and place. By the size of the phone and of the words, never by what is on the screen. Phones that already fitted are unchanged.
 - A small phone, Larger text, a logged item (with Renumber from here) and the Multi Pick button can still need a scroll, less than before.
 - Pages no longer slide on an iPhone when there is nothing more to see.
-- blur-test.html, a separate page for trying a cure for iOS's blur at the top of the screen. Not part of PATGo.
 
 ## The top of the Jobs screen, and the cloud (V211)
 

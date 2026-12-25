@@ -521,6 +521,86 @@ function applyTextSize(size) {
   if (s !== 'standard') html.classList.add('ts-' + s);
 }
 
+// ---------- V214 (R118): the top edge of an iPhone's own screen ----------
+// iOS 26 blurs the top of a Home Screen app unless it finds something solid fixed there: it
+// looks 4 px down in the middle of the screen for a fixed thing over 10 px tall and as wide as
+// the page, and paints the clock's own strip in that thing's background colour. So: one plain
+// element, 12 px tall, first in <body>.
+// ⚠ It must be able to take a touch (no pointer-events: none) and nothing else may be in front of
+//   it at that point, or iOS doesn't count it. 12 px: every page is blank that far down.
+// ⚠ Only where iOS keeps the clock out of the page (an icon added since V214). An older icon asked
+//   for "black-translucent" when it was added and keeps it: the blur stays there whatever the page
+//   does, so it is left exactly as it was. Android and computers never have it.
+// ⚠ A new element for each new colour: iOS can go on using the old one's while it is there.
+const TOP_STRIP_DIMS = '.modal-backdrop, .oj-backdrop, .ret-site-backdrop, #tut-dim';
+let _topStrip = { on: false, colour: '', dim: false, due: false };
+function topStripWanted() {
+  try {
+    if (window.navigator.standalone !== true) return false;   // iPhone and iPad, from the Home Screen
+    const w = window.innerWidth || 0, h = window.innerHeight || 0;
+    if (w > h && h < 600) return false;   // a phone on its side shows no clock
+    return !((parseFloat(getComputedStyle(document.body).paddingTop) || 0) > 0);   // room kept inside the page = an older icon
+  } catch (e) { return false; }
+}
+// '#f3f4f6' or 'rgba(0, 0, 0, 0.4)' → [r, g, b, a]; null for anything else.
+function topStripRgba(v) {
+  const s = String(v || '').trim(), hex = /^#([0-9a-f]{6})$/i.exec(s);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
+  const m = /^rgba?\(([^)]+)\)$/i.exec(s), n = m ? m[1].split(',').map(parseFloat) : [];
+  return (n.length === 3 || n.length === 4) && n.every((x) => x >= 0) ? [n[0], n[1], n[2], n.length === 4 ? n[3] : 1] : null;
+}
+// The page's own colour, darkened by each thing dimming it: one solid colour, as iOS wants.
+function topStripColour(base, dims) {
+  const b = topStripRgba(base);
+  if (!b) return '';
+  let c = b.slice(0, 3);
+  dims.forEach((d) => { const x = topStripRgba(d); if (x) c = c.map((v, i) => v * (1 - x[3]) + x[i] * x[3]); });
+  return 'rgb(' + c.map((v) => Math.round(v)).join(', ') + ')';
+}
+function topStrip() {
+  _topStrip.due = false;
+  try {
+    const root = document.documentElement, on = topStripWanted(), old = document.getElementById('top-strip');
+    document.body.classList.toggle('top-solid', on);
+    _topStrip.on = on;
+    if (!on) { root.style.removeProperty('--win-h'); if (old) old.remove(); _topStrip.colour = ''; return; }
+    // iOS gives 100vh as the whole screen here, the clock's strip too, and pages would slide.
+    root.style.setProperty('--win-h', window.innerHeight + 'px');
+    const cs = getComputedStyle(root), of = (n) => cs.getPropertyValue(n);
+    const dims = Array.from(document.querySelectorAll(TOP_STRIP_DIMS)).filter((el) => getComputedStyle(el).display !== 'none');
+    const full = document.querySelector('.report-preview-sheet');   // over everything, dim and all
+    const colour = full ? topStripColour(of('--card-bg'), []) : topStripColour(of('--bg'), dims.map((el) => of(el.id === 'tut-dim' ? '--tut-dim' : '--backdrop')));
+    const over = !!full || dims.length > 0;
+    if (!colour || (old && colour === _topStrip.colour && over === _topStrip.dim)) return;
+    const el = document.createElement('div');
+    el.id = 'top-strip'; el.setAttribute('aria-hidden', 'true');
+    if (over) el.className = 'top-strip-over';
+    el.style.backgroundColor = colour;
+    document.body.insertBefore(el, document.body.firstChild);
+    if (old) old.remove();
+    _topStrip.colour = colour; _topStrip.dim = over;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colour));   // an iPhone before iOS 26 goes by this
+  } catch (e) { console.error('topStrip failed (non-fatal).', e); }
+}
+// Pop-ups come and go in a dozen files, so the page is watched rather than each one told. Many
+// changes at once are one look, before the next paint. Where there's no strip nothing is watched.
+function topStripSoon() {
+  if (_topStrip.due) return;
+  _topStrip.due = true;
+  window.requestAnimationFrame(topStrip);
+}
+function initTopStrip() {
+  try {
+    if (window.navigator.standalone !== true || typeof MutationObserver === 'undefined') return;
+    topStrip();
+    window.addEventListener('resize', topStripSoon);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', topStripSoon);
+    const eye = new MutationObserver(topStripSoon);
+    eye.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    eye.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // the theme
+  } catch (e) { console.error('initTopStrip failed (non-fatal).', e); }
+}
+
 // ---------- V196 (R102): the testing screen on a big screen ----------
 // Classes on <body>, never markup: renderEntry draws the same screen for everyone, and a
 // tablet turned round changes at once with nothing redrawn (typing is safe). No class →

@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V213: rolled forward — V213 on top, V210 dropped. -->
+      <!-- v8: rolling 3-version changelog. V214: rolled forward — V214 on top, V211 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V214</strong> &middot; December 2026</p>
+        <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later, and the strip behind the clock darkens with the page when something opens over it. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>
 
         <p><strong>V213</strong> &middot; December 2026</p>
         <p class="muted">The testing screen holds still on a phone. Going back to an item you&rsquo;ve logged no longer pushes PASS and FAIL down: Renumber from here sits beside the Asset number heading, the item&rsquo;s note is one line you tap to read or change, and its photos and map pin are beside it. Multi Pick is beside Copy last. A new item on an iPhone no longer scrolls by a hair.</p>
 
         <p><strong>V212</strong> &middot; December 2026</p>
         <p class="muted">The testing screen fits phones where Prev, New and Next were cut off at the bottom. Only the gaps between things are smaller, and only on those phones: every button and box is the same size, in the same order. Pages also no longer slide up and down on an iPhone when there is nothing more to see.</p>
-
-        <p><strong>V211</strong> &middot; December 2026</p>
-        <p class="muted">The Jobs screen has a new top. Signed in, Testing and Business (or All Jobs) are the title, and a small cloud by the settings button says how this device stands: everything safe, still sending, no signal, or something needs you. Tap it to see when you last synced and which jobs are still to go. PATGo tells you when the signal goes and when it comes back, never while you&rsquo;re testing. The shield on each job and the TEST line across the top are gone.</p>
 
       </div>
 

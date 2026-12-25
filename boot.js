@@ -551,6 +551,7 @@ try {
 if (_bootLoadOK) {
 applyTheme(state.theme);
 applyTextSize(state.textSize);   // V121: before the first render, so nothing jumps
+initTopStrip();   // V214: the solid edge under an iPhone's clock
 window.addEventListener('resize', applyEntryFill);   // V196: a tablet turned round
 // v25 (E3): attach the single delegated click listener to #app once, before the
 // first render. It survives every innerHTML rewrite (it's on #app, not its

@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>The testing screen holds still.</strong> On a phone, PASS and FAIL stay in the same place when you go back to an item you’ve logged. Its note is one line under the item type: tap it to read or change it. Photos are beside it, and Multi Pick is beside Copy last.</li>
+        <li><strong>A clear top on iPhone and iPad.</strong> iOS was blurring the top of every page. A PATGo icon added to your Home Screen from now on stays sharp right up to the clock. Keep the icon you have: nothing about it has changed, and removing it can remove jobs that aren’t in the cloud yet.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

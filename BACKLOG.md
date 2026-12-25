@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V214
+V214 = The cure for iOS's blur at the top, on every page (R118: 1B, the clock's strip darkens with a pop-up). No SQL, no new script; blur-test.html is gone. Harness 163, M4427–M4448; M4410, M4411 retired. **Next: V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
+
+### V214 residuals (known, accepted)
+- Only a real iPhone can show the blur is gone, and whether the strip changes colour at once with a pop-up. If it lags: option A, the strip stays as it is.
+- PATGo set to Dark on a phone set to Light (or the other way): iOS chooses the colour of the clock's digits; not seen yet.
+- In dark, with a pop-up open over the testing screen, the top 6 px of the Back and Overview buttons' boxes are under the strip.
+- An iPhone turned on its side as PATGo opens may show a blank band at the top (WebKit bug 336512): Apple's.
+- An icon added before V214 keeps the blur until people move to the live address (R116 4A).
+
 ### Next after V213
 V213 = The testing screen holds still on a phone (R117: 1A 2A 3A 4A), and the hair of scroll on a new item is gone. The thin strip on blur-test.html was sharp on Peter's phone. No SQL, no new script. Harness 162, M4412–M4426. **Next: V214, the blur's cure on every page (status bar style + the thin strip); V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
 

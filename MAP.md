@@ -1,4 +1,4 @@
-# PATGo — Code Map (V213)
+# PATGo — Code Map (V214)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2921,6 +2921,13 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
 - V210.1: a step that goes on to another page is `_tutBizNext` (lit and tapped); the step before runs `_tutBizPath(key)`, which moves the practice to where that page's button really is (phone: Settings' Business page or the Business tab; bar: More; computer: stays). Sheet still rising: `_tutToRise`, `_tutOverSpot`.
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
+
+## V214 — the solid edge under an iPhone's clock (R118). No SQL, script or storage key
+index.html no longer asks for `black-translucent`; session.js `topStrip()` puts one element, `#top-strip` (12 px, first in <body>), and `top-solid` on <body>; `initTopStrip()` (boot.js) watches the page. styles.css @@ V214.
+- Only in an app opened from an iPhone's or iPad's Home Screen where iOS keeps no room at the top of the page (icons added since V214). An older icon, Android and computers: nothing at all.
+- ⚠ iOS finds it 4 px down in the middle: never `pointer-events: none`, never thinner than 11 px, nothing else in front there. Nothing drawn in the top 12 px of any page (the testing screen's two buttons are in front of it, z 31 over 30).
+- ⚠ A new thing that dims the whole page goes in TOP_STRIP_DIMS (and in the `--backdrop` colour), or the clock's strip stays light over it. A new full-screen page over everything: as `.report-preview-sheet`.
+- ⚠ Never `100vh` on its own: `var(--win-h, 100vh)`. iOS gives 100vh too tall there. ⚠ Something fixed or sticky at the very top needs a `body.top-solid` line starting it at 12 px.
 
 ## V213 — the testing screen holds still on a phone (R117). No SQL, script or storage key
 session.js `entryStill()` (shorter side under 600 px, not a filled screen) → `en-still` on <body>; render-core.js renderEntry asks it too: `.note-line`, `.note-extras`, `.has-multi`. styles.css @@ V213.
