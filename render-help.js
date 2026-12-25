@@ -66,7 +66,7 @@ function renderSettingsAbout() {
         <h3>What's new</h3>
 
         <p><strong>V214</strong> &middot; December 2026</p>
-        <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later, and the strip behind the clock darkens with the page when something opens over it. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>
+        <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>
 
         <p><strong>V213</strong> &middot; December 2026</p>
         <p class="muted">The testing screen holds still on a phone. Going back to an item you&rsquo;ve logged no longer pushes PASS and FAIL down: Renumber from here sits beside the Asset number heading, the item&rsquo;s note is one line you tap to read or change, and its photos and map pin are beside it. Multi Pick is beside Copy last. A new item on an iPhone no longer scrolls by a hair.</p>

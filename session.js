@@ -532,8 +532,10 @@ function applyTextSize(size) {
 //   for "black-translucent" when it was added and keeps it: the blur stays there whatever the page
 //   does, so it is left exactly as it was. Android and computers never have it.
 // ⚠ A new element for each new colour: iOS can go on using the old one's while it is there.
-const TOP_STRIP_DIMS = '.modal-backdrop, .oj-backdrop, .ret-site-backdrop, #tut-dim';
-let _topStrip = { on: false, colour: '', dim: false, due: false };
+// ⚠ V214.1: ONE colour, the page's own, whatever opens over it. It darkened with a pop-up (V214, 1B),
+//   but iOS changes the clock's part in its own time while the page fades and the sheet slides:
+//   on Peter's phone the two never matched. Only the theme changes it.
+let _topStrip = { colour: '' };
 function topStripWanted() {
   try {
     if (window.navigator.standalone !== true) return false;   // iPhone and iPad, from the Home Screen
@@ -542,62 +544,31 @@ function topStripWanted() {
     return !((parseFloat(getComputedStyle(document.body).paddingTop) || 0) > 0);   // room kept inside the page = an older icon
   } catch (e) { return false; }
 }
-// '#f3f4f6' or 'rgba(0, 0, 0, 0.4)' → [r, g, b, a]; null for anything else.
-function topStripRgba(v) {
-  const s = String(v || '').trim(), hex = /^#([0-9a-f]{6})$/i.exec(s);
-  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
-  const m = /^rgba?\(([^)]+)\)$/i.exec(s), n = m ? m[1].split(',').map(parseFloat) : [];
-  return (n.length === 3 || n.length === 4) && n.every((x) => x >= 0) ? [n[0], n[1], n[2], n.length === 4 ? n[3] : 1] : null;
-}
-// The page's own colour, darkened by each thing dimming it: one solid colour, as iOS wants.
-function topStripColour(base, dims) {
-  const b = topStripRgba(base);
-  if (!b) return '';
-  let c = b.slice(0, 3);
-  dims.forEach((d) => { const x = topStripRgba(d); if (x) c = c.map((v, i) => v * (1 - x[3]) + x[i] * x[3]); });
-  return 'rgb(' + c.map((v) => Math.round(v)).join(', ') + ')';
-}
 function topStrip() {
-  _topStrip.due = false;
   try {
     const root = document.documentElement, on = topStripWanted(), old = document.getElementById('top-strip');
     document.body.classList.toggle('top-solid', on);
-    _topStrip.on = on;
     if (!on) { root.style.removeProperty('--win-h'); if (old) old.remove(); _topStrip.colour = ''; return; }
     // iOS gives 100vh as the whole screen here, the clock's strip too, and pages would slide.
     root.style.setProperty('--win-h', window.innerHeight + 'px');
-    const cs = getComputedStyle(root), of = (n) => cs.getPropertyValue(n);
-    const dims = Array.from(document.querySelectorAll(TOP_STRIP_DIMS)).filter((el) => getComputedStyle(el).display !== 'none');
-    const full = document.querySelector('.report-preview-sheet');   // over everything, dim and all
-    const colour = full ? topStripColour(of('--card-bg'), []) : topStripColour(of('--bg'), dims.map((el) => of(el.id === 'tut-dim' ? '--tut-dim' : '--backdrop')));
-    const over = !!full || dims.length > 0;
-    if (!colour || (old && colour === _topStrip.colour && over === _topStrip.dim)) return;
+    const colour = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (!colour || (old && colour === _topStrip.colour)) return;
     const el = document.createElement('div');
     el.id = 'top-strip'; el.setAttribute('aria-hidden', 'true');
-    if (over) el.className = 'top-strip-over';
     el.style.backgroundColor = colour;
     document.body.insertBefore(el, document.body.firstChild);
     if (old) old.remove();
-    _topStrip.colour = colour; _topStrip.dim = over;
+    _topStrip.colour = colour;
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colour));   // an iPhone before iOS 26 goes by this
   } catch (e) { console.error('topStrip failed (non-fatal).', e); }
-}
-// Pop-ups come and go in a dozen files, so the page is watched rather than each one told. Many
-// changes at once are one look, before the next paint. Where there's no strip nothing is watched.
-function topStripSoon() {
-  if (_topStrip.due) return;
-  _topStrip.due = true;
-  window.requestAnimationFrame(topStrip);
 }
 function initTopStrip() {
   try {
     if (window.navigator.standalone !== true || typeof MutationObserver === 'undefined') return;
     topStrip();
-    window.addEventListener('resize', topStripSoon);
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', topStripSoon);
-    const eye = new MutationObserver(topStripSoon);
-    eye.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-    eye.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // the theme
+    window.addEventListener('resize', topStrip);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', topStrip);
+    new MutationObserver(topStrip).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // the theme
   } catch (e) { console.error('initTopStrip failed (non-fatal).', e); }
 }
 

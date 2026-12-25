@@ -9,7 +9,7 @@ Every capability and release entry, one `##` section each.
 ---
 
 ## A clear top on an iPhone and iPad (V214)
-- iOS 26 blurs the top of an app on the Home Screen. A PATGo icon added from V214 on stays sharp up to the clock, on every page. The strip behind the clock is the page's own colour, light or dark, and darkens with the page when a pop-up or a tutorial is open.
+- iOS 26 blurs the top of an app on the Home Screen. A PATGo icon added from V214 on stays sharp up to the clock, on every page. The strip behind the clock is the page's own colour, light or dark, and stays so when a pop-up opens.
 - An icon added before V214 is as it was, blur and all: iOS keeps what it was told when the icon was added. Android and computers are unchanged.
 
 ## The testing screen holds still on a phone (V213)

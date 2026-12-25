@@ -51,12 +51,11 @@ here rather than restating it. Delete an item when it ships.
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
 ### Next after V214
-V214 = The cure for iOS's blur at the top, on every page (R118: 1B, the clock's strip darkens with a pop-up). No SQL, no new script; blur-test.html is gone. Harness 163, M4427–M4448; M4410, M4411 retired. **Next: V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
+V214 = The cure for iOS's blur at the top, on every page (R118: 1B, then A on Peter's phone: V214.1, the clock's strip keeps one colour, as darkening with a pop-up looked wrong there). No SQL, no new script; blur-test.html is gone. Harness 163, M4427–M4448; M4410, M4411 retired. **Next: V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
 
 ### V214 residuals (known, accepted)
-- Only a real iPhone can show the blur is gone, and whether the strip changes colour at once with a pop-up. If it lags: option A, the strip stays as it is.
+- With a pop-up open the clock's strip stays the page's colour above the darkened page (V214.1).
 - PATGo set to Dark on a phone set to Light (or the other way): iOS chooses the colour of the clock's digits; not seen yet.
-- In dark, with a pop-up open over the testing screen, the top 6 px of the Back and Overview buttons' boxes are under the strip.
 - An iPhone turned on its side as PATGo opens may show a blank band at the top (WebKit bug 336512): Apple's.
 - An icon added before V214 keeps the blur until people move to the live address (R116 4A).
 

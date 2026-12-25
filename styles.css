@@ -5719,8 +5719,7 @@ body:has(.bulk-sheet, .fail-sheet) .toast { top: calc(12px + env(safe-area-inset
 /* @@ V214 (R118): the solid edge under an iPhone's clock (session.js topStrip, which puts top-solid on
    <body> and gives the strip its colour). Icons added since V214 only; no class, nothing changes.
    ⚠ No pointer-events: none on it: iOS finds it by touch. */
-#top-strip { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 30; }
-#top-strip.top-strip-over { z-index: 900; }   /* over a pop-up's dimming, whose colour it already has */
+#top-strip { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 30; }   /* under every pop-up and its dimming */
 /* The testing screen's Back and Overview start 6 px down on some phones: in front, so none of them is cut. */
 body.top-solid .entry-screen .header-row .icon-btn { position: relative; z-index: 31; }
 /* What sticks or sits at the very top starts below it. 6 px: this bar has 6 of its own above its buttons. */
