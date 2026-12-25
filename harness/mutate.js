@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V212';",   // V212: re-aimed.
+    from: "const APP_VERSION = 'V213';",   // V213: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V210</strong> &middot; December 2026</p>',   // V212: re-aimed.
+    from: '        <p><strong>V211</strong> &middot; December 2026</p>',   // V213: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>The testing screen fits more phones.</strong>",   // V212: re-aimed.
+    from: "<li><strong>The testing screen holds still.</strong>",   // V213: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (160h)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V212';",   // V212: re-aimed.
+    from: "const WELCOME_VERSION = 'V213';",   // V213: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (160h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "every button is the same size and in the same order.</li>",   // V212: re-aimed.
+    from: "and Multi Pick is beside Copy last.</li>",   // V213: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (160h)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "The testing screen fits phones where Prev, New and Next were cut off",   // V212: re-aimed.
+    from: "The testing screen holds still on a phone.",   // V213: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (160h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Seven new tutorials for businesses",   // V212: re-aimed.
+    from: "The Jobs screen has a new top.",   // V213: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (160h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8919,7 +8919,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The Jobs screen has a new top.",   // V212: re-aimed.
+    from: "The testing screen fits phones where Prev, New and Next were cut off",   // V213: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (160h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v212';",   // V212: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v213';",   // V213: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (160h)",
   },
@@ -30854,19 +30854,19 @@ const MUTATIONS = [
   {
     name: "M4401 (V212) a bigger phone that already fits is tightened",
     file: "session.js",
-    from: "const ENTRY_NEEDS = { standard: 810,",
+    from: "const ENTRY_NEEDS = { standard: 821,",
     to:   "const ENTRY_NEEDS = { standard: 870,",
     why:  "V212 (161a)",
   },
   {
     name: "M4402 (V212) bigger words are not counted",
     file: "session.js",
-    from: "standard: 810, large: 895, larger: 945 }",
-    to:   "standard: 810, large: 810, larger: 810 }",
+    from: "standard: 821, large: 906, larger: 956 }",
+    to:   "standard: 821, large: 821, larger: 821 }",
     why:  "V212 (161a)",
   },
   {
-    name: "M4403 (V212) a Pro Max with Large words is tightened though it fits",
+    name: "M4403 (V212) a big phone with Large words is tightened though it fits",
     file: "session.js",
     from: "const ENTRY_NEEDS_WIDE = { w: 440,",
     to:   "const ENTRY_NEEDS_WIDE = { w: 4400,",
@@ -30889,15 +30889,15 @@ const MUTATIONS = [
   {
     name: "M4406 (V212) PASS and FAIL get smaller",
     file: "styles.css",
-    from: "body.en-tight .entry-screen .pass-fail-row { margin-top: 10px; }",
-    to:   "body.en-tight .entry-screen .pass-fail-row { margin-top: 10px; } body.en-tight .entry-screen .pass-btn { padding: 18px 0; }",
+    from: "body.en-tight .entry-screen .pass-fail-row { margin-top: 8px; }",
+    to:   "body.en-tight .entry-screen .pass-fail-row { margin-top: 8px; } body.en-tight .entry-screen .pass-btn { padding: 18px 0; }",
     why:  "V212 (161c)",
   },
   {
     name: "M4407 (V212) the tighter gaps reach every phone",
     file: "styles.css",
-    from: "body.en-tight .entry-screen .nav-row { margin-top: 12px; }",
-    to:   ".entry-screen .nav-row { margin-top: 12px; }",
+    from: "body.en-tight .entry-screen .nav-row { margin-top: 10px; }",
+    to:   ".entry-screen .nav-row { margin-top: 10px; }",
     why:  "V212 (161c)",
   },
   {
@@ -30927,6 +30927,111 @@ const MUTATIONS = [
     from: "  <meta name=\"apple-mobile-web-app-title\" content=\"Top test\">\n",
     to:   "  <meta name=\"apple-mobile-web-app-title\" content=\"Top test\">\n  <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n",
     why:  "V212 (161d)",
+  },
+  {
+    name: "M4412 (V213) a saved note opens its box on a phone again",
+    file: "render-core.js",
+    from: "  const noteShut = still && !!noteText",
+    to:   "  const noteShut = false && !!noteText",
+    why:  "V213 (162a)",
+  },
+  {
+    name: "M4413 (V213) a tap on the note doesn't open it",
+    file: "dispatch.js",
+    from: "state.form.showNotes = true; state.form.noteOpen = true;",
+    to:   "state.form.showNotes = true;",
+    why:  "V213 (162c)",
+  },
+  {
+    name: "M4414 (V213) a long note opens in a two-line box",
+    file: "render-core.js",
+    from: "  const noteRows = still ? Math.min(6,",
+    to:   "  const noteRows = still ? Math.min(2,",
+    why:  "V213 (162c)",
+  },
+  {
+    name: "M4415 (V213) a note is put on the page as code",
+    file: "render-core.js",
+    from: "noteShut ? escapeHTML(noteText) : 'Add note'",
+    to:   "noteShut ? noteText : 'Add note'",
+    why:  "V213 (162c)",
+  },
+  {
+    name: "M4416 (V213) a fail's photos go back to a row of their own on a phone",
+    file: "render-core.js",
+    from: "      ${still ? '' : entryPhotoRow}\n",
+    to:   "      ${entryPhotoRow}\n",
+    why:  "V213 (162a)",
+  },
+  {
+    name: "M4417 (V213) a tablet loses its photo row",
+    file: "render-core.js",
+    from: "      ${still ? '' : entryPhotoRow}\n",
+    to:   "",
+    why:  "V213 (162d)",
+  },
+  {
+    name: "M4418 (V213) the photo link is lost on a phone",
+    file: "render-core.js",
+    from: "  const noteExtras = (still && entryPhotoRow) ?",
+    to:   "  const noteExtras = (still && !entryPhotoRow) ?",
+    why:  "V213 (162a)",
+  },
+  {
+    name: "M4419 (V213) Multi Pick goes back to the foot on a phone",
+    file: "render-core.js",
+    from: "  const multiHere = still && mpEnabled;",
+    to:   "  const multiHere = false && mpEnabled;",
+    why:  "V213 (162b)",
+  },
+  {
+    name: "M4420 (V213) Multi Pick is drawn twice",
+    file: "render-core.js",
+    from: "      ${multiHere ? '' : multiPickButton}\n",
+    to:   "      ${multiPickButton}\n",
+    why:  "V213 (162b)",
+  },
+  {
+    name: "M4421 (V213) Undo goes when Multi Pick shares its row",
+    file: "render-core.js",
+    from: "        ${state.undoEnabled ? `<button class=\"undo-btn\"",
+    to:   "        ${state.undoEnabled && !multiHere ? `<button class=\"undo-btn\"",
+    why:  "V213 (162b)",
+  },
+  {
+    name: "M4422 (V213) a tablet gets the phone's lines",
+    file: "session.js",
+    from: "Math.min(w, h) < 600 && !(",
+    to:   "Math.min(w, h) < 6000 && !(",
+    why:  "V213 (162d)",
+  },
+  {
+    name: "M4423 (V213) the CSS is never told it's a phone",
+    file: "session.js",
+    from: "toggle('en-still', state.view === 'entry' && entryStill())",
+    to:   "toggle('en-still', false)",
+    why:  "V213 (162d)",
+  },
+  {
+    name: "M4424 (V213) the bin takes a line's height again",
+    file: "styles.css",
+    from: "body.en-still .progress-row .del-icon-top { margin-top: -12px; margin-bottom: -12px; }",
+    to:   "body.en-still .progress-row .del-icon-top { margin-top: 0; margin-bottom: 0; }",
+    why:  "V213 (162d)",
+  },
+  {
+    name: "M4425 (V213) Renumber takes a line of its own again",
+    file: "styles.css",
+    from: "body.en-still .renumber-link { position: absolute;",
+    to:   "body.en-still .renumber-link { position: static;",
+    why:  "V213 (162d)",
+  },
+  {
+    name: "M4426 (V213) the foot's gap brings back the tiny scroll",
+    file: "styles.css",
+    from: "body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 0; }",
+    to:   "body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 8px; }",
+    why:  "V213 (162d)",
   },
 ];
 
