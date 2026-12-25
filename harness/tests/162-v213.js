@@ -4,7 +4,7 @@
      162b  Multi Pick beside Copy last, Undo's arrow with it.
      162c  a long note: cut short, whole when tapped, never code; saving is as it was.
      162d  a tablet keeps its own; the rules that hold PASS still.
-     162e  release V213.
+     162e  its line in About.
    ⚠ CANNOT PROVE: that PASS is in the same place. Real Chrome did, on ten phone sizes. */
 'use strict';
 const fs = require('fs');
@@ -72,10 +72,7 @@ module.exports = async function run() {
     t.ok(!/en-still[^{]*\.(pass-btn|fail-btn|quick-btn|input-big|nav-btn)/.test(css), 'PASS, FAIL, Quick Pick, the boxes and Prev / New / Next aren’t touched');
   });
 
-  await t.group('162e — release V213', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V213V213', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v213';", 'cache key pat-v213');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>The testing screen holds still.</strong>', '…this one'); t.includes(copy, 'and Multi Pick is beside Copy last.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V213', 'V212', 'V211']), 'About: three versions'); t.includes(help, 'The testing screen holds still on a phone.', 'V213’s line'); t.includes(help, 'The testing screen fits phones where Prev, New and Next were cut off', 'V212’s as it was'); t.includes(help, 'The Jobs screen has a new top.', 'V211’s as it was');
+  await t.group('162e — V213 in About', () => {
+    t.includes(read('render-help.js'), 'The testing screen holds still on a phone.', 'V213’s line');   // the version, the cache key and What's new: 163e
   });
 };

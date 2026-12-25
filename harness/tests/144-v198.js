@@ -174,6 +174,6 @@ module.exports = async function () {
     t.excludes(block.replace(/^\s*--.*$/gm, ''), 'email', 'no email leaves by it');
     const app = await page(), h = html(app); for (const w of ['Planned Jobs', 'Clients &amp; Sites', 'Rules &amp; Setup', 'My Testing']) t.includes(h, `<span>${w}</span>`, 'the menu: ' + w);
     const title = (k) => { tap(app, 'office-go', k); return (html(app).match(/id="screen-title"[^>]*>([^<]*)/) || [])[1]; }; t.deepEq([title('planned'), title('clients'), title('rules')], ['Planned Jobs', 'Clients &amp; Sites', 'Rules &amp; Setup'], '…and each page’s title says the same');
-    const css = read('styles.css'); t.excludes(css.slice(css.indexOf('@@ V198')).replace(/\/\*[\s\S]*?\*\//g, ''), 'entry', 'nothing of it reaches the testing screen');
+    const css = read('styles.css'); t.excludes(css.slice(css.indexOf('@@ V198'), css.indexOf('@@ V200')).replace(/\/\*[\s\S]*?\*\//g, ''), 'entry', 'nothing of it reaches the testing screen');
   });
 };

@@ -115,6 +115,6 @@ module.exports = async function run() {
 
   await t.group('149g — V202’s About line (V203: the release checks → 150h)', async () => {
     t.includes(read('sw.js'), "'./history.js'", 'kept for no signal'); t.includes(read('index.html'), '<script src="people.js"></script>\n  <script src="history.js"></script>', 'loaded after what it uses');
-    t.excludes(read('styles.css').slice(read('styles.css').indexOf('@@ V202')), '.entry', 'nothing of it reaches the testing screen');
+    t.excludes(read('styles.css').slice(read('styles.css').indexOf('@@ V202'), read('styles.css').indexOf('@@ V203')), '.entry', 'nothing of it reaches the testing screen');
   });
 };

@@ -3,7 +3,7 @@
      161a  which phones: by size and words, only where it didn't fit; never another page.
      161b  never by what is on the screen, nor by a keyboard.
      161c  the rules: blank space only.
-     161d  the blur's test page stands alone, and PATGo's own top edge is as it was.
+     161d  (gone with V214: the blur's test page did its job; 163 has the cure.)
      161e  its line in About.
    ⚠ CANNOT PROVE: that it fits. Real Chrome did, at eleven phone sizes with an iPhone's
      clock and home bar added. The blur itself: only a real iPhone. */
@@ -61,17 +61,9 @@ module.exports = async function run() {
     const loose = (css.match(/[^{}]*\{/g) || []).map((x) => x.trim()).filter((x) => x.startsWith('.entry-screen')); t.deepEq(loose, [], 'no rule of its own for every phone');
     t.includes(css, 'body.en-tight.has-update-banner .entry-screen { padding-top: 4rem; }', 'the update banner keeps its room');
     t.includes(css, '.pass-btn { padding: 26px 0;', 'PASS as it was'); t.includes(css, '.fail-btn { padding: 26px 0;', 'FAIL as it was'); t.includes(css, '.quick-btn { padding: 14px 4px;', 'Quick Pick as it was'); t.includes(css, '.nav-btn { display: inline-flex; align-items: center; gap: 4px; padding: 10px 14px;', 'Prev, New and Next as they were');
-    t.ok(/\n\.screen \{[^}]*min-height: calc\(100vh - env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\); \}/.test(css), 'a page is as tall as the room there is, so it doesn’t slide'); t.ok(!/\.screen \{[^}]*overflow/.test(css), '…and nothing is locked (v12.1)');
+    t.ok(/\n\.screen \{[^}]*min-height: calc\(var\(--win-h, 100vh\) - env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\); \}/.test(css), 'a page is as tall as the room there is, so it doesn’t slide'); t.ok(!/\.screen \{[^}]*overflow/.test(css), '…and nothing is locked (v12.1)');
     const html = phone(402, 874, 62, 34).run("document.getElementById('app').innerHTML"), other = phone(440, 956, 62, 34).run("document.getElementById('app').innerHTML"); t.eq(html, other, 'the same page is drawn for both');
     t.ok(['f-asset', 'f-location', 'quick-grid', 'f-type', 'show-notes-btn', 'pass-btn', 'fail-btn', 'copy-last-btn', 'prev-btn', 'skip-new-btn', 'next-btn'].map((id) => html.indexOf(`id="${id}"`)).every((x, i, a) => x > 0 && (!i || x > a[i - 1])), 'everything in the order it was');
-  });
-
-  await t.group('161d — V212: the blur’s test page', () => {
-    const p = read('blur-test.html'), live = p.replace(/<!--[\s\S]*?-->/g, '');
-    t.excludes(live, 'status-bar-style', 'it doesn’t ask for the style that blurs'); t.includes(live, 'viewport-fit=cover', '…otherwise set up as PATGo is'); t.ok(/#strip \{ position: fixed; top: 0; left: 0; right: 0;[^}]*background-color: var\(--bg\)/.test(live), 'a solid strip at the very top'); t.excludes(live, 'backdrop-filter', '…plain');
-    t.excludes(live, 'src=', 'it loads nothing of PATGo’s'); t.excludes(live, '<link', '…not its styles or its manifest'); t.ok(!/localStorage|sessionStorage|indexedDB|serviceWorker|fetch\(|XMLHttp|cookie/.test(live), '…and stores, reads and sends nothing');
-    t.excludes(read('sw.js'), 'blur-test', 'PATGo doesn’t keep it'); t.excludes(read('index.html'), 'blur-test', '…or lead to it');
-    t.includes(read('index.html'), 'name="apple-mobile-web-app-status-bar-style" content="black-translucent"', 'PATGo’s own top edge is as it was (3A)');
   });
 
   await t.group('161e — V212 in About', () => {

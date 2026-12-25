@@ -7,7 +7,7 @@
      160e  "Last synced": now, a time, yesterday, a date.
      160f  the sheet: what it says and what its buttons do.
      160g  the way to the Reports list for whoever lost the button; without cloudmark.js.
-     160h  release V211.
+     160h  its script is loaded and kept (its line in About rolled off with V214).
    ⚠ CANNOT PROVE: how the words fit. Real Chrome did, 320 to 1280. */
 'use strict';
 const fs = require('fs');
@@ -140,9 +140,8 @@ module.exports = async function run() {
     t.excludes(['render-core.js', 'tour.js', 'styles.css', 'cloud.js'].map(read).join(''), 'session-safe', 'the shield is gone'); t.excludes(read('styles.css') + read('cloud.js'), 'cloud-test-strip', '…and the TEST line');
   });
 
-  await t.group('160h — release V211', () => {
+  await t.group('160h — V211: its script', () => {
     t.includes(read('sw.js'), "'./cloudmark.js',", 'the new script is kept for no signal');
     const index = read('index.html'); t.ok(index.indexOf('src="cloudmark.js"') > index.indexOf('src="sync.js"') && index.indexOf('src="cloudmark.js"') < index.indexOf('src="dispatch.js"'), '…and loads after sync.js');
-    t.includes(read('render-help.js'), 'The Jobs screen has a new top.', 'V211’s line in About');   // the version, the cache key and What's new: 161e
   });
 };
