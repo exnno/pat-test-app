@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V213';",   // V213: re-aimed.
+    from: "const APP_VERSION = 'V214';",   // V214: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V211</strong> &middot; December 2026</p>',   // V213: re-aimed.
+    from: '        <p><strong>V212</strong> &middot; December 2026</p>',   // V214: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>The testing screen holds still.</strong>",   // V213: re-aimed.
+    from: "<li><strong>A clear top on iPhone and iPad.</strong>",   // V214: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (160h)",
+    why:  "11A: the welcome says plainly what changed on screen (163e)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V213';",   // V213: re-aimed.
+    from: "const WELCOME_VERSION = 'V214';",   // V214: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (160h)",
+    why:  "What's new is rolled on a feature release (163e)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "and Multi Pick is beside Copy last.</li>",   // V213: re-aimed.
+    from: "removing it can remove jobs that aren’t in the cloud yet.</li>",   // V214: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (160h)",
+    why:  "one line (163e)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "The testing screen holds still on a phone.",   // V213: re-aimed.
+    from: "The top of the screen is no longer blurred",   // V214: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (160h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (163e)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The Jobs screen has a new top.",   // V213: re-aimed.
+    from: "The testing screen fits phones where Prev, New and Next were cut off",   // V214: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (160h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (163e)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The testing screen fits phones where Prev, New and Next were cut off",   // V213: re-aimed.
+    from: "The testing screen holds still on a phone.",   // V214: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (160h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (163e)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v213';",   // V213: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v214';",   // V214: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (160h)",
+    why:  "a release needs its cache bump or phones never get it (163e)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -30910,24 +30910,11 @@ const MUTATIONS = [
   {
     name: "M4409 (V212) every page slides on an iPhone again",
     file: "styles.css",
-    from: "min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }",
+    from: "min-height: calc(var(--win-h, 100vh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }",
     to:   "min-height: 100vh; }",
     why:  "V212 (161c)",
   },
-  {
-    name: "M4410 (V212) PATGo's own top edge is changed before the test page has been seen to work",
-    file: "index.html",
-    from: "content=\"black-translucent\"",
-    to:   "content=\"default\"",
-    why:  "V212 (161d)",
-  },
-  {
-    name: "M4411 (V212) the test page asks for the style that blurs",
-    file: "blur-test.html",
-    from: "  <meta name=\"apple-mobile-web-app-title\" content=\"Top test\">\n",
-    to:   "  <meta name=\"apple-mobile-web-app-title\" content=\"Top test\">\n  <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n",
-    why:  "V212 (161d)",
-  },
+  // M4410, M4411 (V212): retired with blur-test.html (V214).
   {
     name: "M4412 (V213) a saved note opens its box on a phone again",
     file: "render-core.js",
@@ -31032,6 +31019,160 @@ const MUTATIONS = [
     from: "body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 0; }",
     to:   "body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 8px; }",
     why:  "V213 (162d)",
+  },
+  {
+    name: "M4427 (V214) the style that blurs is asked for again",
+    file: "index.html",
+    from: "  <meta name=\"apple-mobile-web-app-title\" content=\"PATGo\">",
+    to:   "  <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n  <meta name=\"apple-mobile-web-app-title\" content=\"PATGo\">",
+    why:  "V214 (163d)",
+  },
+  {
+    name: "M4428 (V214) an older icon gets a strip as tall as its clock",
+    file: "session.js",
+    from: "    return !((parseFloat(getComputedStyle(document.body).paddingTop) || 0) > 0);",
+    to:   "    return true;",
+    why:  "V214 (163a)",
+  },
+  {
+    name: "M4429 (V214) Safari, Android and computers get the strip",
+    file: "session.js",
+    from: "    if (window.navigator.standalone !== true) return false;",
+    to:   "    if (false) return false;",
+    why:  "V214 (163a)",
+  },
+  {
+    name: "M4430 (V214) an iPhone on its side gets a strip",
+    file: "session.js",
+    from: "    if (w > h && h < 600) return false;",
+    to:   "    if (false) return false;",
+    why:  "V214 (163a)",
+  },
+  {
+    name: "M4431 (V214) the page is measured by 100vh and slides",
+    file: "session.js",
+    from: "    root.style.setProperty('--win-h', window.innerHeight + 'px');",
+    to:   "    root.style.removeProperty('--win-h');",
+    why:  "V214 (163a)",
+  },
+  {
+    name: "M4432 (V214) the strip stays light over a darkened page",
+    file: "session.js",
+    from: "  dims.forEach((d) => { const x = topStripRgba(d); if (x) c",
+    to:   "  dims.forEach((d) => { const x = null; if (x) c",
+    why:  "V214 (163b)",
+  },
+  {
+    name: "M4433 (V214) a pop-up that isn't showing darkens the strip",
+    file: "session.js",
+    from: ".filter((el) => getComputedStyle(el).display !== 'none');",
+    to:   ".filter((el) => true);",
+    why:  "V214 (163b)",
+  },
+  {
+    name: "M4434 (V214) a tutorial's dimming is taken for a pop-up's",
+    file: "session.js",
+    from: "of(el.id === 'tut-dim' ? '--tut-dim' : '--backdrop')",
+    to:   "of('--backdrop')",
+    why:  "V214 (163b)",
+  },
+  {
+    name: "M4435 (V214) a full-screen preview keeps the page's colour above it",
+    file: "session.js",
+    from: "const colour = full ? topStripColour",
+    to:   "const colour = false ? topStripColour",
+    why:  "V214 (163b)",
+  },
+  {
+    name: "M4436 (V214) the strip is under the dimming, and darkened twice",
+    file: "session.js",
+    from: "    if (over) el.className = 'top-strip-over';",
+    to:   "    if (false) el.className = 'top-strip-over';",
+    why:  "V214 (163b)",
+  },
+  {
+    name: "M4437 (V214) the old strip is left behind",
+    file: "session.js",
+    from: "    if (old) old.remove();\n    _topStrip.colour = colour;",
+    to:   "    _topStrip.colour = colour;",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4438 (V214) the strip is made again at every look",
+    file: "session.js",
+    from: "    if (!colour || (old && colour === _topStrip.colour && over === _topStrip.dim)) return;",
+    to:   "    if (!colour) return;",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4439 (V214) after one look nothing is heard again",
+    file: "session.js",
+    from: "  _topStrip.due = false;\n",
+    to:   "",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4440 (V214) every change is a look of its own",
+    file: "session.js",
+    from: "  if (_topStrip.due) return;\n",
+    to:   "",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4441 (V214) the page is watched where there is no strip",
+    file: "session.js",
+    from: "    if (window.navigator.standalone !== true || typeof MutationObserver === 'undefined') return;",
+    to:   "    if (typeof MutationObserver === 'undefined') return;",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4442 (V214) a change of theme isn't heard",
+    file: "session.js",
+    from: "    eye.observe(document.documentElement,",
+    to:   "    if (false) eye.observe(document.documentElement,",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4443 (V214) nothing starts it",
+    file: "boot.js",
+    from: "initTopStrip();   // V214",
+    to:   "// initTopStrip();   // V214",
+    why:  "V214 (163c)",
+  },
+  {
+    name: "M4444 (V214) the strip is too thin for iOS to count",
+    file: "styles.css",
+    from: "right: 0; height: 12px; z-index: 30; }",
+    to:   "right: 0; height: 8px; z-index: 30; }",
+    why:  "V214 (163d)",
+  },
+  {
+    name: "M4445 (V214) the strip can't be touched, so iOS can't find it",
+    file: "styles.css",
+    from: "height: 12px; z-index: 30; }",
+    to:   "height: 12px; z-index: 30; pointer-events: none; }",
+    why:  "V214 (163d)",
+  },
+  {
+    name: "M4446 (V214) the strip cuts the top off Back and Overview",
+    file: "styles.css",
+    from: ".icon-btn { position: relative; z-index: 31; }",
+    to:   ".icon-btn { position: relative; z-index: 3; }",
+    why:  "V214 (163d)",
+  },
+  {
+    name: "M4447 (V214) Overview's bar slides under the strip",
+    file: "styles.css",
+    from: "body.top-solid .header-row.header-sticky { top: 6px; }\n",
+    to:   "",
+    why:  "V214 (163d)",
+  },
+  {
+    name: "M4448 (V214) the update bar hides the strip",
+    file: "styles.css",
+    from: "body.top-solid .update-banner { top: 12px; }\n",
+    to:   "",
+    why:  "V214 (163d)",
   },
 ];
 
