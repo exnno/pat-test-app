@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V211';",   // V211: re-aimed.
+    from: "const APP_VERSION = 'V212';",   // V212: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V209</strong> &middot; December 2026</p>',   // V211: re-aimed.
+    from: '        <p><strong>V210</strong> &middot; December 2026</p>',   // V212: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,7 +6125,7 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>A clearer top to your jobs.</strong>",   // V211: re-aimed.
+    from: "<li><strong>The testing screen fits more phones.</strong>",   // V212: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
     why:  "11A: the welcome says plainly what changed on screen (160h)",
   },
@@ -8620,7 +8620,7 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V211';",   // V211: re-aimed.
+    from: "const WELCOME_VERSION = 'V212';",   // V212: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (160h)",
   },
@@ -8636,7 +8636,7 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "If the signal goes, or comes back, PATGo tells you.</li>",   // V211: re-aimed.
+    from: "every button is the same size and in the same order.</li>",   // V212: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
     why:  "one line (160h)",
   },
@@ -8652,7 +8652,7 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "The Jobs screen has a new top.",   // V211: re-aimed.
+    from: "The testing screen fits phones where Prev, New and Next were cut off",   // V212: re-aimed.
     to:   "Better",
     why:  "the About page must say what changed in this version (160h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The tutorials are smoother and easier to follow.",   // V211: re-aimed.
+    from: "Seven new tutorials for businesses",   // V212: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (160h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8919,7 +8919,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Seven new tutorials for businesses",   // V211: re-aimed.
+    from: "The Jobs screen has a new top.",   // V212: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (160h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v211-1';",   // V211.1: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v212';",   // V212: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (160h)",
   },
@@ -30822,6 +30822,111 @@ const MUTATIONS = [
     from: "  if (off !== _cmWasOff) { _cmWasOff = off; cloudMarkSoon(); return; }\n",
     to:   "",
     why:  "V211.1 (160d)",
+  },
+  {
+    name: "M4397 (V212) the gaps are never tightened",
+    file: "session.js",
+    from: "  body.classList.toggle('en-tight', state.view === 'entry'",
+    to:   "  body.classList.toggle('en-tight', false && state.view === 'entry'",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4398 (V212) the tighter gaps stay on after leaving the testing screen",
+    file: "session.js",
+    from: "toggle('en-tight', state.view === 'entry' && !room",
+    to:   "toggle('en-tight', !room",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4399 (V212) a tablet's filled screen is tightened too",
+    file: "session.js",
+    from: "state.view === 'entry' && !room && entryTight(",
+    to:   "state.view === 'entry' && entryTight(",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4400 (V212) the clock and the home bar are not counted",
+    file: "session.js",
+    from: "  return h - (edges > 0 ? edges : 0) < need;",
+    to:   "  return h < need;",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4401 (V212) a bigger phone that already fits is tightened",
+    file: "session.js",
+    from: "const ENTRY_NEEDS = { standard: 810,",
+    to:   "const ENTRY_NEEDS = { standard: 870,",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4402 (V212) bigger words are not counted",
+    file: "session.js",
+    from: "standard: 810, large: 895, larger: 945 }",
+    to:   "standard: 810, large: 810, larger: 810 }",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4403 (V212) a Pro Max with Large words is tightened though it fits",
+    file: "session.js",
+    from: "const ENTRY_NEEDS_WIDE = { w: 440,",
+    to:   "const ENTRY_NEEDS_WIDE = { w: 4400,",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4404 (V212) a phone on its side is tightened",
+    file: "session.js",
+    from: "  if (!(w > 0) || !(h > w)) return false;",
+    to:   "  if (!(w > 0)) return false;",
+    why:  "V212 (161a)",
+  },
+  {
+    name: "M4405 (V212) the spacing jumps when a keyboard opens",
+    file: "session.js",
+    from: "entryTight(size.w, size.h, entryEdges()",
+    to:   "entryTight(size.w, window.innerHeight, entryEdges()",
+    why:  "V212 (161b)",
+  },
+  {
+    name: "M4406 (V212) PASS and FAIL get smaller",
+    file: "styles.css",
+    from: "body.en-tight .entry-screen .pass-fail-row { margin-top: 10px; }",
+    to:   "body.en-tight .entry-screen .pass-fail-row { margin-top: 10px; } body.en-tight .entry-screen .pass-btn { padding: 18px 0; }",
+    why:  "V212 (161c)",
+  },
+  {
+    name: "M4407 (V212) the tighter gaps reach every phone",
+    file: "styles.css",
+    from: "body.en-tight .entry-screen .nav-row { margin-top: 12px; }",
+    to:   ".entry-screen .nav-row { margin-top: 12px; }",
+    why:  "V212 (161c)",
+  },
+  {
+    name: "M4408 (V212) the update banner covers the top of a tightened screen",
+    file: "styles.css",
+    from: "body.en-tight.has-update-banner .entry-screen { padding-top: 4rem; }\n",
+    to:   "",
+    why:  "V212 (161c)",
+  },
+  {
+    name: "M4409 (V212) every page slides on an iPhone again",
+    file: "styles.css",
+    from: "min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }",
+    to:   "min-height: 100vh; }",
+    why:  "V212 (161c)",
+  },
+  {
+    name: "M4410 (V212) PATGo's own top edge is changed before the test page has been seen to work",
+    file: "index.html",
+    from: "content=\"black-translucent\"",
+    to:   "content=\"default\"",
+    why:  "V212 (161d)",
+  },
+  {
+    name: "M4411 (V212) the test page asks for the style that blurs",
+    file: "blur-test.html",
+    from: "  <meta name=\"apple-mobile-web-app-title\" content=\"Top test\">\n",
+    to:   "  <meta name=\"apple-mobile-web-app-title\" content=\"Top test\">\n  <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n",
+    why:  "V212 (161d)",
   },
 ];
 
