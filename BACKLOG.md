@@ -50,6 +50,15 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V212
+V212 = The testing screen fits phones it didn't quite fit, by blank space alone (R116, Peter: 1A 2A 3A 4A; "the testing screen is sacred"); pages no longer slide on an iPhone; blur-test.html. No SQL, no new script. Harness 161, M4397–M4411. **Next: what the test page shows on Peter's phone decides the blur's cure in PATGo (index.html's status bar style + a solid strip), a small release of its own; V213, speed; V214, five known faults + the database's warnings; V215, the final tidy.** (The numbers in the V211 line below have each moved down one.)
+
+### V212 residuals (known, accepted)
+- iPhone 13 mini, SE and 8: Prev / New / Next still needs a scroll (50 px less). Large and Larger text the same on most phones. Shrinking buttons to cure it was turned down (1A).
+- An iPhone 11 or Air fits a new item, so it is untouched, but a logged item still runs about 30 px over there.
+- The clock and home bar sizes were added in Chrome, not seen on a real iPhone.
+- An icon already on a Home Screen keeps the old status bar style: those get the blur's cure when people move to the live address (4A).
+
 ### Next after V211
 V211.1 = What a tap on the cloud opens is the same dark card in the middle, not a sheet from the bottom (Peter). And the signal message was easily missed (Peter couldn't make it show): one that can't be seen now waits instead of being lost. Harness 160d and 160f, M4389–M4396.
 V211 = The top of the phone's Jobs screen, and the cloud in place of the TEST line and the shields (R115). No SQL; one new script (cloudmark.js). Harness 160, M4338–M4388. **Next: V212, speed (the Jobs list draws every card, every save writes every job); V213, five known faults + the database's warnings; V214, the final tidy; then the full test again, a clean overnight sweep and the production move.** Wanted "at some point" (Peter, 25 Dec): an automatic error report. Later: a notice for free users that the free PATGo is ending.

@@ -534,6 +534,29 @@ const ENTRY_ROOM = { upW: 700, upH: 900, sideW: 900, sideH: 600 };
 const ENTRY_CLASSES = ['en-fill', 'en-up', 'en-side', 'en-a', 'en-b', 'en-c', 'en-d', 'en-hand-l'];
 let _entrySeen = { w: 0, h: 0 };
 
+// ---------- V212: the testing screen on a phone it doesn't quite fit ----------
+// A phone whose clear height (the window less the clock and the home bar) is under what an
+// ordinary new item needs gets `en-tight` on <body>: the BLANK SPACE between things is
+// smaller, and nothing else (styles.css @@ V212). Peter: "the testing screen is sacred".
+// ⚠ By the phone's size and the words' size only, NEVER by what is on the screen: spacing
+//   that changed from one item to the next would move PASS under the thumb.
+// ENTRY_NEEDS: measured in Chrome, nine Quick Picks with one name on two lines, 402 px wide.
+// From 440 px, Large's words stop wrapping and it needs less (a Pro Max already fits: untouched).
+const ENTRY_NEEDS = { standard: 810, large: 895, larger: 945 };
+const ENTRY_NEEDS_WIDE = { w: 440, large: 855 };
+function entryTight(w, h, edges, words) {
+  if (!(w > 0) || !(h > w)) return false;   // on its side it scrolls either way: left as it is
+  const need = (w >= ENTRY_NEEDS_WIDE.w && ENTRY_NEEDS_WIDE[words]) || ENTRY_NEEDS[words] || ENTRY_NEEDS.standard;
+  return h - (edges > 0 ? edges : 0) < need;
+}
+// The clock's and the home bar's room, as the page itself has it (body's padding is exactly those).
+function entryEdges() {
+  try {
+    const cs = getComputedStyle(document.body);
+    return (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  } catch (e) { return 0; }
+}
+
 function normaliseTablet(v) {
   const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   return { on: o.on !== false, lay: TABLET_LAYOUTS.indexOf(o.lay) !== -1 ? o.lay : TABLET_LAYOUTS[0], left: o.left === true };
@@ -564,6 +587,7 @@ function applyEntryFill() {
   const body = document.body, tab = normaliseTablet(state.tablet), size = entrySize();
   const room = (state.view === 'entry' && tab.on) ? entryRoom(size.w, size.h) : '';
   ENTRY_CLASSES.concat(BIG_CLASSES).forEach((c) => body.classList.remove(c));
+  body.classList.toggle('en-tight', state.view === 'entry' && !room && entryTight(size.w, size.h, entryEdges(), state.textSize));   // V212
   // V201: the three pages round it, by the same room and the same switch.
   const page = room ? '' : bigPage(), big = (page && tab.on) ? entryRoom(size.w, size.h) : '';
   if (big) ['bf-fill', 'bf-' + big, 'bf-' + page].forEach((c) => body.classList.add(c));

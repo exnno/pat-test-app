@@ -1,4 +1,4 @@
-# PATGo — Code Map (V211)
+# PATGo — Code Map (V212)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2921,6 +2921,13 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
 - V210.1: a step that goes on to another page is `_tutBizNext` (lit and tapped); the step before runs `_tutBizPath(key)`, which moves the practice to where that page's button really is (phone: Settings' Business page or the Business tab; bar: More; computer: stays). Sheet still rising: `_tutToRise`, `_tutOverSpot`.
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
+
+## V212 — the testing screen on a phone it doesn't quite fit (R116). No SQL, script or storage key
+session.js `applyEntryFill` puts `en-tight` on <body> (`entryTight`, `entryEdges`, ENTRY_NEEDS); styles.css @@ V212 makes the gaps smaller.
+- ⚠ The testing screen is sacred (Peter). BLANK SPACE ONLY: no rule there may touch a button's or box's own size, words or order (161c). ⚠ By the phone's and the words' size, never by what is on the screen, or PASS moves from one item to the next.
+- ⚠ Something new on the testing screen for everyone changes what an ordinary item needs: measure again and put ENTRY_NEEDS right. entryEdges is read each time on purpose: iOS can say 0 as it opens.
+- `.screen` min-height is 100vh LESS the safe areas (body pads by them). A plain 100vh makes every page slide on an iPhone.
+- blur-test.html: a page of its own (no PATGo files, stores nothing, not in ASSETS). iOS draws the blur over any app with status bar `black-translucent`. When index.html changes, 161d and M4410 go, and the page comes off the site.
 
 ## V211 — the top of the Jobs screen, and the cloud (R115). One script (cloudmark.js); no SQL, no storage key
 cloudmark.js (after tested.js; optional) — which cloud (`cloudMarkState`: look / ok / send / off / ask), drawing it (`cloudMarkHTML`), the card in the middle (`_cloudMarkSay`, `cloudNoteShow`, `cloudNoteMay`), "Last synced" (`cloudMarkLastWords`), the pop-up a tap opens (`cloudMarkOpen`, `cloudSheetHTML`; V211.1: `#cloud-sheet` in styles.css makes it the card's twin, dark in both themes: no theme colours inside it).

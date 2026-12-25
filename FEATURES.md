@@ -8,6 +8,12 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The testing screen on phones it didn't quite fit (V212)
+- On a phone where Prev / New / Next was cut off, the gaps between things are smaller, about 50 px in all. Every button and box keeps its size and place. By the size of the phone and of the words, never by what is on the screen. Phones that already fitted are unchanged.
+- A small phone, Larger text, a logged item (with Renumber from here) and the Multi Pick button can still need a scroll, less than before.
+- Pages no longer slide on an iPhone when there is nothing more to see.
+- blur-test.html, a separate page for trying a cure for iOS's blur at the top of the screen. Not part of PATGo.
+
 ## The top of the Jobs screen, and the cloud (V211)
 
 - Signed in, on a phone: Testing and Business (All Jobs for somebody who is only an Engineer) are the title. Signed out: Jobs.

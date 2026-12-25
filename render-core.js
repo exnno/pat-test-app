@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A clearer top to your jobs.</strong> Signed in, a small cloud by the settings button says how you stand: a tick means everything is safely in the cloud. Tap it for the details. If the signal goes, or comes back, PATGo tells you.</li>
+        <li><strong>The testing screen fits more phones.</strong> Prev, New and Next are no longer cut off at the bottom. Only the gaps are smaller: every button is the same size and in the same order.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

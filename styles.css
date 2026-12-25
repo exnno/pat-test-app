@@ -298,7 +298,9 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 button { cursor: pointer; }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.screen { max-width: 560px; margin: 0 auto; padding: 12px 14px 32px; min-height: 100vh; }
+/* V212: less the clock's and the home bar's room, which <body> already pads by. A plain 100vh
+   on top of that made every page about 96 px too long on an iPhone: it slid with nothing there. */
+.screen { max-width: 560px; margin: 0 auto; padding: 12px 14px 32px; min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 .h1 { font-size: 1.625rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; color: var(--text); }
@@ -5339,6 +5341,19 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 @media (max-width: 1359px) { .oj-wrap.has-look .op-contact { display: none; } .oj-wrap.has-look .op-fold { display: block; } .oj-wrap.has-look .op-last { width: 28%; } }
 @media (max-width: 999px) { .op-seat { display: none; } #people-table .op-fold { display: block; } .op-act { width: 27%; } }
 @media (max-width: 1199px) { html.ts-larger .op-seat, html.ts-larger .op-contact { display: none; } html.ts-larger .op-fold { display: block; } html.ts-larger .set-grid { grid-template-columns: 210px minmax(0, 1fr); } }
+
+/* @@ V212: the testing screen on a phone it doesn't quite fit. session.js applyEntryFill puts en-tight on
+   <body>, by the phone's size and the words' size alone. BLANK SPACE ONLY: no rule here may touch a
+   button's or a box's own size, its words or its place in the order (161c holds that).
+   ⚠ min-height only, never 100dvh + overflow:hidden (v12.1): with more on it, it scrolls. */
+body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 8px; }
+body.en-tight.has-update-banner .entry-screen { padding-top: 4rem; }
+body.en-tight .entry-screen .header-row { margin-bottom: 6px; padding-bottom: 6px; }
+body.en-tight .entry-screen .progress-row { margin-top: 6px; margin-bottom: 10px; }
+body.en-tight .entry-screen .label { margin-top: 10px; margin-bottom: 4px; }
+body.en-tight .entry-screen .notes-toggle { margin-top: 0; }
+body.en-tight .entry-screen .pass-fail-row { margin-top: 10px; }
+body.en-tight .entry-screen .nav-row { margin-top: 12px; }
 
 /* @@ V196 (R102): the testing screen on a big screen. session.js applyEntryFill puts the classes
    on <body>; without en-fill nothing here applies but .en-last's display:none and the settings.
