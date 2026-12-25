@@ -7,7 +7,8 @@
   <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1e3a8a" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- V214: NO apple-mobile-web-app-status-bar-style. "black-translucent" makes iOS 26 blur the top
+       of every page, whatever the page paints. The other half of the cure is session.js topStrip. -->
   <meta name="apple-mobile-web-app-title" content="PATGo">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
