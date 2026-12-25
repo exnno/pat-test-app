@@ -17,6 +17,7 @@
 const fs   = require('fs');
 const path = require('path');
 const t    = require('./assert');
+const { releaseTimers } = require('./stubs');
 
 const TEST_DIR = path.join(__dirname, 'tests');
 
@@ -44,6 +45,7 @@ async function main() {
   for (const f of files) {
     const mod = require(path.join(TEST_DIR, f));
     await mod();
+    releaseTimers();   // V210.2: or every app the file made is kept to the end (stubs.js)
     // V193: the app under test shares the HOST's Date (stubs.js), so a test file that stops the clock and doesn't start it again
     // stops it for every file after it. Twice so far (V125, V193): the second time the suite was red for a while, and a red suite
     // scores every mutation as caught. Put right, and said as a failure against the file that did it.

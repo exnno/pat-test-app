@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v210-1';",   // V210.1: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v210-2';",   // V210.2: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (150h)",
   },
@@ -30310,7 +30310,7 @@ const MUTATIONS = [
     to:   "",
     why:  "V210 (158g 52h)",
   },
-  // ---- V210.1: the way to the next page, and a rising sheet. Group 159 + M4324–M4335. ----
+  // ---- V210.1: the way to the next page, and a rising sheet. Group 159 + M4324–M4337. ----
   {
     name: "M4324 (V210.1) the phone's History isn't shown on the Business tab",
     file: "tourbiz.js",
@@ -30395,6 +30395,20 @@ const MUTATIONS = [
     to:   "  return Object.assign(p, { end: 'bottom', dy: 0 });",
     why:  "V210.1 (159b)",
   },
+  {
+    name: "M4336 (V210.2) every app a test made is kept to the end",
+    file: "harness/run.js",
+    from: "    releaseTimers();   // V210.2",
+    to:   "    // V210.2",
+    why:  "V210.2 (159c)",
+  },
+  {
+    name: "M4337 (V210.2) an app's ticking clock isn't let go",
+    file: "harness/stubs.js",
+    from: "const id = setInterval(fn, ms, ...args); _appTimers.add(id); return id;",
+    to:   "return setInterval(fn, ms, ...args);",
+    why:  "V210.2 (159c)",
+  },
 ];
 
 
@@ -30475,11 +30489,17 @@ function main() {
     }
 
     fs.writeFileSync(target, original.replace(m.from, m.to));
+    ranOut = false;
     const failed = (!FULL && hintFiles(m).some(f => goodHints.has(f) && runFileFails(tmp, f)))
       || runSuiteExpectingFailure(tmp, !FULL);
     fs.writeFileSync(target, original);
 
-    if (failed) {
+    // DEFENCE 4 (V210.2): a run that stopped for want of memory says nothing about the mutation.
+    // It used to read as caught, because it never came back green.
+    if (ranOut) {
+      aborted.push(m);
+      console.log(`  ⛔ ${m.name}\n       NOT CHECKED — the test run ran out of memory. Run this one again by itself.`);
+    } else if (failed) {
       caught++;
       console.log(`  ✓ ${m.name}`);
     } else {
@@ -30504,6 +30524,7 @@ function runFileFails(dir, file) {
   return runSuiteExpectingFailure(dir, false, [file.replace(/\.js$/, '')]);
 }
 
+let ranOut = false;
 function runSuiteExpectingFailure(dir, bail, only) {
   let out;
   try {
@@ -30519,6 +30540,7 @@ function runSuiteExpectingFailure(dir, bail, only) {
   } catch (e) {
     // Non-zero exit is the normal "caught it" path.
     out = String(e.stdout || '') + String(e.stderr || '');
+    if (/heap out of memory/.test(out)) ranOut = true;
     return !/\d+ passed, 0 failed/.test(out) || /HARNESS CRASHED/.test(out);
   }
   // DEFENCE 1: anchor on the whole phrase. Matching the substring "0 failed"

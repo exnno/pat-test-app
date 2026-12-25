@@ -28,6 +28,11 @@ mutation survives **or** any mutation fails to apply.
 
 ---
 
+Memory (V210.2): the whole suite in one go peaks near 1.2 GB. Each test's copy of the app
+is let go after its file (`releaseTimers`, stubs.js); a new kind of timer in the stubs must go
+through `appTimeout` / `appInterval` or every copy is kept again. A sweep line saying NOT
+CHECKED means that run ran out of memory: run that one again by itself.
+
 ## Why this folder exists
 
 Before it, the smoke harness was rebuilt from scratch every release and deleted

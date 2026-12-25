@@ -25,6 +25,19 @@
 
 let _elUid = 0;
 
+// V210.2: the apps' own timers. A clock still ticking (or a wait minutes long) keeps its whole copy
+// of the app in memory, so every app every test ever made stayed until the end: 2,251 of them, over
+// 4 GB, and Peter's Mac stopped the run there (25 Dec 2026). run.js lets them go after each file.
+const _appTimers = new Set();
+function appTimeout(fn, ms, ...args) {
+  const id = setTimeout(() => { _appTimers.delete(id); if (typeof fn === 'function') fn(...args); }, ms);
+  _appTimers.add(id);
+  return id;
+}
+function appInterval(fn, ms, ...args) { const id = setInterval(fn, ms, ...args); _appTimers.add(id); return id; }
+function appClear(id) { _appTimers.delete(id); clearTimeout(id); }
+function releaseTimers() { const n = _appTimers.size; _appTimers.forEach((id) => clearTimeout(id)); _appTimers.clear(); return n; }
+
 class ClassList {
   constructor(el) { this._el = el; this._set = new Set(); }
   add(...c)      { c.filter(Boolean).forEach(x => this._set.add(x)); this._sync(); }
@@ -637,7 +650,7 @@ function makeEnvironment(opts = {}) {
     caches: cacheApi,
     location: win.location,
     console,
-    setTimeout, clearTimeout, setInterval, clearInterval,
+    setTimeout: appTimeout, clearTimeout: appClear, setInterval: appInterval, clearInterval: appClear,
     queueMicrotask,
     Promise, Math, Date, JSON, Object, Array, String, Number, Boolean,
     RegExp, Error, TypeError, RangeError, Map, Set, WeakMap, WeakSet, Symbol,
@@ -667,8 +680,8 @@ function makeEnvironment(opts = {}) {
       revokeObjectURL(u) { const i = objectUrls.findIndex(o => o.url === u); if (i >= 0) objectUrls.splice(i, 1); },
     },
 
-    requestAnimationFrame(fn) { return setTimeout(() => fn(Date.now()), 0); },
-    cancelAnimationFrame(id)  { clearTimeout(id); },
+    requestAnimationFrame(fn) { return appTimeout(() => fn(Date.now()), 0); },
+    cancelAnimationFrame(id)  { appClear(id); },
 
     // fetch is DENIED by default. The app must work fully offline; a test that
     // silently succeeds because fetch returned a stub response is testing the
@@ -694,6 +707,7 @@ function makeEnvironment(opts = {}) {
 }
 
 module.exports = {
+  releaseTimers,
   makeEnvironment,
   makeDocument,
   makeLocalStorage,

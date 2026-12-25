@@ -2,6 +2,7 @@
    159 — V210.1: three things Peter found in the business tutorials (25 Dec).
      159a  History, shared setup, Descriptions, Clients & Sites: the real button is lit and tapped, on every size.
      159b  a sheet that slides up: rolled, and the card placed, for where it will stop.
+     159c  the harness: an app’s timers are let go after each file, and a run out of memory is never “caught”.
    ⚠ CANNOT PROVE: how the slide looks. Filmed in Chrome and WebKit. */
 'use strict';
 const t = require('../assert');
@@ -55,5 +56,15 @@ module.exports = async function run() {
       globalThis.DOMMatrixReadOnly = function () { this.m42 = rise.y; }; state.tourOpen = true; state.tourStep = 0; _tut.steps = [{ key: 'x', target: '#x' }]; _tutSteps = () => _tut.steps; _tutTarget = () => el; _tutRing = () => ({ classList: { toggle() {} } }); _tutInsets = () => (${ins}); _tutBeside = () => null; _tutHole = () => {}; _tutCardAt = (c, s) => { ends.push(s.end); _tut.spot = s; };
       document.getElementById = (id) => id === 'tut-card' ? { offsetHeight: 200, offsetWidth: 360 } : null; tutPlace(false); rise.y = 0; tutPlace(false); return ends.join(); })()`);
     t.eq(p, 'bottom,bottom', 'the card is put once, at the end it will be at');
+  });
+
+  // Last in the file: it lets go of every timer the groups above left.
+  await t.group('159c — V210.2: the tests let go of what they made', async () => {
+    const stubs = require('../stubs'), { bootApp } = require('../load'), fs = require('fs'), path = require('path'), { APP_DIR } = require('../load');
+    stubs.releaseTimers(); const app = bootApp(); t.ok(app.run('typeof setInterval') === 'function', 'an app starts'); app.run('globalThis.n = 0; setInterval(() => { n++; }, 5); setTimeout(() => { n += 100; }, 5); globalThis.off = setTimeout(() => { n += 1000; }, 5); clearTimeout(off);');
+    await new Promise((r) => setTimeout(r, 60)); const n = app.run('n'); t.ok(n > 100 && n < 1000, 'its timers run, and one put off doesn’t');
+    t.ok(stubs.releaseTimers() > 0, 'let go'); const at = app.run('n'); await new Promise((r) => setTimeout(r, 40)); t.eq(app.run('n'), at, '…and none runs again'); t.eq(stubs.releaseTimers(), 0, '…with none left');
+    const src = (f) => fs.readFileSync(path.join(APP_DIR, 'harness', f), 'utf8'); t.includes(src('run.js'), 'await mod();\n    releaseTimers();', 'after every test file');
+    const mut = src('mutate.js'), tail = mut.slice(mut.indexOf('\nfunction main() {')); t.includes(tail, "if (/heap out of memory/.test(out)) ranOut = true;", 'the sweep hears of a run that ran out of memory'); t.includes(tail, '    if (ranOut) {\n      aborted.push(m);', '…and says it wasn’t checked');
   });
 };

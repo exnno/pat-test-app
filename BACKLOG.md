@@ -51,6 +51,7 @@ here rather than restating it. Delete an item when it ships.
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
 ### Next after V210
+V210.2 = the right sw.js (V209's went up with V210.1), and the tests let go of each copy of the app they make (they reached 5 GB); a sweep run out of memory is NOT CHECKED, not caught. Harness 159c, M4336–M4337.
 V210.1 = Peter's three from V210: the way to History, shared setup, Descriptions and Clients & Sites is lit and tapped on every size; the card no longer jumps as a sheet opens. Harness 159, M4324–M4335.
 V210 = The seven tutorials for the business pages (R114 4A 5A 6A). No SQL; one new script (tourbiz.js). Harness 158, M4295–M4323 (M4314 retired). **Next: the order in PATGo_Teams_Plan.md. PATGuard import waits for a PATGuard file; the fourth GPT audit waits for Peter's subscription; then the production move, whenever Peter chooses.**
 
