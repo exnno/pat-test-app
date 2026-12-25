@@ -4,7 +4,7 @@
      161b  never by what is on the screen, nor by a keyboard.
      161c  the rules: blank space only.
      161d  the blur's test page stands alone, and PATGo's own top edge is as it was.
-     161e  release V212.
+     161e  its line in About.
    ⚠ CANNOT PROVE: that it fits. Real Chrome did, at eleven phone sizes with an iPhone's
      clock and home bar added. The blur itself: only a real iPhone. */
 'use strict';
@@ -31,8 +31,8 @@ module.exports = async function run() {
     for (const [name, w, h, top, bottom, words, want] of [
       ['Peter’s phone', 402, 874, 62, 34, 'standard', true], ['an iPhone 14', 390, 844, 47, 34, 'standard', true], ['a mini', 375, 812, 50, 34, 'standard', true], ['an SE', 375, 667, 20, 0, 'standard', true],
       ['Peter’s phone once the clock has its own room', 402, 812, 0, 34, 'standard', true],
-      ['a Pro Max', 440, 956, 62, 34, 'standard', false], ['a Plus', 430, 932, 59, 34, 'standard', false], ['an iPhone 11', 414, 896, 48, 34, 'standard', false], ['an Android phone', 412, 867, 0, 0, 'standard', false],
-      ['a Pro Max, Large words', 440, 956, 62, 34, 'large', false], ['a Plus, Large words', 430, 932, 59, 34, 'large', true], ['an Android phone, Large words', 412, 867, 0, 0, 'large', true], ['a Pro Max, Larger words', 440, 956, 62, 34, 'larger', true],
+      ['a Pro Max', 440, 956, 62, 34, 'standard', false], ['a Plus', 430, 932, 59, 34, 'standard', false], ['an iPhone 11', 414, 896, 48, 34, 'standard', true], ['a big phone, Large words', 440, 990, 62, 34, 'large', false], ['an Android phone', 412, 867, 0, 0, 'standard', false],
+      ['a Pro Max, Large words', 440, 956, 62, 34, 'large', true], ['a Plus, Large words', 430, 932, 59, 34, 'large', true], ['an Android phone, Large words', 412, 867, 0, 0, 'large', true], ['a Pro Max, Larger words', 440, 956, 62, 34, 'larger', true],
       ['a phone on its side', 844, 390, 0, 21, 'standard', false], ['an upright tablet', 820, 1180, 24, 20, 'larger', false], ['a tablet on its side', 1180, 820, 24, 20, 'larger', false], ['a small tablet, filled', 744, 900, 24, 20, 'larger', false],
     ]) t.eq(tight(phone(w, h, top, bottom, words)), want, `${name}: ${want ? 'smaller gaps' : 'as it was'}`);
     const app = phone(402, 874, 62, 34);
@@ -74,10 +74,7 @@ module.exports = async function run() {
     t.includes(read('index.html'), 'name="apple-mobile-web-app-status-bar-style" content="black-translucent"', 'PATGo’s own top edge is as it was (3A)');
   });
 
-  await t.group('161e — release V212', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V212V212', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v212';", 'cache key pat-v212');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>The testing screen fits more phones.</strong>', '…this one'); t.includes(copy, 'every button is the same size and in the same order.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V212', 'V211', 'V210']), 'About: three versions'); t.includes(help, 'The testing screen fits phones where Prev, New and Next were cut off', 'V212’s line'); t.includes(help, 'The Jobs screen has a new top.', 'V211’s as it was'); t.includes(help, 'Seven new tutorials for businesses', 'V210’s as it was');
+  await t.group('161e — V212 in About', () => {
+    t.includes(read('render-help.js'), 'The testing screen fits phones where Prev, New and Next were cut off', 'V212’s line');   // the version, the cache key and What's new: 162e
   });
 };

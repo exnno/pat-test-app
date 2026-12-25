@@ -105,8 +105,8 @@ module.exports = async function () {
     const { app } = failJob();
     t.eq(app.storage.getItem('pat:mapPin'), '1', 'on is saved as \u20181\u2019');
     t.includes(app.html(), 'id="entry-pin-btn"', 'on: 📍 on the saved fail');
-    t.includes(app.html(), app.fn('icon')('map-pin') + ' Add map pin', 'saying Add map pin');
-    t.includes(app.html(), 'entry-aux-row', 'sharing the photo button\u2019s row');
+    t.includes(app.html(), app.fn('icon')('map-pin') + '<span class="nl-word"> Map pin</span>', 'saying Map pin (V213: a phone; a tablet is 162d)');
+    t.includes(app.html(), '<div class="note-extras">', 'beside the photo link, on the note\u2019s line');
     const garbage = boot({ localStorage: { 'pat:mapPin': 'yes' } });
     t.eq(garbage.state().mapPinEnabled, false, 'garbage in storage → off');
     const on = boot({ localStorage: { 'pat:mapPin': '1' } });
@@ -139,7 +139,7 @@ module.exports = async function () {
     t.includes(stored, WORDS, 'and reaches storage');
     t.ok(!/filled\.count\.soap/.test(item0(app).notes || ''), 'never written into the notes (3A)');
     app.fn('render')();
-    t.includes(app.html(), '///' + WORDS, 'the button now shows the address');
+    t.includes(app.html(), 'aria-label="Map pin: ' + WORDS + '"', 'the link now says it is pinned, and where');
     tap(app, 'map-pin-open', it.id);
     t.includes(app.html(), 'id="map-pin-remove"', 'an existing pin can be removed');
     tap(app, 'map-pin-remove');
