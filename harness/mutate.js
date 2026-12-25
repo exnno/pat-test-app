@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V214';",   // V214: re-aimed.
+    from: "const APP_VERSION = 'V215';",   // V215: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V212</strong> &middot; December 2026</p>',   // V214: re-aimed.
+    from: '        <p><strong>V213</strong> &middot; December 2026</p>',   // V215: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>A clear top on iPhone and iPad.</strong>",   // V214: re-aimed.
+    from: "<li><strong>Quicker with a lot of jobs.</strong>",   // V215: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (163e)",
+    why:  "11A: the welcome says plainly what changed on screen (164g)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V214';",   // V214: re-aimed.
+    from: "const WELCOME_VERSION = 'V215';",   // V215: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (163e)",
+    why:  "What's new is rolled on a feature release (164g)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "removing it can remove jobs that aren’t in the cloud yet.</li>",   // V214: re-aimed.
+    from: "keep scrolling and every job is there.</li>",   // V215: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (163e)",
+    why:  "one line (164g)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "The top of the screen is no longer blurred",   // V214: re-aimed.
+    from: "draw the jobs you can see and bring in the rest as you scroll",   // V215: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (163e)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (164g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The testing screen fits phones where Prev, New and Next were cut off",   // V214: re-aimed.
+    from: "The testing screen holds still on a phone.",   // V215: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (163e)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (164g)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "The testing screen holds still on a phone.",   // V214: re-aimed.
+    from: "The top of the screen is no longer blurred",   // V215: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (163e)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (164g)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v214-1';",   // V214.1: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v215';",   // V215: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (163e)",
+    why:  "a release needs its cache bump or phones never get it (164g)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -17178,15 +17178,15 @@ const MUTATIONS = [
   {
     name: "M2436 (V175) months show when sorted by name",
     file: "render-core.js",
-    from: "!queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc');",
-    to:   "!queryTrimmed);",
+    from: "const heads = !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc' ?",   // V215: re-aimed.
+    to:   "const heads = !queryTrimmed ?",
     why:  "V175 \u2014 R86 3A: months only on a date sort (117c)",
   },
   {
     name: "M2437 (V175) months show while searching",
     file: "render-core.js",
-    from: "!queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc');",
-    to:   "state.sort !== 'name_asc' && state.sort !== 'name_desc');",
+    from: "const heads = !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc' ?",   // V215: re-aimed.
+    to:   "const heads = state.sort !== 'name_asc' && state.sort !== 'name_desc' ?",
     why:  "V175 \u2014 R86 3A: a search is a flat list (117c)",
   },
   {
@@ -17206,29 +17206,29 @@ const MUTATIONS = [
   {
     name: "M2440 (V175) a month's count is one too many",
     file: "render-core.js",
-    from: "const n = end - runStart;",
-    to:   "const n = end - runStart + 1;",
+    from: "const n = end - at;",   // V215: re-aimed.
+    to:   "const n = end - at + 1;",
     why:  "V175 \u2014 R86 3A: the count is the jobs under the heading (117c)",
   },
   {
     name: "M2441 (V175) the unlocked and locked runs merge into one month",
     file: "render-core.js",
-    from: "+ '|' + (r.session.locked ? 'L' : 'U');",
+    from: "+ '|' + (s.locked ? 'L' : 'U');",   // V215: re-aimed.
     to:   "+ '|U';",
     why:  "V175 \u2014 v13's unlocked-first order is kept; the repeat is labelled (117c)",
   },
   {
     name: "M2442 (V175) the month name is one out",
     file: "render-core.js",
-    from: "parseInt(ym.slice(5, 7), 10) - 1);",
-    to:   "parseInt(ym.slice(5, 7), 10) - 0);",
+    from: "parseInt(ym.slice(5, 7), 10) - 1) : 'No date';",   // V215: re-aimed.
+    to:   "parseInt(ym.slice(5, 7), 10) - 0) : 'No date';",
     why:  "V175 \u2014 the heading names the right month (117c)",
   },
   {
     name: "M2443 (V175) a job with no date has no heading text",
     file: "render-core.js",
-    from: "let label = 'No date';",
-    to:   "let label = '';",
+    from: " : 'No date';",   // V215: re-aimed.
+    to:   " : '';",
     why:  "V175 \u2014 a dateless job gets its own heading (117c)",
   },
   {
@@ -24490,9 +24490,9 @@ const MUTATIONS = [
   {
     name: "M3481 (V192) every row drawn at once",
     file: "office.js",
-    from: "rows = all.slice(0, st.rows);",
-    to:   "rows = all.slice(0);",
-    why:  "V192 — R101 (137e)",
+    from: "listDraw('table', JSON.stringify([cloudListKey(m), st.sort, st.dir, !!st.allMine]), all.length, (i) => line(all[i]))",   // V215: re-aimed.
+    to:   "all.map(line).join('')",
+    why:  "V192 — R101 (164d)",
   },
   {
     name: "M3482 (V192) a site's name is drawn as code",
@@ -31143,6 +31143,211 @@ const MUTATIONS = [
     from: "body.top-solid .update-banner { top: 12px; }\n",
     to:   "",
     why:  "V214 (163d)",
+  },
+
+  // ---- V215 (R119): long lists drawn as they are reached; a quicker, clearer start. Group 164. ----
+  {
+    name: "M4449 (V215) a tall screen starts with no more than a phone",
+    file: "render-core.js",
+    from: "return Math.max(LIST_MIN, Math.ceil((Number(window.innerHeight) || 0) / 50) + 6);",
+    to:   "return LIST_MIN + 4;",
+    why:  "V215 (164a)",
+  },
+  {
+    name: "M4450 (V215) a small window can draw almost nothing",
+    file: "render-core.js",
+    from: "return Math.max(LIST_MIN, Math.ceil(",
+    to:   "return Math.max(1, Math.ceil(",
+    why:  "V215 (164a)",
+  },
+  {
+    name: "M4451 (V215) a browser that can't watch the page loses the rest of the jobs",
+    file: "render-core.js",
+    from: "const n = typeof IntersectionObserver !== 'function' ? total\n",
+    to:   "const n = false ? total\n",
+    why:  "V215 (164a)",
+  },
+  {
+    name: "M4452 (V215) a redraw goes back to the first jobs",
+    file: "render-core.js",
+    from: "was && was.key === key ? was.n : 0",
+    to:   "0",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4453 (V215) another search keeps how far the last one got",
+    file: "render-core.js",
+    from: "was && was.key === key ? was.n : 0",
+    to:   "was ? was.n : 0",
+    why:  "V215 (164c)",
+  },
+  {
+    name: "M4454 (V215) a job is missed between two loads",
+    file: "render-core.js",
+    from: "for (let i = l.n; i < to; i++) out += l.piece(i);",
+    to:   "for (let i = l.n + 1; i < to; i++) out += l.piece(i);",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4455 (V215) what was added isn't counted",
+    file: "render-core.js",
+    from: "  l.n = to;\n",
+    to:   "",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4456 (V215) the end isn't looked at again",
+    file: "render-core.js",
+    from: "  else if (_listEye) _listEye.observe(tail);",
+    to:   "  else if (false) _listEye.observe(tail);",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4457 (V215) the marker stays after the last job",
+    file: "render-core.js",
+    from: "if (l.n >= l.total) tail.remove();",
+    to:   "if (false) tail.remove();",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4458 (V215) the table's rows are put outside it",
+    file: "render-core.js",
+    from: "const body = name === 'table' ? document.querySelector('#office-jobs tbody') : null;",
+    to:   "const body = null;",
+    why:  "V215 (164d)",
+  },
+  {
+    name: "M4459 (V215) jobs are added while the end is far away",
+    file: "render-core.js",
+    from: "if (e.isIntersecting) { try { listGrow",
+    to:   "if (true) { try { listGrow",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4460 (V215) the end is noticed only once it is seen",
+    file: "render-core.js",
+    from: "const LIST_AHEAD = '1500px';",
+    to:   "const LIST_AHEAD = '0px';",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4461 (V215) a page drawn afresh isn't watched",
+    file: "render-core.js",
+    from: "  try { listWatch(); } catch (e) {",
+    to:   "  try { } catch (e) {",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4462 (V215) a search's repaint isn't watched",
+    file: "render-core.js",
+    from: "  wrap.innerHTML = renderSessionsListAreaHTML();\n  listWatch();   // V215\n",
+    to:   "  wrap.innerHTML = renderSessionsListAreaHTML();\n",
+    why:  "V215 (164b)",
+  },
+  {
+    name: "M4463 (V215) the Jobs screen opened afresh draws all that was drawn before",
+    file: "render-core.js",
+    from: "{ state.sessionsScrollTop = 0; listForget(); }",
+    to:   "{ state.sessionsScrollTop = 0; }",
+    why:  "V215 (164c)",
+  },
+  {
+    name: "M4464 (V215) the cloud's next month has no heading",
+    file: "render-review.js",
+    from: "m.groups.forEach((g) => { heads[rows.length] =",
+    to:   "m.groups.forEach((g) => { heads[0] =",
+    why:  "V215 (164d)",
+  },
+  {
+    name: "M4465 (V215) a search of the cloud keeps the last one's length",
+    file: "render-review.js",
+    from: "return JSON.stringify([m.scope, String(cj.q || '').trim(),",
+    to:   "return JSON.stringify([m.scope,",
+    why:  "V215 (164d)",
+  },
+  {
+    name: "M4466 (V215) the table keeps its length in another order",
+    file: "office.js",
+    from: "JSON.stringify([cloudListKey(m), st.sort, st.dir, !!st.allMine])",
+    to:   "cloudListKey(m)",
+    why:  "V215 (164d)",
+  },
+  {
+    name: "M4467 (V215) the offline worker searches every copy on the device",
+    file: "sw.js",
+    from: "caches.open(CACHE_VERSION).then(c => c.match(event.request, page ? { ignoreSearch: true } : undefined))",
+    to:   "caches.match(event.request)",
+    why:  "V215 (164e)",
+  },
+  {
+    name: "M4468 (V215) PATGo's page waits for a signal when its address has a ?",
+    file: "sw.js",
+    from: "page ? { ignoreSearch: true } : undefined",
+    to:   "undefined",
+    why:  "V215 (164e)",
+  },
+  {
+    name: "M4469 (V215) any page's address is cut at the ?",
+    file: "sw.js",
+    from: "event.request.mode === 'navigate' && (url.pathname",
+    to:   "event.request.mode === 'navigate' || (url.pathname",
+    why:  "V215 (164e)",
+  },
+  {
+    name: "M4470 (V215) the cloud's reads go through the offline worker",
+    file: "sw.js",
+    from: "  if (url.origin !== self.location.origin) return;\n",
+    to:   "",
+    why:  "V215 (164e)",
+  },
+  {
+    name: "M4471 (V215) the slow-start words flash on every opening",
+    file: "styles.css",
+    from: "animation: boot-wait 0.3s ease-out 0.5s forwards;",
+    to:   "animation: boot-wait 0.3s ease-out forwards;",
+    why:  "V215 (164f)",
+  },
+  {
+    name: "M4472 (V215) an opening isn't timed",
+    file: "boot.js",
+    from: "  startNote();   // V215\n",
+    to:   "",
+    why:  "V215 (164f)",
+  },
+  {
+    name: "M4473 (V215) the cloud's reads count as PATGo's files",
+    file: "boot.js",
+    from: ".filter((r) => r.initiatorType === 'script' || r.initiatorType === 'link')",
+    to:   "",
+    why:  "V215 (164f)",
+  },
+  {
+    name: "M4474 (V215) an opening out of sight is timed",
+    file: "boot.js",
+    from: "document.visibilityState === 'hidden' || !windowMine()",
+    to:   "!windowMine()",
+    why:  "V215 (164f)",
+  },
+  {
+    name: "M4475 (V215) a window that has stopped still writes",
+    file: "boot.js",
+    from: "document.visibilityState === 'hidden' || !windowMine()",
+    to:   "document.visibilityState === 'hidden'",
+    why:  "V215 (164f)",
+  },
+  {
+    name: "M4476 (V215) a damaged time is shown",
+    file: "boot.js",
+    from: ".filter((r) => r.length === 4 && r.every((n) => Number.isFinite(n) && n >= 0))",
+    to:   "",
+    why:  "V215 (164f)",
+  },
+  {
+    name: "M4477 (V215) Reset leaves the times behind",
+    file: "reset.js",
+    from: "  ['STARTS_KEY', STARTS_KEY, 'work'],",
+    to:   "  // ['STARTS_KEY'],",
+    why:  "V215 (164f)",
   },
 ];
 
