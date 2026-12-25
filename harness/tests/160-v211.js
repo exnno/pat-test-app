@@ -141,10 +141,8 @@ module.exports = async function run() {
   });
 
   await t.group('160h — release V211', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V211V211', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v211-1';", 'cache key pat-v211-1'); t.includes(read('sw.js'), "'./cloudmark.js',", 'the new script is kept for no signal');
+    t.includes(read('sw.js'), "'./cloudmark.js',", 'the new script is kept for no signal');
     const index = read('index.html'); t.ok(index.indexOf('src="cloudmark.js"') > index.indexOf('src="sync.js"') && index.indexOf('src="cloudmark.js"') < index.indexOf('src="dispatch.js"'), '…and loads after sync.js');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>A clearer top to your jobs.</strong>', '…this one');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V211', 'V210', 'V209']), 'About: three versions'); t.includes(help, 'The Jobs screen has a new top.', 'V211’s line'); t.includes(help, 'Seven new tutorials for businesses', 'V210’s as it was'); t.includes(help, 'The tutorials are smoother and easier to follow.', 'V209’s as it was');
+    t.includes(read('render-help.js'), 'The Jobs screen has a new top.', 'V211’s line in About');   // the version, the cache key and What's new: 161e
   });
 };
