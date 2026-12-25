@@ -73,10 +73,7 @@ module.exports = async function run() {
     t.excludes(read('sw.js'), 'blur-test', 'the test page was never part of PATGo');
   });
 
-  await t.group('163e — release V214', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V214V214', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v214-1';", 'cache key pat-v214-1 (the hotfix)');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>A clear top on iPhone and iPad.</strong>', '…this one'); t.includes(copy, 'removing it can remove jobs that aren’t in the cloud yet.</li>', '…to its end: keep the icon you have');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V214', 'V213', 'V212']), 'About: three versions'); t.includes(help, 'The top of the screen is no longer blurred', 'V214’s line'); t.includes(help, 'The testing screen holds still on a phone.', 'V213’s as it was'); t.includes(help, 'The testing screen fits phones where Prev, New and Next were cut off', 'V212’s as it was');
+  await t.group('163e — V214 in About', () => {
+    t.includes(read('render-help.js'), 'The top of the screen is no longer blurred', 'V214’s line');   // the version, the cache key and What's new: 164g
   });
 };

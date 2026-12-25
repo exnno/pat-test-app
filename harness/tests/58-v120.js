@@ -99,8 +99,8 @@ module.exports = async function run() {
     t.includes(tag, 'class="sr-only"', 'hidden visually (.sr-only)');
     // Outside #app — render() rebuilds #app wholesale (MAP rule 2), and a live
     // region only speaks reliably if it exists BEFORE its text changes.
-    const appAt = html.indexOf('<div id="app"></div>');
-    t.ok(appAt > -1 && html.indexOf('<div id="sr-announcer"') > appAt + '<div id="app"></div>'.length,
+    const appAt = html.indexOf('<div id="app">');
+    t.ok(appAt > -1 && html.indexOf('<div id="sr-announcer"') > html.indexOf('</p></div>', appAt),
       'the announcer sits after #app closes, not inside it');
     const css = read('styles.css');
     const rule = (css.match(/\n\.sr-only \{([^}]*)\}/) || ['', ''])[1];

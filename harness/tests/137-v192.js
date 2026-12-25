@@ -204,8 +204,7 @@ module.exports = async function () {
     app.run("(() => { const el = document.createElement('input'); state.cloudJobs.q = 'attic'; render(); })()"); t.eq(keys(app).join(''), 'c', 'search'); app.run("state.cloudJobs.q = ''; render()");
 
     const many = Array.from({ length: 450 }, (_, i) => row({ id: 'm' + i, site: 'Site ' + i }));
-    t.eq(rows(app, many).length, 200, '200 at a time'); t.includes(html(app), 'Show 200 more (250 left)', '…saying what’s left'); tap(app, 'office-more'); tap(app, 'office-more'); t.eq(keys(app).length, 450, '…all of them'); t.excludes(area(app), 'office-more', '…then no button');
-    tap(app, 'office-sort', 'site'); t.eq(keys(app).length, 200, 'a new sort starts again');
+    t.eq(rows(app, many).length, 450, 'no eye on the page here, so all of them (V215; as they are reached: 164d)');
 
     rows(app, [row({ id: 'z', site: '<img src=x onerror=1>', engineer: '<b>Ed', certNo: '<i>9' })]);
     t.excludes(html(app), '<img src=x', 'a site’s name is text'); t.excludes(html(app), '<i>9', '…and a certificate’s');
@@ -254,7 +253,7 @@ module.exports = async function () {
     t.eq(J(shot(390, 844).out), J(shot(390, 844, undefined, true).out), 'a phone draws exactly what it did without office.js');
     t.eq(J(shot(1440, 900, eng).out), J(shot(1440, 900, eng, true).out), 'and an Engineer’s computer');
     const none = shot(1440, 900, undefined, true); t.excludes(none.out.join(''), 'office-', 'without it a computer has the phone’s screens');
-    t.eq(none.run("(() => { try { for (const k of ['go','choose','pick','setup','sort','more','filter','mine','look-close','look-bring']) ACTIONS['office-' + k]('x'); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…and a stray tap does nothing');
+    t.eq(none.run("(() => { try { for (const k of ['go','choose','pick','setup','sort','filter','mine','look-close','look-bring']) ACTIONS['office-' + k]('x'); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…and a stray tap does nothing');
   });
 
   await t.group('137h — V192: its About line (V193: the release checks → 138g)', async () => {

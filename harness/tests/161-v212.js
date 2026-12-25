@@ -4,7 +4,6 @@
      161b  never by what is on the screen, nor by a keyboard.
      161c  the rules: blank space only.
      161d  (gone with V214: the blur's test page did its job; 163 has the cure.)
-     161e  its line in About.
    ⚠ CANNOT PROVE: that it fits. Real Chrome did, at eleven phone sizes with an iPhone's
      clock and home bar added. The blur itself: only a real iPhone. */
 'use strict';
@@ -64,9 +63,5 @@ module.exports = async function run() {
     t.ok(/\n\.screen \{[^}]*min-height: calc\(var\(--win-h, 100vh\) - env\(safe-area-inset-top, 0px\) - env\(safe-area-inset-bottom, 0px\)\); \}/.test(css), 'a page is as tall as the room there is, so it doesn’t slide'); t.ok(!/\.screen \{[^}]*overflow/.test(css), '…and nothing is locked (v12.1)');
     const html = phone(402, 874, 62, 34).run("document.getElementById('app').innerHTML"), other = phone(440, 956, 62, 34).run("document.getElementById('app').innerHTML"); t.eq(html, other, 'the same page is drawn for both');
     t.ok(['f-asset', 'f-location', 'quick-grid', 'f-type', 'show-notes-btn', 'pass-btn', 'fail-btn', 'copy-last-btn', 'prev-btn', 'skip-new-btn', 'next-btn'].map((id) => html.indexOf(`id="${id}"`)).every((x, i, a) => x > 0 && (!i || x > a[i - 1])), 'everything in the order it was');
-  });
-
-  await t.group('161e — V212 in About', () => {
-    t.includes(read('render-help.js'), 'The testing screen fits phones where Prev, New and Next were cut off', 'V212’s line');   // the version, the cache key and What's new: 162e
   });
 };
