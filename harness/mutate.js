@@ -9048,7 +9048,7 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v214';",   // V214: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v214-1';",   // V214.1: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (163e)",
   },
@@ -31056,39 +31056,21 @@ const MUTATIONS = [
     why:  "V214 (163a)",
   },
   {
-    name: "M4432 (V214) the strip stays light over a darkened page",
+    name: "M4432 (V214) the strip changes when a pop-up opens",
     file: "session.js",
-    from: "  dims.forEach((d) => { const x = topStripRgba(d); if (x) c",
-    to:   "  dims.forEach((d) => { const x = null; if (x) c",
+    from: "const colour = getComputedStyle(root).getPropertyValue('--bg').trim();",
+    to:   "const colour = document.querySelectorAll('.modal-backdrop').length ? '#929294' : getComputedStyle(root).getPropertyValue('--bg').trim();",
     why:  "V214 (163b)",
   },
+  // M4433: retired with the darkening strip (V214.1).
+  // M4434: retired with the darkening strip (V214.1).
+  // M4435: retired with the darkening strip (V214.1).
   {
-    name: "M4433 (V214) a pop-up that isn't showing darkens the strip",
-    file: "session.js",
-    from: ".filter((el) => getComputedStyle(el).display !== 'none');",
-    to:   ".filter((el) => true);",
-    why:  "V214 (163b)",
-  },
-  {
-    name: "M4434 (V214) a tutorial's dimming is taken for a pop-up's",
-    file: "session.js",
-    from: "of(el.id === 'tut-dim' ? '--tut-dim' : '--backdrop')",
-    to:   "of('--backdrop')",
-    why:  "V214 (163b)",
-  },
-  {
-    name: "M4435 (V214) a full-screen preview keeps the page's colour above it",
-    file: "session.js",
-    from: "const colour = full ? topStripColour",
-    to:   "const colour = false ? topStripColour",
-    why:  "V214 (163b)",
-  },
-  {
-    name: "M4436 (V214) the strip is under the dimming, and darkened twice",
-    file: "session.js",
-    from: "    if (over) el.className = 'top-strip-over';",
-    to:   "    if (false) el.className = 'top-strip-over';",
-    why:  "V214 (163b)",
+    name: "M4436 (V214) the strip is over a pop-up's dimming",
+    file: "styles.css",
+    from: "z-index: 30; }   /* under every pop-up and its dimming */",
+    to:   "z-index: 30; }\n#top-strip.top-strip-over { z-index: 900; }",
+    why:  "V214 (163d)",
   },
   {
     name: "M4437 (V214) the old strip is left behind",
@@ -31100,24 +31082,12 @@ const MUTATIONS = [
   {
     name: "M4438 (V214) the strip is made again at every look",
     file: "session.js",
-    from: "    if (!colour || (old && colour === _topStrip.colour && over === _topStrip.dim)) return;",
+    from: "    if (!colour || (old && colour === _topStrip.colour)) return;",
     to:   "    if (!colour) return;",
-    why:  "V214 (163c)",
+    why:  "V214 (163b)",
   },
-  {
-    name: "M4439 (V214) after one look nothing is heard again",
-    file: "session.js",
-    from: "  _topStrip.due = false;\n",
-    to:   "",
-    why:  "V214 (163c)",
-  },
-  {
-    name: "M4440 (V214) every change is a look of its own",
-    file: "session.js",
-    from: "  if (_topStrip.due) return;\n",
-    to:   "",
-    why:  "V214 (163c)",
-  },
+  // M4439: retired with the darkening strip (V214.1).
+  // M4440: retired with the darkening strip (V214.1).
   {
     name: "M4441 (V214) the page is watched where there is no strip",
     file: "session.js",
@@ -31128,8 +31098,8 @@ const MUTATIONS = [
   {
     name: "M4442 (V214) a change of theme isn't heard",
     file: "session.js",
-    from: "    eye.observe(document.documentElement,",
-    to:   "    if (false) eye.observe(document.documentElement,",
+    from: "    new MutationObserver(topStrip).observe(",
+    to:   "    if (false) new MutationObserver(topStrip).observe(",
     why:  "V214 (163c)",
   },
   {
