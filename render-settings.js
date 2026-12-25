@@ -823,7 +823,7 @@ function renderSettingsMultiPick() {
 
       <div class="settings-section">
         <h2 class="h2">Multi Pick button</h2>
-        <p class="muted">Multi Pick logs a fixed list of items as PASS, in order, with a single tap — handy on jobs with lots of identical setups, and easy to leave off when you don't need it. This switch shows or hides the Multi Pick button at the bottom of the test screen; Quick Pick tiles (below) work either way.</p>
+        <p class="muted">Multi Pick logs a fixed list of items as PASS, in order, with a single tap — handy on jobs with lots of identical setups, and easy to leave off when you don't need it. This switch shows or hides the Multi Pick button near the bottom of the test screen; Quick Pick tiles (below) work either way.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Show on entry screen</div>

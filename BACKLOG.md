@@ -50,6 +50,16 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V213
+V213 = The testing screen holds still on a phone (R117: 1A 2A 3A 4A), and the hair of scroll on a new item is gone. The thin strip on blur-test.html was sharp on Peter's phone. No SQL, no new script. Harness 162, M4412–M4426. **Next: V214, the blur's cure on every page (status bar style + the thin strip); V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
+
+### V213 residuals (known, accepted)
+- Three rows of Quick Pick names on two lines: about 13 px of scroll on a 402 px iPhone. PASS still doesn't move between items.
+- Smart Quick Pick puts other names on the buttons at another location; if they take more lines, PASS moves then.
+- A business's own line on a completed item about something missing (rules.js rulesEntryHTML), and the lock and sync banners, still take a line of their own.
+- Opening a note, and the lists that drop down as you type, push things down while they're open.
+- A mini, an SE and Larger words still need a scroll.
+
 ### Next after V212
 V212 = The testing screen fits phones it didn't quite fit, by blank space alone (R116, Peter: 1A 2A 3A 4A; "the testing screen is sacred"); pages no longer slide on an iPhone; blur-test.html. No SQL, no new script. Harness 161, M4397–M4411. **Next: what the test page shows on Peter's phone decides the blur's cure in PATGo (index.html's status bar style + a solid strip), a small release of its own; V213, speed; V214, five known faults + the database's warnings; V215, the final tidy.** (The numbers in the V211 line below have each moved down one.)
 

@@ -337,7 +337,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>The testing screen fits more phones.</strong> Prev, New and Next are no longer cut off at the bottom. Only the gaps are smaller: every button is the same size and in the same order.</li>
+        <li><strong>The testing screen holds still.</strong> On a phone, PASS and FAIL stay in the same place when you go back to an item you’ve logged. Its note is one line under the item type: tap it to read or change it. Photos are beside it, and Multi Pick is beside Copy last.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1911,10 +1911,16 @@ function renderEntry() {
     <button class="quick-btn qp-tile qp-tile-${tl.qp} ${state.form.qpTile === tl.qp ? 'active' : ''}" aria-pressed="${state.form.qpTile === tl.qp ? 'true' : 'false'}" data-action="qp-tile" data-arg="${tl.qp}"${tileOff}><span class="qp-tile-plus">${icon('plus')}</span>${escapeHTML(qpTileLabel(tl.slot))}</button>
   `).join('');
 
-  const notesBlock = state.form.showNotes
-    ? `<label class="label">Notes</label>
-       <textarea aria-label="Notes" class="textarea" id="f-notes" data-input-action="f-notes" rows="2" placeholder="Optional">${escapeHTML(state.form.notes)}</textarea>`
-    : `<button class="notes-toggle" id="show-notes-btn" data-action="show-notes">${icon('pencil')} Add note</button>`;
+  // V213 (2A): on a phone a saved note is ONE line where Add note sits, cut short if it's long;
+  // a tap opens the whole of it. form.noteOpen is that tap ('show-notes'); a new form is without it.
+  const still = entryStill();
+  const noteText = String(state.form.notes || '').replace(/\s+/g, ' ').trim();
+  const noteShut = still && !!noteText && !state.form.noteOpen;
+  const noteRows = still ? Math.min(6, Math.max(2, String(state.form.notes || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 38)), 0))) : 2;
+  const notesBlock = (extras) => (state.form.showNotes && !noteShut)
+    ? `<label class="label">Notes</label>${extras}
+       <textarea aria-label="Notes" class="textarea" id="f-notes" data-input-action="f-notes" rows="${noteRows}" placeholder="Optional">${escapeHTML(state.form.notes)}</textarea>`
+    : `<button class="notes-toggle" id="show-notes-btn" data-action="show-notes"${noteShut ? ` aria-label="Note: ${escapeHTML(noteText)}. Tap to change it"` : ''}>${icon('pencil')} ${noteShut ? escapeHTML(noteText) : 'Add note'}</button>${extras}`;
 
   const resultBadge = isExisting && existing.result
     ? `<span class="result-badge ${escapeHTML(existing.result)}">· ${escapeHTML(capitalise(String(existing.result)).toUpperCase())}</span>`
@@ -1937,7 +1943,7 @@ function renderEntry() {
     : '';
 
   const lastInfo = hasLast
-    ? ` (${escapeHTML(sess.items[sess.items.length - 1].itemType)} · ${escapeHTML(capitalise(String(sess.items[sess.items.length - 1].result || '')))})`
+    ? ` <span class="cl-in">(<span class="cl-name">${escapeHTML(sess.items[sess.items.length - 1].itemType)}</span> · ${escapeHTML(capitalise(String(sess.items[sess.items.length - 1].result || '')))})</span>`
     : '';
 
   // v62.1: decision 13A said photos must be reachable from the entry form when
@@ -1976,6 +1982,11 @@ function renderEntry() {
   const entryPhotoRow = (entryPhotoBtn && entryPinBtn)
     ? `<div class="entry-aux-row">${entryPhotoBtn}${entryPinBtn}</div>`
     : (entryPhotoBtn || entryPinBtn);
+  // V213 (2A): on a phone they are links at the right of the note's line, not a row under PASS.
+  // The same ids and actions; "Photos (2)" keeps its count, and a pin says it is there.
+  const noteExtras = (still && entryPhotoRow) ? `<div class="note-extras">${showEntryPhotoRow ? `
+      <button class="note-link" id="entry-photo-btn" data-action="photo-strip-open" data-arg="${escapeHTML(entryItem.id)}">${icon('camera')} ${entryPhotoCount ? `Photos (${entryPhotoCount})${entryPhotoCloud ? ' ' + icon('cloud') : ''}` : 'Add a photo'}</button>` : ''}${showEntryPin ? `
+      <button class="note-link" id="entry-pin-btn" data-action="map-pin-open" data-arg="${escapeHTML(entryItem.id)}" aria-label="${entryPin ? 'Map pin: ' + escapeHTML(entryPin) : 'Add map pin'}">${icon('map-pin')}<span class="nl-word"> ${entryPin ? 'Pinned' : 'Map pin'}</span></button>` : ''}</div>` : '';
 
   let failSheetInner = '';
   if (state.failModalStage === 'reasons') {
@@ -2056,7 +2067,7 @@ function renderEntry() {
   // parked on it from the Overview), never on a locked job. Opens the Renumber
   // sheet (render-review.js) from this item up to the last (1A).
   const renumberLink = (isExisting && !isLocked && !(typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'renumber'))) ? `
-      <button type="button" class="renumber-link" id="renumber-from-btn" data-action="renumber-from">Renumber from here</button>` : '';
+      <button type="button" class="renumber-link" id="renumber-from-btn" data-action="renumber-from" aria-label="Renumber from here">Renumber<span class="rn-rest"> from here</span></button>` : '';
 
   const lockBanner = isLocked ? `
     <div class="lock-banner" role="status">
@@ -2074,16 +2085,13 @@ function renderEntry() {
   // (about 70/30), and its label shortens so the item it copies still shows.
   // Undo is ALWAYS drawn while switched on — greyed when there is nothing to
   // undo — so nothing moves under the thumb. Off: the row is V93's exactly.
-  const copyLabel = icon('copy') + (state.undoEnabled ? ' Copy last' : ' Copy last result');
+  // V213 (3A): on a phone Multi Pick is on this row too, and Undo then shows its arrow alone.
+  const mpEnabled = jobMultiPick(sess).enabled;   // V177 (7B): the business's, on its jobs
+  const multiHere = still && mpEnabled;
+  const copyLabel = icon('copy') + (state.undoEnabled || multiHere ? ' Copy last' : ' Copy last result');
   const copyBtnHTML = `<button class="copy-last-btn" id="copy-last-btn" data-action="copy-last" ${copyDisabled}>
         ${copyLabel}${lastInfo}
       </button>`;
-  const copyUndoRow = state.undoEnabled
-    ? `<div class="copy-undo-row">
-        ${copyBtnHTML}
-        <button class="undo-btn" id="undo-btn" data-action="undo-last" aria-label="Undo the last item logged" ${(typeof undoAvailable === 'function' && undoAvailable()) ? '' : 'disabled'}>${icon('undo-2')} Undo</button>
-      </div>`
-    : copyBtnHTML;
 
   // v16: Multi Pick. Full-width button at the very bottom of the entry screen,
   // shown only when the feature is enabled in Settings. Disabled (like Pass/Fail)
@@ -2091,12 +2099,18 @@ function renderEntry() {
   // configured multi-picks; each logs its sequence as PASS in one go.
   // NOTE: must be built AFTER `isLocked` is declared above — the enabled branch
   // references it, and a `const` read before its declaration is a TDZ error.
-  const mpEnabled = jobMultiPick(sess).enabled;   // V177 (7B): the business's, on its jobs
   const multiPickButton = mpEnabled ? `
     <button class="multipick-btn" id="multipick-btn" data-action="multipick-open" ${isLocked ? 'disabled' : ''}>
       ${icon('plus')} Multi Pick
     </button>
   ` : '';
+
+  const copyUndoRow = (state.undoEnabled || multiHere)
+    ? `<div class="copy-undo-row${multiHere ? ' has-multi' : ''}">
+        ${copyBtnHTML}
+        ${state.undoEnabled ? `<button class="undo-btn" id="undo-btn" data-action="undo-last" aria-label="Undo the last item logged" ${(typeof undoAvailable === 'function' && undoAvailable()) ? '' : 'disabled'}>${icon('undo-2')} <span class="undo-word">Undo</span></button>` : ''}${multiHere ? multiPickButton : ''}
+      </div>`
+    : copyBtnHTML;
 
   let multiPickSheet = '';
   if (state.multiPickSheetOpen) {
@@ -2383,7 +2397,7 @@ function renderEntry() {
         ${suggestionsBlock}
       </div>
 
-      ${notesBlock}
+      ${still ? `<div class="note-line">${notesBlock(noteExtras)}</div>` : notesBlock('')}
       </div></div><div class="en-act">
       ${entryLastHTML(sess)}
       <div class="pass-fail-row">
@@ -2391,7 +2405,7 @@ function renderEntry() {
         <button class="fail-btn" id="fail-btn" data-action="log-fail" ${failDisabled}><span class="icon">${icon('x')}</span>FAIL</button>
       </div>
 
-      ${entryPhotoRow}
+      ${still ? '' : entryPhotoRow}
 
       ${copyUndoRow}
 
@@ -2401,7 +2415,7 @@ function renderEntry() {
         <button class="nav-btn" id="next-btn" data-action="cursor-next" ${state.cursor >= sess.items.length ? 'disabled' : ''}>Next ${icon('chevron-right')}</button>
       </div>
 
-      ${multiPickButton}
+      ${multiHere ? '' : multiPickButton}
       </div></div>
 
       ${failModal}

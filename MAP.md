@@ -1,4 +1,4 @@
-# PATGo — Code Map (V212)
+# PATGo — Code Map (V213)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2921,6 +2921,13 @@ tourbiz.js (after every page it draws, before scanner.js; optional) — the made
 - `has` on a step = who sees it, settled as it opens (`_tut.steps`); `when` = passed over if its control isn't there. `also` on a tutorial = other pages it teaches and the step Show me how starts at.
 - V210.1: a step that goes on to another page is `_tutBizNext` (lit and tapped); the step before runs `_tutBizPath(key)`, which moves the practice to where that page's button really is (phone: Settings' Business page or the Business tab; bar: More; computer: stays). Sheet still rising: `_tutToRise`, `_tutOverSpot`.
 - "Show me how" on these pages: `tutBizHowToHTML`, from office.js `officeHeadHTML`, render-settings.js `renderSettingsSubHeader` and each phone heading.
+
+## V213 — the testing screen holds still on a phone (R117). No SQL, script or storage key
+session.js `entryStill()` (shorter side under 600 px, not a filled screen) → `en-still` on <body>; render-core.js renderEntry asks it too: `.note-line`, `.note-extras`, `.has-multi`. styles.css @@ V213.
+- ⚠ PASS sits in the same place on every item. Anything new shown only on a COMPLETED item goes on a line that is there anyway (the count's, the Asset number heading's, the note's), never on one of its own.
+- `form.noteOpen` = Add note / the note was tapped ('show-notes'); loadFormForCursor makes a form without it, so the note is shut again. `form.showNotes` still means "has a note, or is having one typed". What is saved is form.notes, open or shut.
+- ⚠ `#entry-photo-btn` and `#entry-pin-btn` are `.note-link` on a phone and `.entry-photo-btn` on a tablet: find them by id.
+- ⚠ A real iPhone draws this screen about 11 px taller than Chrome: ENTRY_NEEDS has it in; add it to anything measured in Chrome.
 
 ## V212 — the testing screen on a phone it doesn't quite fit (R116). No SQL, script or storage key
 session.js `applyEntryFill` puts `en-tight` on <body> (`entryTight`, `entryEdges`, ENTRY_NEEDS); styles.css @@ V212 makes the gaps smaller.

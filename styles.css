@@ -5346,14 +5346,41 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
    <body>, by the phone's size and the words' size alone. BLANK SPACE ONLY: no rule here may touch a
    button's or a box's own size, its words or its place in the order (161c holds that).
    ⚠ min-height only, never 100dvh + overflow:hidden (v12.1): with more on it, it scrolls. */
-body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 8px; }
+body.en-tight .entry-screen { padding-top: 6px; padding-bottom: 0; }
 body.en-tight.has-update-banner .entry-screen { padding-top: 4rem; }
-body.en-tight .entry-screen .header-row { margin-bottom: 6px; padding-bottom: 6px; }
-body.en-tight .entry-screen .progress-row { margin-top: 6px; margin-bottom: 10px; }
-body.en-tight .entry-screen .label { margin-top: 10px; margin-bottom: 4px; }
+body.en-tight .entry-screen .header-row { margin-bottom: 4px; padding-bottom: 4px; }
+body.en-tight .entry-screen .progress-row { margin-top: 4px; margin-bottom: 8px; }
+body.en-tight .entry-screen .label { margin-top: 8px; margin-bottom: 4px; }
 body.en-tight .entry-screen .notes-toggle { margin-top: 0; }
-body.en-tight .entry-screen .pass-fail-row { margin-top: 10px; }
-body.en-tight .entry-screen .nav-row { margin-top: 12px; }
+body.en-tight .entry-screen .pass-fail-row { margin-top: 8px; }
+body.en-tight .entry-screen .nav-row { margin-top: 10px; }
+
+/* @@ V213 (R117): the testing screen holds still on a phone. session.js puts en-still on <body>. What a
+   completed item adds (its bin, Renumber, its note, photos, a pin) takes no height of its own, so
+   PASS / FAIL and all above them sit where they do on a new item. ⚠ Anything new shown only on a
+   completed item goes on a line that is there anyway, never on one of its own (162b). */
+body.en-still .progress-row .progress { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.en-still .progress-row .del-icon-top { margin-top: -12px; margin-bottom: -12px; }
+body.en-still .en-det { position: relative; }
+body.en-still .renumber-link { position: absolute; right: 0; top: -8px; margin: 0; padding: 7px 0 7px 14px; font-size: 0.8125rem; line-height: 1rem; }
+body.en-still .note-line { display: flex; flex-wrap: wrap; align-items: center; }
+body.en-still .note-line > .notes-toggle { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.en-still .note-line > .label { flex: 1 1 0; }
+body.en-still .note-line > .textarea { flex: 1 0 100%; }
+.note-extras { display: flex; gap: 4px; }
+.note-link { position: relative; background: none; border: 0; color: var(--accent-word); font-size: 0.8125rem; font-weight: 600; padding: 6px 0 6px 12px; white-space: nowrap; }
+.note-link::after { content: ''; position: absolute; inset: -6px 0 -6px 4px; }   /* a bigger place to tap than it looks */
+body.en-still .copy-last-btn { display: flex; align-items: center; justify-content: center; gap: 0.3em; white-space: nowrap; overflow: hidden; }
+body.en-still .copy-last-btn .icon { flex: none; }
+body.en-still .cl-in { display: flex; min-width: 0; white-space: pre; }
+body.en-still .cl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* With Larger words, or on the narrowest phone, all three may not fit: Multi Pick then drops to its own line. */
+body.en-still .has-multi { flex-wrap: wrap; gap: 6px; }
+body.en-still .has-multi .copy-last-btn { flex: 99 1 9.5rem; padding-left: 6px; padding-right: 6px; }
+body.en-still .has-multi .multipick-btn { flex: 1 0 auto; width: auto; margin-top: 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+body.en-still .has-multi .undo-btn { flex: none; width: 44px; }
+body.en-still .has-multi .undo-word { display: none; }
+@media (max-width: 340px) { body.en-still .rn-rest, body.en-still .nl-word { display: none; } }
 
 /* @@ V196 (R102): the testing screen on a big screen. session.js applyEntryFill puts the classes
    on <body>; without en-fill nothing here applies but .en-last's display:none and the settings.

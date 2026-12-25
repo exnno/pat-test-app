@@ -438,7 +438,7 @@ registerActions({
   },
 
   // Notes toggle
-  'show-notes': () => { state.form.showNotes = true; render(); document.getElementById('f-notes')?.focus(); },
+  'show-notes': () => { state.form.showNotes = true; state.form.noteOpen = true; render(); document.getElementById('f-notes')?.focus(); },
 
   // Log actions
   'log-pass': () => passClicked(),

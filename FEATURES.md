@@ -8,6 +8,12 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The testing screen holds still on a phone (V213)
+- PASS, FAIL and everything above them stay where they are when you go back to a completed item. Renumber from here is on the Asset number heading's line; the bin takes no height.
+- A completed item's note is one line where Add note sits, cut short with "…" if it's long. Tap it for the whole note in a box of up to six lines, longer ones scrolling inside. Its photos and map pin are links beside it.
+- Multi Pick shares Copy last's row; with Undo on as well, Undo shows its arrow. A long item name on Copy last is cut short, never its result.
+- Every phone. Tablets, computers and a tablet with Fill the screen off are as they were.
+
 ## The testing screen on phones it didn't quite fit (V212)
 - On a phone where Prev / New / Next was cut off, the gaps between things are smaller, about 50 px in all. Every button and box keeps its size and place. By the size of the phone and of the words, never by what is on the screen. Phones that already fitted are unchanged.
 - A small phone, Larger text, a logged item (with Renumber from here) and the Multi Pick button can still need a scroll, less than before.

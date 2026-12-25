@@ -542,8 +542,10 @@ let _entrySeen = { w: 0, h: 0 };
 //   that changed from one item to the next would move PASS under the thumb.
 // ENTRY_NEEDS: measured in Chrome, nine Quick Picks with one name on two lines, 402 px wide.
 // From 440 px, Large's words stop wrapping and it needs less (a Pro Max already fits: untouched).
-const ENTRY_NEEDS = { standard: 810, large: 895, larger: 945 };
-const ENTRY_NEEDS_WIDE = { w: 440, large: 855 };
+const ENTRY_NEEDS = { standard: 821, large: 906, larger: 956 };
+// ⚠ An iPhone's own lettering makes the whole screen about 11 px taller than Chrome's (V213, off
+//   Peter's screenshot). These figures have that 11 in them.
+const ENTRY_NEEDS_WIDE = { w: 440, large: 866 };
 function entryTight(w, h, edges, words) {
   if (!(w > 0) || !(h > w)) return false;   // on its side it scrolls either way: left as it is
   const need = (w >= ENTRY_NEEDS_WIDE.w && ENTRY_NEEDS_WIDE[words]) || ENTRY_NEEDS[words] || ENTRY_NEEDS.standard;
@@ -555,6 +557,15 @@ function entryEdges() {
     const cs = getComputedStyle(document.body);
     return (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
   } catch (e) { return 0; }
+}
+
+// V213 (R117): on a phone, what a completed item adds shares lines that are there anyway, so PASS
+// is in the same place on every item. `en-still` on <body> for the CSS; renderEntry asks this
+// for the few parts drawn in another place. Every phone, whether it fits or not; a tablet
+// (its shorter side 600 px or more) and a filled screen keep what they had.
+function entryStill() {
+  const w = window.innerWidth || 0, h = window.innerHeight || 0;
+  return w > 0 && h > 0 && Math.min(w, h) < 600 && !(normaliseTablet(state.tablet).on && entryRoom(w, h));
 }
 
 function normaliseTablet(v) {
@@ -588,6 +599,7 @@ function applyEntryFill() {
   const room = (state.view === 'entry' && tab.on) ? entryRoom(size.w, size.h) : '';
   ENTRY_CLASSES.concat(BIG_CLASSES).forEach((c) => body.classList.remove(c));
   body.classList.toggle('en-tight', state.view === 'entry' && !room && entryTight(size.w, size.h, entryEdges(), state.textSize));   // V212
+  body.classList.toggle('en-still', state.view === 'entry' && entryStill());   // V213
   // V201: the three pages round it, by the same room and the same switch.
   const page = room ? '' : bigPage(), big = (page && tab.on) ? entryRoom(size.w, size.h) : '';
   if (big) ['bf-fill', 'bf-' + big, 'bf-' + page].forEach((c) => body.classList.add(c));

@@ -61,18 +61,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V212: rolled forward — V212 on top, V209 dropped. -->
+      <!-- v8: rolling 3-version changelog. V213: rolled forward — V213 on top, V210 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V213</strong> &middot; December 2026</p>
+        <p class="muted">The testing screen holds still on a phone. Going back to an item you&rsquo;ve logged no longer pushes PASS and FAIL down: Renumber from here sits beside the Asset number heading, the item&rsquo;s note is one line you tap to read or change, and its photos and map pin are beside it. Multi Pick is beside Copy last. A new item on an iPhone no longer scrolls by a hair.</p>
 
         <p><strong>V212</strong> &middot; December 2026</p>
         <p class="muted">The testing screen fits phones where Prev, New and Next were cut off at the bottom. Only the gaps between things are smaller, and only on those phones: every button and box is the same size, in the same order. Pages also no longer slide up and down on an iPhone when there is nothing more to see.</p>
 
         <p><strong>V211</strong> &middot; December 2026</p>
         <p class="muted">The Jobs screen has a new top. Signed in, Testing and Business (or All Jobs) are the title, and a small cloud by the settings button says how this device stands: everything safe, still sending, no signal, or something needs you. Tap it to see when you last synced and which jobs are still to go. PATGo tells you when the signal goes and when it comes back, never while you&rsquo;re testing. The shield on each job and the TEST line across the top are gone.</p>
-
-        <p><strong>V210</strong> &middot; December 2026</p>
-        <p class="muted">Seven new tutorials for businesses: Today, Planned Jobs, Retests, Certificates, People &amp; History, Rules &amp; shared lists, and Jobs for you &amp; testers. Each one uses the real pages with a made-up business, so nothing you do is sent and nobody is given a job. You&rsquo;re offered the ones for pages you have, in Settings &rarr; Help &rarr; Tutorials, or tap Show me how at the top of the page itself.</p>
 
       </div>
 
