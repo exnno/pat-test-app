@@ -115,7 +115,7 @@ module.exports = async function run() {
   });
 
   await t.group('164g — release V215', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V215V215', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v215';", 'cache key pat-v215');
+    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V215V215', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v215", 'cache key pat-v215 (V215.1: 165d)');
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
     t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Quicker with a lot of jobs.</strong>', '…this one'); t.includes(copy, 'keep scrolling and every job is there.</li>', '…to its end');
     t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V215', 'V214', 'V213']), 'About: three versions'); t.includes(help, 'draw the jobs you can see and bring in the rest as you scroll', 'V215’s line'); t.includes(help, 'The top of the screen is no longer blurred', 'V214’s as it was'); t.includes(help, 'The testing screen holds still on a phone.', 'V213’s as it was');

@@ -2931,6 +2931,11 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
 
+## V215.1 — the dimming fades in from the clock's strip (hotfix). No SQL, script or storage key
+styles.css @@ V215.1; tour.js `tutFadeHTML`, `_tutDimSet`, `_tutPatch`. Only under `body.top-solid`; every other device has the flat dimming.
+- ⚠ A new layer that dims the whole page (anything painted `var(--backdrop)`) goes in @@ V215.1's list (165a fails without) and starts at `top: 12px`: over the strip, iOS may stop finding it.
+- ⚠ `--dim-a`, `--tut-rgb`, `--tut-a` repeat `--backdrop` and `--tut-dim` in all three theme blocks: change both (165b). The tutorials' 120 px is in TUT_FADE_H and `.tut-patch`: change both (165c).
+
 ## V214 — the solid edge under an iPhone's clock (R118). No SQL, script or storage key
 index.html no longer asks for `black-translucent`; session.js `topStrip()` puts one element, `#top-strip` (12 px, first in <body>), and `top-solid` on <body>; `initTopStrip()` (boot.js) watches the theme. styles.css @@ V214.
 - Only in an app opened from an iPhone's or iPad's Home Screen where iOS keeps no room at the top of the page (icons added since V214). An older icon, Android and computers: nothing at all.

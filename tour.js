@@ -1729,7 +1729,7 @@ function _tutRing() {
     d.id = 'tut-dim';
     d.className = 'tut-dim tut-dim-off';
     d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = '<svg width="100%" height="100%"><path fill-rule="evenodd" d=""></path></svg>';
+    d.innerHTML = '<svg width="100%" height="100%">' + tutFadeHTML() + '<path fill-rule="evenodd" d=""></path></svg>';
     document.body.appendChild(d);
     r = document.createElement('div');
     r.id = 'tut-ring';
@@ -1757,8 +1757,18 @@ function tutDimPath(vw, vh, holes) {
       + 'H' + n(x + r) + a + n(x) + ' ' + n(y + h.h - r) + 'V' + n(y + r) + a + n(x + r) + ' ' + n(y) + 'Z';
   }).join('');
 }
+// V215.1: under an iPhone's clock the dim fades in from the top (styles.css @@ V215.1 has why, and
+// the same steps for the patches). A colour that changes down the sheet, not a mask: a phone draws it
+// once, like the flat one. The url is set here, not in styles.css: Safari looks for it in that file.
+const TUT_FADE_H = 120;   // --dim-h of .tut-patch
+function tutFadeHTML() {
+  const y = TUT_BLEED + 12;
+  return '<defs><linearGradient id="tut-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + y + '" y2="' + (y + TUT_FADE_H) + '">'
+    + [0, 0.074, 0.259, 0.5, 0.741, 0.926, 1].map((o, i) => '<stop offset="' + Math.round(i / 6 * 1000) / 1000 + '" style="stop-color:var(--tut-dim);stop-opacity:' + o + '"></stop>').join('') + '</linearGradient></defs>';
+}
 function _tutDimSet(holes) {
   const d = document.getElementById('tut-dim'), p = d && d.querySelector('path');
+  if (p) p.style.fill = document.body.classList.contains('top-solid') ? 'url(#tut-fade)' : '';
   if (p) p.setAttribute('d', tutDimPath(window.innerWidth || 390, window.innerHeight || 844, holes));
 }
 function _tutPatch(h, from, to) {
@@ -1766,7 +1776,7 @@ function _tutPatch(h, from, to) {
   if (!d) return;
   const p = document.createElement('div');
   p.className = 'tut-patch';
-  p.style.cssText = 'left:' + (h.x + TUT_BLEED) + 'px;top:' + (h.y + TUT_BLEED) + 'px;width:' + h.w + 'px;height:' + h.h + 'px;border-radius:' + h.r + 'px;opacity:' + from;
+  p.style.cssText = 'left:' + (h.x + TUT_BLEED) + 'px;top:' + (h.y + TUT_BLEED) + 'px;width:' + h.w + 'px;height:' + h.h + 'px;border-radius:' + h.r + 'px;--dim-y:' + h.y + 'px;opacity:' + from;
   d.appendChild(p);
   void p.offsetHeight;
   p.style.transition = 'opacity ' + TUT_FADE_MS + 'ms ease';

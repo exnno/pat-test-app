@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v215';",   // V215: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v215-1';",   // V215.1: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (164g)",
+    why:  "a release needs its cache bump or phones never get it (165d)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -31348,6 +31348,70 @@ const MUTATIONS = [
     from: "  ['STARTS_KEY', STARTS_KEY, 'work'],",
     to:   "  // ['STARTS_KEY'],",
     why:  "V215 (164f)",
+  },
+  // ---- V215.1: the dimming fades in from the strip. Group 165 + M4478–M4486. ----
+  {
+    name: "M4478 (V215.1) the dimming covers the strip again",
+    file: "styles.css",
+    from: "--dim-h: 210px; top: 12px !important;",
+    to:   "--dim-h: 210px;",
+    why:  "V215.1 (165a)",
+  },
+  {
+    name: "M4479 (V215.1) a side panel's dimming keeps the hard line",
+    file: "styles.css",
+    from: "body.top-solid .modal-backdrop, body.top-solid .oj-backdrop, body.top-solid .ret-site-backdrop {",
+    to:   "body.top-solid .modal-backdrop, body.top-solid .ret-site-backdrop {",
+    why:  "V215.1 (165a)",
+  },
+  {
+    name: "M4480 (V215.1) the dimming starts part way",
+    file: "styles.css",
+    from: "rgba(0, 0, 0, calc(var(--dim-a) * 0)) calc(",
+    to:   "rgba(0, 0, 0, calc(var(--dim-a) * 0.5)) calc(",
+    why:  "V215.1 (165b)",
+  },
+  {
+    name: "M4481 (V215.1) light dims harder than it did",
+    file: "styles.css",
+    from: "  --dim-a: 0.4;",
+    to:   "  --dim-a: 0.6;",
+    why:  "V215.1 (165b)",
+  },
+  {
+    name: "M4482 (V215.1) the tutorials' dim stays flat under the strip",
+    file: "tour.js",
+    from: "document.body.classList.contains('top-solid') ? 'url(#tut-fade)' : ''",
+    to:   "''",
+    why:  "V215.1 (165c)",
+  },
+  {
+    name: "M4483 (V215.1) the tutorials fade on every device",
+    file: "tour.js",
+    from: "document.body.classList.contains('top-solid') ? 'url(#tut-fade)' : ''",
+    to:   "'url(#tut-fade)'",
+    why:  "V215.1 (165c)",
+  },
+  {
+    name: "M4484 (V215.1) a patch fades by its own top",
+    file: "tour.js",
+    from: "px;--dim-y:' + h.y + 'px;opacity:'",
+    to:   "px;opacity:'",
+    why:  "V215.1 (165c)",
+  },
+  {
+    name: "M4485 (V215.1) the fade forgets the sheet starts above the screen",
+    file: "tour.js",
+    from: "const y = TUT_BLEED + 12;",
+    to:   "const y = 12;",
+    why:  "V215.1 (165c)",
+  },
+  {
+    name: "M4486 (V215.1) Back can be tapped behind a pop-up",
+    file: "styles.css",
+    from: "body.top-solid:has(.modal-backdrop) .entry-screen .header-row .icon-btn { pointer-events: none; }",
+    to:   "",
+    why:  "V215.1 (165d)",
   },
 ];
 

@@ -67,7 +67,7 @@ function renderSettingsAbout() {
         <h3>What's new</h3>
 
         <p><strong>V215</strong> &middot; December 2026</p>
-        <p class="muted">Quicker with a lot of jobs. The Testing and Business lists, and the Jobs table on a computer, draw the jobs you can see and bring in the rest as you scroll. PATGo itself opens faster too, and says so if it is taking a while. Search, filters, counts and Select still cover every job.</p>
+        <p class="muted">Quicker with a lot of jobs. The Testing and Business lists, and the Jobs table on a computer, draw the jobs you can see and bring in the rest as you scroll. PATGo itself opens faster too, and says so if it is taking a while. Search, filters, counts and Select still cover every job. On an iPhone or iPad, the dimming behind a pop-up no longer ends in a hard line under the clock.</p>
 
         <p><strong>V214</strong> &middot; December 2026</p>
         <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>

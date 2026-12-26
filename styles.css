@@ -134,6 +134,9 @@
   --neutral-text: #374151;
   --shadow: rgba(0,0,0,0.08);
   --backdrop: rgba(0,0,0,0.4);
+  --dim-a: 0.4;   /* V215.1: --backdrop's strength, and --tut-dim's colour and strength, for the dimming that fades in (@@ V215.1) */
+  --tut-rgb: 15, 23, 42;
+  --tut-a: 0.55;
   --modal-shadow: rgba(0,0,0,0.15);
   /* v12: warm-amber tokens for the calibration-due chip + search-jump flash.
      Light theme uses Tailwind amber-100/800/300 + amber-200 for the flash so
@@ -188,6 +191,9 @@
     --neutral-text: #e2e8f0;
     --shadow: rgba(0,0,0,0.4);
     --backdrop: rgba(0,0,0,0.6);
+    --dim-a: 0.6;
+    --tut-rgb: 0, 0, 0;
+    --tut-a: 0.62;
     --modal-shadow: rgba(0,0,0,0.5);
     /* v12 dark equivalents — deep amber-900 for chip surface, amber-300
        for text, amber-700 for the border. Flash uses amber-900. */
@@ -236,6 +242,9 @@
   --neutral-text: #e2e8f0;
   --shadow: rgba(0,0,0,0.4);
   --backdrop: rgba(0,0,0,0.6);
+  --dim-a: 0.6;
+  --tut-rgb: 0, 0, 0;
+  --tut-a: 0.62;
   --modal-shadow: rgba(0,0,0,0.5);
   /* v12 — see media-query block above for token meanings. */
   --warn-soft-bg: #422006;
@@ -5727,6 +5736,21 @@ body.top-solid.bf-over.bf-side .ov-about { top: 68px; }
 body.top-solid .update-banner { top: 12px; }
 body.top-solid.has-update-banner .screen, body.top-solid.has-update-banner .entry-screen, body.top-solid.has-update-banner .office-nav { padding-top: calc(4rem + 12px); }
 body.top-solid .report-preview-bar { padding-top: 14px; }
+
+/* @@ V215.1 (R118 again): the page's dimming fades in from the top, where the clock's strip is. iOS
+   paints the clock's part in the strip's colour and never dims it, so a flat dimming ended in a hard
+   line under a bright band. Nothing at the strip, full strength --dim-h further down. Icons with the
+   strip only. ⚠ The dimming starts BELOW the strip (top: 12px): iOS must go on finding the strip.
+   --dim-y = where the layer itself starts, so every layer fades at the same place on the screen. */
+body.top-solid .modal-backdrop, body.top-solid .oj-backdrop, body.top-solid .ret-site-backdrop { --dim-y: 12px; --dim-h: 210px; top: 12px !important;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, calc(var(--dim-a) * 0)) calc(12px - var(--dim-y) + var(--dim-h) * 0.0), rgba(0, 0, 0, calc(var(--dim-a) * 0.074)) calc(12px - var(--dim-y) + var(--dim-h) * 0.167), rgba(0, 0, 0, calc(var(--dim-a) * 0.259)) calc(12px - var(--dim-y) + var(--dim-h) * 0.333), rgba(0, 0, 0, calc(var(--dim-a) * 0.5)) calc(12px - var(--dim-y) + var(--dim-h) * 0.5), rgba(0, 0, 0, calc(var(--dim-a) * 0.741)) calc(12px - var(--dim-y) + var(--dim-h) * 0.667), rgba(0, 0, 0, calc(var(--dim-a) * 0.926)) calc(12px - var(--dim-y) + var(--dim-h) * 0.833), rgba(0, 0, 0, calc(var(--dim-a) * 1)) calc(12px - var(--dim-y) + var(--dim-h) * 1.0)) !important; }
+/* The tutorials' dimming (its big sheet: tour.js _tutDimSet) and the patches that fade over it. */
+body.top-solid .tut-patch { --dim-h: 120px;
+  background: linear-gradient(to bottom, rgba(var(--tut-rgb), calc(var(--tut-a) * 0)) calc(12px - var(--dim-y) + var(--dim-h) * 0.0), rgba(var(--tut-rgb), calc(var(--tut-a) * 0.074)) calc(12px - var(--dim-y) + var(--dim-h) * 0.167), rgba(var(--tut-rgb), calc(var(--tut-a) * 0.259)) calc(12px - var(--dim-y) + var(--dim-h) * 0.333), rgba(var(--tut-rgb), calc(var(--tut-a) * 0.5)) calc(12px - var(--dim-y) + var(--dim-h) * 0.5), rgba(var(--tut-rgb), calc(var(--tut-a) * 0.741)) calc(12px - var(--dim-y) + var(--dim-h) * 0.667), rgba(var(--tut-rgb), calc(var(--tut-a) * 0.926)) calc(12px - var(--dim-y) + var(--dim-h) * 0.833), rgba(var(--tut-rgb), calc(var(--tut-a) * 1)) calc(12px - var(--dim-y) + var(--dim-h) * 1.0)); }
+/* The testing screen's two buttons stand in front of the strip: not to be tapped by it behind a pop-up. */
+body.top-solid:has(.modal-backdrop) .entry-screen .header-row .icon-btn { pointer-events: none; }
+/* The certificate preview's own bar is the clock's colour. */
+body.top-solid .report-preview-bar { background: var(--bg); }
 
 /* @@ V215: a slow start says so. Half a second first, so an ordinary one never flashes it. */
 .boot-wait { margin: 0; padding: 40vh 24px 0; text-align: center; color: var(--text-muted); font-size: 1rem; opacity: 0; animation: boot-wait 0.3s ease-out 0.5s forwards; }

@@ -53,6 +53,12 @@ here rather than restating it. Delete an item when it ships.
 ### Next after V215
 V215 = Speed: long lists drawn as they are reached, a leaner offline worker, a slow start that says so and is timed (R119: 1A, 2A "if a computer or tablet can see more it sees more", 3 left as it was, 4A). No SQL, no new script; one storage key. Harness 164, M4449–M4477. **Next: what About says after a slow opening on Peter's phone; V216, five known faults + the database's warnings; V217, the final tidy.**
 
+V215.1 = The dimming behind pop-ups, side panels and tutorials fades in from the top, so no hard line under the clock (Peter, 26 Dec: 1A on his own screenshots). Harness 165, M4478–M4486. **Next, before V216 (Peter, 26 Dec): work on the bottom pop-ups, "for example you can't swipe them down". A round first.**
+
+### V215.1 residuals (known, accepted)
+- A side panel that slides in over a list on an upright iPad covers part of the clock's strip: not seen on a real one.
+- The top of the page behind a pop-up is hardly dimmed; its controls still can't be tapped.
+
 ### V215 residuals (known, accepted)
 - Why an opening sometimes takes a few seconds on a real iPhone isn't proven. If About shows the time going on the files, next try: the offline worker keeps PATGo's scripts as one file.
 - The browser's own Find on a computer sees only the jobs drawn so far; PATGo's search sees them all.
@@ -62,7 +68,6 @@ V215 = Speed: long lists drawn as they are reached, a leaner offline worker, a s
 V214 = The cure for iOS's blur at the top, on every page (R118: 1B, then A on Peter's phone: V214.1, the clock's strip keeps one colour, as darkening with a pop-up looked wrong there). No SQL, no new script; blur-test.html is gone. Harness 163, M4427–M4448; M4410, M4411 retired. **Next: V215, speed; V216, five known faults + the database's warnings; V217, the final tidy.**
 
 ### V214 residuals (known, accepted)
-- With a pop-up open the clock's strip stays the page's colour above the darkened page (V214.1).
 - PATGo set to Dark on a phone set to Light (or the other way): iOS chooses the colour of the clock's digits; not seen yet.
 - An iPhone turned on its side as PATGo opens may show a blank band at the top (WebKit bug 336512): Apple's.
 - An icon added before V214 keeps the blur until people move to the live address (R116 4A).
