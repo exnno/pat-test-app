@@ -529,11 +529,11 @@ function renderSettingsItems() {
       ${typeof kitNoteHTML === 'function' ? kitNoteHTML('p') : ''}
 
       <!-- v9: Presets picker. Switching here changes which list is edited below
-           and which 9 items appear on the entry screen. Selection sticks
+           and which 9 items appear on the testing screen. Selection sticks
            globally until changed again. -->
       <div class="settings-section">
         <h2 class="h2">Preset</h2>
-        <p class="muted">${escapeHTML(presetSummary)}. The selected preset is what shows on the entry screen.</p>
+        <p class="muted">${escapeHTML(presetSummary)}. The selected preset is what shows on the testing screen.</p>
         <select aria-label="Preset" class="input" id="settings-preset-select" data-change-action="preset-switch">${presetOptions}</select>
         <div class="preset-actions-row">
           <button class="preset-action-btn" id="preset-new-btn" data-action="preset-new">+ New</button>
@@ -542,12 +542,12 @@ function renderSettingsItems() {
         </div>
         <!-- v47: long-press shortcut tip. Tells the user about the hidden
              entry-screen gesture (there is no on-screen hint there by design). -->
-        <p class="settings-tip">${icon('lightbulb')} <strong>Quick tip:</strong> on the test screen, press and hold the row of quick-pick buttons for a couple of seconds to switch presets without coming back here. It only changes the buttons — it never logs anything.</p>
+        <p class="settings-tip">${icon('lightbulb')} <strong>Quick tip:</strong> on the testing screen, press and hold the row of quick-pick buttons for a couple of seconds to switch presets without coming back here. It only changes the buttons — it never logs anything.</p>
       </div>
 
       <div class="settings-section">
         <h2 class="h2">Items in "${escapeHTML(active ? active.name : '')}"</h2>
-        <p class="muted">One per line. Up to 9. Appear as quick-tap buttons on the entry screen.</p>
+        <p class="muted">One per line. Up to 9. Appear as quick-tap buttons on the testing screen.</p>
         <textarea aria-label="Item types, one per line" class="textarea" id="settings-types" style="min-height:240px">${escapeHTML((active ? active.items : []).join('\n'))}</textarea>
       </div>
 
@@ -677,7 +677,7 @@ function renderSettingsReadings() {
       ${typeof rulesNoteHTML === 'function' ? rulesNoteHTML() : ''}
       <div class="settings-section">
         <h2 class="h2">Record test readings</h2>
-        <p class="muted">Off by default. When on, tapping PASS or saving a FAIL opens a short sheet to record the equipment class (I, II or III) and the relevant readings — earth continuity, insulation resistance and leakage. Pass readings are pre-filled with typical values, so it's still just a tap if you're happy with them. Leave this off and the entry screen works exactly as before.</p>
+        <p class="muted">Off by default. When on, tapping PASS or saving a FAIL opens a short sheet to record the equipment class (I, II or III) and the relevant readings — earth continuity, insulation resistance and leakage. Pass readings are pre-filled with typical values, so it's still just a tap if you're happy with them. Leave this off and the testing screen works exactly as before.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Record readings</div>
@@ -692,7 +692,7 @@ function renderSettingsReadings() {
       ${on ? `
       <div class="settings-section">
         <h2 class="h2">A few things to know</h2>
-        <p class="muted">The equipment class decides which boxes appear — Class II has no earth continuity, Class III is insulation only. You can tag each fail reason (on the Quick Pick Fail page) so the right box shows when something fails. Readings are optional even when this is on — an empty box just records no value.</p>
+        <p class="muted">The equipment class decides which boxes appear — Class II has no earth continuity, Class III is insulation only. You can tag each fail reason (on the Fail Reasons page) so the right box shows when something fails. Readings are optional even when this is on — an empty box just records no value.</p>
         <p class="muted">To include readings in your CSV export, turn the reading columns on under Settings → Reports &amp; Exports → CSV Columns. Readings show on the PDF certificate too — switch them on or off under Certificate Content → What to include.</p>
       </div>
       ${renderSettingsReadingsCheck()}` : ''}
@@ -724,7 +724,7 @@ function renderSettingsScanner() {
       ${renderSettingsSubHeader('Barcode Scanner')}
       <div class="settings-section">
         <h2 class="h2">Scan asset labels</h2>
-        <p class="muted">If you have a Bluetooth barcode scanner that pairs with your phone as a keyboard — sometimes called a "wedge" or HID scanner — the app will pick up what it sends. On the entry screen a scan fills in the asset number; on the Jobs screen it searches for that asset, so you can see where it was last tested.</p>
+        <p class="muted">If you have a Bluetooth barcode scanner that pairs with your phone as a keyboard — sometimes called a "wedge" or HID scanner — the app will pick up what it sends. On the testing screen a scan fills in the asset number; on the Jobs screen it searches for that asset, so you can see where it was last tested.</p>
         <p class="muted">Leave this on even if you don't own a scanner — it does nothing at all until one is paired. Typing a number by hand is unaffected: the app tells a scanner apart from a person by how fast the characters arrive, so nothing you type can be mistaken for a scan.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
@@ -741,7 +741,7 @@ function renderSettingsScanner() {
       ${on ? `
       <div class="settings-section">
         <h2 class="h2">Hands-free mode</h2>
-        <p class="muted">Turn this on when you actually have a scanner paired. The asset number box then takes the cursor by itself on the entry screen and again after every PASS or FAIL, so you can scan the next appliance without tapping anything first. The on-screen keyboard is kept out of the way while it's on.</p>
+        <p class="muted">Turn this on when you actually have a scanner paired. The asset number box then takes the cursor by itself on the testing screen and again after every PASS or FAIL, so you can scan the next appliance without tapping anything first. The on-screen keyboard is kept out of the way while it's on.</p>
         <p class="muted">Leave it off if you don't carry a scanner — otherwise you'd get a box with the cursor already in it on every item, for no reason.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
@@ -823,10 +823,10 @@ function renderSettingsMultiPick() {
 
       <div class="settings-section">
         <h2 class="h2">Multi Pick button</h2>
-        <p class="muted">Multi Pick logs a fixed list of items as PASS, in order, with a single tap — handy on jobs with lots of identical setups, and easy to leave off when you don't need it. This switch shows or hides the Multi Pick button near the bottom of the test screen; Quick Pick tiles (below) work either way.</p>
+        <p class="muted">Multi Pick logs a fixed list of items as PASS, in order, with a single tap — handy on jobs with lots of identical setups, and easy to leave off when you don't need it. This switch shows or hides the Multi Pick button near the bottom of the testing screen; Quick Pick tiles (below) work either way.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
-            <div class="toggle-row-title">Show on entry screen</div>
+            <div class="toggle-row-title">Show on testing screen</div>
             <div class="toggle-row-sub" id="multipick-enabled-sub">${enabled ? 'On' : 'Off'}</div>
           </div>
           <label class="toggle-switch">
@@ -839,7 +839,7 @@ function renderSettingsMultiPick() {
       <div class="settings-section">
         <h2 class="h2">Your multi-picks</h2>
         <p class="muted">For each one, type the item types you want logged, <strong>separated by commas</strong>, in the order they should be added. Add a name to label the button, or leave it blank to show the list itself. Leave a multi-pick's items blank to hide it. Up to ${MULTIPICK_MAX_SLOTS}.</p>
-        <div class="mp-example">Example — items <strong>Lead, AC Adapter, Lead, PC, Lead, Monitor</strong> log six passes in that order, each on whatever location is in the entry screen's Location field.</div>
+        <div class="mp-example">Example — items <strong>Lead, AC Adapter, Lead, PC, Lead, Monitor</strong> log six passes in that order, each on whatever location is in the testing screen's Location field.</div>
         ${slotRows.join('')}
         <p class="muted">${icon('lightbulb')} <strong>Quick Pick tile</strong> (optional): puts that multi-pick on the bottom row of the Quick Pick buttons. Tap the tile, then <strong>PASS</strong> — the whole list is logged, the first item taking the asset number on screen. Each tile takes one button's place, so your preset shows one fewer item type per tile.</p>
       </div>
@@ -852,7 +852,7 @@ function renderSettingsMultiPick() {
            already dismissed. Multi Pick is for a fixed MIXED list; this is for a
            run of the SAME item, which is why they are different features and why
            saying so here is useful rather than noise. -->
-      <p class="settings-tip">${icon('lightbulb')} <strong>Quick tip:</strong> for a run of the <em>same</em> item — ten identical desk lamps, say — you don't need a multi-pick. Log the first one, then press and hold <strong>Copy last result</strong> on the test screen and choose how many more to add.</p>
+      <p class="settings-tip">${icon('lightbulb')} <strong>Quick tip:</strong> for a run of the <em>same</em> item — ten identical desk lamps, say — you don't need a multi-pick. Log the first one, then press and hold <strong>Copy last result</strong> on the testing screen and choose how many more to add.</p>
 
       <button class="btn-primary" id="settings-multipick-save" data-action="settings-multipick-save" style="margin-top:24px">Save</button>
     </div>
@@ -1040,7 +1040,7 @@ function renderSettingsLogging() {
       ${renderSettingsSubHeader('Logging Options')}
       <div class="settings-section">
         <h2 class="h2">Undo button</h2>
-        <p class="muted">Puts <strong>${icon('undo-2')} Undo</strong> beside Copy last on the test screen. It takes back the last item you logged — or the whole batch from Log again or Multi Pick — after asking. Only the most recent, and only while those items are untouched. This device only.</p>
+        <p class="muted">Puts <strong>${icon('undo-2')} Undo</strong> beside Copy last on the testing screen. It takes back the last item you logged — or the whole batch from Log again or Multi Pick — after asking. Only the most recent, and only while those items are untouched. This device only.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Show Undo</div>
@@ -1055,7 +1055,7 @@ function renderSettingsLogging() {
 
       <div class="settings-section">
         <h2 class="h2">Map pins for fails</h2>
-        <p class="muted">Puts <strong>${icon('map-pin')} Add map pin</strong> on a failed item, and offers it for a few seconds after you log a fail. Open what3words, copy the three words for where the item is, come back and paste them. Pins show on the Overview, print with each fail under Remedial actions on the report, and can go in a Map pin column (Settings &rarr; CSV Columns). Turning this off only hides the button &mdash; pins already added still show and print. This device only.</p>
+        <p class="muted">Puts <strong>${icon('map-pin')} Add map pin</strong> on a failed item, and offers it for a few seconds after you log a fail. Open what3words, copy the three words for where the item is, come back and paste them. Pins show on the Overview, print with each fail under Remedial actions on the report, and can go in a Map pin column (Settings &rarr; Reports &amp; Exports &rarr; CSV Columns). Turning this off only hides the button &mdash; pins already added still show and print. This device only.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Map pins</div>
@@ -1170,7 +1170,7 @@ function renderSettingsBackup() {
       ${exportAllBlock}
       <div class="settings-section">
         <h2 class="h2">Backup</h2>
-        <p class="muted">Save a complete copy of all jobs and settings as a single JSON file. Keep it somewhere safe — it's the only safety net if the browser ever clears its data.</p>
+        <p class="muted" id="backup-words">${typeof syncActive === 'function' && syncActive() ? 'Save every job on this device, and all your settings, as one file. Jobs kept only in the cloud aren’t in it. Your account keeps a copy of your work too, so this is a second one that’s yours alone.' : 'Save every job on this device, and all your settings, as one file. Keep it somewhere safe — it’s the only copy if this device is lost or its data is cleared.'}</p>
         <button class="backup-action-btn primary" id="backup-export-btn" data-action="backup-export">${icon('upload')} Export backup (.json)</button>
       </div>
 
@@ -1937,7 +1937,7 @@ function renderSettingsReport(part) {
 
       <div class="settings-section">
         <h2 class="h2">Reports</h2>
-        <p class="muted">Turn on to produce PDF reports from your jobs. While off, the Reports button is hidden everywhere — so a freshly set-up device won't generate a report until you've configured it here and switched this on.</p>
+        <p class="muted">Turn on to make PDF certificates from your jobs. While it's off nothing offers to make one, so a new device can't send a certificate before it's set up here.</p>
         ${toggle('report-enabled', 'Enable reports', rs.enabled)}
       </div>
 

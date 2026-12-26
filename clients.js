@@ -122,7 +122,6 @@ function siteForNames(clientName, siteName) {
 // the shared list), matched to the database's _place_contact (V188 SQL): what
 // one phone keeps, the cloud accepts. The shared list (places.js) uses the
 // same short names in its rows: cn cp ce r e.
-const PLACE_DETAIL_KEYS = [['cn', 'contactName'], ['cp', 'contactPhone'], ['ce', 'contactEmail']];
 
 // A contact field cleaned; null = not acceptable (the cloud would refuse it).
 //   'n' name (80), 'p' phone (40: digits, spaces and + ( ) - . only), 'm' email (120, one @).

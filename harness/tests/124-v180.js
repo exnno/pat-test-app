@@ -171,7 +171,7 @@ module.exports = async function run() {
     // Own plan ended: the line and the sheet say what to do.
     const b = await phone(LIST('lapsed'));
     job(b, 'mine', ONE);
-    t.includes(b.run('planJobLineText(activeSession())'), 'your own work needs its own plan (Account & Sync → Account)', 'the plan ended: the job’s line');
+    t.includes(b.run('planJobLineText(activeSession())'), 'your own work needs its own plan (Account & Sync → Subscription)', 'the plan ended: the job’s line');
     b.run('planGate(activeSession())');
     t.ok(sheet(b).includes('until you subscribe for your own work') && sheet(b).includes('See plans') && !sheet(b).includes('Business page'), '…and the sheet, with See plans');
     t.eq(b.run('planNagBusiness()'), null, 'nothing on the Jobs list about a business put aside');

@@ -219,12 +219,6 @@ function _scanVerdict() {
   return { ok: true, n: n, gap: gap, limit: limit, why: '' };
 }
 
-// Kept for readability at the call sites that only need the yes/no.
-function _scanLooksLikeScan() {
-  const v = _scanVerdict();
-  return !!(v && v.ok);
-}
-
 // ---------------------------------------------------------------------------
 // Where would a scan go right now? Returns {kind, el} or null. Null means "not
 // interested" — the buffer is dropped and the keystroke is left completely

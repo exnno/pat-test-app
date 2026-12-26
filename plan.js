@@ -392,7 +392,7 @@ function planJobLineText(sess) {
   const paused = _planCloudPausedFor(b);
   if (st.phase !== 'locked' && st.phase !== 'grace' && !paused) return '';
   const name = _planBizName(b);
-  const who = _planAside(b) ? 'your own work needs its own plan (Account & Sync → Account)'   // V180
+  const who = _planAside(b) ? 'your own work needs its own plan (Account & Sync → Subscription)'   // V180
     : b.role === 'owner' ? 'renew it to carry on' : PLAN_MEMBER_WORDS;
   if (st.phase === 'locked') return `${name}’s plan has ended, so this job is locked for logging and certificates — ${who}.`;
   if (paused) return `${name}’s plan has ended, so this job isn’t syncing — ${who}. It’s safe on this device.`;

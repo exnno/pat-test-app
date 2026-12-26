@@ -110,9 +110,9 @@ module.exports = async function run() {
   });
 
   await t.group('168h — release V217', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V217V217', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v217';", 'cache key pat-v217');
+    t.eq(freshApp().run('WELCOME_VERSION'), 'V217', 'What’s new rolled');   // the version and the cache key: 169g
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
     t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>A site keeps its jobs.</strong>', '…this one'); t.includes(w, 'and on a combined certificate.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V217', 'V216', 'V215']), 'About: three versions'); t.includes(help, 'Two names tidied into one site now count as one site', 'V217’s line'); t.includes(help, 'A long list scrolls first, then the pop-up moves once the list is at its top.', 'V216’s as it was'); t.includes(help, 'draw the jobs you can see and bring in the rest as you scroll', 'V215’s as it was');
+    t.includes(help, 'Two names tidied into one site now count as one site', 'V217’s line'); t.includes(help, 'A long list scrolls first, then the pop-up moves once the list is at its top.', 'V216’s as it was');
   });
 };

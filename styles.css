@@ -3172,21 +3172,6 @@ body.en-fill .tut-wrap, body.en-fill .tut-practice { flex: 1 0 auto; display: fl
   flex-shrink: 0;
 }
 
-/* @@ cloud pages menu */
-/* v43: Cloud pages menu (hidden by default, revealed via long-press). */
-.cloud-pages-menu {
-  margin-top: 12px;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 8px;
-}
-.cloud-pages-menu h3 {
-  color: #1e293b;
-  font-size: 0.875rem;
-  margin-bottom: 4px;
-}
-
-
 /* @@ test readings */
 /* ===== v53: Test Readings ===== */
 /* The readings sheet reuses the .fail-sheet slide-up shell; these styles add the
@@ -4280,7 +4265,6 @@ body.has-selection-bar .screen.pm-screen { padding-bottom: 140px; }
 }
 .jm-tick.is-on { background: var(--accent); border-color: var(--accent); }
 .jm-tick.is-off { border-style: dashed; }
-.jm-back-btn { width: auto; flex: 0 0 auto; margin: 0; padding: 8px 12px; font-size: 0.8125rem; }
 .jm-cleared { margin-top: 22px; }
 body.has-selection-bar .screen.jm-screen { padding-bottom: 120px; }
 
@@ -5328,10 +5312,6 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 @media (max-width: 999px) { .rules-col + .rules-col { margin-top: 28px; } .set-grid { grid-template-columns: 200px minmax(0, 1fr); gap: 16px; } }
 .op-fold { display: none; }
 .oj-table th:first-child .oj-h, .oj-table td.op-name { padding-left: 14px; }
-.op-role { width: 15%; } .op-seat { width: 12%; } .op-used { width: 17%; } .op-act { width: 25%; }
-.op-act .link-btn { min-height: 36px; margin-right: 14px; font-size: 0.875rem; }
-.op-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; margin: 16px 0 0; }
-.op-cards .td-card { margin: 0; padding-bottom: 0; }
 .op-line { margin: 0 18px; padding: 12px 0; border-bottom: 1px solid var(--row-separator); overflow-wrap: anywhere; } .op-line:last-child { border-bottom: 0; }
 .op-line .biz-sub { margin-top: 0; }
 #people-plan .op-line > .biz-sub { display: none; }
@@ -5347,8 +5327,8 @@ body.office-bar-on .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 .op-site { padding: 10px 0; border-bottom: 1px solid var(--row-separator); font-size: 0.9375rem; }
 .op-site-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; } .op-site-top > span:first-child { min-width: 0; overflow-wrap: anywhere; } .op-site-top .office-chip { flex: none; }
 @media (max-width: 1359px) { .oj-wrap.has-look .op-contact { display: none; } .oj-wrap.has-look .op-fold { display: block; } .oj-wrap.has-look .op-last { width: 28%; } }
-@media (max-width: 999px) { .op-seat { display: none; } #people-table .op-fold { display: block; } .op-act { width: 27%; } }
-@media (max-width: 1199px) { html.ts-larger .op-seat, html.ts-larger .op-contact { display: none; } html.ts-larger .op-fold { display: block; } html.ts-larger .set-grid { grid-template-columns: 210px minmax(0, 1fr); } }
+@media (max-width: 999px) { #people-table .op-fold { display: block; } }
+@media (max-width: 1199px) { html.ts-larger .op-contact { display: none; } html.ts-larger .op-fold { display: block; } html.ts-larger .set-grid { grid-template-columns: 210px minmax(0, 1fr); } }
 
 /* @@ V212: the testing screen on a phone it doesn't quite fit. session.js applyEntryFill puts en-tight on
    <body>, by the phone's size and the words' size alone. BLANK SPACE ONLY: no rule here may touch a

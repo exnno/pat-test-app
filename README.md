@@ -1,227 +1,162 @@
 # PATGo
 
-A portable appliance testing (PAT) app for field engineers. Offline-first
-progressive web app, built to be used one-handed on an iPhone in a plant room
-with no signal.
+A portable appliance testing (PAT) app: fast on a phone in a plant room with no signal,
+and a full office on a computer. For sole traders and for businesses with several engineers.
 
-**Live:** <https://exnno.github.io/pat-test-app>
-**Landing page:** <https://patgo.co.uk> · `hello@patgo.co.uk`
+**Test site:** <https://exnno.github.io/pat-test-app> (this branch, `main`)
+**Website:** <https://patgo.co.uk> · `hello@patgo.co.uk`
 
-(c) 2026 Peter Birchley. All rights reserved. See `LICENSE.txt` — this is
-proprietary source, published so it can be served, not for reuse.
+(c) 2026 Peter Birchley. All rights reserved. See `LICENSE.txt`: proprietary source,
+published so it can be served, not for reuse.
 
 ---
 
 ## What it does
 
-Log a job, log items against it as pass or fail, and produce the paperwork.
-Everything works in aeroplane mode; nothing needs an account.
+**Testing**
+- Jobs for a client and site, items logged pass or fail in a tap or two: Quick Pick and
+  Smart Quick Pick, Multi Pick, Copy last, a Bluetooth barcode scanner
+- Fail reasons, test readings checked against the usual limits, photos, map pins
+- Works with no signal, always. What is logged is on the device first
+- Phone, tablet and computer layouts; light, dark and larger text
 
-- Sessions (jobs) against a client and site, with asset numbering and retest dates
-- Quick Pick — up to nine one-tap item types, switchable presets, and Smart Quick
-  Pick, which learns what gets logged where
-- Multi Pick for a fixed mixed sequence; "Log again ×N" for a run of the same item
-- A fail flow with reasons, optional test readings (checked against the usual limits), and photo evidence
-- PDF certificates and CSV export/import
-- Backup and restore to a file, and an Export/Import Setup bundle for a new phone
-- Bluetooth HID barcode scanner support (keyboard-wedge mode)
-- Settings pages and Edit session ask before Back throws away unsaved changes (V112); first-time setup offers to switch PDF reports on
-- Cloud (test): every account is a business in the database, ready for teams — roles, a business stamp on every job, and no deleting a login that still has work (V113)
-- Settings speaks one language: jobs throughout, one heading style, and a Glossary that matches the screen (V114)
-- Line icons (Lucide) in place of emoji across the app, following light and dark themes (V115)
+**Paperwork**
+- PDF certificates in three looks, numbered, signed by the business or the engineer; combined
+  certificates for several engineers at one site; CSV out and in
+- Retests: what is due, who to ring, booked, declined, lost
 
-`FEATURES.md` is the full reference — one `##` section per capability and per
-release. Don't read it whole: `grep -n '^## ' FEATURES.md`, then `sed` the section.
+**A business**
+- Owner, Team leader, Engineer, Office. Today, Planned Jobs, People, History, Rules & Setup
+- Shared clients and sites, presets, fail reasons, descriptions and testers
+- Corrections and deletes with a trail; Recently Deleted for 30 days
+- Work for more than one business from one account
+
+**Keeping it safe**
+- An account copies everything to the cloud (Supabase, London); finished jobs move off the device
+  by themselves and come back with a tap
+- Backup and restore, daily snapshots, Export everything, a setup file for another device
+
+`FEATURES.md` is the full reference, one `##` section per capability. Don't read it whole:
+`grep -n '^## ' FEATURES.md`, then `sed` the section.
 
 ---
 
 ## Stack
 
-Deliberately plain. **No build step, no framework, no bundler, no `package.json`**
-in the shipped app — the files in the repo root are the files the browser loads.
+**No build step, no framework, no bundler, no `package.json`.** The files in the repo root are the
+files the browser loads, so a fix can be made from a phone in GitHub's web page.
 
 | | |
 |---|---|
-| Language | Vanilla HTML / CSS / JavaScript |
-| Persistence | `localStorage` for all records; IndexedDB for photo blobs |
-| Offline | Service worker (`sw.js`) precaching every asset |
-| PDF | jsPDF 3.0.3 + jsPDF-AutoTable 5.0.2, vendored and self-hosted (MIT) |
-| PDF preview | PDF.js 3.11.174 legacy UMD, vendored, lazy-loaded (Apache-2.0) |
-| Cloud | supabase-js 2.116.0 UMD, vendored, lazy-loaded (MIT) — invite-only, test host only. Syncs both ways: jobs, clients, sites, instruments, presets, the tester in use, report settings, report templates, the certificate counter (V79–V84) and general settings (V86). Reached from Settings → Cloud behind an access code (V85). Photos go up (V88) and come down on request (V89); jobs come down only when they changed (V92, fingerprint column); a phone brings down the last 30 days plus retests being chased, and older jobs are reached from the Jobs screen's ☁ In the cloud tab (V93), where they can also be deleted from the cloud (V107); Settings → Data → Cloud Storage shows the space used and the biggest jobs (V108), also one tap from the cloud tab (V109). Every cloud read asks for the signed-in account's rows by name, ready for the business rules (V111) |
-| Payments | Stripe (V142) — Stripe's own payment and billing pages, opened in a window; no card code in the app. Three Supabase Edge Functions in `supabase/functions/` (plain JavaScript, no packages, no build) talk to Stripe and set the business's plan |
-| Hosting | `main` → GitHub Pages (test); `Release` → Cloudflare (the product) |
-| Tests | `harness/` — Node, no dependencies |
+| Language | Plain HTML, CSS and JavaScript |
+| On the device | `localStorage` for records; IndexedDB for photos and snapshots |
+| Offline | A service worker (`sw.js`) that keeps every file |
+| PDF | jsPDF 3.0.3 + AutoTable 5.0.2; preview by PDF.js 3.11.174 |
+| Cloud | Supabase: Postgres with row rules, sign-in, photo storage, Edge Functions; supabase-js 2.116.0 |
+| Payments | Stripe's own pages. No card details in PATGo |
+| Email | Resend (sign-in codes, seat changes) |
+| Hosting | `main` → GitHub Pages (test) · `Release` → Cloudflare (the product) |
+| Tests | `harness/`: Node, no dependencies |
 
-Third-party licences are reproduced in `THIRD-PARTY-LICENSES.txt`.
+The libraries are kept in the repo and loaded when needed; their licences are in
+`THIRD-PARTY-LICENSES.txt`.
 
-The no-build choice is load-bearing rather than nostalgic: the deployed artefact
-is readable, a fix can be made from a phone through the GitHub web UI, and there
-is no toolchain to rot between releases.
+Which cloud a site uses is decided by its address (`CLOUD_HOSTS`, `CLOUD_PROJECTS` in config.js).
+A project with no key means no cloud, and no wall. On the product an account is required
+(`REQUIRE_ACCOUNT`); the test site never asks.
 
 ---
 
-## Repo layout
+## What is where
 
 ```
-index.html            script tags, in a load order that matters
-config.js … boot.js   36 first-party modules (see below)
-styles.css            one stylesheet, ordered by release, banner-indexed
-sw.js                 service worker + the precache ASSETS list
-manifest.webmanifest  PWA manifest
-icon-192.png  icon-512.png   app icons (manifest)
-favicon.ico  apple-touch-icon.png   browser-tab icon (the plug) and 180 px home-screen icon (V109)
-jspdf.*.min.js        vendored PDF engine — precached, not <script>-tagged
-supabase.umd.js       vendored cloud client — precached, not <script>-tagged
-supabase/             server SQL: schema.sql (run once), isolation-test.sql (every release),
-                      v92-fingerprint.sql (V92 change for an existing project)
-                      v93-archive.sql (V93 change for an existing project)
-                      v108-storage.sql (V108 change for an existing project)
-                      v113-organisations.sql (V113 businesses, for an existing project)
-                      v133-cleanup.sql (V133), v142-billing.sql (V142 paying), close-account.sql
-supabase/functions/   the Edge Functions (V142): billing-checkout, billing-portal,
-                      stripe-webhook — each index.js one line; the logic in _shared/billing.js
-harness/              the committed test harness — NOT shipped
-MAP.md  FEATURES.md  BACKLOG.md
+index.html            the script tags, in an order that matters
+*.js                  59 first-party scripts, one concern each
+styles.css            one stylesheet, by release, with an index of banners
+sw.js                 the offline worker and its list of files (ASSETS)
+*.min.js, *.umd.js    the libraries
+signin-done.html, billing-done.html   where Google and Stripe send people back
+supabase/schema.sql          the whole database, for a new project; safe to run again
+supabase/vNNN-*.sql          one release's change, for a project that already exists
+supabase/isolation-test.sql  two real accounts that must never see each other's work
+supabase/close-account.sql   closing an account by hand
+supabase/functions/          billing-checkout, billing-portal, billing-switch, billing-seats,
+                             stripe-webhook, bin-files
+harness/              the tests; harness/rig: the real app on a real Postgres
+MAP.md                which concern is in which file, and what catches people out
+FEATURES.md · BACKLOG.md
 ```
 
-### Load order — 36 files, and it is not arbitrary
+`MAP.md` comes first, before any edit. `config` and `data` load first, `boot` last, and it is the
+only one that runs anything. `MAP.md` has the order and the reasons.
 
-```
-config → data → state → utils → icons → storage → clients → instruments → sqp
-→ multipick → feedback → bugreport → photos → csv → backup → snapshots
-→ reset → session → settings-actions → setup → tour → onboarding → report → pdfpreview
-→ exportall → render-core → render-review → render-settings → render-help
-→ cloud → sync → plan → scanner → events → dispatch → boot
-```
-
-`data` → `state` is the one adjacency that is a hard dependency rather than a
-readability choice: `state.js` seeds itself from `data.js` constants in a
-top-level initialiser that runs at load. `boot.js` must be last — it runs on load.
-
-`sw.js` ASSETS lists **39** `.js` entries: these 36 plus the two jsPDF files and
-`supabase.umd.js`, which are precached but injected on demand rather than
-script-tagged.
-
-**`MAP.md` is the routing table** — which file owns what, plus the cross-cutting
-rules that no single file makes discoverable. Read it before editing anything.
+A new file goes in three places: its `<script>` in index.html, ASSETS in sw.js, and `MAP.md`.
 
 ---
 
 ## Working on it
 
-Nothing to install to run the app. Serve the repo root over HTTP — a service
-worker will not register over `file://` — and open it:
+Serve the folder over HTTP (a service worker won't start from `file://`):
 
 ```
 python3 -m http.server 8000
 ```
 
-The tests need Node, and nothing else:
-
 ```
-node harness/run.js            # every standing assertion
+node harness/run.js            # everything; must end "N passed, 0 failed"
 node harness/run.js 04 06      # only matching test files
-node harness/mutate.js         # prove the assertions aren't hollow
-node harness/mutate.js M07     # one mutation
+node harness/mutate.js M07     # break the app one way and see a test catch it
+node harness/mutate.js         # all of them: hours, overnight
 ```
 
-`run.js` exits non-zero on any failure. `mutate.js` exits non-zero if any
-mutation survives **or** fails to apply. Both must be clean before a release, and
-**an aborted mutation is not a caught one**. See `harness/README.md`.
-
-### Before changing anything
+An aborted mutation is not a caught one, and a run killed for memory proves nothing.
+See `harness/README.md`.
 
 1. Read `MAP.md`'s cross-cutting rules, then the current handoff.
-2. **Fetch the live repo and byte-compare.** The source of truth is what is
-   deployed, not what a document says about it. Code wins over docs.
-3. Establish a green harness baseline *first*, so a red result later is
-   attributable to the change.
+2. Fetch the live repo and compare. Code wins over documents.
+3. Get the tests green before changing anything.
 
-Rule 1 in `MAP.md` is the one that has caused real data loss: a duplicate
-top-level `const` across two loaded files is a `SyntaxError` that kills the whole
-file, after which the app can save defaults over good config. Duplicate top-level
-`function` declarations are legal and silent — last loaded wins. Scan for both
-before delivering:
-
-```
-grep -hoE "^(const|let|function) [A-Za-z_$][A-Za-z0-9_$]*" *.js \
-  | sed -E 's/^(const|let|function) //' | sort | uniq -d
-
-for f in *.js; do node --check "$f" || echo "FAIL $f"; done
-```
+The rule that has cost real data: the same top-level `const` in two files stops a whole file
+loading, and the app can then save defaults over somebody's settings. The harness checks for it.
 
 ---
 
 ## Releasing
 
-Versions are sequential integers — `V77`, `V78` — with a matching cache tag
-(`pat-v78`). One focused concern per release; structural refactors ship
-separately from behaviour changes.
+Versions count up, `V218`, with the cache tag to match, `pat-v218`. One concern a release.
 
-**Every release:**
+- `APP_VERSION` (config.js) and `CACHE_VERSION` (sw.js) together
+- `WELCOME_VERSION` and its words (render-core.js) when there is something new to tell people
+- About's "What's new" rolled: three versions (render-help.js)
+- `MAP.md` right, `FEATURES.md` with a section, `BACKLOG.md` holding only what is open
+- New tests in `harness/tests/`, with a mutation for each that names the group that catches it
+- The mutations that move every release (M66, M82, M1222, M1238, M1259, M1277) re-aimed
+- A database change: `supabase/vNNN-*.sql`, and the same text as the last section of schema.sql
+- A changed Edge Function deployed to Supabase ("Verify JWT" off)
 
-- `APP_VERSION` (config.js) and `CACHE_VERSION` (sw.js) bumped together
-- `WELCOME_VERSION` plus the modal copy in `render-core.js`, on any feature or
-  behaviour release
-- About changelog rolled — three versions, oldest dropped (`render-help.js`)
-- `MAP.md` accurate, `FEATURES.md` gains a section, `BACKLOG.md` reconciled
-- New assertions in `harness/tests/`, and **a matching mutation for each**, its
-  `why` ending with the test group that catches it (harness 01k)
-- Re-point the release-anchored mutations **M66** and **M82**, or they abort
-- The handoff updated (it lives in the Claude project, never here), including the
-  post-commit test checklist
-- From v79: `supabase/isolation-test.sql` run in the test project, all PASS,
-  result recorded in the handoff — before any promotion to `Release`
-- From V142: a changed `supabase/functions/` file is deployed to Supabase too
-  (Edge Functions; "Verify JWT" off) — the repo copy is the record
+`backupVersion` changes only when an older PATGo couldn't read the file.
 
-`backupVersion` bumps only for a genuinely incompatible schema change — additive
-fields ride through the codec and never spend a bump. It is its own event and is
-never bundled with a feature release.
+### Putting it live on the test site
 
-### Deploy
+In GitHub's web page, in this order: 1 the database change, if there is one, in Supabase ·
+2 new scripts · 3 the other app files · 4 `index.html` · 5 `supabase/`, `harness/`, the documents ·
+6 **`sw.js` last**, because it is what tells every device to update.
 
-Commit through the GitHub web UI, in this order:
+Check line 13 of `sw.js` on GitHub says the new version. Wait a minute, then close PATGo
+completely and open it twice. If older versions mustn't sync any more, raise the minimum last,
+once every device has updated: `update public.app_settings set min_version = NNN where id = 1;`
 
-1. Any **new** files first
-2. Changed modules
-3. `index.html` before `sw.js`
-4. **`sw.js` LAST** — it carries the cache tag, and committing it is what triggers
-   the cache bust for every installed PWA
+### Making it the product
 
-Deploying `sw.js` early publishes a new cache pointing at files that have not
-landed yet. Afterwards, wait about a minute, fully close the PWA from the app
-switcher, and reopen it twice.
+A pull request from `main` into `Release` (capital R): base `Release`, compare `main`, create,
+merge, never delete the branch. Cloudflare rebuilds in a minute or two. The product's database
+gets its changes first. Never commit straight to `Release`.
 
-### Promotion to the product (`Release` branch, from v79)
+### A hotfix
 
-`main` is the test deploy (GitHub Pages). `Release` is the product (Cloudflare).
-Every change lands on `main` first as above and is checked there. Promotion is a
-pull request, done in the GitHub web UI:
-
-1. **Pull requests** → **New pull request**
-2. **base: `Release`** ← **compare: `main`** (base is where it's going)
-3. **Create pull request**, give it the version as a title, **Create**
-4. **Merge pull request** → **Confirm merge**. Never delete the branch.
-
-Cloudflare rebuilds from `Release` within a minute or two. Never commit directly
-to `Release` — everything goes through `main`, so the two can't drift apart.
-Branch names are case-sensitive: it is `Release`, capital R.
-
-### Hotfixes
-
-Bump the cache key only, not `APP_VERSION`. Amend the existing handoff rather
-than writing a new one.
+The cache tag only (`pat-v218-1`), not `APP_VERSION`.
 
 ---
 
-## Related
-
-- **PATGo Scan** (`exnno/patgoscan`) — a separate barcode-first app for one
-  client's audit workflow. Explicitly no merge-back; anything shared is
-  hand-rebuilt from a spec.
-- **PATGo cloud** — the same codebase with a sync layer added (`sync.js`,
-  `cloud.js`, `supabase/`; the architecture spec is kept outside the repo).
-  V79 sign-in, V80 push, V81 pull, then one group of records per release —
-  V84 reached report settings and templates. Signed out, or on any host not
-  listed in `CLOUD_HOSTS`, the app is exactly the offline app it always was.
+**PATGo Scan** (`exnno/patgoscan`) is a separate barcode app for one client. Nothing is merged
+between the two.

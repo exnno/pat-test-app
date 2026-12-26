@@ -90,7 +90,7 @@ module.exports = async function () {
     let r = V.stubs(app);
     await app.fn('cloudLookCert')();
     t.eq(r.sheets[0] && r.sheets[0].title, 'No tester to put on this job', 'nothing saved to copy: said');
-    t.includes(r.sheets[0].message, 'Ask Eddie to add it in Settings › Instruments', '…by name, and where');
+    t.includes(r.sheets[0].message, 'Ask Eddie to add it in Settings → Engineer & Tester', '…by name, and where');
     t.eq(r.built.length, 0, '…nothing built');
     app.run('navigator.onLine = false');
     r = V.stubs(app); srv.certCalls = [];

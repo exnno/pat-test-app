@@ -822,13 +822,13 @@ function renderEditSession() {
         <input aria-label="Asset number prefix" class="input" id="ef-prefix" data-input-action="ef-prefix" value="${escapeHTML(state.editForm.prefix)}">
         </div><div class="es-set">
 
-        <!-- v8: lock toggle. When on, Pass/Fail/Copy on the entry screen are disabled.
+        <!-- v8: lock toggle. When on, Pass/Fail/Copy on the testing screen are disabled.
              Bulk edit and item delete from the overview still work, so mistakes can be
              corrected without unlocking the whole session. -->
         <div class="lock-toggle-row">
           <div class="lock-toggle-text">
             <div class="lock-toggle-title">${icon('lock')} Lock job</div>
-            <div class="lock-toggle-sub">Prevents new entries from the test screen. Edits via the overview still work.</div>
+            <div class="lock-toggle-sub">Prevents new entries from the testing screen. Edits via the overview still work.</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="ef-locked" data-change-action="ef-locked" ${lockChecked}>
@@ -1348,7 +1348,7 @@ function _pmPreviewSheet(m, pm) {
   ].filter(Boolean);
   const btns = [];
   if (vis && !e.local && e.src === 'known' && e.onPhone) btns.push(`<button class="btn-primary" data-action="pm-download" data-arg="${escapeHTML(e.id)}">${icon('cloud-download')} Download</button>`);
-  if (vis && e.local && e.cloud) btns.push(`<button class="btn-secondary" data-action="pm-remove" data-arg="${escapeHTML(e.id)}">Remove from phone</button>`);
+  if (vis && e.local && e.cloud) btns.push(`<button class="btn-secondary" data-action="pm-remove" data-arg="${escapeHTML(e.id)}">Remove from device</button>`);
   if (e.locked) btns.push(`<p class="muted pm-note">${icon('lock')} This job is locked. Unlock it to delete its photos.</p>`);
   else if (e.local || vis) btns.push(`<button class="btn-danger" data-action="pm-delete" data-arg="${escapeHTML(e.id)}">${icon('trash-2')} ${vis ? 'Delete everywhere' : 'Delete'}</button>`);
   return `
@@ -1481,7 +1481,7 @@ function renderPhotoManager() {
     bar = `
       <div class="selection-bar pm-bar">
         <span class="selection-bar-count">${nSel} selected${nSel ? ` \u00b7 ${escapeHTML(formatBytes(bytes))}` : ''}</span>
-        ${vis ? `<button class="selection-bar-action pm-bar-btn" data-action="pm-remove" ${off(canRemove)}>Remove from phone</button>
+        ${vis ? `<button class="selection-bar-action pm-bar-btn" data-action="pm-remove" ${off(canRemove)}>Remove from device</button>
         <button class="selection-bar-action pm-bar-btn" data-action="pm-download" ${off(canDown)}>${icon('cloud-download')} Download</button>` : ''}
         <button class="selection-bar-action pm-bar-btn is-danger" data-action="pm-delete" ${off(canDel)}>${icon('trash-2')} ${vis ? 'Delete everywhere' : 'Delete'}</button>
       </div>`;
@@ -1516,14 +1516,14 @@ function renderTidyBlock(m, cls) {
     lines.push(`
         <div class="tidy-row">
           <span class="tidy-text">${pl(m.jobs.length, 'job')} older than ${pl(m.jobAge, 'month')} (${pl(m.jobItems, 'item')})</span>
-          <button class="backup-action-btn tidy-btn" data-action="tidy-jobs">Remove from phone</button>
+          <button class="backup-action-btn tidy-btn" data-action="tidy-jobs">Remove from device</button>
         </div>`);
   }
   if (m.photos.length) {
     lines.push(`
         <div class="tidy-row">
           <span class="tidy-text">${pl(m.photos.length, 'photo')} older than ${pl(m.photoAge, 'month')} (${escapeHTML(formatBytes(m.photoBytes))})</span>
-          <button class="backup-action-btn tidy-btn" data-action="tidy-photos">Remove from phone</button>
+          <button class="backup-action-btn tidy-btn" data-action="tidy-photos">Remove from device</button>
         </div>`);
   }
   return `
@@ -1610,7 +1610,7 @@ function renderJobManager() {
     bar = `
       <div class="selection-bar pm-bar">
         <span class="selection-bar-count">${n} selected</span>
-        <button class="selection-bar-action pm-bar-btn" data-action="jm-remove" ${n && !jm.busy ? '' : 'disabled'}>Remove from phone</button>
+        <button class="selection-bar-action pm-bar-btn" data-action="jm-remove" ${n && !jm.busy ? '' : 'disabled'}>Remove from device</button>
       </div>`;
   }
 

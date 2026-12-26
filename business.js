@@ -1268,7 +1268,7 @@ function businessTeamError(err) {
   if (/patgo_invite_name/.test(t)) return 'Add a name — up to 60 letters.';
   if (/patgo_invite_gone/.test(t)) return 'This invite has ended — it was cancelled, answered or is more than 14 days old. Ask for a new one.';
   if (/patgo_main_office/.test(t)) return 'You’re Office in that business, so it can’t be your main one — your jobs go to a business you test for.';   // V159
-  if (/patgo_main_aside/.test(t)) return 'Your own business needs its own PATGo plan before it can be your main one — see Settings → Account.';   // V180
+  if (/patgo_main_aside/.test(t)) return 'Your own business needs its own PATGo plan before it can be your main one — see Settings → Account & Sync → Subscription.';   // V180
   if (/patgo_member_gone/.test(t)) return 'They’re not in this business any more.';                      // V163
   if (/patgo_owner_leave/.test(t)) return 'You own this business, so you can’t leave it.';                   // V163
   if (/patgo_not_allowed/.test(t)) return 'That isn’t something your role in this business can do.';
@@ -2290,9 +2290,6 @@ function businessDeparturesSave(rec) {
     return true;
   } catch (e) { return false; }   // a full phone: held in memory; the cloud says it again next start
 }
-
-// Reset / a takeover cleared the key: forget the copy held in memory too.
-function businessDeparturesForget() { _bizDepMemo = null; }
 
 function businessDepartures() { return businessDeparturesLoad().list; }
 

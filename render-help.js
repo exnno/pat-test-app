@@ -56,24 +56,24 @@ function renderSettingsAbout() {
       <div class="info-card">
         <h2 id="about-title" class="about-title-tap" data-action="about-title-tap">PATGo ${APP_VERSION}${typeof cloudVersionTag === 'function' ? cloudVersionTag() : ''}</h2>
         <p>A fast, offline-first portable appliance testing app for working PAT engineers. Built around speed of data entry — pass/fail decisions in two taps, no fighting the interface.</p>
-        <p>${aboutWhereDataLives()} The app is in active testing and ships refinements regularly — if something breaks or you've an idea for what's next, get in touch via the Contact page.</p>
+        <p>${aboutWhereDataLives()} PATGo is updated regularly. If something breaks, or you've an idea for what's next, get in touch from Settings → Help → Contact.</p>
         ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
         <!-- V100 (9A): replay the 100 moment from the V100 welcome. -->
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V217: rolled forward — V217 on top, V214 dropped. -->
+      <!-- v8: rolling 3-version changelog. V218: rolled forward — V218 on top, V215 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V218</strong> &middot; December 2026</p>
+        <p class="muted">Every page, help topic and tutorial read through and brought up to date. The Glossary now explains the words used when you work as a business, and what a backup does and doesn&rsquo;t hold. The Sync page says plainly what comes off a device and what stays in the cloud. The testing screen has the same name everywhere.</p>
 
         <p><strong>V217</strong> &middot; December 2026</p>
         <p class="muted">Two names tidied into one site now count as one site for &ldquo;Also here&rdquo; and combined certificates. Correct the site on a job and the job moves to that site, on Retests too. A site moved to another client keeps the jobs it had. Two certificates made at the same moment for an earlier year&rsquo;s jobs can&rsquo;t share a number. A job moved off this device says if it needs a certificate, and a Team leader isn&rsquo;t told one is needed when the business doesn&rsquo;t make them.</p>
 
         <p><strong>V216</strong> &middot; December 2026</p>
         <p class="muted">A pop-up at the bottom of the screen swipes down to close, from anywhere on it. A long list scrolls first, then the pop-up moves once the list is at its top. If you&rsquo;ve typed or changed something, PATGo asks before losing it, when you swipe and when you tap outside. One that needs an answer springs back. The page behind no longer moves under your finger.</p>
-
-        <p><strong>V215</strong> &middot; December 2026</p>
-        <p class="muted">Quicker with a lot of jobs. The Testing and Business lists, and the Jobs table on a computer, draw the jobs you can see and bring in the rest as you scroll. PATGo itself opens faster too, and says so if it is taking a while. Search, filters, counts and Select still cover every job. On an iPhone or iPad, the dimming behind a pop-up no longer ends in a hard line under the clock.</p>
 
       </div>
 
@@ -95,7 +95,7 @@ function renderSettingsAbout() {
         <!-- V141 (Stage 12, C — 3A): a short summary of the privacy policy, which
              lives on the website (PRIVACY_URL, config.js) and opens in the browser.
              Keep the two saying the same thing: change the policy, change this. -->
-        <p class="muted" id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your phones runs. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
+        <p class="muted" id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your devices runs. If you test for a business on PATGo, the people who run it can see the jobs you do for them. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
         <a class="backup-action-btn" id="about-privacy-link" href="${escapeHTML(PRIVACY_URL)}" target="_blank" rel="noopener noreferrer" style="margin-top:8px">${icon('shield-check')} Read the full privacy policy</a>
       </div>
 
@@ -129,7 +129,7 @@ const GLOSSARY_GROUPS = [
   {
     title: 'Testing',
     terms: [
-      ['Quick Pick', 'The row of buttons on the test screen that fill in the item type with one tap, so you rarely have to type it. What sits on those buttons is your active preset.'],
+      ['Quick Pick', 'The row of buttons on the testing screen that fill in the item type with one tap, so you rarely have to type it. What sits on those buttons is your active preset.'],
       ['Smart Quick Pick', 'An option that reorders the Quick Pick buttons based on the location you are in. If you usually test extension leads in the office, they drift to the front when you type that location. Turn it off and the order stays exactly as you set it.'],
       ['Preset', 'A named set of Quick Pick buttons. You might have one for offices, one for a workshop, one for a kitchen. Press and hold the Quick Pick row to switch between them.'],
       ['Multi Pick', 'Logs a set of items in one go, each with its own asset number: a desk’s PC, monitor and leads, say. You make the sets yourself, and each can sit on a Quick Pick button.'],
@@ -137,7 +137,7 @@ const GLOSSARY_GROUPS = [
       ['Location', 'Where in the building the item is. It sticks between items, so you set it once per room and it carries down the list.'],
       ['Asset number', 'The number identifying the item. The app fills in the next one automatically, and you can set a prefix so they come out as OFF-001, OFF-002 and so on.'],
       ['Copy last', 'Repeats the item you just logged — same type, same location — so a run of identical items is one tap each.'],
-      ['Barcode scanner', 'A Bluetooth scanner that pairs with your phone as a keyboard — often sold as a "wedge" or HID scanner. Scan an asset label on the test screen and the number goes into the asset box without you touching the phone; scan on the Jobs screen and it searches for that asset. There is no button to press: it works because the scanner types. See Settings → Logging → Barcode Scanner.'],
+      ['Barcode scanner', 'A Bluetooth scanner that pairs with your phone as a keyboard — often sold as a "wedge" or HID scanner. Scan an asset label on the testing screen and the number goes into the asset box without you touching the phone; scan on the Jobs screen and it searches for that asset. There is no button to press: it works because the scanner types. See Settings → Logging → Barcode Scanner.'],
       ['Fail reason', 'The reason an item failed, chosen from your own list when you tap FAIL.'],
       ['Fail tag', 'Only relevant when Test Readings is on. Each fail reason is tagged with the kind of test it relates to, so failing an item shows you the one measurement box that matters instead of all of them.']
     ]
@@ -165,7 +165,7 @@ const GLOSSARY_GROUPS = [
       ['Repeat site', 'A site you go back to. Tick it and it stays on the Retests list, due a set number of months after its latest locked job, until you book it or say otherwise.'],
       ['Retest reminder', 'An optional feature, off by default. Shows what’s due for a retest on the Jobs list. Signed in it goes by the site (see Repeat site); signed out, you tick each job you want to chase.'],
       ['Calibration', 'Your tester\'s calibration due date. Set it and the app warns you when it is close or overdue. The warning covers every instrument you have saved, and names the one that is due.'],
-      ['Test instrument', 'The PAT tester itself. You can save up to five under Settings → Engineer & Tester, each with its own calibration details, and mark one as In use. Every job you start is recorded against the instrument in use at that moment, so its certificate keeps naming that tester even after you recalibrate or switch to another one. Change it for a single job under Job settings.']
+      ['Test instrument', 'The PAT tester itself. You can save up to five of your own under Settings → Engineer & Tester, each with its own calibration details, and mark one as In use. A business can keep a shared list as well. Every job you start is recorded against the instrument in use at that moment, so its certificate keeps naming that tester even after you recalibrate or switch to another one. Change it for a single job under Job settings.']
     ]
   },
   {
@@ -179,12 +179,21 @@ const GLOSSARY_GROUPS = [
     ]
   },
   {
+    title: 'Working as a business',
+    terms: [
+      ['Owner, Team leader, Engineer, Office', 'What someone does in a business. Engineers test. A Team leader tests and sees everyone’s jobs. The Office does the paperwork and doesn’t test. The Owner can do all of it, and decides who’s in.'],
+      ['Planned job', 'A job the office has set up, for an engineer or waiting for one. The engineer finds it under Jobs for you, and it becomes an ordinary job when they start it.'],
+      ['Combined certificate', 'One certificate for several locked jobs at the same site, when more than one engineer tested there.'],
+      ['Recently Deleted', 'Where a job deleted from the cloud waits for 30 days, so it can be put back.']
+    ]
+  },
+  {
     title: 'Data',
     terms: [
-      ['Backup', 'A file containing everything — all jobs, clients, sites and settings. This is the one to keep safe. Restoring it puts the app back exactly as it was.'],
+      ['Backup', 'A file holding every job on this device, with your clients, sites and settings. Photos are a separate file, and jobs kept only in the cloud aren’t in it. Restoring it replaces what’s on the device.'],
       ['Setup file', 'A file containing only your configuration — presets, lists, report settings, columns. No job data. Use it to set up a second phone or hand your setup to someone else.'],
-      ['Clearing old jobs', 'Deleting jobs older than an age you choose, to keep the app tidy. It will not clear anything you have not exported yet.'],
-      ['Offline', 'The app runs entirely on this device and needs no signal. Your data is stored on the device, not on a server — which is exactly why backups matter.']
+      ['Clearing old jobs', 'Taking older jobs off this device to make room. Signed in, finished jobs move to the cloud by themselves once they’re safe there, and one tap brings one back. Signed out, only jobs you’ve exported can be cleared, and they’re gone for good.'],
+      ['Offline', 'PATGo works with no signal: everything you log is saved on this device first. Signed in, it’s copied to the cloud when there’s a signal. Signed out, this device has the only copy, so keep backups.']
     ]
   }
 ];
@@ -487,8 +496,8 @@ function renderCloudAccount() {
     <div class="screen" id="cloud-account-page">
       ${renderSettingsSubHeader('Account')}
       <div class="info-card">
-        <h2>Cloud account (test)</h2>
-        <p class="muted" style="font-size:0.75rem">While you're signed in, your jobs, clients and sites, testers, presets, report settings and most other settings are copied to the cloud test (see Sync). Theme, sound, haptics and the barcode scanner stay set on each phone, and the app works exactly the same signed in or not, signal or not.</p>
+        <h2>Your PATGo account${cloudTestWord()}</h2>
+        <p class="muted" style="font-size:0.75rem">While you're signed in, your jobs, clients and sites, testers, presets, report settings and most other settings are copied to the cloud (see Sync). Theme, sound, vibration and the barcode scanner are set on each device. PATGo works with or without a signal.</p>
       </div>
       ${body}
     </div>
@@ -679,6 +688,9 @@ function renderAccountWall() {
   `;
 }
 
+// V218: " (test)" beside a cloud page's heading on the test site only — the product never says it.
+function cloudTestWord() { return typeof CLOUD_ENV !== 'undefined' && CLOUD_ENV === 'test' ? ' (test)' : ''; }
+
 // v85 (decisions 1A/2A): what Settings → Cloud shows until this phone has been
 // unlocked (cloud.js cloudPagesUnlocked). A screen, not a sheet, and the only
 // render() on it comes from the Unlock tap — MAP rule 3 is not in play.
@@ -774,8 +786,10 @@ function renderCloudSync() {
       ${version}
       ${settingsHowToHTML('cloudSync')}
       <div class="info-card">
-        <h2>Sync (test)</h2>
-        <p class="muted" style="font-size:0.75rem">Jobs, your clients and sites, your test instruments and item presets, and which tester is in use are copied both ways between this device and the cloud: sent a few seconds after you stop logging, and checked for whenever you sign in, reopen the app or get signal back. Which preset is in use stays separate on each device. The example job is never sent. Deleting a job, client, site, instrument or preset deletes it on your other device too; jobs that used a deleted instrument keep their own copy of its details. Clearing old jobs only removes them from this device, and the cloud keeps them. Photos are copied up to the cloud while the app is open, after their job, with a small preview; deleting a photo, an item or a job on either device deletes its cloud photos too. Photos don't come down by themselves: a photo that's only in the cloud shows with a &#9729;, and comes down to this device when you tap it. This device is still the master copy &mdash; keep making backups as normal.</p>
+        <h2>Sync${cloudTestWord()}</h2>
+        <p class="muted" style="font-size:0.75rem">Your jobs, clients and sites, testers, presets and report settings are copied both ways between this device and the cloud: sent a few seconds after you stop logging, and checked for whenever you sign in, reopen PATGo or get signal back. Which preset is in use stays separate on each device, and the example job is never sent.</p>
+        <p class="muted" style="font-size:0.75rem">Taking a job off this device leaves it in the cloud, and finished jobs move there by themselves unless you&rsquo;ve switched that off in Device Storage. Deleting a job everywhere, or a client, site, tester or preset, takes it off your other devices too. Jobs that used a deleted tester keep their own copy of its details.</p>
+        <p class="muted" style="font-size:0.75rem">Photos go up after their job, while PATGo is open. They don&rsquo;t come down by themselves: one that&rsquo;s only in the cloud shows a &#9729;, and comes down when you tap it. It&rsquo;s still worth saving a backup file of your own now and then.</p>
       </div>
       ${body}
     </div>
@@ -843,7 +857,7 @@ function renderSyncHeld(sy) {
       const who = syncFixWho(h.fix);
       if (h.fix.wait) return `
       <div class="info-card sync-held-row" data-held-id="${escapeHTML(key)}" style="margin-top:8px"><p><strong>${name}</strong></p>
-        <p class="muted" style="font-size:0.8125rem">${who} corrected this job while you had changes of your own. They don&rsquo;t clash: both are kept, and go together once you leave the job&rsquo;s test screen.</p></div>`;
+        <p class="muted" style="font-size:0.8125rem">${who} corrected this job while you had changes of your own. They don&rsquo;t clash: both are kept, and go together once you leave the job&rsquo;s testing screen.</p></div>`;
       return `
       <div class="info-card sync-held-row" data-held-id="${escapeHTML(key)}" style="margin-top:8px">
         <p><strong>${name}</strong></p>

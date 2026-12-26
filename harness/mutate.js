@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V217';",   // V217: re-aimed.
+    from: "const APP_VERSION = 'V218';",   // V218: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V215</strong> &middot; December 2026</p>',   // V217: re-aimed.
+    from: '        <p><strong>V216</strong> &middot; December 2026</p>',   // V218: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Two names tidied into one site now count as one site",   // V217: re-aimed.
+    from: "Every page, help topic and tutorial read through and brought up to date.",   // V218: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (168h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (169g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,7 +8769,7 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "draw the jobs you can see and bring in the rest as you scroll",   // V217: re-aimed.
+    from: "A long list scrolls first, then the pop-up moves once the list is at its top.",   // V218: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (168h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
@@ -8777,7 +8777,7 @@ const MUTATIONS = [
     name: "M1239 (V133) Privacy doesn't mention the version report",
     file: "render-help.js",
     // V141: the Privacy note became the policy summary — re-aimed at its version line.
-    from: "along with your email address, your plan, and which version of the app each of your phones runs.",
+    from: "along with your email address, your plan, and which version of the app each of your devices runs.",
     to:   "along with your email address and your plan.",
     why:  "V130's honest Privacy note stays honest — the version report is said (80a)",
   },
@@ -8919,7 +8919,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "A long list scrolls first, then the pop-up moves once the list is at its top.",   // V217: re-aimed.
+    from: "Two names tidied into one site now count as one site",   // V218: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (168h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v217';",   // V217: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v218';",   // V218: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (168h)",
+    why:  "a release needs its cache bump or phones never get it (169g)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -31779,6 +31779,106 @@ const MUTATIONS = [
     from: "create index if not exists departures_user on public.departures (user_id);\n",
     to:   "",
     why:  "V217 (168g)",
+  },
+
+  // ---- V218, the final tidy (R115 2A 4A 5A). Group 169. ----
+  {
+    name: "M4539 (V218) the product says (test) as well",
+    file: "render-help.js",
+    from: "CLOUD_ENV === 'test' ? ' (test)' : ''; }",
+    to:   "true ? ' (test)' : ''; }",
+    why:  "V218 (169a)",
+  },
+  {
+    name: "M4540 (V218) the Sync page doesn't ask which site it is",
+    file: "render-help.js",
+    from: "<h2>Sync${cloudTestWord()}</h2>",
+    to:   "<h2>Sync (test)</h2>",
+    why:  "V218 (169a)",
+  },
+  {
+    name: "M4541 (V218) the Account page doesn't ask which site it is",
+    file: "render-help.js",
+    from: "<h2>Your PATGo account${cloudTestWord()}</h2>",
+    to:   "<h2>Your PATGo account</h2>",
+    why:  "V218 (169a)",
+  },
+  {
+    name: "M4542 (V218) a backup is said to hold everything, signed in too",
+    file: "render-settings.js",
+    from: "id=\"backup-words\">${typeof syncActive === 'function' && syncActive() ?",
+    to:   "id=\"backup-words\">${false ?",
+    why:  "V218 (169b)",
+  },
+  {
+    name: "M4543 (V218) signed out, a backup isn't said to be the only copy",
+    file: "render-settings.js",
+    from: "it’s the only copy if this device is lost or its data is cleared",
+    to:   "it’s handy to have",
+    why:  "V218 (169b)",
+  },
+  {
+    name: "M4544 (V218) Offline says nothing is on a server",
+    file: "render-help.js",
+    from: "Signed in, it’s copied to the cloud when there’s a signal. Signed out, this device has the only copy, so keep backups.",
+    to:   "Your data is not on a server.",
+    why:  "V218 (169c)",
+  },
+  {
+    name: "M4545 (V218) the Glossary drops the words of a business",
+    file: "render-help.js",
+    from: "title: 'Working as a business',",
+    to:   "title: 'More',",
+    why:  "V218 (169c)",
+  },
+  {
+    name: "M4546 (V218) clearing doesn't say it is for good",
+    file: "render-help.js",
+    from: "can be cleared, and they’re gone for good.",
+    to:   "can be cleared.",
+    why:  "V218 (169c)",
+  },
+  {
+    name: "M4547 (V218) the older name is back on a screen",
+    file: "render-settings.js",
+    from: "Show on testing screen",
+    to:   "Show on entry screen",
+    why:  "V218 (169d)",
+  },
+  {
+    name: "M4548 (V218) a button says phone again",
+    file: "render-review.js",
+    from: "data-action=\"tidy-photos\">Remove from device<",
+    to:   "data-action=\"tidy-photos\">Remove from phone<",
+    why:  "V218 (169d)",
+  },
+  {
+    name: "M4549 (V218) the tab is called by its old name",
+    file: "settings-actions.js",
+    from: "back from ${jobsTabNames().cloud} on the Jobs screen.",
+    to:   "back from the Jobs screen, In the cloud.",
+    why:  "V218 (169d)",
+  },
+  {
+    name: "M4550 (V218) a path to a page that isn't there",
+    file: "render-core.js",
+    from: "Settings → Logging → Multi Pick.",
+    to:   "Settings → Multi Pick.",
+    why:  "V218 (169e)",
+  },
+  {
+    name: "M4551 (V218) a path to the right group and the wrong page",
+    file: "tour.js",
+    from: "Settings → Logging → Quick Pick Items.' },\n  {",
+    to:   "Settings → Logging → Presets.' },\n  {",
+    why:  "V218 (169e)",
+  },
+  {
+    name: "M4552 (V218) a function nothing calls",
+    file: "utils.js",
+    from: "function titleCase(s) {",
+    to:   "function leftOver() { return 1; }\nfunction titleCase(s) {",
+    why:  "V218 (169f)",
   },
 ];
 

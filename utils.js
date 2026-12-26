@@ -107,7 +107,7 @@ function safePicture(v) {
 //
 // No lookbehind: Safari only gained it in 16.4 and this file has to run on
 // whatever a tester is carrying.
-const APOSTROPHES = "'\u2019\u02BC";   // U+0027, U+2019, U+02BC
+// The three it knows: U+0027, U+2019, U+02BC.
 
 function titleCase(s) {
   return String(s || '').replace(/(['\u2019\u02BC]?)(\w+)/g, (m, apo, word) =>

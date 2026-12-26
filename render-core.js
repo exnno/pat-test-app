@@ -304,7 +304,7 @@ function render() {
       </p>
       <label class="label">Preset name</label>
       <input aria-label="Preset name" class="input" id="migration-prompt-input" data-input-action="migration-name" value="${escapeHTML(state.migrationPrompt.name)}" placeholder="e.g. Default, My items, Office" autofocus>
-      <p class="muted" style="margin:8px 0 14px;font-size:0.75rem">You can rename or add more presets later in Settings → Quick Pick Items.</p>
+      <p class="muted" style="margin:8px 0 14px;font-size:0.75rem">You can rename or add more presets later in Settings → Logging → Quick Pick Items.</p>
       <button class="btn-primary" id="migration-prompt-confirm" data-action="migration-confirm">Continue</button>
     </div>
   ` : '';
@@ -447,7 +447,7 @@ function render() {
         <div class="lock-toggle-row" style="margin-top:14px">
           <div class="lock-toggle-text">
             <div class="lock-toggle-title">Make PDF reports</div>
-            <div class="lock-toggle-sub">Adds the Reports button, so you can make a certificate from any job. You can turn it off in Settings → Reports &amp; Exports.</div>
+            <div class="lock-toggle-sub">Lets you make a certificate from any job. You can turn it off in Settings → Reports &amp; Exports.</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="wizard-reports" data-change-action="wizard-reports" ${state.wizardReportsOn ? 'checked' : ''}>
@@ -972,7 +972,7 @@ function renderSessions() {
         ${nfSuggestionsHTML('site')}
       </div>
       <div id="nf-site-notes">${nfSiteNotesHTML()}</div>
-      <p class="muted nf-hint" id="nf-place-hint">${typeof placesFormHint === 'function' ? escapeHTML(placesFormHint()) : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list.' + (settingsPageVisible('settingsClients') ? ' Manage them under Settings → Clients.' : '')}</p>
+      <p class="muted nf-hint" id="nf-place-hint">${typeof placesFormHint === 'function' ? escapeHTML(placesFormHint()) : 'Enter a client, a site, or both — at least one. Type new ones to save them for next time, or pick from your saved list.' + (settingsPageVisible('settingsClients') ? ` Manage them under ${clientsPath()}.` : '')}</p>
       ${nfError}
       </div><div class="nf-what">
       <label class="label">Engineer</label>
@@ -2188,7 +2188,7 @@ function renderEntry() {
         }).join('')}
       </div>
     ` : `
-      <p class="multipick-empty">No multi-picks set up yet. Add them in Settings → Multi Pick.</p>
+      <p class="multipick-empty">No multi-picks set up yet. Add them in Settings → Logging → Multi Pick.</p>
     `;
     multiPickSheet = `
       <div class="modal-backdrop" id="multipick-backdrop" data-action="multipick-close"></div>

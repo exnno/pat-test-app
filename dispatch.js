@@ -1021,7 +1021,6 @@ registerActions({
   'tut-quit': () => closeTour(),
   'tut-tap': (arg, el, e) => tutTap(arg, el, e),
   'tut-free': () => tutFree(),   // V134.1 (4A): free practice after the last step
-  'open-tour': () => openTour(),
   'open-practice': () => openPractice(state.view),
   'open-tutorial': (arg) => openTutorial(arg, state.view),   // V135: a Settings tutorial, by its id
   'tut-next-tutorial': () => tutNextTutorial(),   // V135 (8A): the last step's Next tutorial

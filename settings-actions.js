@@ -1798,7 +1798,7 @@ function jobsRemoveAsk(ids, onDone) {
     openConfirmSheet({
       title: `Remove ${_jmPlural(g.clear.length, 'job')} from this device?`,
       message: `${g.clear.length === 1 ? 'It stays' : 'They stay'} in the cloud and on your other phones, with ${g.clear.length === 1 ? 'its' : 'their'} photos (${_jmPlural(items, 'item')}). ` +
-        `You can bring ${g.clear.length === 1 ? 'it' : 'them'} back from the Jobs screen \u2192 In the cloud.`   /* V115: plain text — no icon in a message */ +
+        `You can bring ${g.clear.length === 1 ? 'it' : 'them'} back from ${jobsTabNames().cloud} on the Jobs screen.` +
         (kept ? ` ${_jmPlural(kept, 'job')} not safe in the cloud yet ${kept === 1 ? 'stays' : 'stay'} on this device.` : '') +
         (online ? '' : ' No signal right now: checked against the last sync.'),
       confirmLabel: 'Remove',

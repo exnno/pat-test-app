@@ -6,7 +6,7 @@
      164d  the cloud's list and the computer's table.
      164e  the offline worker: this version's copy, PATGo's page whatever follows the ?, the cloud left alone.
      164f  the slow-start words, and the last openings' times.
-     164g  its line in About.
+     (164g, its line in About, rolled off at V218.)
    ⚠ CANNOT PROVE: that nobody sees the end before the next jobs arrive (real Chrome did, 402 to 1440
    wide), or how long an iPhone takes. */
 'use strict';
@@ -114,7 +114,4 @@ module.exports = async function run() {
     t.ok(/STARTS_KEY, 'work'/.test(read('reset.js')), 'Reset takes it'); t.excludes(read('backup.js'), 'STARTS_KEY', 'never in a backup');
   });
 
-  await t.group('164g — V215 in About', () => {
-    t.includes(read('render-help.js'), 'draw the jobs you can see and bring in the rest as you scroll', 'V215’s line');   // the version, the cache key and What's new: 166f
-  });
 };

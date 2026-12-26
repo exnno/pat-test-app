@@ -376,7 +376,7 @@ function parseImportCSV(text) {
         'This file is missing required column' + (missing.length === 1 ? '' : 's') + ': ' +
         missing.join(', ') + '.\n\n' +
         'Imports must be CSVs exported from this app. If you have hidden any of these ' +
-        'columns under Settings → CSV Columns, re-enable them before exporting.'
+        'columns under Settings → Reports & Exports → CSV Columns, re-enable them before exporting.'
     };
   }
 

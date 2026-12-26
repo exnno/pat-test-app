@@ -1254,7 +1254,7 @@ function pruneOldSessions() {
     message:
       `Clear ${targets.length} exported job${targets.length === 1 ? '' : 's'} ` +
       `(${itemTotal} item${itemTotal === 1 ? '' : 's'} in total)? ` +
-      `These have all been exported to CSV and are older than ${state.pruneAgeMonths} month${state.pruneAgeMonths === 1 ? '' : 's'}. ` +
+      `These have all been exported and are older than ${state.pruneAgeMonths} month${state.pruneAgeMonths === 1 ? '' : 's'}. ` +
       (keptForCloud
         ? `${keptForCloud} more ${keptForCloud === 1 ? 'is' : 'are'} kept for now because the latest changes or photos haven\u2019t reached the cloud yet. `
         : '') +
@@ -1716,7 +1716,7 @@ function lockJobFinishAsk(id) {
   const name = (typeof businessCertMode === 'function') ? businessCertMode(s).name : '';
   openConfirmSheet({
     title: 'Finish and lock this job?',
-    message: `Locking tells ${name || 'the office'} the job is finished${certNeedFinder()(s).none === 'said' ? '' : ', so its certificate can be made'}. You won’t be able to log more items from the test screen — unlock it in Job settings if you need to.`,
+    message: `Locking tells ${name || 'the office'} the job is finished${certNeedFinder()(s).none === 'said' ? '' : ', so its certificate can be made'}. You won’t be able to log more items from the testing screen — unlock it in Job settings if you need to.`,
     confirmLabel: 'Lock job', danger: false,
     onConfirm: () => lockJobFinish(id),
   });

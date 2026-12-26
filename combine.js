@@ -84,7 +84,7 @@ const _COMBINE_WHY = {
   moved: (w) => `${w} has moved to another business.`,
   unlocked: (w) => `${w} has been unlocked. It can go on the certificate once it’s locked again.`,
   site: (w) => `${w} is no longer for the same client and site.`,
-  tester: (w) => `${w} was locked before PATGo kept the tester’s details with it, and no tester is saved to the cloud it could have been. Ask the engineer to add it in Settings › Instruments, then try again.`,
+  tester: (w) => `${w} was locked before PATGo kept the tester’s details with it, and no tester is saved to the cloud it could have been. Ask the engineer to add it in Settings → Engineer & Tester, then try again.`,
   plan: () => 'This business’s plan has ended, so the cloud isn’t taking changes to its jobs.',
   bad: () => 'The cloud couldn’t read that. Please close this and try again.',
 };

@@ -30,7 +30,7 @@
 // RULES_HIDE_START, the same as the database's.
 const SIMPLE_THINGS = [
   { k: 'cert',     t: 'Certificate settings', s: 'Company & Branding, Certificate Content' },
-  { k: 'reports',  t: 'Reports button', s: 'the office makes your certificates either way' },
+  { k: 'reports',  t: 'Reports page', s: 'the office makes your certificates either way' },
   { k: 'csv',      t: 'CSV', s: 'Copy CSV, Share CSV and the CSV Columns page' },
   { k: 'import',   t: 'Import a job from CSV', s: '' },
   { k: 'clients',  t: 'Clients page', s: '' },

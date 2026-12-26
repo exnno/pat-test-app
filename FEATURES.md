@@ -8,6 +8,12 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The final tidy (V218)
+- Every page, help topic and tutorial read through and put right. The testing screen has one name; every "Settings → …" leads to a page that is there.
+- The Glossary has the words of a business (Owner, Team leader, Engineer, Office; Planned job; Combined certificate; Recently Deleted) and says what a backup holds, what clearing does, and what offline means, signed in and signed out.
+- The Backup page says what isn't in a backup. The Sync page says what leaves a device and what stays in the cloud. Privacy says that the people who run a business see the jobs you do for it.
+- The Account and Sync pages say "(test)" on the test site only.
+
 ## A site keeps its jobs (V217)
 - Two names tidied into one site are one site for "Also here" and combined certificates. A certificate of jobs with two names prints the name on the business's list.
 - Correcting a job's site moves the job to that site: Retests, site notes, whether it needs a certificate. A site not on the list yet is added.

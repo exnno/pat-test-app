@@ -351,11 +351,6 @@ function _rulesRepaint(simpler) {
   if (at && at.id === 'rules-earth') return;
   if (typeof _syncRepaintApp === 'function') _syncRepaintApp(); else render();
 }
-function rulesRefresh() {
-  const uid = _bizUid();
-  if (!uid) return Promise.resolve(false);
-  return _bizClient().then((c) => rulesRead(c, uid)).catch(() => false);
-}
 
 // ---- the page: one business's rules ---------------------------------------------------------
 function rulesMayManage(org) { const b = _rulesBiz(org); return !!b && _RULES_MANAGE.indexOf(b.role) !== -1; }

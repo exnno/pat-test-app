@@ -176,13 +176,6 @@ function instrumentInUse(sess) {
   return (typeof testerForJob === 'function' ? testerForJob(sess) : null) || activeInstrument();
 }
 
-// Convenience for the two report/CSV call sites: the combined make+model string.
-function instrumentNameForSession(sess) {
-  const inst = instrumentForSession(sess);
-  if (!inst) return '';
-  return [inst.make, inst.model].filter(Boolean).join(' ').trim();
-}
-
 // ---------- Calibration status ----------
 
 // v12 logic, moved here from session.js in v66 and parameterised. The old

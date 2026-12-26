@@ -199,7 +199,6 @@ function alsoReadJob(look) {
     return { ok: false, error: (typeof syncErrorMessage === 'function' && !res.code) ? syncErrorMessage(res.err) : 'Couldn’t read this job.' };
   });
 }
-function alsoForget() { _also = null; }
 
 // V188 (Peter, 21 Dec — "Also here" was slow on the second phone): a brand-new job is
 // refused `nojob` until its first sync, and then waited ALSO_RETRY_MS. When a sync run

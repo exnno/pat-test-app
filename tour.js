@@ -605,7 +605,7 @@ const TUT_STEPS = [
     text: 'These are your presets. Tap <strong>Kitchen</strong>.',
     run: () => _tutSwitchPreset('tutorial-kitchen') },
   { key: 'preset-done', target: '#quick-grid',
-    text: 'The buttons are now the kitchen items. You make your own presets in Settings → Quick Pick Items.' },
+    text: 'The buttons are now the kitchen items. You make your own presets in Settings → Logging → Quick Pick Items.' },
   { key: 'overview', target: '#overview-btn', go: true,
     text: 'Tap the <strong>Overview</strong> button to see the whole job.',
     run: () => _tutGoOverview() },

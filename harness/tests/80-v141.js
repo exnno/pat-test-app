@@ -72,7 +72,7 @@ module.exports = async function () {
     t.ok(card.length > 0, 'About has its Privacy card');
     t.includes(card, 'Your jobs, photos and settings are kept on this device.', 'records: on this device');
     t.includes(card, "If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone", 'the cloud copy — and where it is');
-    t.includes(card, 'along with your email address, your plan, and which version of the app each of your phones runs.', 'what else the cloud knows (the version report too)');
+    t.includes(card, 'along with your email address, your plan, and which version of the app each of your devices runs.', 'what else the cloud knows (the version report too)');
     t.includes(card, 'Nothing is sold or shared, and there are no adverts or tracking.', 'nothing sold, no tracking');
     t.includes(card, 'The app goes online to check for updates.', 'the update check, still said');
     t.includes(card, 'Backups are saved only where you choose to save them.', 'backups: where you choose');

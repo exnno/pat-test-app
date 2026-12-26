@@ -1314,7 +1314,7 @@ async function produceCloudReport(look) {
   const mode = (typeof businessCertModeOrg === 'function') ? businessCertModeOrg(org) : { kind: 'phone', org: '', name: '' };
   if (mode.kind === 'refuse') { _reportRefused(mode.name); return; }   // (never offered to an Engineer)
   if (mode.kind !== 'cloud' && mode.kind !== 'solo') {
-    openInfoSheet({ title: 'Business not found', message: 'This device doesn’t have this job’s business in its list yet. Open Settings › Business, then try again.' });
+    openInfoSheet({ title: 'Business not found', message: 'This device doesn’t have this job’s business in its list yet. Open Settings → Account & Sync → Business, then try again.' });
     return;
   }
   // V171.1 (Peter's live test): a job locked before V170 and held only in the cloud
@@ -1327,7 +1327,7 @@ async function produceCloudReport(look) {
       tester = tt.doc.tester;
     } else if (tt.code === 'none') {
       openInfoSheet({ title: 'No tester to put on this job',
-        message: `This job was locked before PATGo kept the tester’s details with it, and ${who === 'You' ? 'you have' : who + ' has'} no tester saved to the cloud it could have been. ${who === 'You' ? 'Add it' : 'Ask ' + who + ' to add it'} in Settings › Instruments (with sync on), then try again.` });
+        message: `This job was locked before PATGo kept the tester’s details with it, and ${who === 'You' ? 'you have' : who + ' has'} no tester saved to the cloud it could have been. ${who === 'You' ? 'Add it' : 'Ask ' + who + ' to add it'} in Settings → Engineer & Tester, then try again.` });
       return;
     } else if (tt.needsUpdate) {
       openInfoSheet({ title: 'The cloud needs updating', message: 'The cloud hasn’t been set up to fill in an older job’s tester yet (supabase/v171-1-tester.sql). Nothing was made.' });

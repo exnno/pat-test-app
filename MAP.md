@@ -1,4 +1,4 @@
-# PATGo — Code Map (V217)
+# PATGo — Code Map (V218)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -173,7 +173,11 @@ is discoverable from the file you happen to be editing.
     words (`${icon('bell')} ${escapeHTML(label)}`). Plain-text places (PDF,
     CSV, copied text, confirm-sheet messages) keep plain characters. A new name
     must be added to `ICON_PATHS` (52a fails otherwise). Settings tables
-    (data.js) hold Lucide NAMES, not emoji. Button rule: BACKLOG "V115".
+    (data.js) hold Lucide NAMES, not emoji. Button rule (V115): an icon only where it
+    helps spot the action. upload = export / share, download = import, cloud-download =
+    from the cloud, trash-2 = delete / clear, rotate-ccw = back to defaults, rotate-cw =
+    run again, refresh-cw = refresh; a button that opens another page has that page's icon
+    and chevron-right; everything else, and red final confirms, plain words.
 
 21. **Screen readers (V120).** Anything VoiceOver should SAY goes through
     `announce(text)` (feedback.js), which writes into `#sr-announcer` — the one
@@ -588,7 +592,7 @@ single-letter suffix (`O'Brien` untouched). Callers: storage.js repair pass only
 ⚠⚠ **THERE IS MORE THAN ONE APOSTROPHE CHARACTER.** iOS smart punctuation types
 U+2019 (’), NOT U+0027 ('). v68 matched only U+0027 and was therefore broken on
 every phone while passing every test — because test files are ASCII source.
-`APOSTROPHES` in utils.js lists all three accepted (U+0027, U+2019, U+02BC).
+titleCase() in utils.js accepts three (U+0027, U+2019, U+02BC).
 Any test touching apostrophes MUST assert against U+2019, not a bare `'`.
 Harness 06e2 loops all three; mutations M40/M41. Fixed v68.1.
 ⚠ V87: `fileSafe()` + `fileDateUK()` build EVERY file name the app writes
@@ -2931,6 +2935,13 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
 
+## V218 — the final tidy (R115). No SQL, script or storage key
+- ⚠ Words on a screen: "testing screen" (never test or entry screen), "this device", "Settings → Group → Page". 169d and 169e fail otherwise; 169e checks every path against data.js, so a renamed page finds its own mentions.
+- ⚠ A function nothing uses fails 169f. Two are kept for the tests: parseStoredSessions, retestsForget. Every reset and takeover reloads the page, so nothing needs a "forget what's in memory" call.
+- `cloudTestWord()` (render-help.js): " (test)" on the Account and Sync headings, on the test site only. Never write "(test)" into a page.
+- A backup holds what is on the DEVICE: jobs kept only in the cloud aren't in it, and the Backup page, the Glossary and Export everything say so.
+- BACKLOG.md holds open items only; its past is `PATGo_Backlog_History_1.md` in the Claude project.
+
 ## V217 — five known faults, the database's warnings (R115). supabase/v217-known-faults.sql; no script or storage key
 - **A site moved to another client**: `under` on a site (own record and business_places; `un` in the cloud's rows), every name its old client went by, '' = it had none, ABSENT when none. clients.js `placeMoved` (the only way to change a site's client), `siteMovedFor` (asked last, by siteForSession, placesSiteForJob, certNeedFinder). ⚠ Only for finding a job's site: jobPlaceRefs / placesFind / _place_put never ask, so a new job typed the old way is a new site. ⚠ withPlaceLinks keeps `under` when its caller doesn't name it, unlike aka / apart. The SQL's four readers (retest_due, _retest_links, today_counts, _place_at) repeat the rule: change all.
 - **One place, several names**: `_place_lines(o, line)` = every line that means that place; site_also, site_also_job, combine_list, combine_save ask it. By the line, never the job's link. A certificate of jobs with two names prints `_place_now`, the list's; `site` in combine_save's answer.
@@ -2973,7 +2984,6 @@ session.js `applyEntryFill` puts `en-tight` on <body> (`entryTight`, `entryEdges
 - ⚠ The testing screen is sacred (Peter). BLANK SPACE ONLY: no rule there may touch a button's or box's own size, words or order (161c). ⚠ By the phone's and the words' size, never by what is on the screen, or PASS moves from one item to the next.
 - ⚠ Something new on the testing screen for everyone changes what an ordinary item needs: measure again and put ENTRY_NEEDS right. entryEdges is read each time on purpose: iOS can say 0 as it opens.
 - `.screen` min-height is 100vh LESS the safe areas (body pads by them). A plain 100vh makes every page slide on an iPhone.
-- blur-test.html: a page of its own (no PATGo files, stores nothing, not in ASSETS). iOS draws the blur over any app with status bar `black-translucent`. When index.html changes, 161d and M4410 go, and the page comes off the site.
 
 ## V211 — the top of the Jobs screen, and the cloud (R115). One script (cloudmark.js); no SQL, no storage key
 cloudmark.js (after tested.js; optional) — which cloud (`cloudMarkState`: look / ok / send / off / ask), drawing it (`cloudMarkHTML`), the card in the middle (`_cloudMarkSay`, `cloudNoteShow`, `cloudNoteMay`), "Last synced" (`cloudMarkLastWords`), the pop-up a tap opens (`cloudMarkOpen`, `cloudSheetHTML`; V211.1: `#cloud-sheet` in styles.css makes it the card's twin, dark in both themes: no theme colours inside it).

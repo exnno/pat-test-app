@@ -364,7 +364,6 @@ function _tutBizGo(view) { _tut.biz.sheet = ''; _tut.st.view = view; if (view !=
 function _tutBizSheet(k, arg) { _tut.biz.sheet = k; _tut.biz.sheetArg = arg || null; }
 function _tutBizAssign() { return _tut.biz.vars._assign.by[TUT_ORG]; }
 const _tutIs = (k) => () => { const b = _tut && _tut.biz; return !!b && (k === 'team' ? b.team : k === 'solo' ? !b.team : k === 'phone' ? _tut.level === '' : k === 'menu' ? _tut.level !== '' : k === 'owner' ? b.role === 'owner' : false); };
-const _tutAll = (...f) => () => f.every(x => x());
 
 // The way in. A tester's phone has a row of buttons in the Business tab; a computer its menu; an upright
 // tablet and the Office's phone the bar along the bottom, with More.

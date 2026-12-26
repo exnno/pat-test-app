@@ -48,8 +48,7 @@ module.exports = async function run() {
     t.includes(y, 'top:150px;', 'a patch sits in the sheet'); t.includes(y, '--dim-y:90px;', '…and fades by where it is on the screen'); t.includes(read('tour.js'), "height=\"100%\">' + tutFadeHTML() + '<path", 'the sheet carries the fade');
   });
 
-  await t.group('165d — V215.1: the top, and About', () => {
+  await t.group('165d — V215.1: the top', () => {
     t.includes(rule('body.top-solid:has(.modal-backdrop) .entry-screen .header-row .icon-btn'), 'pointer-events: none;', 'Back and Overview can’t be tapped above a pop-up’s dimming'); t.includes(rule('body.top-solid .report-preview-bar'), 'background: var(--bg);', 'the certificate preview’s bar is the clock’s colour');
-    t.includes(read('render-help.js'), 'no longer ends in a hard line under the clock', 'About says so');
   });
 };
