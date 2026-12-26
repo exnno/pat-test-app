@@ -96,7 +96,7 @@ module.exports = async function run() {
 
   await t.group('166f — release V216', () => {
     const css = read('styles.css'); t.includes(css, '#app .modal-backdrop:not([data-action]) + .bulk-sheet .bulk-sheet-handle, #app .modal-backdrop:not([data-action]) + .fail-sheet .fail-sheet-handle { visibility: hidden; }', 'no bar on one that can’t be pulled'); t.includes(css, '.modal-backdrop { touch-action: none; }', 'the page stays still behind the dimming');
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V216V216', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v216';", 'cache key pat-v216');
+    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V216V216', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v216", 'cache key pat-v216 (V216.2: 167c)');
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
     t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Swipe pop-ups down.</strong>', '…this one'); t.includes(copy, 'PATGo asks before losing it.</li>', '…to its end');
     t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V216', 'V215', 'V214']), 'About: three versions'); t.includes(help, 'A long list scrolls first, then the pop-up moves once the list is at its top.', 'V216’s line'); t.includes(help, 'draw the jobs you can see and bring in the rest as you scroll', 'V215’s as it was'); t.includes(help, 'The top of the screen is no longer blurred', 'V214’s as it was');
