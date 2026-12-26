@@ -10,7 +10,7 @@
 // when app files are added or removed). The cache key is what pulls a new build
 // onto already-installed PWAs; shipping without bumping it strands users on the
 // old version served from cache.
-const CACHE_VERSION = 'pat-v209';
+const CACHE_VERSION = 'pat-v217';
 const ASSETS = [
   './',
   './index.html',
@@ -77,6 +77,8 @@ const ASSETS = [
   './people.js',         // V198
   './history.js',        // V202
   './tested.js',         // V208
+  './cloudmark.js',      // V211
+  './tourbiz.js',        // V210
   './scanner.js',
   './events.js',
   './dispatch.js',
@@ -144,8 +146,19 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // V215: only PATGo's own files are ours to answer for. The cloud's reads used to come through here
+  // too, looked for in the offline copy each time (never there) and then fetched just the same.
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  // V215: PATGo's own page is the offline copy whatever follows the ? in its address. An address with
+  // something after it (back from a sign-in, a shared link) was asked of the network, and the whole
+  // start waited: a blank screen for as long as a weak signal took. The page still reads its address.
+  const home = new URL('./', self.location).pathname;
+  const page = event.request.mode === 'navigate' && (url.pathname === home || url.pathname === home + 'index.html');
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    // V215: this version's own copy, opened by name. With no name every copy on the device was searched
+    // for each of the 60-odd files, and while an update waits there are two.
+    caches.open(CACHE_VERSION).then(c => c.match(event.request, page ? { ignoreSearch: true } : undefined)).then(cached => {
       if (cached) return cached;
       return fetch(event.request).then(resp => {
         // Cache same-origin successful GETs as we go
