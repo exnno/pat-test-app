@@ -98,6 +98,7 @@ function overlaysCarryOn(root) {
       if (at !== undefined) el.style.animationDelay = Math.min(0, at - now) + 'ms';
     });
     _overlayShown = seen;
+    sheetForget();   // V216
   } catch (e) { _overlayShown = {}; }
 }
 
@@ -337,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Quicker with a lot of jobs.</strong> The Jobs lists open faster, and so does PATGo itself, however many jobs you have. Nothing has moved: keep scrolling and every job is there.</li>
+        <li><strong>Swipe pop-ups down.</strong> Pull a pop-up at the bottom of the screen down to close it, from anywhere on it. If you&rsquo;ve typed something, PATGo asks before losing it.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

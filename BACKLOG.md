@@ -50,10 +50,19 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V216
+V216 = Bottom pop-ups swipe down (R120: 1A 2A 3A). No SQL, no new script. Harness 166, M4487–M4502. **Next: V217, five known faults + the database's warnings; V218, the final tidy.**
+
+### V216 residuals (known, accepted)
+- Only a real iPhone shows how it feels. The distances are constants at the end of events.js.
+- × closes at once, typed or not, as before.
+- A list that reaches its top mid-swipe doesn't hand over to the pop-up: lift and swipe again.
+- Choices made by tapping (Multi Pick tiles, say) aren't asked about, only boxes, a signature and a fail's photos.
+
 ### Next after V215
 V215 = Speed: long lists drawn as they are reached, a leaner offline worker, a slow start that says so and is timed (R119: 1A, 2A "if a computer or tablet can see more it sees more", 3 left as it was, 4A). No SQL, no new script; one storage key. Harness 164, M4449–M4477. **Next: what About says after a slow opening on Peter's phone; V216, five known faults + the database's warnings; V217, the final tidy.**
 
-V215.1 = The dimming behind pop-ups, side panels and tutorials fades in from the top, so no hard line under the clock (Peter, 26 Dec: 1A on his own screenshots). Harness 165, M4478–M4486. **Next, before V216 (Peter, 26 Dec): work on the bottom pop-ups, "for example you can't swipe them down". A round first.**
+V215.1 = The dimming behind pop-ups, side panels and tutorials fades in from the top, so no hard line under the clock (Peter, 26 Dec: 1A on his own screenshots). Harness 165, M4478–M4486. Live 26 Dec.
 
 ### V215.1 residuals (known, accepted)
 - A side panel that slides in over a list on an upright iPad covers part of the clock's strip: not seen on a real one.

@@ -5752,6 +5752,11 @@ body.top-solid:has(.modal-backdrop) .entry-screen .header-row .icon-btn { pointe
 /* The certificate preview's own bar is the clock's colour. */
 body.top-solid .report-preview-bar { background: var(--bg); }
 
+/* @@ V216 (R120): bottom pop-ups swipe down (events.js). The page behind stays still under a finger, and
+   one that needs an answer has no bar to pull (its place is kept). */
+.modal-backdrop { touch-action: none; }
+#app .modal-backdrop:not([data-action]) + .bulk-sheet .bulk-sheet-handle, #app .modal-backdrop:not([data-action]) + .fail-sheet .fail-sheet-handle { visibility: hidden; }
+
 /* @@ V215: a slow start says so. Half a second first, so an ordinary one never flashes it. */
 .boot-wait { margin: 0; padding: 40vh 24px 0; text-align: center; color: var(--text-muted); font-size: 1rem; opacity: 0; animation: boot-wait 0.3s ease-out 0.5s forwards; }
 @keyframes boot-wait { to { opacity: 1; } }

@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- PATGo. (c) 2026 Peter Birchley. All rights reserved.
+     A test page, not part of PATGo: can the clock's part of an iPhone's screen darken in step with the
+     page behind a pop-up? Stores nothing. Take it off the site once Peter has looked. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dim test">
+<meta name="theme-color" content="#f3f4f6">
+<title>Dim test</title>
+<style>
+  :root { --bg: #f3f4f6; --card: #fff; --text: #111827; --muted: #4b5563; --line: #d1d5db; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #cbd5e1; --line: #475569; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+  .strip { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 30; }
+  main { padding: 20px 16px 40px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  button { display: block; width: 100%; min-height: 56px; margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: 600 1rem/1.3 inherit; font-family: inherit; text-align: left; }
+  .row { height: 64px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 12px 14px; color: var(--muted); }
+  #dim { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; display: none; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; max-width: 560px; margin: 0 auto; padding: 22px 16px calc(22px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--card); transform: translateY(110%); visibility: hidden; }
+  #sheet h2 { margin: 0 0 6px; font-size: 1.1rem; text-align: center; }
+  #sheet button { background: #2563eb; border-color: #2563eb; color: #fff; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dim test</h1>
+  <p id="how">Tap each one, watch the clock as the pop-up opens and closes, and note the number that looks best.</p>
+  <button data-way="1">1. As PATGo is now: fades in below the clock</button>
+  <button data-way="2">2. Clock fades in step with the page</button>
+  <button data-way="3">3. Clock and page darken at once, no fade</button>
+  <button data-way="4">4. Clock first, page follows slowly</button>
+  <button data-way="5">5. Page first, clock at the end</button>
+  <div class="row">Head Office</div><div class="row">Main Surgery</div><div class="row">Workshop</div><div class="row">Kitchen</div><div class="row">Reception</div>
+</main>
+<div id="dim"></div>
+<div id="sheet" role="dialog" aria-label="Pop-up"><h2 id="title"></h2><p style="text-align:center">Look at the clock, then close.</p><button id="shut">Close</button></div>
+<script>
+'use strict';
+const dim = document.getElementById('dim'), sheet = document.getElementById('sheet');
+const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const base = () => dark() ? [15, 23, 42] : [243, 244, 246], full = () => dark() ? 0.6 : 0.4;
+let way = 0, run = 0;
+// The strip in the page's colour, darkened by a (0 to full). A new element each time: iOS can hold on to an old one's colour.
+let was = '';
+function strip(a) {
+  const c = 'rgb(' + base().map((v) => Math.round(v * (1 - a))).join(', ') + ')';
+  if (c === was) return;
+  was = c;
+  const el = document.createElement('div'), old = document.querySelector('.strip');
+  el.className = 'strip'; el.style.backgroundColor = c;
+  document.body.insertBefore(el, document.body.firstChild);
+  if (old) old.remove();
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', c);
+}
+// t: 0 shut, 1 open. How dark the page and the clock are at each moment, for each way.
+const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) * (1 - x);
+const WAYS = {
+  1: (ms) => [ease(ms / 150), 0],
+  2: (ms) => [ease(ms / 250), ease(ms / 250)],
+  3: () => [1, 1],
+  4: (ms) => [ease((ms - 60) / 400), 1],
+  5: (ms) => [ease(ms / 200), ms >= 200 ? 1 : 0],
+};
+function play(open) {
+  const mine = ++run, start = performance.now();
+  if (open) {
+    dim.style.background = way === 1 ? 'linear-gradient(to bottom, transparent 12px, rgba(0,0,0,.26) 46px, rgba(0,0,0,.5) 117px, rgba(0,0,0,.93) 187px, #000 222px)' : '#000';
+    // The dimming starts below the strip, so iOS always finds the strip at the top.
+    dim.style.top = '12px'; dim.style.display = 'block'; sheet.style.visibility = 'visible';
+  }
+  const step = (now) => {
+    if (mine !== run) return;
+    const ms = Math.max(0, now - start), k = WAYS[way](ms), slide = ease(ms / 220), done = ms > 520;
+    const page = open ? k[0] : 1 - k[0], clock = open ? k[1] : (way === 1 ? 0 : 1 - k[1]);
+    dim.style.opacity = page * full(); strip(clock * full());
+    sheet.style.transform = 'translateY(' + (open ? 1 - slide : slide) * 110 + '%)';
+    if (!done) { requestAnimationFrame(step); return; }
+    if (!open) { dim.style.display = 'none'; sheet.style.visibility = 'hidden'; }
+  };
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('[data-way]').forEach((b) => b.addEventListener('click', () => { way = Number(b.dataset.way); document.getElementById('title').textContent = 'Number ' + way; play(true); }));
+document.getElementById('shut').addEventListener('click', () => play(false));
+dim.addEventListener('click', () => play(false));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => strip(0));
+strip(0);
+if (navigator.standalone !== true) document.getElementById('how').textContent = 'Add this page to your Home Screen first (Share, then Add to Home Screen), and open it from there. In Safari itself it proves nothing.';
+</script>
+</body>
+</html>

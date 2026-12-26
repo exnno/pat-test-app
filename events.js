@@ -716,3 +716,157 @@ function initKeyboardInset() {
   vv.addEventListener('scroll', onChange);
   applyKeyboardInset();
 }
+
+// ---------- V216 (R120): a bottom pop-up swipes down ----------
+// Bound once, on the document, so it works for every .bulk-sheet and .fail-sheet however it was made.
+//   · from anywhere on it; a long list scrolls first, and the pop-up only moves once it is at its top (1A)
+//   · something typed or changed: asked first, for a swipe and for a tap outside (2A). × closes, as ever.
+//   · one that needs an answer, or is busy: gives a little and springs back (3A).
+// Closing IS a tap on the pop-up's own backdrop, so each one shuts exactly the way it always has.
+// ⚠ An iPhone starts scrolling the page behind after about 10 px unless the first moves are refused, and a
+//   refused move loses the tap. So a finger that ends within SHEET_TAP_PX has its tap given back (_sheetTap):
+//   without that a slightly rolling thumb on a fail reason would do nothing.
+// ⚠ Never touch-action on the pop-up itself: a list inside could stop scrolling on an iPhone.
+const SHEET_TAP_PX = 10;
+const SHEET_CLOSE_PX = 140;       // or 30% of a short one
+const SHEET_FLICK = 0.5;          // px a millisecond
+const SHEET_SWIPE_MS = 180;
+let _sheetPull = null;            // the finger on a pop-up now
+let _sheetWas = {};               // what each open pop-up's boxes held before they were touched
+let _sheetSure = false;           // the closing tap is ours: don't ask again
+
+function _sheetKey(sheet) { return sheet.id || sheet.getAttribute('aria-label') || sheet.className; }
+function _sheetBack(sheet) {
+  let b = sheet.previousElementSibling;
+  while (b && !b.classList.contains('modal-backdrop')) b = b.previousElementSibling;
+  return b;
+}
+// In #app a backdrop that closes says so (data-action); one put on <body> always does (feedback.js _openSheet).
+function _sheetCanClose(back) { return !!back && (!!back.getAttribute('data-action') || back.parentNode === document.body); }
+// A pop-up at the bottom of the screen, in use: not the office's middle ones, the dock, the cloud's card or a tutorial's.
+function _sheetSwipes(sheet) {
+  if (!sheet || sheet.id === 'cloud-sheet' || state.tourOpen || sheet.closest('.office-dock')) return false;
+  return !(document.body.classList.contains('office-wide-on') && window.innerWidth >= 700);
+}
+function _sheetFields(sheet) {
+  return Array.from(sheet.querySelectorAll('input, textarea, select')).filter((f) => f.type !== 'file' && f.type !== 'search');
+}
+function _sheetFieldNow(f) { return (f.type === 'checkbox' || f.type === 'radio') ? !!f.checked : String(f.value); }
+// Before a box is changed: what they all hold. Kept by place, so a redraw of the same pop-up doesn't lose it.
+function sheetNote(sheet) {
+  const k = _sheetKey(sheet);
+  if (!_sheetWas[k]) _sheetWas[k] = {};
+  _sheetFields(sheet).forEach((f, i) => { const id = f.id || 'n' + i; if (!(id in _sheetWas[k])) _sheetWas[k][id] = _sheetFieldNow(f); });
+}
+function sheetTyped(sheet) {
+  const was = _sheetWas[_sheetKey(sheet)];
+  if (was && _sheetFields(sheet).some((f, i) => { const id = f.id || 'n' + i; return id in was && was[id] !== _sheetFieldNow(f); })) return true;
+  if (state.signaturePadHasInk && sheet.querySelector('canvas')) return true;
+  return !!(state.failModalOpen && sheet.classList.contains('fail-sheet') && state.pendingPhotos && state.pendingPhotos.length);
+}
+// After every redraw (overlaysCarryOn) and every pop-up shut (focusSheetClosed): one that has gone is forgotten.
+function sheetForget() {
+  if (!Object.keys(_sheetWas).length) return;
+  const open = {};
+  document.querySelectorAll('.bulk-sheet, .fail-sheet').forEach((s) => { open[_sheetKey(s)] = true; });
+  Object.keys(_sheetWas).forEach((k) => { if (!open[k]) delete _sheetWas[k]; });
+}
+
+function _sheetShut(back) {
+  _sheetSure = true;
+  try { back.click(); } finally { _sheetSure = false; }
+}
+function _sheetAsk(sheet) {
+  const key = _sheetKey(sheet);
+  openConfirmSheet({
+    title: 'Close without saving?', message: 'What you\u2019ve typed or changed here will be lost.', confirmLabel: 'Discard', cancelLabel: 'Keep editing',
+    onConfirm: () => {   // found again: PATGo may have redrawn it meanwhile
+      const now = Array.from(document.querySelectorAll('.bulk-sheet, .fail-sheet')).find((s) => _sheetKey(s) === key), back = now && _sheetBack(now);
+      if (back) _sheetShut(back);
+    },
+  });
+  const ask = document.body.lastElementChild;   // over whatever it asks about
+  if (ask && ask.classList.contains('bulk-sheet')) { ask.style.zIndex = '421'; const b = _sheetBack(ask); if (b) b.style.zIndex = '420'; }
+}
+
+function _sheetPut(p, y, ms) {
+  const go = ms ? `${ms}ms ease-out` : '';
+  p.sheet.style.transition = go && 'transform ' + go; p.sheet.style.transform = y ? `translateY(${Math.round(y)}px)` : '';
+  if (p.back && p.can) { p.back.style.transition = go && 'opacity ' + go; p.back.style.opacity = y ? String(Math.max(0, 1 - y / p.h)) : ''; }
+}
+function _sheetTap(el) {
+  if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && !/^(checkbox|radio|button|submit|file)$/.test(el.type)) { el.focus(); return; }
+  const on = el.closest('button, a, label, input, [data-action]') || el;
+  if (typeof on.click === 'function') on.click();
+}
+
+function sheetTouchStart(e) {
+  _sheetPull = null;
+  const t = e.touches && e.touches.length === 1 && e.touches[0], el = t && e.target;
+  if (!el || typeof el.closest !== 'function') return;
+  const sheet = el.closest('.bulk-sheet, .fail-sheet');
+  if (!_sheetSwipes(sheet) || el.closest('canvas, select, input[type="range"]') || el === document.activeElement) return;
+  const lists = [];
+  for (let n = el; n && n !== sheet; n = n.parentElement) {
+    if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) lists.push(n);
+  }
+  const back = _sheetBack(sheet);
+  _sheetPull = { sheet, back, el, can: _sheetCanClose(back), h: sheet.offsetHeight || 1, x: t.clientX, y: t.clientY, lists: lists.length, top: lists.every((n) => n.scrollTop <= 0), mine: false, going: false, at: 0, far: 0, seen: [] };
+}
+function sheetTouchMove(e) {
+  const p = _sheetPull;
+  if (!p) return;
+  const t = e.touches && e.touches[0];
+  if (!t || e.touches.length > 1 || !p.sheet.isConnected) { sheetTouchEnd(null); return; }
+  const dx = t.clientX - p.x, dy = t.clientY - p.y;
+  p.far = Math.max(p.far, Math.abs(dx), Math.abs(dy));
+  if (!p.mine) {
+    if (p.far < 3) return;
+    // Sideways, or a list with somewhere to go: not ours. No list at all: ours either way, so the page behind stays still.
+    if (Math.abs(dx) > Math.abs(dy) || (p.lists && !(dy > 0 && p.top))) { _sheetPull = null; return; }
+    p.mine = true;
+  }
+  if (e.cancelable) e.preventDefault();
+  if (!p.going) {
+    if (dy < SHEET_TAP_PX) return;
+    p.going = true; p.sheet.style.animation = 'none'; if (p.back) p.back.style.animation = 'none';
+  }
+  const y = Math.max(0, dy - SHEET_TAP_PX), now = Date.now();
+  p.at = p.can ? y : Math.min(36, y * 0.25);
+  p.seen = p.seen.filter((s) => now - s[1] < 100).concat([[y, now]]);
+  _sheetPut(p, p.at, 0);
+}
+function sheetTouchEnd(e) {
+  const p = _sheetPull;
+  _sheetPull = null;
+  if (!p || !p.mine) return;
+  if (e && e.cancelable) e.preventDefault();   // no tap of the browser's own at the end of it
+  if (!p.going) { if (e && e.type === 'touchend' && p.far < SHEET_TAP_PX) _sheetTap(p.el); return; }
+  const ms = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : SHEET_SWIPE_MS;
+  const a = p.seen[0], z = p.seen[p.seen.length - 1], fast = a && z && z[1] > a[1] && Date.now() - z[1] < 100 && (z[0] - a[0]) / (z[1] - a[1]) > SHEET_FLICK;
+  const shut = !!e && e.type === 'touchend' && p.can && p.sheet.isConnected && (p.at >= Math.min(SHEET_CLOSE_PX, p.h * 0.3) || (fast && p.at > 20));
+  if (!shut || sheetTyped(p.sheet)) { _sheetPut(p, 0, ms); if (shut) _sheetAsk(p.sheet); return; }
+  _sheetPut(p, p.h + 20, ms);
+  const key = _sheetKey(p.sheet);
+  setTimeout(() => {
+    // Redrawn on its way down: the new one is shut instead.
+    const s = p.sheet.isConnected ? p.sheet : Array.from(document.querySelectorAll('.bulk-sheet, .fail-sheet')).find((x) => _sheetKey(x) === key), b = s && _sheetBack(s);
+    if (b) _sheetShut(b);
+    if (p.sheet.isConnected) _sheetPut(p, 0, 0);   // it chose to stay
+  }, ms);
+}
+function initSheetSwipe() {
+  document.addEventListener('touchstart', sheetTouchStart, { passive: true, capture: true });
+  document.addEventListener('touchmove', sheetTouchMove, { passive: false, capture: true });
+  document.addEventListener('touchend', sheetTouchEnd, { passive: false, capture: true });
+  document.addEventListener('touchcancel', sheetTouchEnd, { capture: true });
+  const note = (e) => { const s = e.target && e.target.closest && e.target.closest('.bulk-sheet, .fail-sheet'); if (s) sheetNote(s); };
+  document.addEventListener('focusin', note, true);
+  document.addEventListener('pointerdown', note, true);   // a tick: noted before it changes
+  document.addEventListener('click', (e) => {
+    const b = e.target;
+    if (_sheetSure || state.tourOpen || !b || !b.classList || !b.classList.contains('modal-backdrop') || !_sheetCanClose(b)) return;
+    const s = b.nextElementSibling;
+    if (s && s.matches('.bulk-sheet, .fail-sheet') && sheetTyped(s)) { e.stopPropagation(); e.preventDefault(); _sheetAsk(s); }
+  }, true);
+}

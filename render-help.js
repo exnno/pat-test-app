@@ -62,18 +62,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V215: rolled forward — V215 on top, V212 dropped. -->
+      <!-- v8: rolling 3-version changelog. V216: rolled forward — V216 on top, V213 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V216</strong> &middot; December 2026</p>
+        <p class="muted">A pop-up at the bottom of the screen swipes down to close, from anywhere on it. A long list scrolls first, then the pop-up moves once the list is at its top. If you&rsquo;ve typed or changed something, PATGo asks before losing it, when you swipe and when you tap outside. One that needs an answer springs back. The page behind no longer moves under your finger.</p>
 
         <p><strong>V215</strong> &middot; December 2026</p>
         <p class="muted">Quicker with a lot of jobs. The Testing and Business lists, and the Jobs table on a computer, draw the jobs you can see and bring in the rest as you scroll. PATGo itself opens faster too, and says so if it is taking a while. Search, filters, counts and Select still cover every job. On an iPhone or iPad, the dimming behind a pop-up no longer ends in a hard line under the clock.</p>
 
         <p><strong>V214</strong> &middot; December 2026</p>
         <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>
-
-        <p><strong>V213</strong> &middot; December 2026</p>
-        <p class="muted">The testing screen holds still on a phone. Going back to an item you&rsquo;ve logged no longer pushes PASS and FAIL down: Renumber from here sits beside the Asset number heading, the item&rsquo;s note is one line you tap to read or change, and its photos and map pin are beside it. Multi Pick is beside Copy last. A new item on an iPhone no longer scrolls by a hair.</p>
 
       </div>
 

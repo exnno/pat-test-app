@@ -268,6 +268,7 @@ function focusSheetOpened(sheet) {
   return _focusSheetTitle(sheet) ? 'sheet' : 'none';
 }
 function focusSheetClosed() {
+  sheetForget();   // V216 (events.js)
   const next = _focusOpenSheet();
   if (next) return _focusSheetTitle(next) ? 'sheet' : 'none';
   _focusSheetWasOpen = false;

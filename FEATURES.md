@@ -8,6 +8,11 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Bottom pop-ups swipe down (V216)
+- Pull one down from anywhere on it, or flick it. A long list scrolls first; the pop-up moves once the list is at its top. The page behind stays still.
+- Something typed or changed: PATGo asks before losing it, on a swipe and on a tap outside. × closes at once.
+- One that needs an answer gives a little, springs back, and has no bar at its top.
+
 ## Quicker with a lot of jobs (V215)
 - The Testing list, the Business list and the computer's Jobs table draw what the screen can show, and a bit over; the rest comes in as you scroll. A bigger screen starts with more. Search, filters, counts, headings and Select cover every job.
 - An opening that takes more than half a second says "Opening PATGo…". On the test site, Settings → About says how long this opening took and the slowest of the last 20.

@@ -73,6 +73,6 @@ module.exports = async function run() {
   });
 
   await t.group('162e — V213 in About', () => {
-    t.includes(read('render-help.js'), 'The testing screen holds still on a phone.', 'V213’s line');   // the version, the cache key and What's new: 163e
+    t.excludes(read('render-help.js'), 'The testing screen holds still on a phone.', 'V213’s line rolled off at V216');
   });
 };

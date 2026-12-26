@@ -6,7 +6,7 @@
      164d  the cloud's list and the computer's table.
      164e  the offline worker: this version's copy, PATGo's page whatever follows the ?, the cloud left alone.
      164f  the slow-start words, and the last openings' times.
-     164g  release V215.
+     164g  its line in About.
    ⚠ CANNOT PROVE: that nobody sees the end before the next jobs arrive (real Chrome did, 402 to 1440
    wide), or how long an iPhone takes. */
 'use strict';
@@ -114,10 +114,7 @@ module.exports = async function run() {
     t.ok(/STARTS_KEY, 'work'/.test(read('reset.js')), 'Reset takes it'); t.excludes(read('backup.js'), 'STARTS_KEY', 'never in a backup');
   });
 
-  await t.group('164g — release V215', () => {
-    t.eq(freshApp().run('APP_VERSION + WELCOME_VERSION'), 'V215V215', 'APP_VERSION, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v215", 'cache key pat-v215 (V215.1: 165d)');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), copy = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((copy.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(copy, '<li><strong>Quicker with a lot of jobs.</strong>', '…this one'); t.includes(copy, 'keep scrolling and every job is there.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V215', 'V214', 'V213']), 'About: three versions'); t.includes(help, 'draw the jobs you can see and bring in the rest as you scroll', 'V215’s line'); t.includes(help, 'The top of the screen is no longer blurred', 'V214’s as it was'); t.includes(help, 'The testing screen holds still on a phone.', 'V213’s as it was');
+  await t.group('164g — V215 in About', () => {
+    t.includes(read('render-help.js'), 'draw the jobs you can see and bring in the rest as you scroll', 'V215’s line');   // the version, the cache key and What's new: 166f
   });
 };

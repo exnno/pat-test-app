@@ -2931,6 +2931,13 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
 
+## V216 — bottom pop-ups swipe down (R120). No SQL, script or storage key
+events.js, at its end: `initSheetSwipe()` (boot.js), one set of touch listeners on the document for every `.bulk-sheet` / `.fail-sheet`. `sheetForget()` is called by overlaysCarryOn and focusSheetClosed.
+- Closing = a tap on that pop-up's own backdrop. ⚠ A backdrop inside #app that must not close has NO data-action: then the pop-up springs back and shows no bar. One on <body> always closes.
+- ⚠ Typed or changed = its boxes differ from when they were first touched (kept by pop-up id or aria-label, and by box id), ink on a signature, or photos staged on a fail. A new kind of unsaved thing in a pop-up needs a line in `sheetTyped`. A search box is type="search", or it counts.
+- ⚠ The first moves are refused (or an iPhone scrolls the page behind), so a finger that moved under 10 px has its tap given back by `_sheetTap`. Never touch-action on the pop-up itself.
+- Left alone: the office's middle pop-ups, the dock, the cloud's card, a tutorial's, a canvas, a drop-down, the box being typed in.
+
 ## V215.1 — the dimming fades in from the clock's strip (hotfix). No SQL, script or storage key
 styles.css @@ V215.1; tour.js `tutFadeHTML`, `_tutDimSet`, `_tutPatch`. Only under `body.top-solid`; every other device has the flat dimming.
 - ⚠ A new layer that dims the whole page (anything painted `var(--backdrop)`) goes in @@ V215.1's list (165a fails without) and starts at `top: 12px`: over the strip, iOS may stop finding it.
