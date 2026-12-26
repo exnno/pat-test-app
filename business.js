@@ -542,6 +542,7 @@ function businessRead(c, uid) {
         .then(() => (typeof rulesRead === 'function' ? rulesRead(c, uid).then(() => ok, () => ok) : ok))   // V179: the rules
         .then(() => (typeof testersRead === 'function' ? testersRead(c, uid).then(() => ok, () => ok) : ok))   // V203: the testers
         .then(() => (typeof signRead === 'function' ? signRead(c, uid).then(() => ok, () => ok) : ok))   // V182: who signs
+        .then(() => (typeof signOffRead === 'function' ? signOffRead(c, uid).then(() => ok, () => ok) : ok))   // V217: who makes no certificates
         .then(() => (typeof assignRead === 'function' ? assignRead(c, uid).then(() => ok, () => ok) : ok))   // V185: jobs given to me (after the presets they may name)
         .then(() => (typeof retestsDaily === 'function' ? retestsDaily().then(() => ok, () => ok) : ok));   // V191: marks waiting; the Retests list, once a day
     });

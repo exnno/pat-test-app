@@ -34,7 +34,8 @@ function signLoad() {
   try { raw = JSON.parse(localStorage.getItem(SIGN_KEY) || 'null'); } catch (e) { raw = null; }
   const ok = raw && typeof raw === 'object' && !Array.isArray(raw);
   return { u: ok && typeof raw.u === 'string' ? raw.u : '',
-    orgs: ok && Array.isArray(raw.orgs) ? raw.orgs.filter(businessValidId) : [] };
+    orgs: ok && Array.isArray(raw.orgs) ? raw.orgs.filter(businessValidId) : [],
+    off: ok && Array.isArray(raw.off) ? raw.off.filter(businessValidId) : [] };   // V217
 }
 function _signSave(rec) {
   try { localStorage.setItem(SIGN_KEY, JSON.stringify(rec)); return true; } catch (e) { return false; }
@@ -65,8 +66,31 @@ function signRead(c, uid) {
     const orgs = res.data.filter(businessValidId);
     const old = signLoad();
     if (old.u === uid && JSON.stringify(old.orgs) === JSON.stringify(orgs)) return false;
-    _signSave({ u: uid, orgs });
+    _signSave({ u: uid, orgs, off: old.u === uid ? old.off : [] });
     if (state.view === 'overview' && typeof _syncRepaintApp === 'function') _syncRepaintApp();
+    return true;
+  });
+}
+
+// V217: which businesses this person helps run make no certificates (PDF reports off), so their
+// jobs aren't said to need one. Asked only where this device doesn't hold the settings itself:
+// a Team leader's business, or one that isn't the main one. No V217 SQL changes nothing.
+function _signOffAsks() {
+  const main = businessDefault();
+  return businessList().filter(b => b.n > 1 && CLOUD_SCOPE_ROLES.indexOf(b.role) !== -1 && !(main && main.id === b.id && _bizCertEditor(b)));
+}
+function signCertsOff(org) {
+  const rec = signLoad();
+  return rec.u === businessLoad().u && rec.off.indexOf(org) !== -1;
+}
+function signOffRead(c, uid) {
+  if (!uid || uid !== businessLoad().u || !_signOffAsks().length) return Promise.resolve(false);
+  return Promise.resolve(c.rpc('business_certs_off')).then((res) => {
+    if (!res || res.error || !Array.isArray(res.data) || uid !== businessLoad().u) return false;
+    const off = res.data.filter(businessValidId), old = signLoad(), mine = old.u === uid;
+    if (mine && JSON.stringify(old.off) === JSON.stringify(off)) return false;
+    _signSave({ u: uid, orgs: mine ? old.orgs : [], off });
+    if (typeof _syncRepaintApp === 'function') _syncRepaintApp();
     return true;
   });
 }

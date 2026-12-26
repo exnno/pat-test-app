@@ -360,7 +360,7 @@ module.exports = async function run() {
     const stored = () => JSON.parse(app.storage.getItem('pat:signing'));
     const go = async () => { await app.run(`_bizClient().then((c) => signRead(c, ${J(O.id)}))`); await tick(2); app.stop(); };
     await go();
-    t.eq(J(stored()), J({ u: O.id, orgs: [BIG] }), 'kept, odd ones left out');
+    t.eq(J(stored()), J({ u: O.id, orgs: [BIG], off: [] }), 'kept, odd ones left out');
     srv.sign = null; await go();
     t.eq(J(stored().orgs), J([BIG]), 'no V182 SQL, or a failed read: as it was');
     srv.sign = []; await go();
@@ -369,7 +369,7 @@ module.exports = async function run() {
     t.eq(stored().u, O.id, 'another account’s read: nothing kept');
     t.includes(read('business.js'), "? signRead(c, uid).then(() => ok, () => ok)", 'read with the businesses; a failure never stops the list');
     app.run("localStorage.setItem('pat:signing', '[1')");
-    t.eq(J(app.run('JSON.stringify(signLoad())')), J(J({ u: '', orgs: [] })), 'unreadable: nothing');
+    t.eq(J(app.run('JSON.stringify(signLoad())')), J(J({ u: '', orgs: [], off: [] })), 'unreadable: nothing');
     // The job's pages.
     put(app, LIST(), [BIG]);
     const a = add(app, BIG, { locked: true, lockedAt: 'x', sig: { img: MINE, at: 'x' } }), b = add(app, BIG, { locked: true, lockedAt: 'x' }), c = add(app, BIG), d = add(app, TWO, { locked: true, lockedAt: 'x' });

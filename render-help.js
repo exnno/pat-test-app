@@ -62,18 +62,18 @@ function renderSettingsAbout() {
         <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V216: rolled forward — V216 on top, V213 dropped. -->
+      <!-- v8: rolling 3-version changelog. V217: rolled forward — V217 on top, V214 dropped. -->
       <div class="info-card">
         <h3>What's new</h3>
+
+        <p><strong>V217</strong> &middot; December 2026</p>
+        <p class="muted">Two names tidied into one site now count as one site for &ldquo;Also here&rdquo; and combined certificates. Correct the site on a job and the job moves to that site, on Retests too. A site moved to another client keeps the jobs it had. Two certificates made at the same moment for an earlier year&rsquo;s jobs can&rsquo;t share a number. A job moved off this device says if it needs a certificate, and a Team leader isn&rsquo;t told one is needed when the business doesn&rsquo;t make them.</p>
 
         <p><strong>V216</strong> &middot; December 2026</p>
         <p class="muted">A pop-up at the bottom of the screen swipes down to close, from anywhere on it. A long list scrolls first, then the pop-up moves once the list is at its top. If you&rsquo;ve typed or changed something, PATGo asks before losing it, when you swipe and when you tap outside. One that needs an answer springs back. The page behind no longer moves under your finger.</p>
 
         <p><strong>V215</strong> &middot; December 2026</p>
         <p class="muted">Quicker with a lot of jobs. The Testing and Business lists, and the Jobs table on a computer, draw the jobs you can see and bring in the rest as you scroll. PATGo itself opens faster too, and says so if it is taking a while. Search, filters, counts and Select still cover every job. On an iPhone or iPad, the dimming behind a pop-up no longer ends in a hard line under the clock.</p>
-
-        <p><strong>V214</strong> &middot; December 2026</p>
-        <p class="muted">The top of the screen is no longer blurred on an iPhone or iPad with iOS 26 or later. This is for PATGo icons added to the Home Screen from this version on. An icon you already have works as before: keep it, because removing it can remove jobs that aren&rsquo;t in the cloud yet.</p>
 
       </div>
 

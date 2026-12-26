@@ -50,6 +50,18 @@ here rather than restating it. Delete an item when it ships.
   fixed in V168 (refusals per business; photo files by their job's business).
   (Was: after V169, V170 its fixes — Peter, 13 Nov.)
 
+### Next after V217
+V217 = Five known faults and Supabase's warnings (R115 4A, 3A). SQL: v217-known-faults.sql (N1–N8), then min_version 217. Harness 168, M4506–M4538. **Next: V218, the final tidy; then the full test again, a clean overnight sweep and the production move.**
+
+### V217 residuals (known, accepted)
+- Supabase will still list: functions signed-in people may call (128 before V217; that is how PATGo works, each checks who is asking), tables with no rules (closed on purpose), pg_net in the public schema, two indexes not used yet, and leaked-password protection (needs the Pro plan).
+- A site deleted, or a client deleted with its sites, leaves its jobs by their line, as before.
+- A site moved before V217 has nothing behind it (none had been, on the test project).
+- A job that left a device before V217 says Locked until that device has read the cloud's list.
+- Certificates switched off is heard with the businesses: on opening, coming back, or every 6 hours.
+- "Also here" and a combined certificate go by the job's line only: two jobs linked to one site but typed differently, and never tidied, are still two.
+- M4163 (V206) was surviving unseen since V206, most likely hidden by the memory fault of V210.2: caught now.
+
 ### Next after V216
 V216 = Bottom pop-ups swipe down (R120: 1A 2A 3A). No SQL, no new script. Harness 166, M4487–M4502. **Next: V217, five known faults + the database's warnings; V218, the final tidy.**
 
@@ -161,11 +173,8 @@ V207 = The full test, part 2 (R112): the other 39. No SQL. Harness 154, M4180–
 V206 = The full test, part 1 (R112): the seven urgent faults and what goes with them (18 of 57). supabase/v206-full-test.sql. Harness 153, M4139 on. **Next: V207, the other 39 (wording and looks, no SQL): b6 b7 b8 b9 b10 b12, c1 c5–c11 c13 c15–c26, l1–l11, y2. Then PATGuard import.**
 
 ### V206 residuals (known, accepted)
-- With {year} in the prefix, two certificates made at the same moment for jobs of an EARLIER year, after the counter was restarted, could be offered the same number.
-- Moving a site to another client doesn't keep the old client behind it, as a rename does.
 - A clash is weighed only when the office's corrections (and a certificate it made) are the cloud's only changes since this device last sent; anything else asks the old way.
 - Another business's certificate settings need a signal, to open and to save; nothing is kept to send later.
-- Correcting a job's site doesn't change the site record it is linked to.
 - harness/rig hasn't been run from its new folder.
 
 ### Next after V205
@@ -234,8 +243,6 @@ V200 = jobs that don't need a certificate (R106): clients.js (the rule), places.
 
 ### V200 residuals (known, accepted)
 - An unlocked job on somebody else's phone can't be marked by the office until it is locked (it would clash with that phone's own copy). It isn't counted as waiting until then.
-- A Team leader's device doesn't hold the business's settings: with PDF reports switched off for the business, their list can still say Needs certificate while Today counts none.
-- A job that has drifted to the cloud ("Last 30 days") still says Locked: its summary holds no more.
 - A site's own answer isn't shown in the list of sites, only on its sheet; the client's is shown.
 - No switch for a whole business (6B): a business that never makes certificates turns PDF reports off.
 - The two-account isolation test has no V200 check; who may do what was proved in a real Postgres 16 instead.
@@ -395,8 +402,6 @@ sync.js, backup.js, bugreport.js, render-settings.js, dispatch.js; SQL v189-site
 first: the planner reads retest_due (V189) and adds marks (15A) in their own table — a new SQL file.
 
 ### V189 residuals (known, accepted)
-- "Also here" (V187) and the combined certificate (V183) still match jobs by the printed "Client — Site" line, so two names merged
-  by Tidy aren't joined there yet. The due list is. Worth moving both onto retest_due's matching in a later release.
 - Two records on your own list that differ only in spacing aren't joined by themselves — Tidy offers them (25A is kept for new ones).
 - An older PATGo that edits a merged record sends it back without its merged names — the deploy raises the cloud's minimum to V189.
 - A team whose jobs have no place yet stays without a shared list until someone adds a client (as V176).

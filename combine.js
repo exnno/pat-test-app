@@ -208,7 +208,7 @@ function _combineTake(me, data) {
   const d = (data && typeof data === 'object') ? data : {};
   me.rows = (Array.isArray(d.rows) ? d.rows : []).filter(r => r && typeof r === 'object' && typeof r.user === 'string' && safeId(String(r.id)))
     .map(r => ({ user: r.user, id: String(r.id), key: _combineKey(r), who: _combineTxt(r.who) || 'Someone', name: _combineTxt(r.name), date: /^\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date.slice(0, 10) : '',
-      items: Number(r.items) || 0, fails: Number(r.fails) || 0, locked: r.locked === true, cert: _combineTxt(r.cert), comb: _combineTxt(r.comb) }));
+      items: Number(r.items) || 0, fails: Number(r.fails) || 0, locked: r.locked === true, cert: _combineTxt(r.cert), comb: _combineTxt(r.comb), other: _combineTxt(r.other) }));   // V217: other, the site's name on that job when it isn't this one's
   me.site = _combineTxt(d.site);
   me.on = { [me.first]: true };
   const c = me.want || d.cert;   // V184: the one asked for, whatever its jobs are on now
@@ -242,7 +242,7 @@ function combineTap(act, arg) {
 function _combineRowHTML(r, i) {
   const m = _combine, on = !!m.on[r.key] && r.locked, first = r.key === m.first;
   const pl = `${r.items} item${r.items === 1 ? '' : 's'}${r.fails ? `, ${r.fails} fail${r.fails === 1 ? '' : 's'}` : ''}`;
-  const more = [!r.locked ? 'Not locked yet' : (first ? 'The job you opened' : ''), r.cert ? 'Certificate ' + r.cert : '', r.comb ? 'On combined ' + r.comb : ''].filter(Boolean).join(' · ');
+  const more = [!r.locked ? 'Not locked yet' : (first ? 'The job you opened' : ''), r.cert ? 'Certificate ' + r.cert : '', r.comb ? 'On combined ' + r.comb : '', r.other ? 'Called ' + r.other : ''].filter(Boolean).join(' · ');
   return `<button class="jm-row combine-row${on ? ' is-selected' : ''}${r.locked ? '' : ' is-dim'}" id="combine-row-${i}" data-combine="row" data-arg="${escapeHTML(r.key)}" aria-pressed="${on}" ${r.locked && !first ? '' : 'aria-disabled="true"'}>
       <span class="jm-tick${on ? ' is-on' : (r.locked ? '' : ' is-off')}" aria-hidden="true">${on ? icon('check') : ''}</span>
       <span class="combine-row-text"><strong>${escapeHTML(r.who)}</strong> · ${escapeHTML(r.date ? formatDate(r.date) : 'No date')}<br>
@@ -329,7 +329,9 @@ async function combineGo() {
   const list = res.ok ? _combineJobs(res.data) : [];
   if (!res.ok || list.length !== rows.length) { say(res.ok ? 'The cloud’s answer couldn’t be read. Please try again.' : _combineWhy(res, rows)); return false; }
   const d = res.data, own = m.own;
-  const session = combineMerge(list, { id: String(d.id), no: _combineTxt(d.no), signed: String(d.signed || ''),
+  // V217: jobs that call one site by two names print under the list's name, from the cloud.
+  const site = _combineTxt(d.site) || _combineTxt(list[0].doc.site);
+  const session = combineMerge(list, { id: String(d.id), site, no: _combineTxt(d.no), signed: String(d.signed || ''),
     sig: own ? safePicture(state.mySignature) : (typeof m.rs.signature === 'string' ? m.rs.signature : ''), own,
     by: own ? _combineTxt(d.name) : (_combineTxt(m.rs.companyName) || m.name) });
   _reportRsUse = m.rs;
@@ -371,7 +373,7 @@ function _combineTold(d, list, m) {
   });
   _combineSent = { id, org: m.org, no, name: _combineTxt(d.name), jobs };
   _combineShow(jobs);
-  if (typeof certsTake === 'function') certsTake(m.org, { id, no, site: _combineTxt(list[0].doc.site), sign: m.own ? 'own' : 'business', at: String(d.signed || ''),
+  if (typeof certsTake === 'function') certsTake(m.org, { id, no, site: _combineTxt(d.site) || _combineTxt(list[0].doc.site), sign: m.own ? 'own' : 'business', at: String(d.signed || ''),
     jobs: list.map(j => ({ u: String(j.u).toLowerCase(), id: j.id, who: j.who, date: typeof j.doc.date === 'string' ? j.doc.date : '' })) });
 }
 function _combineShow(jobs) {
@@ -422,7 +424,7 @@ function combineMerge(jobs, o) {
   dates.sort();
   for (const g of groups) { g.dates.sort(); g.runs = combineRuns(g.items); }
   const names = Array.from(new Set(groups.map(g => g.who)));
-  return { id: 'combined:' + o.id, site: jobs[0].doc.site, date: dates[dates.length - 1] || '', engineer: names.join(', '), locked: true,
+  return { id: 'combined:' + o.id, site: o.site || jobs[0].doc.site, date: dates[dates.length - 1] || '', engineer: names.join(', '), locked: true,
     certNo: o.no, items, combo: { groups, notes, from: dates[0] || '', to: dates[dates.length - 1] || '', sig: o.sig, own: o.own, by: o.by, signed: o.signed } };
 }
 function _combineDates(a, b) { return !a ? '' : (a === b || !b ? formatDate(a) : `${formatDate(a)} to ${formatDate(b)}`); }

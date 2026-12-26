@@ -4236,10 +4236,16 @@ function syncFoldCorrections(local, cloud, sentHash, force) {
     else { p[0][p[1]] = v; if (v === '') blank.push([p[0], p[1]]); }
     return true;
   };
+  // V217: a corrected site took the job's links with it, and says what they were (`l`).
+  const link = (d, l) => {
+    if (!l || typeof l !== 'object') return;
+    for (const [f, k] of [['clientId', 'c'], ['siteId', 's']]) { if (typeof l[k] === 'string') d[f] = l[k]; else delete d[f]; }
+  };
   // The cloud's copy with the corrections taken out again, newest first.
   const back = copy(cloud);
   for (const e of add.slice().reverse()) for (const c of e.changes.slice().reverse()) {
     if (!c || typeof c.field !== 'string' || !put(back, c, c.from == null ? '' : c.from, local)) return null;
+    link(back, c.l);
   }
   if (mine.length) back.corrections = copy(mine); else delete back.corrections;
   const last = mine.length ? mine[mine.length - 1].at : '';
@@ -4271,6 +4277,7 @@ function syncFoldCorrections(local, cloud, sentHash, force) {
     const moved = there ? flat(local[c.field]) !== flat(base[c.field]) : !it || _syncCanonical(it) !== _syncCanonical(itemOf(base, c.item));
     if (moved && !same) clash.push({ a: there ? '' : String(c.asset == null ? '' : c.asset), f: c.field, x: p ? flat(p[0][p[1]]) : '', y: flat(c.to) });
     if (it || there) put(doc, c, c.to, null);
+    if (there && c.field === 'site') link(doc, { c: cloud.clientId, s: cloud.siteId });   // V217
   }
   doc.corrections = copy(all);
   doc.correctedAt = cloud.correctedAt;
@@ -4296,7 +4303,9 @@ function syncUndoCorrections(local, cloud, who) {
     const key = String(c.item) + '\n' + c.field, from = val(cloud, c), to = val(local, c);
     if (seen.has(key) || from === to) continue;
     seen.add(key);
-    ch.push(Object.assign({}, c, { from, to }));
+    const x = Object.assign({}, c, { from, to });
+    delete x.l;   // V217: this device's own links stay with its own site
+    ch.push(x);
   }
   if (!ch.length) return null;
   const at = new Date().toISOString();

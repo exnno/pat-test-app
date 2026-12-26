@@ -92,7 +92,7 @@ function siteForSession(sess) {
   const linked = sess.siteId ? siteById(sess.siteId) : null;
   if (linked) return linked;
   const parts = splitSiteSnapshot(sess.site);
-  return siteForNames(parts.client, parts.site);
+  return siteForNames(parts.client, parts.site) || siteMovedFor(state.sites || [], parts.client, parts.site);   // V217
 }
 
 // The saved site for a typed client + site pair, resolved exactly as starting
@@ -183,14 +183,18 @@ function cleanCertNeed(v, yesToo) { return v === 'no' || (v === 'yes' && yesToo)
 
 // PDF reports switched off, for the business a job is of? Only where this device holds that
 // business's settings: its own person's, or the main business's Owner or Office (V170).
+// V217: for a business whose settings it doesn't hold (a Team leader's, or one that isn't the
+// main one) the cloud says, by the rule Today counts by (sign.js); before, this device's own
+// settings answered for it.
 function certReportsOff(org) {
+  const m = typeof businessCertModeOrg === 'function' && typeof businessDefault === 'function'
+    ? businessCertModeOrg(org || ((businessDefault() || {}).id || '')) : null;
+  if (m && m.kind === 'cloud') {
+    const b = businessDefault();
+    if (!(b && b.id === m.org && (b.role === 'owner' || b.role === 'office'))) return typeof signCertsOff === 'function' && signCertsOff(m.org);
+  }
   if (state.reportSettings && state.reportSettings.enabled === true) return false;
-  if (typeof businessCertModeOrg !== 'function' || typeof businessDefault !== 'function') return true;
-  const m = businessCertModeOrg(org || ((businessDefault() || {}).id || ''));
-  if (m.kind === 'refuse') return false;
-  if (m.kind !== 'cloud') return true;
-  const b = businessDefault();
-  return !!b && b.id === m.org && (b.role === 'owner' || b.role === 'office');
+  return !(m && m.kind === 'refuse');
 }
 
 // (x) → { need, none, own, place, off }: does this job need a certificate; if not, `none` is
@@ -207,7 +211,7 @@ function certNeedFinder() {
       const b = org && typeof businessList === 'function' ? businessList().find(q => q.id === org) : null;
       if (!b || b.role === 'owner') { clients = state.clients || []; sites = state.sites || []; }
     }
-    const m = { any: clients.concat(sites).some(p => p.certNeed), off: certReportsOff(org), c: new Map(), s: new Map(), cn: new Map(), sn: new Map() };
+    const m = { any: clients.concat(sites).some(p => p.certNeed), off: certReportsOff(org), c: new Map(), s: new Map(), cn: new Map(), sn: new Map(), moved: sites.filter(s => Array.isArray(s.under)) };
     if (!m.any) return m;
     const name = (map, pre, p) => { map.set(pre + placeNameKey(p.name), p); };
     const aka = (map, pre, p) => { (p.aka || []).forEach(k => { if (!map.has(pre + k)) map.set(pre + k, p); }); };
@@ -225,7 +229,8 @@ function certNeedFinder() {
     if (m.any) {
       const q = splitSiteSnapshot(j.site), ck = placeNameKey(q.client), sk = placeNameKey(q.site);
       const c = ck ? m.cn.get(ck) : null;
-      const s = m.s.get(j.siteId) || (sk && (!ck || c) ? m.sn.get((c ? c.id : '') + '\n' + sk) : null);
+      const s = m.s.get(j.siteId) || (sk && (!ck || c) ? m.sn.get((c ? c.id : '') + '\n' + sk) : null)
+        || (m.moved.length ? siteMovedFor(m.moved, q.client, q.site) : null);   // V217
       const up = s ? m.c.get(s.clientId) : (m.c.get(j.clientId) || m.cn.get(ck || sk));
       place = cleanCertNeed(s && s.certNeed, true) || cleanCertNeed(up && up.certNeed) || '';
     }
@@ -267,7 +272,16 @@ function withPlaceLinks(rec, src) {
     const id = typeof v === 'string' ? v.trim().slice(0, 80) : '';
     if (id && id !== rec.id && apart.indexOf(id) === -1 && apart.length < PLACE_APART_MAX) apart.push(id);
   });
+  // V217: the clients a site was under before it was moved, as compared ('' = it had none). Kept
+  // as they are by a caller that doesn't name them. ABSENT when there are none, like the others.
+  const under = [];
+  ('under' in s ? (Array.isArray(s.under) ? s.under : []) : (Array.isArray(rec.under) ? rec.under : [])).forEach(v => {
+    if (typeof v !== 'string') return;
+    const k = placeNameKey(v);
+    if (under.indexOf(k) === -1 && under.length < PLACE_AKA_MAX) under.push(k);
+  });
   if (aka.length) rec.aka = aka.sort(); else delete rec.aka;
+  if (under.length) rec.under = under.sort(); else delete rec.under;
   if (apart.length) rec.apart = apart; else delete rec.apart;
   return rec;
 }
@@ -278,6 +292,22 @@ function placeRenamed(rec, name) {
   const was = placeNameKey(rec.name);
   rec.name = name;
   return withPlaceLinks(rec, { aka: [was].concat(rec.aka || []), apart: rec.apart });
+}
+// V217: a site to another client ('' = none), with every name its old client went by kept behind
+// it: a job is never rewritten, so an older one still says "Old client — Site". The database's
+// place_edit does the same for a business's list. ⚠ Asks for the old client, so before it goes.
+function placeMoved(site, clientId) {
+  const was = site.clientId ? clientById(site.clientId) : null, now = clientId ? clientById(clientId) : null;
+  const names = (c) => c ? [placeNameKey(c.name)].concat(c.aka || []) : [''];
+  const under = (site.under || []).concat(site.clientId && !was ? [] : names(was)), here = names(now);
+  site.clientId = clientId || '';
+  return withPlaceLinks(site, { aka: site.aka, apart: site.apart, under: under.filter(k => here.indexOf(k) === -1) });
+}
+// The site a job means by a client it was under before. ⚠ Only for finding a job's site, and only
+// when its names find none: a new job typed that way is somewhere new.
+function siteMovedFor(sites, clientName, siteName) {
+  const c = placeNameKey(clientName), s = placeNameKey(siteName);
+  return s ? placeFindNamed(sites.filter(x => Array.isArray(x.under) && x.under.indexOf(c) !== -1), s) : null;
 }
 // Is this the record for that name — its own, or one merged into it?
 function placeNamed(rec, key) {
@@ -793,7 +823,7 @@ function commitSiteAssign() {
   }
 
   // No clash → straightforward move.
-  site.clientId = targetClient.id;
+  placeMoved(site, targetClient.id);   // V217
   finishSiteAssign(targetClient.id);
 }
 
@@ -822,6 +852,10 @@ function resolveAssignMerge() {
     withPlaceDetails(keep, placeDetailsLong({ cn: k.cn || m.cn, cp: k.cp || m.cp, ce: k.ce || m.ce,
       r: k.r || m.r, e: k.r ? k.e : m.e }), true);
   }
+  if (keep) {   // V217: and its older jobs find the one that stays
+    placeMoved(site, targetId);
+    withPlaceLinks(keep, { aka: (keep.aka || []).concat(site.aka || []), apart: keep.apart, under: (keep.under || []).concat(site.under || []) });
+  }
   recordTombstone('site', site.id);
   state.sites = state.sites.filter(s => s.id !== site.id);
   finishSiteAssign(targetId);
@@ -832,8 +866,8 @@ function resolveAssignKeepBoth() {
   const site = siteById(ad.siteId);
   const targetId = ad.clash && ad.clash.targetClientId;
   if (!site || !targetId) return;
-  site.name = nextFreeSiteName(targetId, site.name);
-  site.clientId = targetId;
+  placeRenamed(site, nextFreeSiteName(targetId, site.name));   // V217: by its old name and its old client
+  placeMoved(site, targetId);
   finishSiteAssign(targetId);
 }
 

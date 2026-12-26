@@ -73,7 +73,4 @@ module.exports = async function run() {
     t.excludes(read('sw.js'), 'blur-test', 'the test page was never part of PATGo');
   });
 
-  await t.group('163e — V214 in About', () => {
-    t.includes(read('render-help.js'), 'The top of the screen is no longer blurred', 'V214’s line');   // the version, the cache key and What's new: 164g
-  });
 };

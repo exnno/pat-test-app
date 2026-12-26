@@ -2,7 +2,7 @@
    167 — V216.2: behind a pop-up in the middle of the page the dimming fades at both ends.
      167a  the two kinds in the middle, and the fade itself.
      167b  one from the bottom keeps the dark behind it.
-     167c  the cache key.
+     (The cache key: 168h.)
    (V216.1, the clock dimming with the page, was never uploaded.) */
 'use strict';
 const fs = require('fs');
@@ -30,5 +30,4 @@ module.exports = async function run() {
     const c = css(), i = c.indexOf('body.top-solid .modal-backdrop, body.top-solid .oj-backdrop'), r = c.slice(i, c.indexOf('}', i)); t.excludes(r, '100%', 'the dark goes right down behind it');
     t.excludes(c, '\n  body.top-solid .modal-backdrop {', '…on a wide screen too');
   });
-  await t.group('167c — V216.2: the cache', () => { t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v216-2';", 'cache key pat-v216-2'); });
 };

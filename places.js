@@ -75,6 +75,8 @@ function _placesRow(r) {
   if (r.k === 's') {
     if (r.c != null && !businessValidId(r.c)) return null;
     if (r.c) out.c = r.c;
+    const un = (Array.isArray(r.un) ? r.un : []).filter(x => typeof x === 'string').map(_placesKeyOf).slice(0, 40);   // V217: clients it was under
+    if (un.length) out.un = un;
     const t = _placesNote(r.t);
     if (t) out.t = t;
     if (typeof r.b === 'string' && r.b) out.b = r.b.slice(0, 80);
@@ -151,7 +153,7 @@ function placesOf(org) {
     const det = withPlaceDetails({}, { contactName: r.cn, contactPhone: r.cp, contactEmail: r.ce, regular: r.r === true, every: r.e, certNeed: r.x }, r.k === 's');   // V188, V200
     const links = { aka: r.ak || [], apart: r.ap || [] };   // V189
     if (r.k === 'c') clients.push(Object.assign({ id: r.id, name: r.n, detBy: r.db || '', detAt: r.da || '' }, det, links));
-    else sites.push(Object.assign({ id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org, detBy: r.db || '', detAt: r.da || '' }, det, links));
+    else sites.push(Object.assign(r.un ? { under: r.un } : {}, { id: r.id, name: r.n, clientId: r.c || '', notes: r.t || '', by: r.b || '', at: r.a || '', shared: org, detBy: r.db || '', detAt: r.da || '' }, det, links));
   }
   for (const q of rec.q) {
     if (q.o !== org) continue;
@@ -223,7 +225,7 @@ function placesSiteForJob(sess) {
   const linked = sess.siteId ? placesOf(org).sites.find(x => x.id === sess.siteId) : null;
   if (linked) return linked;
   const p = splitSiteSnapshot(sess.site);
-  return placesFind(org, p.client, p.site).site;
+  return placesFind(org, p.client, p.site).site || siteMovedFor(placesOf(org).sites, p.client, p.site);   // V217: or one moved from that client since
 }
 
 function placesClientName(sess) {

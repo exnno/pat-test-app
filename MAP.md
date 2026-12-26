@@ -1,4 +1,4 @@
-# PATGo — Code Map (V215)
+# PATGo — Code Map (V217)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2930,6 +2930,15 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V217 — five known faults, the database's warnings (R115). supabase/v217-known-faults.sql; no script or storage key
+- **A site moved to another client**: `under` on a site (own record and business_places; `un` in the cloud's rows), every name its old client went by, '' = it had none, ABSENT when none. clients.js `placeMoved` (the only way to change a site's client), `siteMovedFor` (asked last, by siteForSession, placesSiteForJob, certNeedFinder). ⚠ Only for finding a job's site: jobPlaceRefs / placesFind / _place_put never ask, so a new job typed the old way is a new site. ⚠ withPlaceLinks keeps `under` when its caller doesn't name it, unlike aka / apart. The SQL's four readers (retest_due, _retest_links, today_counts, _place_at) repeat the rule: change all.
+- **One place, several names**: `_place_lines(o, line)` = every line that means that place; site_also, site_also_job, combine_list, combine_save ask it. By the line, never the job's link. A certificate of jobs with two names prints `_place_now`, the list's; `site` in combine_save's answer.
+- **A corrected site** relinks the job (`_job_link`, new places added as New job does). The change carries `l` {c, s}, the links before; sync.js syncFoldCorrections puts them back before comparing. ⚠ Anything else correct_job ever changes beside the field itself must be in the change too, or an engineer's own work is asked about.
+- **Certificate numbers**: `cert_given` holds one given out without moving the counter (another year's). _cert_high reads it.
+- **Who makes no certificates**: `business_certs_off` → SIGN_KEY `off` (sign.js signOffRead / signCertsOff), asked only where this device doesn't hold the settings. ⚠ Same rule as today_counts' off_: change both.
+- **A drifted job's card** (drift.js `_driftTag`): the cloud list's row when held, else `k` in its summary (_syncCertPicks), by jobCertTagHTML.
+- ⚠ Re-running v167, v183, v184, v187, v189, v190, v200 or v206's SQL → run v217-known-faults.sql again after.
 
 ## V216 — bottom pop-ups swipe down (R120). No SQL, script or storage key
 events.js, at its end: `initSheetSwipe()` (boot.js), one set of touch listeners on the document for every `.bulk-sheet` / `.fail-sheet`. `sheetForget()` is called by overlaysCarryOn and focusSheetClosed.

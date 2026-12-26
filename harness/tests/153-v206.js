@@ -116,6 +116,7 @@ module.exports = async function () {
     app.run("(() => { const c = ensureClient('Acme Ltd'); ensureSite(c.id, 'Mill'); state.clientsPage.clientDialog = { mode: 'rename', editingId: c.id, name: 'Acme Group' }; renameClientFromDialog(); })()");
     t.eq(app.run("placeFindNamed(state.clients, 'acme ltd').name"), 'Acme Group', 'renamed: found by its old name'); t.eq(app.run("JSON.stringify(withPlaceLinks({ id: 'q', name: 'x' }, JSON.parse(JSON.stringify(state.clients.find(c => c.name === 'Acme Group')))).aka)"), '["acme ltd"]', '…which is kept and travels');
     app.run("(() => { const s = state.sites.find(x => x.name === 'Mill'); state.clientsPage.siteDialog = { mode: 'rename', editingId: s.id, clientId: s.clientId, name: 'Mill Two' }; renameSiteFromDialog(); })()"); t.eq(app.run("placeFindNamed(state.sites, 'mill').name"), 'Mill Two', 'a site too');
+    t.includes(read('settings-actions.js'), '|| cloudFixTwice(look.doc, changes, fix.item);', 'Save asks it (V217: M4163 had been surviving unseen)');
   });
 
   await t.group('153g — the office’s correction and the engineer’s changes', () => {

@@ -139,7 +139,8 @@ function _driftListLoad() {
     const jobs = v.jobs.filter(j => j && (typeof j.id === 'string' || typeof j.id === 'number') && _DRIFT_DAY.test(String(j.d || '')))
       .map(j => ({ id: String(j.id), at: String(j.at || ''), t: String(j.t || ''), c: String(j.c || ''), d: String(j.d),
         n: Number.isFinite(j.n) ? j.n : 0, f: Number.isFinite(j.f) ? j.f : 0, p: _driftPass(j), cert: String(j.cert || ''), lk: !!j.lk,
-        b: /^[0-9a-f-]{36}$/i.test(String(j.b || '')) ? String(j.b) : '' }));   // V197: the business it is for
+        b: /^[0-9a-f-]{36}$/i.test(String(j.b || '')) ? String(j.b) : '',   // V197: the business it is for
+        k: j.k && typeof j.k === 'object' && !Array.isArray(j.k) ? j.k : null }));   // V217: what its certificate line goes by
     return { u: String(v.u || ''), jobs };
   } catch (e) { return { u: '', jobs: [] }; }
 }
@@ -167,7 +168,22 @@ function _driftSummary(s, today) {
     p: items.filter(i => i && i.result === 'pass').length,   // V175.1: the pass count, as on the phone's card
     cert: String(s.certNo || ''), lk: !!s.locked,
     b: (typeof businessOfJob === 'function') ? businessOfJob(s) : '',   // V197
+    k: Object.assign((typeof _syncCertPicks === 'function') ? _syncCertPicks(s) : {}, { clientId: s.clientId }),   // V217
   };
+}
+
+// V217: what its card says about its certificate, by the Jobs list's own rule: the cloud's list
+// when this device has read it (somebody may have made one since), else what the job said as it
+// went. One that went before V217 kept too little to say: Locked, until the list is read.
+function _driftTag(j, row, find) {
+  if (typeof jobCertTagHTML !== 'function' || !(row || (j.k && typeof _syncCertBits === 'function'))) {
+    return j.cert ? `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.cert)}</span>`
+      : (j.lk ? `<span class="cloud-cert">${icon('lock')} Locked</span>` : '');
+  }
+  const r = row ? Object.assign({}, row) : Object.assign({ site: j.t, clientId: j.k.clientId }, _syncCertBits(j.k));
+  if (!r.org) r.org = j.b;
+  if (r.certNo) return `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(r.certNo)}</span>`;
+  return jobCertTagHTML(Object.assign(r, { noCert: find(r).none }), typeof businessCertHidden === 'function' && businessCertHidden({ businessId: r.org }));
 }
 
 // What the Jobs list shows: this account's, dated within DRIFT_SHOW_DAYS, not
@@ -295,6 +311,8 @@ function driftGroupHTML() {
   const forBiz = typeof businessJobFilter === 'function' ? businessJobFilter() : '';   // V197: one we can't place still shows
   const jobs = driftShown().filter(j => !forBiz || !j.b || j.b === forBiz);
   if (!jobs.length) return '';
+  const cj = state.cloudJobs, me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';   // V217
+  const rows = new Map(cj && cj.ok && me && cj.uid === me ? cj.jobs.map(r => [String(r.id), r]) : []), find = certNeedFinder();
   const cards = jobs.map((j) => {
     // V175.1: the same lines as the phone's card — client; items · pass · fail.
     const dsplit = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.t) : { client: '', site: j.t };
@@ -303,8 +321,7 @@ function driftGroupHTML() {
     const meta = [dclient ? escapeHTML(dclient) : '', `${j.n} item${j.n === 1 ? '' : 's'}`,
       j.p !== null && j.p !== undefined ? `<span class="pass-text">${j.p} pass</span>` : '',
       `<span class="fail-text">${j.f} fail</span>`].filter(Boolean).join(' · ');
-    const tag = j.cert ? `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.cert)}</span>`
-      : (j.lk ? `<span class="cloud-cert">${icon('lock')} Locked</span>` : '');
+    const tag = _driftTag(j, rows.get(j.id), find);   // V217
     const biz = typeof businessTagHTML === 'function' ? businessTagHTML(j.b) : '';   // V197
     return `
         <div class="session-card cloud-card drift-card">

@@ -8,6 +8,12 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## A site keeps its jobs (V217)
+- Two names tidied into one site are one site for "Also here" and combined certificates. A certificate of jobs with two names prints the name on the business's list.
+- Correcting a job's site moves the job to that site: Retests, site notes, whether it needs a certificate. A site not on the list yet is added.
+- A site moved to another client keeps the jobs it had. A new job typed under the old client is a new site.
+- A job that has moved off the device says Needs certificate, No certificate needed or Certificate made. A Team leader isn't told a certificate is needed when the business has PDF reports off.
+
 ## Bottom pop-ups swipe down (V216)
 - Pull one down from anywhere on it, or flick it. A long list scrolls first; the pop-up moves once the list is at its top. The page behind stays still.
 - Something typed or changed: PATGo asks before losing it, on a swipe and on a tap outside. × closes at once.

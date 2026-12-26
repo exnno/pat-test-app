@@ -189,6 +189,7 @@ function _tidyFoldOwn(keep, gone, take, name, isSite) {
   withPlaceLinks(keep, {
     aka: [].concat(keep.aka || [], gone.aka || [], [placeNameKey(oldName), placeNameKey(gone.name)]),
     apart: [].concat(keep.apart || [], gone.apart || []).filter(id => id !== gone.id),
+    under: [].concat(keep.under || [], gone.under || []),   // V217
   });
   recordTombstone(isSite ? 'site' : 'client', gone.id);
 }

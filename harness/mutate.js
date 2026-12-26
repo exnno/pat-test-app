@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V216';",   // V216: re-aimed.
+    from: "const APP_VERSION = 'V217';",   // V217: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V214</strong> &middot; December 2026</p>',   // V216: re-aimed.
+    from: '        <p><strong>V215</strong> &middot; December 2026</p>',   // V217: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -3918,8 +3918,8 @@ const MUTATIONS = [
   {
     name: "M538 (V98) jobs without a site link find no notes",
     file: "clients.js",
-    from: "  const parts = splitSiteSnapshot(sess.site);\n  return siteForNames(parts.client, parts.site);",
-    to:   "  return null;",
+    from: "  const parts = splitSiteSnapshot(sess.site);\n  return siteForNames(parts.client, parts.site) ||",   // V217: re-aimed.
+    to:   "  const parts = splitSiteSnapshot(sess.site);\n  return null ||",
     why:  "older jobs and CSV imports would never show their site's notes (35g)",
   },
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>Swipe pop-ups down.</strong>",   // V216: re-aimed.
+    from: "<li><strong>A site keeps its jobs.</strong>",   // V217: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (166f)",
+    why:  "11A: the welcome says plainly what changed on screen (168h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V216';",   // V216: re-aimed.
+    from: "const WELCOME_VERSION = 'V217';",   // V217: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (166f)",
+    why:  "What's new is rolled on a feature release (168h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "PATGo asks before losing it.</li>",   // V216: re-aimed.
+    from: "and on a combined certificate.</li>",   // V217: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (166f)",
+    why:  "one line (168h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "A long list scrolls first, then the pop-up moves once the list is at its top.",   // V216: re-aimed.
+    from: "Two names tidied into one site now count as one site",   // V217: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (166f)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (168h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "The top of the screen is no longer blurred",   // V216: re-aimed.
+    from: "draw the jobs you can see and bring in the rest as you scroll",   // V217: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (166f)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (168h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "draw the jobs you can see and bring in the rest as you scroll",   // V216: re-aimed.
+    from: "A long list scrolls first, then the pop-up moves once the list is at its top.",   // V217: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (166f)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (168h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v216-2';",   // V216.2: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v217';",   // V217: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (167c)",
+    why:  "a release needs its cache bump or phones never get it (168h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -17789,7 +17789,7 @@ const MUTATIONS = [
   {
     name: "M2524 (V176) the problem report shows shared names",
     file: "bugreport.js",
-    from: "    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); (r.ak || []).forEach(add); });",   // V189: re-aimed
+    from: "    if (typeof placesLoad === 'function') placesLoad().rows.forEach(r => { add(r.n); add(r.cn); add(r.cp); add(r.ce); (r.ak || []).forEach(add); (r.un || []).forEach(add); });",   // V189: re-aimed
     to:   "    ",
     why:  "V176 \u2014 R87 (120h)",
   },
@@ -22826,8 +22826,8 @@ const MUTATIONS = [
   {
     name: "M3243 (V187) schema.sql out of step",
     file: "supabase/schema.sql",
-    from: "     and coalesce(x.n_items, 0) > 0\n",
-    to:   "",
+    from: "     and coalesce(x.n_items, 0) > 0\n     and public._site_key(x.doc ->> 'site') = k\n",   // V217: re-aimed.
+    to:   "     and public._site_key(x.doc ->> 'site') = k\n",
     why:  "V187 — R96 (132e)",
   },
   // ---- V188 (R97): contacts, Regular customer and the retest period; the V187 fix. Group 133 + M3244–M3291. ----
@@ -23367,7 +23367,7 @@ const MUTATIONS = [
   {
     name: "M3320 (V189) the problem report shows names merged in",
     file: "bugreport.js",
-    from: "    (state.clients || []).concat(state.sites || []).forEach(x => { if (x && Array.isArray(x.aka)) x.aka.forEach(add); });   // V189: names merged in\n",
+    from: "    (state.clients || []).concat(state.sites || []).forEach(x => { if (x && Array.isArray(x.aka)) x.aka.forEach(add); if (x && Array.isArray(x.under)) x.under.forEach(add); });   // V189: names merged in\n",
     to:   "",
     why:  "V189 \u2014 R98 (134b)",
   },
@@ -27712,15 +27712,15 @@ const MUTATIONS = [
   {
     name: "M3950 (V200) an Engineer's own reports switch speaks for the firm",
     file: "clients.js",
-    from: "  if (m.kind === 'refuse') return false;",
-    to:   "  if (m.kind === 'refuse') return true;",
+    from: "  return !(m && m.kind === 'refuse');",   // V217: re-aimed.
+    to:   "  return true;",
     why:  "R106 (146a)",
   },
   {
     name: "M3951 (V200) another team's settings taken from here",
     file: "clients.js",
-    from: "return !!b && b.id === m.org && (b.role",
-    to:   "return !!b && (b.role",
+    from: "if (!(b && b.id === m.org && (b.role",   // V217: re-aimed.
+    to:   "if (!(b && (b.role",
     why:  "R106 (146a)",
   },
   {
@@ -31547,6 +31547,238 @@ const MUTATIONS = [
     from: "body.top-solid .modal-backdrop:has(+ #cloud-sheet) { --dim-foot: 120px;",
     to:   "body.top-solid .modal-backdrop:has(+ #cloud-sheet) { --dim-foot: 210px;",
     why:  "V216.2 (167a)",
+  },
+  // ---- V217 (R115 4A, 3A): five known faults and the database's warnings. Group 168 + M4506–M4538. ----
+  {
+    name: "M4506 (V217) the site a moved one's older job means isn't found",
+    file: "clients.js",
+    from: "  return s ? placeFindNamed(sites.filter(",
+    to:   "  return false ? placeFindNamed(sites.filter(",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4507 (V217) a move forgets the old client",
+    file: "clients.js",
+    from: "  const under = (site.under || []).concat(site.clientId && !was ? [] : names(was))",
+    to:   "  const under = (site.under || [])",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4508 (V217) a move back keeps the client it is under now",
+    file: "clients.js",
+    from: "under: under.filter(k => here.indexOf(k) === -1) });",
+    to:   "under });",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4509 (V217) a moved site's client only by its last name",
+    file: "clients.js",
+    from: "[placeNameKey(c.name)].concat(c.aka || []) : [''];",
+    to:   "[placeNameKey(c.name)] : [''];",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4510 (V217) a rename loses the clients a site was under",
+    file: "clients.js",
+    from: "('under' in s ? (Array.isArray(s.under) ? s.under : []) : (Array.isArray(rec.under) ? rec.under : []))",
+    to:   "(Array.isArray(s.under) ? s.under : [])",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4511 (V217) an empty list of old clients is stored",
+    file: "clients.js",
+    from: "if (under.length) rec.under = under.sort(); else delete rec.under;",
+    to:   "rec.under = under.sort();",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4512 (V217) a site merged as it moves takes its jobs with it into nothing",
+    file: "clients.js",
+    from: "under: (keep.under || []).concat(site.under || []) });",
+    to:   "under: keep.under });",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4513 (V217) Keep both forgets the name it had",
+    file: "clients.js",
+    from: "  placeRenamed(site, nextFreeSiteName(targetId, site.name));",
+    to:   "  site.name = nextFreeSiteName(targetId, site.name);",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4514 (V217) certificates: a moved site's answer not heard by its older jobs",
+    file: "clients.js",
+    from: "        || (m.moved.length ? siteMovedFor(m.moved, q.client, q.site) : null);",
+    to:   "        || null;",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4515 (V217) Tidy forgets the clients the other site was under",
+    file: "tidy.js",
+    from: "    under: [].concat(keep.under || [], gone.under || []),   // V217\n",
+    to:   "",
+    why:  "V217 (168a)",
+  },
+  {
+    name: "M4516 (V217) a business's list drops the old clients",
+    file: "places.js",
+    from: "    if (un.length) out.un = un;\n",
+    to:   "",
+    why:  "V217 (168b)",
+  },
+  {
+    name: "M4517 (V217) a business's moved site isn't found",
+    file: "places.js",
+    from: " || siteMovedFor(placesOf(org).sites, p.client, p.site);   // V217",
+    to:   ";   //",
+    why:  "V217 (168b)",
+  },
+  {
+    name: "M4518 (V217) the problem report shows a shared site's old clients",
+    file: "bugreport.js",
+    from: " (r.un || []).forEach(add); });",
+    to:   " });",
+    why:  "V217 (168b)",
+  },
+  {
+    name: "M4519 (V217) a corrected site's old link isn't put back before comparing",
+    file: "sync.js",
+    from: "    link(back, c.l);\n",
+    to:   "",
+    why:  "V217 (168c)",
+  },
+  {
+    name: "M4520 (V217) the engineer's copy keeps the old link",
+    file: "sync.js",
+    from: "    if (there && c.field === 'site') link(doc, { c: cloud.clientId, s: cloud.siteId });",
+    to:   "",
+    why:  "V217 (168c)",
+  },
+  {
+    name: "M4521 (V217) a link that wasn't there comes back as empty",
+    file: "sync.js",
+    from: "if (typeof l[k] === 'string') d[f] = l[k]; else delete d[f]; }",
+    to:   "d[f] = l[k] || ''; }",
+    why:  "V217 (168c)",
+  },
+  {
+    name: "M4522 (V217) an undone correction carries the old link",
+    file: "sync.js",
+    from: "    delete x.l;",
+    to:   "    ",
+    why:  "V217 (168c)",
+  },
+  {
+    name: "M4523 (V217) jobs with two names print under the first one's",
+    file: "combine.js",
+    from: "  const site = _combineTxt(d.site) || _combineTxt(list[0].doc.site);",
+    to:   "  const site = _combineTxt(list[0].doc.site);",
+    why:  "V217 (168d)",
+  },
+  {
+    name: "M4524 (V217) the Certificates page shows the other name",
+    file: "combine.js",
+    from: "{ id, no, site: _combineTxt(d.site) || _combineTxt(list[0].doc.site),",
+    to:   "{ id, no, site: _combineTxt(list[0].doc.site),",
+    why:  "V217 (168d)",
+  },
+  {
+    name: "M4525 (V217) the sheet doesn't say a job has another name for the site",
+    file: "combine.js",
+    from: ", r.other ? 'Called ' + r.other : '']",
+    to:   ", '']",
+    why:  "V217 (168d)",
+  },
+  {
+    name: "M4526 (V217) a drifted job keeps nothing about its certificate",
+    file: "drift.js",
+    from: "    k: Object.assign((typeof _syncCertPicks === 'function') ? _syncCertPicks(s) : {}, { clientId: s.clientId }),   // V217\n",
+    to:   "",
+    why:  "V217 (168e)",
+  },
+  {
+    name: "M4527 (V217) a drifted job's figures are lost on the next read",
+    file: "drift.js",
+    from: "j.k && typeof j.k === 'object' && !Array.isArray(j.k) ? j.k : null",
+    to:   "null",
+    why:  "V217 (168e)",
+  },
+  {
+    name: "M4528 (V217) a drifted job doesn't hear of a certificate made since",
+    file: "drift.js",
+    from: "_driftTag(j, rows.get(j.id), find)",
+    to:   "_driftTag(j, null, find)",
+    why:  "V217 (168e)",
+  },
+  {
+    name: "M4529 (V217) a drifted job always needs a certificate",
+    file: "drift.js",
+    from: "{ noCert: find(r).none }",
+    to:   "{ noCert: '' }",
+    why:  "V217 (168e)",
+  },
+  {
+    name: "M4530 (V217) another account's list speaks for a drifted job",
+    file: "drift.js",
+    from: "cj && cj.ok && me && cj.uid === me ?",
+    to:   "cj && cj.ok ?",
+    why:  "V217 (168e)",
+  },
+  {
+    name: "M4531 (V217) a Team leader isn't told",
+    file: "sign.js",
+    from: "  return rec.u === businessLoad().u && rec.off.indexOf(org) !== -1;",
+    to:   "  return false;",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4532 (V217) another account's answer is used",
+    file: "sign.js",
+    from: "  return rec.u === businessLoad().u && rec.off.indexOf(org) !== -1;",
+    to:   "  return rec.off.indexOf(org) !== -1;",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4533 (V217) asked for by everybody",
+    file: "sign.js",
+    from: " || !_signOffAsks().length) return",
+    to:   " ) return",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4534 (V217) the signature's read forgets who makes no certificates",
+    file: "sign.js",
+    from: "orgs, off: old.u === uid ? old.off : [] });",
+    to:   "orgs, off: [] });",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4535 (V217) the certificates' read forgets who signs",
+    file: "sign.js",
+    from: "_signSave({ u: uid, orgs: mine ? old.orgs : [], off });",
+    to:   "_signSave({ u: uid, orgs: [], off });",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4536 (V217) never read",
+    file: "business.js",
+    from: "signOffRead(c, uid).then(() => ok, () => ok)",
+    to:   "ok",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4537 (V217) this device's own switch speaks for a Team leader's business",
+    file: "clients.js",
+    from: "return typeof signCertsOff === 'function' && signCertsOff(m.org);",
+    to:   "return !(state.reportSettings && state.reportSettings.enabled === true);",
+    why:  "V217 (168f)",
+  },
+  {
+    name: "M4538 (V217) schema.sql out of step",
+    file: "supabase/schema.sql",
+    from: "create index if not exists departures_user on public.departures (user_id);\n",
+    to:   "",
+    why:  "V217 (168g)",
   },
 ];
 

@@ -338,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Swipe pop-ups down.</strong> Pull a pop-up at the bottom of the screen down to close it, from anywhere on it. If you&rsquo;ve typed something, PATGo asks before losing it.</li>
+        <li><strong>A site keeps its jobs.</strong> Rename, merge, move or correct a site, and its jobs still belong to it: on Retests, in &ldquo;Also here&rdquo; and on a combined certificate.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

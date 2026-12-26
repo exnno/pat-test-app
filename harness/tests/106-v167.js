@@ -467,7 +467,7 @@ module.exports = async function () {
     // nothing after it redefines correct_job.
     const sch = read('supabase/schema.sql');
     t.ok(sch.includes(block), 'a new project gets it byte for byte');
-    t.excludes(sch.slice(sch.indexOf(block) + block.length), 'function public.correct_job(', '…and no later section redefines it');
+    t.eq(sch.slice(sch.indexOf(block) + block.length).split('create or replace function public.correct_job(').length, 2, '…and only V217 makes it again (168g)');
     t.includes(block, "returns jsonb language plpgsql volatile security definer set search_path = '' as $$", 'its own rights, a pinned search path');
     t.includes(block, "if not public.can_read_org(s.org_id) then raise exception 'patgo_correct_not_allowed'; end if;", 'only Owner / Team leader / Office of the JOB’s business');
     t.excludes(block, "patgo_correct_own", 'V167.1: your own job too — no own refusal (107d)');
