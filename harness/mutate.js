@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v216';",   // V216: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v216-2';",   // V216.2: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (166f)",
+    why:  "a release needs its cache bump or phones never get it (167c)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -31367,8 +31367,8 @@ const MUTATIONS = [
   {
     name: "M4480 (V215.1) the dimming starts part way",
     file: "styles.css",
-    from: "rgba(0, 0, 0, calc(var(--dim-a) * 0)) calc(",
-    to:   "rgba(0, 0, 0, calc(var(--dim-a) * 0.5)) calc(",
+    from: "rgba(0, 0, 0, calc(var(--dim-a) * 0)) calc(12px",
+    to:   "rgba(0, 0, 0, calc(var(--dim-a) * 0.5)) calc(12px",
     why:  "V215.1 (165b)",
   },
   {
@@ -31525,6 +31525,28 @@ const MUTATIONS = [
     from: "#app .modal-backdrop:not([data-action]) + .bulk-sheet .bulk-sheet-handle, ",
     to:   "",
     why:  "V216 (166f)",
+  },
+  // ---- V216.2: a pop-up in the middle fades at both ends. Group 167 + M4503–M4505. ----
+  {
+    name: "M4503 (V216.2) the cloud's card is dark to the foot of the page",
+    file: "styles.css",
+    from: "body.top-solid .modal-backdrop:has(+ #cloud-sheet) {",
+    to:   "body.top-solid .modal-backdrop:has(+ #cloud-shee) {",
+    why:  "V216.2 (167a)",
+  },
+  {
+    name: "M4504 (V216.2) a pop-up from the bottom loses the dark behind it",
+    file: "styles.css",
+    from: "  body.top-solid.office-wide-on .modal-backdrop {",
+    to:   "  body.top-solid .modal-backdrop {",
+    why:  "V216.2 (167b)",
+  },
+  {
+    name: "M4505 (V216.2) the dark stops just under the card",
+    file: "styles.css",
+    from: "body.top-solid .modal-backdrop:has(+ #cloud-sheet) { --dim-foot: 120px;",
+    to:   "body.top-solid .modal-backdrop:has(+ #cloud-sheet) { --dim-foot: 210px;",
+    why:  "V216.2 (167a)",
   },
 ];
 
