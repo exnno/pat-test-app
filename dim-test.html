@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- PATGo. (c) 2026 Peter Birchley. All rights reserved.
-     A test page, not part of PATGo: the page's dimming started in the same instant as the clock's, with the
-     fade an iPhone gives the clock (100 ms, even; measured off a recording, 26 Dec). Stores nothing. Take it off the site once Peter has looked. -->
+     A test page, not part of PATGo: V216.1's own dimming (session.js and styles.css, copied as they are) on a plain
+     page, for Peter to see before he uploads it. Stores nothing. Take it off the site after. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,95 +9,175 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dim test">
 <meta name="theme-color" content="#f3f4f6">
-<title>Dim test 5</title>
+<title>Dim test 6</title>
 <style>
-  :root { --bg: #f3f4f6; --card: #fff; --text: #111827; --muted: #4b5563; --line: #d1d5db; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #cbd5e1; --line: #475569; } }
+  :root { --bg: #f3f4f6; --card: #fff; --text: #111827; --muted: #4b5563; --line: #d1d5db; --backdrop: rgba(0,0,0,0.4); --dim-a: 0.4; --tut-rgb: 15, 23, 42; --tut-a: 0.55; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #cbd5e1; --line: #475569; --backdrop: rgba(0,0,0,0.6); --dim-a: 0.6; --tut-rgb: 0, 0, 0; --tut-a: 0.62; } }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
-  .strip { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 30; }
-  @keyframes in { 0%, 18.03% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes out { 0%, 18.03% { opacity: 1; } 100% { opacity: 0; } }
-  /* 1 and 2: a strip that has its colour but doesn't paint it (nothing inside its padding to paint), so the page
-     and its dimming are all there is to see. Over everything: iOS finds it by touch. */
-  .strip.bare { height: 0; padding-top: 12px; background-clip: content-box; z-index: 900; }
-  .cover { position: absolute; top: 0; height: 12px; pointer-events: none; }
   main { padding: 20px 16px 40px; }
   h1 { margin: 0 0 4px; font-size: 1.6rem; }
   p { margin: 0 0 14px; color: var(--muted); }
   .row { height: 60px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 12px 14px; color: var(--muted); }
-  #dim { position: fixed; top: 12px; left: 0; right: 0; bottom: 0; z-index: 90; background: #000; pointer-events: none; }
-  #sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; max-width: 560px; margin: 0 auto; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--card); box-shadow: 0 -4px 20px rgba(0,0,0,.15); transform: translateY(110%); }
-  #sheet.up { transform: none; transition: transform .22s ease-out; }
-  #sheet h2 { margin: 30px 0 60px; text-align: center; font-size: 1.6rem; }
-  button { width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font: inherit; font-weight: 600; margin: 0 0 14px; }
+  button { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font: inherit; font-weight: 600; margin: 0 0 10px; }
   button:disabled { opacity: .5; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 301; max-width: 560px; margin: 0 auto; padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--card); text-align: center; animation: slide-up 0.22s ease-out; }
+  .sheet h2, .card h2 { margin: 0 0 14px; font-size: 1.1rem; }
+  .card { position: fixed; left: 50%; top: 50%; z-index: 301; width: min(320px, 82vw); padding: 24px 18px 14px; border-radius: 24px; background: #111827; color: #fff; text-align: center; transform: translate(-50%, -50%); animation: fade-in 0.15s ease-out; }
+  @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+/* ---- from PATGo V216.1, as it is ---- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  z-index: 90;
+  animation: fade-in 0.15s ease-out;
+}
+.modal-backdrop { touch-action: none; }
+#top-strip { position: fixed; top: 0; left: 0; right: 0; height: 0; padding-top: 12px; background-clip: content-box; z-index: 31; }
+#top-strip.top-strip-over { z-index: 950; }
+/* What is seen there: the page's own colour, so nothing scrolled under it shows. Dimmed with the page. */
+body.top-solid::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 12px; background: var(--bg); z-index: 30; pointer-events: none; }
+@keyframes dim-in { 0%, 12.28% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes dim-out { 0%, 12.28% { opacity: 1; } 100% { opacity: 0; } }
+body.top-solid .modal-backdrop, body.top-solid .oj-backdrop, body.top-solid .ret-site-backdrop, body.top-solid .tut-dim { animation: dim-in 0.114s linear both; }
+body.top-solid .modal-backdrop.dim-going, body.top-solid .dim-ghost { animation: dim-out 0.114s linear both; }
+.dim-ghost { pointer-events: none; }
+.dim-ghost-page { position: fixed; inset: 0; background: var(--backdrop); }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* ---- */
 </style>
 </head>
 <body>
 <main>
-  <h1>Dim test 5</h1>
-  <p id="how">Start a screen recording, tap Start and just watch. A pop-up opens and closes 16 times, numbered 1 to 4. Note the number where the clock and the page look like one.</p>
-  <button id="go">Start</button>
+  <h1>Dim test 6</h1>
+  <p id="how">PATGo&rsquo;s own dimming, as it is in V216.1. Open and close each one as often as you like and watch the clock.</p>
+  <button class="go" id="a">Pop-up at the bottom</button>
+  <button class="go" id="b">Card in the middle</button>
+  <button class="go" id="c">Play 10 by itself</button>
   <div class="row">Head Office</div><div class="row">Main Surgery</div><div class="row">Workshop</div><div class="row">Kitchen</div><div class="row">Reception</div>
 </main>
-<div id="sheet"><h2 id="n"></h2></div>
 <script>
 'use strict';
-const $ = (id) => document.getElementById(id), sheet = $('sheet');
-const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
-const full = () => dark() ? 0.6 : 0.4, FADE = 100;
-let was = '', dim = null;
-// Test 4 (his recording, 26 Dec): strip and page matched, but iOS changed the clock only once the strip's old colour
-// had finished fading off it, about 140 ms late. So nothing may move on top of the strip where iOS looks.
-//   1 a new unpainted strip · 2 the same unpainted strip recoloured
-//   3 a painted strip, its old colour fading off both sides of a 4 px gap in the middle, where iOS looks
-//   4 a painted strip, its old colour fading in a layer of its own
-const move = (open) => (open ? 'in' : 'out') + ' ' + (FADE + 22) + 'ms linear both';
-function strip(a, k) {
-  const c = 'rgb(' + (dark() ? [15, 23, 42] : [243, 244, 246]).map((v) => Math.round(v * (1 - a))).join(', ') + ')';
-  if (c === was) return;
-  const old = document.querySelector('.strip'), bare = k === 0 || k === 1;
-  document.querySelectorAll('body > .cover').forEach((x) => x.remove());
-  if (k === 1 && old && old.classList.contains('bare')) old.style.backgroundColor = c;
-  else {
+// ---- from PATGo V216.1, as it is ----
+const TOP_DIMS = '.modal-backdrop, .oj-backdrop, .ret-site-backdrop, .tut-dim';
+let _topStrip = { colour: '', dims: [] };
+function topStripWanted() {
+  try {
+    if (window.navigator.standalone !== true) return false;   // iPhone and iPad, from the Home Screen
+    const w = window.innerWidth || 0, h = window.innerHeight || 0;
+    if (w > h && h < 600) return false;   // a phone on its side shows no clock
+    return !((parseFloat(getComputedStyle(document.body).paddingTop) || 0) > 0);   // room kept inside the page = an older icon
+  } catch (e) { return false; }
+}
+// What dims the page now, lowest first: { el, z, tut }. One on its way out (a swipe let go) doesn't count, nor one
+// under the certificate preview, which covers the screen.
+function topDims() {
+  const out = [];
+  document.querySelectorAll(TOP_DIMS).forEach((el) => {
+    if (['dim-going', 'dim-ghost', 'tut-dim-off'].some((c) => el.classList.contains(c))) return;
+    const cs = getComputedStyle(el);
+    if (cs.display !== 'none') out.push({ el, z: parseInt(cs.zIndex, 10) || 0, tut: el.classList.contains('tut-dim') });
+  });
+  const page = document.querySelector('.report-preview-sheet');
+  return (page ? out.filter((d) => d.z > 401) : out).sort((a, b) => a.z - b.z);
+}
+// The page's colour under these. Pure: base as #rrggbb, a dimming as [r, g, b, strength].
+function topBlend(base, dims) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(base).trim());
+  if (!m) return '';
+  let c = [0, 2, 4].map((k) => parseInt(m[1].slice(k, k + 2), 16));
+  dims.forEach((d) => { c = c.map((v, k) => v * (1 - d[3]) + d[k] * d[3]); });
+  return 'rgb(' + c.map((v) => Math.round(v)).join(', ') + ')';
+}
+// A pop-up shut is simply gone: what dimmed the page fades off it in a layer of its own.
+function topGhost(d) {
+  let g;
+  if (d.tut) { g = d.el.cloneNode(true); g.removeAttribute('id'); g.querySelectorAll('.tut-patch').forEach((p) => p.remove()); g.className = 'tut-dim dim-ghost'; }   // with its hole
+  else { g = document.createElement('div'); g.className = 'dim-ghost dim-ghost-page'; }
+  g.style.zIndex = String(d.z);
+  g.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(g);
+  setTimeout(() => g.remove(), 250);
+}
+function topStrip() {
+  try {
+    const root = document.documentElement, on = topStripWanted(), old = document.getElementById('top-strip');
+    document.body.classList.toggle('top-solid', on);
+    if (!on) { root.style.removeProperty('--win-h'); if (old) old.remove(); _topStrip = { colour: '', dims: [] }; return; }
+    // iOS gives 100vh as the whole screen here, the clock's strip too, and pages would slide.
+    root.style.setProperty('--win-h', window.innerHeight + 'px');
+    topShade();
+  } catch (e) { console.error('topStrip failed (non-fatal).', e); }
+}
+// The clock and the page together. Called as anything on the page changes: nothing is measured, only looked up.
+function topShade() {
+  try {
+    if (!document.body.classList.contains('top-solid')) return;
+    const cs = getComputedStyle(document.documentElement), get = (n) => cs.getPropertyValue(n).trim();
+    const dims = topDims(), was = _topStrip.dims, old = document.getElementById('top-strip');
+    const tut = get('--tut-rgb').split(',').map(Number).concat(Number(get('--tut-a'))), page = [0, 0, 0, Number(get('--dim-a'))];
+    const colour = topBlend(get('--bg'), dims.map((d) => d.tut ? tut : page));
+    _topStrip.dims = dims;
+    if (!colour) return;
+    // One pop-up giving way to another: the dark stays, it doesn't come in again.
+    // (One merely redrawn carries on by itself: overlaysCarryOn.)
+    if (dims.length <= was.length) dims.forEach((d) => { if (!was.some((w) => w.el === d.el) && !d.el.style.animationDelay) d.el.style.animation = 'none'; });
+    // Fewer than there were: the ones on top have gone. (One let go by a swipe is fading by itself.)
+    was.slice(dims.length).forEach((d) => { if (!d.el.classList.contains('dim-going')) topGhost(d); });
+    if (old && colour === _topStrip.colour) return;
     const el = document.createElement('div');
-    el.className = 'strip' + (bare ? ' bare' : ''); el.style.backgroundColor = c;
-    const cover = (css, to) => { const f = document.createElement('i'); f.className = 'cover'; f.style.cssText = css + ';background:' + was + ';animation:' + move(false); to.appendChild(f); };
-    if (was && k === 2) { cover('left:0;right:calc(50% + 2px)', el); cover('right:0;left:calc(50% + 2px)', el); }
-    if (was && k === 3) cover('position:fixed;left:0;right:0;z-index:31', document.body);
+    el.id = 'top-strip'; el.className = dims.length ? 'top-strip-over' : ''; el.setAttribute('aria-hidden', 'true');
+    el.style.backgroundColor = colour;
     document.body.insertBefore(el, document.body.firstChild);
     if (old) old.remove();
-  }
-  was = c;
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', c);
+    _topStrip.colour = colour;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colour));   // an iPhone before iOS 26 goes by this
+  } catch (e) { console.error('topShade failed (non-fatal).', e); }
 }
-function put(open, k) {
-  const el = document.createElement('div');
-  el.id = 'dim'; el.style.background = 'rgba(0,0,0,' + full() + ')'; el.style.animation = move(open);
-  el.style.top = k < 2 ? '0' : '12px';
-  if (dim) dim.remove();
-  document.body.appendChild(el); dim = el;
-  if (!open) setTimeout(() => { if (dim === el) { el.remove(); dim = null; } }, 300);
+function initTopStrip() {
+  try {
+    if (window.navigator.standalone !== true || typeof MutationObserver === 'undefined') return;
+    topStrip();
+    window.addEventListener('resize', topStrip);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', topStrip);
+    // Heard in the same step as the change itself, before anything is drawn, so the clock and the page start together.
+    const eye = new MutationObserver(topShade);
+    eye.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    eye.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // the theme
+  } catch (e) { console.error('initTopStrip failed (non-fatal).', e); }
 }
-function turn(open, k) {
-  strip(open ? full() : 0, k); put(open, k);
-  sheet.className = open ? 'up' : '';
+// ----
+let shutNow = () => {};
+function pop(kind) {
+  const back = document.createElement('div'), box = document.createElement('div');
+  back.className = 'modal-backdrop'; back.style.zIndex = '300';
+  box.className = kind; box.innerHTML = '<h2>' + (kind === 'card' ? 'Everything is safe' : 'Why did it fail?') + '</h2><button>Close</button>';
+  shutNow = () => { back.remove(); box.remove(); };
+  back.onclick = shutNow; box.querySelector('button').onclick = shutNow;
+  document.body.appendChild(back); document.body.appendChild(box);
 }
-$('go').onclick = () => {
-  $('go').disabled = true;
+const $ = (id) => document.getElementById(id);
+$('a').onclick = () => pop('sheet');
+$('b').onclick = () => pop('card');
+$('c').onclick = () => {
   let i = 0;
+  document.querySelectorAll('.go').forEach((x) => { x.disabled = true; });
   const next = () => {
-    if (i >= 32) { $('go').disabled = false; return; }
-    const k = Math.floor(i / 8), open = i % 2 === 0;
-    if (open) $('n').textContent = 'Number ' + (k + 1);
-    turn(open, k); i++;
-    setTimeout(next, open ? 800 : 600);
+    if (i >= 20) { document.querySelectorAll('.go').forEach((x) => { x.disabled = false; }); return; }
+    if (i % 2) shutNow(); else pop(i % 4 ? 'card' : 'sheet');
+    i++; setTimeout(next, i % 2 ? 900 : 700);
   };
-  setTimeout(next, 700);
+  setTimeout(next, 600);
 };
-strip(0, 0);
-if (navigator.standalone !== true) { $('how').textContent = 'This is Safari. Tap Share, then Add to Home Screen, and open it from the new picture there: Start works only from that one.'; $('go').disabled = true; }
+initTopStrip();
+if (navigator.standalone !== true) {
+  $('how').textContent = 'This is Safari. Tap Share, then Add to Home Screen, and open it from the new picture there: the buttons work only from that one.';
+  document.querySelectorAll('.go').forEach((x) => { x.disabled = true; });
+}
 </script>
 </body>
 </html>
