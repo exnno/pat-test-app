@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dim test">
 <meta name="theme-color" content="#f3f4f6">
-<title>Dim test 6</title>
+<title>Dim test 7</title>
 <style>
   :root { --bg: #f3f4f6; --card: #fff; --text: #111827; --muted: #4b5563; --line: #d1d5db; --backdrop: rgba(0,0,0,0.4); --dim-a: 0.4; --tut-rgb: 15, 23, 42; --tut-a: 0.55; }
   @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #cbd5e1; --line: #475569; --backdrop: rgba(0,0,0,0.6); --dim-a: 0.6; --tut-rgb: 0, 0, 0; --tut-a: 0.62; } }
@@ -38,10 +38,10 @@
 #top-strip.top-strip-over { z-index: 950; }
 /* What is seen there: the page's own colour, so nothing scrolled under it shows. Dimmed with the page. */
 body.top-solid::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 12px; background: var(--bg); z-index: 30; pointer-events: none; }
-@keyframes dim-in { 0%, 12.28% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes dim-out { 0%, 12.28% { opacity: 1; } 100% { opacity: 0; } }
-body.top-solid .modal-backdrop, body.top-solid .oj-backdrop, body.top-solid .ret-site-backdrop, body.top-solid .tut-dim { animation: dim-in 0.114s linear both; }
-body.top-solid .modal-backdrop.dim-going, body.top-solid .dim-ghost { animation: dim-out 0.114s linear both; }
+@keyframes dim-in { 0%, 18.03% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes dim-out { 0%, 18.03% { opacity: 1; } 100% { opacity: 0; } }
+body.top-solid .modal-backdrop, body.top-solid .oj-backdrop, body.top-solid .ret-site-backdrop, body.top-solid .tut-dim { animation: dim-in 0.122s linear both; }
+body.top-solid .modal-backdrop.dim-going, body.top-solid .dim-ghost { animation: dim-out 0.122s linear both; }
 .dim-ghost { pointer-events: none; }
 .dim-ghost-page { position: fixed; inset: 0; background: var(--backdrop); }
 @keyframes fade-in {
@@ -53,7 +53,7 @@ body.top-solid .modal-backdrop.dim-going, body.top-solid .dim-ghost { animation:
 </head>
 <body>
 <main>
-  <h1>Dim test 6</h1>
+  <h1>Dim test 7</h1>
   <p id="how">PATGo&rsquo;s own dimming, as it is in V216.1. Open and close each one as often as you like and watch the clock.</p>
   <button class="go" id="a">Pop-up at the bottom</button>
   <button class="go" id="b">Card in the middle</button>
@@ -127,16 +127,24 @@ function topShade() {
     // (One merely redrawn carries on by itself: overlaysCarryOn.)
     if (dims.length <= was.length) dims.forEach((d) => { if (!was.some((w) => w.el === d.el) && !d.el.style.animationDelay) d.el.style.animation = 'none'; });
     // Fewer than there were: the ones on top have gone. (One let go by a swipe is fading by itself.)
-    was.slice(dims.length).forEach((d) => { if (!d.el.classList.contains('dim-going')) topGhost(d); });
+    const gone = was.slice(dims.length);
+    gone.forEach((d) => { if (!d.el.classList.contains('dim-going')) topGhost(d); });
+    // ⚠ The strip stays in front until what is fading off has gone, or iOS waits for that before it clears the clock
+    //   (filmed, 26 Dec: 140 ms late every time). Then it goes back behind the testing screen's two buttons.
+    if (gone.length) { clearTimeout(_topStrip.rest); _topStrip.rest = setTimeout(topRest, 300); }
     if (old && colour === _topStrip.colour) return;
     const el = document.createElement('div');
-    el.id = 'top-strip'; el.className = dims.length ? 'top-strip-over' : ''; el.setAttribute('aria-hidden', 'true');
+    el.id = 'top-strip'; el.className = (dims.length || gone.length) ? 'top-strip-over' : ''; el.setAttribute('aria-hidden', 'true');
     el.style.backgroundColor = colour;
     document.body.insertBefore(el, document.body.firstChild);
     if (old) old.remove();
     _topStrip.colour = colour;
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colour));   // an iPhone before iOS 26 goes by this
   } catch (e) { console.error('topShade failed (non-fatal).', e); }
+}
+function topRest() {
+  const el = document.getElementById('top-strip');
+  if (el && !topDims().length) el.className = '';
 }
 function initTopStrip() {
   try {
