@@ -241,7 +241,7 @@ function renderHistory() {
   const note = x.error ? `<p class="pm-note pm-error" id="history-error" role="status">${escapeHTML(x.error)}${x.rows ? ' This is as last read.' : ''}</p>` : '';
   const rows = x.rows || [];
   const body = rows.length ? `<div class="hy-days" id="history-list">${_historyListHTML(rows, x.open, false)}</div>`
-    : `<p class="muted pm-note" id="history-none" role="status">${x.busy ? 'Reading the cloud…' : x.rows ? (st.who || st.g ? 'Nothing matches.' : 'Nothing yet. Changes show here as they happen.') : ''}</p>`;
+    : x.busy ? waitHTML('<p class="muted pm-note" id="history-none" role="status">Reading the cloud…</p>') : `<p class="muted pm-note" id="history-none" role="status">${ x.rows ? (st.who || st.g ? 'Nothing matches.' : 'Nothing yet. Changes show here as they happen.') : ''}</p>`;
   const more = x.more ? `<button class="btn-secondary hy-next" id="history-more" data-action="history-more"${x.busy ? ' disabled' : ''}>${x.busy ? 'Reading…' : 'Show more'}</button>` : '';
   const main = `${picks}${note}${body}${more}<p class="muted pp-note hy-foot">Kept for 7 years. Nobody can change it. Testing a job isn’t listed, only what changes once it’s been locked.</p>`;
   const sub = `<p class="muted office-more-sub" id="history-sub">${escapeHTML(businessLabel(b))}. Who changed what.</p>`;

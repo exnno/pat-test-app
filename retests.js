@@ -515,7 +515,7 @@ function _retCount(k, n, label, on) {
 function _retAreaHTML(org) {
   const x = _retOf(org), ui = _retUI();
   const again = '<button class="btn-secondary cloud-retry" data-action="retests-refresh">Try again</button>';
-  if (!x.data) return x.busy || !x.error ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
+  if (!x.data) return x.busy || !x.error ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
     : `<p class="pm-note pm-error" id="retests-error" role="status">${escapeHTML(x.error)}</p>${again}`;
   const today = typeof reminderLocalDay === 'function' ? reminderLocalDay() : '';
   const m = retestsModel(x.data, ui, today), c = m.counts;

@@ -314,7 +314,7 @@ function certPreviewOpen() {
   sheet.id = 'cert-preview'; sheet.className = 'report-preview-sheet';
   sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Preview');
   sheet.innerHTML = `<div class="report-preview-bar"><button class="btn-secondary" id="cert-preview-close">Close</button><span class="report-preview-title">Preview</span><span class="cl-bar-end"></span></div>
-    <div class="report-preview-view"><p class="report-preview-loading" id="cert-preview-say" role="status">Preparing preview…</p><div class="report-preview-pages" id="cert-preview-pages"></div></div>
+    <div class="report-preview-view"><div class="report-preview-loading" id="cert-preview-say" role="status">${waitHTML('Preparing preview…', 'disc')}</div><div class="report-preview-pages" id="cert-preview-pages"></div></div>
     <p class="cl-foot">A made-up job with your settings${unsavedChanges() ? ', including what you haven’t saved' : ''}. No certificate number is used.</p>`;
   document.body.appendChild(sheet);
   document.getElementById('cert-preview-close').addEventListener('click', certPreviewClose);

@@ -68,7 +68,7 @@ module.exports = async function run() {
     t.eq(rule.trim(), 'position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 30;', 'fixed, the full width, 12 px, able to take a touch'); t.excludes(css, 'top-strip-over', '…and never over a pop-up’s dimming (V214.1)');
     t.includes(css, 'body.top-solid .entry-screen .header-row .icon-btn { position: relative; z-index: 31; }', 'the testing screen’s two buttons are in front of it');
     for (const r of (css.match(/[^{}]*top-solid[^{}]*\{/g) || [])) t.ok(r.replace('{', '').split(',').every((x) => x.trim().startsWith('body.top-solid')), `${r.trim()} only there`);
-    t.includes(css, 'body.top-solid .header-row.header-sticky { top: 6px; }', 'Overview’s bar stops below it'); t.includes(css, 'body.top-solid .update-banner { top: 12px; }', 'so does the update bar'); t.includes(css, 'body.top-solid.has-update-banner .office-nav { padding-top: calc(4rem + 12px); }', '…with its room kept');
+    t.includes(css, 'body.top-solid .header-row.header-sticky { top: 6px; }', 'Overview’s bar stops below it'); t.includes(css, 'body.top-solid .update-banner { top: 18px; }', 'so does the update bar'); t.includes(css, 'body.top-solid.has-update-banner .office-nav { padding-top: calc(4rem + 12px); }', '…with its room kept');
     t.eq((css.match(/100vh/g) || []).length, (css.match(/var\(--win-h, 100vh\)/g) || []).length, 'no page is measured by 100vh alone, which iOS gets wrong here'); t.ok(!/100dvh/.test(css), '…and never 100dvh (v12.1)');
     t.excludes(read('sw.js'), 'blur-test', 'the test page was never part of PATGo');
   });

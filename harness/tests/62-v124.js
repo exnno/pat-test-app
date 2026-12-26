@@ -355,7 +355,8 @@ module.exports = async function run() {
     b.fn('showUpdateBanner')(nw);
     t.eq(asked, 1, 'a found update asks its version (3A)');
     t.ok(nw.sent.some(x => x.msg && x.msg.type === 'GET_VERSION'), '… of the worker that was found');
-    t.includes(html(b), 'update-banner', 'nothing open: the banner shows at once');
+    b.fn('_updateBannerUp')(nw);               // V220: once its words are known (171f)
+    t.includes(html(b), 'update-banner', 'nothing open: the banner shows');
     t.ok(b.doc.body.classList.contains('has-update-banner'), '… with its space');
     t.notOk(b.state().updateDismissed, 'a new update un-hides the banner');
     stopTimer(b);

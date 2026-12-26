@@ -528,3 +528,18 @@ function w3wUrl(words) {
   const w = normaliseW3w(words);
   return w ? 'https://what3words.com/' + w : '';
 }
+
+// V220 (R123): the animations (motion.js, optional). The words are always PATGo's own; the picture is
+// extra. waitHTML: a wait with a picture over its words. sayCard: something finished or on its way,
+// as a card with a picture, else as `toast` ('' = say nothing).
+function waitHTML(html, kind) { return typeof moWaitHTML === 'function' ? moWaitHTML(html, kind || 'read') : html; }
+function sayCard(kind, title, words, toast) {
+  const plain = () => { if (toast) showToast(toast); };
+  if (typeof moCard !== 'function' || !_moOn()) { plain(); return; }
+  // A moment later: the pop-up that was just answered, or the page being drawn again, is out of the way by then.
+  setTimeout(() => {
+    let shown = false;
+    try { shown = moCard(kind, title, words); } catch (e) { console.error('A card couldn’t be shown (non-fatal).', e); }
+    if (!shown) plain();
+  }, 0);
+}

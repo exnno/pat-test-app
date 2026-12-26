@@ -614,7 +614,7 @@ function officeJobsHTML(top) {
   let main;
   if (!st.ok) {
     main = st.error ? `<p class="pm-note pm-error" role="status">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`
-      : `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
+      : waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>');
   } else {
     const people = m.people.length > 1 ? `<select class="input office-person" id="office-person" data-change-action="office-person" aria-label="Engineer"><option value="">Everyone</option>${m.people.map(p =>
       `<option value="${escapeHTML(p.user)}"${m.person === p.user ? ' selected' : ''}>${escapeHTML(cloudChipLabel(p))}</option>`).join('')}</select>` : '';

@@ -1424,7 +1424,7 @@ function businessInviteSend(orgId, role, name, email) {
       if (id === null) return false;
       const b = _bizOrg(orgId);
       openChoiceSheet({
-        title: 'Invite sent',
+        title: 'Invite sent', pic: 'send',   // V220: this sheet is the card: it has the cost and Share the invite on it
         message: `${name} can join ${businessLabel(b)} by signing in to PATGo with ${email}. Let them know — the invite waits ${BUSINESS_INVITE_DAYS} days.`
           + businessInviteCostLine(orgId, role),   // V169.1: the cost again, at the moment it's real
         choices: [{ label: 'Share the invite', style: 'primary', onPick: () => businessInviteShare({ org: orgId, email, role }) }],

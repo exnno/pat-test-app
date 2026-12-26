@@ -1,4 +1,4 @@
-# PATGo — Code Map (V219)
+# PATGo — Code Map (V220)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `cloudmark.js` (V211), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `cloudmark.js` (V211), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202), `motion.js` (V220) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -65,8 +65,8 @@ is discoverable from the file you happen to be editing.
 
 9. **Feature-flag polarity.** Default-ON flags read `!== false`; default-OFF flags
    read `=== true`. Copying the wrong neighbour silently switches a feature on for
-   every existing user. `SCANNER_KEY`, `READINGS_CHECK_KEY` (V104) and `SNAPSHOTS_KEY`
-   (V105) are the only default-ON flags read as `!== '0'` — a fourth needs adding to 07d's list. ⚠ `SCANNER_PAIRED_KEY` (v67) sits on the NEXT LINE in
+   every existing user. `SCANNER_KEY`, `READINGS_CHECK_KEY` (V104), `SNAPSHOTS_KEY`
+   (V105) and `MOTION_KEY` (V220) are the only default-ON flags read as `!== '0'` — a fifth needs adding to 07d's list. ⚠ `SCANNER_PAIRED_KEY` (v67) sits on the NEXT LINE in
    storage.js and is ordinary opt-in `=== '1'`. Harness-asserted both ways.
 
 10. **`backupVersion` is 5.** Additive fields ride through encode/decode wholesale
@@ -2934,6 +2934,17 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V220 — the animations, the update card (R123). One script (motion.js); no SQL; two storage keys (MOTION_KEY, OPENED_KEY)
+motion.js (straight after icons.js; optional) — the drawing (`_moDraw`: read / test / disc / tick / send / open, as agreed on the mock-ups), one frame loop (`_moStep`), the opening (`moOpening`, boot.js calls it once after the first render), the card (`moCard`), pictures inside a page (`moWaitHTML`, `moPicHTML`).
+- Everywhere else calls utils.js: `waitHTML(html, kind)` round the words of a wait, `sayCard(kind, title, words, toast)` for something finished or on its way. Off, Reduce Motion, an old browser or no motion.js → the old words, the old toast.
+- ⚠ NOTHING on the testing screen: moCard refuses there, `_moOpenKind` only answers on HOME_VIEWS, and 171g fails if renderEntry calls any of it.
+- ⚠ A picture in written markup starts itself: its BOX has the `mo-in` animation (styles.css) and motion.js hears `animationstart`. The animation goes on the box round the canvas, never on the canvas. The half second is the box's animation-delay; `_moSince` carries it over a redraw.
+- ⚠ An ordinary start pays only for reading the file: draw, measure or make nothing at load (V219 and V220 open in the same time). `.boot-wait`'s own animation starts the slow-start picture.
+- ⚠ sayCard shows a moment later (setTimeout 0): the pop-up just answered is still on the page when it is called.
+- ⚠ While the opening plays: `moOpeningOn()` holds an update (updateSafeMoment) and the cloud's card (cloudNoteMay). PATGo restarting itself leaves `patgo-restart` in sessionStorage so it isn't taken for an opening.
+- ⚠ .update-banner FADES where it stands, 18px down under body.top-solid, and never crosses #top-strip: iOS takes the clock's colour from what is there. It waits for the new version's name (`state.updateNaming`, `_updateBannerUp`), 600 ms at most.
+- A layer over the whole page starts at top: 12px under body.top-solid (#mo-open too).
 
 ## V219 — what the second full test found (R122). supabase/v219-client-list.sql; no script or storage key
 - **A team's client list** starts and grows in the database: trigger `places_from_job` on sessions. ⚠ It runs on every job sent, so its first two lines must stay first; it swallows its own faults, so a job is never refused. Empty list → `_places_seed` (all jobs), unless History has a `place_gone` for that business (emptied on purpose) → this job's place only. A place known by any name (`_place_at`) is left alone. The app's own `place_add` is as it was.

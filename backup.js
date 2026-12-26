@@ -36,6 +36,7 @@ function buildBackup() {
     theme: state.theme,
     textSize: state.textSize,                 // V121 (additive — no backupVersion bump)
     hapticsEnabled: state.hapticsEnabled,
+    motionEnabled: state.motionEnabled,   // V220
     // v11
     csvColumns: state.csvColumns,
     // v13: tester now split. Old backups (with .tester) load via the
@@ -408,6 +409,7 @@ function applyBackupData(data, opts) {
       state.textSize = data.textSize;
       applyTextSize(state.textSize);
     }
+    if (typeof data.motionEnabled === 'boolean') state.motionEnabled = data.motionEnabled;   // V220
     if (typeof data.hapticsEnabled === 'boolean') {
       state.hapticsEnabled = data.hapticsEnabled;
     }

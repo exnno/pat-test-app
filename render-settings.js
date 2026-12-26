@@ -994,6 +994,20 @@ function renderSettingsDisplay() {
 
       ${renderTabletSettingsHTML()}
       ${typeof businessColoursHTML === 'function' ? businessColoursHTML() : ''}
+      ${typeof setMotion !== 'function' ? '' : `<div class="settings-section">
+        <h2 class="h2">Animations</h2>
+        <p class="muted">The PATGo plug as you open it for the first time each day, while something is loading, and when a job is locked, a certificate is made or work is sent. Never on the testing screen. Tap the opening to skip it. If your device is set to reduce motion, they&rsquo;re off already.</p>
+        <div class="toggle-row">
+          <div class="toggle-row-text">
+            <div class="toggle-row-title">Show animations</div>
+            <div class="toggle-row-sub">${state.motionEnabled ? 'On' : 'Off'}</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="motion-toggle" data-change-action="motion" aria-label="Show animations" ${state.motionEnabled ? 'checked' : ''}>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>`}
       <div class="settings-section">
         <h2 class="h2">Haptics</h2>
         <p class="muted">Vibration on pass, fail, and copy actions. Turn off if you find it distracting or if it's too aggressive on your device.</p>

@@ -1550,7 +1550,7 @@ function openReportPreview(doc, session) {
   // swap in the iframe fallback (renderPreviewView below).
   function viewAreaHTML() {
     return `<div class="report-preview-view" id="report-preview-view">
-        <div class="report-preview-loading" id="report-preview-loading">Preparing preview…</div>
+        <div class="report-preview-loading" id="report-preview-loading">${waitHTML('Preparing preview…', 'disc')}</div>
       </div>`;
   }
 
@@ -1692,8 +1692,10 @@ function openReportPreview(doc, session) {
     // Opening the preview alone does not; a cancelled share does not.
     // V171 (5A): a job from the cloud — written onto the job there, with who made it.
     const made = () => {
-      if (cloudJob) { _reportCloudMade(cloudJob, session); return; }
+      const said = () => sayCard('tick', 'Certificate made', session.site || session.name || '');   // V220. Off: nothing, as before
+      if (cloudJob) { Promise.resolve(_reportCloudMade(cloudJob, session)).then((ok) => { if (ok) said(); }, () => {}); return; }
       if (typeof noteReportMade === 'function') noteReportMade(session.id);
+      said();
     };
     document.getElementById('report-preview-download').addEventListener('click', () => {
       triggerDownload(blob, currentFilename());

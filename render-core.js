@@ -66,7 +66,7 @@ function updateBannerHTML() {
   const updateWords = state.updateVersion
     ? `PATGo ${escapeHTML(state.updateVersion)} is ready`
     : 'New version ready';   // short: one line at 320px wide, Larger text
-  return (state.updateAvailable && !state.updateDismissed) ? `
+  return (state.updateAvailable && !state.updateDismissed && !state.updateNaming) ? `
     <div class="update-banner" role="status">
       <span class="update-banner-text">${icon('refresh-cw')} ${updateWords}</span>
       <div class="update-banner-actions">
@@ -338,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A business&rsquo;s client list starts itself.</strong> The first job anybody does puts its client and site on the list, so Retests knows what&rsquo;s due from day one.</li>
+        <li><strong>PATGo has come to life.</strong> The plug opens PATGo the first time each day, and shows when something is loading, sent or finished. Tap to skip it, or turn it off in Settings, Theme &amp; Sound.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

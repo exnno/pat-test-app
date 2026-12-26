@@ -1610,6 +1610,7 @@ registerChangeActions({
 
   // Display settings toggles — each re-renders to refresh its On/Off sub-text
   'haptics': (checked) => { setHaptics(checked); render(); },
+  'motion': (checked) => setMotion(checked),   // V220
   'tablet-on': (checked) => setTablet({ on: !!checked }),   // V196
   'tablet-left': (checked) => setTablet({ left: !!checked }),
   'sound': (checked) => { setSound(checked); render(); },

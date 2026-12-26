@@ -468,7 +468,7 @@ function _assignPerson(x, u) {
 function _assignName(x, u) { const p = _assignPerson(x, u); return p ? p.n : 'Someone who has left'; }
 function _assignAreaHTML(org) {
   const x = _assignOf(org), out = [];
-  if (x.loading && !x.ok) return '<p class="muted pm-note" role="status">Reading the cloud…</p>';
+  if (x.loading && !x.ok) return waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>');
   if (x.error) out.push(`<p class="pm-note pm-error" id="assign-list-error" role="status">${escapeHTML(x.error)}</p><button class="btn-secondary cloud-retry" data-action="assign-refresh">Try again</button>`);
   if (!x.ok) return out.join('');
   const today = todayISO();
@@ -636,7 +636,9 @@ function assignSave() {
     x.stamp = '';
     if (typeof placesOn === 'function' && placesOn(v.o)) placesLearn(v.o, row.c, row.s);   // somewhere new: on the shared list, as New job does
     const name = row.u ? _assignName(x, row.u) : '';
-    showToast(!row.u ? 'Saved under To assign' : (row.u === v.u ? 'Saved' : `Given to ${row.u === _bizUid() ? 'you' : name}`));
+    const gave = `Given to ${row.u === _bizUid() ? 'you' : name}`;
+    if (row.u && row.u !== v.u) sayCard('send', gave, row.s, gave);   // V220
+    else showToast(!row.u ? 'Saved under To assign' : 'Saved');
     if (row.u === _bizUid() || v.u === _bizUid()) _bizClient().then((c) => assignRead(c, _bizUid())).catch(() => false);   // one of my own: on (or off) this device now
   });
 }
@@ -726,7 +728,9 @@ function _assignSaveNew(me, v) {
     if (!fault) {
       me.close();
       const one = jobs.length === 1 ? jobs[0].u : null;
-      showToast(jobs.length > 1 ? `Given to ${jobs.length} engineers` : (!one ? 'Saved under To assign' : `Given to ${one === mine ? 'you' : _assignName(x, one)}`));
+      const gave = jobs.length > 1 ? `Given to ${jobs.length} engineers` : (one ? `Given to ${one === mine ? 'you' : _assignName(x, one)}` : '');
+      if (gave) sayCard('send', gave, base.s, gave);   // V220
+      else showToast('Saved under To assign');
       return true;
     }
     if (_assignSheet !== me) { showToast('Not every planned job was saved. Check Planned Jobs.'); return false; }

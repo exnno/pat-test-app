@@ -1106,26 +1106,24 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* ===== v7 additions ===== */
 
 /* @@ banners: update */
-/* Update banner — sticky bar at top of viewport */
+/* Update banner — V220 (R123 1A): a card with a gap all round it. ⚠ It FADES in where it stands and never
+   moves: sliding down, it crossed the strip iOS reads the clock's colour from, and the clock flashed blue. */
 .update-banner {
   position: fixed;
-  top: env(safe-area-inset-top, 0);
-  left: 0;
-  right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 8px;
+  right: 8px;
+  border-radius: 14px;
   background: var(--accent);
   color: #fff;
-  padding: 12px 16px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   z-index: 200;
-  box-shadow: 0 2px 8px var(--shadow);
-  animation: slide-down 0.25s ease-out;
-}
-@keyframes slide-down {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(0); }
+  box-shadow: 0 4px 10px var(--shadow);   /* downwards: its edge stays off the strip above */
+  animation: fade-in 0.25s ease-out;
 }
 .update-banner-text {
   font-size: 0.875rem;
@@ -5714,7 +5712,7 @@ body.top-solid .entry-screen .header-row .icon-btn { position: relative; z-index
 /* What sticks or sits at the very top starts below it. 6 px: this bar has 6 of its own above its buttons. */
 body.top-solid .header-row.header-sticky { top: 6px; }
 body.top-solid.bf-over.bf-side .ov-about { top: 68px; }
-body.top-solid .update-banner { top: 12px; }
+body.top-solid .update-banner { top: 18px; }   /* V220: clear of the strip, never on it */
 body.top-solid.has-update-banner .screen, body.top-solid.has-update-banner .entry-screen, body.top-solid.has-update-banner .office-nav { padding-top: calc(4rem + 12px); }
 body.top-solid .report-preview-bar { padding-top: 14px; }
 
@@ -5752,3 +5750,40 @@ body.top-solid .report-preview-bar { background: var(--bg); }
 @keyframes boot-wait { to { opacity: 1; } }
 /* The unseen end of a list drawn as it is reached (render-core.js listTailHTML). */
 .list-more { height: 1px; }
+
+/* @@ V220 (R123): the animations (motion.js). mo-in is also how a picture is started: motion.js hears it
+   begin. The delay is on the element itself: half a second, less what has already gone by. */
+@keyframes mo-in { from { opacity: 0; } to { opacity: 1; } }
+.mo-wait { opacity: 0; animation: mo-in 0.25s ease-out 0.5s forwards; text-align: center; padding: 28px 0 8px; }
+.mo-wait .mo-cv { display: block; width: 132px; height: 132px; margin: 0 auto 14px; }
+.mo-wait .pm-note { text-align: center; }
+.mo-wait.is-test { padding: 4px 0 14px; }
+.report-preview-loading:has(.mo-wait) { opacity: 1; }
+.report-preview-loading .mo-wait { padding: 0; }
+.report-preview-loading .mo-cv { width: 172px; height: 172px; }
+.boot-wait .mo-cv { display: block; width: 132px; height: 132px; margin: 0 auto 14px; }
+.boot-wait:has(.mo-cv) { padding-top: 26vh; }
+.office-main .mo-wait { padding-top: 12vh; }
+
+.mo-pic { display: block; animation: mo-in 0.15s ease-out; }   /* on the box, not the canvas: motion.js looks inside what started */
+.mo-pic .mo-cv { display: block; width: 100%; height: 100%; }
+.cloud-note .mo-pic, .cloud-sheet-body .mo-pic { align-self: stretch; height: 64px; margin: -6px -18px 4px; }
+.cloud-sheet-body .mo-pic.is-tick { height: 96px; }
+.mo-pic-sheet { height: 64px; margin: -4px -14px 6px; }
+.cloud-mark-line .mo-pic { flex: none; width: 24px; height: 24px; margin: -2px; }
+
+.mo-card .mo-cv { display: block; width: 104px; height: 90px; margin: -8px 0 2px; }
+.mo-card.is-send .mo-cv { align-self: stretch; width: auto; height: 64px; margin: -2px -18px 6px; }
+.mo-card .mo-words { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+.mo-card span { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mo-card.mo-corner { left: auto; top: auto; right: 24px; bottom: 24px; width: 330px; padding: 12px 18px 12px 10px; flex-direction: row; gap: 10px; text-align: left; transform: translateY(8px); }
+.mo-card.mo-corner.is-on { transform: none; }
+.mo-card.mo-corner .mo-cv { flex: none; align-self: center; width: 76px; height: 64px; margin: 0; }
+.mo-card.mo-corner .mo-words { gap: 2px; flex: 1; min-width: 0; }
+
+/* The opening. Under the clock's strip where there is one: iOS must still find it. */
+#mo-open { position: fixed; inset: 0; z-index: 1200; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: opacity 0.22s ease; }
+body.top-solid #mo-open { top: 12px; }
+#mo-open.is-off { opacity: 0; pointer-events: none; }
+.mo-open-bg { position: absolute; inset: 0; background: var(--bg); }
+#mo-open .mo-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(107vw, 98vh, 783px); height: min(107vw, 98vh, 783px); }

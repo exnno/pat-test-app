@@ -10,9 +10,9 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. V220: the animations, then a short test of them.
-   Then the professional run-through, the tablet, a few testing screen refinements, and the
-   update banner under the clock's strip (Peter, 26 Dec): their own rounds.
+1. V221: testing screen refinements and the tablet (Peter's lists). V222: an automatic error report.
+   V223: the professional run-through. V224: the free users' notice and move (its end date and the
+   new address first).
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
    ran out of memory from counting as "caught".
 3. The production move (`PATGo_Launch_Checklist.md` in the Claude project).
@@ -64,6 +64,8 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 Things somebody could notice. Each was looked at and left.
 
 **On a phone**
+- The day's opening waits for a start on the Jobs list: somebody whose last job is always left unlocked
+  comes back to that job each time and doesn't see it (V220, R123 3A).
 - A mini, an SE and Larger words still need a short scroll on the testing screen; so do three rows of
   two-line Quick Pick names. PASS doesn't move between items.
 - An icon added before V214 keeps iOS's blur at the top until people move to the live address.

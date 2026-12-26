@@ -60,18 +60,18 @@ function renderSettingsAbout() {
         ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
       </div>
 
-      <!-- v8: rolling 3-version changelog. V219: rolled forward — V219 on top, V216 dropped. -->
+      <!-- v8: rolling 3-version changelog. V220: rolled forward — V220 on top, V217 dropped. -->
       <div class="info-card">
         <h3 class="about-title-tap" data-action="about-new-tap">What's new</h3>
+
+        <p><strong>V220</strong> &middot; December 2026</p>
+        <p class="muted">Animations made from the PATGo plug: an opening the first time you use PATGo each day, a picture while something loads, a tick when a job is locked or a certificate is made, and the GO arrow when work is sent. Never on the testing screen, and Settings &rsaquo; Theme &amp; Sound turns them off. The update message is now a card below the clock, so the top of the screen no longer flashes blue.</p>
 
         <p><strong>V219</strong> &middot; December 2026</p>
         <p class="muted">A business&rsquo;s client list now starts with its first job, whoever does it, so Retests works from day one. When the office corrects a fail to a pass, PATGo asks about the old fail reason. Planning two people at one site from the same first asset number is asked about. Engineers no longer see the certificate number box on a firm&rsquo;s job. A client list you&rsquo;ve emptied stays empty.</p>
 
         <p><strong>V218</strong> &middot; December 2026</p>
         <p class="muted">Every page, help topic and tutorial read through and brought up to date. The Glossary now explains the words used when you work as a business, and what a backup does and doesn&rsquo;t hold. The Sync page says plainly what comes off a device and what stays in the cloud. The testing screen has the same name everywhere.</p>
-
-        <p><strong>V217</strong> &middot; December 2026</p>
-        <p class="muted">Two names tidied into one site now count as one site for &ldquo;Also here&rdquo; and combined certificates. Correct the site on a job and the job moves to that site, on Retests too. A site moved to another client keeps the jobs it had. Two certificates made at the same moment for an earlier year&rsquo;s jobs can&rsquo;t share a number. A job moved off this device says if it needs a certificate, and a Team leader isn&rsquo;t told one is needed when the business doesn&rsquo;t make them.</p>
 
       </div>
 

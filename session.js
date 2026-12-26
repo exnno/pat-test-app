@@ -1691,7 +1691,7 @@ function lockAskFirst(sess, go) {
 }
 // Locks a job the way Job settings does (lock time, tester copied) and says so. By id:
 // a question may have been on screen meanwhile, and a sync replaces the job's object.
-function _lockJob(id, said) {
+function _lockJob(id, words) {
   const s = (state.sessions || []).find(x => x && x.id === id);
   if (!s || s.locked) return false;
   s.locked = true;
@@ -1700,7 +1700,7 @@ function _lockJob(id, said) {
   if (typeof signFreeze === 'function') signFreeze(s, s.lockedAt);       // V182
   if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);
   save();
-  showToast(said || 'Job locked');
+  sayCard('tick', 'Job locked', words || s.site || s.name || '', words ? `Job locked — ${words.charAt(0).toLowerCase()}${words.slice(1).replace(/\.$/, '')}` : 'Job locked');   // V220
   return true;
 }
 
@@ -1723,7 +1723,7 @@ function lockJobFinishAsk(id) {
 }
 function lockJobFinish(id) {
   const job = (state.sessions || []).find(x => x && x.id === id), none = certNeedFinder()(job).none === 'said';   // V200
-  if (!_lockJob(id, none ? 'Job locked' : 'Job locked — the office makes its certificate')) return false;
+  if (!_lockJob(id, none ? '' : 'The office makes its certificate.')) return false;
   render();
   return true;
 }
@@ -5008,6 +5008,7 @@ function saveSessionEdits() {
   if (sess.locked && !wasLocked && typeof signFreeze === 'function') signFreeze(sess, sess.lockedAt);   // V182
   state.view = 'overview';
   save(); render();
+  if (sess.locked && !wasLocked) sayCard('tick', 'Job locked', sess.site || sess.name || '');   // V220. Off: nothing, as before
   if (lockAsk) lockAskFirst(sess, () => { _lockJob(sess.id); render(); });
 }
 

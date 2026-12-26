@@ -277,6 +277,7 @@ function _exportAllProgress() {
       <h3 class="bulk-sheet-title">${escapeHTML(title)}</h3>
       <button class="fail-close-btn" id="export-all-stop-x" aria-label="Cancel">&times;</button>
     </div>
+    ${waitHTML('', 'test')}
     <p id="export-all-step" role="status" style="margin:0 0 16px;font-size:0.875rem;line-height:1.5;color:var(--text-muted)">Starting&hellip;</p>
     <button class="btn-secondary sheet-pin" id="export-all-stop">Cancel</button>
   `;

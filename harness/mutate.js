@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V219';",   // V219: re-aimed.
+    from: "const APP_VERSION = 'V220';",   // V220: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V217</strong> &middot; December 2026</p>',   // V219: re-aimed.
+    from: '        <p><strong>V218</strong> &middot; December 2026</p>',   // V220: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 171h)',
   },
 
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>A business&rsquo;s client list starts itself.</strong>",   // V219: re-aimed.
+    from: "<li><strong>PATGo has come to life.</strong>",   // V219: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (170h)",
+    why:  "11A: the welcome says plainly what changed on screen (171h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -7103,8 +7103,8 @@ const MUTATIONS = [
   {
     name: "M998 (V124) a found update never asks its version",
     file: "boot.js",
-    from: "  updateAskVersion(worker);\n  // V151 (2A): the person tapped",   // V151: re-anchored — Update now's check sits between
-    to:   "  // V151 (2A): the person tapped",
+    from: "  state.updateNaming = updateAskVersion(worker);\n",   // V151: re-anchored — Update now's check sits between
+    to:   "  state.updateNaming = false;\n",
     why:  "3A: plain words for ever (62d)",
   },
   {
@@ -7152,8 +7152,8 @@ const MUTATIONS = [
   {
     name: "M1005 (V124) a found update never looks for the safe moment",
     file: "boot.js",
-    from: "  updateRepaint();\n  updateTryLater();\n}",
-    to:   "  updateRepaint();\n}",
+    from: "  if (!state.updateNaming) updateRepaint();\n  updateTryLater();\n}",
+    to:   "  if (!state.updateNaming) updateRepaint();\n}",
     why:  "2A: found at launch, never goes in by itself (62b)",
   },
   {
@@ -7222,8 +7222,8 @@ const MUTATIONS = [
   {
     name: "M1015 (V124) sheets and the cursor are ignored",
     file: "boot.js",
-    from: "  if (_updateSheetOpen() || _updateFieldHeld()) return false;\n  if (_updateLastTouch",
-    to:   "  if (_updateLastTouch",
+    from: "  if (_updateSheetOpen() || _updateFieldHeld()) return false;\n  if (typeof moOpeningOn",
+    to:   "  if (typeof moOpeningOn",
     why:  "2A: a sheet or a box with the cursor in it (62c)",
   },
   {
@@ -7293,7 +7293,7 @@ const MUTATIONS = [
     name: "M1025 (V124) \u00d7 hides nothing",
     file: "render-core.js",
     // V148: the banner moved into updateBannerHTML() (shared with the wall) — re-anchored there.
-    from: "  return (state.updateAvailable && !state.updateDismissed) ? `",
+    from: "  return (state.updateAvailable && !state.updateDismissed && !state.updateNaming) ? `",
     to:   "  return state.updateAvailable ? `",
     why:  "\u00d7 (62d)",
   },
@@ -7314,8 +7314,8 @@ const MUTATIONS = [
   {
     name: "M1028 (V124) a new update stays hidden",
     file: "boot.js",
-    from: "  state.updateDismissed = false;\n  document.body.classList.add",
-    to:   "  document.body.classList.add",
+    from: "  state.updateDismissed = false;\n  // V220 (R123 1A)",
+    to:   "  // V220 (R123 1A)",
     why:  "a dismissed V125 must not hide V126 (62d)",
   },
   {
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V219';",   // V219: re-aimed.
+    from: "const WELCOME_VERSION = 'V220';",   // V219: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (170h)",
+    why:  "What's new is rolled on a feature release (171h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "due from day one.</li>",   // V219: re-aimed.
+    from: "Theme &amp; Sound.</li>",   // V219: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (170h)",
+    why:  "one line (171h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "client list now starts with its first job, whoever does it",   // V219: re-aimed.
+    from: "Animations made from the PATGo plug",   // V220: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (170h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (171h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Two names tidied into one site now count as one site",   // V219: re-aimed.
+    from: "Every page, help topic and tutorial read through and brought up to date.",   // V220: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (170h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (171h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Every page, help topic and tutorial read through and brought up to date.",   // V219: re-aimed.
+    from: "client list now starts with its first job, whoever does it",   // V220: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (170h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (171h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v219';",   // V219: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v220';",   // V219: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (170h)",
+    why:  "a release needs its cache bump or phones never get it (171h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -11151,8 +11151,8 @@ const MUTATIONS = [
   {
     name: "M1574 (V146) Lock job isn't saved",
     file: "session.js",
-    from: "  save();\n  showToast(said || 'Job locked');",   // V179: re-aimed.
-    to:   "  showToast(said || 'Job locked');",
+    from: "  save();\n  sayCard('tick', 'Job locked', words",   // V179: re-aimed.
+    to:   "  sayCard('tick', 'Job locked', words",
     why:  "2A: the lock must survive a restart (85b)",
   },
   {
@@ -16045,8 +16045,8 @@ const MUTATIONS = [
   {
     name: "M2274 (V171) Download made on this device",
     file: "report.js",
-    from: "      if (cloudJob) { _reportCloudMade(cloudJob, session); return; }",
-    to:   "      if (false) { _reportCloudMade(cloudJob, session); return; }",
+    from: "      if (cloudJob) { Promise.resolve(",
+    to:   "      if (false) { Promise.resolve(",
     why:  "made in the cloud (112d)",
   },
   {
@@ -16101,8 +16101,8 @@ const MUTATIONS = [
   {
     name: "M2282 (V171) Finish & lock not saved",
     file: "session.js",
-    from: "(s);\n  save();\n  showToast(said",   // V179: re-aimed.
-    to:   "(s);\n  showToast(said",
+    from: "(s);\n  save();\n  sayCard('tick'",   // V179: re-aimed.
+    to:   "(s);\n  sayCard('tick'",
     why:  "saved, which syncs it (112e)",
   },
   {
@@ -22461,8 +22461,8 @@ const MUTATIONS = [
   {
     name: "M3191 (V186) several: the toast says one",
     file: "assign.js",
-    from: "showToast(jobs.length > 1 ? `Given to ${jobs.length} engineers` :",
-    to:   "showToast(jobs.length > 1 ? 'Saved' :",
+    from: "jobs.length > 1 ? `Given to ${jobs.length} engineers` :",
+    to:   "jobs.length > 1 ? 'Saved' :",
     why:  "V186 — R95 (131b)",
   },
   {
@@ -26149,8 +26149,8 @@ const MUTATIONS = [
   {
     name: "M3727 (V196) another account signing in resets it",
     file: "reset.js",
-    from: "'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY',",
-    to:   "'HAPTICS_KEY', 'SOUNDFX_KEY',",
+    from: "'TABLET_KEY', 'HAPTICS_KEY', 'MOTION_KEY',",
+    to:   "'HAPTICS_KEY', 'MOTION_KEY',",
     why:  "V196 — R102 (142e)",
   },
   {
@@ -26759,8 +26759,8 @@ const MUTATIONS = [
   {
     name: "M3814 (V197) colours stay for the next account",
     file: "reset.js",
-    from: "'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY',",
-    to:   "'THEME_KEY', 'TEXT_SIZE_KEY', 'BIZ_COLOUR_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY',",
+    from: "'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'MOTION_KEY',",
+    to:   "'THEME_KEY', 'TEXT_SIZE_KEY', 'BIZ_COLOUR_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'MOTION_KEY',",
     why:  "V197 — R103 (143h)",
   },
   {
@@ -27845,8 +27845,8 @@ const MUTATIONS = [
   {
     name: "M3969 (V200) the office makes a certificate nobody needs",
     file: "session.js",
-    from: "none ? 'Job locked' : 'Job locked",
-    to:   "false ? 'Job locked' : 'Job locked",
+    from: "none ? '' : 'The office makes",
+    to:   "false ? '' : 'The office makes",
     why:  "R106 (146d)",
   },
   {
@@ -31140,7 +31140,7 @@ const MUTATIONS = [
   {
     name: "M4448 (V214) the update bar hides the strip",
     file: "styles.css",
-    from: "body.top-solid .update-banner { top: 12px; }\n",
+    from: "body.top-solid .update-banner { top: 18px; }",
     to:   "",
     why:  "V214 (163d)",
   },
@@ -32062,6 +32062,252 @@ const MUTATIONS = [
     from: "-- ⚠ Runs on every job a device sends: nearly all of them stop here.",
     to:   "-- Runs on every job.",
     why:  "V219 (170g)",
+  },
+  // ---- V220 (R123): the animations and the update card. Group 171 + M4579–M4613. ----
+  {
+    name: "M4579 (V220) the switch isn't asked",
+    file: "motion.js",
+    from: "if (localStorage.getItem(MOTION_KEY) === '0') return false;\n    return state.motionEnabled !== false;",
+    to:   "return true;",
+    why:  "V220 (171a)",
+  },
+  {
+    name: "M4580 (V220) Reduce Motion ignored",
+    file: "motion.js",
+    from: "if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;",
+    to:   "",
+    why:  "V220 (171a)",
+  },
+  {
+    name: "M4581 (V220) the switch isn't kept",
+    file: "storage.js",
+    from: "  localStorage.setItem(MOTION_KEY, state.motionEnabled ? '1' : '0');   // V220\n",
+    to:   "",
+    why:  "V220 (171a)",
+  },
+  {
+    name: "M4582 (V220) the switch isn't read",
+    file: "storage.js",
+    from: "  state.motionEnabled = localStorage.getItem(MOTION_KEY) !== '0';   // V220: the same\n",
+    to:   "",
+    why:  "V220 (171a)",
+  },
+  {
+    name: "M4583 (V220) not in a backup",
+    file: "backup.js",
+    from: "    motionEnabled: state.motionEnabled,   // V220\n",
+    to:   "",
+    why:  "V220 (171a)",
+  },
+  {
+    name: "M4584 (V220) a wait shows at once",
+    file: "motion.js",
+    from: "const MO_WAIT_MS = 500; ",
+    to:   "const MO_WAIT_MS = 0; ",
+    why:  "V220 (171b)",
+  },
+  {
+    name: "M4585 (V220) a redraw starts the wait again",
+    file: "motion.js",
+    from: "if (!s || now - s.seen > 1000) s",
+    to:   "if (true) s",
+    why:  "V220 (171b)",
+  },
+  {
+    name: "M4586 (V220) the last wait's time is used for the next",
+    file: "motion.js",
+    from: "if (!s || now - s.seen > 1000) s",
+    to:   "if (!s) s",
+    why:  "V220 (171b)",
+  },
+  {
+    name: "M4587 (V220) any fade starts a picture",
+    file: "motion.js",
+    from: "if (!ev || ev.animationName !== 'mo-in') return;",
+    to:   "if (!ev) return;",
+    why:  "V220 (171b)",
+  },
+  {
+    name: "M4588 (V220) pictures run on after the page has gone",
+    file: "motion.js",
+    from: "if (!a.cv.isConnected) return false;",
+    to:   "",
+    why:  "V220 (171b)",
+  },
+  {
+    name: "M4589 (V220) the opening every time",
+    file: "motion.js",
+    from: "if (again || last === todayISO()) return '';",
+    to:   "if (again) return '';",
+    why:  "V220 (171c)",
+  },
+  {
+    name: "M4590 (V220) the opening after an update",
+    file: "motion.js",
+    from: "if (again || last === todayISO()) return '';",
+    to:   "if (last === todayISO()) return '';",
+    why:  "V220 (171c)",
+  },
+  {
+    name: "M4591 (V220) the opening over a job",
+    file: "motion.js",
+    from: "if (HOME_VIEWS.indexOf(state.view) === -1 || state.migrationPrompt.show",
+    to:   "if (state.migrationPrompt.show",
+    why:  "V220 (171c)",
+  },
+  {
+    name: "M4592 (V220) setup run again counts as the first time",
+    file: "motion.js",
+    from: "return last || (state.sessions || []).length ? '' : 'first';",
+    to:   "return 'first';",
+    why:  "V220 (171c)",
+  },
+  {
+    name: "M4593 (V220) the restart isn't noted",
+    file: "boot.js",
+    from: "  try { sessionStorage.setItem('patgo-restart', '1'); } catch (e) { /* the opening may play */ }",
+    to:   "  try { } catch (e) { /* the opening may play */ }",
+    why:  "V220 (171c)",
+  },
+  {
+    name: "M4594 (V220) the opening before the page",
+    file: "boot.js",
+    from: "  render();\n  startNote();   // V215\n",
+    to:   "  if (typeof moOpening === 'function') moOpening();\n  render();\n  startNote();   // V215\n",
+    why:  "V220 (171c)",
+  },
+  {
+    name: "M4595 (V220) the skipping tap presses what's underneath",
+    file: "motion.js",
+    from: "e.preventDefault(); e.stopPropagation(); skip();",
+    to:   "skip();",
+    why:  "V220 (171d)",
+  },
+  {
+    name: "M4596 (V220) a tap doesn't skip",
+    file: "motion.js",
+    from: "e.preventDefault(); e.stopPropagation(); skip();",
+    to:   "e.preventDefault(); e.stopPropagation();",
+    why:  "V220 (171d)",
+  },
+  {
+    name: "M4597 (V220) an update goes in during the opening",
+    file: "boot.js",
+    from: "  if (typeof moOpeningOn === 'function' && moOpeningOn()) return false;   // V220: it looks again",
+    to:   "  // V220: it looks again",
+    why:  "V220 (171d)",
+  },
+  {
+    name: "M4598 (V220) the cloud's card under the opening",
+    file: "cloudmark.js",
+    from: "  if (typeof moOpeningOn === 'function' && moOpeningOn()) return false;",
+    to:   "  ",
+    why:  "V220 (171d)",
+  },
+  {
+    name: "M4599 (V220) a held-up frame skips the opening on",
+    file: "motion.js",
+    from: "Math.min((now - last) / 1000, .05)",
+    to:   "(now - last) / 1000",
+    why:  "V220 (171d)",
+  },
+  {
+    name: "M4600 (V220) a day that can't be kept plays every time",
+    file: "motion.js",
+    from: "catch (e) { return false; }   // not kept: it would play every time",
+    to:   "catch (e) { /* on */ }",
+    why:  "V220 (171d)",
+  },
+  {
+    name: "M4601 (V220) a card on the testing screen",
+    file: "motion.js",
+    from: "if (!_moOn() || state.view === 'entry' || document.visibilityState",
+    to:   "if (!_moOn() || document.visibilityState",
+    why:  "V220 (171e)",
+  },
+  {
+    name: "M4602 (V220) a card over a question",
+    file: "motion.js",
+    from: "if (document.querySelector('.bulk-sheet') || document.querySelector('.fail-sheet')) return false;",
+    to:   "",
+    why:  "V220 (171e)",
+  },
+  {
+    name: "M4603 (V220) a name goes in as markup",
+    file: "motion.js",
+    from: "`<span>${escapeHTML(words)}</span>`",
+    to:   "`<span>${words}</span>`",
+    why:  "V220 (171e)",
+  },
+  {
+    name: "M4604 (V220) the office's card in the middle",
+    file: "motion.js",
+    from: "? ' mo-corner' : '')",
+    to:   "? '' : '')",
+    why:  "V220 (171e)",
+  },
+  {
+    name: "M4605 (V220) nothing said when the card can't show",
+    file: "utils.js",
+    from: "    if (!shown) plain();",
+    to:   "",
+    why:  "V220 (171e)",
+  },
+  {
+    name: "M4606 (V220) the card before the pop-up has gone",
+    file: "utils.js",
+    from: "  setTimeout(() => {\n    let shown = false;",
+    to:   "  [0].forEach(() => {\n    let shown = false;",
+    why:  "V220 (171e)",
+  },
+  {
+    name: "M4607 (V220) the update card before its words",
+    file: "boot.js",
+    from: "  state.updateNaming = updateAskVersion(worker);",
+    to:   "  updateAskVersion(worker);",
+    why:  "V220 (171f)",
+  },
+  {
+    name: "M4608 (V220) no answer, no update card",
+    file: "boot.js",
+    from: "  if (state.updateNaming) setTimeout(() => _updateBannerUp(worker), UPDATE_NAME_WAIT_MS);\n  else ",
+    to:   "  if (!state.updateNaming) ",
+    why:  "V220 (171f)",
+  },
+  {
+    name: "M4609 (V220) a closed update card comes back",
+    file: "boot.js",
+    from: "  if (state.updateDismissed) return false;\n",
+    to:   "",
+    why:  "V220 (171f)",
+  },
+  {
+    name: "M4610 (V220) the update card slides again",
+    file: "styles.css",
+    from: "  animation: fade-in 0.25s ease-out;\n}\n.update-banner-text",
+    to:   "  animation: slide-up 0.25s ease-out;\n}\n.update-banner-text",
+    why:  "V220 (171f)",
+  },
+  {
+    name: "M4611 (V220) not kept for no signal",
+    file: "sw.js",
+    from: "  './motion.js',            // V220\n",
+    to:   "",
+    why:  "V220 (171g)",
+  },
+  {
+    name: "M4612 (V220) the menu's arrow never stops",
+    file: "cloudmark.js",
+    from: "_cloudPic(kind, kind === 'send' ? 'send' : ''); }",
+    to:   "_cloudPic(kind, 'send'); }",
+    why:  "V220 (171g)",
+  },
+  {
+    name: "M4613 (V220) the tick without sending anything",
+    file: "cloudmark.js",
+    from: "(_cmSentHere && s.kind === 'ok' ? 'tick' : '')",
+    to:   "(s.kind === 'ok' ? 'tick' : '')",
+    why:  "V220 (171g)",
   },
 ];
 

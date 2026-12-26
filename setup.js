@@ -67,6 +67,7 @@ function buildSetupBundle(label, include) {
       theme: state.theme,
       textSize: state.textSize,   // V121
       hapticsEnabled: state.hapticsEnabled,
+      motionEnabled: state.motionEnabled,   // V220
       soundEnabled: state.soundEnabled,
       timestampsEnabled: state.timestampsEnabled,
       undoEnabled: state.undoEnabled,   // V94
@@ -270,6 +271,7 @@ function applySetupBundle(data) {
       applyTextSize(state.textSize);
     }
     if (typeof pr.hapticsEnabled === 'boolean') state.hapticsEnabled = pr.hapticsEnabled;
+    if (typeof pr.motionEnabled === 'boolean') state.motionEnabled = pr.motionEnabled;   // V220
     if (typeof pr.soundEnabled === 'boolean') state.soundEnabled = pr.soundEnabled;
     if (typeof pr.undoEnabled === 'boolean') state.undoEnabled = pr.undoEnabled;   // V94
     if (typeof pr.mapPinEnabled === 'boolean') state.mapPinEnabled = pr.mapPinEnabled;   // V99

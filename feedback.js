@@ -457,6 +457,7 @@ function openChoiceSheet(opts) {
       <h3 class="bulk-sheet-title">${escapeHTML(title)}</h3>
       <button class="fail-close-btn" id="choice-sheet-cancel" aria-label="Cancel">&times;</button>
     </div>
+    ${opts.pic && typeof moPicHTML === 'function' ? moPicHTML(opts.pic, 'mo-pic-sheet', 3300) : ''}
     ${message ? `<p class="sheet-scroll" style="margin:0 0 16px;font-size:0.875rem;line-height:1.5;color:var(--text-muted)">${escapeHTML(message)}</p>` : ''}
     ${lines.length ? `<ul class="sheet-scroll choice-sheet-lines" id="choice-sheet-lines">${lines.map(l => `<li>${escapeHTML(l)}</li>`).join('')}</ul>` : ''}
     <div class="sheet-pin" style="display:flex;flex-direction:column;gap:10px;margin-top:4px">

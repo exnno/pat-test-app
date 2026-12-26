@@ -1762,7 +1762,7 @@ function renderCloudJobsHTML() {
   const filterBtn = (m.total || cloudScopeChoices().length) ? `<button class="cloud-filter-btn" id="cloud-filter-btn" data-action="cloud-filter" aria-haspopup="dialog">${icon('list-filter')} Filter</button>` : '';
   if (!st.ok) {
     let msg;
-    if (st.loading) msg = `<p class="muted pm-note" role="status">Reading the cloud…</p>`;
+    if (st.loading) msg = waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>');
     else if (st.error) msg = `<p class="pm-note pm-error">${escapeHTML(st.error)}</p><button class="btn-secondary cloud-retry" data-action="cloud-refresh">Try again</button>`;
     else msg = `<p class="muted pm-note">Jobs that aren't on this device stay in the cloud. <button class="pm-look-link" data-action="cloud-refresh">Show them</button></p>`;
     const c = cloudScopeChoices().find(x => x.id === m.scope);
@@ -2539,7 +2539,7 @@ function renderRecentlyDeleted() {
   if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl, when);   // V194
   if (!bl.ok) {
     const body = bl.loading
-      ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
+      ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
       : `${bl.error ? `<p class="pm-note pm-error" id="bin-error">${escapeHTML(bl.error)}</p>` : ''}<button class="btn-secondary cloud-retry" data-action="bin-refresh">Try again</button>`;
     return `<div class="screen bin-screen">${header}${intro}${body}</div>`;
   }
@@ -2585,7 +2585,7 @@ function _binWideHTML(bl, when) {
   const head = officeHeadHTML('Recently Deleted', `<p class="muted">Jobs deleted from the cloud wait here for 30 days, then go for good with their photos. One put back is in the cloud again, and back on its engineer’s phone at their next sync if it’s a recent job.</p>`, '',
     { action: 'bin-back', words: bl.ret === 'cloudStorage' ? 'Cloud Storage' : (bl.ret === 'sessions' ? 'Jobs' : 'Back') });
   const page = (body) => `<div class="screen screen-wide bin-screen">${head}${body}</div>`;
-  if (!bl.ok) return page(bl.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
+  if (!bl.ok) return page(bl.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
     : `${bl.error ? `<p class="pm-note pm-error" id="bin-error">${escapeHTML(bl.error)}</p>` : ''}<button class="btn-secondary cloud-retry" data-action="bin-refresh">Try again</button>`);
   const m = binModel(), rows = officeBinRows(m.rows), st = _officeState();
   const checked = bl.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>' : `<p class="muted pm-note">Checked ${when} · ${again}</p>`;
@@ -2646,7 +2646,7 @@ function renderCloudStorage() {
     (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V108 database update). Nothing on this device is affected.</p>` : '') : '';
   if (!cs.ok) {
     const body = cs.loading
-      ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
+      ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
       : `${err}<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>`;
     return `<div class="screen cs-screen">${header}${body}</div>`;
   }
@@ -2724,7 +2724,7 @@ function _storeWideHTML(cs) {
   const head = officeHeadHTML('Cloud Storage', sub, right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this device is affected.</p>` : ''}` : '';
   const page = (body) => `<div class="screen screen-wide cs-screen">${head}${cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : ''}${err}${body}</div>`;
-  if (!cs.ok) return page(cs.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>'
+  if (!cs.ok) return page(cs.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
     : ((typeof cloudStoreScopeOk === 'function' && !cloudStoreScopeOk()) ? '' : '<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>'));
   const num = (n) => (n || 0).toLocaleString('en-GB'), size = (b) => escapeHTML(cloudBytesText(b || 0));
   const fig = (b, words) => `<div class="td-fig"><b>${b}</b><span>${words}</span></div>`;
@@ -2764,7 +2764,7 @@ function renderCloudStorageBusiness(cs) {
     (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V166 database update). Nothing on this device is affected.</p>` : '') : '';
   if (!cs.ok) {
     const body = cs.loading
-      ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
+      ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
       : `${err}${(typeof cloudStoreScopeOk === 'function' && !cloudStoreScopeOk()) ? '' : `<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>`}`;
     return `<div class="screen cs-screen cs-business">${header}${body}</div>`;
   }

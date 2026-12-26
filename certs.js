@@ -248,7 +248,7 @@ function _certsAreaHTML() {
   const m = certsModel(), st = _certsState(), s = m.status;
   const again = '<button class="btn-secondary cloud-retry" data-action="certs-refresh">Try again</button>';
   if (!s.ok && !m.total) {
-    return s.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>' : `<p class="pm-note pm-error" role="status">${escapeHTML(s.error || 'The cloud hasn’t been read yet.')}</p>${again}`;
+    return s.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>') : `<p class="pm-note pm-error" role="status">${escapeHTML(s.error || 'The cloud hasn’t been read yet.')}</p>${again}`;
   }
   const pl = (n) => `${n.toLocaleString('en-GB')} certificate${n === 1 ? '' : 's'}`;
   const when = s.at ? new Date(s.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';

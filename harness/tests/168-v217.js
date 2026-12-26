@@ -7,7 +7,6 @@
      168e  a job that has left this device says what its certificate needs.
      168f  a business that makes no certificates: a Team leader's device is told.
      168g  the SQL in step.
-     168h  release V217.
    ⚠ CANNOT PROVE: the SQL's answers (harness/rig/v217-scenarios.sql in a real Postgres did). */
 'use strict';
 const fs = require('fs');
@@ -107,9 +106,5 @@ module.exports = async function run() {
     t.includes(block, 'alter table public.cert_given enable row level security;', 'its table is closed'); t.includes(block, 'revoke all on public.cert_given from public, anon, authenticated;', '…to everybody');
     const f = (n) => block.split(`function public.${n}(`)[1].split('$$;')[0]; t.ok(f('_cert_next').indexOf('insert into public.cert_given') > 0 && f('_cert_next').indexOf('insert into public.cert_given') < f('_cert_next').indexOf('return got;'), 'a number that leaves the counter alone is noted before it is given');
     for (const n of ['retest_due', '_retest_links', 'today_counts', '_place_at']) t.includes(f(n), 'any(p.under)', n + ' knows a client the site was under'); t.excludes(f('_job_link'), 'under', 'a corrected site is found as a new job’s is');
-  });
-
-  await t.group('168h — V217’s line in About (the release checks: 170h)', () => {
-    t.includes(read('render-help.js'), 'Two names tidied into one site now count as one site', 'V217’s line');
   });
 };

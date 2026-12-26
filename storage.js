@@ -348,7 +348,7 @@ const STORE_TEXT = [
   'SCAN_SPEED_KEY', 'REPAIR_DONE_KEY', 'SOUNDFX_KEY', 'TIMESTAMPS_KEY', 'UNDO_KEY', 'MAP_PIN_KEY',
   'PRUNE_AGE_KEY', 'SNAPSHOTS_KEY', 'PHOTO_AGE_KEY', 'RETEST_REMINDERS_KEY', 'CLOUD_UNLOCK_KEY',
   'WALL_TEST_KEY', 'LAST_BUSINESS_KEY', 'DRIFT_ON_KEY', 'DRIFT_NOTE_KEY', 'MY_SIGNATURE_KEY',
-  'WINDOW_KEY', 'STARTS_KEY',
+  'WINDOW_KEY', 'STARTS_KEY', 'MOTION_KEY', 'OPENED_KEY',
 ];
 // Not ours to judge: supabase-js's own sign-in keys (a prefix), and this guard's note.
 const STORE_OTHER = ['CLOUD_AUTH_STORAGE_KEY', 'UNREADABLE_KEY'];
@@ -657,6 +657,7 @@ function load() {
   state.tablet = normaliseTablet(storedTablet);
   const storedHaptics = localStorage.getItem(HAPTICS_KEY);
   state.hapticsEnabled = storedHaptics !== '0';   // default true; only '0' disables
+  state.motionEnabled = localStorage.getItem(MOTION_KEY) !== '0';   // V220: the same
 
   // Migration: ensure all sessions have new fields
   state.sessions.forEach(s => {
@@ -1322,6 +1323,7 @@ function _saveSettingsWrites() {
   localStorage.setItem(THEME_KEY, state.theme);
   localStorage.setItem(TEXT_SIZE_KEY, normaliseTextSize(state.textSize));
   localStorage.setItem(HAPTICS_KEY, state.hapticsEnabled ? '1' : '0');
+  localStorage.setItem(MOTION_KEY, state.motionEnabled ? '1' : '0');   // V220
   // v11
   localStorage.setItem(CSV_COLUMNS_KEY, JSON.stringify(state.csvColumns));
   // v66: the instruments list + which one is active. ⚠ Runs BEFORE the five

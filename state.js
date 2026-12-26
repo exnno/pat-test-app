@@ -182,12 +182,14 @@ let state = {
   textSize: 'standard',             // V121: 'standard' | 'large' | 'larger'
   tablet: { on: true, lay: 'c', left: false },   // V196: session.js normaliseTablet
   hapticsEnabled: true,
+  motionEnabled: true,              // V220: the animations (motion.js)
   selectionMode: false,
   selectedIndices: [],              // absolute indices into sess.items
   bulkLocationDialogOpen: false,
   bulkLocationValue: '',
   updateAvailable: false,
   pendingWorker: null,              // SW that's installed and waiting
+  updateNaming: false,              // V220: the banner is waiting for that name
   updateVersion: '',                // V124 (3A): 'V124' once the waiting worker says; '' = plain words
   updateDismissed: false,           // V124: × hides the banner; the update still goes in (boot.js 2A)
   // v8

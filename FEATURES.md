@@ -8,6 +8,13 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Animations (V220)
+- The first time PATGo is opened each day: the plug plugs in and becomes the logo, about two seconds, over a page that is already there. A tap or a key skips it. Only when it opens on the Jobs list or Today, never on a job. The very first time, it settles into the setup's logo; on a computer, into the menu's.
+- Something loading for more than half a second: the plug and its reading lines (reading the cloud, a slow start) or the small tester (a certificate, Export everything). Only on an empty page; a list already showing keeps its small line.
+- A tick when a job is locked or a certificate is made; the GO arrow when a planned job is given out, an invite is sent, and while work goes to the cloud. In the middle on a phone or tablet, in the corner beside the office's menu. Taps go through it.
+- Never on the testing screen. Settings → Theme & Sound → Animations turns them off; a device set to reduce motion has them off already. The switch is in a backup and a setup file.
+- The update message is a card below the clock, shown once with its version; it no longer turns the clock's strip blue.
+
 ## A new business's client list (V219)
 - A business's shared client and site list starts with the first job anybody does for it, and each new place goes on as its job reaches the cloud. Retests works from the first locked job. A list somebody emptied isn't filled again from old jobs.
 - The office corrects a fail to a pass: PATGo asks about the old fail reason, as it does on the engineer's own phone.

@@ -6,8 +6,7 @@
      170d  two people planned from one first number at one site: asked once.
      170e  restoring a backup made signed out; Quick Pick Items on a small phone; the Office's tutorials.
      170f  the 100 moment is seven taps on What's new, counted apart from the title's.
-     170g  the SQL in step (its answers: harness/rig/v219-scenarios.sql, in a real Postgres).
-     170h  release V219. */
+     170g  the SQL in step (its answers: harness/rig/v219-scenarios.sql, in a real Postgres). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -88,12 +87,5 @@ module.exports = async function run() {
     t.ok(a > 0 && block.length > 3500 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v217-known-faults.sql first', 'it says what it needs');
     t.includes(block, 'after insert or update of doc, org_id, deleted on public.sessions', 'every job is looked at as it arrives'); t.includes(block, 'exception when others then\n    null;', '…and never refused for it'); t.includes(block, 'revoke all on function public._places_from_job() from public, anon, authenticated;', 'closed to the app');
     t.ok(block.indexOf('then return null; end if;') < block.indexOf('org_size'), 'an ordinary save stops before it asks anything');
-  });
-
-  await t.group('170h — release V219', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V219', 'V219']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v219';", 'cache key pat-v219');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>A business&rsquo;s client list starts itself.</strong>', '…this one'); t.includes(w, 'due from day one.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V219', 'V218', 'V217']), 'About: three versions'); t.includes(help, 'client list now starts with its first job, whoever does it', 'V219’s line');
   });
 };

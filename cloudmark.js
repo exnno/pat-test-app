@@ -47,6 +47,7 @@ let _cmAskDue = false;             // "Something needs you" not said yet
 let _cmWasOff = false;             // the signal as last looked at (cloudMarkTick)
 let _cmAway = false;               // something is over PATGo: Control Centre, another window
 let _cmSheet = null;               // the open sheet's own redraw
+let _cmSentHere = false;           // V220: Send now / Sync now tapped on this sheet: the tick when it is all safe
 
 function _cloudMarkUid() { return typeof _syncCurrentUserId === 'function' ? _syncCurrentUserId() : ''; }
 
@@ -114,9 +115,12 @@ function cloudMarkHTML(where) {
   if (typeof _tut !== 'undefined' && _tut) kind = (cloudMarkState() || {}).kind || 'ok';
   const m = CLOUD_MARKS[kind];
   return where === 'menu'
-    ? `<button class="office-link cloud-mark cloud-mark-line is-${kind}" id="cloud-mark" data-action="cloud-mark" data-kind="${kind}" aria-label="Cloud: ${m[1]}">${icon(m[0])}<span>${m[2]}</span></button>`
+    ? `<button class="office-link cloud-mark cloud-mark-line is-${kind}" id="cloud-mark" data-action="cloud-mark" data-kind="${kind}" aria-label="Cloud: ${m[1]}">${_cloudLinePic(kind)}<span>${m[2]}</span></button>`
     : `<button class="icon-btn cloud-mark is-${kind}" id="cloud-mark" data-action="cloud-mark" data-kind="${kind}" aria-label="Cloud: ${m[1]}">${icon(m[0])}</button>`;
 }
+// V220: the GO arrow in place of the cloud while there is something to send (motion.js, optional).
+function _cloudPic(kind, as) { return (typeof moPicHTML === 'function' && as && moPicHTML(as)) || icon(CLOUD_MARKS[kind][0]); }
+function _cloudLinePic(kind) { return _cloudPic(kind, kind === 'send' ? 'send' : ''); }
 // Only the picture changes: the button stays, so a finger or VoiceOver on it isn't lost.
 function _cloudMarkPaint() {
   if (typeof document === 'undefined') return;
@@ -127,7 +131,7 @@ function _cloudMarkPaint() {
   el.classList.add('is-' + _cmark.kind);
   el.setAttribute('data-kind', _cmark.kind);
   el.setAttribute('aria-label', 'Cloud: ' + m[1]);
-  el.innerHTML = icon(m[0]) + (line ? `<span>${m[2]}</span>` : '');
+  el.innerHTML = line ? _cloudLinePic(_cmark.kind) + `<span>${m[2]}</span>` : icon(m[0]);
 }
 
 function cloudMarkSoon() {
@@ -197,6 +201,7 @@ function cloudMarkTick() {
 function cloudNoteMay() {
   if (typeof document === 'undefined' || document.visibilityState === 'hidden' || _cmAway || (typeof windowGone === 'function' && windowGone())) return false;
   if (typeof _tut !== 'undefined' && _tut) return false;
+  if (typeof moOpeningOn === 'function' && moOpeningOn()) return false;   // V220: owed until the opening is over
   if (!document.getElementById('cloud-mark') || state.view === 'entry' || (state.newForm && state.newForm.show)) return false;
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '')) return false;
@@ -209,7 +214,7 @@ function cloudNoteShow(kind, title, words) {
   const el = document.createElement('div');
   el.className = 'cloud-note is-' + kind;
   el.setAttribute('aria-hidden', 'true');   // spoken through the announcer, as every toast is (V120)
-  el.innerHTML = `${icon(CLOUD_MARKS[kind][0])}<b>${escapeHTML(title)}</b><span>${escapeHTML(words)}</span><small>${escapeHTML(last)}</small>`;
+  el.innerHTML = `${_cloudPic(kind, kind === 'send' ? 'send' : '')}<b>${escapeHTML(title)}</b><span>${escapeHTML(words)}</span><small>${escapeHTML(last)}</small>`;
   announce(`${title}. ${words} ${last}.`);
   document.body.appendChild(el);
   void el.offsetWidth;
@@ -223,6 +228,7 @@ function cloudMarkOpen() {
   if (typeof syncActive !== 'function' || !syncActive()) return;
   document.querySelectorAll('body > .cloud-note').forEach(el => el.remove());
   const { sheet, backdrop, cleanup } = _openSheet('The cloud');
+  _cmSentHere = false;
   const shut = () => { _cmSheet = null; cleanup(); };
   sheet.id = 'cloud-sheet';
   let said = '';
@@ -234,7 +240,7 @@ function cloudMarkOpen() {
     sheet.innerHTML = html;
     const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
     on('cloud-sheet-x', shut);
-    on('cloud-sheet-go', () => { syncPush({ manual: true, pull: true }); draw(); });
+    on('cloud-sheet-go', () => { _cmSentHere = true; syncPush({ manual: true, pull: true }); draw(); });
     on('cloud-sheet-page', () => { shut(); state.settingsCategory = 'catCloud'; setView('cloudSync'); });
   };
   document.body.appendChild(backdrop);
@@ -258,7 +264,7 @@ function cloudSheetHTML() {
     <div class="bulk-sheet-handle"></div>
     <div class="bulk-sheet-header"><span class="fail-close-spacer"></span><h3 class="bulk-sheet-title">${escapeHTML(title)}</h3><button class="fail-close-btn" id="cloud-sheet-x" aria-label="Close">&times;</button></div>
     <div class="sheet-scroll cloud-sheet-body is-${s.kind}">
-      ${icon(m[0])}
+      ${_cloudPic(s.kind, busy ? 'send' : (_cmSentHere && s.kind === 'ok' ? 'tick' : ''))}
       ${words ? `<p>${words}</p>` : ''}${asks.map(a => `<p>${escapeHTML(a)}</p>`).join('')}
       ${list}
       ${sy.message && !busy && s.kind !== 'ok' ? `<p class="muted" role="status">${escapeHTML(sy.message)}</p>` : ''}

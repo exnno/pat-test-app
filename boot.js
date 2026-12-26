@@ -29,6 +29,7 @@
 //   4A  no switch — an exception to R30, like Move and Delete.
 const UPDATE_CHECK_MS = 60 * 60 * 1000;   // 1A: at least hourly while in use
 const UPDATE_RESUME_GAP_MS = 60 * 1000;   // a quick look away and back doesn't re-ask
+const UPDATE_NAME_WAIT_MS = 600;           // V220: the banner waits this long for the new version's name
 const UPDATE_IDLE_MS = 3000;              // 2A: untouched this long before it reloads
 let _updateReg = null;                    // the registration, once register() resolves
 let _updateLastCheck = 0;                 // when the server was last asked
@@ -92,6 +93,7 @@ function updateShouldReload() {
 function updateOnControllerChange() {
   if (_updateReloading || !updateShouldReload() || windowGone()) return false;   // V206: one that has stopped never takes PATGo back by itself
   _updateReloading = true;
+  try { sessionStorage.setItem('patgo-restart', '1'); } catch (e) { /* the opening may play */ }   // V220: PATGo restarting itself isn't opening it (motion.js)
   window.location.reload();
   return true;
 }
@@ -204,6 +206,7 @@ function updateSafeMoment() {
   if (cj && (cj.selecting || cj.busy || cj.q)) return false;      // ticking, deleting, searching
   if (typeof _syncRunning !== 'undefined' && _syncRunning) return false;  // a push in flight
   if (_updateSheetOpen() || _updateFieldHeld()) return false;
+  if (typeof moOpeningOn === 'function' && moOpeningOn()) return false;   // V220: it looks again when the opening is over
   if (_updateLastTouch && Date.now() - _updateLastTouch < UPDATE_IDLE_MS) return false;   // 0 = never touched
   return true;
 }
@@ -234,7 +237,8 @@ function updateAskVersion(worker) {
       const v = updateVersionLabel(ev && ev.data && ev.data.version);
       if (!v || state.pendingWorker !== worker) return;
       state.updateVersion = v;
-      if (state.updateAvailable && !state.updateDismissed) updateRepaint();
+      if (state.updateNaming) _updateBannerUp(worker);   // V220
+      else if (state.updateAvailable && !state.updateDismissed) updateRepaint();
     };
     worker.postMessage({ type: 'GET_VERSION' }, [ch.port2]);
     return true;
@@ -255,8 +259,10 @@ function showUpdateBanner(worker) {
   state.pendingWorker = worker;
   state.updateVersion = '';
   state.updateDismissed = false;
-  document.body.classList.add('has-update-banner');
-  updateAskVersion(worker);
+  // V220 (R123 1A): the card is shown once, with its words settled. They changed half way down before.
+  state.updateNaming = updateAskVersion(worker);
+  if (state.updateNaming) setTimeout(() => _updateBannerUp(worker), UPDATE_NAME_WAIT_MS);
+  else document.body.classList.add('has-update-banner');
   // V151 (2A): the person tapped Update now on the Update PATGo line moments
   // ago and this is what they asked for — straight in, unless a sheet or a
   // field has since been opened (then the safe moment below, as ever).
@@ -273,8 +279,16 @@ function showUpdateBanner(worker) {
     applyUpdate();
     return;
   }
-  updateRepaint();
+  if (!state.updateNaming) updateRepaint();
   updateTryLater();
+}
+// The waiting worker has said its version, or has had long enough to.
+function _updateBannerUp(worker) {
+  if (!state.updateNaming || state.pendingWorker !== worker) return false;
+  state.updateNaming = false;
+  if (state.updateDismissed) return false;
+  document.body.classList.add('has-update-banner');
+  return updateRepaint();
 }
 
 function applyUpdate() {
@@ -704,6 +718,7 @@ try {
   loadFormForCursor();
   render();
   startNote();   // V215
+  try { if (typeof moOpening === 'function') moOpening(); } catch (e) { console.error('The opening failed (non-fatal).', e); }   // V220: over a page already drawn
 } catch (e) {
   console.error('Initial render failed; falling back to Sessions list.', e);
   try {

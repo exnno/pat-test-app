@@ -440,7 +440,7 @@ const run = async function () {
     // The preview: no Edit report settings, the cloud job dropped on close, made through the cloud.
     const rep = read('report.js');
     t.includes(rep, "    _reportCloud = null;   // V171: so was the cloud job\n", 'closing the preview drops the cloud job');
-    t.includes(rep, "      if (cloudJob) { _reportCloudMade(cloudJob, session); return; }", 'Download / Share: made in the cloud, not on this device');
+    t.includes(rep, "      if (cloudJob) { Promise.resolve(_reportCloudMade(cloudJob, session)).then(", 'Download / Share: made in the cloud, not on this device');
     t.includes(rep, "  const cloudJob = (_reportCloud && _reportCloud.id === session.id) ? _reportCloud : null;", '…the cloud job the preview was opened for');
   });
 
