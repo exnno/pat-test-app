@@ -2241,9 +2241,10 @@ function passClicked() {
 // ignored), and rejoin. Returns { text, found } — found = a segment was dropped.
 // A reason since renamed, or typed through "Other…", is not recognised; 2B
 // still asks about those notes, offering to clear them instead.
-function stripFailReasons(notes) {
+// V219: `sess` — the job the notes are on, for an office correction; else the open one.
+function stripFailReasons(notes, sess) {
   const reasons = {};
-  (state.failReasons || []).concat(jobFailReasons(activeSession()))   // V177: the business's too
+  (state.failReasons || []).concat(jobFailReasons(sess || activeSession()))   // V177: the business's too
     .forEach(r => { const k = String(r || '').trim().toLowerCase(); if (k) reasons[k] = true; });
   const parts = String(notes || '').split(' — ');
   const kept = parts.filter(p => !reasons[p.trim().toLowerCase()]);

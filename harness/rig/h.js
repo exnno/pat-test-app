@@ -1,0 +1,12 @@
+const L=require('./lib'),cp=require('child_process');const S=n=>`./seedstate/${n}.json`;
+module.exports=(db,G)=>{const sql=q=>(cp.execFileSync('psql',['-h','/tmp','-p','5544','-U','postgres','-d',db,'-Atc',q])+'').trim();
+const say=(...a)=>console.log(...a.map(x=>typeof x==='string'?x:JSON.stringify(x)));const w=(p,n)=>p.waitForTimeout(n);
+const top=()=>{const D=[...document.querySelectorAll('[role=dialog]')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&!e.classList.contains('tut-wrap')});return D[D.length-1]||document.body};
+const tap=async(p,t,o={})=>{const h=await p.evaluateHandle(([t,src,o])=>{const root=(new Function('return ('+src+')()'))();const vis=e=>{const r=e.getBoundingClientRect();return r.width&&r.height};const c=[...root.querySelectorAll('button,a,label,summary,[role=button],[data-action],input[type=checkbox],input[type=radio]')].filter(vis);const n=e=>((e.innerText||'').trim()||e.getAttribute('aria-label')||'').replace(/\s+/g,' ');return (t[0]==='#'||t[0]==='['||t[0]==='.')?root.querySelector(t)||document.querySelector(t):c.find(e=>n(e)===t)||c.find(e=>n(e).startsWith(t))||c.find(e=>n(e).includes(t))||null},[t,top.toString(),o]);const e=h.asElement();if(!e){say('  !! NO CONTROL "'+t+'"',(await see(p)).slice(0,500));return false}try{await e.click({timeout:3000});await w(p,o.w||350);return true}catch(x){say('  !! COULD NOT TAP "'+t+'"',String(x).split('\n').filter(l=>/intercept|Error|not/.test(l)).slice(0,3).join(' / ').slice(0,400));return false}};
+const see=p=>p.evaluate(src=>{const root=(new Function('return ('+src+')()'))();return state.view+(root===document.body?'':' [POP-UP]')+' ¦ '+root.innerText.replace(/\s*\n+\s*/g,' | ')},top.toString());
+const fill=async(p,s,v)=>{try{await p.fill(s,v,{timeout:2500});await p.dispatchEvent(s,'change');await w(p,150)}catch(e){say('  !! COULD NOT FILL '+s)}};
+const errs=(p,n)=>{if(p.errs.length)say('  ERRORS '+n,p.errs.slice(0,5));p.errs.length=0};
+const open=async(n,o={})=>{const p=await L.open(G,{...(n?{state:S(n)}:{}),...o});await w(p,n?2500:300);return p};
+const sync=async p=>{await p.evaluate(()=>syncPush({manual:true,pull:true}));await w(p,1500)};
+const T=async(n,f)=>{if(process.argv[2]&&!process.argv[2].split(',').includes(n))return;say('— '+n);try{await f()}catch(e){say('  !! STOPPED '+n,String(e.stack||e).slice(0,600))}};
+const shot=(p,n,full)=>p.screenshot({path:`shots/j-${n}.png`,fullPage:!!full});return{L,sql,say,w,tap,see,fill,errs,open,sync,T,shot}};

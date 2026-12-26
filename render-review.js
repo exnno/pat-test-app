@@ -307,7 +307,7 @@ function renderOverview() {
       <p class="ov-notes-text">${escapeHTML(sess.notes)}</p>
     </div>` : '') : `
     <div class="overview-jobdetails">
-      ${state.reportSettings.certEnabled ? `
+      ${certNoBoxShown(sess) ? `
         <label class="label" for="session-cert-no">Certificate number</label>
         <input class="input" id="session-cert-no" data-change-action="session-cert-no" data-arg="${escapeHTML(sess.id)}" value="${escapeHTML(sess.certNo || '')}" placeholder="Added when it’s made" autocapitalize="characters" autocomplete="off" spellcheck="false">
       ` : ''}
@@ -2340,6 +2340,14 @@ function closeCloudFixSheet() {
 // An Engineer in a team (7B: no Produce report): an unlocked job with items offers
 // Finish & lock (8A); a locked one says the office makes it. Any job whose
 // certificate someone else made from the cloud says who and when (5A).
+// V219 (R122 2A): the number box on Overview. Not for an Engineer on a firm's job: the office makes its
+// certificate, and a number typed here took the job off "Needs certificate" with none made. One typed
+// before V219 still shows, so it can be taken off (setSessionCertNo takes nothing else from them).
+function certNoBoxShown(sess) {
+  if (!state.reportSettings.certEnabled) return false;
+  if (typeof businessCertHidden !== 'function' || !businessCertHidden(sess)) return true;
+  return !!sess.certNo && !sess.certMade && reportAtMs(sess) === null && combinedAtMs(sess) === null;
+}
 function renderOverviewCertHTML(sess) {
   if (!sess || state.selectionMode) return '';
   const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';

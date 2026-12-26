@@ -1,4 +1,4 @@
-# PATGo — Code Map (V218)
+# PATGo — Code Map (V219)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2934,6 +2934,15 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V219 — what the second full test found (R122). supabase/v219-client-list.sql; no script or storage key
+- **A team's client list** starts and grows in the database: trigger `places_from_job` on sessions. ⚠ It runs on every job sent, so its first two lines must stay first; it swallows its own faults, so a job is never refused. Empty list → `_places_seed` (all jobs), unless History has a `place_gone` for that business (emptied on purpose) → this job's place only. A place known by any name (`_place_at`) is left alone. The app's own `place_add` is as it was.
+- `certNoBoxShown(sess)` (render-review.js) and setSessionCertNo: an Engineer on a firm's job can only take a number off.
+- `cloudFixNotesAsk` (settings-actions.js) asks before cloudFixSave sends. openChoiceSheet's `over` = a z-index, for a question asked from the correction sheet (303).
+- `_assignSameFirst` / `me.sameOk` (assign.js): yes to one clash; a different one asks again.
+- The first-run fill of your own list (`seedClientsSitesFromSessions`) IS rebuildClientsFromSessions, and only runs when neither list was ever saved.
+- ⚠ About's hidden taps: `_aboutTaps(which, open)`. Never named on a screen, in Help or in What's new.
+- harness/rig has look/kit.js (what a page looks like, measured), h.js + tut.js (journeys, every tutorial).
 
 ## V218 — the final tidy (R115). No SQL, script or storage key
 - ⚠ Words on a screen: "testing screen" (never test or entry screen), "this device", "Settings → Group → Page". 169d and 169e fail otherwise; 169e checks every path against data.js, so a renamed page finds its own mentions.

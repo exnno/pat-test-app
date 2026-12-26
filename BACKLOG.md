@@ -10,7 +10,9 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. The full test again (harness/rig), on the tidied version.
+1. V220: the animations, then a short test of them.
+   Then the professional run-through, the tablet, a few testing screen refinements, and the
+   update banner under the clock's strip (Peter, 26 Dec): their own rounds.
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
    ran out of memory from counting as "caught".
 3. The production move (`PATGo_Launch_Checklist.md` in the Claude project).

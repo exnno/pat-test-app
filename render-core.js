@@ -338,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>A site keeps its jobs.</strong> Rename, merge, move or correct a site, and its jobs still belong to it: on Retests, in &ldquo;Also here&rdquo; and on a combined certificate.</li>
+        <li><strong>A business&rsquo;s client list starts itself.</strong> The first job anybody does puts its client and site on the list, so Retests knows what&rsquo;s due from day one.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

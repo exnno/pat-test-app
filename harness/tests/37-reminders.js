@@ -281,26 +281,27 @@ module.exports = async function () {
   t.group('37i — the 100 moment: replay, sparks once (9A); the welcome moved on (V101)', () => {
     t.ok(boot().val('WELCOME_VERSION') !== 'V100', 'the welcome has rolled past V100');
     const app = boot({ localStorage: { 'pat:onboarded': '1' } });
+    const play = () => { for (let i = 0; i < 7; i++) tap(app, 'about-new-tap'); };   // V219: seven taps on "What's new", in place of the button
     app.state().onboardedV33Seen = true;
     app.state().welcomeSeen = false;
     app.fn('render')();
     t.excludes(app.html(), 'One hundred versions of PATGo', 'the newer welcome no longer opens with the 100 moment');
     app.state().welcomeSeen = true;
     app.fn('setView')('settingsAbout');
-    tap(app, 'party-open');
+    play();
     t.includes(app.html(), 'One hundred versions of PATGo', 'the replay shows the 100 moment');
     t.ok(app.state().partySparked, 'its sparks are fired once');
     app.fn('render')();
     t.excludes(app.html(), 'id="party-sparks"', 'a repaint does not bring them back');
     tap(app, 'party-close');
     app.fn('setView')('settingsAbout');
-    t.includes(app.html(), 'data-action="party-open"', 'About has the replay button');
-    tap(app, 'party-open');
+    t.includes(app.html(), 'data-action="about-new-tap"', 'About’s What’s new takes the taps'); t.excludes(app.html(), 'V100 moment', '…and nothing says so');
+    play();
     t.ok(app.state().partyOpen, 'it opens the moment');
     t.includes(app.html(), 'party-sheet', '… as a sheet');
     tap(app, 'party-close');
     t.notOk(app.state().partyOpen, 'Close closes');
-    tap(app, 'party-open');
+    play();
     app.fn('setView')('sessions');
     t.notOk(app.state().partyOpen, 'leaving the screen closes it');
   });

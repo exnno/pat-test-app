@@ -439,29 +439,9 @@ function setSiteNotes(siteId, text) {
   return siteNotesOf(site) !== before;
 }
 
-// First-V19 seed. Each distinct existing session `site` string becomes a client
-// with a single same-named site. Case-insensitive dedupe on the client name.
-// Only writes if it actually creates something. No-op when there are no
-// sessions or no usable site strings.
-function seedClientsSitesFromSessions() {
-  const seen = new Map();   // lowercased name -> client id
-  const now = new Date().toISOString();
-  let added = false;
-  state.sessions.forEach(sess => {
-    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it
-    const raw = String(sess && sess.site || '').trim();
-    if (!raw) return;
-    const key = raw.toLowerCase();
-    if (seen.has(key)) return;
-    const clientId = 'client_' + newId();
-    // v43: add userId (null for now, set when synced) and lastModified timestamp
-    state.clients.push({ id: clientId, name: raw, userId: null, lastModified: now });
-    state.sites.push({ id: 'site_' + newId(), clientId, name: raw, userId: null, lastModified: now });
-    seen.set(key, clientId);
-    added = true;
-  });
-  if (added) save();
-}
+// First-V19 seed: a device with jobs and no list yet. V219: the jobs are split into client and site
+// as Rebuild does it (each whole line used to become a client, "Acme — Unit 4" and all).
+function seedClientsSitesFromSessions() { rebuildClientsFromSessions(); }
 
 // Lookups + derived lists.
 function clientById(id) { return state.clients.find(c => c.id === id) || null; }

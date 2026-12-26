@@ -449,6 +449,7 @@ function openChoiceSheet(opts) {
   const lines = Array.isArray(opts.lines) ? opts.lines.filter(l => typeof l === 'string' && l) : [];
   const cls = (st) => st === 'danger' ? 'btn-danger' : (st === 'primary' ? 'btn-primary' : 'btn-secondary');
   const { sheet, backdrop, cleanup } = _openSheet(title);
+  if (opts.over) { backdrop.style.zIndex = String(opts.over); sheet.style.zIndex = String(opts.over + 1); }   // V219: asked from a pop-up that is itself above the rest
   sheet.innerHTML = `
     <div class="bulk-sheet-handle"></div>
     <div class="bulk-sheet-header">

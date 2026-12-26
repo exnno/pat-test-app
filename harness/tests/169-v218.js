@@ -74,9 +74,7 @@ module.exports = async function run() {
     t.eq(J(['dim-test.html', 'supabase/v190-retests-plain.sql'].filter((f) => read('sw.js').includes(f))), '[]', 'nor kept offline');
   });
 
-  await t.group('169g — release V218', () => {
-    t.eq(freshApp().run('APP_VERSION'), 'V218', 'APP_VERSION'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v218';", 'cache key pat-v218');
-    const help = read('render-help.js');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V218', 'V217', 'V216']), 'About: three versions'); t.includes(help, 'Every page, help topic and tutorial read through and brought up to date.', 'V218’s line');
+  await t.group('169g — V218’s line in About (the release checks: 170h)', () => {
+    t.includes(read('render-help.js'), 'Every page, help topic and tutorial read through and brought up to date.', 'V218’s line');
   });
 };

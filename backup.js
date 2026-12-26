@@ -153,7 +153,7 @@ function backupOwnerField() {
 //   its account = this phone's (signed in, or the owner) → as ever;
 //   a phone with no account → as ever, and the phone becomes the backup's;
 //   a DIFFERENT account → refused, in words;
-//   no account recorded (before V145) on a phone with one → asked first, naming
+//   no account recorded (made signed out, or before V145) on a phone with one → asked first, naming
 //   the account and the job count, so a wrong-account restore is deliberate.
 // Never a quiet stop: every route that protected data still does (Peter's condition).
 function backupRestoreVerdict(data) {
@@ -323,7 +323,7 @@ function restoreBackupFromFile(file) {
     if (!v.ask) { replace(); return; }
     openConfirmSheet({
       title: `Restore into ${v.email}?`,
-      message: `This backup was made before backups recorded their account. Restoring puts its ${jobs} job${jobs === 1 ? '' : 's'} ` +
+      message: `This backup was made without an account. Restoring puts its ${jobs} job${jobs === 1 ? '' : 's'} ` +
         `into ${v.email}’s account.`,
       confirmLabel: 'Restore into this account',
       danger: false,

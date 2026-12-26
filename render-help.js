@@ -58,22 +58,20 @@ function renderSettingsAbout() {
         <p>A fast, offline-first portable appliance testing app for working PAT engineers. Built around speed of data entry — pass/fail decisions in two taps, no fighting the interface.</p>
         <p>${aboutWhereDataLives()} PATGo is updated regularly. If something breaks, or you've an idea for what's next, get in touch from Settings → Help → Contact.</p>
         ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
-        <!-- V100 (9A): replay the 100 moment from the V100 welcome. -->
-        <button class="backup-action-btn" id="about-party-btn" data-action="party-open" style="margin-top:4px">${icon('sparkles')} Play the V100 moment again</button>
       </div>
 
-      <!-- v8: rolling 3-version changelog. V218: rolled forward — V218 on top, V215 dropped. -->
+      <!-- v8: rolling 3-version changelog. V219: rolled forward — V219 on top, V216 dropped. -->
       <div class="info-card">
-        <h3>What's new</h3>
+        <h3 class="about-title-tap" data-action="about-new-tap">What's new</h3>
+
+        <p><strong>V219</strong> &middot; December 2026</p>
+        <p class="muted">A business&rsquo;s client list now starts with its first job, whoever does it, so Retests works from day one. When the office corrects a fail to a pass, PATGo asks about the old fail reason. Planning two people at one site from the same first asset number is asked about. Engineers no longer see the certificate number box on a firm&rsquo;s job. A client list you&rsquo;ve emptied stays empty.</p>
 
         <p><strong>V218</strong> &middot; December 2026</p>
         <p class="muted">Every page, help topic and tutorial read through and brought up to date. The Glossary now explains the words used when you work as a business, and what a backup does and doesn&rsquo;t hold. The Sync page says plainly what comes off a device and what stays in the cloud. The testing screen has the same name everywhere.</p>
 
         <p><strong>V217</strong> &middot; December 2026</p>
         <p class="muted">Two names tidied into one site now count as one site for &ldquo;Also here&rdquo; and combined certificates. Correct the site on a job and the job moves to that site, on Retests too. A site moved to another client keeps the jobs it had. Two certificates made at the same moment for an earlier year&rsquo;s jobs can&rsquo;t share a number. A job moved off this device says if it needs a certificate, and a Team leader isn&rsquo;t told one is needed when the business doesn&rsquo;t make them.</p>
-
-        <p><strong>V216</strong> &middot; December 2026</p>
-        <p class="muted">A pop-up at the bottom of the screen swipes down to close, from anywhere on it. A long list scrolls first, then the pop-up moves once the list is at its top. If you&rsquo;ve typed or changed something, PATGo asks before losing it, when you swipe and when you tap outside. One that needs an answer springs back. The page behind no longer moves under your finger.</p>
 
       </div>
 
@@ -1217,13 +1215,18 @@ function partyAfterRender() {
 // declares no top-level binding but GLOSSARY_GROUPS. The tap count and the timer
 // live in state (eggTaps; egg.timer), memory only.
 
-function aboutTitleTapped() {
+function aboutTitleTapped() { _aboutTaps('title', eggOpen); }
+// V219 (R122 4A): the 100 moment (V100 9A) lost its button; seven taps on "What's new" play it. ⚠ Hidden on
+// purpose, like the self-test and tested.js’s page (V208): never in Help, About or What's new.
+function aboutNewTapped() { _aboutTaps('new', partyOpen); }
+function _aboutTaps(which, open) {
   const now = Date.now();
   const tp = state.eggTaps || (state.eggTaps = { n: 0, at: 0 });
-  if (now - tp.at > EGG_TAP_GAP_MS) tp.n = 0;
+  if (now - tp.at > EGG_TAP_GAP_MS || (tp.on || 'title') !== which) tp.n = 0;
+  tp.on = which;
   tp.n++;
   tp.at = now;
-  if (tp.n >= EGG_TAPS) { tp.n = 0; eggOpen(); return; }
+  if (tp.n >= EGG_TAPS) { tp.n = 0; open(); return; }
   const left = EGG_TAPS - tp.n;
   if (left <= 3 && typeof showToast === 'function') showToast(`${left} more\u2026`);
 }

@@ -896,12 +896,12 @@ function loadV11Settings() {
 
   // v19: Clients & Sites. Validate defensively (any garbage collapses to []),
   // then seed from existing sessions if BOTH lists are empty — i.e. the first
-  // V19 load on an install that has sessions but no client/site data yet. The
-  // seed is idempotent: once anything exists in either list it never re-runs,
-  // so a user who deletes all their clients on purpose isn't re-seeded.
+  // V19 load on an install that has sessions but no client/site data yet.
+  // V219: only when no list was ever saved here. An empty one that WAS saved is
+  // somebody's own doing (their last client deleted) and stays empty.
   state.clients = loadClients();
   state.sites = loadSites();
-  if (state.clients.length === 0 && state.sites.length === 0) {
+  if (state.clients.length === 0 && state.sites.length === 0 && localStorage.getItem(CLIENTS_KEY) === null && localStorage.getItem(SITES_KEY) === null) {
     seedClientsSitesFromSessions();   // writes via save() only if it adds anything
   }
 

@@ -933,6 +933,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
    .icon-btn-sm but with a label, and danger variant for delete. */
 .preset-actions-row {
   display: flex;
+  flex-wrap: wrap;   /* V219: with Larger text on a small phone they go on two lines, not off the side */
   gap: 8px;
   margin-top: 10px;
 }

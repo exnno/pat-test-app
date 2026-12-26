@@ -1353,7 +1353,7 @@ function tutNextTutorial() {
 function tutorialMay(d) {
   if (!d) return false;
   try {
-    if (typeof officeOnly === 'function' && officeOnly() && (d.free || d.id === 'jobs')) return false;
+    if (typeof officeOnly === 'function' && officeOnly() && (d.free || d.id === 'jobs' || d.id === 'engineer')) return false;   // V219: no tester, no Engineer & Tester
     if (d.biz) return tutBizMay(d);   // V210
     if (!d.page) return true;
     if (typeof officePageHidden === 'function' && officePageHidden(d.page)) return false;
@@ -1370,7 +1370,7 @@ function tutorialForPage(view) {
 function tutShowMeHowHTML(view) {
   if (_tut || state.tourOpen) return '';
   const d = tutorialForPage(view);
-  if (!d || (d.biz && !tutorialMay(d))) return '';
+  if (!d || ((d.biz || d.id === 'engineer') && !tutorialMay(d))) return '';
   return `<div class="tut-howto-row"><button class="link-btn tut-howto" id="tut-howto" data-action="tut-show-me-how" data-arg="${escapeHTML(d.id)}">${icon('compass')} Show me how ${icon('chevron-right', 'ic-trail')}</button></div>`;
 }
 // The tap. Only from the page the tutorial covers (a stale tap elsewhere does

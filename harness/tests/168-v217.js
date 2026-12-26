@@ -103,16 +103,13 @@ module.exports = async function run() {
 
   await t.group('168g — V217: the SQL', () => {
     const sql = read('supabase/v217-known-faults.sql'), a = sql.indexOf('-- ================================================================ V217\n'), z = '-- ================================================================ end V217\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
-    t.ok(a > 0 && block.length > 30000 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v208-lifetime.sql first', 'it says what it needs');
+    t.ok(a > 0 && block.length > 30000 && read('supabase/schema.sql').includes('\n' + block + '\n'), 'a new project gets the SQL byte for byte (V219’s is the last section: 170g)'); t.includes(sql, 'Run supabase/v208-lifetime.sql first', 'it says what it needs');
     t.includes(block, 'alter table public.cert_given enable row level security;', 'its table is closed'); t.includes(block, 'revoke all on public.cert_given from public, anon, authenticated;', '…to everybody');
     const f = (n) => block.split(`function public.${n}(`)[1].split('$$;')[0]; t.ok(f('_cert_next').indexOf('insert into public.cert_given') > 0 && f('_cert_next').indexOf('insert into public.cert_given') < f('_cert_next').indexOf('return got;'), 'a number that leaves the counter alone is noted before it is given');
     for (const n of ['retest_due', '_retest_links', 'today_counts', '_place_at']) t.includes(f(n), 'any(p.under)', n + ' knows a client the site was under'); t.excludes(f('_job_link'), 'under', 'a corrected site is found as a new job’s is');
   });
 
-  await t.group('168h — release V217', () => {
-    t.eq(freshApp().run('WELCOME_VERSION'), 'V217', 'What’s new rolled');   // the version and the cache key: 169g
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>A site keeps its jobs.</strong>', '…this one'); t.includes(w, 'and on a combined certificate.</li>', '…to its end');
-    t.includes(help, 'Two names tidied into one site now count as one site', 'V217’s line'); t.includes(help, 'A long list scrolls first, then the pop-up moves once the list is at its top.', 'V216’s as it was');
+  await t.group('168h — V217’s line in About (the release checks: 170h)', () => {
+    t.includes(read('render-help.js'), 'Two names tidied into one site now count as one site', 'V217’s line');
   });
 };

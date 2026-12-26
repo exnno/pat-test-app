@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V218';",   // V218: re-aimed.
+    from: "const APP_VERSION = 'V219';",   // V219: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,7 +640,7 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V216</strong> &middot; December 2026</p>',   // V218: re-aimed.
+    from: '        <p><strong>V217</strong> &middot; December 2026</p>',   // V219: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
     why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 150h)',
   },
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>A site keeps its jobs.</strong>",   // V217: re-aimed.
+    from: "<li><strong>A business&rsquo;s client list starts itself.</strong>",   // V219: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (168h)",
+    why:  "11A: the welcome says plainly what changed on screen (170h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V217';",   // V217: re-aimed.
+    from: "const WELCOME_VERSION = 'V219';",   // V219: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (168h)",
+    why:  "What's new is rolled on a feature release (170h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "and on a combined certificate.</li>",   // V217: re-aimed.
+    from: "due from day one.</li>",   // V219: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (168h)",
+    why:  "one line (170h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Every page, help topic and tutorial read through and brought up to date.",   // V218: re-aimed.
+    from: "client list now starts with its first job, whoever does it",   // V219: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (169g)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (170h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "A long list scrolls first, then the pop-up moves once the list is at its top.",   // V218: re-aimed.
+    from: "Two names tidied into one site now count as one site",   // V219: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (168h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (170h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Two names tidied into one site now count as one site",   // V218: re-aimed.
+    from: "Every page, help topic and tutorial read through and brought up to date.",   // V219: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (168h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (170h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v218';",   // V218: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v219';",   // V219: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (169g)",
+    why:  "a release needs its cache bump or phones never get it (170h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -17824,8 +17824,8 @@ const MUTATIONS = [
   {
     name: "M2529 (V176) the first-run seed copies them too",
     file: "clients.js",
-    from: "    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it\n    const raw",
-    to:   "    const raw",
+    from: "    if (typeof placesOrgForJob === 'function' && placesOrgForJob(sess)) return;   // V176: that business's list has it\n    const snap",
+    to:   "    const snap",
     why:  "V176 \u2014 R87 (120i)",
   },
   {
@@ -18210,7 +18210,7 @@ const MUTATIONS = [
   {
     name: "M2584 (V177) the business's reason left in a PASS's notes",
     file: "session.js",
-    from: "(state.failReasons || []).concat(jobFailReasons(activeSession()))",
+    from: "(state.failReasons || []).concat(jobFailReasons(sess || activeSession()))",   // V219: re-aimed.
     to:   "(state.failReasons || [])",
     why:  "V177 — R88 (121b)",
   },
@@ -29994,7 +29994,7 @@ const MUTATIONS = [
   {
     name: "M4276 (V209) the office is offered the practice job",
     file: "tour.js",
-    from: "officeOnly() && (d.free || d.id === 'jobs')",
+    from: "officeOnly() && (d.free || d.id === 'jobs' || d.id === 'engineer')",   // V219: re-aimed.
     to:   "officeOnly() && false",
     why:  "R114 (156e)",
   },
@@ -30285,7 +30285,7 @@ const MUTATIONS = [
   {
     name: "M4320 (V210) an Engineer is offered the Owner's from the page",
     file: "tour.js",
-    from: "  if (!d || (d.biz && !tutorialMay(d))) return '';",
+    from: "  if (!d || ((d.biz || d.id === 'engineer') && !tutorialMay(d))) return '';",   // V219: re-aimed.
     to:   "  if (!d) return '';",
     why:  "V210 (158e)",
   },
@@ -31879,6 +31879,189 @@ const MUTATIONS = [
     from: "function titleCase(s) {",
     to:   "function leftOver() { return 1; }\nfunction titleCase(s) {",
     why:  "V218 (169f)",
+  },
+  // ---- V219 (R122): what the second full test found. Group 170 + M4553–M4578. ----
+  {
+    name: "M4553 (V219) an Engineer types a certificate number",
+    file: "render-review.js",
+    from: "!businessCertHidden(sess)) return true;",
+    to:   "true) return true;",
+    why:  "V219 (170a)",
+  },
+  {
+    name: "M4554 (V219) …and it is taken by the save",
+    file: "settings-actions.js",
+    from: "if (v && v !== s.certNo && typeof businessCertHidden === 'function' && businessCertHidden(s))",
+    to:   "if (false)",
+    why:  "V219 (170a)",
+  },
+  {
+    name: "M4555 (V219) a number typed before can't come off",
+    file: "render-review.js",
+    from: "return !!sess.certNo && !sess.certMade && reportAtMs(sess) === null",
+    to:   "return false && reportAtMs(sess) === null",
+    why:  "V219 (170a)",
+  },
+  {
+    name: "M4556 (V219) the office's number is the Engineer's to change",
+    file: "render-review.js",
+    from: "!sess.certMade && reportAtMs(sess) === null && combinedAtMs",
+    to:   "!sess.certMade && combinedAtMs",
+    why:  "V219 (170a)",
+  },
+  {
+    name: "M4557 (V219) an emptied client list comes back",
+    file: "storage.js",
+    from: " && localStorage.getItem(CLIENTS_KEY) === null && localStorage.getItem(SITES_KEY) === null",
+    to:   "",
+    why:  "V219 (170b)",
+  },
+  {
+    name: "M4558 (V219) only the clients are looked at",
+    file: "storage.js",
+    from: " && localStorage.getItem(SITES_KEY) === null",
+    to:   "",
+    why:  "V219 (170b)",
+  },
+  {
+    name: "M4559 (V219) a corrected fail's reason prints beside the pass",
+    file: "settings-actions.js",
+    from: "if (cloudFixNotesAsk(fix, values, reason)) return Promise.resolve(false);",
+    to:   "",
+    why:  "V219 (170c)",
+  },
+  {
+    name: "M4560 (V219) the question opens behind the correction",
+    file: "settings-actions.js",
+    from: "title: 'Change to PASS?', over: 304,",
+    to:   "title: 'Change to PASS?',",
+    why:  "V219 (170c)",
+  },
+  {
+    name: "M4561 (V219) asked although the notes were changed too",
+    file: "settings-actions.js",
+    from: " || String(values.notes || '').trim() !== notes) return false;",
+    to:   ") return false;",
+    why:  "V219 (170c)",
+  },
+  {
+    name: "M4562 (V219) Clear keeps the notes",
+    file: "settings-actions.js",
+    from: "go(strip.found ? strip.text : '')",
+    to:   "go(notes)",
+    why:  "V219 (170c)",
+  },
+  {
+    name: "M4563 (V219) the office's question misses a reason in the notes",
+    file: "session.js",
+    from: "return { text: kept.map(p => p.trim()).filter(Boolean).join(' — '), found: kept.length !== parts.length };",
+    to:   "return { text: kept.map(p => p.trim()).filter(Boolean).join(' — '), found: false };",
+    why:  "V219 (170c)",
+  },
+  {
+    name: "M4564 (V219) two people start from one number, unasked",
+    file: "assign.js",
+    from: "  const twice = _assignSameFirst(v, base, jobs);",
+    to:   "  const twice = null;",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4565 (V219) Use it anyway asks for ever",
+    file: "assign.js",
+    from: "me.sameOk = twice.key; ",
+    to:   "",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4566 (V219) capitals hide the same number",
+    file: "assign.js",
+    from: "who = all.concat(there).filter(q => same(q.f, j.f))",
+    to:   "who = all.concat(there).filter(q => q.f === j.f)",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4567 (V219) one planned there already isn't counted",
+    file: "assign.js",
+    from: "who = all.concat(there)",
+    to:   "who = all",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4568 (V219) a started job is counted",
+    file: "assign.js",
+    from: "r.id !== v.id && !r.st && r.f",
+    to:   "r.id !== v.id && r.f",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4569 (V219) the one being changed clashes with itself",
+    file: "assign.js",
+    from: "r.id !== v.id && !r.st && r.f",
+    to:   "!r.st && r.f",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4570 (V219) another site's number is counted",
+    file: "assign.js",
+    from: " && same(r.s, at.s)",
+    to:   "",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4571 (V219) changing a planned job isn't asked",
+    file: "assign.js",
+    from: "  const twice = _assignSameFirst(v, d, [{ u: d.u, f: d.f }]);",
+    to:   "  const twice = null;",
+    why:  "V219 (170d)",
+  },
+  {
+    name: "M4572 (V219) a free user's backup is called an old one",
+    file: "backup.js",
+    from: "This backup was made without an account.",
+    to:   "This backup was made before backups recorded their account.",
+    why:  "V219 (170e)",
+  },
+  {
+    name: "M4573 (V219) Quick Pick Items' buttons run off a small phone",
+    file: "styles.css",
+    from: "  flex-wrap: wrap;   /* V219: with Larger",
+    to:   "  /* V219: with Larger",
+    why:  "V219 (170e)",
+  },
+  {
+    name: "M4574 (V219) the Office is offered Engineer & Tester",
+    file: "tour.js",
+    from: " || d.id === 'engineer')) return false;",
+    to:   ")) return false;",
+    why:  "V219 (170e)",
+  },
+  {
+    name: "M4575 (V219) …or from the page",
+    file: "tour.js",
+    from: "((d.biz || d.id === 'engineer') && !tutorialMay(d))",
+    to:   "(d.biz && !tutorialMay(d))",
+    why:  "V219 (170e)",
+  },
+  {
+    name: "M4576 (V219) the two hidden counts run together",
+    file: "render-help.js",
+    from: " || (tp.on || 'title') !== which) tp.n = 0;",
+    to:   ") tp.n = 0;",
+    why:  "V219 (170f)",
+  },
+  {
+    name: "M4577 (V219) What's new plays the self-test",
+    file: "render-help.js",
+    from: "_aboutTaps('new', partyOpen)",
+    to:   "_aboutTaps('new', eggOpen)",
+    why:  "V219 (170f)",
+  },
+  {
+    name: "M4578 (V219) schema.sql's V219 drifts from its file",
+    file: "supabase/schema.sql",
+    from: "-- ⚠ Runs on every job a device sends: nearly all of them stop here.",
+    to:   "-- Runs on every job.",
+    why:  "V219 (170g)",
   },
 ];
 

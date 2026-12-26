@@ -966,7 +966,7 @@ registerActions({
   'remind-unlocked-dismiss': () => { quietReminder('unl'); render(); },
   // V100 (9A, 10A): the 100 moment again, and "PATGo tests itself".
   'about-title-tap': () => aboutTitleTapped(),
-  'party-open': () => partyOpen(),
+  'about-new-tap': () => aboutNewTapped(),   // V219
   'party-close': () => { state.partyOpen = false; render(); },
   'egg-close': () => eggClose(),
   'egg-again': () => eggOpen(),

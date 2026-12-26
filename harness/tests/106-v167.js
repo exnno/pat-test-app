@@ -322,7 +322,7 @@ module.exports = async function () {
     lookTap(app, 'fix', 'k1');
     fillFrom(app);
     fill(app, { result: 'pass' });
-    await save(app, 'Tapped Fail by mistake');
+    await save(app, 'Tapped Fail by mistake'); app.doc.getElementById('choice-sheet-1').dispatchEvent({ type: 'click' }); await tick(6);   // V219: asked about the notes; kept (170c)
     t.eq(app.state().cloudLook.doc.items[0].result, 'pass', 'a result corrected, with its reason');
     t.includes(body(app).innerHTML, 'Result: Fail → Pass', '…in the trail');
     // The pure rules.

@@ -627,6 +627,8 @@ function assignSave() {
   const d = { u: el('as-who').value, c: clean('as-client'), s: clean('as-site'), d: el('as-date').value, p: el('as-preset') ? el('as-preset').value : v.p, f: clean('as-first'), n: String(el('as-note').value || '').trim() };
   if (!d.c || !d.s) return Promise.resolve(_assignSay(!d.c && !d.s ? 'Enter a client and a site.' : (d.c ? 'Enter a site.' : 'Enter a client.')));
   if (_assignNumberBad(d.f)) return Promise.resolve(_assignSay('That asset number is too long.'));
+  const twice = _assignSameFirst(v, d, [{ u: d.u, f: d.f }]);
+  if (twice && me.sameOk !== twice.key) return _assignSameAsk(me, twice);
   return _assignCall(me, 'assign_save', { o: v.o, entry: v.id, seen: v.v, d }, (data) => {
     const row = _assignRow(data), x = _assignOf(v.o);
     if (!row) return;
@@ -663,6 +665,30 @@ function _assignIdFor(me, key) {
   if (!me.ids[key]) { me.ids[key] = me.rowUsed ? _placesNewId() : me.row.id; me.rowUsed = true; }
   return me.ids[key];
 }
+// V219 (R122 3A): two people starting from one number at one site. Their numbers would clash, and a repeated
+// number blocks the combined certificate. Asked once, never refused. Counted: the ones on this sheet and any
+// planned there and not started, whichever day. `key` remembers what was said yes to: another number asks again.
+function _assignSameFirst(v, at, jobs) {
+  const same = (a, b) => String(a || '').replace(/\s+/g, ' ').trim().toLowerCase() === String(b || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const x = _assignOf(v.o), own = new Set(jobs.map(j => j.u)), all = jobs.filter(j => j.f);
+  if (!all.length) return null;
+  const there = x.rows.filter(r => r.id !== v.id && !r.st && r.f && !own.has(r.u) && same(r.c, at.c) && same(r.s, at.s)).map(r => ({ u: r.u, f: r.f, was: true }));
+  for (const j of all) {
+    const who = all.concat(there).filter(q => same(q.f, j.f));
+    if (who.length > 1) return { f: j.f, who: who.map(q => !q.u ? 'a job still to assign' : (q.u === _bizUid() ? 'you' : _assignName(x, q.u))), key: JSON.stringify([j.f.toLowerCase(), who.map(q => q.u)]) };
+  }
+  return null;
+}
+function _assignSameAsk(me, twice) {
+  const n = twice.who, list = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
+  openConfirmSheet({
+    title: 'The same first number?',
+    message: `${list.charAt(0).toUpperCase() + list.slice(1)} would start from ${twice.f} at this site, so their asset numbers will clash. A combined certificate can’t be made while a number is there twice.`,
+    confirmLabel: 'Use it anyway', cancelLabel: 'Go back', danger: false,
+    onConfirm: () => { if (_assignSheet !== me) return; me.sameOk = twice.key; assignSave(); },
+  });
+  return Promise.resolve(false);
+}
 function _assignSaveNew(me, v) {
   const el = (k) => document.getElementById(k), clean = (k) => String((el(k) && el(k).value) || '').replace(/\s+/g, ' ').trim();
   const base = { c: clean('as-client'), s: clean('as-site'), d: el('as-date').value, p: (el('as-preset') || { value: v.p }).value, n: String(el('as-note').value || '').trim() };
@@ -672,6 +698,8 @@ function _assignSaveNew(me, v) {
   const jobs = keys.map(u => ({ u, f: clean(u ? 'as-first-' + u : 'as-first') }));
   if (jobs.some(j => _assignNumberBad(j.f))) return Promise.resolve(_assignSay('That asset number is too long.'));
   const todo = jobs.filter(j => !me.done[j.u]);
+  const twice = _assignSameFirst(v, base, jobs);
+  if (twice && me.sameOk !== twice.key) return _assignSameAsk(me, twice);
   if (!todo.length) { me.close(); assignPaint(); return Promise.resolve(true); }
   const offline = _bizOffline();
   if (offline) return Promise.resolve(_assignSay('You need a signal for this. Nothing has been saved.'));

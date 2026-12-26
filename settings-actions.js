@@ -606,6 +606,11 @@ function setSessionCertNo(sessionId, value) {
   const s = state.sessions.find(x => x.id === sessionId);
   if (!s) return;
   const v = String(value || '').trim();
+  if (v && v !== s.certNo && typeof businessCertHidden === 'function' && businessCertHidden(s)) {   // V219: the office's to give
+    showToast('The office gives this job its certificate number.');
+    render();
+    return;
+  }
   const commit = () => { s.certNo = v; save(); render(); };
   if (v) {
     const dupe = state.sessions.some(x => x.id !== sessionId && x.certNo === v);
@@ -2705,6 +2710,28 @@ function _cloudFixFollow(look, doc) {
 
 // Save: checked here first (the sheet says what's wrong), then the cloud.
 // Resolves when the answer has landed (the harness waits on it).
+// V219 (R122 1A): a fail corrected to a pass, its notes left as they were — asked, as the engineer is on
+// their own phone (V95, session.js failToPassAsk). They print beside the result. True: it has asked;
+// the answer goes in the notes box and saves again. Notes changed in the same correction aren't asked about.
+function cloudFixNotesAsk(fix, values, reason) {
+  const notes = String(fix.from.notes || '').trim();
+  if (!fix.item || fix.notesAsked || fix.from.result !== 'fail' || values.result !== 'pass' || !notes || String(values.notes || '').trim() !== notes) return false;
+  const strip = stripFailReasons(notes, Object.assign({}, fix.look.doc, { businessId: cloudLookFixOrg(fix.look) }));
+  const go = (text) => {
+    if (state.cloudFix !== fix) return;
+    fix.notesAsked = true;
+    const box = document.getElementById('cfx-notes');
+    if (box) box.value = text;
+    cloudFixSave(Object.assign({}, values, { notes: text }), reason).then((ok) => { if (!ok) fix.notesAsked = false; });
+  };
+  openChoiceSheet({
+    title: 'Change to PASS?', over: 304,
+    message: `This item’s notes say “${notes}”. The certificate will print them beside a PASS.`,
+    choices: [{ label: strip.found ? (strip.text ? 'Remove the fail reason' : 'Remove the fail reason (clears the notes)') : 'Clear the notes', style: 'primary', onPick: () => go(strip.found ? strip.text : '') },
+      { label: 'Keep the notes as they are', style: 'secondary', onPick: () => go(notes) }],
+  });
+  return true;
+}
 function cloudFixSave(values, reason) {
   const fix = state.cloudFix;
   if (!fix || fix.busy) return Promise.resolve(false);
@@ -2722,6 +2749,7 @@ function cloudFixSave(values, reason) {
     return Promise.resolve(false);
   }
   if (typeof syncCorrectJob !== 'function') return Promise.resolve(false);
+  if (cloudFixNotesAsk(fix, values, reason)) return Promise.resolve(false);   // V219
   fix.busy = true; fix.error = '';
   _cloudFixPaint(fix);
   return syncCorrectJob(look.user, look.id, cloudLookFixOrg(look), changes, reason).then((res) => {

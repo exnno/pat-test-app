@@ -96,7 +96,6 @@ module.exports = async function run() {
 
   await t.group('166f — V216: no bar on one that can’t be pulled; About', () => {
     const css = read('styles.css'); t.includes(css, '#app .modal-backdrop:not([data-action]) + .bulk-sheet .bulk-sheet-handle, #app .modal-backdrop:not([data-action]) + .fail-sheet .fail-sheet-handle { visibility: hidden; }', 'no bar on one that can’t be pulled'); t.includes(css, '.modal-backdrop { touch-action: none; }', 'the page stays still behind the dimming');
-    t.includes(read('render-help.js'), 'A long list scrolls first, then the pop-up moves once the list is at its top.', 'V216’s line in About');   // the version, the cache key and What's new: 168h
   });
   Date.now = realNow;
 };
