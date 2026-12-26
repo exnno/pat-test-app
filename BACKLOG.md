@@ -53,6 +53,8 @@ here rather than restating it. Delete an item when it ships.
 ### Next after V216
 V216 = Bottom pop-ups swipe down (R120: 1A 2A 3A). No SQL, no new script. Harness 166, M4487–M4502. **Next: V217, five known faults + the database's warnings; V218, the final tidy.**
 
+V216.2 = Behind a pop-up in the middle, the dimming fades at the top and the bottom (Peter, 26 Dec). Harness 167, M4503–M4505. V216.1 (the clock dimming with the page) was never uploaded.
+
 ### V216 residuals (known, accepted)
 - Only a real iPhone shows how it feels. The distances are constants at the end of events.js.
 - × closes at once, typed or not, as before.

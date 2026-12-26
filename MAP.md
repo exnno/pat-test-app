@@ -2940,6 +2940,8 @@ events.js, at its end: `initSheetSwipe()` (boot.js), one set of touch listeners 
 
 ## V215.1 — the dimming fades in from the clock's strip (hotfix). No SQL, script or storage key
 styles.css @@ V215.1; tour.js `tutFadeHTML`, `_tutDimSet`, `_tutPatch`. Only under `body.top-solid`; every other device has the flat dimming.
+- V216.2: behind a pop-up in the middle of the page it fades at the bottom too, over the last 120 px (`--dim-foot`): the cloud's card (`:has(+ #cloud-sheet)`) and the office's (`office-wide-on`, 700 px). ⚠ A new middle pop-up goes in that list.
+- ⚠ Dimming the clock's part in step with the page was tried (seven test pages filmed on Peter's phone, 26 Dec) and dropped: iOS fades it in its own time. Don't start it again without reading the handoff.
 - ⚠ A new layer that dims the whole page (anything painted `var(--backdrop)`) goes in @@ V215.1's list (165a fails without) and starts at `top: 12px`: over the strip, iOS may stop finding it.
 - ⚠ `--dim-a`, `--tut-rgb`, `--tut-a` repeat `--backdrop` and `--tut-dim` in all three theme blocks: change both (165b). The tutorials' 120 px is in TUT_FADE_H and `.tut-patch`: change both (165c).
 

@@ -18,7 +18,7 @@ Every capability and release entry, one `##` section each.
 - An opening that takes more than half a second says "Opening PATGo…". On the test site, Settings → About says how long this opening took and the slowest of the last 20.
 
 ## A clear top on an iPhone and iPad (V214)
-- iOS 26 blurs the top of an app on the Home Screen. A PATGo icon added from V214 on stays sharp up to the clock, on every page. The strip behind the clock is the page's own colour, light or dark, and stays so when a pop-up opens: the dimming behind the pop-up fades in below it (V215.1).
+- iOS 26 blurs the top of an app on the Home Screen. A PATGo icon added from V214 on stays sharp up to the clock, on every page. The strip behind the clock is the page's own colour, light or dark, and stays so when a pop-up opens: the dimming behind the pop-up fades in below it (V215.1), and fades out again at the bottom when the pop-up is in the middle (V216.2).
 - An icon added before V214 is as it was, blur and all: iOS keeps what it was told when the icon was added. Android and computers are unchanged.
 
 ## The testing screen holds still on a phone (V213)
