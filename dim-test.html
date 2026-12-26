@@ -9,15 +9,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dim test">
 <meta name="theme-color" content="#f3f4f6">
-<title>Dim test 4</title>
+<title>Dim test 5</title>
 <style>
   :root { --bg: #f3f4f6; --card: #fff; --text: #111827; --muted: #4b5563; --line: #d1d5db; }
   @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #cbd5e1; --line: #475569; } }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
   .strip { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 30; }
-  /* What the strip was, fading off the front of it: iOS reads the strip's own colour, the eye sees this. */
-  .strip i { position: absolute; inset: 0; pointer-events: none; }
+  @keyframes in { 0%, 18.03% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes out { 0%, 18.03% { opacity: 1; } 100% { opacity: 0; } }
+  /* 1 and 2: a strip that has its colour but doesn't paint it (nothing inside its padding to paint), so the page
+     and its dimming are all there is to see. Over everything: iOS finds it by touch. */
+  .strip.bare { height: 0; padding-top: 12px; background-clip: content-box; z-index: 900; }
+  .cover { position: absolute; top: 0; height: 12px; pointer-events: none; }
   main { padding: 20px 16px 40px; }
   h1 { margin: 0 0 4px; font-size: 1.6rem; }
   p { margin: 0 0 14px; color: var(--muted); }
@@ -26,20 +30,14 @@
   #sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; max-width: 560px; margin: 0 auto; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; background: var(--card); box-shadow: 0 -4px 20px rgba(0,0,0,.15); transform: translateY(110%); }
   #sheet.up { transform: none; transition: transform .22s ease-out; }
   #sheet h2 { margin: 30px 0 60px; text-align: center; font-size: 1.6rem; }
-  @keyframes in1 { 0%, 10.71% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes out1 { 0%, 10.71% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes in2 { 0%, 15.25% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes out2 { 0%, 15.25% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes in3 { 0%, 19.35% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes out3 { 0%, 19.35% { opacity: 1; } 100% { opacity: 0; } }
   button { width: 100%; min-height: 54px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font: inherit; font-weight: 600; margin: 0 0 14px; }
   button:disabled { opacity: .5; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Dim test 4</h1>
-  <p id="how">Start a screen recording, tap Start and just watch. A pop-up opens and closes 12 times, numbered 1 to 3. Note the number where the clock and the page look like one.</p>
+  <h1>Dim test 5</h1>
+  <p id="how">Start a screen recording, tap Start and just watch. A pop-up opens and closes 16 times, numbered 1 to 4. Note the number where the clock and the page look like one.</p>
   <button id="go">Start</button>
   <div class="row">Head Office</div><div class="row">Main Surgery</div><div class="row">Workshop</div><div class="row">Kitchen</div><div class="row">Reception</div>
 </main>
@@ -50,24 +48,34 @@ const $ = (id) => document.getElementById(id), sheet = $('sheet');
 const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 const full = () => dark() ? 0.6 : 0.4, FADE = 100;
 let was = '', dim = null;
-// Measured off his recordings (26 Dec): iOS fades the clock evenly over 100 ms, from about 18 ms after the page's own
-// fade would begin. An animation held back by a delay isn't drawn for 2 or 3 frames, so the wait is part of the fade.
-const HOLD = [12, 18, 24];
-const move = (k, open) => (open ? 'in' : 'out') + (k + 1) + ' ' + (FADE + HOLD[k]) + 'ms linear both';
+// Test 4 (his recording, 26 Dec): strip and page matched, but iOS changed the clock only once the strip's old colour
+// had finished fading off it, about 140 ms late. So nothing may move on top of the strip where iOS looks.
+//   1 a new unpainted strip · 2 the same unpainted strip recoloured
+//   3 a painted strip, its old colour fading off both sides of a 4 px gap in the middle, where iOS looks
+//   4 a painted strip, its old colour fading in a layer of its own
+const move = (open) => (open ? 'in' : 'out') + ' ' + (FADE + 22) + 'ms linear both';
 function strip(a, k) {
   const c = 'rgb(' + (dark() ? [15, 23, 42] : [243, 244, 246]).map((v) => Math.round(v * (1 - a))).join(', ') + ')';
   if (c === was) return;
-  const el = document.createElement('div'), old = document.querySelector('.strip');
-  el.className = 'strip'; el.style.backgroundColor = c;
-  if (was && k !== undefined) { const f = document.createElement('i'); f.style.background = was; f.style.animation = move(k, false); el.appendChild(f); }
+  const old = document.querySelector('.strip'), bare = k === 0 || k === 1;
+  document.querySelectorAll('body > .cover').forEach((x) => x.remove());
+  if (k === 1 && old && old.classList.contains('bare')) old.style.backgroundColor = c;
+  else {
+    const el = document.createElement('div');
+    el.className = 'strip' + (bare ? ' bare' : ''); el.style.backgroundColor = c;
+    const cover = (css, to) => { const f = document.createElement('i'); f.className = 'cover'; f.style.cssText = css + ';background:' + was + ';animation:' + move(false); to.appendChild(f); };
+    if (was && k === 2) { cover('left:0;right:calc(50% + 2px)', el); cover('right:0;left:calc(50% + 2px)', el); }
+    if (was && k === 3) cover('position:fixed;left:0;right:0;z-index:31', document.body);
+    document.body.insertBefore(el, document.body.firstChild);
+    if (old) old.remove();
+  }
   was = c;
-  document.body.insertBefore(el, document.body.firstChild);
-  if (old) old.remove();
   document.querySelector('meta[name="theme-color"]').setAttribute('content', c);
 }
 function put(open, k) {
   const el = document.createElement('div');
-  el.id = 'dim'; el.style.background = 'rgba(0,0,0,' + full() + ')'; el.style.animation = move(k, open);
+  el.id = 'dim'; el.style.background = 'rgba(0,0,0,' + full() + ')'; el.style.animation = move(open);
+  el.style.top = k < 2 ? '0' : '12px';
   if (dim) dim.remove();
   document.body.appendChild(el); dim = el;
   if (!open) setTimeout(() => { if (dim === el) { el.remove(); dim = null; } }, 300);
@@ -80,7 +88,7 @@ $('go').onclick = () => {
   $('go').disabled = true;
   let i = 0;
   const next = () => {
-    if (i >= 24) { $('go').disabled = false; return; }
+    if (i >= 32) { $('go').disabled = false; return; }
     const k = Math.floor(i / 8), open = i % 2 === 0;
     if (open) $('n').textContent = 'Number ' + (k + 1);
     turn(open, k); i++;
@@ -88,7 +96,7 @@ $('go').onclick = () => {
   };
   setTimeout(next, 700);
 };
-strip(0);
+strip(0, 0);
 if (navigator.standalone !== true) { $('how').textContent = 'This is Safari. Tap Share, then Add to Home Screen, and open it from the new picture there: Start works only from that one.'; $('go').disabled = true; }
 </script>
 </body>
