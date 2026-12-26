@@ -10,8 +10,7 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. V221: testing screen refinements and the tablet (Peter's lists). V222: an automatic error report.
-   V223: the professional run-through. V224: the free users' notice and move (its end date and the
+1. V222: an automatic error report. V223: the professional run-through. V224: the free users' notice and move (its end date and the
    new address first).
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
    ran out of memory from counting as "caught".
@@ -62,6 +61,9 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 ## Known and accepted
 
 Things somebody could notice. Each was looked at and left.
+
+**On a tablet or a computer**
+- An Engineer's tutorials, and a signed-out person's, still show the phone's layout (V221).
 
 **On a phone**
 - The day's opening waits for a start on the Jobs list: somebody whose last job is always left unlocked

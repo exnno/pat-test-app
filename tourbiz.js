@@ -365,8 +365,8 @@ function _tutBizSheet(k, arg) { _tut.biz.sheet = k; _tut.biz.sheetArg = arg || n
 function _tutBizAssign() { return _tut.biz.vars._assign.by[TUT_ORG]; }
 const _tutIs = (k) => () => { const b = _tut && _tut.biz; return !!b && (k === 'team' ? b.team : k === 'solo' ? !b.team : k === 'phone' ? _tut.level === '' : k === 'menu' ? _tut.level !== '' : k === 'owner' ? b.role === 'owner' : false); };
 
-// The way in. A tester's phone has a row of buttons in the Business tab; a computer its menu; an upright
-// tablet and the Office's phone the bar along the bottom, with More.
+// The way in. A tester's phone has a row of buttons in the Business tab; a computer or a tablet its menu; a small
+// tablet held upright and the Office's phone the bar along the bottom, with More.
 function _tutBizWay(key, view, line, words) {
   return { key: 'page', at: key, target: line, wide: `#office-go-${key}, #office-more-${key}`, go: true,
     text: () => `${_tut.level === '' ? 'The <strong>Business</strong> tab has a row of buttons at the top.' : (_tutBizUnderMore(key) ? 'This is <strong>More</strong>, where the rest of the pages are.' : 'It’s in the menu.')} Tap <strong>${words}</strong>.`,
@@ -381,7 +381,7 @@ function _tutBizPath(key) {
   else if (_tutBizUnderMore(key)) _tut.st.view = 'officeMore';
 }
 function _tutBizNext(key, view, phone, wide, text) { return { key, target: phone, wide, go: true, text, run: () => _tutBizGo(view) }; }
-function _tutBizUnderMore(key) { return !!_tut && _tut.level !== '' && _tut.level !== 'full' && ['certs', 'people', 'history', 'rules', 'clients'].indexOf(key) !== -1; }
+function _tutBizUnderMore(key) { return !!_tut && _tut.level !== '' && !officeSideAt(_tut.level) && ['certs', 'people', 'history', 'rules', 'clients'].indexOf(key) !== -1; }
 
 const TUT_STEPS_TODAY = [
   _tutBizWay('today', 'today', '#today-line', 'Today'),
@@ -398,7 +398,7 @@ const TUT_STEPS_TODAY = [
   { key: 'booked', target: '#td-booked', has: _tutIs('solo'),
     text: 'Retests your customers have said yes to show here, with their dates.' },
   { key: 'menu', target: '#office-nav', wide: '#office-bar', has: _tutIs('menu'),
-    text: () => _tut.level === 'full' ? 'Everything else is in this menu. A number beside a page means something there needs you.' : 'Everything else is along the bottom. A number means something there needs you, and <strong>More</strong> has the rest.' },
+    text: () => officeSideAt(_tut.level) ? 'Everything else is in this menu. A number beside a page means something there needs you.' : 'Everything else is along the bottom. A number means something there needs you, and <strong>More</strong> has the rest.' },
   { key: 'again', target: '#today-refresh',
     text: 'It reads itself again every minute while it’s open. Tap this to read it now.' },
   { key: 'done', target: '',
@@ -513,7 +513,7 @@ const TUT_STEPS_PEOPLE = [
     text: 'As the Owner you can change what someone may do. An <strong>Engineer</strong> tests, a <strong>Team leader</strong> tests and runs jobs, and the <strong>Office</strong> does the paperwork. An Office seat is free.', run: () => { _tut.biz.vars._people.sel = ''; _tutBizPath('history'); } },
   { key: 'back', target: '', has: () => !_tutIs('owner')(), text: 'The Owner looks after who’s in the business and what each may do.', run: () => { _tut.biz.vars._people.sel = ''; _tutBizPath('history'); } },
   _tutBizNext('history', 'history', '#history-line', '#office-go-history, #office-more-history',
-    () => `Next, <strong>History</strong>: who changed what. ${_tut.level === '' ? 'It’s on the Business tab, right at the bottom.' : (_tut.level === 'full' ? 'It’s in the menu too.' : 'It’s under More too.')} Tap <strong>History</strong>.`),
+    () => `Next, <strong>History</strong>: who changed what. ${_tut.level === '' ? 'It’s on the Business tab, right at the bottom.' : (officeSideAt(_tut.level) ? 'It’s in the menu too.' : 'It’s under More too.')} Tap <strong>History</strong>.`),
   { key: 'line', target: '#hy-90', text: 'Sam opened a job that was already locked, changed a pass to a fail and locked it again. You can see what it was and what it is now.' },
   { key: 'filter', target: '.hy-picks', text: 'Show just jobs, certificates or settings, or just one person’s changes.' },
   { key: 'keep', target: '.hy-foot', text: 'It’s kept for 7 years and nobody can alter it, not even the Owner. Ordinary testing isn’t listed, only what changes afterwards.' },
@@ -523,7 +523,7 @@ const TUT_STEPS_PEOPLE = [
 function _tutBizRule(d) { const r = _tut.biz.rules; _tut.biz.rules = Object.assign({}, r, { d: Object.assign({}, r.d, d) }); }
 const TUT_STEPS_RULES = [
   Object.assign(_tutBizWay('rules', 'businessRules', '#biz-rules-0 button', 'Rules &amp; Setup'), {
-    text: () => _tut.level === '' ? `This is ${TUT_BIZ_PAGE}. Tap <strong>Rules</strong>.` : `${_tut.level === 'full' ? 'It’s in the menu.' : 'This is <strong>More</strong>, where the rest of the pages are.'} Tap <strong>Rules &amp; Setup</strong>.` }),
+    text: () => _tut.level === '' ? `This is ${TUT_BIZ_PAGE}. Tap <strong>Rules</strong>.` : `${officeSideAt(_tut.level) ? 'It’s in the menu.' : 'This is <strong>More</strong>, where the rest of the pages are.'} Tap <strong>Rules &amp; Setup</strong>.` }),
   { key: 'intro', target: '#rules-intro', box: 'section',
     text: 'It’s what every job for the business asks for. PATGo asks once, and the engineer can always carry on. Anything missed is marked.' },
   { key: 'photo', target: '#rules-photo', box: 'row', go: true, pause: true,
@@ -543,7 +543,7 @@ const TUT_STEPS_RULES = [
   { key: 'wordlist', target: '#words-intro', box: 'section',
     text: 'A new engineer gets the whole business’s list from day one. Anything new they type is added for everyone, with nothing for you to approve.', run: () => _tutBizPath('clients') },
   _tutBizNext('toclients', 'settingsClients', '#biz-places-0 button', '#office-go-clients, #office-more-clients',
-    () => `Last, clients and sites. ${_tut.level === '' ? 'Also on the Business page.' : (_tut.level === 'full' ? 'They have their own line in the menu.' : 'They’re under More.')} Tap <strong>Clients &amp; Sites</strong>.`),
+    () => `Last, clients and sites. ${_tut.level === '' ? 'Also on the Business page.' : (officeSideAt(_tut.level) ? 'They have their own line in the menu.' : 'They’re under More.')} Tap <strong>Clients &amp; Sites</strong>.`),
   { key: 'clients', target: '.client-card', wide: '#places-table tbody tr',
     text: 'One list for everyone. They all pick from it, so a site is only ever spelt one way. Contacts, notes and Repeat sites live here too.' },
   { key: 'done', target: '', text: 'That’s Rules and the shared lists. None of your own settings were changed.' }

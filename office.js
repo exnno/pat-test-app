@@ -12,13 +12,17 @@
 //
 //   officeLevel()  'full'  1000px wide and up: the menu down the left, the Jobs table,
 //                          the open job beside it.
-//                  'mid'   a tablet held upright: the menu is a bar along the bottom
-//                          (V193); the Jobs table, and the open job slides in over it.
+//                  'mid'   a tablet held upright: a slim menu down the left, icons with small names (V221;
+//                          under 740px the bar along the bottom, V193); the Jobs table, and the
+//                          open job slides in over it.
 //                  'phone' V193: the phone of somebody who ONLY does office work. The same
 //                          bar; cards; a job opens as a sheet. No New job, none of the
 //                          pages for testing.
-//                  ''      everything else — a tester's phone (either way up), an Engineer,
-//                          signed out, the practice job. Nothing here draws anything.
+//                  ''      everything else — a tester's phone (either way up), the practice job, and on a
+//                          tablet or a computer an Engineer or anybody signed out. For those last two
+//                          officePlain() is true (V221, R124 4A): the same menu with only their own
+//                          pages. None of the office's own pages, tables or side panels: ask
+//                          officeWide() for those, officeMenuSide() for "is there a menu down the side".
 //
 // Decided by the ROOM and the person, never the device. The testing screens (entry, the
 // job's Overview, Job settings) are never framed: they use the whole screen.
@@ -35,6 +39,7 @@
 
 const OFFICE_FULL_W = 1000;
 const OFFICE_MID_W = 700;
+const OFFICE_RAIL_W = 740;       // V221: the slim menu leaves the pages at least 650px
 const OFFICE_MID_H = 600;        // a phone on its side is wide enough but never this tall
 const OFFICE_UNFRAMED = ['entry', 'overview', 'editSession', 'tour'];
 const OFFICE_ROLES = ['owner', 'team_leader', 'office'];
@@ -121,6 +126,22 @@ function officeLevel() {
   if (w < OFFICE_MID_W || (w < OFFICE_FULL_W && h < OFFICE_MID_H)) return officeOnly() ? 'phone' : '';
   return w >= OFFICE_FULL_W ? 'full' : 'mid';
 }
+// V221 (R124 4A): a menu for whoever has none of the office's: an Engineer, or nobody signed in. Never round
+// the practice (it stands on state of its own) or the sign-in page.
+function officePlain() {
+  if (typeof _tut !== 'undefined' && _tut) return false;
+  const w = (typeof window !== 'undefined' && window.innerWidth) || 0, h = (typeof window !== 'undefined' && window.innerHeight) || 0;
+  if (w < OFFICE_RAIL_W || (w < OFFICE_FULL_W && h < OFFICE_MID_H) || officeOrgs().length) return false;
+  try { return !(typeof cloudWallShows === 'function' && cloudWallShows()); } catch (e) { return true; }
+}
+// The menu is down the side (full or slim), not along the bottom and not missing. `lv`: the office level, for
+// a tutorial that knows its own.
+function officeSideAt(lv) { return lv === 'full' || (lv === 'mid' && ((typeof window !== 'undefined' && window.innerWidth) || 0) >= OFFICE_RAIL_W); }
+function officeRail() { return ((typeof window !== 'undefined' && window.innerWidth) || 0) < OFFICE_FULL_W; }
+function _officePlainOn() { return _officeState().plain === true && OFFICE_UNFRAMED.indexOf(state.view) === -1; }
+function officeMenuSide() { return _officeFramed(); }
+// What a turn of the tablet or a dragged window can change.
+function _officeLayoutKey() { const lv = officeLevel(); return lv + '|' + officePlain() + '|' + (lv === 'mid' ? officeSideAt(lv) : officeRail()); }
 // Somebody who runs a business from the office and never tests: no pages for testing (V193).
 function officeOnly() { return officeOrgs().length > 0 && !officeTests(); }
 const OFFICE_ONLY_HIDES = ['settingsItems', 'settingsFails', 'settingsDescriptions', 'settingsMultiPick', 'settingsReadings', 'settingsScanner', 'settingsCalculator', 'settingsLogging'];
@@ -133,8 +154,8 @@ function officeWatch() {
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') { document.addEventListener('keydown', officeKey); document.addEventListener('focusout', _officeLeftBox); }
 }
 function officeResized() {
-  const st = _officeState(), now = officeLevel();
-  if (now === st.level) return false;
+  const st = _officeState();
+  if (_officeLayoutKey() === st.layout) return false;
   if (OFFICE_UNFRAMED.indexOf(state.view) !== -1) return false;   // drawn when they come out
   if (!_officeMayRedraw()) return false;
   // V207 (l1): a page with boxes on it is drawn again too, and what was typed goes back in them.
@@ -171,7 +192,7 @@ function officeTypedPut(typed) {
   }
 }
 // The box is left: draw what the window's new size was waiting for. After the tap that left it has landed.
-function _officeLeftBox() { if (officeLevel() !== _officeState().level) setTimeout(officeResized, 400); }
+function _officeLeftBox() { if (_officeLayoutKey() !== _officeState().layout) setTimeout(officeResized, 400); }
 // Esc shuts the business chooser, else the job beside the table — never while a sheet is over it.
 function officeKey(e) {
   if (!e || e.key !== 'Escape' || !officeLevel()) return false;
@@ -203,7 +224,7 @@ function officeOpenFresh() {
 
 function officeBeforeRender() {
   const st = _officeState(), lv = officeLevel();
-  st.level = lv;
+  st.level = lv; st.plain = officePlain(); st.layout = _officeLayoutKey();
   // The job beside the table keeps its place through a repaint.
   const side = (typeof document !== 'undefined') ? document.getElementById('office-side') : null;
   st.lookTop = side ? (side.scrollTop || 0) : 0;
@@ -221,7 +242,7 @@ function officeBeforeRender() {
     }
   }
   // A page this layout hasn't got, after a turn of the tablet or a change of role.
-  if (state.view === 'officeMore' && (!lv || lv === 'full')) state.view = officeMay('today') ? 'today' : 'sessions';
+  if (state.view === 'officeMore' && (!lv || officeSideAt(lv))) state.view = officeMay('today') ? 'today' : 'sessions';
   if (state.view === 'today' && !officeMay('today')) state.view = 'sessions';
   if (lv && state.view === 'sessions' && officeOnly()) state.jobsTab = 'cloud';
   if (lv) {
@@ -242,26 +263,29 @@ function officeBeforeRender() {
 }
 
 function _officeOn() { return !!_officeState().level && OFFICE_UNFRAMED.indexOf(state.view) === -1; }
-function _officeFramed() { return _officeState().level === 'full' && _officeOn(); }
+function _officeFramed() { return (_officeOn() && officeSideAt(_officeState().level)) || _officePlainOn(); }
 function officeFrameHTML(html) {
-  if (!_officeOn()) return html;
+  if (!_officeOn() && !_officePlainOn()) return html;
   return officeShellHTML(officeInsideHTML(html));
 }
 // The two halves of it, apart for the tutorials (tour.js, V209): what is inside is drawn from the
 // practice, the menu round it from this device.
 function officeInsideHTML(html) {
-  return (officeWide() && officeAt() === 'settings' && typeof renderSettingsWideHTML === 'function') ? renderSettingsWideHTML(html) : html;   // V195
+  return ((officeWide() || _officePlainOn()) && officeAt() === 'settings' && typeof renderSettingsWideHTML === 'function') ? renderSettingsWideHTML(html) : html;   // V195
 }
 function officeShellHTML(html) {
   // While jobs are being ticked their own bar is at the bottom, not this one.
   if (!_officeFramed()) return `<div class="office-barred">${officeSetupTabsHTML()}${html}</div>${html.indexOf('selection-bar') === -1 ? officeBarHTML() : ''}`;
-  return `<div class="office">${officeNavHTML()}<div class="office-main">${officeSetupTabsHTML()}${html}</div></div>`;
+  if (_officePlainOn()) return `<div class="office is-plain${officeRail() ? ' is-rail' : ''}">${officePlainNavHTML()}<div class="office-main">${html}</div></div>`;   // V221
+  return `<div class="office${officeRail() ? ' is-rail' : ''}">${officeNavHTML()}<div class="office-main">${officeSetupTabsHTML()}${html}</div></div>`;
 }
 
 function officeAfterRender() {
   document.body.classList.toggle('office-on', _officeFramed());
+  document.body.classList.toggle('office-rail-on', _officeFramed() && officeRail());   // V221
+  document.body.classList.toggle('office-plain-on', _officePlainOn());
   document.body.classList.toggle('office-bar-on', _officeOn() && !_officeFramed());
-  document.body.classList.toggle('office-wide-on', officeWide());   // V195: pop-ups in the middle
+  document.body.classList.toggle('office-wide-on', officeWide() || _officePlainOn());   // V195: pop-ups in the middle
   _officeDockAfter();   // V194
   if (typeof peopleAfterRender === 'function') peopleAfterRender();   // V198
   const look = state.cloudLook;
@@ -294,6 +318,8 @@ const OFFICE_VIEW_KEYS = { plannedJobs: 'planned', retests: 'retests', retestRem
   recentlyDeleted: 'jobs', cloudStorage: 'jobs', settingsClients: 'clients', people: 'people', history: 'history',   // V198: the business's own details are Settings'
   businessRules: 'rules', businessKit: 'rules', businessWords: 'rules', businessTesters: 'rules', reports: 'testing' };
 function officeAt() {
+  // V221: somebody with no office pages is on one of their lists, their certificates, or a page of Settings.
+  if (_officePlainOn()) return state.view === 'reports' ? 'certs' : state.view !== 'sessions' ? 'settings' : state.jobsTab === 'cloud' && typeof syncActive === 'function' && syncActive() ? 'jobs' : 'testing';
   if (state.view === 'today') return 'today';
   if (state.view === 'officeMore') return 'more';
   if (state.view === 'sessions') return state.jobsTab === 'cloud' ? 'jobs' : 'testing';
@@ -313,6 +339,23 @@ function officeMay(key) {
   if (key === 'rules') return team && _officeSetup().length > 0;
   if (key === 'testing') return officeTests();
   return true;
+}
+
+// V221: their own pages, by the names the phone's tabs have (jobsTabNames). Signed out: one list, Jobs.
+function _officePlainPages() {
+  const signed = typeof syncActive === 'function' && syncActive(), names = jobsTabNames();
+  const out = [['testing', signed ? names.phone : 'Jobs', 'zap']];
+  if (signed && typeof renderCloudJobsHTML === 'function') out.push(['jobs', names.cloud, 'briefcase']);
+  if (jobsReportsMay()) out.push(['certs', 'Reports', 'file-text']);
+  return out.concat([['settings', 'Settings', 'settings']]);
+}
+function officePlainNavHTML() {
+  const at = officeAt();
+  return `<nav class="office-nav" id="office-nav" aria-label="Main menu">
+      <p class="office-logo" aria-label="PATGo"><span>PAT</span><span>Go</span></p>
+      ${_officePlainPages().map(([key, words, ic]) => `<button class="office-link${at === key ? ' is-on' : ''}" id="office-go-${key}" data-action="office-go" data-arg="${key}"${at === key ? ' aria-current="page"' : ''}>${icon(ic)}<span>${escapeHTML(words)}</span></button>`).join('')}
+      ${typeof cloudMarkHTML === 'function' ? cloudMarkHTML('menu') : ''}
+    </nav>`;
 }
 
 // What waits in a business for someone who may decide it (V157's moves, V173's deletes).
@@ -388,7 +431,7 @@ function officeBarHTML() {
 // Which business, on the pages with no side menu: only for somebody who runs more than one.
 function officeChooserBarHTML() {
   const lv = _officeState().level, list = officeOrgs();
-  if (!lv || lv === 'full' || list.length < 2) return '';
+  if (!lv || lv === 'full' || list.length < 2) return '';   // V221: the slim menu has no room for it either
   const b = _officeBiz(), st = _officeState(), others = list.filter(x => x.id !== b.id).reduce((n, x) => n + _officeWaiting(x.id), 0);
   return `<div class="office-pickbar"><button class="office-biz" id="office-biz" data-action="office-choose" aria-expanded="${st.choosing ? 'true' : 'false'}"><span class="office-biz-text"><b>${escapeHTML(businessLabel(b))}</b></span>${others ? '<span class="office-dot" role="img" aria-label="Something is waiting in another business"></span>' : ''}${icon('chevron-down')}</button>${st.choosing ? officeChooserHTML(list, b) : ''}</div>`;
 }
@@ -423,7 +466,8 @@ function officeGo(key) {
   officeDockLeave(() => unsavedLeave(() => _officeGo(key), () => _officeGo(key)));   // V194: the plan being typed asks too
 }
 function _officeGo(key) {
-  if (key !== 'jobs' && key !== 'more' && !officeMay(key)) return;
+  const plain = _officeState().plain;   // V221
+  if (plain ? !_officePlainPages().some(p => p[0] === key) : (key !== 'jobs' && key !== 'more' && !officeMay(key))) return;
   const st = _officeState(), org = officeOrg();
   st.choosing = false; st.cert = false;
   if (key === 'jobs' || key === 'testing') {
@@ -434,6 +478,7 @@ function _officeGo(key) {
   else if (key === 'more') setView('officeMore');
   else if (key === 'planned') assignOpen();
   else if (key === 'retests') retestsOpen('');
+  else if (key === 'certs' && plain) setView('reports');
   else if (key === 'certs') certsOpen();
   else if (key === 'clients') {
     const shared = typeof placesBusinesses === 'function' && placesBusinesses().some(b => b.id === org);
@@ -626,7 +671,7 @@ function officeJobsHTML(top) {
       ${m.scope === 'mine' && _officeState().other ? `<button class="pm-look-link office-other" data-action="office-mine">${_officeState().allMine ? 'Hide the jobs you tested for other businesses' : `Show ${_officeState().other} more you tested for other businesses`}</button>` : ''}`;
   }
   return `<div class="screen screen-wide office-jobs">
-      <header class="header"><h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>${low ? '' : links}${officeLevel() !== 'full' && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}</header>
+      <header class="header"><h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>${low ? '' : links}${!officeMenuSide() && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}</header>
       ${officeChooserBarHTML()}${top || ''}${officeMay('today') ? '' : officeCarryHTML()}
       ${officeSplitHTML(main)}${low ? links : ''}
     </div>`;

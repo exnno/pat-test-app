@@ -189,12 +189,12 @@ async function runToday() {
     t.eq(start(390, 844, OFF.concat(biz(ONE, 'owner', 1))).state().view, 'sessions', 'Office who pays for their own PATGo: a tester’s phone');
 
     // an upright tablet
-    const mid = start(820, 1180); t.deepEq(bar(mid), ['today', 'jobs', 'planned', 'retests', 'testing', 'more'], 'a tablet held up: the bar, with My Testing');
+    const mid = start(720, 1000); t.deepEq(bar(mid), ['today', 'jobs', 'planned', 'retests', 'testing', 'more'], 'a small tablet held up: the bar, with My Testing');
     t.includes(html(mid), '>My Testing</h1>', 'its own jobs'); t.excludes(html(mid), 'id="settings-btn"', '…no cog: More has Settings');
     localJob(mid, 'ZZOPEN', 'Open'); mid.run("state.activeId = 'ZZOPEN'; state.view = 'entry'; render()"); t.excludes(html(mid), 'office-bar', 'never on the testing screen'); t.ok(!mid.doc.body.classList.contains('office-bar-on'), '…nor room for it');
     tap(mid, 'office-go', 'more'); mid.run('window.innerWidth = 1180; window.innerHeight = 820; render()'); t.eq(mid.state().view, 'today', 'More, turned on its side: Today (there’s a menu)');
-    t.deepEq(bar(start(820, 1180, [biz(ONE, 'owner', 1, { def: true })])), ['today', 'jobs', 'retests', 'testing', 'more'], 'a sole trader: no Planned');
-    const sel = start(820, 1180, [biz(ONE, 'owner', 1, { def: true })]); sel.run("state.jobsTab = 'cloud'"); sel.run('render()'); await until(() => sel.fn('cloudScopeStatus')().ok); sel.run('state.cloudJobs.selecting = true; render()'); t.excludes(html(sel), 'id="office-bar"', 'ticking jobs: their bar, not this one');
+    t.deepEq(bar(start(720, 1000, [biz(ONE, 'owner', 1, { def: true })])), ['today', 'jobs', 'retests', 'testing', 'more'], 'a sole trader: no Planned');
+    const sel = start(720, 1000, [biz(ONE, 'owner', 1, { def: true })]); sel.run("state.jobsTab = 'cloud'"); sel.run('render()'); await until(() => sel.fn('cloudScopeStatus')().ok); sel.run('state.cloudJobs.selecting = true; render()'); t.excludes(html(sel), 'id="office-bar"', 'ticking jobs: their bar, not this one');
 
     // two businesses
     const two = start(390, 844, [biz(BIG, 'office', 3, { def: true }), biz(TWO, 'office', 4)]);

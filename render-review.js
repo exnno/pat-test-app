@@ -1169,7 +1169,7 @@ function renderReports() {
   }
 
   return `
-    <div class="screen">
+    <div class="screen${typeof officeMenuSide === 'function' && officeMenuSide() ? ' jobs-room' : ''}">
       <header class="header-row">
         <button class="icon-btn" id="reports-back-btn" data-action="${state.reportsBack || 'go-sessions'}" aria-label="Back">${icon('chevron-left')}</button>
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Reports</div>

@@ -517,7 +517,7 @@ const MUTATIONS = [
     // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
     // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
     // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V220';",   // V220: re-aimed.
+    from: "const APP_VERSION = 'V221';",   // V221: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
   },
@@ -640,9 +640,9 @@ const MUTATIONS = [
     // the current oldest each version, same maintenance as M66.
     // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
     // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V218</strong> &middot; December 2026</p>',   // V220: re-aimed.
+    from: '        <p><strong>V219</strong> &middot; December 2026</p>',   // V221: re-aimed.
     to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 171h)',
+    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 172h)',
   },
 
   {
@@ -6125,9 +6125,9 @@ const MUTATIONS = [
     // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
     // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
     // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>PATGo has come to life.</strong>",   // V219: re-aimed.
+    from: "<li><strong>PATGo fills a tablet.</strong>",   // V221: re-aimed.
     to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (171h)",
+    why:  "11A: the welcome says plainly what changed on screen (172h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8620,9 +8620,9 @@ const MUTATIONS = [
     file: "config.js",
     // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
     // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V220';",   // V219: re-aimed.
+    from: "const WELCOME_VERSION = 'V221';",   // V221: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (171h)",
+    why:  "What's new is rolled on a feature release (172h)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
@@ -8636,9 +8636,9 @@ const MUTATIONS = [
     // V149: one line — re-aimed at its end.
     // V150: one line — re-aimed at its end.
     // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "Theme &amp; Sound.</li>",   // V219: re-aimed.
+    from: "your jobs side by side.</li>",   // V221: re-aimed.
     to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (171h)",
+    why:  "one line (172h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8652,9 +8652,9 @@ const MUTATIONS = [
     // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
     // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "Animations made from the PATGo plug",   // V220: re-aimed.
+    from: "everybody now has the menu down the side",   // V221: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (171h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (172h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8769,9 +8769,9 @@ const MUTATIONS = [
     // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
     // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
     // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "Every page, help topic and tutorial read through and brought up to date.",   // V220: re-aimed.
+    from: "client list now starts with its first job, whoever does it",   // V221: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (171h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    why:  "the About page keeps the last three versions' lines (172h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8919,9 +8919,9 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "client list now starts with its first job, whoever does it",   // V220: re-aimed.
+    from: "Animations made from the PATGo plug",   // V221: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (171h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (172h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9048,9 +9048,9 @@ const MUTATIONS = [
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
     // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v220';",   // V219: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v221';",   // V221: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (171h)",
+    why:  "a release needs its cache bump or phones never get it (172h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -24287,14 +24287,14 @@ const MUTATIONS = [
   {
     name: "M3451 (V192) the tabs stay beside the menu",
     file: "render-core.js",
-    from: "const tabbed = signedIn && !office;",   // V211: re-aimed.
+    from: "const tabbed = signedIn && !office && !side;",   // V221: re-aimed.
     to:   "const tabbed = signedIn;",
     why:  "V192 — R101 (137b)",
   },
   {
     name: "M3452 (V192) the cog stays beside the menu",
     file: "render-core.js",
-    from: "${office ? '' : `<button class=\"icon-btn\" id=\"settings-btn\"",   // V193: re-aimed
+    from: "${office || side ? '' : `<button class=\"icon-btn\" id=\"settings-btn\"",   // V221: re-aimed.
     to:   "${false ? '' : `<button class=\"icon-btn\" id=\"settings-btn\"",
     why:  "V192 — R101 (137b)",
   },
@@ -24315,8 +24315,8 @@ const MUTATIONS = [
   {
     name: "M3456 (V192) a stray tap opens what the menu doesn't offer",
     file: "office.js",
-    from: "  if (key !== 'jobs' && key !== 'more' && !officeMay(key)) return;\n",   // V193: re-aimed
-    to:   "",
+    from: "(key !== 'jobs' && key !== 'more' && !officeMay(key))) return;",   // V221: re-aimed.
+    to:   "false) return;",
     why:  "V192 — R101 (137c)",
   },
   {
@@ -24343,8 +24343,8 @@ const MUTATIONS = [
   {
     name: "M3460 (V192) the page you are on isn't marked for a screen reader",
     file: "office.js",
-    from: "data-arg=\"${key}\"${at === key ? ' aria-current=\"page\"' : ''}>${icon(ic)}",
-    to:   "data-arg=\"${key}\">${icon(ic)}",
+    from: "data-arg=\"${key}\"${at === key ? ' aria-current=\"page\"' : ''}>${icon(ic)}<span>${words}",   // V221: re-aimed.
+    to:   "data-arg=\"${key}\">${icon(ic)}<span>${words}",
     why:  "V192 — R101 (137c)",
   },
   {
@@ -24574,7 +24574,7 @@ const MUTATIONS = [
   {
     name: "M3493 (V192) every nudge of the window redraws",
     file: "office.js",
-    from: "  if (now === st.level) return false;\n",
+    from: "  if (_officeLayoutKey() === st.layout) return false;\n",   // V221: re-aimed.
     to:   "",
     why:  "V192 — R101 (137g)",
   },
@@ -24862,7 +24862,7 @@ const MUTATIONS = [
   {
     name: "M3534 (V193) More outlives its layout",
     file: "office.js",
-    from: "  if (state.view === 'officeMore' && (!lv || lv === 'full')) state.view",
+    from: "  if (state.view === 'officeMore' && (!lv || officeSideAt(lv))) state.view",   // V221: re-aimed.
     to:   "  if (false) state.view",
     why:  "V193 — R101 (138d)",
   },
@@ -25494,14 +25494,14 @@ const MUTATIONS = [
   {
     name: "M3624 (V195) a phone's pages are framed as Settings",
     file: "office.js",
-    from: "return (officeWide() && officeAt() === 'settings' &&",   // V209: re-aimed.
+    from: "return ((officeWide() || _officePlainOn()) && officeAt() === 'settings' &&",   // V221: re-aimed.
     to:   "return (officeAt() === 'settings' &&",
     why:  "V195 — R101 (140a)",
   },
   {
     name: "M3625 (V195) pop-ups stay in the middle on the testing screen",
     file: "office.js",
-    from: "classList.toggle('office-wide-on', officeWide());",
+    from: "classList.toggle('office-wide-on', officeWide() || _officePlainOn());",   // V221: re-aimed.
     to:   "classList.toggle('office-wide-on', !!_officeState().level);",
     why:  "V195 — R101 (140a)",
   },
@@ -29959,7 +29959,7 @@ const MUTATIONS = [
   {
     name: "M4271 (V209) the menu's classes stay on after a tutorial",
     file: "tour.js",
-    from: "  ['office-on', 'office-bar-on', 'office-wide-on'].forEach(",
+    from: "  ['office-on', 'office-rail-on', 'office-plain-on', 'office-bar-on', 'office-wide-on'].forEach(",   // V221: re-aimed.
     to:   "  [].forEach(",
     why:  "R114 (156d)",
   },
@@ -30672,7 +30672,7 @@ const MUTATIONS = [
   {
     name: "M4375 (V211) certificates button beside Business",
     file: "render-core.js",
-    from: "jobsReportsMay() && !(tabbed && tabNames.runs && typeof certsOpen === 'function');",
+    from: "jobsReportsMay() && !plain && !(tabbed && tabNames.runs && typeof certsOpen === 'function');",   // V221: re-aimed.
     to:   "jobsReportsMay();",
     why:  "V211 (160a)",
   },
@@ -30686,7 +30686,7 @@ const MUTATIONS = [
   {
     name: "M4377 (V211) two clouds on a computer",
     file: "render-core.js",
-    from: "(office !== 'full' && typeof cloudMarkHTML === 'function')",
+    from: "(!side && typeof cloudMarkHTML === 'function')",   // V221: re-aimed.
     to:   "(typeof cloudMarkHTML === 'function')",
     why:  "V211 (160a)",
   },
@@ -30700,21 +30700,21 @@ const MUTATIONS = [
   {
     name: "M4379 (V211) the computer's menu has no cloud",
     file: "office.js",
-    from: "      ${typeof cloudMarkHTML === 'function' ? cloudMarkHTML('menu') : ''}\n",
-    to:   "",
+    from: "      ${mine}\n      ${typeof cloudMarkHTML === 'function' ? cloudMarkHTML('menu') : ''}\n",   // V221: re-aimed.
+    to:   "      ${mine}\n",
     why:  "V211 (160a)",
   },
   {
     name: "M4380 (V211) an upright tablet's Jobs has no cloud",
     file: "office.js",
-    from: "${officeLevel() !== 'full' && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}",
-    to:   "",
+    from: "${!officeMenuSide() && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}</header>",   // V221: re-aimed.
+    to:   "</header>",
     why:  "V211 (160a)",
   },
   {
     name: "M4381 (V211) an upright tablet's Today has no cloud",
     file: "today.js",
-    from: "${lv && lv !== 'full' && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}",
+    from: "${lv && !officeMenuSide() && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}",   // V221: re-aimed.
     to:   "",
     why:  "V211 (160a)",
   },
@@ -32070,6 +32070,252 @@ const MUTATIONS = [
     from: "if (localStorage.getItem(MOTION_KEY) === '0') return false;\n    return state.motionEnabled !== false;",
     to:   "return true;",
     why:  "V220 (171a)",
+  },
+  // ---- V221 (R124): back to its place, and the menu for everybody. Group 172 + M4614–M4648. ----
+  {
+    name: "M4614 (V221) the first box doesn't keep the place",
+    file: "events.js",
+    from: "state.view !== 'entry' || _entryPlace || !_entryBox(",
+    to:   "state.view !== 'entry' || !_entryBox(",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4615 (V221) a mouse's page is pulled back",
+    file: "events.js",
+    from: "  try { if (!window.matchMedia('(pointer: coarse)').matches) return; } catch (err) { return; }\n",
+    to:   "",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4616 (V221) back while still in a box",
+    file: "events.js",
+    from: "if (_entryBox(document.activeElement) || _entryFinger.down",
+    to:   "if (_entryFinger.down",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4617 (V221) the page moves under a finger",
+    file: "events.js",
+    from: "|| _entryFinger.down || Date.now()",
+    to:   "|| Date.now()",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4618 (V221) …or before its tap lands",
+    file: "events.js",
+    from: " || Date.now() - _entryFinger.at < ENTRY_FINGER_MS) return true;",
+    to:   ") return true;",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4619 (V221) back behind the keyboard",
+    file: "events.js",
+    from: "  if (vv && window.innerHeight - (vv.height + vv.offsetTop) >= KB_MIN_INSET_PX) return true;\n",
+    to:   "",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4620 (V221) the page moves behind a pop-up",
+    file: "events.js",
+    from: "  return !!(document.querySelector('.bulk-sheet') || document.querySelector('.fail-sheet'));",
+    to:   "  return false;",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4621 (V221) it never goes back",
+    file: "events.js",
+    from: "  if (_entryScroll() !== y) window.scrollTo(0, y);\n",
+    to:   "",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4622 (V221) another page is moved",
+    file: "events.js",
+    from: "  if (state.view !== 'entry') { _entryPlace = null; return false; }   // moved on",
+    to:   "  if (false) { _entryPlace = null; return false; }   // moved on",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4623 (V221) a tick box counts as typing",
+    file: "events.js",
+    from: "['checkbox', 'radio', 'button', 'submit', 'file', 'range']",
+    to:   "['button', 'submit', 'file', 'range']",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4624 (V221) PASS from a box leaves the page where it was pushed",
+    file: "events.js",
+    from: "_entryPlace = null; return; }\n  entryPlaceSoon();\n}",
+    to:   "_entryPlace = null; return; }\n}",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4625 (V221) nothing listens",
+    file: "boot.js",
+    from: "initEntryPlace();",
+    to:   "",
+    why:  "V221 (172a)",
+  },
+  {
+    name: "M4626 (V221) an empty note box stays open",
+    file: "events.js",
+    from: "f.notes = ''; f.showNotes = false; f.noteOpen = false; render(); }",
+    to:   "}",
+    why:  "V221 (172b)",
+  },
+  {
+    name: "M4627 (V221) a written note stays open",
+    file: "events.js",
+    from: "  else if (f && f.showNotes && f.noteOpen && entryStill()) { f.noteOpen = false; render(); }\n",
+    to:   "",
+    why:  "V221 (172b)",
+  },
+  {
+    name: "M4628 (V221) the older screen's note is folded too",
+    file: "events.js",
+    from: "f.noteOpen && entryStill())",
+    to:   "f.noteOpen)",
+    why:  "V221 (172b)",
+  },
+  {
+    name: "M4629 (V221) an upright tablet keeps the bar",
+    file: "office.js",
+    from: "const OFFICE_RAIL_W = 740;",
+    to:   "const OFFICE_RAIL_W = 900;",
+    why:  "V221 (172c)",
+  },
+  {
+    name: "M4630 (V221) the slim menu isn't slim",
+    file: "office.js",
+    from: "return `<div class=\"office${officeRail() ? ' is-rail' : ''}\">${officeNavHTML()}",
+    to:   "return `<div class=\"office\">${officeNavHTML()}",
+    why:  "V221 (172c)",
+  },
+  {
+    name: "M4631 (V221) the page leaves no room for a slim menu",
+    file: "office.js",
+    from: "  document.body.classList.toggle('office-rail-on', _officeFramed() && officeRail());   // V221\n",
+    to:   "",
+    why:  "V221 (172c)",
+  },
+  {
+    name: "M4632 (V221) two clouds on Today, upright",
+    file: "today.js",
+    from: "${lv && !officeMenuSide() && typeof cloudMarkHTML",
+    to:   "${lv && typeof cloudMarkHTML",
+    why:  "V221 (172c)",
+  },
+  {
+    name: "M4633 (V221) an Engineer has no menu",
+    file: "office.js",
+    from: "  st.level = lv; st.plain = officePlain();",
+    to:   "  st.level = lv; st.plain = false;",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4634 (V221) an Engineer's menu misses All Jobs",
+    file: "office.js",
+    from: "  if (signed && typeof renderCloudJobsHTML === 'function') out.push(['jobs', names.cloud, 'briefcase']);\n",
+    to:   "",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4635 (V221) Reports in the menu though a firm keeps them to the office",
+    file: "office.js",
+    from: "  if (jobsReportsMay()) out.push(['certs',",
+    to:   "  if (true) out.push(['certs',",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4636 (V221) an Engineer reaches the office's pages",
+    file: "office.js",
+    from: "if (plain ? !_officePlainPages().some(p => p[0] === key) : (",
+    to:   "if (plain ? false : (",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4637 (V221) an Engineer's Reports goes nowhere",
+    file: "office.js",
+    from: "  else if (key === 'certs' && plain) setView('reports');\n",
+    to:   "",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4638 (V221) the certificates button beside an Engineer's menu",
+    file: "render-core.js",
+    from: "const reports = jobsReportsMay() && !plain &&",
+    to:   "const reports = jobsReportsMay() &&",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4639 (V221) the page they are on isn't lit",
+    file: "office.js",
+    from: "  if (_officePlainOn()) return state.view === 'reports' ? 'certs' :",
+    to:   "  if (_officePlainOn()) return state.view === 'reports' ? 'settings' :",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4640 (V221) Settings stays a phone's for an Engineer",
+    file: "render-settings.js",
+    from: "(officeWide() || _officePlainOn()) && officeAt() === 'settings'; }",
+    to:   "officeWide() && officeAt() === 'settings'; }",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4641 (V221) a phone on its side has the menu",
+    file: "office.js",
+    from: "  if (w < OFFICE_RAIL_W || (w < OFFICE_FULL_W && h < OFFICE_MID_H) || officeOrgs().length) return false;",
+    to:   "  if (w < OFFICE_RAIL_W || officeOrgs().length) return false;",
+    why:  "V221 (172d)",
+  },
+  {
+    name: "M4642 (V221) an Engineer's menu round the testing screen",
+    file: "office.js",
+    from: "_officeState().plain === true && OFFICE_UNFRAMED.indexOf(state.view) === -1; }",
+    to:   "_officeState().plain === true; }",
+    why:  "V221 (172e)",
+  },
+  {
+    name: "M4643 (V221) a second menu round the practice",
+    file: "office.js",
+    from: "  if (typeof _tut !== 'undefined' && _tut) return false;\n  const w",
+    to:   "  const w",
+    why:  "V221 (172e)",
+  },
+  {
+    name: "M4644 (V221) the menu round the sign-in page",
+    file: "office.js",
+    from: "  try { return !(typeof cloudWallShows === 'function' && cloudWallShows()); } catch (e) { return true; }",
+    to:   "  return true;",
+    why:  "V221 (172e)",
+  },
+  {
+    name: "M4645 (V221) a turn is missed for an Engineer",
+    file: "office.js",
+    from: "return lv + '|' + officePlain() + '|' + (lv === 'mid' ? officeSideAt(lv) : officeRail()); }",
+    to:   "return lv; }",
+    why:  "V221 (172f)",
+  },
+  {
+    name: "M4646 (V221) a phone's jobs side by side",
+    file: "render-review.js",
+    from: "officeMenuSide() ? ' jobs-room' : ''}",
+    to:   "officeMenuSide() ? ' jobs-room' : ' jobs-room'}",
+    why:  "V221 (172g)",
+  },
+  {
+    name: "M4647 (V221) jobs one under another on a tablet",
+    file: "styles.css",
+    from: ".jobs-room .sessions-list, .jobs-room #cloud-list-area",
+    to:   ".jobs-roomy .sessions-list, .jobs-room #cloud-list-area",
+    why:  "V221 (172g)",
+  },
+  {
+    name: "M4648 (V221) the Testing list isn't the kind that sits side by side",
+    file: "render-core.js",
+    from: "${controls}<div class=\"sessions-list\">${list}</div>",
+    to:   "${controls}<div>${list}</div>",
+    why:  "V221 (172g)",
   },
   {
     name: "M4580 (V220) Reduce Motion ignored",

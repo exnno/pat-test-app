@@ -89,7 +89,7 @@ module.exports = async function run() {
       t.deepEq(bad, [], `${role}, ${n === 1 ? 'on their own' : 'a team'}, ${w} wide: ${ids.length} tutorials`);
     }
     let app = person('owner', 4, 1440, 900); app.fn('openTutorial')('today', 'settingsTutorials'); t.includes(html(app), 'id="office-nav"', 'a computer: the menu round it'); t.includes(html(app), 'Practice PAT Services', '…the made-up business’s'); to(app, 'menu');
-    app.run('window.innerWidth = 820; window.innerHeight = 1180; _tutOnMove()'); t.eq(app.run('_tutSteps().length'), 8, 'turned round half way: the same steps'); t.includes(app.run('_tutStepText(_tutSteps()[state.tourStep])'), 'along the bottom', '…and the words say where the menu is now');
+    app.run('window.innerWidth = 720; window.innerHeight = 1000; _tutOnMove()'); t.eq(app.run('_tutSteps().length'), 8, 'turned round half way: the same steps'); t.includes(app.run('_tutStepText(_tutSteps()[state.tourStep])'), 'along the bottom', '…and the words say where the menu is now');
     app.run('window.innerWidth = 390; window.innerHeight = 844; _tutOnMove()'); t.eq(app.run('_tutSteps().length'), 8, 'made as narrow as a phone, with no menu at all: still the same steps');
     app = person('office', 4); app.fn('openTutorial')('certs', 'settingsTutorials'); t.eq(app.run('_tut.st.view'), 'officeMore', 'the Office’s phone: Certificates is under More'); t.includes(app.run('_tutStepText(_tutSteps()[0])'), 'This is <strong>More</strong>', '…which it says');
   });

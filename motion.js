@@ -250,15 +250,15 @@ function moPicHTML(kind, cls, ms) {
 }
 
 // ---- the card -----------------------------------------------------------------------------------
-// `kind` tick or send. In the middle of the testing layout; in the corner beside the office's menu,
-// where one comes after another. False = not shown: the caller says it the plain way.
+// `kind` tick or send. In the middle on a phone or an upright tablet, and for an Engineer; in the corner
+// beside the office's full menu, where one comes after another. False = not shown: the caller says it the plain way.
 function moCard(kind, title, words) {
   if (!_moOn() || state.view === 'entry' || document.visibilityState === 'hidden') return false;
   if (typeof _tut !== 'undefined' && _tut) return false;
   if (document.querySelector('.bulk-sheet') || document.querySelector('.fail-sheet')) return false;   // a question is up
   document.querySelectorAll('body > .cloud-note').forEach((el) => el.remove());
   const el = document.createElement('div');
-  el.className = 'cloud-note mo-card is-' + kind + (document.body.classList.contains('office-wide-on') ? ' mo-corner' : '');
+  el.className = 'cloud-note mo-card is-' + kind + (document.body.classList.contains('office-wide-on') && !document.body.classList.contains('office-rail-on') && !document.body.classList.contains('office-plain-on') ? ' mo-corner' : '');
   el.setAttribute('aria-hidden', 'true');   // spoken through the announcer, as every toast is (V120)
   el.innerHTML = `<canvas class="mo-cv"></canvas><div class="mo-words"><b>${escapeHTML(title)}</b>${words ? `<span>${escapeHTML(words)}</span>` : ''}</div>`;
   announce(words ? `${title}. ${words}` : title);

@@ -304,6 +304,7 @@ function _tutBody() {
     if (_tutFramed()) { full = _officeFramed(); bar = !full; wide = officeWide(); }
   }, true);
   cl.toggle('office-on', full);
+  cl.toggle('office-rail-on', full && officeRail());   // V221
   cl.toggle('office-bar-on', bar);
   cl.toggle('office-wide-on', wide);
 }
@@ -1588,7 +1589,7 @@ function closeTour() {
   if (_tutTimer) { clearTimeout(_tutTimer); _tutTimer = null; }
   const from = (_tut && _tut.from) || 'sessions';
   _tutLetGoPhotos(_tut);
-  ['office-on', 'office-bar-on', 'office-wide-on'].forEach((c) => document.body.classList.remove(c));   // V209: the page it goes back to puts on its own
+  ['office-on', 'office-rail-on', 'office-plain-on', 'office-bar-on', 'office-wide-on'].forEach((c) => document.body.classList.remove(c));   // V209: the page it goes back to puts on its own
   _tut = null;
   state.tourOpen = false;
   state.tourStep = 0;

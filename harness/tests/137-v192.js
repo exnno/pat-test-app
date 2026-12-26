@@ -214,7 +214,7 @@ module.exports = async function () {
     const solo = await office([biz(ONE, 'owner', 1, { def: true })]);
     t.excludes(html(solo), 'class="oj-who"', 'a sole trader: no Engineer column'); solo.run('state.cloudJobs.selecting = true; render()'); t.excludes(html(solo), 'oj-table', 'ticking: the cards');
     const mid = dev(820, 1180); mid.run("_office = null; state.view = 'sessions'; state.jobsTab = 'cloud'; render()"); await ready(mid); mid.run('render()');
-    t.includes(html(mid), 'oj-table', 'a tablet upright: the table'); t.excludes(html(mid), 'office-nav', '…no side menu'); t.excludes(html(mid), 'data-action="jobs-tab"', '…nor tabs (V193: the bar along the bottom)');
+    t.includes(html(mid), 'oj-table', 'a tablet upright: the table'); t.excludes(html(mid), 'data-action="jobs-tab"', '…no tabs (V221: its slim menu is 172c’s)');
   });
 
   await t.group('137f — the open job beside the table: opens, same buttons, closes, never left behind', async () => {
@@ -243,7 +243,7 @@ module.exports = async function () {
 
   await t.group('137g — a changed window; without office.js; phones and Engineers as they were', async () => {
     const app = await office(); size(app, 1300, 900); t.eq(app.fn('officeResized')(), false, 'same layout: nothing redrawn');
-    size(app, 820, 1180); t.eq(app.fn('officeResized')(), true, 'turned upright: redrawn'); t.excludes(html(app), 'office-nav', '…no menu');
+    size(app, 820, 1180); t.eq(app.fn('officeResized')(), true, 'turned upright: redrawn'); t.includes(html(app), 'class="office is-rail"', '…to the slim menu (V221)'); size(app, 720, 1000); t.eq(app.fn('officeResized')(), true, 'narrower: redrawn'); t.excludes(html(app), 'office-nav', '…no menu down the side');
     app.run("globalThis._omr = _officeMayRedraw; _officeMayRedraw = () => false"); size(app, 1440, 900); t.eq(app.fn('officeResized')(), false, 'never over typing or a sheet');
     app.run("_officeMayRedraw = globalThis._omr; state.view = 'entry'"); t.eq(app.fn('officeResized')(), false, 'nor the testing screen');
 
@@ -251,7 +251,7 @@ module.exports = async function () {
       const out = []; for (const v of ["state.view='sessions';state.jobsTab='phone'", "state.view='sessions';state.jobsTab='cloud'", "state.view='settings'"]) { a.run(v + ';render()'); out.push(html(a)); } a.out = out; return a; };
     const eng = [biz(BIG, 'engineer', 3, { def: true })];
     t.eq(J(shot(390, 844).out), J(shot(390, 844, undefined, true).out), 'a phone draws exactly what it did without office.js');
-    t.eq(J(shot(1440, 900, eng).out), J(shot(1440, 900, eng, true).out), 'and an Engineer’s computer');
+    t.eq(J(shot(720, 1000, eng).out), J(shot(720, 1000, eng, true).out), 'and an Engineer’s small tablet (V221: a wider one has their menu, 172d)');
     const none = shot(1440, 900, undefined, true); t.excludes(none.out.join(''), 'office-', 'without it a computer has the phone’s screens');
     t.eq(none.run("(() => { try { for (const k of ['go','choose','pick','setup','sort','filter','mine','look-close','look-bring']) ACTIONS['office-' + k]('x'); return 'quiet'; } catch (e) { return String(e); } })()"), 'quiet', '…and a stray tap does nothing');
   });

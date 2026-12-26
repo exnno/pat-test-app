@@ -38,7 +38,7 @@ module.exports = async function run() {
     const go = (w, h, tab) => { const app = freshApp(); size(app, w, h); if (tab) app.state().tablet = Object.assign({ on: true, lay: 'c', left: false }, tab); app.fn('openPractice')('sessions'); return app; };
     let app = go(1180, 820); to(app, 'form'); t.deepEq(cls(app), ['bf-fill', 'bf-new'], 'New job in its two columns');
     to(app, 'pass'); t.deepEq(cls(app), ['en-fill', 'en-side', 'en-c'], 'the testing screen on its side'); to(app, 'list'); t.deepEq(cls(app), ['bf-fill', 'bf-over'], 'Overview beside its items');
-    size(app, 820, 1180); app.fn('_tutOnMove')(); t.deepEq(cls(app), ['bf-fill', 'bf-over'], 'turned: still Overview’s'); app.fn('closeTour')(); t.deepEq(cls(app), [], 'closed: off again');
+    size(app, 820, 1180); app.fn('_tutOnMove')(); t.deepEq(cls(app), ['bf-fill', 'bf-over'], 'turned: still Overview’s'); app.fn('closeTour')(); t.deepEq(cls(app).filter((c) => !c.startsWith('office')), [], 'closed: off again');
     app = go(820, 1180); to(app, 'pass'); t.deepEq(cls(app), ['en-fill', 'en-up'], 'upright: one bigger column');
     app = go(1180, 820, { lay: 'b' }); to(app, 'pass'); t.deepEq(cls(app), ['en-fill', 'en-side', 'en-b'], 'the layout they picked');
     app = go(1180, 820, { on: false }); to(app, 'pass'); t.deepEq(cls(app), [], 'switched off: the phone’s'); app = go(390, 844); to(app, 'pass'); t.deepEq(cls(app), [], 'a phone: the phone’s');
@@ -86,7 +86,7 @@ module.exports = async function run() {
     app.run("_tutRingRemove(); _tut = null; state.tourOpen = false; state.view = 'sessions'"); app.fn('openTutorial')('cloud', 'sessions'); t.excludes(html(app), 'office-nav', 'the phone’s Jobs list: no menu'); to(app, 'list'); t.includes(html(app), 'cloud-card', '…and its cards, not the office’s table');
     app.fn('closeTour')(); app.run("_tut = null"); app.fn('openTutorial')('sync', 'settings'); to(app, 'page'); t.includes(html(app), 'data-tut-action="office-settings-page" data-arg="cloudSync"', 'Sync’s own way in beside the groups'); t.includes(html(app), 'tap <strong>See more</strong>', '…and the words say so');
     const shut = owner(1440, 900); shut.fn('openPractice')('settings'); shut.run('globalThis.kept = null; { const was = setView; setView = (v) => { kept = document.body.className; was(v); }; closeTour(); }'); t.excludes(String(shut.run('kept')), 'office-', 'closed: the menu’s classes go before the next page is drawn');
-    app = owner(820, 1180); app.fn('openPractice')('settings'); t.deepEq(cls(app).filter((c) => c.startsWith('office')), ['office-bar-on', 'office-wide-on'], 'an upright tablet: the bar'); t.includes(html(app), 'id="office-bar"', '…along the bottom');
+    app = owner(720, 1000); app.fn('openPractice')('settings'); t.deepEq(cls(app).filter((c) => c.startsWith('office')), ['office-bar-on', 'office-wide-on'], 'a small upright tablet: the bar'); t.includes(html(app), 'id="office-bar"', '…along the bottom');
     app = owner(1440, 900, [{ id: BIG, name: 'Big Co', role: 'engineer', def: true, n: 3, p: 'active' }]); app.fn('openPractice')('settings'); t.excludes(html(app), 'office-nav', 'an Engineer: none');
     app = owner(390, 844); app.fn('openPractice')('settings'); t.excludes(html(app), 'office-', 'an Owner’s phone: none');
     app = owner(1440, 900); app.run('officeShellHTML = () => { throw new Error("no"); }'); app.fn('openPractice')('settings'); t.includes(html(app), 'id="new-session-btn"', 'the menu can’t be drawn: the practice all the same');

@@ -56,7 +56,7 @@ module.exports = async function () {
     t.includes(html(app), 'id="people-table"', 'a computer: a table'); t.ok(on(app), '…and pop-ups in the middle');
     app.run("state.view = 'entry'; officeAfterRender()"); t.ok(!on(app), 'the testing screen: sheets stay at the bottom');
     const tab = await people(TEAM, null, 820, 1180); t.includes(html(tab), 'id="people-table"', 'an upright tablet too'); t.ok(on(tab), '…pop-ups in the middle');
-    for (const [who, list, w] of [['an Owner’s phone', TEAM, 390], ['the Office’s phone', [biz(BIG, 'office', 3, { def: true })], 390], ['an Engineer on a computer', [biz(BIG, 'engineer', 3, { def: true })], 1440]]) {
+    for (const [who, list, w] of [['an Owner’s phone', TEAM, 390], ['the Office’s phone', [biz(BIG, 'office', 3, { def: true })], 390], ['an Engineer’s phone', [biz(BIG, 'engineer', 3, { def: true })], 390]]) {
       const a = await people(list, null, w, w === 390 ? 844 : 900);
       t.excludes(html(a), 'people-table', who + ': the page as it was'); t.includes(html(a), 'id="biz-card-0"', '…its card'); t.ok(!on(a), '…sheets at the bottom');
       a.run("setView('settings')"); t.excludes(html(a), 'set-nav', '…Settings too'); t.includes(html(a), 'id="back-btn"', '…with Back'); a.run("setView('settingsClients')"); t.excludes(html(a), 'places-area', '…and Clients');

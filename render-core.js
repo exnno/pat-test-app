@@ -338,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>PATGo has come to life.</strong> The plug opens PATGo the first time each day, and shows when something is loading, sent or finished. Tap to skip it, or turn it off in Settings, Theme &amp; Sound.</li>
+        <li><strong>PATGo fills a tablet.</strong> A menu down the side on every page but the testing screen, for everybody, and your jobs side by side.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -637,6 +637,7 @@ function render() {
   _lastRenderedView = state.view;
   bindFocusFields();
   try { listWatch(); } catch (e) { console.error('listWatch failed (non-fatal).', e); }   // V215: after the scroll above
+  entryPlaceAfterRender();   // V221
   if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211: worked out after the page is up, never while it is drawn
   if (typeof officeAfterRender === 'function') { try { officeAfterRender(); } catch (e) { console.error('officeAfterRender failed (non-fatal).', e); } }   // V192: fills the open job's panel
   // V112: the unsaved-changes guard reads what this paint put on the page
@@ -1065,30 +1066,31 @@ function renderSessions() {
   const cloudTab = signedIn && state.jobsTab === 'cloud' && typeof renderCloudJobsHTML === 'function';
   // V192 (office.js): not '' — its menu (the side menu, or V193's bar) has Jobs and My Testing, so no tabs.
   const office = (typeof officeLevel === 'function') ? officeLevel() : '';
+  const side = typeof officeMenuSide === 'function' && officeMenuSide(), plain = side && !office;   // V221: the menu has the lists, Settings and the cloud
   const tabNames = jobsTabNames();   // V199 (7): Testing / Business
   // V211 (R115 1A): with two tabs, the tabs ARE the title: two big words, the one showing underlined.
   // The heading itself stays for VoiceOver (V123). Signed out, one list, one title: Jobs.
-  const tabbed = signedIn && !office;
-  const showing = tabbed ? (cloudTab ? tabNames.cloud : tabNames.phone) : (office && !cloudTab ? 'My Testing' : 'Jobs');
+  const tabbed = signedIn && !office && !side;
+  const showing = tabbed || (plain && signedIn) ? (cloudTab ? tabNames.cloud : tabNames.phone) : (office && !cloudTab ? 'My Testing' : 'Jobs');
   const tab = (key, on, words) => `<button class="jobs-tab${on ? ' is-on' : ''}" role="tab" aria-selected="${on ? 'true' : 'false'}" data-action="jobs-tab" data-arg="${key}">${words}</button>`;
   const title = tabbed ? `<h1 class="sr-only" id="screen-title" tabindex="-1">${showing}</h1>
         <div class="jobs-tabs" role="tablist" aria-label="Jobs">${tab('phone', !cloudTab, tabNames.phone)}${tab('cloud', cloudTab, tabNames.cloud)}</div>`
     : `<h1 class="h1" id="screen-title" tabindex="-1">${showing}</h1>`;
   // The certificates button: not where the Business tab has Certificates (certs.js has the way on to this list).
-  const reports = jobsReportsMay() && !(tabbed && tabNames.runs && typeof certsOpen === 'function');
+  const reports = jobsReportsMay() && !plain && !(tabbed && tabNames.runs && typeof certsOpen === 'function');
   // The menu down the side has the cloud at its foot (office.js); everywhere else it is up here.
-  const mark = (office !== 'full' && typeof cloudMarkHTML === 'function') ? cloudMarkHTML('') : '';
+  const mark = (!side && typeof cloudMarkHTML === 'function') ? cloudMarkHTML('') : '';
   const header = `
       <header class="header${tabbed ? ' jobs-head' : ''}">
         ${title}
-        <div class="jobs-tools">${reports ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}${mark}${office ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}</div>
+        <div class="jobs-tools">${reports ? '<button class="icon-btn" id="reports-btn" data-action="open-reports" aria-label="Reports">' + icon('file-text') + '</button>' : ''}${mark}${office || side ? '' : `<button class="icon-btn" id="settings-btn" data-action="open-settings" aria-label="Settings">${icon('settings')}</button>`}</div>
       </header>`;
   if (cloudTab && office && !(state.cloudJobs && state.cloudJobs.selecting)) {
     return officeJobsHTML(versionBanner + planBanner + heldBanner + inviteBanner + waitBanner + decidedBanner + leftBanner + seatBanner + unreadableBanner + storageBanner);
   }
   if (cloudTab) {
     return `
-    <div class="screen${office ? ' screen-wide' : ''}">
+    <div class="screen${office ? ' screen-wide' : ''}${side ? ' jobs-room' : ''}">
       ${header}
       ${versionBanner}
       ${planBanner}
@@ -1099,7 +1101,7 @@ function renderSessions() {
   }
 
   return `
-    <div class="screen">
+    <div class="screen${side ? ' jobs-room' : ''}">
       ${header}
       ${versionBanner}
       ${planBanner}
@@ -1687,7 +1689,7 @@ function renderSessionsListAreaHTML() {
     ? `<button type="button" class="cloud-search-link" id="search-cloud-btn" data-action="search-cloud">${icon('cloud')} Search the cloud for &ldquo;${escapeHTML(queryTrimmed)}&rdquo; ${icon('chevron-right', 'share-icon')}</button>`
     : '';
 
-  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div>${list}</div>${cloudSearchLink}${driftGroup}`;
+  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div class="sessions-list">${list}</div>${cloudSearchLink}${driftGroup}`;
 }
 
 // v10: Partial refresh used by the sessions-search oninput. Replaces only

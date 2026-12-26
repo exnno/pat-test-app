@@ -5787,3 +5787,24 @@ body.top-solid #mo-open { top: 12px; }
 #mo-open.is-off { opacity: 0; pointer-events: none; }
 .mo-open-bg { position: absolute; inset: 0; background: var(--bg); }
 #mo-open .mo-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(107vw, 98vh, 783px); height: min(107vw, 98vh, 783px); }
+
+/* @@ V221 (R124): the slim menu of an upright tablet (.is-rail), and lists that use the room (.jobs-room). */
+.office.is-rail > .office-nav { width: 88px; padding: 12px 6px calc(12px + env(safe-area-inset-bottom)); gap: 2px; }
+.is-rail .office-logo { margin: 0 0 8px; text-align: center; font-size: 1.0625rem; }
+.is-rail .office-biz, .is-rail .office-nav > .office-h, .is-rail > .office-nav > .office-chooser { display: none; }   /* which business: at the top of the page, as with the bar */
+.is-rail > .office-nav .office-link { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 6px 2px; font-size: 0.75rem; line-height: 1.2; text-align: center; }
+.is-rail > .office-nav .office-link > span:not(.office-count):not(.mo-pic) { max-width: 100%; overflow-wrap: break-word; }
+.is-rail > .office-nav .office-count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 18px; padding: 0 5px; font-size: 0.6875rem; line-height: 18px; }
+.is-rail > .office-nav .office-testing-link { margin-top: auto; }
+.is-rail > .office-nav .cloud-mark-line { min-height: 60px; }
+.is-rail.is-plain > .office-nav .office-link:nth-of-type(1) { margin-top: 4px; }
+body.office-rail-on .selection-bar { left: 88px; }
+html.ts-larger .is-rail > .office-nav .office-link { font-size: 0.6875rem; }   /* already larger by the page's own size */
+.is-rail .office-links { margin: 12px 0 0; justify-content: flex-start; }
+.is-rail > .office-main > .screen:has(> .office-setup-head) { max-width: 1000px; }
+
+.office-main > .jobs-room { max-width: 1440px; }
+.jobs-room .sessions-list, .jobs-room #cloud-list-area, .jobs-room .drift-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr)); gap: 0 12px; align-items: stretch; }
+.jobs-room .sessions-list > :not(.session-card), .jobs-room #cloud-list-area > :not(.session-card), .jobs-room .drift-group > :not(.session-card) { grid-column: 1 / -1; }
+.jobs-room .session-card { min-width: 0; }
+body.bf-new .jobs-room #sessions-list-area { max-width: none; margin: 0; }

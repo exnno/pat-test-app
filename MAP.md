@@ -1,4 +1,4 @@
-# PATGo — Code Map (V220)
+# PATGo — Code Map (V221)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2934,6 +2934,13 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V221 — the testing screen's place; a menu down the side for everybody (R124). No SQL, no storage key, no new script
+- events.js `entryPlace…`: touch only. The first box tapped notes where the page is; `entryPlaceSettle` goes back, in one step, once nobody is in a box, the keyboard is down, no finger is down (or lifted in the last 350 ms) and no pop-up is open, and folds the note box in the same draw. ⚠ Never on the box being left: PASS would move under the finger. render() calls `entryPlaceAfterRender` (a box drawn away never says it was left).
+- office.js: ask `officeMenuSide()` for "is there a menu down the side" (the page then has no tabs, cog or cloud of its own), `officeWide()` for the office's own wide pages, `officeRail()` for slim. `officePlain()` = an Engineer or nobody signed in, from 740 wide: `officeLevel()` stays '' for them, so nothing of the office's opens. Body classes: office-on, office-rail-on, office-plain-on.
+- ⚠ 700–739 wide keeps V193's bar and More (tests use 720 × 1000 for it). `_officeLayoutKey` says when a turn needs a redraw.
+- ⚠ A tutorial knows its own level: `officeSideAt(_tut.level)`, never officeMenuSide(). An Engineer's or a signed-out person's tutorials stay in the phone's layout.
+- styles.css `.jobs-room .sessions-list`: cards side by side, 296px or more. A list drawn in anything but `.sessions-list` stays one under another.
 
 ## V220 — the animations, the update card (R123). One script (motion.js); no SQL; two storage keys (MOTION_KEY, OPENED_KEY)
 motion.js (straight after icons.js; optional) — the drawing (`_moDraw`: read / test / disc / tick / send / open, as agreed on the mock-ups), one frame loop (`_moStep`), the opening (`moOpening`, boot.js calls it once after the first render), the card (`moCard`), pictures inside a page (`moWaitHTML`, `moPicHTML`).

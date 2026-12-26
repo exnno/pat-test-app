@@ -18,7 +18,7 @@ function at(role, w, h, id, key) {
   app.fn('openTutorial')(id, 'settingsTutorials'); for (let i = 0; i < 40 && step(app) !== key; i++) on(app); t.eq(step(app), key, 'at ' + key);
   return app;
 }
-const SIZES = [['phone', 'owner', 390, 844], ['more', 'office', 390, 844], ['more', 'owner', 820, 1180], ['full', 'owner', 1440, 900], ['phone', 'team_leader', 390, 844]];
+const SIZES = [['phone', 'owner', 390, 844], ['more', 'office', 390, 844], ['more', 'owner', 720, 1000], ['full', 'owner', 820, 1180], ['full', 'owner', 1440, 900], ['phone', 'team_leader', 390, 844]];
 
 module.exports = async function run() {
   await t.group('159a — V210.1: on to the next page the way it is really reached', () => {

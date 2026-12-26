@@ -717,6 +717,67 @@ function initKeyboardInset() {
   applyKeyboardInset();
 }
 
+// ---------- V221 (R124 1A 2A): the testing screen goes back to where it was ----------
+// Tapping a box brings the keyboard, and the phone moves the page to show it; nothing ever moved it back.
+// Where the page was as the FIRST box was tapped is noted; once nobody is in a box, the keyboard has gone, no
+// finger is down and no pop-up is open, it goes back there, in one step.
+// The note box folds in the same step: an empty one to Add note, a written one to its line (V213, a phone).
+// ⚠ Never on the box being left: that is often a finger on its way to PASS, and PASS would move under it.
+// ⚠ Touch only: with a mouse nothing pushes the page, and somebody scrolling by hand would be pulled back.
+const ENTRY_PLACE_LOOK_MS = 120;
+const ENTRY_FINGER_MS = 350;      // after a finger lifts, its tap has landed by then
+let _entryPlace = null;           // { y }: a box has been tapped since the page was last at rest
+let _entryPlaceTimer = null;
+let _entryFinger = { down: false, at: 0 };
+
+function _entryBox(el) {
+  if (!el || !el.tagName) return false;
+  const tag = String(el.tagName).toUpperCase();
+  return tag === 'TEXTAREA' || (tag === 'INPUT' && ['checkbox', 'radio', 'button', 'submit', 'file', 'range'].indexOf(String(el.type || 'text').toLowerCase()) === -1);
+}
+function _entryScroll() { return window.scrollY || window.pageYOffset || 0; }
+function entryPlaceNote(e) {
+  if (state.view !== 'entry' || _entryPlace || !_entryBox(e && e.target)) return;
+  try { if (!window.matchMedia('(pointer: coarse)').matches) return; } catch (err) { return; }
+  _entryPlace = { y: _entryScroll() };
+}
+function entryPlaceSoon() {
+  if (!_entryPlace || _entryPlaceTimer) return;
+  _entryPlaceTimer = setTimeout(() => { _entryPlaceTimer = null; entryPlaceSettle(); }, ENTRY_PLACE_LOOK_MS);
+}
+function _entryPlaceBusy() {
+  if (_entryBox(document.activeElement) || _entryFinger.down || Date.now() - _entryFinger.at < ENTRY_FINGER_MS) return true;
+  const vv = window.visualViewport;
+  if (vv && window.innerHeight - (vv.height + vv.offsetTop) >= KB_MIN_INSET_PX) return true;
+  return !!(document.querySelector('.bulk-sheet') || document.querySelector('.fail-sheet'));
+}
+function entryPlaceSettle() {
+  if (!_entryPlace) return false;
+  if (state.view !== 'entry') { _entryPlace = null; return false; }   // moved on: its own page decides
+  if (_entryPlaceBusy()) { entryPlaceSoon(); return false; }
+  const y = _entryPlace.y;
+  _entryPlace = null;
+  const f = state.form;
+  if (f && f.showNotes && !(f.notes || '').trim()) { f.notes = ''; f.showNotes = false; f.noteOpen = false; render(); }
+  else if (f && f.showNotes && f.noteOpen && entryStill()) { f.noteOpen = false; render(); }
+  if (_entryScroll() !== y) window.scrollTo(0, y);
+  return true;
+}
+// render(): a box that was in use can be drawn away (PASS pressed) without ever saying it was left.
+function entryPlaceAfterRender() {
+  if (!_entryPlace) return;
+  if (state.view !== 'entry') { _entryPlace = null; return; }
+  entryPlaceSoon();
+}
+function initEntryPlace() {
+  document.addEventListener('focusin', entryPlaceNote);
+  document.addEventListener('focusout', entryPlaceSoon);
+  const down = () => { _entryFinger.down = true; }, up = () => { _entryFinger.down = false; _entryFinger.at = Date.now(); entryPlaceSoon(); };
+  document.addEventListener('touchstart', down, { passive: true, capture: true });
+  document.addEventListener('touchend', up, { passive: true, capture: true });
+  document.addEventListener('touchcancel', up, { passive: true, capture: true });
+}
+
 // ---------- V216 (R120): a bottom pop-up swipes down ----------
 // Bound once, on the document, so it works for every .bulk-sheet and .fail-sheet however it was made.
 //   · from anywhere on it; a long list scrolls first, and the pop-up only moves once it is at its top (1A)

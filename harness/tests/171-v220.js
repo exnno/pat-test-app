@@ -7,7 +7,7 @@
      171e  the cards: never on the testing screen, never over a question; a toast when they can't be shown.
      171f  the update card: once, with its words settled, clear of the clock's strip.
      171g  where they are, and are not.
-     171h  release V220.
+     171h  V220's line in About.
    The drawing itself can't be run here (no canvas): it is looked at in Chrome. */
 'use strict';
 const fs = require('fs');
@@ -125,10 +125,7 @@ module.exports = async function run() {
     app.run("state.sync.busy = true; cloudMarkState = () => ({ kind: 'send', n: 1 })"); t.includes(app.fn('cloudSheetHTML')(), 'data-mo="send"', 'Send now: the arrow while it goes'); app.run("state.sync.busy = false; cloudMarkState = () => ({ kind: 'ok', n: 0 })"); t.excludes(app.fn('cloudSheetHTML')(), 'data-mo', 'opened with everything safe: just the cloud'); app.run('_cmSentHere = true'); t.includes(app.fn('cloudSheetHTML')(), 'data-mo="tick"', '…after sending from there: the tick');
   });
 
-  await t.group('171h — release V220', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V220', 'V220']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v220';", 'cache key pat-v220');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>PATGo has come to life.</strong>', '…this one'); t.includes(w, 'Theme &amp; Sound.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V220', 'V219', 'V218']), 'About: three versions'); t.includes(help, 'Animations made from the PATGo plug', 'V220’s line'); t.includes(help, 'client list now starts with its first job, whoever does it', 'V219’s'); t.includes(help, 'Every page, help topic and tutorial read through and brought up to date.', 'V218’s');
+  await t.group('171h — V220’s line in About (the release checks: 172h)', () => {
+    t.includes(read('render-help.js'), 'Animations made from the PATGo plug', 'V220’s line');
   });
 };

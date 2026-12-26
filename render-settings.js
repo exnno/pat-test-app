@@ -308,7 +308,7 @@ function renderSettingsHub() {
 // The groups stay down the side; the one picked, or the page open from it, is beside them.
 // office.js officeFrameHTML hands over every Settings page as the phone draws it, so a page is
 // the same page, with the same boxes, buttons and questions, whichever way it is shown.
-function settingsWideOn() { return typeof officeWide === 'function' && officeWide() && officeAt() === 'settings'; }
+function settingsWideOn() { return typeof officeWide === 'function' && (officeWide() || _officePlainOn()) && officeAt() === 'settings'; }   // V221: an Engineer and somebody signed out too
 const SETTINGS_PAGE_PARENTS = { settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount' };
 function settingsWideCategory() {
   const shown = settingsCategoriesInOrder(), v = SETTINGS_PAGE_PARENTS[state.view] || state.view;
@@ -333,7 +333,7 @@ function _settingsAccountPaneHTML() {
   // V198 (R104): the business's own details first — they had a page to themselves for three small boxes.
   const alone = biz && !(typeof peopleMay === 'function' && peopleMay(biz.id));
   const details = !settingsPageVisible('cloudBusiness') ? '' : alone ? _settingsCardHTML('Your Business', [['Name', businessLabel(biz)]], [open('cloudBusiness', 'See your business')])
-    : (biz ? businessDetailsHTML(biz) : '');
+    : (biz ? businessDetailsHTML(biz) : _settingsCardHTML('Business', [], [open('cloudBusiness', 'See your business')]));   // V221: an Engineer runs none, but is in one
   const account = _settingsCardHTML('Account', [['Signed in as', c.email || '(unknown)']],
     [open('cloudAccount', 'Account and password'), typeof renderCloudDevices === 'function' ? '<button class="btn-secondary" id="set-devices" data-action="office-settings-page" data-arg="cloudDevices">Your devices</button>' : '',
       '<button class="btn-secondary" id="set-signout" data-action="office-sign-out">Sign out</button>'])
@@ -344,7 +344,8 @@ function _settingsAccountPaneHTML() {
 }
 function settingsPaneHTML(cat) {
   if (!cat) return '';
-  if (cat.id === 'catCloud') return _settingsAccountPaneHTML();   // only ever drawn signed in (officeOrgs)
+  if (cat.id === 'catCloud' && typeof syncActive === 'function' && syncActive()) return _settingsAccountPaneHTML();
+  if (cat.id === 'catCloud' && !(typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked())) return renderCloudLocked();   // V221: signed out has these pages too
   return `<h2 class="h2 set-pane-h">${escapeHTML(settingsTitleOf(cat.id, cat.title))}</h2>
       <p class="settings-category-blurb">${escapeHTML(settingsCategoryBlurb(cat))}</p>
       <div class="settings-list">${settingsCategoryPages(cat).map(id => settingsPageRowHTML(id)).join('')}</div>`;

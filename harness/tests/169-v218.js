@@ -5,8 +5,7 @@
      169c  the Glossary: offline, clearing, backups, and the words of a business.
      169d  one name for the testing screen, and "device" on the buttons that take things off it.
      169e  every "Settings → …" on a screen names a group and a page that exist.
-     169f  no function that nothing uses.
-     169g  release V218. */
+     169f  no function that nothing uses. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -72,9 +71,5 @@ module.exports = async function run() {
     t.eq(J(lone), '[]', 'every function is used by something');
     const css = read('styles.css'); for (const c of ['.cloud-pages-menu', '.jm-back-btn', '.op-role', '.op-seat', '.op-used', '.op-act', '.op-cards']) t.excludes(css, c, c + ' is gone');
     t.eq(J(['dim-test.html', 'supabase/v190-retests-plain.sql'].filter((f) => read('sw.js').includes(f))), '[]', 'nor kept offline');
-  });
-
-  await t.group('169g — V218’s line in About (the release checks: 170h)', () => {
-    t.includes(read('render-help.js'), 'Every page, help topic and tutorial read through and brought up to date.', 'V218’s line');
   });
 };

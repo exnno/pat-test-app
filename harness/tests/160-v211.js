@@ -50,7 +50,7 @@ module.exports = async function run() {
     }
     const own = as('engineer'); own.run('businessReportsHidden = () => false; render()'); t.includes(head(own), 'id="reports-btn"', 'somebody with certificates to make and no Business tab keeps the button');
     const out = as(''); t.includes(head(out), '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>', 'signed out: Jobs'); t.includes(head(out), 'id="reports-btn"', '…its certificates button'); t.excludes(head(out), 'cloud-mark', '…no cloud'); t.deepEq(words(head(out)), [], '…no tabs');
-    const mid = as('owner', { w: 820, h: 1180 }); t.includes(head(mid), '>My Testing</h1>', 'an upright tablet: its own title'); t.includes(head(mid), 'id="cloud-mark"', '…with the cloud');
+    const mid = as('owner', { w: 720, h: 1000 }); t.includes(head(mid), '>My Testing</h1>', 'a small upright tablet: its own title'); t.includes(head(mid), 'id="cloud-mark"', '…with the cloud');
     mid.run("state.jobsTab = 'cloud'; render()"); t.includes(head(mid), 'id="cloud-mark"', '…on Jobs too'); mid.run("state.view = 'today'; render()"); t.eq((html(mid).match(/id="cloud-mark"/g) || []).length, 1, '…and on Today');
     for (const v of ['sessions', 'today']) { const pc = as('owner', { w: 1440, h: 900 }); pc.run(`state.view = '${v}'; render(); state.view = '${v}'; state.jobsTab = 'phone'; render()`); t.eq(pc.run('state.view'), v, 'on ' + v); t.eq((html(pc).match(/id="cloud-mark"/g) || []).length, 1, `a computer, ${v}: one cloud`); t.ok(/<nav class="office-nav"[\s\S]*id="cloud-mark"[\s\S]*<\/nav>/.test(html(pc)), '…at the foot of the menu, with its words'); }
   });

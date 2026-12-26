@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The menu down the side, and the testing screen's place (V221)
+Peter, 26 Dec — R124: 1A 2A 3A 4A 5A.
+- **A tablet upright** (740 wide or more) has a slim menu down the left, icons with small names, in place of the bar along the bottom. On its side, or on a computer, it is the full menu.
+- **Everybody has it.** An Engineer sees Testing, All Jobs, Reports (unless their firm keeps certificates to the office) and Settings; signed out sees Jobs, Reports and Settings. Nothing of the office's opens for them.
+- **Never** on the testing screen, a job's Overview or Job settings. Phones have no menu, either way up.
+- **Settings** has its groups beside the page for everybody with the menu. **Jobs** on My Testing and Reports sit side by side: two across upright, more where there is room.
+- **The testing screen** goes back to where it was once the keyboard has closed and nobody is in a box; it never moves under a finger. An empty note box folds back to Add note, a written one to its line.
+
 ## Animations (V220)
 - The first time PATGo is opened each day: the plug plugs in and becomes the logo, about two seconds, over a page that is already there. A tap or a key skips it. Only when it opens on the Jobs list or Today, never on a job. The very first time, it settles into the setup's logo; on a computer, into the menu's.
 - Something loading for more than half a second: the plug and its reading lines (reading the cloud, a slow start) or the small tester (a certificate, Export everything). Only on an empty page; a list already showing keeps its small line.
@@ -204,14 +212,14 @@ Peter, 22 Dec — R101 (4, 9B, 10A). What is going on, for whoever runs a busine
 - **Coming up:** the next four days with planned work, and who. On your own: the retests you've booked.
 - **Carry on:** a job started today on this computer or tablet and not locked.
 - **It keeps itself up to date** once a minute while it's on screen, and stops when it isn't. With no signal it shows what it last read, and when.
-- **Only office work?** That phone opens on Today with a menu along the bottom (Today, Jobs, Planned, Retests, More), no New job, and no testing pages in Settings. A job still to finish on the phone brings the testing screens back until it's locked. A tablet held upright has the same menu, with My testing.
+- **Only office work?** That phone opens on Today with a menu along the bottom (Today, Jobs, Planned, Retests, More), no New job, and no testing pages in Settings. A job still to finish on the phone brings the testing screens back until it's locked. A small tablet held upright (under 740 wide, V221) has the same menu, with My testing.
 - **Certificates with numbering off** now say Certificate made, not Needs certificate.
 
 ## The office layout (V192)
 Peter, 22 Dec — R101. PATGo laid out for running the business, on a computer or a tablet.
 
 - **Who:** anyone who runs a business — the Owner, a Team leader, the Office, or somebody working on their own. An Engineer sees the phone's screens on any device. A sign-up's own business with no jobs and no plan isn't offered to somebody who only does a firm's office work.
-- **When:** a screen at least 1000 wide (a computer, or most tablets on their side) gets the side menu. A tablet held upright gets the jobs table, with the menu along the bottom (V193). Phones are unchanged, either way up.
+- **When:** a screen at least 1000 wide (a computer, or most tablets on their side) gets the side menu. A tablet held upright gets the jobs table, with a slim menu down the left (V221; a small one, under 740 wide, the menu along the bottom, V193). Phones are unchanged, either way up.
 - **Side menu:** Jobs, Planned jobs, Retests, Certificates; Clients and sites, People, Rules and setup, Settings; My testing at the bottom (not for Office). Retests, Planned jobs and People show how many need attention.
 - **Several businesses:** the name at the top opens a list of those you run, with how many things wait in each. One is shown at a time, on every page, and the device remembers which. Ones you only test for are named there; those jobs are in My testing.
 - **Jobs:** a table — date, site, engineer, items, fails, status. Click a heading to sort, again to turn it round. Search, engineer, and Needs certificate / Not locked / With fails. 200 rows at a time.

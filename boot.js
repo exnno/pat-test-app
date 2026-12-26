@@ -610,6 +610,7 @@ initDelegation();
 // it works for every sheet regardless of when that sheet was painted.
 initSheetDragGuard();
 initSheetSwipe();   // V216: a bottom pop-up swipes down
+initEntryPlace();   // V221: the testing screen goes back to where it was
 // v57.1: arm the one-shot ghost-click swallow used by the suggestion dropdowns.
 // Document-level capture listener, same once-at-boot lifecycle as the others.
 initSuggestionClickSwallow();
