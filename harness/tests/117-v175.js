@@ -73,13 +73,13 @@ module.exports = async function () {
     mk(app, { site: 'Hilltop Cafe', date: '2026-11-10', pass: 1 });
     const shown = page(app);
     const a = cardOf(shown, 'Branch Surgery');
-    t.includes(a, '<div class="session-title cloud-title"><span class="cloud-title-text">Branch Surgery</span><span class="cloud-date">', 'the title line: the site, then the date');
+    t.includes(a, '<div class="session-title cloud-title"><span class="cloud-title-text">Branch Surgery</span></div><div class="jc-client">Riverside Dental</div></div>', 'the title line: the site, then the date');
     t.excludes(a, 'Riverside Dental — Branch', '…the client is not in the title (it moved down a line)');
-    t.includes(a, '<div class="session-meta">Riverside Dental · 3 items · <span class="pass-text">2 pass</span> · <span class="fail-text">1 fail</span></div>', 'the second line: client · items · pass · fail (the pass count kept, 1B)');
+    t.includes(a, '<div class="session-meta jc-counts"><span>3 items</span> <span class="pass-text">2 pass</span> <span class="fail-text">1 fail</span></div>', 'the second line: client · items · pass · fail (the pass count kept, 1B)');
     t.ok(a.indexOf('cloud-date') < a.indexOf('session-meta'), '…the date is on the title line, above the counts');
-    t.includes(a, 'session-card cloud-card phone-card', 'it is the Cloud tab’s card class, plus the phone’s own');
+    t.includes(a, 'session-card cloud-card job-card phone-card', 'it is the Cloud tab’s card class, plus the phone’s own');
     const b = cardOf(shown, 'Hilltop Cafe');
-    t.includes(b, '<div class="session-meta">1 item · <span class="pass-text">1 pass</span>', 'no client: the line starts with the count, singular');
+    t.includes(b, '<div class="session-meta jc-counts"><span>1 item</span> <span class="pass-text">1 pass</span></div>', 'no client: the line starts with the count, singular');
     // The three buttons stay on every card (2C), each with its own action.
     for (const act of ['copy-session', 'export-session', 'delete-session']) {
       t.eq((shown.match(new RegExp('data-action="' + act + '"', 'g')) || []).length, 2, `${act}: on both cards`);
@@ -100,11 +100,11 @@ module.exports = async function () {
     mk(app3, { site: '', client: 'Solo Client', date: '2026-11-01', pass: 2 });
     const solo = cardOf(page(app3), 'Solo Client');
     t.includes(solo, '<span class="cloud-title-text">Solo Client</span>', 'a client-only job: the client is the title');
-    t.includes(solo, '<div class="session-meta">Solo Client · 2 items · ', '…and on the line below too, as in the Cloud tab (V175.2)');
+    t.includes(solo, '<div class="jc-client">Solo Client</div>', '…and on the line below too, as in the Cloud tab (V175.2)');
   });
 
   /* ------------------------------------------------------------------ 117b */
-  await t.group('117b — the tag line: Locked / Certificate, the export badge, the retest chip (1B)', () => {
+  await t.group('117b — the tag line: Finished / Certificate, the export badge, the retest chip (1B)', () => {
     const app = freshApp();
     mk(app, { site: 'ZZOPEN117', date: '2026-11-01' });
     mk(app, { site: 'ZZLOCK117', date: '2026-11-02', locked: true });
@@ -112,23 +112,23 @@ module.exports = async function () {
     let shown = page(app);
     const open = cardOf(shown, 'ZZOPEN117'), lock = cardOf(shown, 'ZZLOCK117'), cert = cardOf(shown, 'ZZCERT117');
     t.excludes(open, 'cloud-tags', 'an open job with nothing exported has no tag line');
-    t.excludes(open, 'session-lock-tag', '…and no lock tag');
-    t.includes(lock, '<div class="session-meta cloud-tags"><span class="cloud-cert session-lock-tag" title="Locked">', 'a locked job: the tag line starts with its lock');
-    t.ok(/session-lock-tag[^>]*>[\s\S]*?<\/svg>\s*Locked<\/span>/.test(lock), '…and says Locked');
-    t.ok(/session-lock-tag[^>]*>[\s\S]*?<\/svg>\s*Certificate PAT-2026-0099<\/span>/.test(cert), 'a certificate: its number');
-    t.excludes(cert, '>Locked</span>', '…instead of plain Locked');
-    t.excludes(lock, '<span class="session-lock"', 'the old lock prefix on the title is gone');
+    t.excludes(open, 'session-lock-tag', '…and no finish tag');
+    t.includes(lock, '<div class="jc-state"><', 'a finished job: the tag line starts with its finish');
+    t.ok(/job-state[^>]*>[\s\S]*?<\/svg>\s*Finished/.test(lock), '…and says Finished');
+    t.ok(/job-state is-done[^>]*>[\s\S]*?<\/svg>\s*Finished, PAT-2026-0099<\/span>/.test(cert), 'a certificate: its number');
+    t.excludes(cert, '>Finished</span>', '…instead of plain Finished');
+    t.excludes(lock, '<span class="session-lock"', 'the old finish prefix on the title is gone');
     // The export badge sits in the tag line (not on a row of its own). The status
     // function is the app's own; here it is told what to say, so only WHERE it
     // shows is under test.
     app.run("jobDoneStatus = () => 'exported'");
     shown = page(app);
     const x = cardOf(shown, 'ZZLOCK117');
-    const tags = x.slice(x.indexOf('cloud-tags'));
-    t.ok(tags.indexOf('session-lock-tag') > -1 && tags.indexOf('export-badge exported') > tags.indexOf('session-lock-tag'), 'Exported: in the tag line, after the lock');
+    const tags = x.slice(x.indexOf('jc-state'));
+    t.ok(tags.indexOf('job-state') > -1 && tags.indexOf('CSV sent') > tags.indexOf('job-state'), 'Exported: in the tag line, after the finish');
     t.excludes(x, 'session-export-row"><span class="export-badge', '…not on a row of its own');
     app.run("jobDoneStatus = () => 'modified'");
-    t.includes(cardOf(page(app), 'ZZOPEN117'), '<div class="session-meta cloud-tags"><span class="export-badge modified"', 'Modified since export: the first tag when nothing is locked');
+    t.includes(cardOf(page(app), 'ZZOPEN117'), '<div class="jc-note">Changed since its CSV was sent</div>', 'Modified since export: the first tag when nothing is finished');
     // The retest chip stays on its own row, below the tags.
     app.run("jobDoneStatus = () => 'exported'; state.retestRemindersEnabled = true; retestStatus = () => 'overdue'");
     const r = cardOf(page(app), 'ZZLOCK117');
@@ -138,7 +138,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 117c */
-  await t.group('117c — months with counts when sorted by date; flat otherwise; the locked run says so (3A)', () => {
+  await t.group('117c — months with counts when sorted by date; flat otherwise; the finished run says so (3A)', () => {
     const app = freshApp();
     mk(app, { site: 'ZZM-A', date: '2026-12-20' });
     mk(app, { site: 'ZZM-B', date: '2026-12-03' });
@@ -176,20 +176,21 @@ module.exports = async function () {
     mk(two, { site: 'ZZL-LOCK2', date: '2026-10-01', locked: true });
     two.run('state.sort = "date_desc"');
     shown = page(two);
-    t.deepEq(headings(shown), ['December 2026 · 2 jobs', 'December 2026 · locked · 1 job', 'October 2026 · locked · 1 job'],
-      'unlocked first, then the locked ones: December twice, the second marked locked');
-    t.ok(shown.indexOf('ZZL-OPEN2') < shown.indexOf('ZZL-LOCK1'), '…an open job is never listed below a locked one (v13)');
+    t.deepEq(headings(shown), ['December 2026 · 2 jobs', 'December 2026 · finished · 1 job', 'October 2026 · finished · 1 job'],
+      'unlocked first, then the finished ones: December twice, the second marked finished');
+    t.ok(shown.indexOf('ZZL-OPEN2') < shown.indexOf('ZZL-LOCK1'), '…an open job is never listed below a finished one (v13)');
     // All locked: nothing to tell apart, nothing said.
     const lockedOnly = freshApp();
     mk(lockedOnly, { site: 'ZZL-ONLY1', date: '2026-12-10', locked: true });
     mk(lockedOnly, { site: 'ZZL-ONLY2', date: '2026-12-02', locked: true });
-    t.deepEq(headings(page(lockedOnly)), ['December 2026 · 2 jobs'], 'only locked jobs: a plain month, no "locked"');
+    t.deepEq(headings(page(lockedOnly)), ['December 2026 · 2 jobs'], 'only finished jobs: a plain month, no "locked"');
     // Filters apply first; the months group what is left.
     two.run('state.lockFilter = "locked"');
     t.deepEq(headings(page(two)), ['December 2026 · 1 job', 'October 2026 · 1 job'], 'a filter narrows the list, then the months count what shows');
     two.run('state.lockFilter = "all"');
     // The three dropdowns are unchanged (6A).
-    const ctl = page(two);
+    two.state().jobsFilterOpen = true;   // V222: in the Filter sheet
+    const ctl = page(two); two.state().jobsFilterOpen = false;
     for (const id of ['sort-select', 'status-filter', 'lock-filter']) t.includes(ctl, `id="${id}"`, `the ${id} dropdown is still there (6A)`);
     t.excludes(ctl, 'class="cloud-chip', 'no chips on the phone list (6A)');
   });
@@ -250,7 +251,7 @@ module.exports = async function () {
     t.excludes(shown, '<b>Co</b>', '…nor a hostile client');
     t.excludes(shown, '<i>9</i>', '…nor a certificate number');
     t.includes(shown, '&lt;img src=x onerror=1&gt;', '…the site is shown as text');
-    t.includes(shown, 'Certificate &lt;i&gt;9&lt;/i&gt;', '…and so is the certificate number');
+    t.includes(shown, 'Finished, &lt;i&gt;9&lt;/i&gt;', '…and so is the certificate number');
     const bad = freshApp();
     mk(bad, { site: 'ZZE-BAD', date: '<u>2026</u>' });
     const sh = page(bad);
@@ -269,7 +270,7 @@ module.exports = async function () {
     t.ok(/\.cloud-title-text \{[^}]*flex: 1 1 auto;[^}]*min-width: 0;/.test(css), '…the title may shrink (min-width 0) so the date keeps its place');
     t.includes(css, '.cloud-search-link {', 'the cloud-search link has its own style');
     // Every class the new markup uses is styled.
-    for (const c of ['phone-card', 'phone-month', 'cloud-search-link']) t.includes(css, '.' + c, `.${c} is in the stylesheet`);
+    for (const c of ['job-card', 'phone-month', 'cloud-search-link']) t.includes(css, '.' + c, `.${c} is in the stylesheet`);
   });
 
   /* ------------------------------------------------------------------ 117j */

@@ -309,9 +309,7 @@ function assignOverviewHTML(sess) {
   const g = sess.given, by = _assignText(g.by, 80), n = _assignText(g.n, ASSIGN_NOTE_MAX);
   if (!by && !n) return '';
   return `
-      <div class="site-notes-card site-notes-card-static" id="assign-card">
-        <span class="site-notes-head">${icon('clipboard-list')} Given to you${by ? ` by ${escapeHTML(by)}` : ''}</span>
-        ${n ? `<span class="site-notes-text site-notes-text-full">${escapeHTML(n)}</span><span class="site-notes-more">You and the office see this. It’s never printed.</span>` : ''}
+      <div class="note-part" id="assign-card"><b>Given to you${by ? ` by ${escapeHTML(by)}` : ''}</b>${n ? `<span class="site-notes-text site-notes-text-full">${escapeHTML(n)}</span>` : ''}
       </div>`;
 }
 // The office's look-only sheet: the same note, as it was when the job was started.

@@ -917,12 +917,12 @@ function descRenameAsk(oldVal, newVal) {
   const m = descMatches(oldVal);
   if (!m.items && !m.buttons) { descRenameApply(oldVal, nv, false); return; }
   const bits = [];
-  if (m.items) bits.push(`${m.items} item${m.items === 1 ? '' : 's'} in ${m.jobs} unlocked job${m.jobs === 1 ? '' : 's'}`);
+  if (m.items) bits.push(`${m.items} item${m.items === 1 ? '' : 's'} in ${m.jobs} unfinished job${m.jobs === 1 ? '' : 's'}`);
   if (m.buttons) bits.push(`${m.buttons} Quick Pick button${m.buttons === 1 ? '' : 's'}`);
   openChoiceSheet({
     title: `Change to "${nv}"?`,
     message: `"${oldVal}" is also used on ${bits.join(' and ')}.`
-      + (m.locked ? ` ${m.locked} item${m.locked === 1 ? '' : 's'} in locked jobs stay as they are.` : ''),
+      + (m.locked ? ` ${m.locked} item${m.locked === 1 ? '' : 's'} in finished jobs stay as they are.` : ''),
     choices: [
       { label: 'Change them too', style: 'primary', onPick: () => descRenameApply(oldVal, nv, true) },
       { label: 'Only fix the list', style: 'secondary', onPick: () => descRenameApply(oldVal, nv, false) }
@@ -1617,14 +1617,14 @@ function photoMgrDelete(arg) {
   const go = sel.filter((e) => !e.locked && (e.local || vis));
   if (!go.length) {
     showToast(locked
-      ? 'Those photos are on a locked job. Unlock the job first to delete them.'
+      ? 'Those photos are on a finished job. Reopen the job first to delete them.'
       : 'Nothing to delete');
     return;
   }
   const n = go.length;
   const bytes = go.reduce((t, e) => t + (e.b || 0), 0);
   const lockedNote = locked
-    ? ` ${_pmPlural(locked, 'photo')} on locked jobs ${locked === 1 ? 'is' : 'are'} left alone \u2014 unlock the job first to delete ${locked === 1 ? 'it' : 'them'}.`
+    ? ` ${_pmPlural(locked, 'photo')} on finished jobs ${locked === 1 ? 'is' : 'are'} left alone \u2014 reopen the job first to delete ${locked === 1 ? 'it' : 'them'}.`
     : '';
   openConfirmSheet({
     title: vis ? `Delete ${_pmPlural(n, 'photo')} everywhere?` : `Delete ${_pmPlural(n, 'photo')}?`,
@@ -2075,12 +2075,18 @@ function officeKeyKeep(uid, patch) {
   const rec = (v && typeof v === 'object' && v.u === uid) ? v : { u: uid };
   try { localStorage.setItem(OFFICE_KEY, JSON.stringify(Object.assign(rec, patch))); } catch (e) { /* no room: this visit only */ }
 }
+// V222 (s1): never picked on this device, it opens on the business, not on "Your jobs".
+function _cloudScopeFirst() {
+  const list = cloudScopeChoices(), d = list.length > 1 && typeof businessDefault === 'function' ? businessDefault() : null;
+  const hit = (d && list.find(b => b.id === d.id)) || list[0];
+  return hit ? hit.id : 'mine';
+}
 function _cloudScopeKept() {
   const uid = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
   try {
     const v = JSON.parse(localStorage.getItem(OFFICE_KEY) || 'null');
-    return (v && uid && v.u === uid && typeof v.s === 'string' && v.s) ? v.s : 'mine';
-  } catch (e) { return 'mine'; }
+    return (v && uid && v.u === uid && typeof v.s === 'string' && v.s) ? v.s : _cloudScopeFirst();
+  } catch (e) { return _cloudScopeFirst(); }
 }
 function _cloudScopeKeep(s) {
   const uid = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
@@ -2294,22 +2300,17 @@ function jobRowCertDone(r) {
 // V200 (5A): the one thing a locked job's card says about its certificate, when there is no
 // number to show. `r` a list's row (noCert worked out); `office`: the certificate is the
 // office's to make, not this person's, so it isn't put to them as something to do.
+const JOB_NEEDS_CERT = 'Finished, needs certificate';   // V222: "Finished" is what a person reads for `locked`
 function jobCertWords(r, office) {
   if (!r || r.locked !== true || r.certNo) return '';
-  if (r.redo || r.combRedo || r.combDone || r.comb) return 'Locked';
-  if (jobRowCertDone(r)) return 'Certificate made';
-  if (r.noCert) return r.noCert === 'off' ? 'Locked' : 'No certificate needed';
-  return office ? 'Locked' : 'Needs certificate';
+  if (r.redo || r.combRedo || r.combDone || r.comb) return 'Finished';
+  if (jobRowCertDone(r)) return 'Finished, certificate made';
+  if (r.noCert) return r.noCert === 'off' ? 'Finished' : 'Finished, no certificate';
+  return office ? 'Finished' : JOB_NEEDS_CERT;
 }
 function jobCertTagHTML(r, office) {
   const w = jobCertWords(r, office);
-  return w ? `<span class="cloud-cert${w === 'Needs certificate' ? ' is-need' : ''} session-lock-tag" title="Locked">${icon('lock')} ${w}</span>` : '';
-}
-// The same for a job on this phone.
-function jobCertTagOf(sess, find) {
-  const f = (find || certNeedFinder())(sess);
-  const bits = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(sess)) : { locked: !!sess.locked, certNo: sess.certNo || '', rep: sess.reportAt || '', lk: sess.lockedAt || '' };
-  return jobCertTagHTML(Object.assign(bits, { noCert: f.none }), typeof businessCertHidden === 'function' && businessCertHidden(sess));
+  return w ? `<span class="cloud-cert${w === JOB_NEEDS_CERT ? ' is-need' : ''} session-lock-tag">${icon('check')} ${w}</span>` : '';
 }
 
 // What the tab shows — pure; render-review draws it, tour draws the practice's.
@@ -2478,6 +2479,7 @@ function _cloudLookRead(look) {
     else if (res.gone) look.error = 'This job isn’t in the cloud any more.';
     else look.error = res.error || 'Couldn’t reach the cloud. Try again.';
     if (typeof renderCloudLookBody === 'function') renderCloudLookBody(look);
+    if (typeof cloudLookThen === 'function') cloudLookThen(look);   // V222: what was tapped on its card
     if ((res.moved || res.gone) && state.cloudJobs && look.from !== 'also' && look.from !== 'retest') cloudJobsLoad(true);
     if ((res.moved || res.gone) && look.from === 'store' && state.view === 'cloudStorage') cloudStoreLoad();   // V166
     // V174: a drifted job the cloud no longer has for you leaves the Jobs list's group.
@@ -2534,7 +2536,7 @@ function cloudLookFixState(look) {
     // (row.mine is the list's own "yours": Your jobs, or your row in a business.)
     // (A job that moved since is the cloud's to refuse: patgo_correct_moved.)
     if (!look.jobOrg || !cloudFixOwnOk(look.jobOrg)) return no;
-    if (look.doc.locked !== true) return { show: true, can: false, why: 'Lock this job before correcting it here — or change it on the device that has it.' };
+    if (look.doc.locked !== true) return { show: true, can: false, why: 'Finish this job before correcting it here, or change it on the device that has it.' };
     return { show: true, can: true, why: '' };
   }
   if (!look.org) return no;
@@ -2543,8 +2545,8 @@ function cloudLookFixState(look) {
     const who = (look.row.who && look.row.who.name) ? look.row.who.name : 'Whoever is testing it';
     return { show: true, can: false,
       why: (look.row.who && look.row.who.left)
-        ? 'This job was never locked, so it can’t be corrected.'
-        : `Still being worked on — ${who} needs to lock it before it can be corrected.` };
+        ? 'This job was never finished, so it can’t be corrected.'
+        : `${who} is still working on this job. It can be corrected once it’s finished.` };
   }
   return { show: true, can: true, why: '' };
 }
@@ -2576,7 +2578,7 @@ function cloudLookNeedTap() {
     showToast(res.ok ? (n.need ? 'No certificate needed for this job' : 'This job needs a certificate')
       : res.offline ? 'You need a signal to change this.'
       : res.needsUpdate ? 'The cloud needs updating first (supabase/v200-no-certificate.sql).'
-      : { unlocked: 'This job has been unlocked since you opened it.', gone: 'This job isn’t in the cloud any more.', moved: 'This job has moved to another business.',
+      : { unlocked: 'This job has been reopened since you opened it.', gone: 'This job isn’t in the cloud any more.', moved: 'This job has moved to another business.',
         not_allowed: 'Only the Owner, a Team leader or the Office can change this.', plan: 'This business’s PATGo plan has ended, so the cloud isn’t taking changes.' }[res.code]
       || res.error || 'That couldn’t be saved. Try again.');
     return res.ok;
@@ -2774,7 +2776,7 @@ function cloudFixSave(values, reason) {
     }
     // The job moved on under the sheet: close it and read the job again.
     const reread = { changed: 'Someone changed this job since you opened it — it’s been read again. Check it and try once more.',
-      unlocked: 'This job has been unlocked since you opened it, so it can’t be corrected now.',
+      unlocked: 'This job has been reopened since you opened it, so it can’t be corrected now.',
       gone: 'This job isn’t in the cloud any more.',
       moved: 'This job has moved to another business.',
       not_allowed: 'You can’t correct jobs in this business any more.' };

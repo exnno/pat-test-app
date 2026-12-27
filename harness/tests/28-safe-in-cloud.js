@@ -542,6 +542,7 @@ module.exports = async function () {
     const m = app.fn('tidyModel')(true);
     t.eq(m.jobs.map(s => String(s.id)).join(','), old, 'the old safe job is offered');
     t.eq(m.photos.join(','), ids[0], 'only the old photo known in the cloud is offered');
+    app.state().noticesOpen = true;   // V222: one notice at a time until it is asked for
     app.fn('setView')('sessions');
     t.includes(app.html(), 'Tidy up this device?', 'the offer shows on the Jobs screen');
     tap(app, 'tidy-dismiss');

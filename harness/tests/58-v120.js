@@ -158,7 +158,7 @@ module.exports = async function run() {
   /* ------------------------------------------------------------------ 58d */
   await t.group('58d — logging one item says so (2A), through the real paths', async () => {
     const lo = freshApp().fn('loggedAnnouncement');
-    t.eq(lo({ itemType: 'Kettle', result: 'pass' }, 14, false), 'Logged: Kettle, pass. Item 14.', 'the locked wording');
+    t.eq(lo({ itemType: 'Kettle', result: 'pass' }, 14, false), 'Logged: Kettle, pass. Item 14.', 'the finished wording');
     t.eq(lo({ itemType: 'Kettle', result: 'fail' }, 3, true), 'Updated: Kettle, fail. Item 3.', 'an edit says Updated');
     t.eq(lo({ itemType: '', result: 'pass' }, 2, false), 'Logged: pass. Item 2.', 'no type: just the result');
     t.eq(lo({ itemType: 'Lead' }, 5, false), 'Logged: Lead. Item 5.', 'no result: just the type');
@@ -202,7 +202,7 @@ module.exports = async function run() {
     const app = freshApp();
     const html = app.fn('renderSettingsReminders')();
     const names = [...html.matchAll(/<select [^>]*aria-label="([^"]*)"/g)].map(m => m[1]);
-    t.deepEq(names, ['Locked but not exported', 'Jobs still unlocked', 'Backup reminder'], 'the three reminder selects say their headings');
+    t.deepEq(names, ['Finished but not exported', 'Jobs not finished', 'Backup reminder'], 'the three reminder selects say their headings');
 
     // Selection ticks: the only sign of selection, so they are read.
     const rev = read('render-review.js');

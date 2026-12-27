@@ -4621,7 +4621,6 @@ body.has-selection-bar .cs-screen { padding-bottom: 100px; }
 li.cloud-redo { font-size: 0.875rem; }
 .cloud-fix-head { margin: 4px 0 8px; }
 .cloud-fix-why { margin: 4px 0 8px; }
-.cloud-fix-btn { margin: 4px 0 0 calc(3em + 8px); font-size: 0.8125rem; }
 .cloud-fix-body .cfx-intro, .cfx-intro { font-size: 0.8125rem; margin: 0 0 10px; }
 .cfx-grid { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
 @media (min-width: 480px) { .cfx-grid { grid-template-columns: 1fr 1fr; } }
@@ -4718,19 +4717,6 @@ li.cloud-redo { font-size: 0.875rem; }
    card, so the title line has the full width; the buttons sit over its bottom right
    corner and the lines under the title stop short of them. The whole card still
    opens the job. min-height: room for a button under the title. */
-.phone-card { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px 44px; gap: 0; }
-.phone-card .session-info { grid-area: 1 / 1 / 2 / -1; align-self: stretch; padding-right: 6px; }
-.phone-card .session-info > :not(.session-title) { margin-right: 130px; }
-.phone-card .session-title + .session-meta:last-child { min-height: 40px; }
-.phone-card .session-title + .session-meta + :last-child { min-height: 24px; }
-.phone-card > .icon-btn-sm { grid-row: 1; align-self: end; margin-bottom: -6px; position: relative; }
-/* V181: counted from the right — a job may have fewer than three (simple.js). */
-.phone-card > .icon-btn-sm:nth-last-child(3) { grid-column: 2; }
-.phone-card > .icon-btn-sm:nth-last-child(2) { grid-column: 3; }
-.phone-card > .icon-btn-sm:last-child { grid-column: 4; }
-.phone-card.btns-2 .session-info > :not(.session-title) { margin-right: 88px; }
-.phone-card.btns-1 .session-info > :not(.session-title) { margin-right: 46px; }
-.phone-card.btns-0 .session-info > :not(.session-title) { margin-right: 0; min-height: 0; }
 .phone-month:first-child { margin-top: 4px; }
 .cloud-search-link { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin: 4px 0 12px;
   border: 1px dashed var(--border); border-radius: 10px; background: transparent; color: var(--accent-text); font-size: 0.9375rem; font-weight: 600; }
@@ -5808,3 +5794,131 @@ html.ts-larger .is-rail > .office-nav .office-link { font-size: 0.6875rem; }   /
 .jobs-room .sessions-list > :not(.session-card), .jobs-room #cloud-list-area > :not(.session-card), .jobs-room .drift-group > :not(.session-card) { grid-column: 1 / -1; }
 .jobs-room .session-card { min-width: 0; }
 body.bf-new .jobs-room #sessions-list-area { max-width: none; margin: 0; }
+
+/* @@ V222 (R125): the one job card, finishing a job, the Overview, one notice at a time.
+   finish.js draws most of this. A phone unless it says otherwise; body.bf-* is V201's big screen. */
+.job-card { position: relative; display: block; padding: 0; }
+.job-card .session-info { padding: 12px 14px 11px; }
+.jc-top { display: flex; gap: 12px; }
+.jc-name { flex: 1 1 0; min-width: 0; }
+.jc-right { flex: none; max-width: 42%; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 1px; }   /* the date and the business keep their place, however long the name */
+.job-card .jc-right .cloud-date { margin: 0; padding: 2px 0 0; font-size: 0.8125rem; }
+.job-card .session-title { font-size: 1.0625rem; line-height: 1.25; color: var(--text); }
+body .job-card.locked .session-title { color: var(--text); }   /* a finished job reads as well as any other */
+.jc-client { font-size: 0.875rem; color: var(--text-muted); margin-top: 1px; overflow-wrap: anywhere; }
+.jc-low { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px; }
+.jc-low.jc-b3 { padding-right: 128px; min-height: 44px; } .jc-low.jc-b2 { padding-right: 86px; min-height: 40px; } .jc-low.jc-b1 { padding-right: 44px; min-height: 40px; }
+.jc-counts { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+.jc-btns { position: absolute; right: 4px; bottom: 2px; display: flex; }
+.jc-btns .icon-btn-sm { width: 42px; } .jc-btns .ic { width: 21px; height: 21px; }
+.jc-who { display: flex; align-items: center; gap: 7px; font-size: 0.875rem; font-weight: 600; margin: 2px 0; }
+.jc-face { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--border); color: var(--text); font-size: 0.6875rem; font-weight: 700; display: grid; place-items: center; }
+.jc-who.is-you .jc-face { background: var(--accent); color: #fff; }
+.job-state, .drift-card .cloud-cert { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); text-align: left; }
+.job-state .ic, .drift-card .cloud-cert .ic { flex: none; width: 15px; height: 15px; }
+.job-state.is-done, .cloud-cert.is-done { color: var(--pass-word); }
+.job-state.is-need { color: var(--warn-soft-text); }
+button.job-state { position: relative; border: 0; background: none; padding: 0; font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button.job-state::after { content: ''; position: absolute; inset: -12px -8px; }
+.jc-note { font-size: 0.8125rem; color: var(--text-muted); }
+
+/* The Overview */
+.ov-bar { gap: 8px; }
+.ov-back { flex: none; display: inline-flex; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; margin-left: -8px; padding: 0 8px 0 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.ov-back .ic { width: 26px; height: 26px; }
+.ov-mini { flex: 1 1 auto; min-width: 0; line-height: 1.2; opacity: 0; transition: opacity 0.12s ease; }
+.ov-mini b, .ov-mini span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-mini b { font-size: 1.0625rem; } .ov-mini span { font-size: 0.8125rem; color: var(--text-muted); }
+.ov-bar.is-past .ov-mini { opacity: 1; } .ov-bar.is-past .ov-back-word { display: none; } .ov-bar.is-past .ov-back { padding: 0; }
+.ov-top { margin: 0 0 12px; }
+.ov-name { margin: 0; font-size: 1.6875rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 750; overflow-wrap: anywhere; outline: none; }
+.ov-meta { margin: 4px 0 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.ov-top .biz-for { margin: 3px 0 0; }
+.ov-counts { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 7px 0 0; padding: 0; font-size: 0.9375rem; font-weight: 650; color: var(--text); }
+.ov-line { display: flex; align-items: center; gap: 3px; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: left; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.ov-line .ic { flex: none; width: 17px; height: 17px; }
+.also-lines[hidden] { display: none; } .also-lines .also-list { margin: 0; } .also-lines .also-row { padding: 0; } .also-lines .also-row + .also-row { border-top: 0; }
+.note-box { display: flex; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 15%, var(--card-bg)); color: var(--text); }
+.note-box > .ic { flex: none; width: 20px; height: 20px; color: var(--accent-text); }
+.note-parts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.note-part { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.9375rem; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+.note-part b { display: block; color: var(--accent-text); }
+.ov-finish { margin: 0 0 10px; }
+.ov-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 12px; }
+.ov-tile { min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 4px 2px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card-bg); color: var(--text); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.ov-tile .ic { width: 21px; height: 21px; color: var(--accent-text); } .ov-tile:active { background: var(--row-active); }
+.ov-items .overview-filters { display: flex; gap: 8px; margin: 0 -14px; padding: 4px 14px 8px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 57px); z-index: 19; background: var(--bg); }
+body.top-solid .ov-items .overview-filters { top: 63px; }
+.overview-filters .search-input { flex: 1 1 0; min-width: 0; margin: 0; min-height: 44px; }
+.ov-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 13px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--card-bg); color: var(--text); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.ov-fails input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ov-btn.is-on, .ov-fails:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.ov-fails:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ov-only { margin: 0 0 8px; font-size: 0.875rem; }
+.ov-items .table-wrap { margin-top: 0; }
+.td-why { color: inherit; }
+
+/* The items on a phone: number, what it is over where it is, the result. A big screen keeps its table. */
+body:not(.bf-over) .overview-body .table, body:not(.bf-over) .overview-body tbody { display: block; }
+body:not(.bf-over) .overview-body thead { display: none; }
+body:not(.bf-over) .overview-body .tr { display: grid; grid-template-columns: minmax(38px, auto) minmax(0, 1fr) auto 32px; grid-template-areas: "no item result bin" "no loc result bin"; column-gap: 10px; align-items: center; min-height: 54px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--row-separator); }
+body:not(.bf-over) .overview-body .tr:last-child { border-bottom: 0; }
+body:not(.bf-over) .overview-body .td { padding: 0; border: 0; }
+body:not(.bf-over) .overview-body .td.ov-big { display: none; }
+body:not(.bf-over) .overview-body .td-no { grid-area: no; font-weight: 650; overflow-wrap: anywhere; max-width: 5.5em; }
+body:not(.bf-over) .overview-body .td-item { grid-area: item; align-self: end; font-size: 0.9375rem; }
+body:not(.bf-over) .overview-body .td-loc { grid-area: loc; align-self: start; font-size: 0.8125rem; color: var(--text-muted); overflow-wrap: anywhere; }
+body:not(.bf-over) .overview-body .td-item:last-child, body:not(.bf-over) .overview-body .td-loc:empty { min-height: 0; }
+body:not(.bf-over) .overview-body .td-result { grid-area: result; text-align: right; }
+body:not(.bf-over) .overview-body .td-action { grid-area: bin; width: auto; min-height: 44px; display: grid; place-items: center; }
+body:not(.bf-over) .overview-body .td-check { grid-area: bin; width: auto; }
+body:not(.bf-over) .overview-body .td-check ~ .td-action { display: none; }
+body.bf-over .td-why { display: none; }   /* it has a Notes column */
+
+/* Finished */
+.fin-box { margin: 0 0 12px; padding: 12px 14px 14px; border-radius: 12px; background: var(--card-bg); background: color-mix(in srgb, var(--pass-word) 15%, var(--card-bg)); }
+.fin-box.is-redo { background: var(--warn-soft-bg); }
+.fin-top { display: flex; align-items: center; gap: 10px; min-height: 44px; } .fin-top > .ic { flex: none; width: 24px; height: 24px; color: var(--pass-word); stroke-width: 2.8; }
+.fin-words { flex: 1; min-width: 0; } .fin-words b { display: block; } .fin-words span { font-size: 0.875rem; }
+.fin-reopen { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
+.fin-line { margin: 0 0 6px 34px; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.fin-box .btn-primary, .fin-box .btn-secondary { width: 100%; margin: 8px 0 0; }
+.ask-title { text-align: left; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; margin: 4px 0 0; overflow-wrap: anywhere; }
+.ask-lead { margin: 3px 0 14px; } .ask-sub { display: block; font-size: 0.875rem; font-weight: 400; color: var(--text-muted); overflow-wrap: anywhere; }
+.ask-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.ask-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 9px 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--card-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ask-row .ic { flex: none; width: 23px; height: 23px; color: var(--accent-text); }
+.fin-checks { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.fin-checks li { display: flex; gap: 12px; } .fin-checks li > span:last-child { min-width: 0; } .fin-checks .ic { flex: none; width: 21px; height: 21px; color: var(--pass-word); stroke-width: 2.6; }
+.fin-mark { flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--warn-soft-bg); color: var(--warn-soft-text); font-size: 0.875rem; font-weight: 800; display: grid; place-items: center; }
+.fin-cert { border: 1px solid var(--border-strong); border-radius: 12px; margin: 0 0 12px; } .fin-need { display: flex; align-items: center; gap: 14px; padding: 11px 14px; cursor: pointer; } .fin-need > span:first-child { flex: 1; min-width: 0; }
+.fin-note { border-top: 1px solid var(--border); padding: 0 14px; } .fin-note[hidden], .fin-note [hidden] { display: none; } .fin-note .link-btn { min-height: 48px; padding: 0; text-align: left; } .fin-note .textarea { margin: 0 0 12px; }
+.fin-say { margin: 0 0 12px; font-size: 0.875rem; } .fin-btns { display: flex; flex-direction: column; gap: 8px; } .fin-btns > button { width: 100%; margin: 0; }
+
+/* One notice at a time */
+.notices { margin: 0 0 14px; } .notices > .backup-banner, .notices > .cal-banner, .notices > .export-nudge { margin-bottom: 0; } .notices.is-open > * + * { margin-top: 8px; }
+.notices-more { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 40px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; } .notices-more .ic { width: 16px; height: 16px; }
+.backup-banner { align-items: center; padding: 6px 6px 6px 14px; gap: 4px; }
+.backup-banner-body { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; } .backup-banner-text { flex: 1 1 60%; min-width: 0; padding: 6px 0; } .backup-banner-actions { flex: none; margin-left: auto; }
+.backup-banner-action, .backup-banner-action.primary { flex: none; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent-text); font-size: 0.9375rem; font-weight: 700; }
+.backup-banner-dismiss { min-width: 44px; min-height: 44px; margin: 0; padding: 0; opacity: 0.8; }
+.cal-banner { padding: 6px 8px 6px 14px; } .cal-banner-action { min-height: 44px; padding: 0 8px; background: none; color: var(--accent-text); font-size: 0.9375rem; } .cal-banner.cal-overdue .cal-banner-action { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.notices .export-nudge { min-height: 56px; margin-inline: 0; padding: 6px 14px; font-size: 0.875rem; font-weight: 600; } .notices .export-nudge-cta { color: var(--accent-text); font-size: 0.9375rem; }
+.sessions-search-row.cloud-search-row .search-input { margin: 0; min-height: 48px; }
+.jobs-filter-sheet .list-controls { flex-direction: column; margin: 4px 0 16px; } .jobs-filter-sheet .control-field { flex: none; } .jobs-filter-sheet .control-label { text-transform: none; letter-spacing: 0; font-size: 0.875rem; } .jobs-filter-sheet .sort-select:not([multiple]):not([size]) { min-height: 48px; font-size: 1rem; padding-left: 14px; padding-right: 36px; background-position: right 12px center; }
+.cloud-people { margin: 10px 0 0; padding-bottom: 2px; scrollbar-width: none; } .cloud-people::-webkit-scrollbar { display: none; } .cloud-people .cloud-chip { min-height: 44px; padding: 0 15px; background: var(--card-bg); color: var(--text); font-weight: 600; } .cloud-people .cloud-chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* A job opened from the cloud: the same page */
+.cloud-look-sheet .bulk-sheet-title { text-align: left; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; } .cloud-look-sheet .bulk-sheet-header { align-items: flex-start; margin: 0; padding: 0; min-height: 0; } .cloud-look-sheet .fail-close-btn { margin: -8px -8px -8px 0; } .cloud-look-sheet .fail-close-spacer { display: none; }
+.cloud-look-sheet .cloud-look-sub { margin: 0 0 4px; text-align: left; font-size: 0.9375rem; }
+.cloud-look-note[hidden] { display: none; }
+.look-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; } .look-here { font-size: 0.8125rem; color: var(--text-muted); }
+.cloud-look-body .ov-counts { margin: 4px 0 12px; } .look-open { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--neutral-bg); font-size: 0.9375rem; }
+.look-find { display: flex; gap: 8px; margin: 0 0 6px; } .look-find .search-input { min-height: 44px; } .look-tip { margin: 0 0 6px; font-size: 0.875rem; }
+.cloud-look-items { border: 1px solid var(--border); border-radius: 12px; background: var(--card-bg); margin: 0 0 12px; } .cloud-look-item { padding: 0; border-top: 1px solid var(--row-separator); } .cloud-look-item:first-child { border-top: 0; }
+.cloud-look-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 7px 12px; border: 0; background: none; color: var(--text); font: inherit; font-size: 0.9375rem; text-align: left; } button.cloud-look-line { cursor: pointer; } .cloud-look-line > .ic { flex: none; width: 18px; height: 18px; color: var(--text-muted); }
+.cloud-look-asset { min-width: 2.4em; max-width: 5.5em; overflow-wrap: anywhere; } .cloud-look-loc, .cloud-look-item .cloud-look-rd { display: block; margin: 0; font-size: 0.8125rem; color: var(--text-muted); } .cloud-look-item .cloud-look-notes { margin: 0; font-size: inherit; }
+.job-notes-card .label:first-child { margin-top: 0; } .job-notes-card #site-notes-add { width: 100%; margin: 14px 0 0; display: block; }
+@media (max-width: 359px) { html.ts-larger .ov-tiles { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+/* b1-x4: why an item failed, in the Fail word's own red. A note on a pass stays grey. */
+#app .td .why-fail, body.bf-over #app td.ov-note.why-fail, .cloud-look-item .cloud-look-notes.why-fail { color: var(--fail-word); }

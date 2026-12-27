@@ -471,7 +471,7 @@ module.exports = async function () {
     tap(app, 'typo-fix', 'Ketle');
     t.eq(J(app.state().descriptions), J(['Kettle', 'Toster']), 'one tap: fixed, with no second Kettle');
     html(app); tap(app, 'typo-fix', 'Toster');
-    t.includes(sheetText(app), 'is also used on 1 item in 1 unlocked job', 'one used on a job: asks about the items, as a fix by hand does');
+    t.includes(sheetText(app), 'is also used on 1 item in 1 unfinished job', 'one used on a job: asks about the items, as a fix by hand does');
     t.eq(app.state().sessions[0].items[0].itemType, 'Toster', '…nothing changed until answered');
     app.run(`state.descriptions = ${J(['Ketle', 'Toster', 'Moniter', 'Lapop', 'Printr', 'Keybaord', 'Vaccum', 'Shreder', 'Microwve', 'Chargr', 'Projecter', 'Hairdryer'])}`);
     h = html(app);

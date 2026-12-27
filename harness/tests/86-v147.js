@@ -131,12 +131,12 @@ module.exports = async function () {
     t.includes(plan(sess, ['ZZGONE'], '1').error, 'no longer in this job', 'an item that went is refused');
     t.includes(plan(sess, [key(0), key(1)], '0451').error, 'already have those numbers', 'no change at all is refused');
     sess.locked = true;
-    t.includes(plan(sess, [key(0)], '1').error, 'locked', 'a locked job is refused');
+    t.includes(plan(sess, [key(0)], '1').error, 'finished', 'a finished job is refused');
     sess.locked = false;
   });
 
   /* ------------------------------------------------------------------ 86b */
-  await t.group('86b — 7C Edit selected → Renumber, through the screen: check, write, exported, saved, locked', () => {
+  await t.group('86b — 7C Edit selected → Renumber, through the screen: check, write, exported, saved, finished', () => {
     const app = boot({});
     const sess = job(app, ['0451', '0452', '0453', '0454']);
     sess.exportedAt = new Date().toISOString();
@@ -151,7 +151,7 @@ module.exports = async function () {
     let html = app.html();
     const act = actionOf(html, 'bulk-renumber-btn');
     t.eq(act, 'renumber-selected', 'Renumber… is in the Edit selected menu, wired');
-    t.excludes(html, 'id="bulk-renumber-note"', '…with no locked note on an unlocked job');
+    t.excludes(html, 'id="bulk-renumber-note"', '…with no finished note on an unfinished job');
     tap(app, act || 'renumber-selected');
     html = app.html();
     t.eq(app.state().bulkEdit.menuOpen, false, 'the menu gives way to the sheet');
@@ -192,7 +192,7 @@ module.exports = async function () {
     tap(lk, 'bulk-menu-open');
     const lh = lk.html();
     t.ok(/id="bulk-renumber-btn"[^>]*disabled/.test(lh), 'locked: Renumber is greyed');
-    t.includes(lh, 'Unlock the job to renumber.', '…and says why');
+    t.includes(lh, 'Reopen the job to renumber.', '…and says why');
     tap(lk, 'renumber-selected');
     t.eq(lk.state().renumber.open, false, '…and does nothing if reached');
   });
@@ -282,7 +282,7 @@ module.exports = async function () {
     ls.locked = true;
     lk.fn('setView')('entry');
     lk.fn('jumpTo')(0);
-    t.excludes(lk.html(), 'id="renumber-from-btn"', 'a locked job: no link');
+    t.excludes(lk.html(), 'id="renumber-from-btn"', 'a finished job: no link');
     tap(lk, 'renumber-from');
     t.eq(lk.state().renumber.open, false, '…and the action does nothing');
   });

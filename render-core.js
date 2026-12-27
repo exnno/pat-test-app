@@ -338,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>PATGo fills a tablet.</strong> A menu down the side on every page but the testing screen, for everybody, and your jobs side by side.</li>
+        <li><strong>Finish a job in one tap.</strong> Finish job is on every job&rsquo;s Overview, and each job&rsquo;s card says whether it&rsquo;s done.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -534,7 +534,7 @@ function render() {
           </div>
           <!-- V131 (6B): exported by mistake (a stray Copy) — clear the mark and open. -->
           <!-- V146 (2A): a finished job can be locked from here without opening it. -->
-          <button class="btn-secondary reopen-unmark reopen-lock" id="reopen-warn-lock" data-action="reopen-lock">${icon('lock')} Lock job</button>
+          <button class="btn-secondary reopen-unmark reopen-lock" id="reopen-warn-lock" data-action="reopen-lock">${icon('check')} Mark as finished</button>
           <button class="btn-secondary reopen-unmark" id="reopen-warn-unmark" data-action="reopen-unmark">Mark as not exported</button>
         </div>
       `;
@@ -637,6 +637,7 @@ function render() {
   _lastRenderedView = state.view;
   bindFocusFields();
   try { listWatch(); } catch (e) { console.error('listWatch failed (non-fatal).', e); }   // V215: after the scroll above
+  try { ovBarWatch(); } catch (e) { console.error('ovBarWatch failed (non-fatal).', e); }   // V222
   entryPlaceAfterRender();   // V221
   if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211: worked out after the page is up, never while it is drawn
   if (typeof officeAfterRender === 'function') { try { officeAfterRender(); } catch (e) { console.error('officeAfterRender failed (non-fatal).', e); } }   // V192: fills the open job's panel
@@ -953,6 +954,26 @@ function renderRetestBanner() {
 function jobsReportsMay() {
   return state.reportSettings.enabled && !(typeof businessReportsHidden === 'function' && businessReportsHidden()) && !(typeof simpleHides === 'function' && simpleHides('reports'));
 }
+// V131's line, with the other notices since V222.
+function jobsUnsentHTML() {
+  const n = unexportedSessionCount();
+  if (!state.sessions.length || !n || state.sessionFilter === 'notdone' || state.sessionsSearchQuery.trim()) return '';
+  return `<button type="button" class="export-nudge" id="review-unexported-btn" data-action="review-unexported" aria-label="Show the ${n} job${n === 1 ? '' : 's'} not yet exported">
+        <span class="export-nudge-text">${n} job${n === 1 ? '' : 's'} not sent yet</span>
+        <span class="export-nudge-cta">Show</span>
+      </button>`;
+}
+// V222 (c5): Sort and the filters, in a sheet drawn with the page (its boxes work the list behind it).
+function jobsFilterSheetHTML(boxes, shown) {
+  const on = state.sessionFilter !== 'all' || state.lockFilter !== 'all' || !!(typeof businessJobFilter === 'function' && businessJobFilter());
+  return `<div class="modal-backdrop" id="jobs-filter-backdrop" data-action="jobs-filter-close" style="z-index:300"></div>
+    <div class="bulk-sheet jobs-filter-sheet" style="z-index:301" role="dialog" aria-label="Filter">
+      <div class="bulk-sheet-handle"></div>
+      <div class="bulk-sheet-header"><button class="cf-clear" data-action="clear-session-filters"${on ? '' : ' disabled'}>Clear</button><h3 class="bulk-sheet-title">Filter</h3><button class="fail-close-btn" data-action="jobs-filter-close" aria-label="Close">&times;</button></div>
+      <div class="sheet-scroll">${boxes}</div>
+      <button class="btn-primary" id="jobs-filter-done" data-action="jobs-filter-close">Show ${shown} job${shown === 1 ? '' : 's'}</button>
+    </div>`;
+}
 function renderSessions() {
   const nfError = state.newFormError && !(typeof NF_BIZ_ASK === 'string' && state.newFormError === NF_BIZ_ASK) ? `
       <p class="nf-error" role="alert">${escapeHTML(state.newFormError)}</p>
@@ -997,8 +1018,8 @@ function renderSessions() {
     </div>
   ` : `
     <div class="sessions-actions-row">
-      <button class="btn-primary" id="new-session-btn" data-action="new-session">+ New job</button>
-      ${typeof simpleHides === 'function' && simpleHides('import') ? '' : `<button class="btn-secondary" id="import-session-btn" data-action="import-session">${icon('download')} Import (.csv)</button>`}
+      <button class="btn-primary" id="new-session-btn" data-action="new-session">New job</button>
+      ${typeof simpleHides === 'function' && simpleHides('import') ? '' : `<button class="btn-secondary" id="import-session-btn" data-action="import-session">Import CSV</button>`}
     </div>
     <input type="file" id="import-session-file" data-change-action="import-file" accept=".csv,text/csv" style="display:none">
   `;
@@ -1014,8 +1035,9 @@ function renderSessions() {
   const hasSessions = state.sessions.length > 0;
   const showSearch = hasSessions && !state.newForm.show;
   const searchRow = showSearch ? `
-    <div class="sessions-search-row">
-      <input aria-label="Search jobs and items" type="search" class="search-input" id="sessions-search" data-input-action="sessions-search" placeholder="Search jobs and items…" value="${escapeHTML(state.sessionsSearchQuery)}" autocomplete="off">
+    <div class="sessions-search-row cloud-search-row">
+      <input aria-label="Search jobs and items" type="search" class="search-input" id="sessions-search" data-input-action="sessions-search" placeholder="Search jobs and items" value="${escapeHTML(state.sessionsSearchQuery)}" autocomplete="off">
+      ${state.sessions.length > 1 ? `<button class="cloud-filter-btn" id="jobs-filter-btn" data-action="jobs-filter" aria-haspopup="dialog">${icon('list-filter')} Filter</button>` : ''}
     </div>
   ` : '';
   const sessionsListArea = `<div id="sessions-list-area">${renderSessionsListAreaHTML()}</div>`;
@@ -1103,22 +1125,7 @@ function renderSessions() {
   return `
     <div class="screen${side ? ' jobs-room' : ''}">
       ${header}
-      ${versionBanner}
-      ${planBanner}
-      ${heldBanner}
-      ${inviteBanner}
-      ${waitBanner}
-      ${decidedBanner}
-      ${leftBanner}
-      ${seatBanner}
-      ${unreadableBanner}
-      ${storageBanner}
-      ${tidyBanner}
-      ${driftBanner}
-      ${calWarning}
-      ${retestBanner}
-      ${reminderBanners}
-      ${backupBanner}
+      ${noticesHTML([versionBanner, planBanner, heldBanner, inviteBanner, waitBanner, decidedBanner, leftBanner, seatBanner, unreadableBanner, storageBanner, calWarning, retestBanner, reminderBanners, backupBanner, tidyBanner, driftBanner, state.newForm.show ? '' : jobsUnsentHTML()])}
       ${givenGroup}
       ${newForm}
       ${searchRow}
@@ -1370,11 +1377,11 @@ function renderReminderBanners() {
   let out = '';
   if (exp.length) {
     const n = exp.length;
-    out += one('reminder-export', `${n} locked job${n === 1 ? ' has' : 's have'} no certificate or CSV export yet.`, 'remind-export-review', 'remind-export-dismiss');
+    out += one('reminder-export', `${n} finished job${n === 1 ? ' has' : 's have'} no certificate or CSV yet`, 'remind-export-review', 'remind-export-dismiss');
   }
   if (unl.length) {
     const n = unl.length;
-    out += one('reminder-unlocked', `${n} job${n === 1 ? ' is' : 's are'} still unlocked. Finished? Lock ${n === 1 ? 'it' : 'them'} in Job settings.`, 'remind-unlocked-review', 'remind-unlocked-dismiss');
+    out += one('reminder-unlocked', `${n} job${n === 1 ? ' isn’t' : 's aren’t'} marked as finished`, 'remind-unlocked-review', 'remind-unlocked-dismiss');
   }
   return out;
 }
@@ -1382,22 +1389,21 @@ function renderReminderBanners() {
 function renderBackupReminderBanner() {
   let msg;
   if (!state.lastBackupAt) {
-    msg = "You haven't exported a backup yet.";
+    msg = 'No backup saved yet';
   } else {
     const lastMs = Date.parse(state.lastBackupAt);
     const days = Math.floor((Date.now() - lastMs) / (1000 * 3600 * 24));
-    msg = `It's been ${days} day${days === 1 ? '' : 's'} since your last backup.`;
+    msg = `Last backup ${days} day${days === 1 ? '' : 's'} ago`;
   }
   return `
     <div class="backup-banner" role="status">
       <div class="backup-banner-body">
         <div class="backup-banner-text">${escapeHTML(msg)}</div>
         <div class="backup-banner-actions">
-          <button class="backup-banner-action primary" id="backup-banner-export" data-action="backup-banner-export">Export now</button>
-          <button class="backup-banner-action" id="backup-banner-later" data-action="backup-banner-later">Remind me later</button>
+          <button class="backup-banner-action primary" id="backup-banner-export" data-action="backup-banner-export">Save one</button>
         </div>
       </div>
-      <button class="backup-banner-dismiss" id="backup-banner-dismiss" data-action="backup-banner-dismiss" aria-label="Dismiss">×</button>
+      <button class="backup-banner-dismiss" id="backup-banner-dismiss" data-action="backup-banner-dismiss" aria-label="Remind me later">×</button>
     </div>
   `;
 }
@@ -1418,7 +1424,7 @@ function phoneListHeads(rows) {
     while (end < rows.length && keyOf(rows[end].session) === key) end++;
     const n = end - at;
     const label = ym ? formatMonthIndex(parseInt(ym.slice(0, 4), 10) * 12 + parseInt(ym.slice(5, 7), 10) - 1) : 'No date';
-    heads[at] = `<h3 class="cloud-month phone-month">${escapeHTML(label)} <span class="cloud-month-n">${(both && first.locked) ? '&middot; locked ' : ''}&middot; ${n} job${n === 1 ? '' : 's'}</span></h3>`;
+    heads[at] = `<h3 class="cloud-month phone-month">${escapeHTML(label)} <span class="cloud-month-n">${(both && first.locked) ? '&middot; finished ' : ''}&middot; ${n} job${n === 1 ? '' : 's'}</span></h3>`;
     at = end;
   }
   return heads;
@@ -1519,7 +1525,7 @@ function renderSessionsListAreaHTML() {
   // v15: when a control filter is narrowing the list (and we're not searching),
   // show an "X of Y shown" line so a filtered list never looks like data loss.
   const filterCountHTML = (filtersActive && sortedAll.length > 0)
-    ? `<span class="sessions-search-count">${controlFiltered.length} of ${sortedAll.length} job${sortedAll.length === 1 ? '' : 's'} shown</span>`
+    ? `<span class="sessions-search-count">${controlFiltered.length} of ${sortedAll.length} job${sortedAll.length === 1 ? '' : 's'} shown <button type="button" class="link-btn" data-action="clear-session-filters">Show all</button></span>`
     : '';
 
   // v14/v15: "N jobs not yet exported" nudge. V131: a certificate counts
@@ -1527,17 +1533,10 @@ function renderSessionsListAreaHTML() {
   // bulk-exports CSVs. Count is global (independent of the active filter
   // view). Hidden when there are none, the list is empty, while searching (the
   // search count takes the slot), or while it is already the list shown.
-  const unexported = unexportedSessionCount();
-  const nudgeHTML = (!queryTrimmed && sortedAll.length > 0 && unexported > 0 && state.sessionFilter !== 'notdone')
-    ? `<button type="button" class="export-nudge" id="review-unexported-btn" data-action="review-unexported" aria-label="Show the ${unexported} job${unexported === 1 ? '' : 's'} not yet exported">
-        <span class="export-nudge-text">${unexported} job${unexported === 1 ? '' : 's'} not yet exported</span>
-        <span class="export-nudge-cta">Show ${icon('chevron-right', 'share-icon')}</span>
-      </button>`
-    : '';
-
   // Sort + filters: only show when there's >1 session AND no active search
   // (the search-result subtitle becomes the more useful contextual cue there).
-  const controls = sortedAll.length > 1 && !queryTrimmed ? `
+  // V222 (c5): in the Filter sheet, as on the Business tab. The boxes and what they do are as they were.
+  const controls = state.jobsFilterOpen ? jobsFilterSheetHTML(`
     <div class="list-controls">
       <label class="control-field">
         <span class="control-label">Sort</span>
@@ -1557,19 +1556,18 @@ function renderSessionsListAreaHTML() {
           <option value="modified"${state.sessionFilter === 'modified' ? ' selected' : ''}>Modified since</option>
           ${state.sessionFilter === 'notdone' ? `<option value="notdone" selected>Still to export</option>` : ''}
           ${retestShown() ? `<option value="retestdue"${state.sessionFilter === 'retestdue' ? ' selected' : ''}>Retest due</option>` : ''}
-          ${(state.sessionFilter === 'remindexport' || (state.reminders && state.reminders.exportAfter && state.reminders.exportAfter !== 'off')) ? `<option value="remindexport"${state.sessionFilter === 'remindexport' ? ' selected' : ''}>Locked, not exported</option>` : ''}
+          ${(state.sessionFilter === 'remindexport' || (state.reminders && state.reminders.exportAfter && state.reminders.exportAfter !== 'off')) ? `<option value="remindexport"${state.sessionFilter === 'remindexport' ? ' selected' : ''}>Finished, nothing sent</option>` : ''}
         </select>
       </label>
       <label class="control-field">
-        <span class="control-label">Lock</span>
+        <span class="control-label">Finished</span>
         <select id="lock-filter" class="sort-select" data-change-action="lock-filter">
           <option value="all"${state.lockFilter === 'all' ? ' selected' : ''}>All</option>
-          <option value="unlocked"${state.lockFilter === 'unlocked' ? ' selected' : ''}>Unlocked</option>
-          <option value="locked"${state.lockFilter === 'locked' ? ' selected' : ''}>Locked</option>
+          <option value="unlocked"${state.lockFilter === 'unlocked' ? ' selected' : ''}>Not finished</option>
+          <option value="locked"${state.lockFilter === 'locked' ? ' selected' : ''}>Finished</option>
         </select>
       </label>${typeof businessJobFilterHTML === 'function' ? businessJobFilterHTML() : ''}
-    </div>
-  ` : '';
+    </div>`, controlFiltered.length) : '';
 
   // V174 (10A): the last 30 days of jobs that drifted to the cloud, under the
   // phone's own — not while searching (the search is this phone's; the Cloud
@@ -1604,24 +1602,15 @@ function renderSessionsListAreaHTML() {
       // the cloud. Nothing at all for a job with no photos.
       const pc = (typeof photoCountsForSession === 'function') ? photoCountsForSession(s) : { total: 0, cloud: 0 };
       const photoMeta = pc.total
-        ? ` · <span class="photo-text">${icon('camera')} ${pc.total}${pc.cloud ? ` (${pc.cloud} in cloud)` : ''}</span>`
+        ? `<span class="photo-text">${icon('camera')} ${pc.total}${pc.cloud ? ` (${pc.cloud} in cloud)` : ''}</span>`
         : '';
       // v14: export-status badge in the meta row. V131 (3A 4A): certificates
       // count — jobDoneStatus(). 'exported' → ✓ Exported; 'certificate' →
       // ✓ Certificate; 'modified' → ✓✎ Modified since export; 'reopened' →
       // ✓✎ Reopened since certificate; 'none' → no badge.
       const xStatus = jobDoneStatus(s);
-      const exportBadge = xStatus === 'exported'
-        ? '<span class="export-badge exported" title="Exported">' + icon('check') + ' Exported</span>'
-        : xStatus === 'certificate'
-          ? '<span class="export-badge exported" title="Certificate made">' + icon('check') + ' Certificate</span>'
-          : xStatus === 'modified'
-            ? '<span class="export-badge modified" title="Edited since last export">' + icon('check') + icon('pencil') + ' Modified since export</span>'
-            : xStatus === 'reopened'
-              ? '<span class="export-badge modified" title="Unlocked since the certificate was made">' + icon('check') + icon('pencil') + ' Reopened since certificate</span>'
-              : xStatus === 'corrected'   // V167 (4A)
-                ? '<span class="export-badge modified" title="Corrected since the certificate was made — make it again">' + icon('check') + icon('pencil') + ' Corrected since certificate</span>'
-                : '';
+      // V222: the card says what the job has got to; this line only what is worth adding to that.
+      const xWords = { exported: 'CSV sent', modified: 'Changed since its CSV was sent', reopened: 'Reopened since its certificate' }[xStatus] || '';
       // v10: when the query only hit item-level fields, show how many items matched
       // and (via data-open-at) jump straight to the first match.
       const itemBadge = matchedItemIndex !== -1
@@ -1652,30 +1641,24 @@ function renderSessionsListAreaHTML() {
       // V175.2: shown even when it is the same as the title (a job made for a client
       // alone) — as the Cloud tab does. V175 hid it here, so the same job lost its
       // business name on the phone and kept it in the cloud.
-      const meta = [clientName ? escapeHTML(clientName) : '', `${s.items.length} item${s.items.length === 1 ? '' : 's'}`,
-        `<span class="pass-text">${passes} pass</span>`, `<span class="fail-text">${fails} fail</span>`]
-        .filter(Boolean).join(' · ') + photoMeta;
-      const lockTag = s.certNo ? `<span class="cloud-cert session-lock-tag" title="Locked">${icon('lock')} Certificate ${escapeHTML(s.certNo)}</span>`
-        : (s.locked ? jobCertTagOf(s, certFind) : '');   // V200
-      const bizTag = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
-      const tags = [bizTag, lockTag, s.certNo && xStatus === 'certificate' ? '' : exportBadge].filter(Boolean).join('');   // V205: its number already says one was made
-      const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
+      const office = typeof businessCertHidden === 'function' && businessCertHidden(s), reports = !!state.reportSettings.enabled && !office;
+      const bits = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(s)) : { locked: !!s.locked, certNo: s.certNo || '' };
+      if (jobCorrectedSinceCertificate(s) || jobRelockedSinceCertificate(s)) bits.redo = true;
+      bits.locked = !!s.locked; bits.noCert = certFind(s).none;
+      const id = escapeHTML(s.id), noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
       const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);
-      const btns = (noCsv ? 0 : 2) + (noBin ? 0 : 1);
-      return `
-        <div class="session-card cloud-card phone-card${btns < 3 ? ' btns-' + btns : ''}${s.locked ? ' locked' : ''}">
-          <div class="session-info" ${openAttr}>
-            <div class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(title)}</span><span class="cloud-date">${escapeHTML(formatDate(s.date))}</span></div>
-            <div class="session-meta">${meta}</div>
-            ${tags ? `<div class="session-meta cloud-tags">${tags}</div>` : ''}
-            ${retestChip}
-            ${itemBadge}
-          </div>
-          ${noCsv ? '' : `<button class="icon-btn-sm" data-action="copy-session" data-arg="${escapeHTML(s.id)}" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>
-          <button class="icon-btn-sm" data-action="export-session" data-arg="${escapeHTML(s.id)}" data-export="${escapeHTML(s.id)}" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`}
-          ${noBin ? '' : `<button class="icon-btn-sm" data-action="delete-session" data-arg="${escapeHTML(s.id)}" data-delete-session="${escapeHTML(s.id)}" aria-label="Delete">${icon('trash-2')}</button>`}
-        </div>
-      `;
+      return jobCardHTML({
+        cls: `phone-card${s.locked ? ' locked' : ''}`, open: openAttr, title, date: s.date, client: clientName,
+        biz: typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '',   // V197
+        counts: jobCountsHTML(s.items.length, passes, fails, photoMeta),
+        state: jobStateHTML(bits, office, reports ? { action: 'card-cert', arg: s.id } : null),
+        extra: (xWords ? `<div class="jc-note">${xWords}</div>` : '') + retestChip + itemBadge,
+        // The certificate, or the CSV copied where this person makes none.
+        btns: [reports ? `<button class="icon-btn-sm" data-action="produce-report" data-arg="${id}" aria-label="Certificate" title="Certificate">${icon('file-text')}</button>`
+          : noCsv ? '' : `<button class="icon-btn-sm" data-action="copy-session" data-arg="${id}" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>`,
+        noCsv ? '' : `<button class="icon-btn-sm" data-action="export-session" data-arg="${id}" data-export="${id}" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`,
+        noBin ? '' : `<button class="icon-btn-sm" data-action="delete-session" data-arg="${id}" data-delete-session="${id}" aria-label="Delete">${icon('trash-2')}</button>`],
+      });
     };
     // V175 (R86 3A): months with counts when sorted by date, not while searching.
     const heads = !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc' ? phoneListHeads(filtered) : {};
@@ -1689,7 +1672,7 @@ function renderSessionsListAreaHTML() {
     ? `<button type="button" class="cloud-search-link" id="search-cloud-btn" data-action="search-cloud">${icon('cloud')} Search the cloud for &ldquo;${escapeHTML(queryTrimmed)}&rdquo; ${icon('chevron-right', 'share-icon')}</button>`
     : '';
 
-  return `${nudgeHTML}${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div class="sessions-list">${list}</div>${cloudSearchLink}${driftGroup}`;
+  return `${countHTML}${historyCardHTML}${filterCountHTML}${controls}<div class="sessions-list">${list}</div>${cloudSearchLink}${driftGroup}`;
 }
 
 // v10: Partial refresh used by the sessions-search oninput. Replaces only
@@ -1730,7 +1713,7 @@ function renderImportConflictModal() {
         <button class="fail-close-btn" id="import-conflict-cancel" data-action="import-conflict-cancel" aria-label="Cancel">×</button>
       </div>
       <p style="margin:0 0 12px;font-size:0.875rem;line-height:1.5;color:var(--text)">
-        A job for <strong>${escapeHTML(incoming.site)}</strong> on <strong>${escapeHTML(formatDate(incoming.date))}</strong> already exists with ${existingItemCount} item${existingItemCount === 1 ? '' : 's'}.${shut ? ' <strong>It&rsquo;s locked</strong>, so nothing can be added to it.' : ''}
+        A job for <strong>${escapeHTML(incoming.site)}</strong> on <strong>${escapeHTML(formatDate(incoming.date))}</strong> already exists with ${existingItemCount} item${existingItemCount === 1 ? '' : 's'}.${shut ? ' <strong>It&rsquo;s finished</strong>, so nothing can be added to it.' : ''}
       </p>
       ${twice.length ? `<p id="import-repeats" style="margin:0 0 12px;font-size:0.875rem;line-height:1.5;color:var(--text)"><strong>${all ? 'Every asset number in the file is' : `${twice.length} of its asset numbers ${twice.length === 1 ? 'is' : 'are'}`} already in that job:</strong> ${names}.</p>` : ''}
       <p style="margin:0 0 12px;font-size:0.875rem;line-height:1.5;color:var(--text)">
@@ -2126,8 +2109,8 @@ function renderEntry() {
 
   const lockBanner = isLocked ? `
     <div class="lock-banner" role="status">
-      <span class="lock-banner-text">${icon('lock')} Job locked — no new entries</span>
-      <button class="lock-banner-action" id="lock-unlock-btn" data-action="unlock-session">Unlock</button>
+      <span class="lock-banner-text">${icon('check')} Job finished, no more items</span>
+      <button class="lock-banner-action" id="lock-unlock-btn" data-action="unlock-session">Reopen</button>
     </div>
   ` : '';
 

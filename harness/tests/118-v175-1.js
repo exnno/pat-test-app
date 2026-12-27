@@ -39,17 +39,18 @@ module.exports = async function () {
     const card = (id) => { const i = html.indexOf(`data-arg="${id}"`); return html.slice(i, html.indexOf('</div>\n        </div>', i)); };
     const a1 = card('a1');
     t.includes(a1, '<div class="session-title cloud-title">', 'title line is the Cloud tab’s');
-    t.includes(a1, '<span class="cloud-title-text">Bunkers Hill Care Home</span><span class="cloud-date">30/11/2026</span>', 'the site is the title; the date sits on that line');
-    t.includes(a1, '<div class="session-meta">Mickleover Services · 683 items · <span class="pass-text">680 pass</span> · <span class="fail-text">2 fail</span></div>', 'client first, then items · pass · fail');
-    t.includes(a1, 'Locked', '…the lock tag');
+    t.includes(a1, '<span class="cloud-title-text">Bunkers Hill Care Home</span></div><div class="jc-client">Mickleover Services</div>', 'the site is the title; the date sits on that line');
+    t.includes(a1, '<div class="jc-right"><span class="cloud-date">30/11/2026</span>', '…its date in its own place (V222)');
+    t.includes(a1, '<div class="session-meta jc-counts"><span>683 items</span> <span class="pass-text">680 pass</span> <span class="fail-text">2 fail</span></div>', 'client first, then items · pass · fail');
+    t.includes(a1, 'Finished', '…the finish tag');
     const a2 = card('a2');
-    t.includes(a2, '<div class="session-meta">5 items · <span class="fail-text">0 fail</span></div>', 'moved before the pass count was kept: no pass figure');
+    t.includes(a2, '<div class="session-meta jc-counts"><span>5 items</span></div>', 'moved before the pass count was kept: no pass figure');
     t.excludes(a2, '0 pass', '…and never a made-up 0');
-    t.includes(a2, 'Certificate 0007', '…the certificate tag');
+    t.includes(a2, 'Finished, 0007', '…the certificate tag');
     const a3 = card('a3');
     t.includes(a3, '<span class="cloud-title-text">&lt;b&gt;Depot&lt;/b&gt;</span>', 'stored text arrives as text');
-    t.includes(a3, 'Acme · 3 items', 'the client from the snapshot when none was stored');
-    t.includes(card('a4'), '<div class="session-meta">Hilltop · 1 item · ', 'a client the same as the site is still on line 2, as in the Cloud tab (V175.2)');
+    t.includes(a3, '<div class="jc-client">Acme</div>', 'the client from the snapshot when none was stored');
+    t.includes(card('a4'), '<div class="jc-client">Hilltop</div>', 'a client the same as the site is still on line 2, as in the Cloud tab (V175.2)');
     t.excludes(html, 'border-style: dashed', 'no inline style');
   });
 

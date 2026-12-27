@@ -8,6 +8,19 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Finishing a job, and one look for every job (V222)
+Peter, 26 and 27 Dec — R125, on a before and after page.
+- **Finish job** is a button on a job's Overview. A quick check first: items and repeated numbers, fails with no reason, the tester and its calibration, what the business's rules ask for; whether it needs a certificate, and a note to print on it. Then a green box: Finished, when, Make certificate, Reopen.
+- **"Finished"** is the word everywhere, in place of locked. No more items can be added; one can still be corrected, or the job reopened.
+- **One job card** on Jobs and Business: site, client, counts, whose it is, whether it is finished or needs a certificate; the date and the coloured business name always on the right; certificate, share and delete. Somebody who doesn't make certificates has Copy CSV there.
+- **Needs certificate**, tapped on a card: make it, this job doesn't need one, or this site never does.
+- **The Overview** shows only what the job has. A note from whoever gave it out and the site's notes are at the top in blue. Job notes, certificate number and site notes are written in Job settings. Back, Settings, search, Fails and Select stay at the top.
+- **Why an item failed** is in red beside it. A note on a pass isn't.
+- **A teammate's job** from the cloud looks the same; once finished, whoever may correct it taps an item.
+- **Business** opens on the whole business, with a row of names to see one person's jobs.
+- **Notices** on Jobs show one at a time. **Filter** is one button on both tabs.
+- **Report a problem** also lists taps that failed and a start that failed.
+
 ## The menu down the side, and the testing screen's place (V221)
 Peter, 26 Dec — R124: 1A 2A 3A 4A 5A.
 - **A tablet upright** (740 wide or more) has a slim menu down the left, icons with small names, in place of the bar along the bottom. On its side, or on a computer, it is the full menu.

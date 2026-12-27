@@ -53,7 +53,7 @@ module.exports = async function run() {
   });
   await t.group('148c — V201: the same parts, in the phone’s order', async () => {
     const app = dev(390, 844), order = (h, l) => { const at = l.map((x) => h.indexOf(x)); return at.every((n, i) => n > -1 && (!i || n > at[i - 1])) || J(at); };
-    show(app, 'overview'); let h = html(app); t.eq(order(h, ['class="ov-cols"', 'class="ov-about"', 'class="progress"', 'id="edit-session-btn"', 'id="session-notes"', 'class="ov-items"', 'id="overview-search"', 'class="overview-body"']), true, 'Overview');
+    show(app, 'overview'); let h = html(app); t.eq(order(h, ['id="edit-session-btn"', 'class="ov-cols"', 'class="ov-about"', 'class="progress ov-counts"', 'class="ov-items"', 'id="overview-search"', 'class="overview-body"']), true, 'Overview');
     t.excludes(kids(h, '<div class="ov-about">'), 'overview-body', 'the job’s side is closed before the items'); t.includes(kids(h, '<div class="ov-items">'), '</table>', '…the items in theirs');
     show(app, 'editSession'); h = html(app); t.eq(order(h, ['class="es-job"', 'id="ef-client"', 'id="ef-prefix"', 'class="es-set"', 'id="ef-locked"', 'class="btn-row es-save"', 'id="ef-save"', 'id="ef-dup-btn"']), true, 'Job settings');
     const cols = kids(h, '<div class="es-cols">'); t.includes(cols, 'id="ef-locked"', 'the two columns'); t.excludes(cols, 'id="ef-save"', '…Save outside them'); t.excludes(kids(h, '<div class="es-job">'), 'ef-locked', '…the first one closed');

@@ -400,7 +400,7 @@ function testerEdit(id) {
       <label class="label" for="tester-h">Who has it</label>
       <select class="input" id="tester-h"><option value="">Nobody</option>${people.map(p => `<option value="${escapeHTML(p.u)}"${p.u === v.h ? ' selected' : ''}>${escapeHTML(p.n)}</option>`).join('')}</select>
       ${r && r.b ? `<p class="muted pm-note" id="tester-by">Last changed by ${escapeHTML(r.b)}${_bizDay(r.a) ? ' · ' + escapeHTML(_bizDay(r.a)) : ''}</p>` : ''}
-      <p class="muted pm-note">Locked jobs keep the calibration they were tested with.</p>
+      <p class="muted pm-note">Finished jobs keep the calibration they were tested with.</p>
       ${r ? '<button class="link-btn danger" id="tester-remove">Take off the list…</button>' : ''}`,
   '<button class="btn-primary" id="tester-save">Save</button>');
   Object.assign(me, { org, id: r ? r.id : newTesterId(), rev: r ? r.r : null, was: v.h });

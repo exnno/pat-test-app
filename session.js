@@ -1700,31 +1700,7 @@ function _lockJob(id, words) {
   if (typeof signFreeze === 'function') signFreeze(s, s.lockedAt);       // V182
   if (typeof _invalidateSessionEncoding === 'function') _invalidateSessionEncoding(s);
   save();
-  sayCard('tick', 'Job locked', words || s.site || s.name || '', words ? `Job locked — ${words.charAt(0).toLowerCase()}${words.slice(1).replace(/\.$/, '')}` : 'Job locked');   // V220
-  return true;
-}
-
-// V171 (8A): "Finish & lock job" — an Engineer in a team, whose job's
-// certificate the office makes (7B: no Produce report for them). One tap, a
-// confirm, and the job is locked the way Job settings does it (the lock time,
-// the tester copied in — V170 6A); save() keeps it and syncs it, so the office
-// finds it under "Needs certificate".
-function lockJobFinishAsk(id) {
-  const s = id ? (state.sessions || []).find(x => x && x.id === id) : null;
-  if (!s || s.locked) return;
-  if (lockAskFirst(s, () => lockJobFinish(id))) return;   // V179 (7A), V182 (4A): their question takes this one's place
-  const name = (typeof businessCertMode === 'function') ? businessCertMode(s).name : '';
-  openConfirmSheet({
-    title: 'Finish and lock this job?',
-    message: `Locking tells ${name || 'the office'} the job is finished${certNeedFinder()(s).none === 'said' ? '' : ', so its certificate can be made'}. You won’t be able to log more items from the testing screen — unlock it in Job settings if you need to.`,
-    confirmLabel: 'Lock job', danger: false,
-    onConfirm: () => lockJobFinish(id),
-  });
-}
-function lockJobFinish(id) {
-  const job = (state.sessions || []).find(x => x && x.id === id), none = certNeedFinder()(job).none === 'said';   // V200
-  if (!_lockJob(id, none ? '' : 'The office makes its certificate.')) return false;
-  render();
+  sayCard('tick', 'Job finished', words || s.site || s.name || '', words ? `Job finished. ${words}` : 'Job finished');   // V220
   return true;
 }
 
@@ -3829,7 +3805,7 @@ function _renumberItemName(it, j) {
 function renumberPlan(sess, keys, first) {
   const fail = (error) => ({ rows: [], error });
   if (!sess) return fail('This job is no longer on this device.');
-  if (sess.locked) return fail('This job is locked. Unlock it to renumber.');
+  if (sess.locked) return fail('This job is finished. Reopen it to renumber.');
   const items = sess.items || [];
   const pos = new Map();
   items.forEach((it, i) => pos.set(_renumberKey(it, i), i));
@@ -4061,7 +4037,7 @@ function undoRenumber() {
 
 function moveJobBlockReason(sess, ids) {
   if (!sess) return 'This job is no longer on this device.';
-  if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then move the items.';
+  if (sess.locked) return 'This job is finished. Reopen it in Job settings first, then move the items.';
   const n = (ids || []).length;
   if (!n) return 'Select the items to move first.';
   if (n >= (sess.items || []).length) {
@@ -4337,7 +4313,7 @@ function moveToHay(s) {
 
 function moveToBlockReason(sess, ids) {
   if (!sess) return 'This job is no longer on this device.';
-  if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then move the items.';
+  if (sess.locked) return 'This job is finished. Reopen it in Job settings first, then move the items.';
   if (!(ids || []).length) return 'Select the items to move first.';
   if (!moveToTargets(sess).length) {
     const others = (state.sessions || []).some(s => s && String(s.id) !== String(sess.id));
@@ -4537,7 +4513,7 @@ function moveItemsToExistingJob() {
   // since the choices were made. Anything other than what was reviewed → stop.
   if (sess.locked) return blocked(moveToBlockReason(sess, m.ids));
   if (!target) return blocked('The job you chose is no longer on this device.');
-  if (target.locked) return blocked(`${moveToTitle(target)} has been locked. Unlock it in Job settings first, then move the items.`);
+  if (target.locked) return blocked(`${moveToTitle(target)} has been finished. Reopen it in Job settings first, then move the items.`);
   // V149 (1A): never across businesses — checked again at the moment of moving.
   if (!moveToSameBusiness(sess, target)) return blocked(`${moveToTitle(target)} is for a different business. Items can only move between jobs of the same business.`);
   const changed = 'One of the jobs changed while you were choosing. Check the items and try again.';
@@ -5008,7 +4984,7 @@ function saveSessionEdits() {
   if (sess.locked && !wasLocked && typeof signFreeze === 'function') signFreeze(sess, sess.lockedAt);   // V182
   state.view = 'overview';
   save(); render();
-  if (sess.locked && !wasLocked) sayCard('tick', 'Job locked', sess.site || sess.name || '');   // V220. Off: nothing, as before
+  if (sess.locked && !wasLocked) sayCard('tick', 'Job finished', sess.site || sess.name || '');   // V220. Off: nothing, as before
   if (lockAsk) lockAskFirst(sess, () => { _lockJob(sess.id); render(); });
 }
 
@@ -5022,4 +4998,5 @@ function unlockActiveSession() {
   sess.locked = false;
   delete sess.lockedAt;   // V100
   save(); render();
+  if (state.view === 'overview') showToast('Job reopened');   // V222: from its finished box
 }

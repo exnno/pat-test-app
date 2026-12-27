@@ -12,7 +12,7 @@
    writes every change down, the server puts Stripe right at once, and the database
    asks again every 10 minutes; 2A yearly: the part-year charged that day ("if they
    join in month 10 it's pro rata for the 2 months"); 3A monthly ↔ yearly inside
-   PATGo ("so people can change and don't feel locked in"); 4B the Owner emailed about
+   PATGo ("so people can change and don't feel finished in"); 4B the Owner emailed about
    every change ("it's a money thing"); 5A founders' pricing = a Stripe discount code.
 
      109a  THE PHONE'S FIGURES. business_seats → memory (garbage dropped); the
@@ -389,7 +389,7 @@ module.exports = async function () {
     setBiz(app, null, [seatRow({ plan: 'trial', billed: false, unseen: 1, changes: [ch()] })]);
     app.fn('render')();
     t.includes(html(app), 'Seats are free until you subscribe.', 'the trial: no money said');
-    t.includes(read('render-core.js'), "      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}", 'the line sits with the other business lines on the Jobs list');
+    t.includes(read('render-core.js'), "leftBanner, seatBanner, unreadableBanner", 'the line sits with the other business lines on the Jobs list');
 
     // The nudge — the real library's functions.invoke after each seat step.
     setBiz(app);

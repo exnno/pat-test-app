@@ -198,7 +198,7 @@ module.exports = async function () {
     await openBig(app);
     const h = html(app);
     t.includes(h, 'ZZ Leaver Site', 'the leaver’s job is listed');
-    t.includes(h, 'Lee Smith · left', '…marked left');
+    t.includes(h, 'Lee Smith (left)', '…marked left');
     // The delete review: a ticked job that has since landed on this phone.
     pick(app, 'mine');
     await tick(10);

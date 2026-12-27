@@ -66,7 +66,7 @@ const sheetText = (app) => { const s = app.doc.querySelectorAll('.bulk-sheet'); 
 const press = (app, id) => { const b = app.doc.getElementById(id); if (b.click) b.click(); else b.dispatchEvent({ type: 'click' }); app.stop(); };
 const viaSettings = (app, id, x) => { app.run(`state.activeId = '${id}'; startEditSession(); state.editForm.locked = true; Object.assign(state.editForm, ${J(x || {})}); saveSessionEdits()`); app.stop(); };
 const viaList = (app, id) => { app.run(`state.exportWarnSessionId = '${id}'; lockFromReopenWarning()`); app.stop(); };
-const viaFinish = (app, id) => { app.run(`lockJobFinishAsk('${id}')`); app.stop(); };
+const viaFinish = (app, id) => { app.run(`finishOpen('${id}')`); app.stop(); };
 const drawn = (app, what) => { app.sandbox.signFromSource = () => what; app.run("signPadSave({ width: 10, height: 10 })"); app.stop(); };
 
 module.exports = async function run() {
@@ -101,75 +101,75 @@ module.exports = async function run() {
     for (const [way, how] of [['Job settings', viaSettings], ['the Jobs list', viaList]]) {
       const id = add(app, BIG);
       how(app, id);
-      t.eq(J([job(app, id).locked, img(app, id), job(app, id).sig && job(app, id).sig.at]), J([true, MINE, job(app, id).lockedAt]), `${way}: signed, dated with the lock`);
+      t.eq(J([job(app, id).locked, img(app, id), job(app, id).sig && job(app, id).sig.at]), J([true, MINE, job(app, id).lockedAt]), `${way}: signed, dated with the finish`);
       t.eq(app.run(`parseStoredSessions(localStorage.getItem(STORAGE_KEY)).find(x => x.id === '${id}').sig.img`), MINE, '…and stored');
     }
     const id = add(app, BIG);
     viaFinish(app, id);
-    t.includes(sheetText(app), 'Finish and lock this job?', 'Finish & lock: its own question, as before');
-    app.run(`lockJobFinish('${id}')`); app.stop();
+    t.includes(sheetText(app), 'Finish this job?', 'Finish job: its own check');
+    app.run(`finishGo('${id}')`); app.stop();
     t.eq(img(app, id), MINE, '…signed');
     const sig = app.fn('_sessionSig'), was = sig(job(app, id));
     app.run(`state.mySignature = ${J(NEW)}`);
-    t.eq(img(app, id), MINE, 'a new signature since: the locked job keeps its own');
+    t.eq(img(app, id), MINE, 'a new signature since: the finished job keeps its own');
     app.run(`state.activeId = '${id}'; unlockActiveSession()`); app.stop();
     viaList(app, id);
-    t.eq(img(app, id), NEW, 'unlocked and locked again: today’s');
+    t.eq(img(app, id), NEW, 'unlocked and finished again: today’s');
     job(app, id).sig.at = '2026-01-01T00:00:00.000Z'; const one = sig(job(app, id));
     job(app, id).sig.at = '2026-01-02T00:00:00.000Z';
     t.ok(one !== sig(job(app, id)) && was !== one, 'a new copy reaches the disk (its time is in the job’s signature)');
     job(app, id).locked = false; put(app, LIST(), []);
     viaList(app, id);
-    t.eq(J(job(app, id).sig), undefined, 'switched off since: the next lock takes it off');
+    t.eq(J(job(app, id).sig), undefined, 'switched off since: the next finish takes it off');
     const other = add(app, TWO);
     viaList(app, other);
-    t.eq(J([job(app, other).locked, job(app, other).sig]), J([true, undefined]), 'a firm that doesn’t ask: locked, nothing in it');
+    t.eq(J([job(app, other).locked, job(app, other).sig]), J([true, undefined]), 'a firm that doesn’t ask: finished, nothing in it');
     // Never any other way.
     put(app, LIST(), [BIG]);
     const old = add(app, BIG, { locked: true, lockedAt: '2026-12-01T10:00:00.000Z' });
     app.run('testerFreezeLocked()');
-    t.eq(J(job(app, old).sig), undefined, 'a job already locked is never signed for anyone (6A)');
+    t.eq(J(job(app, old).sig), undefined, 'a job already finished is never signed for anyone (6A)');
     const dep = read('business.js'), at = dep.indexOf('function _bizDepSettle(');
-    t.excludes(dep.slice(at, dep.indexOf('\n}', at)), 'signFreeze', 'nor one locked by leaving a business');
+    t.excludes(dep.slice(at, dep.indexOf('\n}', at)), 'signFreeze', 'nor one finished by leaving a business');
     const dup = read('session.js'), d = dup.indexOf("locked: false,              // 13A");
     t.excludes(dup.slice(d - 1500, d + 1500), 'sig:', 'nor a duplicate: it starts unsigned');
-    t.includes(read('sync.js'), 'certMade: 1, sig: 1,', 'two phones: Locked says it, not a line of picture');
+    t.includes(read('sync.js'), 'certMade: 1, sig: 1,', 'two phones: Finished says it, not a line of picture');
   });
 
   /* ------------------------------------------------------------------ 126c */
-  await t.group('126c — asked for at lock: add it, lock without, or cancel; after the rules’ question (4A)', async () => {
+  await t.group('126c — asked for at lock: add it, finish without, or cancel; after the rules’ question (4A)', async () => {
     const app = await phone(LIST(), [BIG], '');
     let id = add(app, BIG);
     viaSettings(app, id, { engineer: 'Changed' });
     t.ok(sheetText(app).includes('Add your signature?') && sheetText(app).includes('Big Co’s own signature is used'), 'asked, and what happens without');
-    t.eq(J([job(app, id).locked, job(app, id).lockedAt, job(app, id).engineer]), J([false, undefined, 'Changed']), 'not locked yet; the rest of the page saved');
+    t.eq(J([job(app, id).locked, job(app, id).lockedAt, job(app, id).engineer]), J([false, undefined, 'Changed']), 'not finished yet; the rest of the page saved');
     press(app, 'choice-sheet-no');
-    t.eq(job(app, id).locked, false, 'Cancel: not locked');
+    t.eq(job(app, id).locked, false, 'Cancel: not finished');
     viaSettings(app, id); press(app, 'choice-sheet-1');
-    t.eq(J([job(app, id).locked, job(app, id).sig, !!job(app, id).tester]), J([true, undefined, true]), 'Lock without it: locked, unsigned');
+    t.eq(J([job(app, id).locked, job(app, id).sig, !!job(app, id).tester]), J([true, undefined, true]), 'Finish without it: finished, unsigned');
     id = add(app, BIG);
-    viaFinish(app, id);
-    t.ok(sheetText(app).includes('Add your signature?') && !sheetText(app).includes('Finish and lock this job?'), 'Finish & lock: this question in place of its own');
+    viaFinish(app, id); press(app, 'fin-go');
+    t.ok(sheetText(app).includes('Add your signature?') , 'Finish job: the check, then this question');
     press(app, 'choice-sheet-0');
-    t.ok(html(app).includes('id="sig-pad-canvas"') && !job(app, id).locked, 'Add my signature: the pad, not locked yet');
+    t.ok(html(app).includes('id="sig-pad-canvas"') && !job(app, id).locked, 'Add my signature: the pad, not finished yet');
     t.eq(app.run('_syncSafeToRepaint()'), false, '…and a sync never repaints under it');
     drawn(app, '');
     t.eq(J([app.state().signaturePadOpen, !!job(app, id).locked]), J([true, false]), 'nothing drawn: still there');
     drawn(app, MINE);
-    t.eq(J([app.state().signaturePadOpen, job(app, id).locked, img(app, id), app.storage.getItem('pat:mySignature')]), J([false, true, MINE, MINE]), 'drawn: kept, and the job locked with it');
-    t.ok(app.toasts.includes('Job locked — the office makes its certificate'), '…said as ever');
+    t.eq(J([app.state().signaturePadOpen, job(app, id).locked, img(app, id), app.storage.getItem('pat:mySignature')]), J([false, true, MINE, MINE]), 'drawn: kept, and the job finished with it');
+    t.ok(app.toasts.includes('Job finished'), '…said as ever');
     const k = sheets(app);
     id = add(app, BIG); viaList(app, id);
     t.eq(J([job(app, id).locked, sheets(app)]), J([true, k]), 'never asked again');
     app.run("state.mySignature = ''");
     id = add(app, BIG); viaList(app, id);
-    t.includes(sheetText(app), 'Add your signature?', 'the Jobs list’s Lock job asks');
+    t.includes(sheetText(app), 'Add your signature?', 'the Jobs list’s Finish job asks');
     press(app, 'choice-sheet-0');
     app.run('closeSignaturePad()'); app.stop();
-    t.eq(J([!!job(app, id).locked, app.state().signaturePadOpen, app.state().signaturePadFor]), J([false, false, '']), 'the pad closed: not locked');
-    t.ok(app.toasts.includes('The job isn’t locked yet'), '…and said');
+    t.eq(J([!!job(app, id).locked, app.state().signaturePadOpen, app.state().signaturePadFor]), J([false, false, '']), 'the pad closed: not finished');
+    t.ok(app.toasts.includes('The job isn’t finished yet'), '…and said');
     app.run('signPadOpen()'); drawn(app, NEW);
-    t.eq(!!job(app, id).locked, false, 'drawing one later doesn’t lock the job that was waiting');
+    t.eq(!!job(app, id).locked, false, 'drawing one later doesn’t finish the job that was waiting');
     app.run("state.mySignature = ''");
     const m = sheets(app); id = add(app, TWO); viaSettings(app, id);
     t.eq(J([job(app, id).locked, sheets(app)]), J([true, m]), 'a firm that doesn’t ask: never');
@@ -177,15 +177,15 @@ module.exports = async function run() {
     app.run(`localStorage.setItem('pat:rules', ${J(J({ u: O.id, stamp: 's', rows: [{ o: BIG, r: 1, b: 'T', a: '2026-12-14T09:00:00+00:00', d: { readings: false, need: [], blank: false, earth: '0.15', photo: false, reason: true, place: false, simple: false, hide: [] } }] }))})`);
     id = add(app, BIG, { items: [{ id: 'f1', assetNo: '1', itemType: 'Kettle', location: 'A', notes: '', result: 'fail', miss: 'f' }] });
     viaFinish(app, id);
-    t.includes(sheetText(app), 'Something’s missing', 'the rules’ question first');
+    t.includes(sheetText(app), 'Missing from this job', 'what the rules miss is on the check');
+    press(app, 'fin-go');
+    t.ok(sheetText(app).includes('Add your signature?') && !job(app, id).locked, '…Finish anyway: then the signature');
     press(app, 'choice-sheet-1');
-    t.ok(sheetText(app).includes('Add your signature?') && !job(app, id).locked, '…Lock anyway: then the signature');
-    press(app, 'choice-sheet-1');
-    t.eq(job(app, id).locked, true, '…then locked');
+    t.eq(job(app, id).locked, true, '…then finished');
     app.run(`state.mySignature = ${J(MINE)}`);
     id = add(app, BIG, { items: [{ id: 'f2', assetNo: '1', itemType: 'Kettle', location: 'A', notes: '', result: 'fail', miss: 'f' }] });
     viaList(app, id); press(app, 'choice-sheet-1');
-    t.eq(J([job(app, id).locked, img(app, id)]), J([true, MINE]), 'with a signature: the rules’ question alone, then locked and signed');
+    t.eq(J([job(app, id).locked, img(app, id)]), J([true, MINE]), 'with a signature: the rules’ question alone, then finished and signed');
   });
 
   /* ------------------------------------------------------------------ 126d */
@@ -193,7 +193,7 @@ module.exports = async function run() {
     const app = await phone(LIST(), [BIG], MINE);
     const which = (x, rs) => app.run(`signatureForCert(${x === null ? 'null' : J(Object.assign({ id: 'q', items: [], businessId: BIG }, x))}, ${J(Object.assign({ signature: FIRM, signBy: 'engineer' }, rs))})`);
     const S = { img: NEW, at: 'x' };
-    t.eq(which({ locked: true, sig: S }), NEW, 'locked and signed: the job’s own copy, not this device’s');
+    t.eq(which({ locked: true, sig: S }), NEW, 'finished and signed: the job’s own copy, not this device’s');
     t.eq(which({ locked: true, sig: S, engineer: 'Somebody Else' }), NEW, '…whatever name the job carries (5B)');
     t.eq(which({ locked: true }), FIRM, 'locked, not signed: the business’s, never this device’s (2B 6A)');
     t.eq(which({ locked: true }, { signature: '' }), '', '…and the blank line when it has none');
@@ -255,7 +255,7 @@ module.exports = async function run() {
     t.includes(html(app), 'id="my-signature"', 'nobody asks any more: still there to change or remove');
     put(app, LIST(), [BIG]);
     app.run('signRemove()');
-    t.includes(sheetText(app), 'Jobs already locked keep the one they have.', 'Remove: asked');
+    t.includes(sheetText(app), 'Jobs already finished keep the one they have.', 'Remove: asked');
     press(app, 'confirm-sheet-yes');
     t.eq(J([app.state().mySignature, app.storage.getItem('pat:mySignature')]), J(['', '']), '…gone, here and on disk');
     app.run("signUpload({ type: 'image/gif' })");
@@ -374,12 +374,12 @@ module.exports = async function run() {
     put(app, LIST(), [BIG]);
     const a = add(app, BIG, { locked: true, lockedAt: 'x', sig: { img: MINE, at: 'x' } }), b = add(app, BIG, { locked: true, lockedAt: 'x' }), c = add(app, BIG), d = add(app, TWO, { locked: true, lockedAt: 'x' });
     const over = (id) => { app.run(`openSession('${id}')`); return page(app, 'overview'); };
-    t.ok(/id="sign-line">.*Signed by the engineer/.test(over(a)), 'Overview, signed');
-    t.includes(over(b), 'Not signed by the engineer. The business’s signature is used.', 'locked without one: said');
-    t.excludes(over(c) + over(d), 'id="sign-line"', 'not locked, or a firm that doesn’t ask: nothing');
+    t.ok(/fin-line">Signed by the engineer/.test(over(a)), 'Overview, signed');
+    t.includes(over(b), 'Not signed by the engineer. The business’s signature is used.', 'finished without one: said');
+    t.excludes(over(c) + over(d), 'id="sign-line"', 'not finished, or a firm that doesn’t ask: nothing');
     put(app, LIST('office'), []); app.run("state.reportSettings.signBy = 'engineer'");
     t.eq(app.run(`signLineText({ locked: true, sig: { img: ${J(NEW)} } }, ${J(BIG)})`), 'Signed by the engineer', 'the office, on a job from the cloud');
-    t.includes(read('render-review.js'), '${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>`', '…beside Make certificate');
+    t.includes(read('render-review.js'), 'madeLine || (doc.certNo', '…beside Make certificate');
   });
 
   /* ------------------------------------------------------------------ 126i */

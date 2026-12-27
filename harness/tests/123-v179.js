@@ -98,6 +98,7 @@ const press = (app, id) => { const b = app.doc.getElementById(id); if (b.click) 
 const set = (app, action, value, arg) => app.run(`CHANGE_ACTIONS[${J(action)}](${J(value)}, { dataset: { arg: ${J(arg || '')} } })`);
 const ALL = { readings: true, need: ['earth', 'insulation', 'leakage', 'polarity'], photo: true, reason: true, place: true };
 
+const activeOf = (app) => app.run('activeSession()');
 module.exports = async function () {
   /* ------------------------------------------------------------------ 123a */
   await t.group('123a — nothing asked for, or another business’s job: as before, every path', async () => {
@@ -324,7 +325,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 123f */
-  await t.group('123f — locking lists what’s missing first: Job settings, Finish & lock, the Jobs list (7A)', async () => {
+  await t.group('123f — finishing lists what’s missing first: Job settings, Finish & finish, the Jobs list (7A)', async () => {
     const app = await phone(cloud({ photo: true, reason: true }));
     const bad = { instrumentId: 't1', instrumentSnapshot: { make: 'Seaward', model: 'P1' }, items: [{ id: 'i1', assetNo: '1', itemType: 'Kettle', location: 'A', notes: 'Cut', result: 'fail', miss: 'p' },
       { id: 'i2', assetNo: '2', itemType: 'Lamp', location: 'A', notes: '', result: 'fail', miss: 'pf' }, { id: 'i3', assetNo: '3', itemType: 'Fan', location: 'A', notes: '', result: 'pass' }] };
@@ -333,11 +334,11 @@ module.exports = async function () {
     settings(j); app.stop();
     let s = sheetText(app);
     t.ok(s.includes('Something’s missing') && s.includes('<li>2 items with no photo</li>') && s.includes('<li>1 item with no fail reason</li>'), 'Job settings: what’s missing, counted');
-    t.eq(J([job(app, j).locked, job(app, j).lockedAt, job(app, j).engineer]), J([false, undefined, 'Changed']), '…not locked yet; everything else on the page saved');
+    t.eq(J([job(app, j).locked, job(app, j).lockedAt, job(app, j).engineer]), J([false, undefined, 'Changed']), '…not finished yet; everything else on the page saved');
     press(app, 'choice-sheet-no');
-    t.eq(job(app, j).locked, false, 'Cancel: not locked');
+    t.eq(job(app, j).locked, false, 'Cancel: not finished');
     settings(j); press(app, 'choice-sheet-1');
-    t.ok(job(app, j).locked === true && !!job(app, j).lockedAt && !!job(app, j).tester, 'Lock anyway: locked, with its time and tester');
+    t.ok(job(app, j).locked === true && !!job(app, j).lockedAt && !!job(app, j).tester, 'Finish anyway: finished, with its time and tester');
     t.ok(app.run(`parseStoredSessions(localStorage.getItem(STORAGE_KEY)).some(x => x.id === ${J(j)} && x.locked === true)`), '…and stored');
     const n = app.doc.querySelectorAll('.bulk-sheet').length;
     settings(j); app.stop();
@@ -346,23 +347,23 @@ module.exports = async function () {
     j = open(app, BIG, bad);
     app.run("setView('sessions')");
     app.run(`state.exportWarnSessionId = ${J(j)}; lockFromReopenWarning()`); app.stop();
-    t.ok(sheetText(app).includes('2 items with no photo') && !job(app, j).locked, 'the Jobs list’s Lock job: asked');
+    t.ok(sheetText(app).includes('2 items with no photo') && !job(app, j).locked, 'the Jobs list’s Finish job: asked');
     press(app, 'choice-sheet-1');
-    t.eq(J([job(app, j).locked, app.state().view]), J([true, 'sessions']), '…Lock anyway: locked, still on the Jobs list');
+    t.eq(J([job(app, j).locked, app.state().view]), J([true, 'sessions']), '…Finish anyway: finished, still on the Jobs list');
 
     j = open(app, BIG, bad);
-    app.run(`setView('sessions'); lockJobFinishAsk(${J(j)})`);
-    t.ok(sheetText(app).includes('2 items with no photo') && !sheetText(app).includes('Finish and lock this job?'), 'Finish & lock: this question in place of its own');
-    press(app, 'choice-sheet-0');
+    app.run(`setView('sessions'); finishOpen(${J(j)})`);
+    t.ok(sheetText(app).includes('2 items with no photo') && sheetText(app).includes('Finish this job?'), 'Finish job: on its check');
+    press(app, 'fin-show');
     const h = html(app);
-    t.eq(J([app.state().view, app.state().activeId, job(app, j).locked]), J(['overview', j, undefined]), 'Show me: that job’s Overview, not locked');
+    t.eq(J([app.state().view, app.state().activeId, job(app, j).locked]), J(['overview', j, undefined]), 'Show me: that job’s Overview, not finished');
     t.ok(h.includes('Kettle') && h.includes('Lamp') && !h.includes('>Fan<'), '…on the items in question');
-    app.run(`lockJobFinishAsk(${J(j)})`); press(app, 'choice-sheet-1');
-    t.ok(job(app, j).locked && app.toasts.includes('Job locked — the office makes its certificate'), '…Lock anyway: locked, said as before');
+    app.run(`finishOpen(${J(j)})`); press(app, 'fin-go');
+    t.ok(job(app, j).locked && app.toasts.includes('Job finished'), '…Finish anyway: finished, said as before');
 
     j = open(app, BIG, { items: [bad.items[2]] });
     settings(j); app.stop();
-    t.eq(job(app, j).locked, true, 'nothing missing: straight to locked');
+    t.eq(job(app, j).locked, true, 'nothing missing: straight to finished');
     j = open(app, TWO, bad);
     settings(j); app.stop();
     t.eq(job(app, j).locked, true, 'another business’s job: never asked');
@@ -411,7 +412,7 @@ module.exports = async function () {
     const j = open(app, BIG, { items });
     app.run("setView('overview')");
     let h = html(app);
-    t.ok(h.includes('<li>1 item with no readings</li><li>1 item with no photo</li>') && h.includes('Missing: photo') && h.includes('Missing: readings'), 'the Overview: the count, and each item’s own line');
+    t.ok(app.fn('finishChecks')(activeOf(app)).some(c => c.sub === '1 item with no readings. 1 item with no photo') && h.includes('Missing: photo') && h.includes('Missing: readings'), 'the Overview: the count, and each item’s own line');
     tap(app, 'rules-filter'); h = html(app);
     t.ok(h.includes('Kettle') && !h.includes('>Fan<') && h.includes('Show all items'), 'Show only these items');
     app.run("photoN.i1 = 1; state.sessions[0].items[1].readings = { class: 'II' }"); h = html(app);

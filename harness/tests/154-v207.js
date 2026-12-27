@@ -25,7 +25,7 @@ const catches = (app, fn) => app.run(`globalThis._got = []; ${fn} = (o) => { _go
 const got = (app) => JSON.parse(app.run('JSON.stringify(_got)'));
 
 module.exports = async function () {
-  await t.group('154a — Jobs: the search, a job waiting for a decision, a locked job’s notes', () => {
+  await t.group('154a — Jobs: the search, a job waiting for a decision, a finished job’s notes', () => {
     const app = freshApp(), s = withSession(app, { site: 'Mill' }); withItem(app, {});
     app.run("state.sessions[0].certNo = 'BT-0012'; state.sessions[0].combined = { id: 'c', no: 'CC-7', n: 2 }");
     const find = (q) => app.run(`filteredSessions(state.sessions, ${J(q)}).length`);
@@ -37,7 +37,7 @@ module.exports = async function () {
     app.run("_syncHeldSave([{ kind: 'session', id: state.sessions[0].id, reason: 'both-changed', name: 'Mill', fix: { who: 'Una', role: 'office', wait: true, ch: [] } }])"); t.eq(app.fn('heldJobsBannerHTML')(), '', 'one that joins by itself asks nothing');
     app.run("_syncHeldSave([{ kind: 'client', id: 'c1', reason: 'both-changed', name: 'Acme' }])"); t.eq(app.fn('heldJobsBannerHTML')(), '', 'a client isn’t a job');
     app.run("_syncHeldSave([]); state.sessions[0].notes = 'Ask for <i>Jo'; state.sessions[0].locked = true"); const over = show(app, 'overview');
-    t.includes(over, 'Ask for &lt;i&gt;Jo', 'a locked job’s notes are there to read'); t.excludes(over, 'id="session-notes"', '…not to change'); t.includes(over, '<div class="progress">1 item ·', '1 item, not 1 items');
+    const set = app.run('renderJobNotesCardHTML(activeSession())'); t.includes(set, 'Ask for &lt;i&gt;Jo', 'a finished job’s notes are there to read'); t.excludes(set, 'id="session-notes"', '…not to change'); t.includes(over, '<span>1 item</span>', '1 item, not 1 items');
     app.run("state.sessions[0].notes = '  '"); t.excludes(show(app, 'overview'), 'ov-notes-read', 'none: no heading over nothing');
   });
 
@@ -48,8 +48,8 @@ module.exports = async function () {
     app.run(`globalThis.why = document.createElement('input'); why.id = 'cfx-reason'; why.focus = () => { globalThis._f = 1; }; why.scrollIntoView = () => { globalThis._s = 1; }; mine['cfx-reason'] = why; cloudFixReasonShow()`); t.eq(app.run('_f + _s'), 2, 'the reason box is brought into view, the cursor in it');
     t.includes(read('settings-actions.js'), "if (msg === CLOUD_FIX_WHY && typeof cloudFixReasonShow === 'function') cloudFixReasonShow();", '…when that is what is missing');
     const st = (x) => app.fn('certsStatus')(x).words; t.eq(st({ kind: 'job', made: '', changed: '' }), 'Not sent yet', 'a certificate not sent says so'); t.eq(st({ kind: 'job', made: 'x', changed: '' }), 'Sent', '…and one sent');
-    const pl = read('places.js'); t.excludes(pl, "'Not tested yet'", 'only locked jobs count, and it says that'); t.includes(pl, "every(k => /^c[npe]$/.test(k)) ? (d.kind === 's' ? 'Site saved' : 'Client saved') : 'Contact saved'", 'Contact saved only for a contact');
-    t.eq(app.fn('officeWhole')('Certificate BT-0001 <'), 'Certificate <span class="nw">BT-0001</span> &lt;', 'a number stays in one piece'); t.eq(app.fn('officeWhole')('Not locked'), 'Not locked', 'other words as they are');
+    const pl = read('places.js'); t.excludes(pl, "'Not tested yet'", 'only finished jobs count, and it says that'); t.includes(pl, "every(k => /^c[npe]$/.test(k)) ? (d.kind === 's' ? 'Site saved' : 'Client saved') : 'Contact saved'", 'Contact saved only for a contact');
+    t.eq(app.fn('officeWhole')('Certificate BT-0001 <'), 'Certificate <span class="nw">BT-0001</span> &lt;', 'a number stays in one piece'); t.eq(app.fn('officeWhole')('Not finished'), 'Not finished', 'other words as they are');
   });
 
   await t.group('154c — certificate settings', () => {
@@ -105,7 +105,7 @@ module.exports = async function () {
     t.eq(await put({ kind: 'pat-setup', sections: {} }), 'That’s a setup file', 'a setup file is called one'); t.eq(await put({ backupVersion: 6, sessions: [] }), 'This backup is from a newer PATGo', 'a newer PATGo’s is refused'); const ok = await put({ backupVersion: 5, sessions: [] }); t.includes(ok, 'REPLACE all current data', 'this one’s own isn’t'); t.excludes(ok, 'come back', '…signed out: no word of the cloud'); t.includes(await put({ backupVersion: 5, sessions: [], on: 1 }), 'recent ones made since this backup come back', 'signed in: newer jobs come back, and it says so');
     t.eq(app.run('buildBackup().backupVersion'), 5, 'backups are written as before');
     const ov = (j) => JSON.parse(app.run(`(() => { const o = cloudDeleteOverview(['x'], [${J(Object.assign({ id: 'x', title: 'M', date: '', items: 1, photos: 0 }, j))}]); return JSON.stringify([o.certJobs, o.needWord]); })()`));
-    t.eq(J([ov({ locked: true }), ov({ locked: true, rep: 'x' }), ov({ locked: true, certNo: 'B1' }), ov({ locked: true, comb: 'C1' }), ov({})]), J([[0, true], [1, true], [1, true], [1, true], [0, false]]), 'a certificate only when there is one; DELETE still typed for any locked job');
+    t.eq(J([ov({ locked: true }), ov({ locked: true, rep: 'x' }), ov({ locked: true, certNo: 'B1' }), ov({ locked: true, comb: 'C1' }), ov({})]), J([[0, true], [1, true], [1, true], [1, true], [0, false]]), 'a certificate only when there is one; DELETE still typed for any finished job');
     const look = (doc) => app.run(`cloudLookBinOverview({ id: 'x', row: {}, doc: ${J(Object.assign({ items: [], locked: true }, doc))} }).certJobs`); t.eq(J([look({}), look({ reportAt: 'x' }), look({ combined: { no: 'C' } })]), '[0,1,1]', 'the open job the same');
     app.run("openCloudDeleteSheet({ n: 1, items: 1, jobs: [{ title: 'M', date: '' }], certJobs: 1, certs: ['B1'] }, () => {})"); t.includes(app.doc.body.children.map(c => c.innerHTML).join(), 'This job has a certificate (B1)', 'worded for one job');
     t.includes(read('settings-actions.js'), 'state.cloudJobs.biz.ok = false; cloudJobsLoad(false); }', 'a job put back: the list is read at once');

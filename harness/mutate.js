@@ -110,12 +110,11 @@ const MUTATIONS = [
     to:   'function buildCSV(session) { const _leak = state.calCertNo;',
     why:  'same defect at the export boundary, where it reaches the customer (04i)',
   },
-  {
-    name: 'M12 diagnostics start including site names',
-    file: 'bugreport.js',
-    from: "    ['JOBS', `${sessions.length} (${open} open, ${locked} locked)`],",
-    to:   "    ['JOBS', `${sessions.length} (${open} open, ${locked} locked) ${sessions.map(s => s.site).join(',')}`],",
-    why:  'THE PRIVACY RULE — a support email must never carry a customer\u2019s data (05a)',
+  { name: "M12 diagnostics start including site names",
+    file: "bugreport.js",
+    from: "    ['JOBS', `${sessions.length} (${open} open, ${locked} finished)`],",   // V222: re-aimed.
+    to:   "    ['JOBS', `${sessions.length} (${open} open, ${locked} finished) ${sessions.map(s => s.site).join(',')}`],",
+    why:  "THE PRIVACY RULE — a support email must never carry a customer’s data (05a)",
   },
   {
     name: 'M13 captured errors get persisted to storage',
@@ -511,15 +510,11 @@ const MUTATIONS = [
     to:   "  if (typeof state === 'undefined' || !state) { return false; }\n  if (typeof DEFAULT_ITEM_TYPES === 'undefined') {\n    console.error('Boot integrity check failed: DEFAULT_ITEM_TYPES missing",
     why:  'ordering, not presence. The probe still exists and still reads correctly, but state.js is already dead by the time it runs, so the guard throws and the console names the wrong file (09k)',
   },
-  {
-    name: 'M66 (V71) config.js grows a top-level read of a data.js name',
-    file: 'config.js',
-    // ⚠ ANCHORED ON A VALUE THAT ROLLS EVERY RELEASE. Re-point it at the current
-    // APP_VERSION each version, or the mutation ABORTS (defence 2) rather than
-    // failing loudly. V72 is the first release that had to do this.
-    from: "const APP_VERSION = 'V221';",   // V221: re-aimed.
+  { name: "M66 (V71) config.js grows a top-level read of a data.js name",
+    file: "config.js",
+    from: "const APP_VERSION = 'V222';",   // V222: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
-    why:  'the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)',
+    why:  "the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)",
   },
   {
     name: 'M67 (V71) data.js drops out of the service-worker precache',
@@ -633,16 +628,11 @@ const MUTATIONS = [
     to:   '',
     why:  'works for whoever deployed it, fails for every installed PWA on the next cold start with no signal. Same shape as M67 and M74 (09v)',
   },
-  {
-    name: 'M82 (V73) the About changelog is appended to rather than rolled',
-    file: 'render-help.js',
-    // ⚠ ANCHORED ON THE OLDEST ENTRY, WHICH ROLLS EVERY RELEASE. Re-point it at
-    // the current oldest each version, same maintenance as M66.
-    // V130: 15j dropped from the hint — the inserted entry sits ABOVE the real
-    // oldest, so 15j's check still matches; 09w and 79e see it (80e from V141, 81e from V142, 82e from V143, 85e from V146, 86e from V147, 87e from V148, 88e from V149, 89e from V150, 90e from V151, 91e from V152, 92c from V153).
-    from: '        <p><strong>V219</strong> &middot; December 2026</p>',   // V221: re-aimed.
-    to:   '        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class="muted">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>',
-    why:  'the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 172h)',
+  { name: "M82 (V73) the About changelog is appended to rather than rolled",
+    file: "render-help.js",
+    from: '        <p><strong>V220</strong> &middot; December 2026</p>',   // V222: re-aimed.
+    to:   "        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class=\"muted\">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>",
+    why:  "the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 173h)",
   },
 
   {
@@ -3894,11 +3884,10 @@ const MUTATIONS = [
     to:   "  const notesSite = (state.selectionMode || sess.locked) ? null : siteForSession(sess);",
     why:  "the notes belong to the site, not the job: a locked job is still where you are standing (35e)",
   },
-  {
-    name: "M535 (V98) the Overview title bar is not sticky",
+  { name: "M535 (V98) the Overview title bar is not sticky",
     file: "render-review.js",
-    from: "      <header class=\"header-row header-sticky\">\n        <button class=\"icon-btn\" id=\"back-btn\"",
-    to:   "      <header class=\"header-row\">\n        <button class=\"icon-btn\" id=\"back-btn\"",
+    from: "<header class=\"header-row header-sticky ov-bar\" id=\"ov-bar\">",   // V222: re-aimed.
+    to:   "<header class=\"header-row ov-bar\" id=\"ov-bar\">",
     why:  "6B: Back, report and CSV scroll away on a long job (35j)",
   },
   {
@@ -4211,12 +4200,9 @@ const MUTATIONS = [
     to:   "  try { return false; }",
     why:  "someone who asked their phone for no motion gets the whole show (37j)",
   },
-  {
-    name: "M580 (V101) a locked job can be split",
+  { name: "M580 (V101) a locked job can be split",
     file: "session.js",
-    // V110: re-anchored to one place in the file (it matched moveJobBlockReason and moveToBlockReason; moveJobBlockReason (V101) is meant).
-    // V122: re-anchored — the message now says Job settings.
-    from: "  if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then move the items.';\n  const n = (ids || []).length;",
+    from: "  if (sess.locked) return 'This job is finished. Reopen it in Job settings first, then move the items.';\n  const n = (ids || []).length;",   // V222: re-aimed.
     to:   "  const n = (ids || []).length;",
     why:  "a locked job is finished paperwork — splitting it changes what its certificate covers (38a, 4A)",
   },
@@ -6043,11 +6029,10 @@ const MUTATIONS = [
     to:   "<h2 class=\"h2\">Earth Continuity Limit</h2>",
     why:  "3A: one style for headings inside a page (51c)",
   },
-  {
-    name: "M840 (V114) the Glossary says Locked session again",
+  { name: "M840 (V114) the Glossary says Locked session again",
     file: "render-help.js",
-    from: "['Locked job', 'A finished job. It is read-only",
-    to:   "['Locked session', 'A finished session. It is read-only",
+    from: "['Finished job', 'A job marked as done",   // V222: re-aimed.
+    to:   "['Locked session', 'A finished session",
     why:  "the Glossary explains a word the screen no longer uses (51d 51e)",
   },
   {
@@ -6071,12 +6056,10 @@ const MUTATIONS = [
     to:   "is already used by another session. Use it anyway?",
     why:  "4A in a confirm sheet (51f)",
   },
-  {
-    name: "M844 (V114) the button Settings quotes is renamed and Settings is not",
+  { name: "M844 (V114) the button Settings quotes is renamed and Settings is not",
     file: "render-review.js",
-    // V122: re-pointed — the button IS Job settings now (4B done); renamed again, Settings must follow.
-    from: "data-action=\"edit-session\">Job settings</button>",
-    to:   "data-action=\"edit-session\">Edit job</button>",
+    from: "data-action=\"edit-session\" aria-label=\"Job settings\">",   // V222: re-aimed.
+    to:   "data-action=\"edit-session\" aria-label=\"Edit job\">",
     why:  "Retest Reminders would tell the engineer to tap a button that no longer exists (51b)",
   },
   {
@@ -6088,46 +6071,11 @@ const MUTATIONS = [
     to:   "(office && !cloudTab ? 'My Testing' : 'PAT Jobs');",
     why:  "Settings would name a screen the engineer cannot find (51b)",
   },
-  {
-    name: "M846 (V114; re-aimed V115, V116, V117) the What's new sheet loses a line",
+  { name: "M846 (V114; re-aimed V115, V116, V117) the What's new sheet loses a line",
     file: "render-core.js",
-    // V117: V116's first line rolled off with its welcome; re-aimed at this
-    // release's first line. Re-aim it at each welcome's copy, or retire it.
-    // V118: no welcome (5A) — V117's sheet stays, so the anchor stays; 55e pins it.
-    // V119: no welcome again (6A) — anchor unchanged; 56e pins it.
-    // V120: welcome rolled — re-aimed at V120's first line; 58f pins it.
-    // V121: welcome rolled — re-aimed at V121's first line; 59f pinned it.
-    // V122: welcome rolled — re-aimed at V122's first line; 60f pinned it.
-    // V123: welcome rolled — re-aimed at V123's first line; 61f pinned it.
-    // V124: welcome rolled — re-aimed at V124's first line; 62f pinned it.
-    // V125: welcome rolled — re-aimed at V125's first line; 63f pinned it.
-    // V126: welcome rolled (2B, one line) — re-aimed at it; 64f pinned it.
-    // V127: welcome rolled — re-aimed at V127's line; 65f pinned it.
-    // V128: welcome rolled — re-aimed at V128's line; 66f pinned it.
-    // V129: welcome rolled — re-aimed at V129's line; 67f pinned it.
-    // V130: no welcome (5A) — V129's sheet stays, so the anchor stays; 68f pinned it.
-    // V131: welcome rolled — re-aimed at V131's first line; 69f pinned it.
-    // V132: welcome rolled (one line) — re-aimed at it; 70f pinned it.
-    // V133: no What's new (6A) — V132's sheet stays, so the anchor stays; 71f pinned it.
-    // V134: welcome rolled (one line) — re-aimed at it; 72f pinned it.
-    // V135: welcome rolled (one line) — re-aimed at it; 74f pinned it.
-    // V136: welcome rolled (one line) — re-aimed at it; 75f pinned it.
-    // V137: welcome rolled (one line) — re-aimed at it; 76f pinned it.
-    // V138: welcome rolled (one line) — re-aimed at it; 77e pinned it.
-    // V139: welcome rolled (one line) — re-aimed at it; 78e pins it.
-    // V140: welcome rolled (one line) — re-aimed at it; 79e pins it.
-    // V141: welcome rolled (one line) — re-aimed at it; 80e pins it.
-    // V142: welcome rolled (one line) — re-aimed at it; 81e pins it.
-    // V143: welcome rolled (one line) — re-aimed at it; 82e pins it.
-    // V144: welcome rolled (two lines) — re-aimed at the first; 84e pins it.
-    // V145: welcome rolled (two lines) — re-aimed at the first; 84e pins it.
-    // V146: welcome rolled (four lines) — re-aimed at the first; 85e pins it.
-    // V147: welcome rolled (one line) — re-aimed at it; 86e pins it.
-    // V148: no welcome (nothing to show anyone yet) — V147's sheet stays, so the anchor stays; 87e pins it.
-    // V149: welcome rolled (one line) — re-aimed at it; 88e pinned it.
-    from: "<li><strong>PATGo fills a tablet.</strong>",   // V221: re-aimed.
-    to:   "<li hidden><strong>Likely typos, pointed out.</strong>",
-    why:  "11A: the welcome says plainly what changed on screen (172h)",
+    from: "<li><strong>Finish a job in one tap.</strong>",   // V222: re-aimed.
+    to:   "<li>",
+    why:  "11A: the welcome says plainly what changed on screen (173h)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -6833,10 +6781,9 @@ const MUTATIONS = [
     to:   '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Edit session</div>',
     why:  "3A: the button and the screen it opens share one name (51b 60a 60b)",
   },
-  {
-    name: "M958 (V122) a locked job's banner says Session locked",
+  { name: "M958 (V122) a locked job's banner says Session locked",
     file: "render-core.js",
-    from: "Job locked — no new entries",
+    from: "Job finished, no more items",   // V222: re-aimed.
     to:   "Session locked — no new entries",
     why:  "1A: the test screen of a locked job (60a 60b)",
   },
@@ -7749,11 +7696,10 @@ const MUTATIONS = [
     to:   "",
     why:  "refuse before the typing, not after it (65b)",
   },
-  {
-    name: "M1091 (V127) the Jobs list loses the plan line",
+  { name: "M1091 (V127) the Jobs list loses the plan line",
     file: "render-core.js",
-    from: "      ${header}\n      ${versionBanner}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}\n      ${waitBanner}",   // V207: re-aimed.
-    to:   "      ${header}\n      ${versionBanner}\n      ${heldBanner}\n      ${inviteBanner}\n      ${waitBanner}",
+    from: "noticesHTML([versionBanner, planBanner, ",   // V222: re-aimed.
+    to:   "noticesHTML([versionBanner, ",
     why:  "4A 6b: the countdown is on the Jobs list (65e)",
   },
   {
@@ -8472,11 +8418,10 @@ const MUTATIONS = [
     to:   "st !== 'modified' && st !== 'corrected') return false;",
     why:  "4A: reopened since a certificate is the PDF's 'modified since' (69c)",
   },
-  {
-    name: "M1199 (V131) the nudge stays up over its own list",
+  { name: "M1199 (V131) the nudge stays up over its own list",
     file: "render-core.js",
-    from: " && unexported > 0 && state.sessionFilter !== 'notdone')",
-    to:   " && unexported > 0)",
+    from: " || state.sessionFilter === 'notdone' || ",   // V222: re-aimed.
+    to:   " || ",
     why:  "a button that shows what is already showing (69c)",
   },
   {
@@ -8486,18 +8431,11 @@ const MUTATIONS = [
     to:   "  'review-unexported': () => { render(); }",
     why:  "2A, through the real dispatcher (69c)",
   },
-  {
-    name: "M1201 (V131) a certificate job says Exported",
+  // M1201 retired in V222: its badge went with V222 (173a, 146d).
+  { name: "M1202 (V131) the Reopened badge is never drawn",
     file: "render-core.js",
-    from: "icon('check') + ' Certificate</span>'",
-    to:   "icon('check') + ' Exported</span>'",
-    why:  "3A: the badge says which paperwork was done (69b)",
-  },
-  {
-    name: "M1202 (V131) the Reopened badge is never drawn",
-    file: "render-core.js",
-    from: "            : xStatus === 'reopened'\n",
-    to:   "            : xStatus === 'never'\n",
+    from: "reopened: 'Reopened since its certificate'",   // V222: re-aimed.
+    to:   "reopened: ''",
     why:  "4A (69b)",
   },
   {
@@ -8615,30 +8553,17 @@ const MUTATIONS = [
     to:   "      fitLines(String(rs.companyName)).forEach(l => { doc.text(l, pageW - margin, ty, { align: 'right' }); }); ty += 16;",
     why:  "the wrapped lines would print on top of each other, and the address over them (70a)",
   },
-  {
-    name: "M1221 (V132) What's new not rolled",
+  { name: "M1221 (V132) What's new not rolled",
     file: "config.js",
-    // V133: What's new not rolled (6A) — still V132's, so the anchor stays.
-    // V134: rolled to V134 — re-aimed. V135: rolled to V135 — re-aimed. V136: rolled — re-aimed. V137: re-aimed. V138: re-aimed. V139: re-aimed. V140: re-aimed. V141: re-aimed. V142: re-aimed. V143: re-aimed. V144: re-aimed.
-    from: "const WELCOME_VERSION = 'V221';",   // V221: re-aimed.
+    from: "const WELCOME_VERSION = 'V222';",   // V222: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (172h)",
+    why:  "What's new is rolled on a feature release (173h)",
   },
-  {
-    name: "M1222 (V132) the What's new sheet gains a second line",
+  { name: "M1222 (V132) the What's new sheet gains a second line",
     file: "render-core.js",
-    // V134: re-aimed at V134's one line. V135: re-aimed at V135's one line. V136: at V136's. V137: at V137's. V138: at V138's. V139: at V139's. V140: at V140's. V141: at V141's. V142: at V142's. V143: at V143's.
-    // V144: two lines — re-aimed at the second's end; still caught by the count.
-    // V145: two lines again — re-aimed at the second's end.
-    // V146: four lines — re-aimed at the last one's end; still caught by the count.
-    // V147: one line — re-aimed at its end.
-    // V148: no welcome — V147's one line stays, so the anchor stays.
-    // V149: one line — re-aimed at its end.
-    // V150: one line — re-aimed at its end.
-    // V155: two lines — re-aimed at the second's end; still caught by the count.
-    from: "your jobs side by side.</li>",   // V221: re-aimed.
-    to:   "so nobody new starts from scratch.</li>\n        <li><strong>More.</strong> And more.</li>\n",
-    why:  "one line (172h)",
+    from: "says whether it&rsquo;s done.</li>",   // V222: re-aimed.
+    to:   "says whether it&rsquo;s done.</li>\n        <li>And another.</li>",
+    why:  "one line (173h)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
@@ -8654,7 +8579,7 @@ const MUTATIONS = [
     // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
     from: "everybody now has the menu down the side",   // V221: re-aimed.
     to:   "Better",
-    why:  "the About page must say what changed in this version (172h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (173h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8756,22 +8681,11 @@ const MUTATIONS = [
     to:   "",
     why:  "a new project would never run the job (71g)",
   },
-  {
-    name: "M1238 (V133; re-aimed V136) the About changelog loses an older line",
+  { name: "M1238 (V133; re-aimed V136) the About changelog loses an older line",
     file: "render-help.js",
-    // V136: V133's line rolled off — re-aimed at V135's, still in the window.
-    // V138: V135's line rolled off — re-aimed at V136's, the oldest now.
-    // V139: V136's line rolled off — re-aimed at V137's, the oldest now.
-    // V140: V137's line rolled off — re-aimed at V138's, the oldest now.
-    // V141: V138's line rolled off — re-aimed at V139's, the oldest now.
-    // V142: V139's line rolled off — re-aimed at V140's, the oldest now.
-    // V143: V140's line rolled off — re-aimed at V141's, the oldest now.
-    // V145: V142's line rolled off — re-aimed at V143's, the oldest now.
-    // V146: V143's line rolled off — re-aimed at V144's, the oldest now.
-    // V147: V144's line rolled off — re-aimed at V145's, the oldest now.
-    from: "client list now starts with its first job, whoever does it",   // V221: re-aimed.
-    to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (172h)",   // V190: 133f now (V188's). V189: 132f (V187's). V188: 131f (V186's). V187: 130h (V185's). V147: re-aimed at V145's, the oldest now. V148: at V146's. V149: at V147's. V150: at V148's, the oldest now
+    from: "Animations made from the PATGo plug: an opening the first time",   // V222: re-aimed.
+    to:   "An opening the first time",
+    why:  "the About page keeps the last three versions' lines (173h)",
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8921,7 +8835,7 @@ const MUTATIONS = [
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
     from: "Animations made from the PATGo plug",   // V221: re-aimed.
     to:   "Better.",
-    why:  "the About page keeps the last three versions' lines (172h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
+    why:  "the About page keeps the last three versions' lines (173h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
     name: "M1260 (V134) setup still offers the 30-second tour",
@@ -9044,13 +8958,11 @@ const MUTATIONS = [
     to:   "",
     why:  "no typing in the practice — a blank location would block every PASS (73e)",
   },
-  {
-    name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
+  { name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
-    // V135: re-aimed at pat-v135 (73f's release checks moved to 74f). V136: pat-v136 (→ 75f). V137: pat-v137 (→ 76f). V138: pat-v138 (→ 77e). V139: pat-v139 (→ 78e). V140: pat-v140 (→ 79e). V141: pat-v141 (→ 80e). V142: pat-v142 (→ 81e). V143: pat-v143 (→ 82e). V144: pat-v144 (→ 84e).
-    from: "const CACHE_VERSION = 'pat-v221';",   // V221: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v222';",   // V222: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (172h)",
+    why:  "a release needs its cache bump or phones never get it (173h)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -11148,11 +11060,10 @@ const MUTATIONS = [
     to:   "  s.locked = true;\n  if (typeof testerFreeze",
     why:  "V100: a locked job carries its lock time (85b)",
   },
-  {
-    name: "M1574 (V146) Lock job isn't saved",
+  { name: "M1574 (V146) Lock job isn't saved",
     file: "session.js",
-    from: "  save();\n  sayCard('tick', 'Job locked', words",   // V179: re-aimed.
-    to:   "  sayCard('tick', 'Job locked', words",
+    from: "  save();\n  sayCard('tick', 'Job finished', words",   // V222: re-aimed.
+    to:   "  sayCard('tick', 'Job finished', words",
     why:  "2A: the lock must survive a restart (85b)",
   },
   {
@@ -11162,10 +11073,9 @@ const MUTATIONS = [
     to:   "  if (s && !s.locked) _lockJob(s.id);\n  openSession(id);",
     why:  "2A: locking stays on the Jobs list (85b)",
   },
-  {
-    name: "M1576 (V146) the popup has no Lock job",
+  { name: "M1576 (V146) the popup has no Lock job",
     file: "render-core.js",
-    from: "          <button class=\"btn-secondary reopen-unmark reopen-lock\" id=\"reopen-warn-lock\" data-action=\"reopen-lock\">${icon('lock')} Lock job</button>\n",
+    from: "          <button class=\"btn-secondary reopen-unmark reopen-lock\" id=\"reopen-warn-lock\" data-action=\"reopen-lock\">${icon('check')} Mark as finished</button>\n",   // V222: re-aimed.
     to:   "",
     why:  "2A (85b)",
   },
@@ -11334,10 +11244,9 @@ const MUTATIONS = [
     to:   "    if (false) {",
     why:  "7b A: two items would carry one number (86a)",
   },
-  {
-    name: "M1604 (V147) a locked job can be renumbered",
+  { name: "M1604 (V147) a locked job can be renumbered",
     file: "session.js",
-    from: "  if (sess.locked) return fail('This job is locked. Unlock it to renumber.');\n",
+    from: "  if (sess.locked) return fail('This job is finished. Reopen it to renumber.');\n",   // V222: re-aimed.
     to:   "",
     why:  "a locked job is finished paperwork (86a)",
   },
@@ -12111,10 +12020,9 @@ const MUTATIONS = [
     to:   "  return false;",
     why:  "2A: an Engineer is told it moves straight away (89b)",
   },
-  {
-    name: "M1714 (V150) a locked job can be moved",
+  { name: "M1714 (V150) a locked job can be moved",
     file: "business.js",
-    from: "  if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then change its business.';\n",
+    from: "  if (sess.locked) return 'This job is finished. Reopen it in Job settings first, then change its business.';\n",   // V222: re-aimed.
     to:   "",
     why:  "the database refuses it; the phone should say why first (89b)",
   },
@@ -12382,11 +12290,10 @@ const MUTATIONS = [
     to:   "  if (!syncActive()) return '';\n  const id = where === 'sync'",
     why:  "every signed-in phone told to update (90c)",
   },
-  {
-    name: "M1752 (V151) the Jobs list loses the version line",
+  { name: "M1752 (V151) the Jobs list loses the version line",
     file: "render-core.js",
-    from: "      ${header}\n      ${versionBanner}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}",   // V207: re-aimed.
-    to:   "      ${header}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}",
+    from: "noticesHTML([versionBanner, planBanner",   // V222: re-aimed.
+    to:   "noticesHTML([planBanner",
     why:  "syncing stops with nothing on the Jobs list to say why (90c)",
   },
   {
@@ -12585,11 +12492,10 @@ const MUTATIONS = [
     to:   "JSON.stringify({ at: new Date().toISOString(), keys, seen: note.seen })",
     why:  "something newly set aside would never be shown (91f)",
   },
-  {
-    name: "M1781 (V152) the Jobs list never shows the banner",
+  { name: "M1781 (V152) the Jobs list never shows the banner",
     file: "render-core.js",
-    from: "      ${seatBanner}\n      ${unreadableBanner}\n",   // V211: re-aimed.
-    to:   "      ${seatBanner}\n",
+    from: "seatBanner, unreadableBanner, storageBanner, cal",   // V222: re-aimed.
+    to:   "seatBanner, storageBanner, cal",
     why:  "the engineer would never know work was set aside (91f)",
   },
   {
@@ -12741,11 +12647,10 @@ const MUTATIONS = [
     to:   "<td class=\"td td-result ${it.result || ''}\">",
     why:  "a result is stored text from a file or the cloud, not one of two words (93a)",
   },
-  {
-    name: "M1803 (V154) a job's date goes back onto the Jobs list raw",
-    file: "render-core.js",
-    from: "<span class=\"cloud-date\">${escapeHTML(formatDate(s.date))}</span>",   // V175: the date moved onto the title line (R86 1B) — re-aimed.  
-    to:   "<span class=\"cloud-date\">${formatDate(s.date)}</span>",
+  { name: "M1803 (V154) a job's date goes back onto the Jobs list raw",
+    file: "finish.js",
+    from: "<span class=\"cloud-date\">${escapeHTML(formatDate(c.date))}</span>",   // V222: re-aimed.
+    to:   "<span class=\"cloud-date\">${formatDate(c.date)}</span>",
     why:  "formatDate hands anything that isn't a date back as it was (93a)",
   },
   {
@@ -13001,11 +12906,10 @@ const MUTATIONS = [
     to:   "${x.role !== 'office' ? `<button class=\"backup-action-btn\" id=\"biz-main-${i}\"",
     why:  "4A: Make main only where it would change something (94b)",
   },
-  {
-    name: "M1840 (V155) the Jobs list loses the invite line",
+  { name: "M1840 (V155) the Jobs list loses the invite line",
     file: "render-core.js",
-    from: "      ${inviteBanner}\n      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}",   // V211: re-aimed.
-    to:   "      ${waitBanner}\n      ${decidedBanner}\n      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}",
+    from: "heldBanner, inviteBanner, waitBanner, ",   // V222: re-aimed.
+    to:   "heldBanner, waitBanner, ",
     why:  "1A: the invitee must be told (94b)",
   },
   {
@@ -14138,11 +14042,10 @@ const MUTATIONS = [
     to:   "",
     why:  "a job of a business left could be moved (102b)",
   },
-  {
-    name: "M2004 (V163) the Jobs list loses the left line",
+  { name: "M2004 (V163) the Jobs list loses the left line",
     file: "render-core.js",
-    from: "      ${decidedBanner}\n      ${leftBanner}\n",
-    to:   "      ${decidedBanner}\n",
+    from: "decidedBanner, leftBanner, seatBanner, unreadableBanner, ",   // V222: re-aimed.
+    to:   "decidedBanner, seatBanner, unreadableBanner, ",
     why:  "5B (102b)",
   },
   {
@@ -14343,11 +14246,10 @@ const MUTATIONS = [
     to:   "        if (sid && c) counts.set(sid, c);",
     why:  "ids are unique per person only — each job keeps its own count (103c)",
   },
-  {
-    name: "M2033 (V164) a teammate's notes go in as markup",
+  { name: "M2033 (V164) a teammate's notes go in as markup",
     file: "render-review.js",
-    from: "    const notes = it.notes ? `<div class=\"cloud-look-notes\">${escapeHTML(String(it.notes))}</div>` : '';",
-    to:   "    const notes = it.notes ? `<div class=\"cloud-look-notes\">${String(it.notes)}</div>` : '';",
+    from: "' why-fail' : ''}\">${escapeHTML(String(it.notes))}</span>",   // V222: re-aimed.
+    to:   "' why-fail' : ''}\">${String(it.notes)}</span>",
     why:  "a teammate's job's text is only ever text (103d)",
   },
   {
@@ -14782,11 +14684,10 @@ const MUTATIONS = [
     to:   "`<div class=\"cfx-why\">Reason: ${e.reason}</div>`",
     why:  "everything in the trail came from the cloud (106e)",
   },
-  {
-    name: "M2095 (V167) the cloud row doesn't say make it again",
-    file: "render-review.js",
-    from: "  if (j.redo) tags.push(",
-    to:   "  if (false) tags.push(",
+  { name: "M2095 (V167) the cloud row doesn't say make it again",
+    file: "finish.js",
+    from: "  if (r.redo || r.combRedo) return `<span",   // V222: re-aimed.
+    to:   "  if (false) return `<span",
     why:  "8A: Office sees which certificates to make again (106e)",
   },
   {
@@ -14803,11 +14704,10 @@ const MUTATIONS = [
     to:   "    r.fails = fails; r.items = items.length;",
     why:  "the Cloud tab says make it again straight after the correction (106b)",
   },
-  {
-    name: "M2098 (V167) no Correct on the items",
+  { name: "M2098 (V167) no Correct on the items",
     file: "render-review.js",
-    from: "        ${fx.can ? `<button class=\"pm-look-link cloud-fix-btn\" data-look=\"fix\"",
-    to:   "        ${false ? `<button class=\"pm-look-link cloud-fix-btn\" data-look=\"fix\"",
+    from: "${fx.can\n      ? `<button class=\"cloud-look-line cloud-fix-btn\"",   // V222: re-aimed.
+    to:   "${false\n      ? `<button class=\"cloud-look-line cloud-fix-btn\"",
     why:  "6A: reached from the look-only job (106a)",
   },
   {
@@ -14901,11 +14801,10 @@ const MUTATIONS = [
     to:   "",
     why:  "the row says make the certificate again at once (107b)",
   },
-  {
-    name: "M2112 (V167.1) your own open job offers Correct",
+  { name: "M2112 (V167.1) your own open job offers Correct",
     file: "settings-actions.js",
-    from: "    if (look.doc.locked !== true) return { show: true, can: false, why: 'Lock this job",
-    to:   "    if (false) return { show: true, can: false, why: 'Lock this job",
+    from: "    if (look.doc.locked !== true) return { show: true, can: false, why: 'Finish this job",   // V222: re-aimed.
+    to:   "    if (false) return { show: true, can: false, why: 'Finish this job",
     why:  "3A: locked jobs only, your own too (107a)",
   },
   {
@@ -15335,11 +15234,10 @@ const MUTATIONS = [
     to:   "    if (false) return `${who} left (−1 paid seat)`;",
     why:  "leaving said as leaving (109a)",
   },
-  {
-    name: "M2174 (V169) the seat line is drawn on the Jobs list",
+  { name: "M2174 (V169) the seat line is drawn on the Jobs list",
     file: "render-core.js",
-    from: "      ${leftBanner}\n      ${seatBanner}\n      ${unreadableBanner}",   // V211: re-aimed.
-    to:   "      ${leftBanner}\n      ${unreadableBanner}",
+    from: "leftBanner, seatBanner, unreadableBanner, ",   // V222: re-aimed.
+    to:   "leftBanner, unreadableBanner, ",
     why:  "the seat line is drawn on the Jobs list (109b)",
   },
   {
@@ -15853,18 +15751,16 @@ const MUTATIONS = [
     why:  "the copy dropped (111b)",
   },
   // ---- V171 (R82): Office makes the certificate; Finish & lock; the chips. Group 112 + M2247–M2296. ----
-  {
-    name: "M2247 (V171) the cloud job's lock not checked",
+  { name: "M2247 (V171) the cloud job's lock not checked",
     file: "report.js",
-    from: "  if (doc.locked !== true) {\n    openInfoSheet({ title: 'Not locked yet'",
-    to:   "  if (false) {\n    openInfoSheet({ title: 'Not locked yet'",
+    from: "  if (doc.locked !== true) {\n    openInfoSheet({ title: 'Not finished yet'",   // V222: re-aimed.
+    to:   "  if (false) {\n    openInfoSheet({ title: 'Not finished yet'",
     why:  "2A: an open job never certified (112a)",
   },
-  {
-    name: "M2248 (V171) the button shown on an open job",
+  { name: "M2248 (V171) the button shown on an open job",
     file: "render-review.js",
-    from: "    : `<p class=\"muted pm-note cloud-fix-why\" id=\"cloud-fix-why\">${escapeHTML(fx.why)}</p>`);",
-    to:   "    : certBtn + `<p class=\"muted pm-note cloud-fix-why\" id=\"cloud-fix-why\">${escapeHTML(fx.why)}</p>`);",
+    from: "  const box = !done ? `<p class=\"look-open\"",   // V222: re-aimed.
+    to:   "  const box = !done ? `<button id=\"cloud-cert-btn\" data-look=\"cert\"></button><p class=\"look-open\"",
     why:  "2A: no button on an open job (112a)",
   },
   {
@@ -15951,11 +15847,10 @@ const MUTATIONS = [
     to:   "      if (!st.ok) { _reportStampRefused(st, mode.name, who); }",
     why:  "unlocked since: nothing built, the copy dropped (112c)",
   },
-  {
-    name: "M2261 (V171) unlocked since said as a failure",
+  { name: "M2261 (V171) unlocked since said as a failure",
     file: "report.js",
-    from: "  unlocked: (who) => `${who} unlocked this job since it was read.",
-    to:   "  unlockedX: (who) => `${who} unlocked this job since it was read.",
+    from: "  unlocked: (who) => `${who} reopened this job since it was read.",   // V222: re-aimed.
+    to:   "  unlockedX: (who) => `${who} reopened this job since it was read.",
     why:  "unlocked since: said by name (112c)",
   },
   {
@@ -16007,11 +15902,10 @@ const MUTATIONS = [
     to:   "",
     why:  "never for your own (112d)",
   },
-  {
-    name: "M2269 (V171) the made line unescaped on the Overview",
-    file: "render-review.js",
-    from: "  if (made) return `<p class=\"cert-made-line\" id=\"cert-made-line\">${icon('file-text')} ${escapeHTML(made)}</p>`;",
-    to:   "  if (made) return `<p class=\"cert-made-line\" id=\"cert-made-line\">${icon('file-text')} ${made}</p>`;",
+  { name: "M2269 (V171) the made line unescaped on the Overview",
+    file: "finish.js",
+    from: "${say.map(w => `<p class=\"fin-line\">${escapeHTML(w)}</p>`).join('')}\n      ${btns",   // V222: re-aimed.
+    to:   "${say.map(w => `<p class=\"fin-line\">${w}</p>`).join('')}\n      ${btns",
     why:  "escaped (112d)",
   },
   {
@@ -16049,18 +15943,16 @@ const MUTATIONS = [
     to:   "      if (false) { Promise.resolve(",
     why:  "made in the cloud (112d)",
   },
-  {
-    name: "M2275 (V171) Produce report shown to a team's Engineer",
+  { name: "M2275 (V171) Produce report shown to a team's Engineer",
     file: "render-review.js",
-    from: "          ${(state.reportSettings.enabled && !(typeof businessCertHidden === 'function' && businessCertHidden(sess))) ? `<button",
-    to:   "          ${(state.reportSettings.enabled) ? `<button",
+    from: "const cert = state.reportSettings.enabled && !sess.locked && !(typeof businessCertHidden === 'function' && businessCertHidden(sess));",   // V222: re-aimed.
+    to:   "const cert = state.reportSettings.enabled && !sess.locked;",
     why:  "7B (112e)",
   },
-  {
-    name: "M2276 (V171) no Finish & lock",
-    file: "render-review.js",
-    from: "  if (!team) return '';\n  if (sess.locked) return `<p class=\"muted cert-made-line\" id=\"cert-office",   // V200: re-aimed.
-    to:   "  return '';\n  if (sess.locked) return `<p class=\"muted cert-made-line\" id=\"cert-office",
+  { name: "M2276 (V171) no Finish & lock",
+    file: "finish.js",
+    from: "else if (office) say.push('The office makes its certificate');",   // V222: re-aimed.
+    to:   "",
     why:  "8A (112e)",
   },
   {
@@ -16084,11 +15976,10 @@ const MUTATIONS = [
     to:   "    const mine = sorted;",
     why:  "7B: off the Reports list (112e)",
   },
-  {
-    name: "M2280 (V171) Finish & lock with no confirm",
-    file: "session.js",
-    from: "    onConfirm: () => lockJobFinish(id),\n  });",
-    to:   "  });\n  lockJobFinish(id);",
+  { name: "M2280 (V171) Finish & lock with no confirm",
+    file: "dispatch.js",
+    from: "  'finish-job': (arg) => finishOpen(arg),",   // V222: re-aimed.
+    to:   "  'finish-job': (arg) => finishGo(arg),",
     why:  "a confirm first (112e)",
   },
   {
@@ -16999,12 +16890,11 @@ const MUTATIONS = [
     to:   "  if (false) {",
     why:  "V174 \u2014 the group is the list (116f)",
   },
-  {
-    name: "M2411 (V174) the line never shows",
+  { name: "M2411 (V174) the line never shows",
     file: "render-core.js",
-    from: "      ${driftBanner}\n",
-    to:   "",
-    why:  "V174 \u2014 6A (116f)",
+    from: "tidyBanner, driftBanner, ",   // V222: re-aimed.
+    to:   "tidyBanner, ",
+    why:  "V174 — 6A (116f)",
   },
   {
     name: "M2412 (V174) \u00d7 doesn't forget the count",
@@ -17112,68 +17002,59 @@ const MUTATIONS = [
     to:   "const title = s.site || s.name || 'Untitled job';",
     why:  "V175 \u2014 R86 1B: the site is the title, the client moves to line two (117a)",
   },
-  {
-    name: "M2427 (V175) the client is dropped from the card's second line",
+  { name: "M2427 (V175) the client is dropped from the card's second line",
     file: "render-core.js",
-    from: "const meta = [clientName ? escapeHTML(clientName) : '', ",
-    to:   "const meta = ['', ",
-    why:  "V175 \u2014 R86 1B: client \u00b7 items \u00b7 pass \u00b7 fail (117a)",
+    from: "client: clientName,",   // V222: re-aimed.
+    to:   "client: '',",
+    why:  "V175 — R86 1B: client · items · pass · fail (117a)",
   },
-  {
-    name: "M2428 (V175) the pass count is dropped from the card",
+  { name: "M2428 (V175) the pass count is dropped from the card",
     file: "render-core.js",
-    from: "`<span class=\"pass-text\">${passes} pass</span>`, ",
-    to:   "",
-    why:  "V175 \u2014 R86 1B: the pass count is kept (117a)",
+    from: "counts: jobCountsHTML(s.items.length, passes, fails, photoMeta),",   // V222: re-aimed.
+    to:   "counts: jobCountsHTML(s.items.length, NaN, fails, photoMeta),",
+    why:  "V175 — R86 1B: the pass count is kept (117a)",
   },
-  {
-    name: "M2429 (V175) a certificate number is not shown on the card",
-    file: "render-core.js",
-    from: "const lockTag = s.certNo ?",
-    to:   "const lockTag = false ?",
-    why:  "V175 \u2014 R86 1B: Certificate X in the tag line (117b)",
+  { name: "M2429 (V175) a certificate number is not shown on the card",
+    file: "finish.js",
+    from: "  if (r.certNo) return `<span class=\"job-state is-done\">",   // V222: re-aimed.
+    to:   "  if (false) return `<span class=\"job-state is-done\">",
+    why:  "V175 — R86 1B: Certificate X in the tag line (117b)",
   },
-  {
-    name: "M2430 (V175) a locked job with no certificate shows no tag",
-    file: "render-core.js",
-    from: ": (s.locked ? jobCertTagOf(",   // V200: re-aimed.
-    to:   ": (false ? jobCertTagOf(",
-    why:  "V175 \u2014 R86 1B: Locked in the tag line (117b)",
+  { name: "M2430 (V175) a locked job with no certificate shows no tag",
+    file: "finish.js",
+    from: "  if (!r || r.locked !== true) return '<span class=\"job-state\">Not finished</span>';",   // V222: re-aimed.
+    to:   "  return '<span class=\"job-state\">Not finished</span>';",
+    why:  "V175 — R86 1B: Locked in the tag line (117b)",
   },
-  {
-    name: "M2431 (V175) the export badge leaves the tag line",
+  { name: "M2431 (V175) the export badge leaves the tag line",
     file: "render-core.js",
-    from: "s.certNo && xStatus === 'certificate' ? '' : exportBadge].filter(Boolean)",   // V205: re-aimed
-    to:   "''].filter(Boolean)",
-    why:  "V175 \u2014 R86 1B: the export status is one of the tags (117b)",
+    from: "extra: (xWords ? `<div class=\"jc-note\">${xWords}</div>` : '') + retestChip",   // V222: re-aimed.
+    to:   "extra: retestChip",
+    why:  "V175 — R86 1B: the export status is one of the tags (117b)",
   },
-  {
-    name: "M2432 (V175) the retest chip is dropped from the card",
+  { name: "M2432 (V175) the retest chip is dropped from the card",
     file: "render-core.js",
-    from: "            ${retestChip}\n            ${itemBadge}",
-    to:   "            ${itemBadge}",
-    why:  "V175 \u2014 the retest chase chip stays on the card (117b)",
+    from: "`<div class=\"jc-note\">${xWords}</div>` : '') + retestChip + itemBadge",   // V222: re-aimed.
+    to:   "`<div class=\"jc-note\">${xWords}</div>` : '') + itemBadge",
+    why:  "V175 — the retest chase chip stays on the card (117b)",
   },
-  {
-    name: "M2433 (V175) Copy CSV is dropped from the card",
+  { name: "M2433 (V175) Copy CSV is dropped from the card",
     file: "render-core.js",
-    from: "data-action=\"copy-session\" data-arg=\"${escapeHTML(s.id)}\" aria-label=\"Copy CSV\"",
-    to:   "data-action=\"copy-sessionX\" data-arg=\"${escapeHTML(s.id)}\" aria-label=\"Copy CSV\"",
-    why:  "V175 \u2014 R86 2C: the three buttons stay (117a)",
+    from: "data-action=\"copy-session\" data-arg=\"${id}\"",   // V222: re-aimed.
+    to:   "data-action=\"copy-sessionX\" data-arg=\"${id}\"",
+    why:  "V175 — R86 2C: the three buttons stay (117a)",
   },
-  {
-    name: "M2434 (V175) Share is dropped from the card",
+  { name: "M2434 (V175) Share is dropped from the card",
     file: "render-core.js",
-    from: "data-action=\"export-session\" data-arg=\"${escapeHTML(s.id)}\" data-export=",
-    to:   "data-action=\"export-sessionX\" data-arg=\"${escapeHTML(s.id)}\" data-export=",
-    why:  "V175 \u2014 R86 2C: the three buttons stay (117a)",
+    from: "data-action=\"export-session\" data-arg=\"${id}\"",   // V222: re-aimed.
+    to:   "data-action=\"export-sessionX\" data-arg=\"${id}\"",
+    why:  "V175 — R86 2C: the three buttons stay (117a)",
   },
-  {
-    name: "M2435 (V175) Delete is dropped from the card",
+  { name: "M2435 (V175) Delete is dropped from the card",
     file: "render-core.js",
-    from: "data-action=\"delete-session\" data-arg=\"${escapeHTML(s.id)}\" data-delete-session=",
-    to:   "data-action=\"delete-sessionX\" data-arg=\"${escapeHTML(s.id)}\" data-delete-session=",
-    why:  "V175 \u2014 R86 2C: Delete is only on the card (117a)",
+    from: "data-action=\"delete-session\" data-arg=\"${id}\"",   // V222: re-aimed.
+    to:   "data-action=\"delete-sessionX\" data-arg=\"${id}\"",
+    why:  "V175 — R86 2C: Delete is only on the card (117a)",
   },
   {
     name: "M2436 (V175) months show when sorted by name",
@@ -17189,12 +17070,11 @@ const MUTATIONS = [
     to:   "const heads = state.sort !== 'name_asc' && state.sort !== 'name_desc' ?",
     why:  "V175 \u2014 R86 3A: a search is a flat list (117c)",
   },
-  {
-    name: "M2438 (V175) the locked run's heading never says locked",
+  { name: "M2438 (V175) the locked run's heading never says locked",
     file: "render-core.js",
-    from: "${(both && first.locked) ? '&middot; locked ' : ''}",
+    from: "${(both && first.locked) ? '&middot; finished ' : ''}",   // V222: re-aimed.
     to:   "${''}",
-    why:  "V175 \u2014 a month that comes twice must say why (117c)",
+    why:  "V175 — a month that comes twice must say why (117c)",
   },
   {
     name: "M2439 (V175) 'locked' is said even when every job is locked",
@@ -17280,26 +17160,23 @@ const MUTATIONS = [
     to:   "'search-cloud':       () => {},",
     why:  "V175 \u2014 the link must do something (117d 117j)",
   },
-  {
-    name: "M2451 (V175) a job's title goes onto the card raw",
-    file: "render-core.js",
-    from: "<span class=\"cloud-title-text\">${escapeHTML(title)}</span>",
-    to:   "<span class=\"cloud-title-text\">${title}</span>",
-    why:  "V175 \u2014 stored text reaches the page only as text (117e)",
+  { name: "M2451 (V175) a job's title goes onto the card raw",
+    file: "finish.js",
+    from: "<span class=\"cloud-title-text\">${escapeHTML(c.title)}</span>",   // V222: re-aimed.
+    to:   "<span class=\"cloud-title-text\">${c.title}</span>",
+    why:  "V175 — stored text reaches the page only as text (117e)",
   },
-  {
-    name: "M2452 (V175) a client's name goes onto the card raw",
-    file: "render-core.js",
-    from: "const meta = [clientName ? escapeHTML(clientName) : '',",
-    to:   "const meta = [clientName ? clientName : '',",
-    why:  "V175 \u2014 stored text reaches the page only as text (117e)",
+  { name: "M2452 (V175) a client's name goes onto the card raw",
+    file: "finish.js",
+    from: "<div class=\"jc-client\">${escapeHTML(c.client)}</div>",   // V222: re-aimed.
+    to:   "<div class=\"jc-client\">${c.client}</div>",
+    why:  "V175 — stored text reaches the page only as text (117e)",
   },
-  {
-    name: "M2453 (V175) a certificate number goes onto the card raw",
-    file: "render-core.js",
-    from: "Certificate ${escapeHTML(s.certNo)}</span>`\n        : (s.locked",
-    to:   "Certificate ${s.certNo}</span>`\n        : (s.locked",
-    why:  "V175 \u2014 stored text reaches the page only as text (117e)",
+  { name: "M2453 (V175) a certificate number goes onto the card raw",
+    file: "finish.js",
+    from: "Finished, ${escapeHTML(r.certNo)}</span>`;",   // V222: re-aimed.
+    to:   "Finished, ${r.certNo}</span>`;",
+    why:  "V175 — stored text reaches the page only as text (117e)",
   },
   {
     name: "M2454 (V175) the card's title is back to one cut line",
@@ -17315,12 +17192,11 @@ const MUTATIONS = [
     to:   ".cloud-card .cloud-date { white-space: normal;",
     why:  "V175 \u2014 R86 2C: the date stays on one line (117f)",
   },
-  {
-    name: "M2456 (V175; turned round V175.2) a client-only job loses its client line",
+  { name: "M2456 (V175; turned round V175.2) a client-only job loses its client line",
     file: "render-core.js",
-    from: "const meta = [clientName ? escapeHTML(clientName) : '', ",
-    to:   "const meta = [clientName && clientName !== title ? escapeHTML(clientName) : '', ",
-    why:  "V175.2 \u2014 the business name is on line 2 everywhere (117a, 119a)",
+    from: "client: clientName,",   // V222: re-aimed.
+    to:   "client: clientName !== title ? clientName : '',",
+    why:  "V175.2 — the business name is on line 2 everywhere (117a, 119a)",
   },
   // M2457 (V175's About line) retired in V178: the line rolled off.
   {
@@ -17330,33 +17206,29 @@ const MUTATIONS = [
     to:   "-webkit-line-clamp: 2; line-clamp: 2;",
     why:  "V175 \u2014 R86 2C: at 320 px the title keeps its width (117f)",
   },
-  {
-    name: "M2459 (V175.1) the cloud group's card loses its pass count",
+  { name: "M2459 (V175.1) the cloud group's card loses its pass count",
     file: "drift.js",
-    from: "      j.p !== null && j.p !== undefined ? `<span class=\"pass-text\">${j.p} pass</span>` : '',\n",
-    to:   "",
-    why:  "V175.1 \u2014 Peter: keep the pass count too (118a)",
+    from: "j.p === null || j.p === undefined ? NaN : j.p",   // V222: re-aimed.
+    to:   "NaN",
+    why:  "V175.1 — Peter: keep the pass count too (118a)",
   },
-  {
-    name: "M2460 (V175.1) a job moved before the pass count was kept shows 0 pass",
+  { name: "M2460 (V175.1) a job moved before the pass count was kept shows 0 pass",
     file: "drift.js",
-    from: "j.p !== null && j.p !== undefined ? `<span",
-    to:   "true ? `<span",
-    why:  "V175.1 \u2014 an old record has no pass figure, never 0 (118a)",
+    from: "j.p === null || j.p === undefined ? NaN : j.p",   // V222: re-aimed.
+    to:   "j.p || 0",
+    why:  "V175.1 — an old record has no pass figure, never 0 (118a)",
   },
-  {
-    name: "M2461 (V175.1) the cloud group's card loses its client line",
+  { name: "M2461 (V175.1) the cloud group's card loses its client line",
     file: "drift.js",
-    from: "const meta = [dclient ? escapeHTML(dclient) : '', ",
-    to:   "const meta = [",
-    why:  "V175.1 \u2014 the client stays on line 2 (118a)",
+    from: "client: dclient || '',",   // V222: re-aimed.
+    to:   "client: '',",
+    why:  "V175.1 — the client stays on line 2 (118a)",
   },
-  {
-    name: "M2462 (V175.1) the cloud group's card loses its date on the title line",
+  { name: "M2462 (V175.1) the cloud group's card loses its date on the title line",
     file: "drift.js",
-    from: "<span class=\"cloud-date\">${escapeHTML(formatDate(j.d))}</span></div>\n            <div class=\"session-meta\">${meta}",
-    to:   "</div>\n            <div class=\"session-meta\">${meta}",
-    why:  "V175.1 \u2014 the date beside the title, as on the phone's card (118a)",
+    from: "title: dtitle, date: j.d,",   // V222: re-aimed.
+    to:   "title: dtitle, date: '',",
+    why:  "V175.1 — the date beside the title, as on the phone's card (118a)",
   },
   {
     name: "M2463 (V175.1) the moved-job summary forgets the pass count",
@@ -17393,40 +17265,35 @@ const MUTATIONS = [
     to:   ".drift-card { opacity: 0.88; border-style: dashed; }",
     why:  "V175.1 \u2014 the cloud group's card is solid (118c)",
   },
-  {
-    name: "M2468 (V175.2) the cloud group hides a client the same as the site",
+  { name: "M2468 (V175.2) the cloud group hides a client the same as the site",
     file: "drift.js",
-    from: "const meta = [dclient ? escapeHTML(dclient) : '', ",
-    to:   "const meta = [dclient && dclient !== dtitle ? escapeHTML(dclient) : '', ",
-    why:  "V175.2 \u2014 the same line in every place (119a)",
+    from: "client: dclient || '',",   // V222: re-aimed.
+    to:   "client: dclient !== dtitle ? dclient || '' : '',",
+    why:  "V175.2 — the same line in every place (119a)",
   },
-  {
-    name: "M2469 (V175.2) the Cloud tab loses its pass count",
+  { name: "M2469 (V175.2) the Cloud tab loses its pass count",
     file: "render-review.js",
-    from: "<span class=\"pass-text\">${j.items - j.fails} pass</span>",
-    to:   "",
-    why:  "V175.2 \u2014 continuity (119a)",
+    from: "known ? j.items - j.fails : NaN",   // V222: re-aimed.
+    to:   "NaN",
+    why:  "V175.2 — continuity (119a)",
   },
-  {
-    name: "M2470 (V175.2) the Cloud tab counts every item as a pass",
+  { name: "M2470 (V175.2) the Cloud tab counts every item as a pass",
     file: "render-review.js",
-    from: "${j.items - j.fails} pass",
-    to:   "${j.items} pass",
-    why:  "V175.2 \u2014 items less fails (119a)",
+    from: "known ? j.items - j.fails : NaN",   // V222: re-aimed.
+    to:   "j.items",
+    why:  "V175.2 — items less fails (119a)",
   },
-  {
-    name: "M2471 (V175.2) the Cloud tab shows a pass count that can't be right",
+  { name: "M2471 (V175.2) the Cloud tab shows a pass count that can't be right",
     file: "render-review.js",
-    from: " && j.items >= j.fails) counts.push",
-    to:   ") counts.push",
-    why:  "V175.2 \u2014 figures that don't add up (119b)",
+    from: "Number.isFinite(j.fails) && j.items >= j.fails;",   // V222: re-aimed.
+    to:   "Number.isFinite(j.fails);",
+    why:  "V175.2 — figures that don't add up (119b)",
   },
-  {
-    name: "M2472 (V175.2) the buttons squeeze the title again",
+  { name: "M2472 (V175.2) the buttons squeeze the title again",
     file: "styles.css",
-    from: "grid-area: 1 / 1 / 2 / -1;",
-    to:   "grid-area: 1 / 1 / 2 / 2;",
-    why:  "V175.2 \u2014 the title has the card's width (119c)",
+    from: ".jc-right { flex: none; max-width: 42%;",   // V222: re-aimed.
+    to:   ".jc-right { flex: auto;",
+    why:  "V175.2 — the title has the card's width (119c)",
   },
   {
     name: "M2473 (V175.2) the shield lands above the name on a narrow phone",
@@ -19301,11 +19168,10 @@ const MUTATIONS = [
     to:   "  if (false && lockAskFirst(",
     why:  "V179 — R89 (123f)",
   },
-  {
-    name: "M2740 (V179) Finish & lock doesn't ask",
-    file: "session.js",
-    from: "  if (lockAskFirst(s, () => lockJobFinish(id))) return;",   // V182: re-aimed.
-    to:   "",
+  { name: "M2740 (V179) Finish & lock doesn't ask",
+    file: "finish.js",
+    from: "  let gaps = { n: 0, items: 0, lines: [] };\n  try { if (typeof rulesJobGaps === 'function')",   // V222: re-aimed.
+    to:   "  let gaps = { n: 0, items: 0, lines: [] };\n  try { if (false)",
     why:  "V179 — R89 (123f)",
   },
   {
@@ -19343,11 +19209,10 @@ const MUTATIONS = [
     to:   "true : true)",
     why:  "V179 — R89 (123h)",
   },
-  {
-    name: "M2746 (V179) the look doesn't show what's missing",
+  { name: "M2746 (V179) the look doesn't show what's missing",
     file: "render-review.js",
-    from: "fixHead + gaps.head + photosHTML",
-    to:   "fixHead + photosHTML",
+    from: "facts + fixHead + gaps.head + find",   // V222: re-aimed.
+    to:   "facts + fixHead + find",
     why:  "V179 — R89 (123h)",
   },
   {
@@ -20018,11 +19883,10 @@ const MUTATIONS = [
     to:   ";",
     why:  "V181 — R90 (125d)",
   },
-  {
-    name: "M2842 (V181) CSV goes by the phone, not the job",
+  { name: "M2842 (V181) CSV goes by the phone, not the job",
     file: "render-core.js",
-    from: "const noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');",
-    to:   "const noCsv = typeof simpleHides === 'function' && simpleHides('csv');",
+    from: "noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');",   // V222: re-aimed.
+    to:   "noCsv = typeof simpleHides === 'function' && simpleHides('csv');",
     why:  "V181 — R90 (125d)",
   },
   {
@@ -20039,11 +19903,10 @@ const MUTATIONS = [
     to:   ")",
     why:  "V181 — R90 (125d)",
   },
-  {
-    name: "M2845 (V181) the Overview's CSV buttons still there",
+  { name: "M2845 (V181) the Overview's CSV buttons still there",
     file: "render-review.js",
-    from: "${hid('csv') ? '' :",
-    to:   "${false ? '' :",
+    from: "    hid('csv') ? '' : tile('copy-btn'",   // V222: re-aimed.
+    to:   "    false ? '' : tile('copy-btn'",
     why:  "V181 — R90 (125d)",
   },
   {
@@ -20172,11 +20035,10 @@ const MUTATIONS = [
     to:   "return signOnJob(sess); }",
     why:  "V182 — R91 (126c)",
   },
-  {
-    name: "M2864 (V182) Lock without it does nothing",
+  { name: "M2864 (V182) Lock without it does nothing",
     file: "sign.js",
-    from: "{ label: 'Lock without it', style: 'secondary', onPick: go },",
-    to:   "{ label: 'Lock without it', style: 'secondary', onPick: () => {} },",
+    from: "{ label: 'Finish without it', style: 'secondary', onPick: go },",   // V222: re-aimed.
+    to:   "{ label: 'Finish without it', style: 'secondary', onPick: () => {} },",
     why:  "V182 — R91 (126c)",
   },
   {
@@ -20600,10 +20462,9 @@ const MUTATIONS = [
     to:   "? Promise.resolve(ok)",
     why:  "V182 — R91 (126h)",
   },
-  {
-    name: "M2928 (V182) not on the Overview",
-    file: "render-review.js",
-    from: "      ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}\n",
+  { name: "M2928 (V182) not on the Overview",
+    file: "finish.js",
+    from: "  if (signed) say.push(signed);\n",   // V222: re-aimed.
     to:   "",
     why:  "V182 — R91 (126h)",
   },
@@ -21119,11 +20980,10 @@ const MUTATIONS = [
     to:   "  if (m.own && state.zz) {",
     why:  "V183 — R92 (128e)",
   },
-  {
-    name: "M3000 (V183) cancelled in a lock's words",
+  { name: "M3000 (V183) cancelled in a lock's words",
     file: "sign.js",
-    from: "  _signNo = cancelled || 'The job isn’t locked yet';",
-    to:   "  _signNo = 'The job isn’t locked yet';",
+    from: "  _signNo = cancelled || 'The job isn’t finished yet';",   // V222: re-aimed.
+    to:   "  _signNo = 'The job isn’t finished yet';",
     why:  "V183 — R92 (128e)",
   },
   {
@@ -21154,13 +21014,7 @@ const MUTATIONS = [
     to:   "",
     why:  "V183 — R92 (128f)",
   },
-  {
-    name: "M3005 (V183) the line isn't escaped",
-    file: "combine.js",
-    from: "<span>${escapeHTML(w)}</span></p>` : '';",
-    to:   "<span>${w}</span></p>` : '';",
-    why:  "V183 — R92 (128f)",
-  },
+  // M3005 retired in V222: M2269 breaks the same line now.
   {
     name: "M3006 (V183) Needs certificate lists it",
     file: "settings-actions.js",
@@ -21182,11 +21036,10 @@ const MUTATIONS = [
     to:   "j.certNo, j.date,",
     why:  "V183 — R92 (128f)",
   },
-  {
-    name: "M3009 (V183) the engineer is told twice",
-    file: "render-review.js",
-    from: "  if (sess.locked && combinedAtMs(sess) !== null) return '';   // V183: its own line says so\n",
-    to:   "",
+  { name: "M3009 (V183) the engineer is told twice",
+    file: "finish.js",
+    from: "  if (!made && !comb && combinedAtMs(sess) === null) {",   // V222: re-aimed.
+    to:   "  if (!made) {",
     why:  "V183 — R92 (128f)",
   },
   {
@@ -21287,19 +21140,17 @@ const MUTATIONS = [
     to:   "",
     why:  "V183 — R92 (128h)",
   },
-  {
-    name: "M3024 (V183) the look needs it",
+  { name: "M3024 (V183) the look needs it",
     file: "render-review.js",
-    from: "${typeof combineLookHTML === 'function' ? combineLookHTML(look) : ''}",
-    to:   "${combineLookHTML(look)}",
+    from: "fx.can && typeof combineMay === 'function' && combineMay(look) ? tile(",   // V222: re-aimed.
+    to:   "fx.can && combineMay(look) ? tile(",
     why:  "V183 — R92 (128h)",
   },
-  {
-    name: "M3025 (V183) the Overview needs it",
-    file: "render-review.js",
-    from: "${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}",
-    to:   "${combineOverviewHTML(sess)}",
-    why:  "V183 — R92 (128h)",
+  { name: "M3025 (V183) the Overview needs it",
+    file: "finish.js",
+    from: "typeof combineJobText === 'function' ? combineJobText(sess) : ''",   // V222: re-aimed.
+    to:   "combineJobText(sess)",
+    why:  "V183 — R92 (173d)",
   },
   // ---- V184 (R93): the Certificates page. Group 129. ----
   {
@@ -21589,10 +21440,9 @@ const MUTATIONS = [
     to:   "",
     why:  "V184 — R93 (129e)",
   },
-  {
-    name: "M3067 (V184) unlocked since isn’t seen",
+  { name: "M3067 (V184) unlocked since isn’t seen",
     file: "certs.js",
-    from: "if (!j.locked) return 'Not locked, so it may have changed since';",
+    from: "if (!j.locked) return 'Not finished, so it may have changed since';",   // V222: re-aimed.
     to:   "",
     why:  "V184 — R93 (129e)",
   },
@@ -22045,11 +21895,10 @@ const MUTATIONS = [
     to:   "items: [], locked: false, notes: r.n,",
     why:  "V185 — R94 (130g)",
   },
-  {
-    name: "M3132 (V185) the Overview's note as markup",
+  { name: "M3132 (V185) the Overview's note as markup",
     file: "assign.js",
-    from: "site-notes-text-full\">${escapeHTML(n)}</span><span",
-    to:   "site-notes-text-full\">${n}</span><span",
+    from: "site-notes-text-full\">${escapeHTML(n)}</span>`",   // V222: re-aimed.
+    to:   "site-notes-text-full\">${n}</span>`",
     why:  "V185 — R94 (130g)",
   },
   {
@@ -22634,11 +22483,10 @@ const MUTATIONS = [
     to:   ".map(a => String(a)).slice(0, 5000)",
     why:  "V187 — R96 (132b)",
   },
-  {
-    name: "M3216 (V187) a name reaches the screen as markup",
+  { name: "M3216 (V187) a name reaches the screen as markup",
     file: "also.js",
-    from: "aria-label=\"Look at ${escapeHTML(r.who)}’s job\">${escapeHTML(r.who)}</button>",
-    to:   "aria-label=\"Look at ${escapeHTML(r.who)}’s job\">${r.who}</button>",
+    from: "’s job\">${escapeHTML(r.who)} is here too",   // V222: re-aimed.
+    to:   "’s job\">${r.who} is here too",
     why:  "V187 — R96 (132b)",
   },
   {
@@ -22718,10 +22566,9 @@ const MUTATIONS = [
     to:   "  const fx = (typeof cloudLookFixState",
     why:  "V187 — R96 (132c)",
   },
-  {
-    name: "M3228 (V187) a teammate's job offers delete",
+  { name: "M3228 (V187) a teammate's job offers delete",
     file: "render-review.js",
-    from: "  const binHTML = pure ? '' : (typeof historyLookHTML === 'function' ? historyLookHTML(look) : '') + renderCloudLookBinHTML(look);",
+    from: "  const binHTML = pure ? '' : renderCloudLookBinHTML(look);",   // V222: re-aimed.
     to:   "  const binHTML = renderCloudLookBinHTML(look);",
     why:  "V187 — R96 (132c)",
   },
@@ -24459,10 +24306,9 @@ const MUTATIONS = [
     to:   "st.dir = (",
     why:  "V192 — R101 (137e)",
   },
-  {
-    name: "M3477 (V192) an unlocked job says it has its certificate",
+  { name: "M3477 (V192) an unlocked job says it has its certificate",
     file: "office.js",
-    from: "  if (r.locked !== true) return { words: 'Not locked', cls: '', rank: 2 };\n",
+    from: "  if (r.locked !== true) return { words: 'Not finished', cls: '', rank: 2 };\n",   // V222: re-aimed.
     to:   "",
     why:  "V192 — R101 (137e)",
   },
@@ -25730,11 +25576,10 @@ const MUTATIONS = [
     to:   "false ?",
     why:  "V195 — R101 (140c)",
   },
-  {
-    name: "M3667 (V195) an unread due list says not tested",
+  { name: "M3667 (V195) an unread due list says not tested",
     file: "places.js",
-    from: ": due ? 'No locked job yet' : '';",   // V207: re-aimed.
-    to:   ": 'No locked job yet';",
+    from: ": due ? 'No finished job yet' : '';",   // V222: re-aimed.
+    to:   ": 'No finished job yet';",
     why:  "V195 — R101 (140c)",
   },
   {
@@ -26343,11 +26188,10 @@ const MUTATIONS = [
     to:   "'pink', 'brown', 'red'",
     why:  "V197 — R103 (143b)",
   },
-  {
-    name: "M3755 (V197) the Jobs list doesn't say",
+  { name: "M3755 (V197) the Jobs list doesn't say",
     file: "render-core.js",
-    from: "const tags = [bizTag, lockTag,",   // V205: re-aimed
-    to:   "const tags = [lockTag,",
+    from: "        biz: typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '',",   // V222: re-aimed.
+    to:   "        biz: '',",
     why:  "V197 — R103 (143c)",
   },
   {
@@ -26364,18 +26208,16 @@ const MUTATIONS = [
     to:   "",
     why:  "V197 — R103 (143c)",
   },
-  {
-    name: "M3758 (V197) the cloud list doesn't say",
+  { name: "M3758 (V197) the cloud list doesn't say",
     file: "render-review.js",
-    from: "  if (j.org && typeof businessTagHTML === 'function') tags.push(businessTagHTML(j.org));",
-    to:   "  ",
+    from: "biz: typeof businessTagHTML === 'function' ? businessTagHTML(j.org || (own ? '' : cloudScope())) : '',",   // V222: re-aimed.
+    to:   "biz: '',",
     why:  "V197 — R103 (143c)",
   },
-  {
-    name: "M3759 (V197) a look doesn't say",
+  { name: "M3759 (V197) a look doesn't say",
     file: "render-review.js",
-    from: "  if (biz) facts.push(`<li>For ${biz}</li>`);\n",
-    to:   "",
+    from: "r.who.left) : ''}${biz}${r.onPhone",   // V222: re-aimed.
+    to:   "r.who.left) : ''}${r.onPhone",
     why:  "V197 — R103 (143c)",
   },
   {
@@ -26427,11 +26269,10 @@ const MUTATIONS = [
     to:   "cj && cj.ok ?",
     why:  "V197 — R103 (143c)",
   },
-  {
-    name: "M3767 (V197) the last 30 days don't say",
+  { name: "M3767 (V197) the last 30 days don't say",
     file: "drift.js",
-    from: "cloud-tags\">${biz}${tag}</div>",
-    to:   "cloud-tags\">${tag}</div>",
+    from: "      biz: typeof businessTagHTML === 'function' ? businessTagHTML(j.b) : '',",   // V222: re-aimed.
+    to:   "      biz: '',",
     why:  "V197 — R103 (143c)",
   },
   {
@@ -27548,13 +27389,7 @@ const MUTATIONS = [
     to:   "aria-pressed=\"${on ? 'true' : 'false'}\">${words}</button>`;\n  const group",
     why:  "R105 (145b)",
   },
-  {
-    name: "M3927 (V199) no tag for the person",
-    file: "render-review.js",
-    from: "  if (m.person) { const p",
-    to:   "  if (false) { const p",
-    why:  "R105 (145c)",
-  },
+  // M3927 retired in V222: who is in the row of names now (173e).
   {
     name: "M3928 (V199) no tag for Has fails",
     file: "render-review.js",
@@ -27814,18 +27649,16 @@ const MUTATIONS = [
     to:   "",
     why:  "R106 (146c)",
   },
-  {
-    name: "M3965 (V200) reports off: every job says so",
+  { name: "M3965 (V200) reports off: every job says so",
     file: "settings-actions.js",
-    from: "r.noCert === 'off' ? 'Locked' :",
-    to:   "false ? 'Locked' :",
+    from: "r.noCert === 'off' ? 'Finished' :",   // V222: re-aimed.
+    to:   "false ? 'Finished' :",
     why:  "R106 (146d)",
   },
-  {
-    name: "M3966 (V200) an Engineer is asked for the office's job",
+  { name: "M3966 (V200) an Engineer is asked for the office's job",
     file: "settings-actions.js",
-    from: "  return office ? 'Locked' : 'Needs certificate';",
-    to:   "  return 'Needs certificate';",
+    from: "  return office ? 'Finished' : JOB_NEEDS_CERT;",   // V222: re-aimed.
+    to:   "  return JOB_NEEDS_CERT;",
     why:  "R106 (146d)",
   },
   {
@@ -27842,20 +27675,8 @@ const MUTATIONS = [
     to:   "  if (false) return {",
     why:  "R106 (146d)",
   },
-  {
-    name: "M3969 (V200) the office makes a certificate nobody needs",
-    file: "session.js",
-    from: "none ? '' : 'The office makes",
-    to:   "false ? '' : 'The office makes",
-    why:  "R106 (146d)",
-  },
-  {
-    name: "M3970 (V200) a name as markup",
-    file: "render-review.js",
-    from: "by ? `, set by ${escapeHTML(by)}`",
-    to:   "by ? `, set by ${by}`",
-    why:  "R106 (146d)",
-  },
+  // M3969 retired in V222: its words are finishGo’s (M4663).
+  // M3970 retired in V222: M2269 escapes every line of the box.
   {
     name: "M3971 (V200) sent twice",
     file: "settings-actions.js",
@@ -28027,8 +27848,8 @@ const MUTATIONS = [
   {
     name: "M3995 (V201) a note goes in as markup",
     file: "render-review.js",
-    from: "ov-note\">${escapeHTML(it.notes || '')}</td>",
-    to:   "ov-note\">${it.notes || ''}</td>",
+    from: "' why-fail' : ''}\">${escapeHTML(it.notes || '')}</td>",   // V222: re-aimed.
+    to:   "' why-fail' : ''}\">${it.notes || ''}</td>",
     why:  "R107 (148b)",
   },
   {
@@ -28038,10 +27859,9 @@ const MUTATIONS = [
     to:   "",
     why:  "R107 (148b)",
   },
-  {
-    name: "M3997 (V201) the extra columns show on a phone",
+  { name: "M3997 (V201) the extra columns show on a phone",
     file: "styles.css",
-    from: ".ov-big { display: none; }\n",
+    from: "body:not(.bf-over) .overview-body .td.ov-big { display: none; }\n",   // V222: re-aimed.
     to:   "",
     why:  "R107 (148d)",
   },
@@ -28263,11 +28083,10 @@ const MUTATIONS = [
     to:   "",
     why:  "R108 (149e)",
   },
-  {
-    name: "M4029 (V202) a teammate's look offers the history",
+  { name: "M4029 (V202) a teammate's look offers the history",
     file: "render-review.js",
-    from: "  const binHTML = pure ? '' : (typeof historyLookHTML",
-    to:   "  const binHTML = (typeof historyLookHTML",
+    from: "  const tiles = pure ? '' : [\n    fx.can && typeof combineMay",   // V222: re-aimed.
+    to:   "  const tiles = [\n    fx.can && typeof combineMay",
     why:  "R108 (149e)",
   },
   {
@@ -28938,27 +28757,14 @@ const MUTATIONS = [
     to:   ">Date (newest)</option>",
     why:  "R111 (152c)",
   },
-  {
-    name: "M4125 (V205) a certificate said twice",
-    file: "render-core.js",
-    from: "s.certNo && xStatus === 'certificate' ? ''",
-    to:   "false ? ''",
+  // M4125 retired in V222: one state line since V222.
+  { name: "M4126 (V205) no sign of one without a number",
+    file: "settings-actions.js",
+    from: "return 'Finished, certificate made';",   // V222: re-aimed.
+    to:   "return 'Finished';",
     why:  "R111 (152c)",
   },
-  {
-    name: "M4126 (V205) no sign of one without a number",
-    file: "render-core.js",
-    from: "s.certNo && xStatus === 'certificate'",
-    to:   "xStatus === 'certificate'",
-    why:  "R111 (152c)",
-  },
-  {
-    name: "M4127 (V205) a number hides the other badges",
-    file: "render-core.js",
-    from: "s.certNo && xStatus === 'certificate'",
-    to:   "s.certNo",
-    why:  "R111 (152c)",
-  },
+  // M4127 retired in V222: one state line since V222.
   {
     name: "M4128 (V205) Readings' row is bare",
     file: "render-settings.js",
@@ -29337,11 +29143,10 @@ const MUTATIONS = [
     to:   "",
     why:  "R112 (154a)",
   },
-  {
-    name: "M4182 (V207) a waiting job isn't on the Jobs list",
+  { name: "M4182 (V207) a waiting job isn't on the Jobs list",
     file: "render-core.js",
-    from: "      ${versionBanner}\n      ${planBanner}\n      ${heldBanner}\n      ${inviteBanner}",
-    to:   "      ${versionBanner}\n      ${planBanner}\n      ${inviteBanner}",
+    from: "planBanner, heldBanner, inviteBanner, ",   // V222: re-aimed.
+    to:   "planBanner, inviteBanner, ",
     why:  "R112 (154a)",
   },
   {
@@ -29358,11 +29163,10 @@ const MUTATIONS = [
     to:   "); }",
     why:  "R112 (154a)",
   },
-  {
-    name: "M4185 (V207) a locked job's notes are hidden",
+  { name: "M4185 (V207) a locked job's notes are hidden",
     file: "render-review.js",
-    from: "sess.locked ? (String(sess.notes || '').trim() ?",
-    to:   "sess.locked ? (false ?",
+    from: "const notes = sess.locked ? (text ? `<div id=\"ov-notes-read\">",   // V222: re-aimed.
+    to:   "const notes = sess.locked ? (false ? `<div id=\"ov-notes-read\">",
     why:  "R112 (154a)",
   },
   {
@@ -32554,6 +32358,288 @@ const MUTATIONS = [
     from: "(_cmSentHere && s.kind === 'ok' ? 'tick' : '')",
     to:   "(s.kind === 'ok' ? 'tick' : '')",
     why:  "V220 (171g)",
+  },
+
+  // ---- V222 (R125): finishing a job, the one job card, the simpler Overview. Group 173 + M4649–M4688. ----
+  {
+    name: "M4649 (V222) the date and business lose their place",
+    file: "styles.css",
+    from: ".jc-name { flex: 1 1 0; min-width: 0; }",
+    to:   ".jc-name { flex: 0 0 auto; }",
+    why:  "R125 (119c)",
+  },
+  {
+    name: "M4650 (V222) no room kept for the icons",
+    file: "finish.js",
+    from: "' jc-b' + btns.length",
+    to:   "''",
+    why:  "R125 (173a)",
+  },
+  {
+    name: "M4651 (V222) needs a certificate can’t be tapped",
+    file: "finish.js",
+    from: "if (need && ask) return `<button",
+    to:   "if (false) return `<button",
+    why:  "R125 (173a)",
+  },
+  {
+    name: "M4652 (V222) the name isn’t text",
+    file: "finish.js",
+    from: "escapeHTML(you ? 'You' : n)",
+    to:   "(you ? 'You' : n)",
+    why:  "R125 (173a)",
+  },
+  {
+    name: "M4653 (V222) the first icon is always Copy CSV",
+    file: "render-core.js",
+    from: "btns: [reports ? `<button",
+    to:   "btns: [false ? `<button",
+    why:  "R125 (173a)",
+  },
+  {
+    name: "M4654 (V222) repeated numbers aren’t noticed",
+    file: "finish.js",
+    from: "filter(n => n > 1).length",
+    to:   "filter(n => n > 9).length",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4655 (V222) a fail with no reason isn’t noticed",
+    file: "finish.js",
+    from: "!String(it.notes || '').trim()).length",
+    to:   "false).length",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4656 (V222) the check asks nothing about a certificate",
+    file: "finish.js",
+    from: "  return !(a.off && !a.own && !a.place);",
+    to:   "  return false;",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4657 (V222) the answer isn’t kept",
+    file: "finish.js",
+    from: "  if (typeof need === 'boolean' && jobCertNeedMay(s)",
+    to:   "  if (false && jobCertNeedMay(s)",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4658 (V222) what was typed is lost with Not yet",
+    file: "finish.js",
+    from: "addEventListener('click', () => { keep(); cleanup(); });",
+    to:   "addEventListener('click', () => { cleanup(); });",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4659 (V222) the note is lost on finishing",
+    file: "finish.js",
+    from: "    keep();\n    const want",
+    to:   "    const want",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4660 (V222) a job with nothing in it can be finished",
+    file: "finish.js",
+    from: "if (!s || s.locked || !(s.items || []).length) return;",
+    to:   "if (!s || s.locked) return;",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4661 (V222) the signature isn’t asked for",
+    file: "finish.js",
+    from: "  if (typeof signLockAsk === 'function' && signLockAsk(s, go)) return true;\n",
+    to:   "",
+    why:  "R125 (126c)",
+  },
+  {
+    name: "M4662 (V222) the office is said to make one nobody needs",
+    file: "finish.js",
+    from: " && certNeedFinder()(j).none !== 'said'",
+    to:   "",
+    why:  "R125 (173b)",
+  },
+  {
+    name: "M4663 (V222) the site’s answer isn’t kept",
+    file: "finish.js",
+    from: "    mine.certNeed = 'no';\n",
+    to:   "",
+    why:  "R125 (173c)",
+  },
+  {
+    name: "M4664 (V222) a job’s own yes beats the site’s never",
+    file: "finish.js",
+    from: "if (s && certNeedFinder()(s).need) _jobNeedKeep(s, false);",
+    to:   "",
+    why:  "R125 (173c)",
+  },
+  {
+    name: "M4665 (V222) anybody may change a shared site",
+    file: "finish.js",
+    from: "placesMayManage(site.shared) ? site : null",
+    to:   "true ? site : null",
+    why:  "R125 (173c)",
+  },
+  {
+    name: "M4666 (V222) Finish job on a finished job",
+    file: "render-review.js",
+    from: "${!sess.locked && !state.selectionMode && sess.items.length ? `<button",
+    to:   "${!state.selectionMode && sess.items.length ? `<button",
+    why:  "R125 (173d)",
+  },
+  {
+    name: "M4667 (V222) an empty blue box on every job",
+    file: "render-review.js",
+    from: "const notes = given || siteNotes ? `",
+    to:   "const notes = true ? `",
+    why:  "R125 (173d)",
+  },
+  {
+    name: "M4668 (V222) the missing filter can’t be seen or taken off",
+    file: "render-review.js",
+    from: "const missing = state.showMissingOnly && !state.selectionMode ?",
+    to:   "const missing = false ?",
+    why:  "R125 (173d)",
+  },
+  {
+    name: "M4669 (V222) finished again isn’t noticed",
+    file: "finish.js",
+    from: "(jobCorrectedSinceCertificate(sess) || jobRelockedSinceCertificate(sess));\n  const say",
+    to:   "(jobCorrectedSinceCertificate(sess));\n  const say",
+    why:  "R125 (173d)",
+  },
+  {
+    name: "M4670 (V222) Job settings loses the notes",
+    file: "render-review.js",
+    from: "      ${renderJobNotesCardHTML(sess)}\n",
+    to:   "",
+    why:  "R125 (173d)",
+  },
+  {
+    name: "M4671 (V222) Business opens on a blank page",
+    file: "settings-actions.js",
+    from: "  return hit ? hit.id : 'mine';",
+    to:   "  return 'mine';",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4672 (V222) no row of names",
+    file: "render-review.js",
+    from: "      ${renderCloudPeopleHTML(m)}\n",
+    to:   "",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4673 (V222) a card doesn’t say whose job",
+    file: "render-review.js",
+    from: "who: j.who ? jobWhoHTML(",
+    to:   "who: false ? jobWhoHTML(",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4674 (V222) an open job’s certificate is tried",
+    file: "finish.js",
+    from: "if (what === 'cert' && !row.locked) {",
+    to:   "if (false) {",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4675 (V222) what was tapped happens twice",
+    file: "finish.js",
+    from: "  look.then = '';\n",
+    to:   "",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4676 (V222) the bin ignores the job’s rules",
+    file: "finish.js",
+    from: "if (b.can) cloudLookDelete();",
+    to:   "if (true) cloudLookDelete();",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4677 (V222) Correct’s rules are ignored",
+    file: "finish.js",
+    from: "  if (!fx.can) { showToast(",
+    to:   "  if (false) { showToast(",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4678 (V222) a cloud job is marked as sent",
+    file: "csv.js",
+    from: "if (!mine) return; markSession",
+    to:   "markSession",
+    why:  "R125 (173e)",
+  },
+  {
+    name: "M4679 (V222) every notice at once",
+    file: "finish.js",
+    from: "${open ? all.join('') : all[0]}",
+    to:   "${all.join('')}",
+    why:  "R125 (173f)",
+  },
+  {
+    name: "M4680 (V222) the wrong count of notices",
+    file: "finish.js",
+    from: "n = all.length - 1;",
+    to:   "n = all.length;",
+    why:  "R125 (173f)",
+  },
+  {
+    name: "M4681 (V222) the filters are always in the way",
+    file: "render-core.js",
+    from: "const controls = state.jobsFilterOpen ?",
+    to:   "const controls = true ?",
+    why:  "R125 (173f)",
+  },
+  {
+    name: "M4682 (V222) a tap that failed is forgotten",
+    file: "dispatch.js",
+    from: "    if (typeof recordBugError === 'function') recordBugError('tap'",
+    to:   "    if (false) recordBugError('tap'",
+    why:  "R125 (173g)",
+  },
+  {
+    name: "M4683 (V222) where it failed isn’t kept",
+    file: "bugreport.js",
+    from: "  return m ? m[1] + ':' + m[2] : '';",
+    to:   "  return '';",
+    why:  "R125 (173g)",
+  },
+  {
+    name: "M4684 (V222) a failed start is forgotten",
+    file: "boot.js",
+    from: "recordBugError('start'",
+    to:   "void ('start'",
+    why:  "R125 (173g)",
+  },
+  {
+    name: "M4685 (V222) a note on a pass is red too, beside the item",
+    file: "render-review.js",
+    from: "${it.result === 'fail' && it.notes ? `${it.location",
+    to:   "${it.notes ? `${it.location",
+    why:  "R125 b1-x4 (173i)",
+  },
+  {
+    name: "M4686 (V222) the wide table reddens every note",
+    file: "render-review.js",
+    from: "ov-note${it.result === 'fail' ?",
+    to:   "ov-note${true ?",
+    why:  "R125 b1-x4 (173i)",
+  },
+  {
+    name: "M4687 (V222) the cloud job reddens every note",
+    file: "render-review.js",
+    from: "cloud-look-notes${it.result === 'fail' ?",
+    to:   "cloud-look-notes${true ?",
+    why:  "R125 b1-x4 (173i)",
+  },
+  {
+    name: "M4688 (V222) a fail reason is grey again",
+    file: "styles.css",
+    from: ".cloud-look-notes.why-fail { color: var(--fail-word); }",
+    to:   ".cloud-look-notes.why-fail { color: inherit; }",
+    why:  "R125 b1-x4 (173i)",
   },
 ];
 

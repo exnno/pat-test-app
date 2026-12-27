@@ -207,6 +207,7 @@ function phone(srv, list) {
       { id: ONE, name: 'One Ltd', role: 'owner', def: false, n: 1 }] }),
   };
   const app = bootApp({ localStorage: ls, navigator: { onLine: false } });
+  app.run("_cloudScopeFirst = () => 'mine'");   // V222: these tests start on Your jobs, as they were written; what it opens on now is 173e's
   app.state = () => app.refresh('state').state;
   const sb = app.sandbox;
   for (const k of ['Headers', 'Request', 'Response', 'AbortController', 'TextEncoder',
@@ -336,8 +337,8 @@ module.exports = async function () {
     t.excludes(h, 'ZZ Eddie Works', 'nobody else’s jobs in Your jobs');
     const at = h.indexOf('data-arg="ZZO1"');
     t.ok(at > -1, 'the job on this device is listed (2A)');
-    const card = h.slice(at, h.indexOf('session-card', at) > -1 ? h.indexOf('session-card', at) : h.length);
-    t.includes(card, 'On this device', '…marked On this device');
+    const card = h.slice(h.lastIndexOf('session-card', at), h.indexOf('session-card', at) > -1 ? h.indexOf('session-card', at) : h.length);
+    t.includes(card, 'is-on-phone', '…marked as on this device');
     t.includes(card, '>ZZ Olive Works</span>', '…titled by its site');
     t.includes(card, 'Acme Ltd', '…the client on its own line');
     t.includes(card, '10/11/2026', '…and the date (UK)');
@@ -357,7 +358,7 @@ module.exports = async function () {
     const a2 = phone(one);
     localJob(a2, 'ZZONLY', 'ZZ Here');
     await openCloud(a2);
-    t.includes(html(a2), 'On this device', 'set-up: the one job is on this device');
+    t.includes(html(a2), 'is-on-phone', 'set-up: the one job is on this device');
     t.excludes(html(a2), 'data-action="cloud-select-toggle"', 'nothing cloud-only: no Select');
   });
 
@@ -399,7 +400,7 @@ module.exports = async function () {
     t.ok(lee && lee.left && lee.name === 'Lee Smith', 'a leaver is named as the job was logged, and marked left');
     t.deepEq(m.people.map(p => p.name), ['Olive', 'Eddie', 'Lee Smith'], 'chips: people with jobs here, in the business’s order, then leavers (Tom has none)');
     const h = html(app);
-    t.includes(h, 'Lee Smith · left', 'the leaver’s row says so');
+    t.includes(h, 'Lee Smith (left)', 'the leaver’s row says so');
     t.includes(h, '>You</span>', 'Olive’s own rows say You');
     t.includes(h, '>Eddie</span>', 'Eddie’s say Eddie');
     // It is only a LOOK.
@@ -443,8 +444,8 @@ module.exports = async function () {
     t.includes(body, 'Earth 0.12 Ω', '…their readings');
     t.includes(body, '&lt;img src=x onerror=', '…and notes as TEXT — markup in a teammate’s job never becomes markup');
     t.excludes(body, '<img src=x', '…never raw');
-    t.includes(body, 'By <strong>Eddie</strong>', 'who logged it');
-    t.includes(body, '4 photos in the cloud', 'its photo count');
+    t.includes(body, '<span>Eddie</span></div>', 'who logged it');
+    t.includes(body, 'Show photos (4)', 'its photo count');
     t.excludes(body, 'ZZ Olive Same', 'Olive’s job with the same id is not what opened');
     t.eq(app.doc.getElementById('cloud-look-bring'), null, 'a teammate’s job: no Bring onto this device');
     // The bring path refuses it too — even though Olive has a job with that id.

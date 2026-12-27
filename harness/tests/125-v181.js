@@ -170,9 +170,8 @@ module.exports = async function run() {
     let h = page(app, 'sessions');
     const c = card(h, 'firm'), o = card(h, 'own');
     t.ok(!/data-action="(copy|export|delete)-session"/.test(c), 'the firm’s job: no Copy, Share or bin');
-    t.ok(/copy-session/.test(o) && /export-session/.test(o) && /delete-session/.test(o), 'her own: all three');
-    t.ok(/phone-card btns-0"/.test(c) && !/btns-/.test(o), '…the space they took goes to the words');
-    t.ok(/\.phone-card > \.icon-btn-sm:last-child \{ grid-column: 4; \}/.test(read('styles.css')), '…and fewer than three sit to the right');
+    t.ok(/(copy-session|produce-report)/.test(o) && /export-session/.test(o) && /delete-session/.test(o), 'her own: all three');
+    t.ok(/class="jc-low"/.test(c) && /jc-low jc-b3/.test(o), '…the space they took goes to the words');
     t.ok(h.includes('id="new-session-btn"') && !h.includes('import-session-btn'), 'New job, and no Import');
     t.excludes(h, 'id="reports-btn"', 'no Reports button');
     const over = (id, sel) => { app.run(`openSession('${id}'); setView('overview'); ${sel ? "state.selectionMode = true; state.selectedIndices = [0]; state.bulkEdit.menuOpen = true;" : 'state.selectionMode = false;'}`); return html(app); };
@@ -186,7 +185,7 @@ module.exports = async function run() {
     t.ok(/bulk-renumber-btn/.test(h) && /bulk-move-btn/.test(h) && /bulk-move-to-btn/.test(h), '…her own: all');
     const settings = (id) => { app.run(`state.selectionMode = false; openSession('${id}'); ACTIONS['edit-session']();`); return html(app); };
     h = settings('firm');
-    t.ok(!h.includes('ef-dup-btn') && !h.includes('id="ef-retest"') && h.includes('id="ef-locked"') && h.includes('id="ef-save"'), 'Job settings: no Duplicate, no retest; locking and the rest stay');
+    t.ok(!h.includes('ef-dup-btn') && !h.includes('id="ef-retest"') && h.includes('id="ef-locked"') && h.includes('id="ef-save"'), 'Job settings: no Duplicate, no retest; finishing and the rest stay');
     h = settings('own');
     t.ok(h.includes('ef-dup-btn'), '…her own: Duplicate');
     const entry = (id) => { app.run(`openSession('${id}'); state.cursor = 0; loadFormForCursor();`); return html(app); };
@@ -202,7 +201,7 @@ module.exports = async function run() {
     put(app, LIST('active'), [ROW(BIG, { simple: true, hide: ALL })]);
     app.run('state.selectionMode = false');
     h = page(app, 'sessions');
-    t.ok(h.includes('import-session-btn') && !/copy-session/.test(card(h, 'firm')) && /copy-session/.test(card(h, 'own')), 'paying for her own: Import stays, the firm’s jobs are simpler');
+    t.ok(h.includes('import-session-btn') && !/export-session/.test(card(h, 'firm')) && /export-session/.test(card(h, 'own')), 'paying for her own: Import stays, the firm’s jobs are simpler');
     // Links to a page that isn't there.
     put(app, LIST('trial'), [ROW(BIG, { simple: true })]);
     t.excludes(app.run('placesFormHint()'), 'Settings → Clients', 'New job doesn’t send her to a Clients page she hasn’t got');
@@ -341,7 +340,7 @@ module.exports = async function run() {
         drew = none.run("state.reportSettings.enabled = true; state.retestRemindersEnabled = true; state.newForm = { name: '', site: 'S1', engineer: 'A', prefix: '', startNo: '1', show: true, clientId: '', siteId: '' }; createSession(); state.form.itemType = 'Odd'; state.form.location = 'X'; passClicked(); const out = []; for (const v of ['sessions', 'overview', 'settings', 'settingsReminders']) { setView(v); out.push(document.getElementById('app').innerHTML); } out.join('')");
         none.stop && none.stop();
       } catch (e) { drew = 'threw ' + e.message; }
-      t.ok(drew.includes('copy-session') && drew.includes('delete-session') && drew.includes('reports-btn') && drew.includes('import-session-btn') && drew.includes('Clients &amp; Retests') && drew.includes('data-arg="settingsRetest"'), `without ${skip}: nothing hidden, everything draws`);
+      t.ok(drew.includes('export-session') && drew.includes('delete-session') && drew.includes('reports-btn') && drew.includes('import-session-btn') && drew.includes('Clients &amp; Retests') && drew.includes('data-arg="settingsRetest"'), `without ${skip}: nothing hidden, everything draws`);
     }
   });
 };

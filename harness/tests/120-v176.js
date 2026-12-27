@@ -264,7 +264,7 @@ module.exports = async function () {
     app.run("state.view = 'overview'");
     let html = app.fn('renderOverview')();
     t.includes(html, 'Door 1234', 'the job shows the business’s note');
-    t.includes(html, 'Last changed by Eddie · 14/12/2026', '…who and when');
+    app.run('ACTIONS["site-notes-open"]()'); t.includes(app.fn('siteNotesSheetHTML')(), 'Last changed by Eddie · 14/12/2026', '…who and when, on its sheet'); app.run('state.siteNotesSheet = null');
     tap(app, 'site-notes-open');
     html = app.fn('renderOverview')();
     t.includes(html, 'Everyone in the business sees and can change these', 'the sheet says who sees it');
@@ -273,12 +273,12 @@ module.exports = async function () {
     input(app, 'site-notes-text', 'Door 9999');
     tap(app, 'site-notes-save');
     t.eq(app.fn('siteNotesOf')(app.fn('siteForSession')(j)), 'Door 9999', 'saved with no signal');
-    t.includes(app.fn('renderOverview')(), 'Your change goes to the business when there’s a signal', '…and says it is waiting');
+    app.run('ACTIONS["site-notes-open"]()'); t.includes(app.fn('siteNotesSheetHTML')(), 'Your change goes to the business when there’s a signal', '…and says it is waiting');
     t.ok(app.toasts.includes('Site notes saved'), 'said');
     online(app, true);
     await sendNow(app);
     t.eq(J(calls(srv, 'place_notes').map(c => c.body)), J([{ o: BIG, place: UNIT1, notes: 'Door 9999', was: 'Door 1234' }]), 'sent once, saying what it was written over');
-    t.includes(app.fn('renderOverview')(), 'Last changed by Olive', 'now by Olive');
+    app.run('ACTIONS["site-notes-open"]()'); t.includes(app.fn('siteNotesSheetHTML')(), 'Last changed by Olive', 'now by Olive');
     t.eq(stored(app).q.length, 0, 'nothing owed');
 
     // someone else changed it meanwhile
@@ -308,7 +308,7 @@ module.exports = async function () {
     t.ok(q.length === 1 && q[0].hold && q[0].t.includes('x'.repeat(1500)) && q[0].t.includes('y'.repeat(1000)), 'too long together: held whole on this device, nothing cut');
     t.eq(u1.t.length, 1500, '…theirs untouched in the cloud');
     t.ok(app.toasts.some(m => /too long to share/.test(m)), '…said');
-    t.includes(app.fn('renderOverview')(), 'Too long to share', '…and shown on the job');
+    app.run('ACTIONS["site-notes-open"]()'); t.includes(app.fn('siteNotesSheetHTML')(), 'Too long to share', '…and shown on the job');
     const n = calls(srv, 'place_notes').length;
     await sendNow(app);
     t.eq(calls(srv, 'place_notes').length, n, 'held: not sent again by itself');

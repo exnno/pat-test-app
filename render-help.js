@@ -60,19 +60,18 @@ function renderSettingsAbout() {
         ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
       </div>
 
-      <!-- v8: rolling 3-version changelog. V221: rolled forward — V221 on top, V218 dropped. -->
+      <!-- v8: rolling 3-version changelog. V222: rolled forward — V222 on top, V219 dropped. -->
       <div class="info-card">
         <h3 class="about-title-tap" data-action="about-new-tap">What's new</h3>
+
+        <p><strong>V222</strong> &middot; December 2026</p>
+        <p class="muted">Finish job on a job&rsquo;s Overview: one tap, a quick check, done. Every job now says whether it&rsquo;s finished, and it&rsquo;s quick to say a job doesn&rsquo;t need a certificate. The Overview, the Jobs and Business lists and a job opened from the cloud share one simpler look, with whose job it is and which business it&rsquo;s for. Job notes and the certificate number are in Job settings.</p>
 
         <p><strong>V221</strong> &middot; December 2026</p>
         <p class="muted">On a tablet or a computer everybody now has the menu down the side, on every page but the testing screen, a job&rsquo;s Overview and Job settings: a slim one when a tablet is upright. Settings keeps its groups beside the page, and jobs sit side by side. On the testing screen, the page goes back to where it was once you&rsquo;ve finished in a box, and the note box folds away.</p>
 
         <p><strong>V220</strong> &middot; December 2026</p>
-        <p class="muted">Animations made from the PATGo plug: an opening the first time you use PATGo each day, a picture while something loads, a tick when a job is locked or a certificate is made, and the GO arrow when work is sent. Never on the testing screen, and Settings &rsaquo; Theme &amp; Sound turns them off. The update message is now a card below the clock, so the top of the screen no longer flashes blue.</p>
-
-        <p><strong>V219</strong> &middot; December 2026</p>
-        <p class="muted">A business&rsquo;s client list now starts with its first job, whoever does it, so Retests works from day one. When the office corrects a fail to a pass, PATGo asks about the old fail reason. Planning two people at one site from the same first asset number is asked about. Engineers no longer see the certificate number box on a firm&rsquo;s job. A client list you&rsquo;ve emptied stays empty.</p>
-
+        <p class="muted">Animations made from the PATGo plug: an opening the first time you use PATGo each day, a picture while something loads, a tick when a job is finished or a certificate is made, and the GO arrow when work is sent. Never on the testing screen, and Settings &rsaquo; Theme &amp; Sound turns them off. The update message is now a card below the clock, so the top of the screen no longer flashes blue.</p>
       </div>
 
       <div class="info-card">
@@ -159,8 +158,8 @@ const GLOSSARY_GROUPS = [
       ['Client', 'The company you are working for. One client can have several sites.'],
       ['Site', 'The building or address you are testing at. A site can sit under a client, or stand on its own if you have not assigned it to one.'],
       ['Overview', 'The list of everything logged in the current job, where you can review, edit, select and bulk-edit items.'],
-      ['Locked job', 'A finished job. It is read-only so you cannot change it by accident. Unlock it if you genuinely need to edit it.'],
-      ['Repeat site', 'A site you go back to. Tick it and it stays on the Retests list, due a set number of months after its latest locked job, until you book it or say otherwise.'],
+      ['Finished job', 'A job marked as done, with Finish job on its Overview. No more items can be added unless you reopen it. One already there can still be corrected.'],
+      ['Repeat site', 'A site you go back to. Tick it and it stays on the Retests list, due a set number of months after its latest finished job, until you book it or say otherwise.'],
       ['Retest reminder', 'An optional feature, off by default. Shows what’s due for a retest on the Jobs list. Signed in it goes by the site (see Repeat site); signed out, you tick each job you want to chase.'],
       ['Calibration', 'Your tester\'s calibration due date. Set it and the app warns you when it is close or overdue. The warning covers every instrument you have saved, and names the one that is due.'],
       ['Test instrument', 'The PAT tester itself. You can save up to five of your own under Settings → Engineer & Tester, each with its own calibration details, and mark one as In use. A business can keep a shared list as well. Every job you start is recorded against the instrument in use at that moment, so its certificate keeps naming that tester even after you recalibrate or switch to another one. Change it for a single job under Job settings.']
@@ -181,7 +180,7 @@ const GLOSSARY_GROUPS = [
     terms: [
       ['Owner, Team leader, Engineer, Office', 'What someone does in a business. Engineers test. A Team leader tests and sees everyone’s jobs. The Office does the paperwork and doesn’t test. The Owner can do all of it, and decides who’s in.'],
       ['Planned job', 'A job the office has set up, for an engineer or waiting for one. The engineer finds it under Jobs for you, and it becomes an ordinary job when they start it.'],
-      ['Combined certificate', 'One certificate for several locked jobs at the same site, when more than one engineer tested there.'],
+      ['Combined certificate', 'One certificate for several finished jobs at the same site, when more than one engineer tested there.'],
       ['Recently Deleted', 'Where a job deleted from the cloud waits for 30 days, so it can be put back.']
     ]
   },

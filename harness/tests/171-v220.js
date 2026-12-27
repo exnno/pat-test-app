@@ -91,16 +91,16 @@ module.exports = async function run() {
   });
 
   await t.group('171e — V220: the cards', async () => {
-    const go = async (set, a) => { const app = moving(); ready(app); app.run('render(); ' + (set || '')); app.fn('sayCard')(...(a || ['tick', 'Job locked', 'A & B <Ltd>', 'Job locked'])); await tick(4); return app; };
+    const go = async (set, a) => { const app = moving(); ready(app); app.run('render(); ' + (set || '')); app.fn('sayCard')(...(a || ['tick', 'Job finished', 'A & B <Ltd>', 'Job finished'])); await tick(4); return app; };
     let app = await go(); t.eq(app.cards().length, 1, 'a card'); t.eq(app.toasts().length, 0, '…and no toast as well'); t.includes(app.cards()[0].innerHTML, 'A &amp; B &lt;Ltd&gt;', 'names as text'); t.excludes(app.cards()[0].className, 'mo-corner', 'in the middle, where people test');
     app = await go("document.body.classList.add('office-wide-on')"); t.includes(app.cards()[0].className, 'mo-corner', 'in the corner beside the office’s menu');
-    app = await go("state.view = 'entry'"); t.eq(J([app.cards().length, app.toasts()]), J([0, ['Job locked']]), 'the testing screen: never; the plain message');
-    app = await go("openInfoSheet({ title: 'A question', message: 'x' })"); t.eq(J([app.cards().length, app.toasts()]), J([0, ['Job locked']]), 'something open: the plain message');
-    app = await go('setMotion(false)'); t.eq(J([app.cards().length, app.toasts()]), J([0, ['Job locked']]), 'switched off: as it always was'); app = await go('setMotion(false)', ['tick', 'Certificate made', 'x', '']); t.eq(app.toasts().length, 0, '…and where nothing was said, nothing is');
+    app = await go("state.view = 'entry'"); t.eq(J([app.cards().length, app.toasts()]), J([0, ['Job finished']]), 'the testing screen: never; the plain message');
+    app = await go("openInfoSheet({ title: 'A question', message: 'x' })"); t.eq(J([app.cards().length, app.toasts()]), J([0, ['Job finished']]), 'something open: the plain message');
+    app = await go('setMotion(false)'); t.eq(J([app.cards().length, app.toasts()]), J([0, ['Job finished']]), 'switched off: as it always was'); app = await go('setMotion(false)', ['tick', 'Certificate made', 'x', '']); t.eq(app.toasts().length, 0, '…and where nothing was said, nothing is');
     app = moving(); ready(app); withSession(app, { site: 'Acme — Unit 1' }); withItem(app, { result: 'pass' }); const id = app.run('activeSession().id'); app.run("state.activeId = null; state.view = 'sessions'; render()");
     app.run(`openInfoSheet({ title: 'A question', message: 'x' }); _lockJob('${id}')`); app.kids((c) => /bulk-sheet|modal-backdrop/.test(c.className)).slice().forEach((c) => app.doc.body.removeChild(c)); await tick(4);
-    t.eq(app.cards().length, 1, 'locked from a pop-up on its way out: the card still comes'); t.includes(app.cards()[0].innerHTML, '<b>Job locked</b>', '…saying so');
-    const s = read('session.js'), r = read('report.js'); t.includes(s, "if (sess.locked && !wasLocked) sayCard('tick', 'Job locked', sess.site || sess.name || '');", 'locked in Job settings too'); t.includes(r, "Promise.resolve(_reportCloudMade(cloudJob, session)).then((ok) => { if (ok) said(); }, () => {}); return;", 'one made in the cloud: only once the cloud has it');
+    t.eq(app.cards().length, 1, 'finished from a pop-up on its way out: the card still comes'); t.includes(app.cards()[0].innerHTML, '<b>Job finished</b>', '…saying so');
+    const s = read('session.js'), r = read('report.js'); t.includes(s, "if (sess.locked && !wasLocked) sayCard('tick', 'Job finished', sess.site || sess.name || '');", 'finished in Job settings too'); t.includes(r, "Promise.resolve(_reportCloudMade(cloudJob, session)).then((ok) => { if (ok) said(); }, () => {}); return;", 'one made in the cloud: only once the cloud has it');
     t.includes(read('assign.js'), "if (gave) sayCard('send', gave, base.s, gave);", 'a job given out'); t.includes(read('business.js'), "title: 'Invite sent', pic: 'send',", 'an invite: on its own pop-up, which has its price on it');
     app = moving(); app.run("openChoiceSheet({ title: 'T', pic: 'send', message: 'm', choices: [] })"); t.ok(app.kids((c) => /bulk-sheet/.test(c.className))[0].innerHTML.includes('data-mo="send"'), 'the arrow on it');
   });

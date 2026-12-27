@@ -11,7 +11,7 @@
      107a  WHO (1A). Your own LOCKED job: Correct, in the business view AND Your jobs
            (2A), for the Owner / Team leader / Office of the business the cloud says
            it's in — a solo owner's too (a business of one is never a picker choice).
-           An Engineer's own job (Other Co): no Correct. Open: lock it first.
+           An Engineer's own job (Other Co): no Correct. Open: finish it first.
      107b  SAVING YOUR OWN. One rpc naming you and the job's own business; the trail;
            the toast; on this device (3A) a sync is started so it lands; Your jobs'
            row follows. The same rules (a reason for a result).
@@ -48,12 +48,12 @@ async function mine(opts, list) {
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 107a */
-  await t.group('107a — your own locked job: Correct in the business view and Your jobs; a solo owner too; an Engineer’s own not (1A 2A)', async () => {
+  await t.group('107a — your own finished job: Correct in the business view and Your jobs; a solo owner too; an Engineer’s own not (1A 2A)', async () => {
     const app = await ready();
     await lookAt(app, O.id + '|ZZOWN');
     t.includes(body(app).innerHTML, 'data-look="fix" data-arg="w1"', 'the business view: your own job has Correct');
     t.eq(app.state().cloudLook.jobOrg, BIG, '…the cloud named its business');
-    t.includes(app.doc.getElementById('cloud-look-note').innerHTML, 'You can correct this job', '…said');
+    t.includes(body(app).innerHTML, 'Tap an item to correct it', '…said');
     app.doc.getElementById('cloud-look-close').click();
     const a = await mine();
     await lookAt(a, 'ZZOWN');
@@ -65,12 +65,12 @@ module.exports = async function () {
     a.doc.getElementById('cloud-look-close').click();
     await lookAt(a, 'ZZTWOOWN');
     t.excludes(body(a).innerHTML, 'data-look="fix', 'your own job where you are an Engineer: no Correct (the office corrects it)');
-    t.includes(a.doc.getElementById('cloud-look-note').innerHTML, 'Look only', '…look only');
+    t.excludes(body(a).innerHTML, 'Tap an item to correct it', '…look only');
     a.fn('cloudFixOpen')('t1');
     t.notOk(a.state().cloudFix, '…and nothing opens even if called');
     a.doc.getElementById('cloud-look-close').click();
     await lookAt(a, 'ZZOWNOPEN');
-    t.includes(body(a).innerHTML, 'Lock this job before correcting it here — or change it on the device that has it.', 'your own open job: lock it first');
+    t.includes(body(a).innerHTML, 'Finish this job before correcting it here, or change it on the device that has it.', 'your own open job: finish it first');
     t.excludes(body(a).innerHTML, 'data-look="fix"', '…no Correct');
     // Inside a tutorial: never.
     a.run('_tut = { practice: true }');
@@ -108,7 +108,7 @@ module.exports = async function () {
     app.doc.getElementById('cloud-look-close').click();
     // On this phone too (3A): a sync is started so it lands here.
     const b = await mine();
-    b.run(`state.sessions.unshift({ id: 'ZZOWN', site: 'ZZ Own Locked', date: '2026-11-08', locked: true, items: [{ id: 'w1', assetNo: 'W-1', result: 'pass' }] }); save();`);
+    b.run(`state.sessions.unshift({ id: 'ZZOWN', site: 'ZZ Own Finished', date: '2026-11-08', locked: true, items: [{ id: 'w1', assetNo: 'W-1', result: 'pass' }] }); save();`);
     b.stop();
     b.run('cloudJobsLoad(true)');
     await until(() => b.state().cloudJobs && b.state().cloudJobs.ok && !b.state().cloudJobs.busy);

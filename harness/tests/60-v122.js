@@ -149,12 +149,12 @@ module.exports = async function () {
     withItem(app);
     const list = draw(app, 'sessions');
     t.includes(list, '<h1 class="h1" id="screen-title" tabindex="-1">Jobs</h1>', 'the main list is titled Jobs (2A)');
-    t.includes(list, '+ New job</button>', '+ New job');
-    t.includes(list, 'placeholder="Search jobs and items…', 'search says jobs');
+    t.includes(list, 'New job</button>', '+ New job');
+    t.includes(list, 'placeholder="Search jobs and items', 'search says jobs');
     stray.push(...strayIn('jobs list', list));
 
     const ov = draw(app, 'overview');
-    t.includes(ov, 'data-action="edit-session">Job settings</button>', 'Overview: the Job settings button (3A)');
+    t.includes(ov, 'data-action="edit-session" aria-label="Job settings">', 'Overview: the Job settings button (3A)');
     stray.push(...strayIn('overview', ov));
 
     app.fn('startEditSession')();
@@ -162,14 +162,14 @@ module.exports = async function () {
     const edit = html(app);
     t.includes(edit, '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Job settings</div>', 'the screen it opens is Job settings too (3A)');
     t.includes(edit, '<label class="label">Job name</label>', '… with Job name');
-    t.includes(edit, 'Lock job</div>', '… and Lock job');
+    t.includes(edit, 'Finished</div>', '… and Finished');
     stray.push(...strayIn('job settings', edit));
 
     app.fn('activeSession')().locked = true;
     const entry = draw(app, 'entry');
-    t.includes(entry, 'Job locked — no new entries', 'a locked job says Job locked');
+    t.includes(entry, 'Job finished, no more items', 'a finished job says Job finished');
     t.includes(entry, 'aria-label="Back to jobs"', 'the back button says jobs');
-    stray.push(...strayIn('locked entry', entry));
+    stray.push(...strayIn('finished entry', entry));
 
     stray.push(...strayIn('reports', draw(app, 'reports')));
     app.state().retestRemindersEnabled = true;
@@ -183,8 +183,8 @@ module.exports = async function () {
       app.run('(() => { const s = TUT_STEPS[state.tourStep]; if (s.go && s.run) s.run(); _tutAdvance(); })()');
       if (app.run('state.tourOpen')) tour += html(app);
     }
-    t.includes(tour, '+ New job</button>', 'the tour shows + New job');
-    t.includes(tour, 'Job settings</button>', 'the tour shows Job settings');
+    t.includes(tour, 'New job</button>', 'the tour shows + New job');
+    t.includes(tour, 'aria-label="Job settings"', 'the tour shows Job settings');
     stray.push(...strayIn('tour', tour));
 
     t.eq(stray.join(' || '), '', 'no "session" on any of those screens');

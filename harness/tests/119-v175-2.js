@@ -23,7 +23,7 @@ const { APP_DIR } = require('../load');
 const { freshApp } = require('../fixture');
 
 const read = (f) => fs.readFileSync(path.join(APP_DIR, f), 'utf8');
-const metaOf = (html) => (html.match(/<div class="session-meta">([\s\S]*?)<\/div>/) || [])[1];
+const metaOf = (html) => (html.match(/<div class="session-meta jc-counts">([\s\S]*?)<\/div>/) || [])[1];
 const titleOf = (html) => (html.match(/<span class="cloud-title-text">([\s\S]*?)<\/span>/) || [])[1];
 
 module.exports = async function () {
@@ -40,7 +40,7 @@ module.exports = async function () {
       app.run(`state.clients = ${JSON.stringify(client ? [{ id: 'c1', name: client }] : [])};
         state.sessions = [{ id: 'zz119', name: 'Job 1', site: ${JSON.stringify(site)}, clientId: ${JSON.stringify(client ? 'c1' : '')}, date: '2026-11-20',
           items: [{ id: 'a', result: 'pass' }, { id: 'b', result: 'pass' }, { id: 'c', result: 'fail' }] }];`);
-      const want = lead + '3 items · <span class="pass-text">2 pass</span> · <span class="fail-text">1 fail</span>';
+      const want = '<span>3 items</span> <span class="pass-text">2 pass</span> <span class="fail-text">1 fail</span>', who = client ? `<div class="jc-client">${client}</div>` : '';
       const phone = app.fn('renderSessionsListAreaHTML')();
       const group = app.run(`syncActive = () => true; (() => { const s = _driftSummary(state.sessions[0], '2026-12-16'); driftShown = () => [s]; return driftGroupHTML(); })()`);
       const cloud = app.run(`(() => { syncActive = () => true; _cloudReset(); state.cloudJobs.ok = true;
@@ -48,7 +48,8 @@ module.exports = async function () {
         return renderCloudRowHTML(cloudJobsModel().groups[0].rows[0], state.cloudJobs); })()`);
       for (const [where, html] of [['phone', phone], ['cloud group', group], ['Cloud tab', cloud]]) {
         t.eq(titleOf(html), title, `${site} (${where}): the title`);
-        t.eq(metaOf(html), want, `${site} (${where}): the second line`);
+        t.eq(metaOf(html), want, `${site} (${where}): the counts`);
+        t.eq((/<div class="jc-client">[^<]*<\/div>/.exec(html) || [''])[0], who, `${site} (${where}): the client under it`);
       }
     }
   });
@@ -57,19 +58,16 @@ module.exports = async function () {
   await t.group('119b — the Cloud tab’s pass count: items less fails; none when the cloud gives no figure', () => {
     const app = freshApp();
     const row = (o) => metaOf(app.fn('renderCloudRowHTML')(Object.assign({ key: 'k', id: 'k', title: 'S', client: 'C', date: '2026-11-20', photos: 0 }, o), {}));
-    t.includes(row({ items: 46, fails: 0 }), '46 pass</span> · <span class="fail-text">0 fail</span>', 'no fails: all pass, and 0 fail as on the phone');
-    t.eq(row({ items: null, fails: null }), 'C', 'no figures from the cloud: none shown');
+    t.includes(row({ items: 46, fails: 0 }), '46 pass</span>', 'no fails: all pass');
+    t.eq(row({ items: null, fails: null }), '', 'no figures from the cloud: none shown');
     t.excludes(row({ items: 2, fails: 3 }), 'pass', 'figures that don’t add up: no pass count');
   });
 
   /* ------------------------------------------------------------------ 119c */
   await t.group('119c — the stylesheet: the title has the card’s width, the buttons sit below it', () => {
     const css = read('styles.css');
-    t.ok(/\.phone-card \{ display: grid;/.test(css), 'the phone card is a grid');
-    t.ok(/\.phone-card \.session-info \{ grid-area: 1 \/ 1 \/ 2 \/ -1;/.test(css), 'the info block spans the whole card — the title is not squeezed by the buttons');
-    t.ok(/\.phone-card \.session-info > :not\(\.session-title\) \{ margin-right: 130px; \}/.test(css), 'the lines under the title stop short of the buttons');
-    t.ok(/\.phone-card > \.icon-btn-sm \{[^}]*align-self: end;[^}]*position: relative;/.test(css), 'the buttons: bottom right, above the info block so they take their own taps');
-    t.ok(/\.phone-card \.session-title \+ \.session-meta:last-child \{ min-height: 40px; \}/.test(css), 'a card with one line under the title leaves room for a button');
+    t.ok(/\.jc-name \{ flex: 1 1 0; min-width: 0; \}/.test(css) && /\.jc-right \{ flex: none; max-width: 42%;/.test(css), 'V222: the date and the business have their own place; a long name wraps beside them');
+    t.ok(/\.jc-low\.jc-b3 \{ padding-right: 128px;/.test(css) && /\.jc-btns \{ position: absolute; right: 4px; bottom: 2px;/.test(css), '…and the lines under it stop short of the three icons');
     t.ok(/\.cloud-card \.session-title \.jm-tick \{ width: 20px; height: 20px;/.test(css), 'the tick fits the title’s line');
   });
 

@@ -125,7 +125,10 @@ function downloadCSV(session) {
 // If the user CANCELS the share sheet (AbortError), we do NOT fall back to a
 // download — they explicitly dismissed the share, a sudden download would
 // surprise them.
+// V222: a job read from the cloud (finish.js cloudLookShare) isn't this device's, so nothing is marked.
 async function shareOrDownloadCSV(session) {
+  const mine = (state.sessions || []).includes(session);
+  const sent = () => { if (!mine) return; markSessionExported(session); save(); render(); };
   const BOM = '\uFEFF';
   const csvText = BOM + buildCSV(session);
   const filename = csvFilename(session);
@@ -141,22 +144,19 @@ async function shareOrDownloadCSV(session) {
         // CSV.
         await navigator.share({ files: [file] });
         // v14: share completed → mark this session exported (clears dirty).
-        markSessionExported(session);
-        save();
-        render();
+        sent();
         return;
       }
     } catch (err) {
       // User dismissed the share sheet — respect that, no download, no export mark.
+      if (err && err.name === 'NotAllowedError' && !mine) { showToast('Ready. Tap Share again to send it.'); return; }   // the cloud took longer to answer than a tap lasts
       if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
       // Anything else (e.g. partial support, permission glitch) → fall through to download.
     }
   }
   downloadCSV(session);
   // v14: a direct download always counts as an export.
-  markSessionExported(session);
-  save();
-  render();
+  sent();
 }
 
 // v37.1 (hotfix): copy the CSV text straight to the clipboard. Added because the

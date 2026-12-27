@@ -92,7 +92,7 @@ async function runToday() {
     t.eq(m.rows[3].w, 'Tom', 'planned for today, not started: who'); t.deepEq(m.idle, [], 'nobody spare');
     const h = area(app);
     t.includes(h, 'Last heard 2 min ago', 'heard lately: how long'); t.includes(h, `Last heard ${new Date(NOW - 3600000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`, 'quiet: the time');
-    t.includes(h, 'Locked at ', 'finished: when'); t.includes(h, 'Locked 20/12/2026', '…on another day: which'); t.includes(h, '50 items<span class="td-sub">8 today</span>', 'a carried-on job says how many are today’s');
+    t.includes(h, 'Finished at ', 'finished: when'); t.includes(h, 'Finished 20/12/2026', '…on another day: which'); t.includes(h, '50 items<span class="td-sub">8 today</span>', 'a carried-on job says how many are today’s');
     t.excludes(h, '100 today', '…and nothing extra when all are');
 
     // the phone's own clock is wrong
@@ -124,7 +124,7 @@ async function runToday() {
     const s2 = sky(); s2.counts = { cert: 1, redo: 0, open: 1, mi: 1212, mf: 4 }; s2.board.jobs = [job({ u: O.id, w: 'Olive', ti: 4, n: 38 })]; s2.board.people = [{ u: O.id, n: 'Olive' }]; s2.retests = srv.retests;
     const solo = await open(s2, [biz(ONE, 'owner', 1, { def: true })]), k = model(solo, ONE), h = area(solo);
     t.eq(k.team, false, 'on your own'); t.deepEq(k.fig.map(f => f[0] + ' ' + f[1]), ['4 items today', '0 fails today', '1212 items this month', '4 fails this month'], 'your day and your month');
-    t.deepEq(k.wait.map(w => w.go), ['cert', 'retests', 'open'], 'waiting: with your own unlocked jobs'); t.excludes(h, 'Who is where', 'no Who is where'); t.excludes(h, 'Coming up', '…nor Coming up');
+    t.deepEq(k.wait.map(w => w.go), ['cert', 'retests', 'open'], 'waiting: with your own unfinished jobs'); t.excludes(h, 'Who is where', 'no Who is where'); t.excludes(h, 'Coming up', '…nor Coming up');
     t.deepEq(k.booked.map(b => b.id + b.on), ['s42027-01-06', 's32027-01-11'], 'the retests booked, soonest first'); t.includes(h, '1,212', 'thousands read as such');
     t.eq(s2.asked('assigned_list').length, 0, 'and Planned Jobs isn’t asked for'); t.includes(html(solo), 'data-action="today-new"', 'New job, not Plan a job');
   });
@@ -219,7 +219,7 @@ async function runToday() {
 
     app.fn('todayOpen')(); tap(app, 'today-wait', 'cert'); t.deepEq([app.state().view, app.state().cloudJobs.scope, app.state().cloudJobs.lockf], ['sessions', BIG, 'cert'], 'certificates: that business’s jobs, filtered');
     app.fn('todayOpen')(); app.fn('todayOrgSet')(ONE); tap(app, 'today-wait', 'open'); await until(() => app.fn('cloudScopeStatus')().ok); app.run('render()');
-    t.deepEq([app.state().cloudJobs.scope, app.fn('cloudJobsModel')().lockf], ['mine', 'open'], 'your own: Your jobs, filtered'); t.includes(html(app), 'aria-label="Take off: Not locked yet"', '…with the filter there to take off');
+    t.deepEq([app.state().cloudJobs.scope, app.fn('cloudJobsModel')().lockf], ['mine', 'open'], 'your own: Your jobs, filtered'); t.includes(html(app), 'aria-label="Take off: Not finished"', '…with the filter there to take off');
     tap(app, 'cloud-lockf', 'open'); t.eq(app.fn('cloudJobsModel')().lockf, '', '…taken off'); t.excludes(html(app), 'cloud-lockf-open', '…and gone');
     app.run("state.cloudJobs.lockf = 'open'; globalThis._oo = officeOrgs; officeOrgs = () => []"); t.eq(app.fn('cloudJobsModel')().lockf, '', 'somebody who runs no business: never filtered by it'); app.run('officeOrgs = _oo');
     app.fn('todayOpen')(); app.fn('todayOrgSet')(BIG); tap(app, 'today-wait', 'retests'); t.deepEq([app.state().view, app.run('_retUI().f'), app.fn('retestsOrg')()], ['retests', 'overdue', BIG], 'retests: the overdue ones');
@@ -248,7 +248,7 @@ async function runToday() {
     app.run("state.view = 'today'"); localJob(app, 'ZZTODAY', 'Mine'); app.run("state.sessions.find(s => s.id === 'ZZTODAY').date = reminderLocalDay(); state.view = 'today'; render()"); t.includes(html(app), 'id="office-carry"', 'today’s unfinished job here: Carry on');
 
     const done = app.fn('jobRowCertDone');
-    t.deepEq([done({ rep: '2026-12-02T10:00:00.000Z', lk: '2026-12-02T09:00:00.000Z' }), done({ rep: '2026-12-02T08:00:00.000Z', lk: '2026-12-02T09:00:00.000Z' }), done({ rep: '2026-12-02T08:00:00.000Z' }), done({ lk: '2026-12-02T09:00:00.000Z' }), done(null)], [true, false, true, false, false], 'made since it was locked, or not');
+    t.deepEq([done({ rep: '2026-12-02T10:00:00.000Z', lk: '2026-12-02T09:00:00.000Z' }), done({ rep: '2026-12-02T08:00:00.000Z', lk: '2026-12-02T09:00:00.000Z' }), done({ rep: '2026-12-02T08:00:00.000Z' }), done({ lk: '2026-12-02T09:00:00.000Z' }), done(null)], [true, false, true, false, false], 'made since it was finished, or not');
     t.eq(app.fn('officeStatus')({ locked: true, rep: '2026-12-02T10:00:00.000Z', lk: '2026-12-02T09:00:00.000Z' }).words, 'Certificate made', 'numbering off: made, not “Needs certificate”');
     tap(app, 'office-go', 'jobs'); await until(() => app.fn('cloudScopeStatus')().ok);
     const r = (o) => ({ id: 'x', user: ED, site: 'S', name: '', date: '2026-12-01', clientId: '', engineer: 'Ed', items: 1, fails: 0, photos: 0, locked: true, certNo: '', redo: false, rep: '', cor: '', lk: '2026-12-02T09:00:00.000Z', comb: '', combAt: '', ...o });

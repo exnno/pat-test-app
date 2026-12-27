@@ -177,12 +177,12 @@ function _driftSummary(s, today) {
 // went. One that went before V217 kept too little to say: Locked, until the list is read.
 function _driftTag(j, row, find) {
   if (typeof jobCertTagHTML !== 'function' || !(row || (j.k && typeof _syncCertBits === 'function'))) {
-    return j.cert ? `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.cert)}</span>`
-      : (j.lk ? `<span class="cloud-cert">${icon('lock')} Locked</span>` : '');
+    return j.cert ? `<span class="cloud-cert is-done">${icon('check')} Finished, ${escapeHTML(j.cert)}</span>`
+      : (j.lk ? `<span class="cloud-cert">${icon('check')} Finished</span>` : '');
   }
   const r = row ? Object.assign({}, row) : Object.assign({ site: j.t, clientId: j.k.clientId }, _syncCertBits(j.k));
   if (!r.org) r.org = j.b;
-  if (r.certNo) return `<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(r.certNo)}</span>`;
+  if (r.certNo) return `<span class="cloud-cert is-done">${icon('check')} Finished, ${escapeHTML(r.certNo)}</span>`;
   return jobCertTagHTML(Object.assign(r, { noCert: find(r).none }), typeof businessCertHidden === 'function' && businessCertHidden({ businessId: r.org }));
 }
 
@@ -294,7 +294,7 @@ function driftOpen(id) {
 function driftNoteHTML() {
   const n = driftNoteCount();
   if (!n || typeof syncActive !== 'function' || !syncActive()) return '';
-  const words = `${n} older job${n === 1 ? '' : 's'} moved to the cloud to keep this device light — one tap brings any back.`;
+  const words = `${n} older job${n === 1 ? '' : 's'} moved to the cloud`;
   return `
     <div class="backup-banner drift-banner" id="drift-note" role="status">
       <div class="backup-banner-body">
@@ -318,19 +318,12 @@ function driftGroupHTML() {
     const dsplit = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(j.t) : { client: '', site: j.t };
     const dtitle = dsplit.site || j.t;
     const dclient = j.c || dsplit.client;
-    const meta = [dclient ? escapeHTML(dclient) : '', `${j.n} item${j.n === 1 ? '' : 's'}`,
-      j.p !== null && j.p !== undefined ? `<span class="pass-text">${j.p} pass</span>` : '',
-      `<span class="fail-text">${j.f} fail</span>`].filter(Boolean).join(' · ');
-    const tag = _driftTag(j, rows.get(j.id), find);   // V217
-    const biz = typeof businessTagHTML === 'function' ? businessTagHTML(j.b) : '';   // V197
-    return `
-        <div class="session-card cloud-card drift-card">
-          <div class="session-info" data-action="drift-open" data-arg="${escapeHTML(j.id)}">
-            <div class="session-title cloud-title"><span class="drift-cloud" aria-label="In the cloud">${icon('cloud')}</span><span class="cloud-title-text">${escapeHTML(dtitle)}</span><span class="cloud-date">${escapeHTML(formatDate(j.d))}</span></div>
-            <div class="session-meta">${meta}</div>
-            ${biz || tag ? `<div class="session-meta cloud-tags">${biz}${tag}</div>` : ''}
-          </div>
-        </div>`;
+    // V222: the one job card (finish.js); it says it is in the cloud with a cloud before its name.
+    return jobCardHTML({ cls: 'drift-card', open: `data-action="drift-open" data-arg="${escapeHTML(j.id)}"`,
+      lead: `<span class="drift-cloud" aria-label="In the cloud">${icon('cloud')}</span>`, title: dtitle, date: j.d, client: dclient || '',
+      biz: typeof businessTagHTML === 'function' ? businessTagHTML(j.b) : '',   // V197
+      counts: jobCountsHTML(j.n, j.p === null || j.p === undefined ? NaN : j.p, j.f, ''),
+      state: _driftTag(j, rows.get(j.id), find) || jobStateHTML(null) });   // V217
   }).join('');
   return `
     <div class="drift-group" id="drift-group">

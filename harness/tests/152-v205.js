@@ -50,10 +50,10 @@ module.exports = async function () {
     const app = freshApp(); app.run('state.reportSettings.enabled = true');
     const a = withSession(app, { site: 'Mill' }).id; withItem(app, {}); const b = withSession(app, { site: 'Yard' }).id; withItem(app, {});
     app.run(`(() => { const s = state.sessions.find(x => x.id === ${J(a)}); s.locked = true; s.lockedAt = '2026-12-20T09:00:00.000Z'; s.certNo = 'BT-1'; s.reportAt = '2026-12-20T10:00:00.000Z'; state.view = 'sessions'; render(); })()`);
-    const h = html(app); t.includes(h, '>Newest</option>', 'Sort: Newest'); t.excludes(h, 'Date (newest)', '…not cut off after “Date (newe”');
-    t.includes(h, 'Certificate BT-1', 'its number'); t.excludes(h, 'title="Certificate made"', '…and not a second tag saying the same');
-    app.run(`(() => { const s = state.sessions.find(x => x.id === ${J(a)}); delete s.certNo; render(); })()`); t.includes(html(app), 'title="Certificate made"', 'made with numbering off: the tag is the only sign, so it stays');
-    app.run(`(() => { const s = state.sessions.find(x => x.id === ${J(a)}); s.certNo = 'BT-1'; delete s.reportAt; s.exportedAt = '2026-12-20T10:00:00.000Z'; render(); })()`); t.includes(html(app), 'title="Exported"', 'any other badge stays beside a number');
+    app.state().jobsFilterOpen = true; app.fn('render')(); const h = html(app); app.state().jobsFilterOpen = false; t.includes(h, '>Newest</option>', 'Sort: Newest'); t.excludes(h, 'Date (newest)', '…not cut off after “Date (newe”');
+    t.includes(h, 'Finished, BT-1', 'its number'); t.excludes(h, 'Finished, certificate made', '…and not a second tag saying the same');
+    app.run(`(() => { const s = state.sessions.find(x => x.id === ${J(a)}); delete s.certNo; render(); })()`); t.includes(html(app), 'Finished, certificate made', 'made with numbering off: the tag is the only sign, so it stays');
+    app.run(`(() => { const s = state.sessions.find(x => x.id === ${J(a)}); s.certNo = 'BT-1'; delete s.reportAt; s.exportedAt = '2026-12-20T10:00:00.000Z'; render(); })()`); t.includes(html(app), 'CSV sent', 'any other badge stays beside a number');
   });
 
   await t.group('152d — every Settings row says what it is', () => {

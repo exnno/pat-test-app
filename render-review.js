@@ -111,11 +111,11 @@ function renderOverviewBodyHTML(sess) {
           return `
             <tr class="${rowClass}" ${rowAttr}>
               ${checkCol}
-              <td class="td">${escapeHTML(it.assetNo)}</td>
-              <td class="td">${escapeHTML(it.location)}</td>
-              <td class="td">${escapeHTML(it.itemType)}${timeLine}${typeof rulesRowHTML === 'function' ? rulesRowHTML(sess, it) : ''}</td>
+              <td class="td td-no">${escapeHTML(it.assetNo)}</td>
+              <td class="td td-loc">${escapeHTML(it.location)}${it.result === 'fail' && it.notes ? `${it.location ? '<span class="td-why">. </span>' : ''}<span class="td-why why-fail">${escapeHTML(it.notes)}</span>` : ''}</td>
+              <td class="td td-item">${escapeHTML(it.itemType)}${timeLine}${typeof rulesRowHTML === 'function' ? rulesRowHTML(sess, it) : ''}</td>
               <td class="td td-result ${escapeHTML(it.result || '')}">${escapeHTML(capitalise(String(it.result || '')))}${photoChip}${pinChip}</td>
-              ${readings ? `<td class="td ov-big ov-read">${cloudLookReadingsText(it.readings).split(' · ').map(b => `<span>${b}</span>`).join(' ')}</td>` : ''}${big ? `<td class="td ov-big ov-note">${escapeHTML(it.notes || '')}</td>` : ''}
+              ${readings ? `<td class="td ov-big ov-read">${cloudLookReadingsText(it.readings).split(' · ').map(b => `<span>${b}</span>`).join(' ')}</td>` : ''}${big ? `<td class="td ov-big ov-note${it.result === 'fail' ? ' why-fail' : ''}">${escapeHTML(it.notes || '')}</td>` : ''}
               ${actionCol}
             </tr>
           `;
@@ -131,14 +131,17 @@ function renderOverview() {
   const passes = sess.items.filter(i => i.result === 'pass').length;
   const fails = sess.items.filter(i => i.result === 'fail').length;
   const hid = (key) => typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, key);   // V181 (simple.js, optional)
+  const place = splitSiteSnapshot(sess.site);
 
+  // V222 (x4): Search, Fails and Select stay under the bar as the items scroll.
   const filterRow = sess.items.length > 0 ? `
     <div class="overview-filters">
-      <input aria-label="Search items" type="search" class="search-input" id="overview-search" data-input-action="overview-search" placeholder="Search asset, location, item, notes…" value="${escapeHTML(state.searchQuery)}" autocomplete="off">
-      <label class="filter-toggle">
+      <input aria-label="Search items" type="search" class="search-input" id="overview-search" data-input-action="overview-search" placeholder="Search items" value="${escapeHTML(state.searchQuery)}" autocomplete="off">
+      <label class="ov-btn ov-fails">
         <input type="checkbox" id="fails-only-toggle" data-change-action="fails-only" ${state.showFailsOnly ? 'checked' : ''}>
-        <span>Show fails only</span>
+        <span>Fails</span>
       </label>
+      <button class="ov-btn" id="select-mode-btn" data-action="enter-selection">Select</button>
     </div>
   ` : '';
 
@@ -154,29 +157,26 @@ function renderOverview() {
       </header>
     `;
   } else {
+    // V222 (Peter: "make sure that on the overview page the top bar remains sticky so you can easily
+    // get back settings search fails and select"). Back goes to the testing screen, so it says so;
+    // the job's name takes the word's place once it has scrolled away (finish.js ovBarWatch).
     header = `
-      <header class="header-row header-sticky">
-        <button class="icon-btn" id="back-btn" data-action="overview-back" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Overview</div>
-        <div class="header-actions">
-          ${(state.reportSettings.enabled && !(typeof businessCertHidden === 'function' && businessCertHidden(sess))) ? `<button class="icon-btn" id="produce-report-btn" data-action="produce-report" data-arg="${escapeHTML(sess.id)}" aria-label="Produce report" title="Produce report">${icon('file-text')}</button>` : ''}
-          ${hid('csv') ? '' : `<button class="icon-btn" id="copy-btn" data-action="copy-current" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>
-          <button class="icon-btn" id="export-btn" data-action="export-current" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`}
-        </div>
+      <header class="header-row header-sticky ov-bar" id="ov-bar">
+        <button class="ov-back" id="back-btn" data-action="overview-back" aria-label="Back to testing">${icon('chevron-left')}<span class="ov-back-word" aria-hidden="true">Testing</span></button>
+        <div class="ov-mini" aria-hidden="true"><b>${escapeHTML(place.site || sess.name || place.client || 'Job')}</b><span>${sess.items.length} item${sess.items.length === 1 ? '' : 's'}${fails ? `, ${fails} fail` : ''}</span></div>
+        <button class="icon-btn" id="edit-session-btn" data-action="edit-session" aria-label="Job settings">${icon('settings')}</button>
       </header>
     `;
   }
 
-  // v37: Select items + Session settings moved out of the cramped header icon
-  // cluster into two clear text buttons side by side beneath it (the ☑ and ✎
-  // icons were too similar and confused people). Hidden in selection mode and on
-  // a session with no items (nothing to select / the screen is empty).
-  const actionRow = (!state.selectionMode) ? `
-    <div class="overview-action-row">
-      ${sess.items.length > 0 ? `<button class="overview-action-btn" id="select-mode-btn" data-action="enter-selection">Select items</button>` : ''}
-      <button class="overview-action-btn" id="edit-session-btn" data-action="edit-session">Job settings</button>
-    </div>
-  ` : '';
+  // V222 (r1): words under the icons. The certificate is in the finished job's own box.
+  const cert = state.reportSettings.enabled && !sess.locked && !(typeof businessCertHidden === 'function' && businessCertHidden(sess));
+  const tile = (id, act, ic, words, label) => `<button class="ov-tile" id="${id}" data-action="${act}" data-arg="${escapeHTML(sess.id)}"${label ? ` aria-label="${label}"` : ''}>${icon(ic)}<span>${words}</span></button>`;
+  const tiles = (state.selectionMode || !sess.items.length) ? '' : [
+    cert ? tile('produce-report-btn', 'produce-report', 'file-text', 'Certificate', 'Produce report') : '',
+    hid('csv') ? '' : tile('copy-btn', 'copy-current', 'clipboard-list', 'Copy CSV') + tile('export-btn', 'export-current', 'share', 'Share', 'Share CSV'),
+    typeof historyOverviewHTML === 'function' ? historyOverviewHTML(sess) : '',
+  ].join('');
 
   const selectAllRow = state.selectionMode ? `
     <div class="select-all-row">
@@ -214,7 +214,7 @@ function renderOverview() {
         <button class="bulk-menu-btn" data-action="bulk-edit-mode" data-arg="type" data-bulk-edit="type">Change type</button>
         <button class="bulk-menu-btn" data-action="bulk-edit-mode" data-arg="notes" data-bulk-edit="notes">Change notes</button>
         ${hid('renumber') ? '' : `<button class="bulk-menu-btn" id="bulk-renumber-btn" data-action="renumber-selected"${sess.locked ? ' disabled' : ''}>Renumber\u2026</button>${sess.locked ? `
-        <p class="muted bulk-menu-note" id="bulk-renumber-note">Unlock the job to renumber.</p>` : ''}`}
+        <p class="muted bulk-menu-note" id="bulk-renumber-note">Reopen the job to renumber.</p>` : ''}`}
         <button class="bulk-menu-btn danger" data-action="bulk-edit-mode" data-arg="delete" data-bulk-edit="delete">Delete selected</button>
         ${hid('copy') ? '' : `<button class="bulk-menu-btn bulk-menu-move" id="bulk-move-btn" data-action="move-job-open">Move to a new job\u2026</button>
         <button class="bulk-menu-btn bulk-menu-move-to" id="bulk-move-to-btn" data-action="move-to-open">Move to another job\u2026</button>`}
@@ -294,27 +294,7 @@ function renderOverview() {
     </div>
   ` : '';
 
-  const stats = `<div class="progress">${sess.items.length} item${sess.items.length === 1 ? '' : 's'} · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span>${sess.engineer ? ' · ' + escapeHTML(sess.engineer) : ''}</div>`;
-
-  // v36: job notes + (when enabled) the certificate number, editable from the
-  // overview. Hidden in selection mode to keep that flow uncluttered. Notes save
-  // on blur (data-blur-action); the cert field saves on blur too and warns on a
-  // duplicate. Only shown when the session isn't locked.
-  // V207 (c10): a locked job's notes are still there to read.
-  const jobDetails = state.selectionMode ? '' : sess.locked ? (String(sess.notes || '').trim() ? `
-    <div class="overview-jobdetails" id="ov-notes-read">
-      <p class="label">Job notes</p>
-      <p class="ov-notes-text">${escapeHTML(sess.notes)}</p>
-    </div>` : '') : `
-    <div class="overview-jobdetails">
-      ${certNoBoxShown(sess) ? `
-        <label class="label" for="session-cert-no">Certificate number</label>
-        <input class="input" id="session-cert-no" data-change-action="session-cert-no" data-arg="${escapeHTML(sess.id)}" value="${escapeHTML(sess.certNo || '')}" placeholder="Added when it’s made" autocapitalize="characters" autocomplete="off" spellcheck="false">
-      ` : ''}
-      <label class="label" for="session-notes" style="margin-top:10px">Job notes</label>
-      <textarea class="textarea" id="session-notes" data-change-action="session-notes" data-arg="${escapeHTML(sess.id)}" placeholder="Optional notes that print on the report (e.g. access issues, items removed from service)" style="min-height:92px">${escapeHTML(sess.notes || '')}</textarea>
-    </div>
-  `;
+  const stats = state.selectionMode ? '' : `<div class="progress ov-counts">${jobCountsHTML(sess.items.length, passes, fails, '')}</div>`;
 
   // V98 (2A, 3A): the site's notes, at the top of the job — door codes and the
   // like, read on arrival. They belong to the SITE (never copied into the job,
@@ -322,16 +302,78 @@ function renderOverview() {
   // Hidden while selecting items, like the job details.
   const notesSite = state.selectionMode ? null : siteForSession(sess);
   const notesText = siteNotesOf(notesSite);
-  const siteNotes = !notesSite ? '' : (notesText ? `
-      <button type="button" class="site-notes-card" id="site-notes-card" data-action="site-notes-open">
-        <span class="site-notes-head">${icon('list')} Site notes &middot; ${escapeHTML(notesSite.name)}</span>
-        <span class="site-notes-text">${escapeHTML(notesText)}</span>
-        <span class="site-notes-more">${notesSite.shared && placesNoteLine(notesSite) ? escapeHTML(placesNoteLine(notesSite)) + ' &middot; tap' : 'Tap'} to read all or edit</span>
-      </button>` : `
-      <button type="button" class="link-btn site-notes-add" id="site-notes-add" data-action="site-notes-open">+ Add site notes</button>`);
+  const siteNotes = notesText ? `
+      <button type="button" class="note-part" id="site-notes-card" data-action="site-notes-open">
+        <b>This site</b><span class="site-notes-text">${escapeHTML(notesText)}</span>
+      </button>` : '';
+  // V222 (r1-5): the job's note and the site's, in one blue box, and only when there is one.
+  const given = (!state.selectionMode && typeof assignOverviewHTML === 'function') ? assignOverviewHTML(sess) : '';
+  const notes = given || siteNotes ? `<div class="note-box">${icon('clipboard-list')}<div class="note-parts">${given}${siteNotes}</div></div>` : '';
+  const client = [place.site || sess.name ? place.client : '', formatDate(sess.date), sess.engineer || ''].filter(Boolean);
+  const top = state.selectionMode ? '' : `
+      <div class="ov-top">
+        <h1 class="ov-name" id="screen-title" tabindex="-1">${escapeHTML(place.site || sess.name || place.client || 'Job')}</h1>
+        <p class="ov-meta">${client.map(escapeHTML).join(' · ')}</p>
+        ${typeof businessJobLineHTML === 'function' ? businessJobLineHTML(sess) : ''}
+        ${stats}
+        ${typeof alsoOverviewHTML === 'function' ? alsoOverviewHTML(sess) : ''}
+        ${renderOverviewCorrectedHTML(sess)}
+      </div>`;
+  // The rules' list of what is missing is on the Finish check; its filter says here that it is on.
+  const missing = state.showMissingOnly && !state.selectionMode ? `<p class="ov-only">Only items with something missing. <button class="link-btn" id="rules-filter" data-action="rules-filter">Show all items</button></p>` : '';
+
+  return `
+    <div class="screen">
+      ${header}
+      <!-- V201: .ov-cols / .ov-about / .ov-items only group what was here, in the order it was in. -->
+      <div class="ov-cols"><div class="ov-about">
+      ${heldOverviewHTML(sess)}
+      ${top}
+      ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
+      ${notes}
+      ${finishedBoxHTML(sess)}
+      ${!sess.locked && !state.selectionMode && sess.items.length ? `<button class="btn-primary ov-finish" id="finish-btn" data-action="finish-job" data-arg="${escapeHTML(sess.id)}">Finish job</button>` : ''}
+      ${tiles ? `<div class="ov-tiles">${tiles}</div>` : ''}
+      </div><div class="ov-items">
+      ${state.selectionMode ? '' : filterRow}
+      ${missing}${selectAllRow}
+      <div class="overview-body">${renderOverviewBodyHTML(sess)}</div>
+      </div></div>
+      ${selectionBar}
+      ${bulkMenu}
+      ${bulkDialog}
+      ${renderPhotoStripSheet()}
+      ${bulkTypeDialog}
+      ${bulkNotesDialog}
+      ${siteNotesSheetHTML()}
+      ${renderMoveJobSheet(sess)}
+      ${renderMoveToSheet(sess)}
+    </div>
+  `;
+}
+
+// V222 (Peter, on r1-3): what was on the Overview and isn't part of testing. The notes that print,
+// the number for whoever types their own, and the site's notes. Outside the form: each is kept
+// as it is left, as it was on the Overview.
+function renderJobNotesCardHTML(sess) {
+  const id = escapeHTML(sess.id), site = siteForSession(sess), text = String(sess.notes || '').trim();
+  const no = certNoBoxShown(sess) && !sess.locked ? `
+        <label class="label" for="session-cert-no">Certificate number</label>
+        <input class="input" id="session-cert-no" data-change-action="session-cert-no" data-arg="${id}" value="${escapeHTML(sess.certNo || '')}" placeholder="Added when it’s made" autocapitalize="characters" autocomplete="off" spellcheck="false">` : '';
+  const notes = sess.locked ? (text ? `<div id="ov-notes-read"><p class="label">Printed on the certificate</p><p class="ov-notes-text">${escapeHTML(sess.notes)}</p></div>` : '') : `
+        <label class="label" for="session-notes">Notes to print on the certificate</label>
+        <textarea class="textarea" id="session-notes" data-change-action="session-notes" data-arg="${id}" placeholder="e.g. No access to the plant room" rows="3">${escapeHTML(sess.notes || '')}</textarea>`;
+  const at = site ? `<button type="button" class="btn-secondary" id="site-notes-add" data-action="site-notes-open">${siteNotesOf(site) ? 'Change the site notes' : 'Add site notes'}</button>
+        <p class="muted dup-job-hint">Door codes and the like, shown at the top of every job at ${escapeHTML(site.name)}. Never printed.</p>` : '';
+  return no || notes || at ? `<div class="card job-notes-card">${notes}${no}${at}</div>` : '';
+}
+
+// V98's sheet, on the Overview and in Job settings.
+function siteNotesSheetHTML() {
   const sn = state.siteNotesSheet;
-  const snSite = sn ? (sn.org && typeof placesOf === 'function' ? placesOf(sn.org).sites.find(x => x.id === sn.siteId) : siteById(sn.siteId)) : null;   // V176
-  const siteNotesSheet = sn ? `
+  if (!sn) return '';
+  const snSite = (sn.org && typeof placesOf === 'function' ? placesOf(sn.org).sites.find(x => x.id === sn.siteId) : siteById(sn.siteId));   // V176
+  return `
       <div class="modal-backdrop" id="site-notes-backdrop" data-action="site-notes-cancel" style="z-index:300"></div>
       <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="Site notes">
         <div class="bulk-sheet-handle"></div>
@@ -343,44 +385,7 @@ function renderOverview() {
         <p class="muted" style="margin:0 0 10px">${escapeHTML(snSite ? snSite.name : 'This site')} &middot; shown in every job here. ${sn.org ? 'Everyone in the business sees and can change these' : 'Only for you'} &mdash; never printed on a report.${sn.org && snSite && placesNoteLine(snSite) ? ' ' + escapeHTML(placesNoteLine(snSite)) + '.' : ''}</p>
         <textarea aria-label="Site notes" class="textarea site-notes-input" id="site-notes-input" data-input-action="site-notes-text" maxlength="${sn.org ? placesNotesLimit(sn.text) : SITE_NOTES_MAX}" rows="8" placeholder="e.g. Door code 1234. Keys from reception. Server room on the 2nd floor &mdash; ask for Dave.">${escapeHTML(sn.text || '')}</textarea>
         <button class="btn-primary" id="site-notes-save" data-action="site-notes-save" style="margin-top:12px">Save</button>
-      </div>` : '';
-
-  return `
-    <div class="screen">
-      ${header}
-      <!-- V201: .ov-cols / .ov-about / .ov-items only group what was here, in the order it was in. -->
-      <div class="ov-cols"><div class="ov-about">
-      ${typeof businessJobLineHTML === 'function' ? businessJobLineHTML(sess) : ''}
-      ${heldOverviewHTML(sess)}
-      ${stats}
-      ${typeof planJobLineHTML === 'function' ? planJobLineHTML(sess) : ''}
-      ${renderOverviewCorrectedHTML(sess)}
-      ${renderOverviewCertHTML(sess)}
-      ${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}
-      ${typeof signOverviewHTML === 'function' ? signOverviewHTML(sess) : ''}
-      ${typeof rulesOverviewHTML === 'function' ? rulesOverviewHTML(sess) : ''}
-      ${(!state.selectionMode && typeof assignOverviewHTML === 'function') ? assignOverviewHTML(sess) : ''}
-      ${typeof alsoOverviewHTML === 'function' ? alsoOverviewHTML(sess) : ''}
-      ${siteNotes}
-      ${actionRow}
-      ${typeof historyOverviewHTML === 'function' ? historyOverviewHTML(sess) : ''}
-      ${jobDetails}
-      </div><div class="ov-items">
-      ${state.selectionMode ? '' : filterRow}
-      ${selectAllRow}
-      <div class="overview-body">${renderOverviewBodyHTML(sess)}</div>
-      </div></div>
-      ${selectionBar}
-      ${bulkMenu}
-      ${bulkDialog}
-      ${renderPhotoStripSheet()}
-      ${bulkTypeDialog}
-      ${bulkNotesDialog}
-      ${siteNotesSheet}
-      ${renderMoveJobSheet(sess)}
-      ${renderMoveToSheet(sess)}
-    </div>
-  `;
+      </div>`;
 }
 
 // V101 (Stage 9, split): Move to a new job. Three steps in one sheet slot —
@@ -462,7 +467,7 @@ function renderMoveJobSheet(sess) {
             ${field('move-job-engineer', 'engineer', 'Engineer', 'autocomplete="off"')}
             ${tester}
             ${field('move-job-prefix', 'prefix', 'Asset prefix', 'autocomplete="off" autocapitalize="characters"')}
-            <p class="muted move-job-note">Copied from this job. Job notes, the certificate number and the lock stay here.</p>
+            <p class="muted move-job-note">Copied from this job. Job notes, the certificate number and whether it’s finished stay here.</p>
           </details>
         </div>
         <p class="move-job-error" id="move-job-error" role="alert">${escapeHTML(m.error || '')}</p>
@@ -508,7 +513,7 @@ function renderMoveToSheet(sess) {
       if (s.locked) {
         return `<li class="move-to-job is-locked" data-hay="${escapeHTML(hay)}"${hit ? '' : ' hidden'}>
             <span class="move-to-job-title">${icon('lock')} ${escapeHTML(moveToTitle(s))}</span>
-            <span class="muted move-to-job-sub">${escapeHTML(sub)} \u00b7 Locked \u2014 unlock it first</span></li>`;
+            <span class="muted move-to-job-sub">${escapeHTML(sub)} \u00b7 Finished \u2014 reopen it first</span></li>`;
       }
       return `<li class="move-to-job" data-hay="${escapeHTML(hay)}"${hit ? '' : ' hidden'}>
             <button type="button" class="move-to-job-btn" data-action="move-to-pick" data-arg="${escapeHTML(String(s.id))}">
@@ -708,7 +713,7 @@ function renderJobCertNeedHTML(sess) {
   return `
         <div class="lock-toggle-row" id="ef-cert-row">
           <div class="lock-toggle-text"><div class="lock-toggle-title">${icon('file-text')} Needs a certificate</div>
-            <div class="lock-toggle-sub">${jobCertNeedMay(sess) ? sub : 'This job is locked, so the office changes this.'}</div></div>
+            <div class="lock-toggle-sub">${jobCertNeedMay(sess) ? sub : 'This job is finished, so the office changes this.'}</div></div>
           <label class="toggle-switch">
             <input type="checkbox" id="ef-cert" aria-label="Needs a certificate" data-change-action="ef-cert"${on ? ' checked' : ''}${jobCertNeedMay(sess) ? '' : ' disabled'}>
             <span class="toggle-slider"></span>
@@ -827,8 +832,8 @@ function renderEditSession() {
              corrected without unlocking the whole session. -->
         <div class="lock-toggle-row">
           <div class="lock-toggle-text">
-            <div class="lock-toggle-title">${icon('lock')} Lock job</div>
-            <div class="lock-toggle-sub">Prevents new entries from the testing screen. Edits via the overview still work.</div>
+            <div class="lock-toggle-title">${icon('check')} Finished</div>
+            <div class="lock-toggle-sub">No more items can be added. You can still correct one.</div>
           </div>
           <label class="toggle-switch">
             <input type="checkbox" id="ef-locked" data-change-action="ef-locked" ${lockChecked}>
@@ -848,6 +853,7 @@ function renderEditSession() {
       </div>
       <!-- V150: the job's business and Change… — only for someone in 2+ businesses
            (or a job with a move on record). Outside the form, like Duplicate. -->
+      ${renderJobNotesCardHTML(sess)}
       ${typeof businessJobCardHTML === 'function' ? businessJobCardHTML(sess) : ''}
       <!-- V102 (1B): below Save/Cancel, so it never reads as part of the form. -->
       ${typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(sess, 'copy') ? '' : `<div class="card dup-job-card">
@@ -856,6 +862,7 @@ function renderEditSession() {
         <p class="move-job-error" id="ef-dup-error" role="alert"></p>
       </div>`}
     </div>
+    ${siteNotesSheetHTML()}
     ${renderDupJobSheet(sess)}
     ${typeof renderBusinessMoveSheet === 'function' ? renderBusinessMoveSheet(sess) : ''}
   `;
@@ -912,7 +919,7 @@ function renderDupJobSheet(sess) {
         <p class="muted move-job-note">The copied photos take up space again, on this device and in the cloud.</p>` : '';
     return head('Are you sure?') + `
         <p class="move-job-msg">Copy ${escapeHTML(bits.join(' \u00b7 '))} from <strong>${escapeHTML(from)}</strong> into a new job for <strong>${escapeHTML(to)}</strong>?</p>${cloud}${space}
-        <p class="muted move-job-note">The copy is unlocked and not exported, and gets its own certificate number when you make one. Both jobs hold the same items until you remove what doesn\u2019t belong.</p>
+        <p class="muted move-job-note">The copy is not finished or exported, and gets its own certificate number when you make one. Both jobs hold the same items until you remove what doesn\u2019t belong.</p>
         <button class="btn-primary" id="dup-job-go" data-action="dup-job-go">Duplicate</button>
         <button class="btn-secondary move-job-back" id="dup-job-back" data-action="dup-job-back">Back</button>
       </div>`;
@@ -1153,7 +1160,7 @@ function renderReports() {
       'The office makes the certificates for your business\u2019s jobs.') : mine.map(s => {
       const passes = s.items.filter(i => i.result === 'pass').length;
       const fails = s.items.filter(i => i.result === 'fail').length;
-      const lockMark = s.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : '';
+      const lockMark = s.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : '';
       const biz = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
       return `
         <div class="session-card">
@@ -1349,7 +1356,7 @@ function _pmPreviewSheet(m, pm) {
   const btns = [];
   if (vis && !e.local && e.src === 'known' && e.onPhone) btns.push(`<button class="btn-primary" data-action="pm-download" data-arg="${escapeHTML(e.id)}">${icon('cloud-download')} Download</button>`);
   if (vis && e.local && e.cloud) btns.push(`<button class="btn-secondary" data-action="pm-remove" data-arg="${escapeHTML(e.id)}">Remove from device</button>`);
-  if (e.locked) btns.push(`<p class="muted pm-note">${icon('lock')} This job is locked. Unlock it to delete its photos.</p>`);
+  if (e.locked) btns.push(`<p class="muted pm-note">${icon('lock')} This job is finished. Reopen it to delete its photos.</p>`);
   else if (e.local || vis) btns.push(`<button class="btn-danger" data-action="pm-delete" data-arg="${escapeHTML(e.id)}">${icon('trash-2')} ${vis ? 'Delete everywhere' : 'Delete'}</button>`);
   return `
     <div class="modal-backdrop" data-action="pm-preview-close"></div>
@@ -1460,7 +1467,7 @@ function renderPhotoManager() {
           <div class="pm-group-head">
             ${pm.selecting ? `<button class="pm-group-tick${allSel ? ' is-on' : ''}" data-action="pm-select-job" data-arg="${escapeHTML(g.key)}" aria-label="${allSel ? 'Deselect' : 'Select'} every photo in this job">${allSel ? icon('check') : ''}</button>` : ''}
             <div class="pm-group-text">
-              <div class="pm-group-title">${g.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : ''}${escapeHTML(g.title)}</div>
+              <div class="pm-group-title">${g.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : ''}${escapeHTML(g.title)}</div>
               <div class="pm-group-sub">${escapeHTML(sub.filter(Boolean).join(' \u00b7 '))}</div>
             </div>
           </div>
@@ -1592,7 +1599,7 @@ function renderJobManager() {
         <div class="jm-row${sel ? ' is-selected' : ''}${jm.selecting && !x.removable ? ' is-dim' : ''}" data-action="jm-tap" data-arg="${escapeHTML(x.id)}">
           ${tick}
           <div class="jm-text">
-            <div class="pm-group-title">${x.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : ''}${escapeHTML(x.title)}</div>
+            <div class="pm-group-title">${x.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : ''}${escapeHTML(x.title)}</div>
             <div class="pm-group-sub">${escapeHTML(meta)}${photoBit}</div>
             <div class="jm-status-row">${status}</div>
           </div>
@@ -1665,17 +1672,26 @@ function renderCloudPagesHTML(scope) {
 // with every tap (MAP rule 3).
 function cloudFilterTags(m) {
   const cj = state.cloudJobs || {}, out = [];
-  if (m.person) { const p = m.people.find(x => x.user === m.person); out.push(['cloud-person', '', p ? cloudChipLabel(p) : '']); }
-  if (m.lockf) out.push(['cloud-lockf', m.lockf, m.lockf === 'cert' ? 'Needs certificate' : 'Not locked yet']);
+  if (m.person && typeof officeLevel === 'function' && officeLevel()) { const p = m.people.find(x => x.user === m.person); out.push(['cloud-person', '', p ? cloudChipLabel(p) : '']); }
+  if (m.lockf) out.push(['cloud-lockf', m.lockf, m.lockf === 'cert' ? 'Needs certificate' : 'Not finished']);
   if (cj.fails) out.push(['cloud-fails', '', 'Has fails']);
   return out;
 }
 function renderCloudTagsHTML(m) {
   const tags = cloudFilterTags(m);
   if (!tags.length) return '';
-  const note = m.lockf === 'open' ? `<p class="muted pm-note cloud-lockf-note" id="cloud-lockf-note">Not locked in the cloud yet &mdash; a job locked with no signal shows here until that phone next syncs.</p>` : '';
+  const note = m.lockf === 'open' ? `<p class="muted pm-note cloud-lockf-note" id="cloud-lockf-note">A job finished with no signal shows here until that phone next syncs.</p>` : '';
   return `<div class="cloud-tags-on" role="group" aria-label="Filters on">${tags.map(([a, arg, w]) =>
     `<button class="cloud-chip is-on" data-action="${a}" data-arg="${escapeHTML(arg)}" aria-label="Take off: ${escapeHTML(w)}">${escapeHTML(w)} ${icon('x')}</button>`).join('')}</div>${note}`;
+}
+// V222 (s1): whose jobs, one tap: a row that scrolls sideways, on a phone with a business's list.
+function renderCloudPeopleHTML(m) {
+  if (m.people.length < 2 || (state.cloudJobs || {}).selecting || (typeof officeLevel === 'function' && officeLevel())) return '';
+  const chip = (u, words) => `<button class="cloud-chip${m.person === u ? ' is-on' : ''}" data-action="cloud-person" data-arg="${escapeHTML(u)}" aria-pressed="${m.person === u ? 'true' : 'false'}">${escapeHTML(words)}</button>`;
+  const first = new Map();
+  m.people.forEach(p => { const k = String(p.name || '').split(' ')[0]; first.set(k, (first.get(k) || 0) + 1); });
+  const short = (p) => p.you ? 'You' : first.get(String(p.name || '').split(' ')[0]) > 1 ? p.name : String(p.name || '').split(' ')[0];
+  return `<div class="cloud-chips cloud-people" role="group" aria-label="Whose jobs">${chip('', 'Everyone')}${m.people.map(p => chip(p.user, short(p) + (p.left ? ' (left)' : ''))).join('')}</div>`;
 }
 // Who the list is of, and how much of it: "Birchley Testing, 214 jobs" / "3 of 214 jobs match".
 function cloudCountHTML(m) {
@@ -1706,7 +1722,7 @@ function cloudFilterHTML() {
   const group = (head, chips) => `<h4 class="cf-h">${head}</h4><div class="cf-chips" role="group" aria-label="${head}">${chips.join('')}</div>`;
   const whose = choices.length ? group('Whose jobs', [chip('scope', 'mine', 'Your jobs', m.scope === 'mine')].concat(choices.map(c => chip('scope', c.id, c.label, m.scope === c.id)))) : '';
   const who = m.people.length > 1 ? group('Tested by', [chip('person', '', 'Everyone', !m.person)].concat(m.people.map(p => chip('person', p.user, cloudChipLabel(p), m.person === p.user)))) : '';
-  const lock = (m.scope !== 'mine' || cloudRunsBusiness()) ? [chip('lockf', 'cert', 'Needs certificate', m.lockf === 'cert'), chip('lockf', 'open', 'Not locked yet', m.lockf === 'open')] : [];
+  const lock = (m.scope !== 'mine' || cloudRunsBusiness()) ? [chip('lockf', 'cert', 'Needs certificate', m.lockf === 'cert'), chip('lockf', 'open', 'Not finished', m.lockf === 'open')] : [];
   const only = group('Only show', lock.concat(chip('fails', '', 'Has fails', !!cj.fails)));
   const select = (st.ok && m.scope === 'mine' && m.cloudOnly) ? `<button class="btn-secondary cf-select" data-cf="select">Select jobs to bring back or delete</button>` : '';
   const show = st.ok ? `Show ${m.shown.toLocaleString('en-GB')} job${m.shown === 1 ? '' : 's'}` : (st.loading ? 'Reading the cloud…' : 'Close');
@@ -1790,6 +1806,7 @@ function renderCloudJobsHTML() {
       ${pages}
       ${search}
       ${busy}
+      ${renderCloudPeopleHTML(m)}
       ${renderCloudTagsHTML(m)}
       <div id="cloud-list-area">${renderCloudListAreaHTML(m)}</div>
       ${foot}
@@ -1820,35 +1837,25 @@ function renderCloudStorageLineHTML(scope) {
 // the client and counts; then who (a business), the certificate or lock, and
 // "On this phone".
 function renderCloudRowHTML(j, cj) {
-  const sel = cj.selected || {};
-  const on = !!sel[j.key];
-  const counts = [];
-  if (j.items !== null && j.items !== undefined) counts.push(`${j.items} item${j.items === 1 ? '' : 's'}`);
-  // V175.2: pass and fail as on the phone's card. The cloud keeps items and fails; an
-  // item is a pass or a fail and nothing else, so the passes are the rest.
-  if (Number.isFinite(j.items) && Number.isFinite(j.fails) && j.items >= j.fails) counts.push(`<span class="pass-text">${j.items - j.fails} pass</span>`);
-  if (Number.isFinite(j.fails)) counts.push(`<span class="fail-text">${j.fails} fail</span>`);
-  if (j.photos) counts.push(`<span class="photo-text">${icon('camera')} ${j.photos}</span>`);
-  const meta = [j.client ? escapeHTML(j.client) : ''].concat(counts).filter(Boolean).join(' · ');
-  const tags = [];
-  if (j.org && typeof businessTagHTML === 'function') tags.push(businessTagHTML(j.org));   // V197: your own jobs' list; a business's names it above
-  if (j.who) tags.push(`<span class="cloud-who${j.who.left ? ' is-left' : ''}">${escapeHTML(j.who.you ? 'You' : j.who.name)}${j.who.left ? ' · left' : ''}</span>`);
-  if (j.certNo) tags.push(`<span class="cloud-cert">${icon('lock')} Certificate ${escapeHTML(j.certNo)}</span>`);
-  else if (j.locked) tags.push(jobCertTagHTML(j, typeof businessCertHidden === 'function' && cloudScope() === 'mine' && businessCertHidden({ businessId: j.org })));   // V200
-  if (j.comb || j.combDone) tags.push(`<span class="cloud-cert">${icon('layers')} Combined ${escapeHTML(j.comb || 'certificate')}</span>`);   // V183
-  if (j.combRedo && !j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} Changed &mdash; combined certificate to make again</span>`);
-  if (j.redo) tags.push(`<span class="cloud-redo">${icon('pencil')} ${Date.parse(j.cor) > Date.parse(j.rep) ? 'Corrected' : 'Locked again'} &mdash; certificate to make again</span>`);   // V167; V206
-  if (j.onPhone) tags.push(`<span class="cloud-onphone">${icon('smartphone')} On this device</span>`);
+  const on = !!(cj.selected || {})[j.key], key = escapeHTML(j.key);
+  const known = Number.isFinite(j.items) && Number.isFinite(j.fails) && j.items >= j.fails;
+  const photos = j.photos ? `<span class="photo-text">${icon('camera')} ${j.photos}</span>` : '';
+  const own = cloudScope() === 'mine', office = own && typeof businessCertHidden === 'function' && businessCertHidden({ businessId: j.org });
+  const combined = (j.comb || j.combDone) && !j.combRedo ? `<div class="jc-note">Combined certificate${j.comb ? ' ' + escapeHTML(j.comb) : ''}</div>` : '';
+  const reports = !!state.reportSettings.enabled && !office;
+  const b = (what, ic, label) => `<button class="icon-btn-sm" data-action="cloud-card" data-arg="${what}|${key}" aria-label="${label}" title="${label}">${icon(ic)}</button>`;
   // V120: the tick is the only sign of selection, so VoiceOver reads it.
   const tick = (cj.selecting && !j.onPhone) ? `<span class="jm-tick${on ? ' is-on' : ''}" role="img" aria-label="${on ? 'Selected' : 'Not selected'}">${on ? icon('check') : ''}</span>` : '';
-  return `
-        <div class="session-card cloud-card${on ? ' is-selected' : ''}${j.locked ? ' locked' : ''}${j.onPhone ? ' is-on-phone' : ''}">
-          <div class="session-info" data-action="cloud-tap" data-arg="${escapeHTML(j.key)}">
-            <div class="session-title cloud-title">${tick}<span class="cloud-title-text">${escapeHTML(j.title)}</span><span class="cloud-date">${escapeHTML(formatDate(j.date))}</span></div>
-            ${meta ? `<div class="session-meta">${meta}</div>` : ''}
-            ${tags.length ? `<div class="session-meta cloud-tags">${tags.join('')}</div>` : ''}
-          </div>
-        </div>`;
+  return jobCardHTML({
+    cls: `biz-card${on ? ' is-selected' : ''}${j.locked ? ' locked' : ''}${j.onPhone ? ' is-on-phone' : ''}`,
+    open: `data-action="cloud-tap" data-arg="${key}"`, lead: tick, title: j.title, date: j.date, client: j.client || '',
+    biz: typeof businessTagHTML === 'function' ? businessTagHTML(j.org || (own ? '' : cloudScope())) : '',
+    counts: jobCountsHTML(j.items, known ? j.items - j.fails : NaN, j.fails, photos),
+    who: j.who ? jobWhoHTML(j.who.name, j.who.you, j.who.left) : '',
+    state: jobStateHTML(j, office, cj.selecting || !reports ? null : { action: 'cloud-card-ask', arg: j.key }),
+    extra: combined + (cj.selecting && j.onPhone ? `<div class="jc-note cloud-onphone">${icon('smartphone')} On this device</div>` : ''),
+    btns: cj.selecting ? [] : [reports ? b('cert', 'file-text', 'Certificate') : '', b('share', 'share', 'Share CSV'), b('bin', 'trash-2', 'Delete')],
+  });
 }
 
 // V215: what the cloud's list is showing. Another answer starts it from the top again.
@@ -1872,7 +1879,7 @@ function renderCloudListAreaHTML(model) {
   if (!m.total) return head + `<p class="muted pm-note">${m.scope === 'mine' ? 'No jobs in the cloud yet.' : 'No jobs in this business yet.'}</p>`;
   if (!m.shown) {
     const none = (m.lockf === 'cert' && !cj.fails && !String(cj.q || '').trim()) ? 'No jobs waiting for a certificate.'
-      : (m.lockf === 'open' && !cj.fails && !String(cj.q || '').trim()) ? 'Every job here is locked.'
+      : (m.lockf === 'open' && !cj.fails && !String(cj.q || '').trim()) ? 'Every job here is finished.'
       : (cj.fails && !m.lockf && !String(cj.q || '').trim()) ? 'No jobs with fails.' : 'No cloud jobs match.';
     return head + `<p class="muted pm-note">${none}</p>`;
   }
@@ -1923,25 +1930,18 @@ function openCloudLookSheet(look) {
     </div>
     <p class="muted cloud-look-sub">${sub}</p>
     <div class="sheet-scroll cloud-look-body" id="cloud-look-body"></div>
-    <div class="sheet-pin">
-      <p class="muted cloud-look-note" id="cloud-look-note">${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this device.</p>
-      <div style="display:flex;gap:10px;margin-top:8px">
-        <button class="btn-secondary" id="cloud-look-done"${action ? '' : ' style="flex:1"'}>Close</button>
-        ${action}
-      </div>
-    </div>`;
+    <p class="muted cloud-look-note" id="cloud-look-note" hidden>Look only. Nothing here can be changed.</p>
+    ${action ? `<div class="sheet-pin" style="display:flex;margin-top:8px">${action}</div>` : ''}`;
   document.body.appendChild(backdrop);
   document.body.appendChild(sheet);
   const x = document.getElementById('cloud-look-close');
-  const d = document.getElementById('cloud-look-done');
   const bring = document.getElementById('cloud-look-bring');
   if (x) x.addEventListener('click', close);
-  if (d) d.addEventListener('click', close);
   if (bring) bring.addEventListener('click', () => { cleanup(); if (typeof cloudLookBring === 'function') cloudLookBring(); });
   // V165: the photo buttons live in the body, which is rebuilt as things land —
   // one listener on the body itself (the sheet is outside #app's dispatcher).
   const bodyEl = document.getElementById('cloud-look-body');
-  if (bodyEl) bodyEl.addEventListener('click', cloudLookBodyClick);
+  if (bodyEl) { bodyEl.addEventListener('click', cloudLookBodyClick); bodyEl.addEventListener('input', cloudLookFind); }
   renderCloudLookBody(look);
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);
 }
@@ -1956,6 +1956,8 @@ function cloudLookBodyClick(e) {
   else if (act === 'photo-back' && typeof cloudLookPhotoBack === 'function') cloudLookPhotoBack();
   else if (act === 'fix' && typeof cloudFixOpen === 'function') cloudFixOpen(el.dataset.arg);   // V167
   else if (act === 'fix-job' && typeof cloudFixOpen === 'function') cloudFixOpen('');
+  else if (act === 'share') cloudLookShare();   // V222
+  else if (act === 'fails') { state.cloudLook.fails = !state.cloudLook.fails; renderCloudLookBody(state.cloudLook); }
   else if (act === 'history' && typeof historyLookOpen === 'function') historyLookOpen(state.cloudLook);   // V202
   else if (act === 'need' && typeof cloudLookNeedTap === 'function') cloudLookNeedTap();   // V200
   else if (act === 'cert' && typeof cloudLookCert === 'function') cloudLookCert();   // V171
@@ -1963,6 +1965,17 @@ function cloudLookBodyClick(e) {
   else if (act === 'bin' && typeof cloudLookDelete === 'function') cloudLookDelete();   // V172
   else if (act === 'ask-cancel' && typeof cloudLookAskCancel === 'function') cloudLookAskCancel();   // V173 (3A)
   else if (act === 'del-refuse' && typeof cloudLookDelRefuse === 'function') cloudLookDelRefuse();   // V173 (2A)
+}
+
+// V222: the look's own search. The body is drawn again with each letter, so the box is given back.
+function cloudLookFind(e) {
+  const look = state.cloudLook, el = e && e.target;
+  if (!look || !el || el.id !== 'cloud-look-find') return;
+  look.q = el.value;
+  const at = el.selectionStart;
+  renderCloudLookBody(look);
+  const now = document.getElementById('cloud-look-find');
+  if (now) { now.focus({ preventScroll: true }); try { now.setSelectionRange(at, at); } catch (x) { /* a search box may refuse */ } }
 }
 
 // The readings of one item, as words — only the ones it has.
@@ -2021,18 +2034,10 @@ function renderCloudLookBody(look) {
   // certify or delete, and no photos.
   const pure = look.from === 'also' || look.from === 'retest';   // V190: from the Retests page, the same
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const facts = [];
   const biz = typeof businessTagHTML === 'function' ? businessTagHTML(look.org || look.jobOrg || r.org || '') : '';   // V197
-  if (biz) facts.push(`<li>For ${biz}</li>`);
-  if (r.who) facts.push(`<li>${r.who.left ? 'Logged by' : 'By'} <strong>${escapeHTML(r.who.you ? 'you' : r.who.name)}</strong>${r.who.left ? ' (has left the business)' : ''}</li>`);
-  if (r.certNo) facts.push(`<li>Certificate ${escapeHTML(r.certNo)}</li>`);
-  else if (r.locked) { const n = typeof cloudLookNeed === 'function' ? cloudLookNeed(look) : null; facts.push(`<li>${n && n.none === 'said' ? 'Locked, no certificate needed' : 'Locked'}</li>`); }   // V200
-  // V167 (4A / 8A): corrected after its certificate was made.
-  const redo = look.doc ? jobCorrectedSinceCertificate(look.doc) || jobRelockedSinceCertificate(look.doc) : !!r.redo;
-  if (redo) facts.push(`<li class="cloud-redo">${icon('pencil')} ${look.doc && !jobCorrectedSinceCertificate(look.doc) ? 'Locked again' : 'Corrected'} since its certificate &mdash; make the certificate again</li>`);
-  if (r.onPhone) facts.push(`<li>On this device too</li>`);
-  if (r.photos && !look.ph && !pure) facts.push(`<li>${icon('camera')} ${pl(r.photos, 'photo')} in the cloud</li>`);
-  const head = facts.length ? `<ul class="cloud-look-facts">${facts.join('')}</ul>` : '';
+  const redo = look.doc ? jobCorrectedSinceCertificate(look.doc) || jobRelockedSinceCertificate(look.doc) : !!r.redo;   // V167, V206
+  const you = !!(r.mine || (r.who && r.who.you));
+  const head = `<div class="look-top">${r.who ? jobWhoHTML(r.who.name, r.who.you, r.who.left) : ''}${biz}${r.onPhone ? '<span class="look-here">On this device too</span>' : `<span class="look-here">${you ? 'Not on this device' : 'In the cloud'}</span>`}</div>`;
   if (look.loading) { body.innerHTML = head + `<p class="muted pm-note" role="status">Reading the job…</p>`; return; }
   if (look.error || !look.doc) { body.innerHTML = head + `<p class="pm-note pm-error" role="status">${escapeHTML(look.error || 'Couldn’t read this job.')}</p>`; return; }
   const doc = look.doc;
@@ -2041,42 +2046,53 @@ function renderCloudLookBody(look) {
   // V167: who may correct it, and the trail of what has been.
   const fx = (!pure && typeof cloudLookFixState === 'function') ? cloudLookFixState(look) : { show: false, can: false, why: '' };
   const note = document.getElementById('cloud-look-note');
-  if (note) note.innerHTML = fx.can
-    ? `${icon('pencil')} You can correct this job &mdash; each change is kept with your name. Nothing is kept on this device.`
-    : `${icon('eye')} Look only &mdash; nothing here can be changed, and nothing is kept on this device.`;
-  // V171 (1A 2A): the same people, the same locked jobs, make its certificate.
-  const madeLine = certMadeLineText(doc, '');
-  const certBtn = `<button class="btn-primary cloud-cert-btn" id="cloud-cert-btn" data-look="cert">${icon('file-text')} ${doc.certNo ? 'Make the certificate again' : 'Make certificate'}</button>` +
-      (madeLine ? `<p class="muted pm-note cloud-cert-made" id="cloud-cert-made">${escapeHTML(madeLine)}</p>` : '');
-  const nd = fx.can && typeof cloudLookNeed === 'function' ? cloudLookNeed(look) : null;   // V200
-  const needBtn = nd && nd.set ? `<button class="pm-look-link cloud-need-btn" id="cloud-need-btn" data-look="need"${look.needBusy ? ' disabled' : ''}>${look.needBusy ? 'Saving…' : nd.need ? 'Mark as no certificate needed' : 'Mark as needing a certificate'}</button>` : '';
+  if (note) note.hidden = !pure;   // V222: a job that can be corrected says so above its items; one that can't says why
+  // V222 (x1): the same page as your own job's Overview: counts, Finished, the icons, the items.
+  const madeLine = certMadeLineText(doc, ''), nd = fx.can && typeof cloudLookNeed === 'function' ? cloudLookNeed(look) : null;   // V171, V200
   const signed = (fx.can && typeof signLineText === 'function' && typeof cloudLookFixOrg === 'function') ? signLineText(doc, cloudLookFixOrg(look)) : '';   // V182
-  const fixHead = !fx.show ? '' : (fx.can
-    ? `<div class="cloud-fix-head">${certBtn}${needBtn}${typeof combineLookHTML === 'function' ? combineLookHTML(look) : ''}${signed ? `<p class="muted pm-note" id="cloud-sign-line">${escapeHTML(signed)}</p>` : ''}<button class="pm-look-link cloud-fix-job" data-look="fix-job">${icon('pencil')} Correct the site or job name</button></div>`
-    : `<p class="muted pm-note cloud-fix-why" id="cloud-fix-why">${escapeHTML(fx.why)}</p>`);
+  const comb = fx.can && typeof combineMay === 'function' && combineMay(look) ? combineJobText(doc) : '';   // V183
+  const done = doc.locked === true, needs = !!nd && nd.need && !madeLine;
+  const say = [redo ? `${jobCorrectedSinceCertificate(doc) ? 'Corrected' : 'Reopened'} since its certificate was made. Make it again.` : madeLine || (doc.certNo ? 'Certificate ' + doc.certNo : nd ? (nd.none === 'said' ? 'No certificate needed' : nd.need ? 'Needs a certificate' : '') : ''), comb, signed].filter(Boolean);
+  const box = !done ? `<p class="look-open" id="cloud-fix-why">${escapeHTML(fx.show && fx.why ? fx.why : 'Not finished')}</p>`
+    : `<section class="fin-box${redo ? ' is-redo' : ''}" aria-label="Finished"><div class="fin-top">${icon('check')}<div class="fin-words"><b>Finished</b>${finishedWhen(doc.lockedAt) ? `<span>${escapeHTML(finishedWhen(doc.lockedAt))}</span>` : ''}</div></div>
+        ${say.map(w => `<p class="fin-line">${escapeHTML(w)}</p>`).join('')}
+        ${fx.can ? `<button class="${redo || needs ? 'btn-primary' : 'btn-secondary'} cloud-cert-btn" id="cloud-cert-btn" data-look="cert">${redo ? 'Make the certificate again' : doc.certNo || madeLine ? 'Open the certificate' : 'Make certificate'}</button>` : ''}
+        ${nd && nd.set ? `<button class="btn-secondary cloud-need-btn" id="cloud-need-btn" data-look="need"${look.needBusy ? ' disabled' : ''}>${look.needBusy ? 'Saving…' : nd.need ? 'Doesn’t need a certificate' : 'It does need a certificate'}</button>` : ''}
+      </section>`;
+  const tile = (id, act, ic, words) => `<button class="ov-tile" id="${id}" data-look="${act}">${icon(ic)}<span>${words}</span></button>`;
+  const tiles = pure ? '' : [
+    fx.can && typeof combineMay === 'function' && combineMay(look) ? tile('combine-btn', 'combine', 'layers', 'Combine') : '',
+    fx.can ? tile('cloud-fix-job', 'fix-job', 'pencil', 'Correct') : '',
+    items.length ? tile('cloud-share-btn', 'share', 'share', 'Share') : '',
+    typeof historyLookHTML === 'function' ? historyLookHTML(look) : ''].join('');
+  const fixHead = box + (tiles ? `<div class="ov-tiles">${tiles}</div>` : '');
   const trail = renderJobCorrectionsHTML(doc, items);
   const extra = [];
   if (doc.name && doc.name !== r.title) extra.push(`<li>Job: ${escapeHTML(String(doc.name))}</li>`);
   if (doc.engineer && !r.who) extra.push(`<li>Engineer: ${escapeHTML(String(doc.engineer))}</li>`);
   if (typeof assignLookLine === 'function') extra.push(assignLookLine(doc));   // V185 (7A)
-  const counts = `<p class="cloud-look-counts" id="cloud-look-counts">${pl(items.length, 'item')}${fails ? ` · <span class="fail-text">${pl(fails, 'fail')}</span>` : ''}</p>`;
+  const counts = `<p class="cloud-look-counts ov-counts" id="cloud-look-counts">${jobCountsHTML(items.length, items.filter(it => it.result === 'pass').length, fails, r.photos ? `<span class="photo-text">${icon('camera')} ${r.photos}</span>` : '')}</p>`;
   const photosHTML = pure ? '' : renderCloudLookPhotosHTML(look, items);
-  const binHTML = pure ? '' : (typeof historyLookHTML === 'function' ? historyLookHTML(look) : '') + renderCloudLookBinHTML(look);   // V172; V202: its history above it
-  if (!items.length) { body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + counts + `<p class="muted pm-note">No items logged in this job.</p>` + photosHTML + trail + binHTML; return; }
+  const binHTML = pure ? '' : renderCloudLookBinHTML(look);   // V172
+  const facts = extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '';
+  if (!items.length) { body.innerHTML = head + counts + facts + fixHead + `<p class="muted pm-note">No items logged in this job.</p>` + photosHTML + trail + binHTML; return; }
   const gaps = (typeof rulesLookParts === 'function') ? rulesLookParts(look) : { head: '', of: () => '' };   // V179 (7A)
-  const rows = items.map((it) => {
-    const result = String(it.result || '');
-    const rd = cloudLookReadingsText(it.readings);
-    const notes = it.notes ? `<div class="cloud-look-notes">${escapeHTML(String(it.notes))}</div>` : '';
-    return `<li class="cloud-look-item${result === 'fail' ? ' is-fail' : ''}">
-        <div class="cloud-look-line"><span class="cloud-look-asset">${escapeHTML(String(it.assetNo == null ? '' : it.assetNo))}</span>
-          <span class="cloud-look-what">${escapeHTML(String(it.itemType || ''))}${it.location ? ` <span class="muted">· ${escapeHTML(String(it.location))}</span>` : ''}</span>
-          <span class="td-result ${escapeHTML(result)}">${escapeHTML(capitalise(result))}</span></div>
-        ${rd ? `<div class="cloud-look-rd muted">${rd}</div>` : ''}${notes}${gaps.of(it)}
-        ${fx.can ? `<button class="pm-look-link cloud-fix-btn" data-look="fix" data-arg="${escapeHTML(String(it.id))}" aria-label="Correct item ${escapeHTML(String(it.assetNo == null ? '' : it.assetNo))}">${icon('pencil')} Correct</button>` : ''}
-      </li>`;
+  const q = String(look.q || '').trim().toLowerCase();
+  const seen = items.filter(it => (!look.fails || it.result === 'fail')
+    && (!q || [it.assetNo, it.itemType, it.location, it.notes].some(v => String(v == null ? '' : v).toLowerCase().includes(q))));
+  const rows = seen.map((it) => {
+    const result = String(it.result || ''), rd = cloudLookReadingsText(it.readings), no = escapeHTML(String(it.assetNo == null ? '' : it.assetNo));
+    const inner = `<span class="cloud-look-asset">${no}</span>
+          <span class="cloud-look-what">${escapeHTML(String(it.itemType || ''))}<span class="cloud-look-loc">${escapeHTML(String(it.location || ''))}${it.notes ? `${it.location ? '. ' : ''}<span class="cloud-look-notes${it.result === 'fail' ? ' why-fail' : ''}">${escapeHTML(String(it.notes))}</span>` : ''}</span>
+          ${rd ? `<span class="cloud-look-rd">${rd}</span>` : ''}${gaps.of(it)}</span>
+          <span class="td-result ${escapeHTML(result)}">${escapeHTML(capitalise(result))}</span>`;
+    return `<li class="cloud-look-item${result === 'fail' ? ' is-fail' : ''}">${fx.can
+      ? `<button class="cloud-look-line cloud-fix-btn" data-look="fix" data-arg="${escapeHTML(String(it.id))}" aria-label="Correct item ${no}, ${escapeHTML(String(it.itemType || ''))}, ${escapeHTML(result)}">${inner}${icon('chevron-right')}</button>`
+      : `<div class="cloud-look-line">${inner}</div>`}</li>`;
   }).join('');
-  body.innerHTML = head + (extra.length ? `<ul class="cloud-look-facts">${extra.join('')}</ul>` : '') + fixHead + gaps.head + photosHTML + counts + `<ul class="cloud-look-items" id="cloud-look-items">${rows}</ul>` + trail + binHTML;
+  const find = `<div class="overview-filters look-find"><input type="search" class="search-input" id="cloud-look-find" aria-label="Search items" placeholder="Search items" value="${escapeHTML(look.q || '')}" autocomplete="off">
+      <button class="ov-btn${look.fails ? ' is-on' : ''}" data-look="fails" aria-pressed="${look.fails ? 'true' : 'false'}">Fails</button></div>${fx.can ? '<p class="muted look-tip">Tap an item to correct it</p>' : ''}`;
+  body.innerHTML = head + counts + facts + fixHead + gaps.head + find + (rows ? `<ul class="cloud-look-items" id="cloud-look-items">${rows}</ul>` : '<p class="muted pm-note" id="cloud-look-items">No items match.</p>') + photosHTML + trail + binHTML;
 }
 
 // V172 (2C 3B 7A): Delete, at the foot of the look-only job — for the Owner (anyone's
@@ -2124,12 +2140,12 @@ function renderCloudLookBinHTML(look) {
         <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" style="flex:1" ${look.binBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.binBusy ? 'Deleting\u2026' : 'Approve\u2026'}</button>
         <button class="btn-secondary" id="cloud-req-refuse" data-look="del-refuse" style="flex:1">Refuse</button>
       </div>
-      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}Approved, it goes to Recently Deleted for 30 days, where you can put it back.</p>
+      <p class="muted pm-note">${open ? 'Not finished yet. ' : ''}Approved, it goes to Recently Deleted for 30 days, where you can put it back.</p>
     </div>`;
   }
   return `<div class="cloud-bin-row" id="cloud-bin-row">
       <button class="btn-secondary cloud-bin-btn" id="cloud-bin-btn" data-look="bin" ${look.binBusy ? 'disabled' : ''}>${icon('trash-2')} ${look.binBusy ? 'Deleting\u2026' : 'Delete this job\u2026'}</button>
-      <p class="muted pm-note">${open ? 'Not locked yet &mdash; ' : ''}It goes to Recently Deleted for 30 days, where the business owner can put it back.</p>
+      <p class="muted pm-note">${open ? 'Not finished yet. ' : ''}It goes to Recently Deleted for 30 days, where the business owner can put it back.</p>
     </div>`;
 }
 
@@ -2348,26 +2364,6 @@ function certNoBoxShown(sess) {
   if (typeof businessCertHidden !== 'function' || !businessCertHidden(sess)) return true;
   return !!sess.certNo && !sess.certMade && reportAtMs(sess) === null && combinedAtMs(sess) === null;
 }
-function renderOverviewCertHTML(sess) {
-  if (!sess || state.selectionMode) return '';
-  const me = (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : '';
-  const made = certMadeLineText(sess, me);
-  const team = (typeof businessCertHidden === 'function') && businessCertHidden(sess);
-  if (made) return `<p class="cert-made-line" id="cert-made-line">${icon('file-text')} ${escapeHTML(made)}</p>`;
-  const a = certNeedFinder()(sess), none = a.none === 'said';   // V200
-  if (sess.locked && combinedAtMs(sess) !== null) return '';   // V183: its own line says so
-  if (sess.locked && none && !sess.certNo && reportAtMs(sess) === null) {
-    const by = a.own && sess.certNeedBy && typeof sess.certNeedBy === 'object' ? String(sess.certNeedBy.name || '') : '';
-    return `<p class="muted cert-made-line" id="cert-none-line">${icon('lock')} Locked. No certificate needed${by ? `, set by ${escapeHTML(by)}` : ''}.</p>`;
-  }
-  if (!team) return '';
-  if (sess.locked) return `<p class="muted cert-made-line" id="cert-office-line">${icon('lock')} Locked &mdash; the office makes its certificate.</p>`;
-  if (!(sess.items || []).length) return '';
-  return `<div class="card finish-lock-card">
-      <button class="btn-primary finish-lock-btn" id="finish-lock-btn" data-action="finish-lock" data-arg="${escapeHTML(sess.id)}">${icon('lock')} Finish &amp; lock job</button>
-      <p class="muted finish-lock-hint">${none ? 'When the job&rsquo;s done, lock it. It doesn&rsquo;t need a certificate.' : 'When the job&rsquo;s done, lock it &mdash; the office makes its certificate from the cloud.'}</p>
-    </div>`;
-}
 
 // ---- V167: the trail on the holder's phone ------------------------------------------
 // The job's Overview names the latest correction; a tap opens the whole trail
@@ -2378,12 +2374,8 @@ function renderOverviewCorrectedHTML(sess) {
   const last = list[list.length - 1];
   const who = escapeHTML(String(last.name || 'Someone') + correctionRoleText(last.role));
   const when = correctionWhen(last.at);
-  const redo = (typeof jobCorrectedSinceCertificate === 'function') && jobCorrectedSinceCertificate(sess);
-  return `<button type="button" class="cfx-card${redo ? ' is-redo' : ''}" id="cfx-card" data-action="corrections-open">
-      <span class="cfx-card-head">${icon('pencil')} Corrected by ${who}${when ? ` · ${escapeHTML(when)}` : ''}</span>
-      ${redo ? `<span class="cfx-card-redo">Corrected since its certificate &mdash; make the certificate again.</span>` : ''}
-      <span class="cfx-card-more">${list.length === 1 ? 'See what changed' : `See all ${list.length} corrections`}</span>
-    </button>`;
+  // V222: a line under the counts; that its certificate is to make again is in the finished box.
+  return `<button type="button" class="ov-line" id="cfx-card" data-action="corrections-open">Corrected by ${who}${when ? `, ${escapeHTML(when)}` : ''} ${icon('chevron-right')}</button>`;
 }
 function openCorrectionsSheet() {
   const sess = (typeof activeSession === 'function') ? activeSession() : null;
@@ -2432,7 +2424,7 @@ function openCloudDeleteSheet(o, onYes) {
     if (j.photos) bits.push(`${icon('camera')} ${j.photos}`);
     return `<li><strong>${escapeHTML(j.title || j.site || j.name || 'Untitled job')}</strong><br><span class="muted">${bits.filter(Boolean).join(' \u00b7 ')}</span>` +
       (j.who ? `<br><span class="cloud-del-who">Engineer: ${escapeHTML(j.who)}</span>` : '') +   // V172 (6A)
-      (j.certNo ? `<br><span class="cloud-del-cert">Certificate ${escapeHTML(j.certNo)}</span>` : (j.locked ? `<br><span class="cloud-del-cert">Locked</span>` : '')) + `</li>`;
+      (j.certNo ? `<br><span class="cloud-del-cert">Certificate ${escapeHTML(j.certNo)}</span>` : (j.locked ? `<br><span class="cloud-del-cert">Finished</span>` : '')) + `</li>`;
   }).join('');
   const totals = [pl(o.n, 'job'), pl(o.items, 'item')];
   if (o.photos) totals.push(pl(o.photos, 'photo'));
@@ -2441,7 +2433,7 @@ function openCloudDeleteSheet(o, onYes) {
     : '';
   // V172 (3B): a job not locked yet — its engineer may still be on it.
   const openLine = o.open
-    ? `<p class="reset-warn" id="cloud-del-open">&#9888; Not locked yet &mdash; ${o.who ? escapeHTML(o.who) + ' may' : 'someone may'} still be working on it. ${o.who ? 'Their' : 'The'} phone takes it off at its next sync; anything it hasn&rsquo;t sent yet is kept with the deleted job.</p>`
+    ? `<p class="reset-warn" id="cloud-del-open">&#9888; Not finished yet &mdash; ${o.who ? escapeHTML(o.who) + ' may' : 'someone may'} still be working on it. ${o.who ? 'Their' : 'The'} phone takes it off at its next sync; anything it hasn&rsquo;t sent yet is kept with the deleted job.</p>`
     : '';
   const yesLabel = o.ask ? 'Ask the owner' : `Yes, delete ${o.n === 1 ? 'this job' : pl(o.n, 'job')}`;
   // V173 (1A 7A): the Owner approving a request sees who asked and why.
@@ -2680,7 +2672,7 @@ function renderCloudStorage() {
     return `
         <div class="session-card cloud-card cs-card${on ? ' is-selected' : ''}${j.locked ? ' locked' : ''}${j.onPhone ? ' cs-on-phone' : ''}" data-id="${escapeHTML(j.id)}">
           <div class="session-info" data-action="cs-tap" data-arg="${escapeHTML(j.id)}">
-            <div class="session-title">${tick}${j.onPhone ? '' : where}${j.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : ''}${escapeHTML(j.title)}</div>
+            <div class="session-title">${tick}${j.onPhone ? '' : where}${j.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : ''}${escapeHTML(j.title)}</div>
             <div class="session-meta">${meta}</div>
             <div class="session-meta cs-size"><strong>${escapeHTML(about(j.total))}</strong>${parts}${j.onPhone ? ' · ' + where : ''}</div>
             ${j.certNo ? `<div class="session-meta cloud-cert">Certificate ${escapeHTML(j.certNo)}</div>` : ''}
@@ -2800,7 +2792,7 @@ function renderCloudStorageBusiness(cs) {
     return `
         <div class="session-card cloud-card cs-card${j.locked ? ' locked' : ''}${j.onPhone ? ' cs-on-phone' : ''}">
           <div class="session-info" data-action="cs-look" data-arg="${escapeHTML(j.key)}">
-            <div class="session-title">${j.locked ? `<span class="session-lock" title="Locked">${icon('lock')}</span>` : ''}${escapeHTML(j.title)}</div>
+            <div class="session-title">${j.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : ''}${escapeHTML(j.title)}</div>
             <div class="session-meta">${meta}</div>
             <div class="session-meta cs-size"><strong>${escapeHTML(about(j.total))}</strong>${parts}</div>
             <div class="session-meta cloud-tags">${who}${j.onPhone ? `<span class="cloud-onphone">${icon('smartphone')} On this device</span>` : ''}</div>

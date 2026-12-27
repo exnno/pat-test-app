@@ -50,9 +50,9 @@ module.exports = async function run() {
   });
 
   await t.group('164b — V215: the rest arrives', () => {
-    const app = phone(100); let h = area(app); t.includes(h, 'December 2026 <span class="cloud-month-n">&middot; 3 jobs', 'the unlocked ones'); t.includes(h, 'December 2026 <span class="cloud-month-n">&middot; locked &middot; 21 jobs', 'a month counts every job in it');
+    const app = phone(100); let h = area(app); t.includes(h, 'December 2026 <span class="cloud-month-n">&middot; 3 jobs', 'the unlocked ones'); t.includes(h, 'December 2026 <span class="cloud-month-n">&middot; finished &middot; 21 jobs', 'a month counts every job in it');
     const got = ids(h); let [out, seen] = JSON.parse(grow(app, 'phone')); got.push(...ids(out[1]));
-    t.eq(out[0], 'beforebegin', 'put before the marker'); t.eq(ids(out[1]).length, 30, 'thirty at a time'); t.includes(out[1], 'November 2026 <span class="cloud-month-n">&middot; locked &middot; 30 jobs', 'its month’s heading comes with it, counting the ones not drawn yet');
+    t.eq(out[0], 'beforebegin', 'put before the marker'); t.eq(ids(out[1]).length, 30, 'thirty at a time'); t.includes(out[1], 'November 2026 <span class="cloud-month-n">&middot; finished &middot; 30 jobs', 'its month’s heading comes with it, counting the ones not drawn yet');
     t.eq(J(seen), J(['off', 'on']), 'then it is looked at afresh, so a tall screen goes on filling'); t.eq(out.length, 2, '…the marker still there');
     t.eq(J(ids(area(app))), J(all(54)), 'a redraw keeps what was drawn, so the page doesn’t jump');
     [out] = JSON.parse(grow(app, 'phone')); got.push(...ids(out[1])); [out, seen] = JSON.parse(grow(app, 'phone')); got.push(...ids(out[1])); t.eq(J(got), J(all(100)), 'all of them, in order, once each');

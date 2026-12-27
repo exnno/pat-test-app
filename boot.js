@@ -364,6 +364,7 @@ function bootIntegrityOK() {
     'load', 'save', 'render', 'applyTheme', 'applyTextSize', 'initDelegation', 'loadFormForCursor',
     'loadMultiPickConfig', 'loadClients', 'loadSites', 'composeSiteSnapshot',
     'saveReportSettingsForm', 'wizardNextStep',
+    'jobCardHTML', 'finishOpen',   // V222: finish.js
     // v72: sole probe for render-review.js (Overview / Edit Session / Retest
     // Reminders / Reports / photo markup, split out of render-core.js). Unlike
     // data.js this file DOES declare functions, so an ordinary requiredFns entry
@@ -668,7 +669,7 @@ try {
 try {
   if (typeof testerFreezeLocked === 'function' && testerFreezeLocked() > 0) save();
 } catch (e) {
-  console.error('Tester copy on locked jobs failed (non-fatal).', e);
+  console.error('Tester copy on finished jobs failed (non-fatal).', e);
 }
 
 // v79: cloud sign-in state. AFTER load() and BEFORE the first render(), so the
@@ -722,6 +723,7 @@ try {
   try { if (typeof moOpening === 'function') moOpening(); } catch (e) { console.error('The opening failed (non-fatal).', e); }   // V220: over a page already drawn
 } catch (e) {
   console.error('Initial render failed; falling back to Sessions list.', e);
+  if (typeof recordBugError === 'function') recordBugError('start', (e && e.message) || e, typeof bugErrorWhere === 'function' ? bugErrorWhere(e) : '', 0);   // V222
   try {
     state.activeId = null;
     state.view = 'sessions';

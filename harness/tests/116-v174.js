@@ -125,7 +125,7 @@ module.exports = async function () {
     await run(app);
     await until(() => !onPhone(app, old));
     await until(() => !app.run('_driftBusy'));
-    t.notOk(onPhone(app, old), 'old, locked, safe → drifted off this device');
+    t.notOk(onPhone(app, old), 'old, finished, safe → drifted off this device');
     t.notOk(onPhone(app, ancient), 'a year old → drifted too');
     t.ok(verifyGets(app).length > before, 'rule 27: the cloud copies were read back first');
     t.ok(onPhone(app, fresh), 'two days old stays (9A)');
@@ -205,7 +205,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 116e */
-  await t.group('116e — nothing drifts switched off, signed out, offline or while locked', async () => {
+  await t.group('116e — nothing drifts switched off, signed out, offline or while finished', async () => {
     const app = await drifting();
     app.storage.setItem('pat:driftOn', '0');
     const id = job(app, 'ZZDRIFTGUARD', 30);
@@ -239,10 +239,11 @@ module.exports = async function () {
     const keep = job(app, 'ZZGROUPKEEP', 1);
     await settle(app);
     t.notOk(onPhone(app, a) || onPhone(app, b), 'both drifted');
+    app.state().noticesOpen = true;   // V222
     app.fn('setView')('sessions');
     let html = app.html();
     t.includes(html, 'id="drift-note"', 'the line shows');
-    t.includes(html, '2 older jobs moved to the cloud to keep this device light', 'how many');
+    t.includes(html, '2 older jobs moved to the cloud', 'how many');
     t.includes(html, 'id="drift-note-cloud" data-action="jm-cloud-link">See them', 'to your own jobs there (V199)');
     t.includes(html, 'id="drift-group"', 'the group shows');
     t.includes(html, 'Last 30 days &mdash; in the cloud', 'its heading');

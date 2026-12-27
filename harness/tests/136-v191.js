@@ -263,7 +263,7 @@ module.exports = async function () {
     tap(app, 'open-retest-reminders'); await tick(1);
     t.eq(app.state().view, 'retests', 'the old Retest reminders screen: the Retests page now (2A of the draft)');
     const a = area(app);
-    t.ok(a.includes('Not on the list yet') && a.includes('Lock the job and its site joins the list.') && a.includes('Unlock it, add one in Job settings, then lock it again.') && a.includes('Its site isn’t on the Clients list.'), 'each one, and what it needs');
+    t.ok(a.includes('Not on the list yet') && a.includes('Finish the job and its site joins the list.') && a.includes('Reopen it, add one in Job settings, then finish it again.') && a.includes('Its site isn’t on the Clients list.'), 'each one, and what it needs');
     t.includes(a, 'Beta &lt;b&gt;', 'as text');
     app.run("retestsFilter('overdue')");
     t.excludes(area(app), 'Not on the list yet', 'filtered: only what matches');
@@ -324,7 +324,7 @@ module.exports = async function () {
     t.ok(block.length > 8000 && read('supabase/schema.sql').includes(block.trimEnd()), 'a new project gets the SQL byte for byte, in schema.sql (V193: no longer the last section)');
     for (let k = 1; k <= 6; k++) t.ok(new RegExp('^select ' + k + ", '", 'm').test(mig), `self-check G${k}`);
     t.includes(mig, "to_regprocedure('public.retest_page(uuid)') is null", 'needs V190 first');
-    t.includes(block, "from public._retest_ticked(o) t where t.locked and t.site is not null", '1A: a locked job at a site on the list');
+    t.includes(block, "from public._retest_ticked(o) t where t.locked and t.site is not null", '1A: a finished job at a site on the list');
     t.includes(block, "values (o, j.holder, j.job, 'carried') on conflict do nothing;", '…once: a site unticked later stays so');
     t.includes(block, "is distinct from seen then\n    return jsonb_strip_nulls(jsonb_build_object('changed', true", '6A: never over a mark that wasn’t seen');
     t.includes(block, "if found then return jsonb_build_object('mark', public._retest_mark_json(r)); end if;", '…and sent twice is one');

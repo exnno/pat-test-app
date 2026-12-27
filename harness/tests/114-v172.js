@@ -91,7 +91,7 @@ const pushedFor = (app, id) => app.srv.calls.filter(c => c.method === 'POST' && 
 function cloud() {
   const srv = K.cloud();
   K.seedBig(srv);
-  srv.add(ED, BIG, 'ZZBL', { site: 'ZZ Locked Site', date: '2026-11-15', engineer: 'Ed W', locked: true, certNo: 'BC-2026-009',
+  srv.add(ED, BIG, 'ZZBL', { site: 'ZZ Finished Site', date: '2026-11-15', engineer: 'Ed W', locked: true, certNo: 'BC-2026-009',
     items: [{ id: 'l1', result: 'pass' }, { id: 'l2', result: 'fail' }] });
   srv.photos.push({ user_id: ED, session_id: 'ZZBL' }, { user_id: ED, session_id: 'ZZBL' });
   srv.binCalls = [];
@@ -245,7 +245,7 @@ module.exports = async function () {
     t.includes(lookBody(app), 'Recently Deleted for 30 days', '…saying where it goes');
     clickLook(app, 'bin');
     let sh = sheetHTML(app);
-    t.includes(sh, 'ZZ Locked Site', 'the sheet names the job');
+    t.includes(sh, 'ZZ Finished Site', 'the sheet names the job');
     t.includes(sh, 'Engineer: Eddie', '…the engineer');
     t.includes(sh, '2 items', '…its items');
     t.includes(sh, '2 photos', '…its photos');
@@ -271,7 +271,7 @@ module.exports = async function () {
     t.includes(sh, 'id="cloud-del-open"', 'unlocked: the warning');
     t.includes(sh, 'Eddie may still be working on it', '…naming who');
     t.includes(sh, 'kept with the deleted job', '…and that unsent work is kept');
-    t.excludes(sh, 'cloud-del-input', 'no word for an unlocked job with no certificate');
+    t.excludes(sh, 'cloud-del-input', 'no word for an unfinished job with no certificate');
     srv.refuse = 'not_allowed';
     app.doc.getElementById('cloud-del-yes').click();
     await until(() => app.toasts.some(x => /Only the business owner/.test(x)));

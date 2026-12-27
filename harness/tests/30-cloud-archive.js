@@ -498,8 +498,8 @@ module.exports = async function () {
     const hereAt = html.indexOf('data-arg="' + here + '"');
     t.ok(hereAt > -1 && html.indexOf('ZZHEREJOB', hereAt) > -1, 'a job on this device is listed too (V164 2A)');
     const nextCard = html.indexOf('session-card', hereAt);
-    const hereCard = html.slice(hereAt, nextCard > -1 ? nextCard : html.length);
-    t.includes(hereCard, 'On this device', '…marked On this device');
+    const hereCard = html.slice(html.lastIndexOf('session-card', hereAt), nextCard > -1 ? nextCard : html.length);
+    t.includes(hereCard, 'is-on-phone', '…marked as on this device');
     t.ok(html.indexOf('ZZ Acme Works') < html.indexOf('ZZ Beta Hall'), 'newest first');
     // Search: the input stays, the list area refreshes.
     const input = app.doc.getElementById('cloud-search');

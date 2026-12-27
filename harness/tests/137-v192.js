@@ -115,7 +115,7 @@ module.exports = async function () {
     const day = d.fn('reminderLocalDay')();
     d.run(`state.sessions.find(s => s.id === 'ZZTODAY').date = '${day}'; state.view = 'today'; render();`);   // V193: the line is Today's
     t.includes(html(d), 'Today Site &lt;b&gt;</b><br>', 'today’s unfinished job: one tap back');
-    d.run("state.sessions.find(s => s.id === 'ZZTODAY').locked = true; render();"); t.excludes(html(d), 'office-carry', '…not once locked');
+    d.run("state.sessions.find(s => s.id === 'ZZTODAY').locked = true; render();"); t.excludes(html(d), 'office-carry', '…not once finished');
     d.run("Object.assign(state.sessions.find(s => s.id === 'ZZTODAY'), { locked: false, date: '2026-01-02' }); render();"); t.excludes(html(d), 'office-carry', '…nor an old one');
   });
 
@@ -197,10 +197,10 @@ module.exports = async function () {
 
     const st = (o) => app.fn('officeStatus')({ locked: true, ...o }).words;
     t.deepEq([st({ locked: false, certNo: '5' }), st({ certNo: '5', redo: true }), st({ certNo: '5' }), st({ combDone: true, comb: 'C7' }), st({})],
-      ['Not locked', 'Certificate to make again', 'Certificate 5', 'Combined C7', 'Needs certificate'], 'one thing said, what it needs first');
+      ['Not finished', 'Certificate to make again', 'Certificate 5', 'Combined C7', 'Needs certificate'], 'one thing said, what it needs first');
 
     const f = (k) => { tap(app, 'office-filter', k); return keys(app).sort().join(''); };
-    t.eq(f('open'), 'c', 'Not locked'); t.eq(f('cert'), 'ad', 'Needs certificate'); t.eq(f('cert'), 'abcd', '…again: off'); t.eq(f('fails'), 'bc', 'With fails'); t.eq(f('open'), 'c', '…with another'); t.eq(f('all'), 'abcd', 'All');
+    t.eq(f('open'), 'c', 'Not finished'); t.eq(f('cert'), 'ad', 'Needs certificate'); t.eq(f('cert'), 'abcd', '…again: off'); t.eq(f('fails'), 'bc', 'With fails'); t.eq(f('open'), 'c', '…with another'); t.eq(f('all'), 'abcd', 'All');
     app.run("(() => { const el = document.createElement('input'); state.cloudJobs.q = 'attic'; render(); })()"); t.eq(keys(app).join(''), 'c', 'search'); app.run("state.cloudJobs.q = ''; render()");
 
     const many = Array.from({ length: 450 }, (_, i) => row({ id: 'm' + i, site: 'Site ' + i }));

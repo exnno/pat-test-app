@@ -1,4 +1,4 @@
-# PATGo — Code Map (V221)
+# PATGo — Code Map (V222)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2934,6 +2934,19 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V222 — finishing a job, the one job card, the simpler Overview (R125). One script (finish.js); no SQL, no storage key
+finish.js (NOT optional: boot.js asks for it) — the card, the certificate question, Finish job, the finished box, the notices, the icons on somebody else's job.
+- ⚠ People read "finished"; what is stored is still `locked` / `lockedAt`. Finishing stops NEW items only (items can still be corrected on the Overview), so no words may say a finished job can't change.
+- `jobCardHTML({open, title, client, biz, date, counts, who, state, btns…})` is the ONLY job card: Jobs, Business, drift.js. The date and business have a column of their own on the right, however long the site. A new list of jobs uses it.
+- `finishOpen` → the sheet (`finishChecks`: numbers repeated, fails with no reason, the tester, the business's rules) → `finishGo` → session.js `_lockJob`. The lock switch and lockJobFinish(Ask) are gone. The sheet has inputs: it never calls render().
+- `jobNeedSet` / `siteCertOff`: "needs certificate" tapped on a card: this job, or the site for good (certNeed, V200).
+- The Overview shows ONLY what the job has: name, counts, Finish or the finished box, buttons, search, items; one blue box (given-to-you note, then site notes) when there is one; a teammate's line; the business if there are two or more. Job notes, certificate number, site notes live in Job settings (`renderJobNotesCardHTML`).
+- `noticesHTML([…])` shows the first and "N more notices". `state.noticesOpen`, `state.jobsFilterOpen`: this visit only.
+- The cloud job (`renderCloudLookBody`) is drawn like the Overview. `cloudCardGo` / `cloudCardAsk` / `cloudLookThen`: an icon on somebody else's card reads the job first, then does it. Certificate only once finished; the bin follows cloudLookBinState.
+- `.why-fail` = why an item failed, in --fail-word. Never on a pass's note.
+- `ov-bar` is sticky and `.overview-filters` sticks under it: change one's height and look at the other (`ovBarWatch`).
+- bugreport.js `recordBugError(kind, …)`: dispatch.js's caught taps and boot.js's failed start are kept too, for Report a problem only. Nothing sends itself.
 
 ## V221 — the testing screen's place; a menu down the side for everybody (R124). No SQL, no storage key, no new script
 - events.js `entryPlace…`: touch only. The first box tapped notes where the page is; `entryPlaceSettle` goes back, in one step, once nobody is in a box, the keyboard is down, no finger is down (or lifted in the last 350 ms) and no pop-up is open, and folds the note box in the same draw. ⚠ Never on the box being left: PASS would move under the finger. render() calls `entryPlaceAfterRender` (a box drawn away never says it was left).

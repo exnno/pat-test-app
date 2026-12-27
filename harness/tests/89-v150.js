@@ -339,7 +339,7 @@ module.exports = async function () {
       tap(app, 'biz-move-close');
       return m;
     };
-    t.eq(why({ job: { locked: true } }), 'This job is locked. Unlock it in Job settings first, then change its business.', 'locked: unlock first');
+    t.eq(why({ job: { locked: true } }), 'This job is finished. Reopen it in Job settings first, then change its business.', 'locked: reopen first');
     t.eq(why({ job: { certNo: 'PAT-0007' } }), 'This job has a certificate number, so it stays with the business it was certified for.', 'certified: it stays');
     t.eq(why({ offline: true }), 'You need a signal to move a job to another business.', 'no signal: says so');
     t.eq(why({ signedOut: true }), 'Sign in to move a job to another business.', 'signed out: sign in');
@@ -413,7 +413,7 @@ module.exports = async function () {
       tap(app, 'biz-move-close');
       return m;
     };
-    t.eq(await err('patgo_move_locked: a locked or certified job stays where it is'), 'A locked or certified job stays with its business.', 'locked in the cloud');
+    t.eq(await err('patgo_move_locked: a finished or certified job stays where it is'), 'A finished or certified job stays with its business.', 'finished in the cloud');
     t.eq(await err('patgo_move_waiting: this job already has a move waiting'), 'This job already has a move waiting for approval.', 'already waiting');
     t.eq(await err('patgo_move_both: you need to belong to both businesses'), 'You need to belong to both businesses — check Settings → Account & Sync → Business.', 'not in both');
     t.eq(await err("patgo_plan_locked: this business's PATGo plan has ended"), 'That business’s PATGo plan has ended, so it can’t take jobs just now.', 'a lapsed business');
@@ -426,7 +426,7 @@ module.exports = async function () {
     const nd = app.srv.rpcs('cancel_job_move').length;
     await app.run(`cloudClient().then(cl => businessMovesRead(cl, '${UID}'))`);
     const dc = app.srv.rpcs('cancel_job_move').slice(nd);
-    t.ok(dc.length === 1 && dc[0].body.move === MV1 && dc[0].body.dropped === true, 'locked while waiting: the request is dropped (cancel_job_move, dropped)');
+    t.ok(dc.length === 1 && dc[0].body.move === MV1 && dc[0].body.dropped === true, 'finished while waiting: the request is dropped (cancel_job_move, dropped)');
     t.eq(app.run(`businessMoveFor('${f.id}').st`), 'dropped', '…and recorded so');
     f.locked = false; app.fn('saveSessions')();
 

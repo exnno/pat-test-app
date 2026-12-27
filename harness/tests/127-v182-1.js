@@ -175,7 +175,7 @@ module.exports = async function () {
     t.ok(srv.tables.photos.some(r => r.id === c), 'the new photo went up');
     const files = srv.calls.filter(x => x.method === 'DELETE' && x.url.includes('/storage/')).map(x => J(x.body)).join();
     t.ok(files.includes(a) && !files.includes(b), 'only the file of the one that went is removed');
-    t.eq(app.toasts.filter(x => x === 'A photo you took off stays in the cloud — its job is locked').length, 1, 'the other: said once');
+    t.eq(app.toasts.filter(x => x === 'A photo you took off stays in the cloud — its job is finished').length, 1, 'the other: said once');
     const ph = app.run('_syncLoad()').ph.sent;
     t.ok(!ph[a] && !!ph[b], 'this device knows which is still there');
     await sync(app);
@@ -207,7 +207,7 @@ module.exports = async function () {
     const empty = await sent(app, 'ZZEMPTY', '');
     t.includes(open(empty.id), 'Delete everywhere', 'an empty job: deleted as before');
     empty.locked = true;
-    t.includes(open(empty.id), 'Ask to delete…', '…not once it’s locked');
+    t.includes(open(empty.id), 'Ask to delete…', '…not once it’s finished');
     for (const [role, n] of [['team_leader', 3], ['owner', 3], ['engineer', 1]]) {
       K.setPlans(app, {}, { list: [{ id: TEAM, role, def: true, n }] });
       t.includes(open(s.id), 'Delete everywhere', `${role}, ${n}: as before`);
@@ -256,7 +256,7 @@ module.exports = async function () {
     t.ok(read('supabase/schema.sql').includes(block.trimEnd()), 'a new project gets them byte for byte, in schema.sql (V183: no longer its last section — 128g)');
     t.includes(block, "if not (mine in ('team_leader','office') or (mine = 'engineer' and holder = me)) then", 'an Engineer asks about their own only');
     t.includes(block, 'if holder = me and public.can_wipe(org) then raise', 'someone who can delete their own isn’t asked to ask');
-    t.includes(block, 'return t is not null and at < t;', 'a locked job: only what went before the lock');
+    t.includes(block, 'return t is not null and at < t;', 'a finished job: only what went before the finish');
     t.includes(block, 'and public.job_item_count(to_jsonb(old) -> \'doc\') = 0', 'an old phone’s delete: only an empty job');
     t.includes(block, "perform set_config('patgo.photo_drop', '', true);", 'the mark is taken off again');
     t.includes(block, '(p.deleted and public.my_role(p.org_id) is not null)', 'a file goes only after its row');

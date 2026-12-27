@@ -126,10 +126,10 @@ function signLockAsk(sess, go) {
   const name = _signName(sess);
   openChoiceSheet({
     title: 'Add your signature?',
-    message: `${name} has the engineer who tested sign its certificates. Draw yours once and it goes on every job you lock. Without it, ${name}’s own signature is used. The job isn’t locked yet.`,
+    message: `${name} has the engineer who tested sign its certificates. Draw yours once and it goes on every job you finish. Without it, ${name}’s own signature is used. The job isn’t finished yet.`,
     choices: [
       { label: 'Add my signature', style: 'primary', onPick: () => signPadOpen(go) },
-      { label: 'Lock without it', style: 'secondary', onPick: go },
+      { label: 'Finish without it', style: 'secondary', onPick: go },
     ],
     cancelLabel: 'Cancel',
   });
@@ -150,7 +150,7 @@ function _signRender() {
 }
 function signPadOpen(go, cancelled) {
   _signGo = typeof go === 'function' ? go : null;
-  _signNo = cancelled || 'The job isn’t locked yet';
+  _signNo = cancelled || 'The job isn’t finished yet';
   state.signatureError = '';
   state.signaturePadFor = 'mine';
   state.signaturePadOpen = true;
@@ -180,7 +180,7 @@ function signPadSave(canvas) {
 function signRemove() {
   openConfirmSheet({
     title: 'Remove your signature?',
-    message: 'Jobs you lock from now on won’t carry it. Jobs already locked keep the one they have.',
+    message: 'Jobs you finish from now on won’t carry it. Jobs already finished keep the one they have.',
     confirmLabel: 'Remove', danger: true,
     onConfirm: () => { _signKeep(''); _signRender(); },
   });
@@ -284,7 +284,7 @@ function signSettingsHTML() {
   return `
       <div class="settings-section" id="my-signature">
         <h2 class="h2">Your signature</h2>
-        <p class="muted">${escapeHTML(who)}Yours is copied into each job when you lock it. Only you can add or change it, and a change never alters jobs already locked.</p>
+        <p class="muted">${escapeHTML(who)}Yours is copied into each job when you finish it. Only you can add or change it, and a change never alters jobs already finished.</p>
         ${img ? `<div class="report-sig-preview"><img src="${escapeHTML(img)}" alt="Your signature" style="max-width:200px;max-height:70px;display:block;margin:8px 0;border-radius:6px;background:#fff;padding:4px"></div>` : ''}
         <div class="btn-row">
           <button class="preset-action-btn" id="my-sign-draw" data-action="sign-draw">${icon('signature')} ${img ? 'Draw again' : 'Draw signature'}</button>
@@ -312,9 +312,4 @@ function signSetBy(on) {
 function signLineText(doc, org) {
   if (!doc || !doc.locked || !signOn(org)) return '';
   return signatureOfJob(doc) ? 'Signed by the engineer' : 'Not signed by the engineer. The business’s signature is used.';
-}
-function signOverviewHTML(sess) {
-  if (!sess || state.selectionMode || !signOnJob(sess)) return '';
-  const w = signLineText(sess, businessOfJob(sess));
-  return w ? `<p class="muted cert-made-line" id="sign-line">${icon('signature')} ${escapeHTML(w)}</p>` : '';
 }

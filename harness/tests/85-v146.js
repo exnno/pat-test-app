@@ -8,7 +8,7 @@
      1A  the photo manager named cloud photos' jobs only after "Look in the
          cloud" — now it reads their names (five fields, never a photo) as it
          opens; with no signal the heading says its name comes when connected.
-     2A  "Lock job" on the "Already exported" popup — locks without opening.
+     2A  "Finish job" on the "Already exported" popup — locks without opening.
      3A  Job settings showed the job's "Client — Site" text in one Site box —
          now two boxes, joined on Save; the client link follows the client.
      4A  iPhone predictive text adds a space after a picked word ("printer "),
@@ -273,7 +273,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 85b */
-  await t.group('85b — 2A: Lock job on the "Already exported" popup', () => {
+  await t.group('85b — 2A: Finish job on the "Already exported" popup', () => {
     const app = boot({});
     const sess = withSession(app, { site: 'ZZLOCKME' });
     withItem(app, { assetNo: 'ZZL-1' });
@@ -286,28 +286,28 @@ module.exports = async function () {
     app.fn('requestOpenSession')(sess.id);
     let html = app.html();
     t.includes(html, 'Already exported', 'the popup is up');
-    t.includes(html, 'Lock job', 'it offers Lock job');
+    t.includes(html, 'Mark as finished', 'it offers Mark as finished');
     const act = actionOf(html, 'reopen-warn-lock');
     t.eq(act, 'reopen-lock', 'the button is wired to its action');
     tap(app, act || 'reopen-lock');
     const s = app.state().sessions.find(x => x.id === sess.id);
-    t.ok(s.locked, 'the job is locked');
-    t.ok(typeof s.lockedAt === 'string' && !isNaN(Date.parse(s.lockedAt)), '…with its lock time (V100)');
+    t.ok(s.locked, 'the job is finished');
+    t.ok(typeof s.lockedAt === 'string' && !isNaN(Date.parse(s.lockedAt)), '…with its finish time (V100)');
     t.eq(app.state().exportWarnSessionId, null, 'the popup closes');
     html = app.html();
     t.excludes(html, 'id="reopen-warn-lock"', '…and is gone from the screen');
     t.eq(app.state().view, 'sessions', 'still on the Jobs list — not opened');
     t.eq(app.state().activeId, before, '…the job wasn’t opened');
-    t.ok(app.toasts.includes('Job locked'), 'it says so');
+    t.ok(app.toasts.includes('Job finished'), 'it says so');
     t.eq(statusBefore, 'exported', '(it was exported)');
     t.eq(app.fn('exportStatus')(s), statusBefore, 'the export mark is untouched');
     // Saved: a fresh load still has it locked.
     app.fn('load')();   // read back from storage, as a restart does
     const s2 = (app.state().sessions || []).find(x => x.id === sess.id);
-    t.ok(s2 && s2.locked, 'saved: the lock survives a restart');
+    t.ok(s2 && s2.locked, 'saved: the finish survives a restart');
     // Locked now, the job opens without the popup.
     app.fn('requestOpenSession')(sess.id);
-    t.eq(app.state().exportWarnSessionId, null, 'a locked job opens without the popup');
+    t.eq(app.state().exportWarnSessionId, null, 'a finished job opens without the popup');
   });
 
   /* ------------------------------------------------------------------ 85c */

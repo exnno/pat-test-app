@@ -98,13 +98,11 @@ module.exports = async function () {
     await landed(app);
     t.eq(J(srv.said('site_also')), J([{ o: BIG, mine: app.job }]), 'one read, for this job in its business');
     const h = line(app);
-    t.includes(h, 'Also here', 'filled in where it was'); t.includes(h, '>Eddie</button>', 'a teammate, by name, to tap');
-    t.includes(h, ', 4 items · <span class="fail-text">1 fail</span>', '…with their items and fails');
+    t.includes(h, '>Eddie is here too, 4 items', 'a teammate, by name, to tap, with their items');
     t.includes(h, 'BT-0200 to BT-0202, BT-0650', '5A: their runs of asset numbers, as the combined certificate writes them');
-    t.includes(h, '>Lou</button>', 'a leaver’s job too (the cloud names them)'); t.includes(h, '1 item · locked · ' + app.run("formatDate('2026-12-10')"), '…locked, and its day when not today');
+    t.includes(h, '>Lou is here too', 'a leaver’s job too (the cloud names them)'); t.includes(h, ', finished, ' + app.run("formatDate('2026-12-10')"), '…finished, and its day when not today');
     t.excludes(h.slice(h.indexOf('Eddie'), h.indexOf('Lou')), app.run(`formatDate(${J(today())})`), '…today’s says no day');
-    t.includes(h, 'Tom: planned, not started · ' + app.run("formatDate('2026-12-22')"), '6A: a job planned there, not started');
-    t.includes(h, 'Nothing is kept on this device', 'says it’s a look');
+    t.includes(h, 'Tom is planned here, not started, ' + app.run("formatDate('2026-12-22')"), '6A: a job planned there, not started');
     app.run("render(); state.view = 'sessions'; render(); state.view = 'overview'; render()"); await tick(3);
     t.eq(srv.said('site_also').length, 1, 'shown again within ten minutes: not read again'); t.includes(line(app), 'Eddie', '…drawn from what was read');
     app.run('_also.at -= 11 * 60 * 1000; render()'); await landed(app);
@@ -143,7 +141,7 @@ module.exports = async function () {
     const bad = phone(srv); await landed(bad);
     t.eq(bad.run('JSON.stringify(_also.data)'), J({ rows: [{ u: ED, id: 'ok', who: '<b>Ed</b>', date: '', items: 0, fails: 0, locked: false, assets: ['A1', '5'] }], plans: [{ who: 'Someone', on: '' }, { who: 'Tom', on: '' }] }),
       'anything PATGo didn’t make is dropped or put in its own shape');
-    t.includes(line(bad), '>&lt;b&gt;Ed&lt;/b&gt;</button>', 'a name reaches the screen only as text');
+    t.includes(line(bad), '>&lt;b&gt;Ed&lt;/b&gt; is here too', 'a name reaches the screen only as text');
     // refused or unanswered: no line, no toast, no sheet
     for (const f of ['patgo_also_off', 'patgo_also_nojob', 'dead', 'nosql']) {
       const s = cloud(); s.fail.site_also = f;
@@ -176,8 +174,8 @@ module.exports = async function () {
     t.eq(J(srv.said('site_also_job')), J([{ o: BIG, mine: app.job, holder: ED, job: 'job-e' }]), 'read by the place of MY job: the cloud checks it again');
     t.eq(srv.calls.filter(c => c.path === '/rest/v1/sessions').length, 0, '…never the job table');
     const sh = sheet(app);
-    t.includes(sh, 'Look only', 'the office’s look-only sheet'); t.includes(sh, 'By <strong>Eddie</strong>', 'whose it is');
-    t.includes(sh, 'Cracked', 'items and results'); t.includes(sh, '2 items · <span class="fail-text">1 fail</span>', '…counted');
+    t.includes(sh, 'Look only', 'the office’s look-only sheet'); t.includes(sh, '<span>Eddie</span></div>', 'whose it is');
+    t.includes(sh, 'Cracked', 'items and results'); t.includes(sh, '<span>2 items</span> <span class="pass-text">1 pass</span> <span class="fail-text">1 fail</span>', '…counted');
     t.excludes(sh, 'cloud-fix-btn', 'nothing to correct — even for the Owner'); t.excludes(sh, 'cloud-cert-btn', '…no certificate');
     t.excludes(sh, 'cloud-bin-btn', '…no delete'); t.excludes(sh, 'cloud-look-bring', '…nothing to bring onto this device');
     t.excludes(sh, 'Show photos', '3A: no photos');

@@ -83,10 +83,10 @@ module.exports = async function run() {
     app.state().activeId = 'b'; app.state().view = 'overview'; app.fn('render')(); t.includes(html(app), '<p class="biz-for" id="job-biz">For <span class="biz-tag biz-c-purple">Big &amp; Co</span></p>', 'the job’s Overview');
     app.state().view = 'reports'; app.fn('render')(); t.eq((html(app).match(/biz-tag/g) || []).length, 2, 'Reports');
     const row = { key: 'z', id: 'z', title: 'Unit 3', client: '', date: '2026-12-01', items: 2, fails: 0 };
-    t.includes(app.fn('renderCloudRowHTML')(Object.assign({ org: BIG }, row), {}), 'Big &amp; Co', 'the cloud list, your own jobs'); t.excludes(app.fn('renderCloudRowHTML')(row, {}), 'biz-tag', '…a business’s own list names it above');
+    t.includes(app.fn('renderCloudRowHTML')(Object.assign({ org: BIG }, row), {}), 'Big &amp; Co', 'the cloud list, your own jobs'); app.run('_cs = cloudScope; cloudScope = () => ' + JSON.stringify(BIG)); t.includes(app.fn('renderCloudRowHTML')(row, {}), 'Big &amp; Co', '…and on a business’s own list too (V222)'); app.run('cloudScope = _cs');
     app.doc.register('cloud-look-body', 'div');
     const look = (o) => { app.run(`state.cloudLook = ${J(Object.assign({ row, scope: 'mine', org: '', loading: true }, o))}; renderCloudLookBody(state.cloudLook)`); return app.doc.getElementById('cloud-look-body').innerHTML; };
-    t.includes(look({ row: Object.assign({ org: BIG }, row) }), '<li>For <span class="biz-tag biz-c-purple">', 'a look at one of yours'); t.includes(look({ org: ONE }), 'One Ltd', '…at the business’s'); t.excludes(look({}), 'biz-tag', '…not known: nothing');
+    t.includes(look({ row: Object.assign({ org: BIG }, row) }), '<span class="biz-tag biz-c-purple">', 'a look at one of yours'); t.includes(look({ org: ONE }), 'One Ltd', '…at the business’s'); t.excludes(look({}), 'biz-tag', '…not known: nothing');
     // Jobs for you
     app.run(`assignMine = () => [{ id: 'p1', o: ${J(BIG)}, j: 'j1', u: '', c: 'Acme', s: 'Unit 9', d: '', p: '', f: '', n: '', b: 'Olive', v: 1, st: '' }]`);
     t.includes(app.fn('assignGroupHTML')(), 'Big &amp; Co', 'Jobs for you'); act(app, 'assign-look', 'p1'); t.includes(sheet(app), '<dt>For</dt><dd><span class="biz-tag', '…and the job when it’s opened'); t.excludes(sheet(app), 'Olive (', '…once');
@@ -148,7 +148,7 @@ module.exports = async function run() {
     put(q, [biz(ONE, 'One Ltd', 'owner', { n: 1, p: 'lapsed' }), biz(BIG, 'Big & Co', 'engineer', { def: true })]); q.state().sessions = [job('a', 'Acme — Unit 1', ONE)]; t.eq(hit('Acme — Unit 1', BIG), '', 'purely the firm’s engineer: New job gave no choice, so nothing is asked');
   });
   await t.group('143f — V197: the Jobs list by business', async () => {
-    const app = phone(), pick = (v) => app.run(`CHANGE_ACTIONS['biz-filter'](${J(v)})`), list = () => app.fn('renderSessionsListAreaHTML')();
+    const app = phone(), pick = (v) => app.run(`CHANGE_ACTIONS['biz-filter'](${J(v)})`), list = () => app.fn('renderSessionsListAreaHTML')(); app.state().jobsFilterOpen = true;   // V222: in the Filter sheet
     t.includes(list(), 'id="biz-filter"', 'offered'); t.includes(list(), '<option value="all" selected>All businesses</option>', 'all to start');
     pick(BIG); t.ok(list().includes('Unit 2') && !list().includes('Unit 1'), 'one: its jobs only'); t.includes(list(), '1 of 2 jobs shown', '…saying how many'); t.includes(list(), `value="${BIG}" selected`, '…and which');
     app.state().sessionsSearchQuery = 'Unit'; t.ok(list().includes('Unit 1'), 'a search covers them all'); app.state().sessionsSearchQuery = '';

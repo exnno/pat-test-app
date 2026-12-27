@@ -7,7 +7,7 @@
      172e  never round the testing screen, Overview, Job settings, the practice or the sign-in page.
      172f  a turn of the tablet, and a tap on the menu.
      172g  jobs side by side: the lists carry the class, a phone's don't.
-     172h  release V221.
+     (its release checks went with V222: 173h)
    ⚠ CANNOT PROVE: how it looks, or a real keyboard. Chrome with touch did the first; the second needs an iPhone. */
 'use strict';
 const fs = require('fs');
@@ -127,10 +127,4 @@ async function run() {
     const css = read('styles.css'), i = css.indexOf('.jobs-room .sessions-list'); t.ok(i > 0, 'the rule'); t.ok(/^[^{]*\{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 296px\), 1fr\)\)/.test(css.slice(i, i + 300)), '…as many as fit, at least 296px each');
   });
 
-  await t.group('172h — release V221', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V221', 'V221']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v221';", 'cache key pat-v221');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>PATGo fills a tablet.</strong>', '…this one'); t.includes(w, 'your jobs side by side.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V221', 'V220', 'V219']), 'About: three versions'); t.includes(help, 'everybody now has the menu down the side', 'V221’s line'); t.includes(help, 'Animations made from the PATGo plug', 'V220’s'); t.includes(help, 'client list now starts with its first job, whoever does it', 'V219’s');
-  });
 }

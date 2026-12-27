@@ -133,7 +133,7 @@ module.exports = async function () {
     app.sandbox.syncCloudJobPhotos = (u, j) => { app.asked = [u, j]; return Promise.resolve({ ok: true, photos: [{ id: 'p1' }, { id: 'p2' }] }); };
     tap(app, 'assign-job', id(4)); await until(() => app.state().cloudLook && !app.state().cloudLook.loading); await tick(3);
     const lk = part(app, 'cloud-look-body'); t.includes(lk, 'ZZ9', 'a tap opens the job as it is so far'); t.includes(lk, 'Eddie', '…whose it is'); t.includes(lk, 'Test date 19/12/2026 (planned for 17/12/2026)', '…the test date, and the planned one named as that'); t.eq(app.run('state.cloudLook.row.date'), '', '⚠ never the planned date as if it were the test date'); t.includes(lk, 'Show photos (2)', '…and its photos'); t.eq(J(app.asked), J([ED, 'job-4']), '…the right job’s');
-    t.includes(lk, 'Eddie needs to lock it', '…and what can be done with it'); app.run('cloudLookClose()');
+    t.includes(lk, 'Eddie is still working on this job', '…and what can be done with it'); app.run('cloudLookClose()');
     tap(app, 'assign-job', id(1)); t.eq(app.run('state.cloudLook'), null, 'one not started has no job to open');
     tap(app, 'assign-refresh'); await until(() => srv.said('assigned_list').length === 2); await tick(3); t.eq(srv.said('assigned_list')[1].have, 's1', 'Refresh asks with the stamp');
     tap(app, 'assign-back'); t.eq(app.run('state.view + state.jobsTab'), 'sessionscloud', 'Back: the Cloud tab');
@@ -270,7 +270,7 @@ module.exports = async function () {
   await t.group('130e — until then it is the office’s to change (3B 8A)', async () => {
     const srv = cloud([], [given(1), given(2), given(3)]), app = await mine(srv), again = () => app.run(`_bizClient().then(c => assignRead(c, ${J(O.id)}))`);
     start(app, 1, '7'); const nag = (at) => app.run(`state.reminders = Object.assign({}, state.reminders, { unlockedAt: '0' }); unlockedReminderAt = () => ({ at: '0', own: '0' }); _reminderQuiet = () => ({}); unlockedReminderDue(${at}).length`);
-    t.eq(nag(Date.now()), 0, 'the “still unlocked” reminder leaves it alone'); t.eq(app.run('_syncSessions().length'), 0, 'opened, nothing logged: not sent'); app.run('setView("sessions")');
+    t.eq(nag(Date.now()), 0, 'the “not finished” reminder leaves it alone'); t.eq(app.run('_syncSessions().length'), 0, 'opened, nothing logged: not sent'); app.run('setView("sessions")');
     srv.mine = [given(1, { v: 2, s: 'Unit 9', n: 'New note', f: 'X-05' }), given(2), given(3)]; srv.stamp = 's2'; await again();
     let s = JSON.parse(job(app, 'job-1')); t.eq(J([s.site, s.given.n, s.prefix, s.startNumber, s.given.v]), J(['Acme Ltd — Unit 9', 'New note', 'X-', 5, 2]), 'the office’s change goes in');
     app.run("state.sessions[0].prefix = 'MINE'"); await again(); t.eq(JSON.parse(job(app, 'job-1')).prefix, 'MINE', '…once: what the engineer then sets stays');

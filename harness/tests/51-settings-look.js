@@ -83,7 +83,7 @@ module.exports = async function () {
   await t.group('51b — every screen Settings names still exists by that name', () => {
     const core = read('render-core.js'), review = read('render-review.js');
     t.includes(core, "(office && !cloudTab ? 'My Testing' : 'Jobs');", '"Jobs" is the main list’s title');
-    t.includes(review, 'data-action="edit-session">Job settings</button>', '"Job settings" is the button on a job');
+    t.includes(review, 'data-action="edit-session" aria-label="Job settings">', '"Job settings" is the button on a job');
     t.includes(core, '<h2 class="h2" id="nf-title" tabindex="-1">New job</h2>', '"New job" is the new-job screen’s title');
     t.includes(review, '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Job settings</div>', '"Job settings" is also that screen’s title (V122 3A)');
     // And Settings quotes them in exactly that spelling.
@@ -121,7 +121,7 @@ module.exports = async function () {
   await t.group('51d — the Glossary matches the screen', () => {
     const g = page(freshApp(), 'settingsGlossary');
     t.includes(g, 'Job One visit to one site.', 'Job is the term, not Session');
-    t.includes(g, 'Locked job A finished job.', 'Locked job');
+    t.includes(g, 'Finished job A job marked as done', 'Finished job');
     t.includes(g, 'Setup file A file containing only your configuration', 'Setup file');
     t.includes(g, 'Clearing old jobs Taking older jobs off this device to make room.', 'Clearing old jobs, the words Device Storage uses');
     t.includes(g, 'See Settings → Logging → Barcode Scanner.', 'the scanner lives under Logging');

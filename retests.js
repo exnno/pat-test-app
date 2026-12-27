@@ -558,7 +558,7 @@ function _retAreaHTML(org) {
 // V207 (c6): an empty page says why, what comes next, and how a site gets here.
 function _retEmptyHTML(x, ui, m) {
   const p = (t, id) => `<p class="muted pm-note"${id ? ` id="${id}"` : ''}>${t}</p>`;
-  if (!x.data.rows.length) return p('No retests yet. A site shows here once it has a locked job.', 'retests-empty');
+  if (!x.data.rows.length) return p('No retests yet. A site shows here once it has a finished job.', 'retests-empty');
   if (ui.q || ui.f || ui.reg || ui.eng) return p('Nothing matches.', 'retests-empty');
   const s = m.soonest;
   return p(`Nothing is due yet.${s ? ` Next: ${escapeHTML(s.n || 'a site')}, in ${escapeHTML(retestsMonthName(s.due))}.` : ''}`, 'retests-empty')
@@ -569,9 +569,9 @@ function _retTime(at) { const d = new Date(at); return String(d.getHours()).padS
 
 // V191 (2A): jobs ticked for a reminder before V191 that the list can't show, and why.
 function _retOffHTML(list) {
-  const why = (j) => j.why === 'lock' ? 'Lock the job and its site joins the list.'
+  const why = (j) => j.why === 'lock' ? 'Finish the job and its site joins the list.'
     : (j.why === 'list' ? `Its site isn’t on the Clients list. Add it in ${clientsPath()}.`
-      : (j.lk ? 'It has no site. Unlock it, add one in Job settings, then lock it again.' : 'It has no site. Add one in Job settings, then lock the job.'));
+      : (j.lk ? 'It has no site. Reopen it, add one in Job settings, then finish it again.' : 'It has no site. Add one in Job settings, then finish the job.'));
   return `<h2 class="ret-h" id="retests-off">Not on the list yet</h2>
     <p class="muted pm-note">Jobs you asked to be reminded about that need something first.</p>
     ${list.map((j, i) => `<div class="ret-off">
@@ -711,7 +711,7 @@ function _retSiteBodyHTML(org) {
   const edit = retestsMayEdit(org);
   const notes = _retNotes(org, x, r.id);
   const marks = RETEST_MARK_KINDS.map(k => `<button class="btn-secondary ret-mark-btn${act === k ? ' is-on' : ''}" data-action="retests-mark" data-arg="${k}">${k === 'notnow' ? 'Not now…' : (k === 'booked' ? 'Booked…' : (k === 'lost' ? 'Lost…' : 'Declined…'))}</button>`).join('');
-  const jobs = !info ? '' : (info.data ? (info.data.jobs.length ? info.data.jobs.map((j, i) => `<button class="ret-job" data-action="retests-job" data-arg="${i}"><span>${escapeHTML(formatDate(j.on))} · ${escapeHTML(j.who || 'Someone')}${j.lk ? '' : ' · not locked'}</span><span class="ret-sub">${j.items || 0} item${j.items === 1 ? '' : 's'} · ${j.fails || 0} fail${j.fails === 1 ? '' : 's'}</span></button>`).join('') : '<p class="muted pm-note">No jobs found here.</p>')
+  const jobs = !info ? '' : (info.data ? (info.data.jobs.length ? info.data.jobs.map((j, i) => `<button class="ret-job" data-action="retests-job" data-arg="${i}"><span>${escapeHTML(formatDate(j.on))} · ${escapeHTML(j.who || 'Someone')}${j.lk ? '' : ' · not finished'}</span><span class="ret-sub">${j.items || 0} item${j.items === 1 ? '' : 's'} · ${j.fails || 0} fail${j.fails === 1 ? '' : 's'}</span></button>`).join('') : '<p class="muted pm-note">No jobs found here.</p>')
     : (info.busy ? '<p class="muted pm-note" role="status">Reading the cloud…</p>' : `<p class="pm-note pm-error" role="status">${escapeHTML(info.error)}</p><button class="pm-look-link" data-action="retests-site-again">Try again</button>`));
   const history = info && info.data && info.data.marks.length ? info.data.marks.map(h => `<div class="ret-hist"><b>${escapeHTML(_RET_MARK_WORDS[h.k] || h.k)}</b>${h.on ? ` · ${h.k === 'notnow' ? 'remind ' : ''}${escapeHTML(formatDate(h.on))}` : ''} · ${escapeHTML(h.by || 'Someone')}${h.at ? ', ' + escapeHTML(formatDate(String(h.at).slice(0, 10))) : ''}${h.n ? ` — “${escapeHTML(h.n)}”` : ''}</div>`).join('') : '';
   return `

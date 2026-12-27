@@ -167,14 +167,14 @@ module.exports = async function () {
 
     sess.locked = true;
     app.fn('render')();
-    t.includes(app.html(), 'id="site-notes-card"', 'a locked job still shows them (they are the site\u2019s)');
+    t.includes(app.html(), 'id="site-notes-card"', 'a finished job still shows them (they are the site\u2019s)');
     sess.locked = false;
 
     app.fn('setSiteNotes')(site.id, '');
     app.fn('render')();
     html = app.html();
     t.excludes(html, 'id="site-notes-card"', 'no notes → no card');
-    t.includes(html, 'id="site-notes-add"', '… but an Add link');
+    t.includes(app.fn('renderJobNotesCardHTML')(sess), 'id="site-notes-add"', '… but an Add button in Job settings (V222)');
 
     tap(app, 'site-notes-open');
     app.state().sites = [];   // a pull removed the site while the sheet was open
@@ -299,7 +299,7 @@ module.exports = async function () {
     const app = boot();
     withSession(app);
     app.fn('setView')('overview');
-    t.includes(app.html(), 'class="header-row header-sticky"', 'the title bar is sticky');
+    t.includes(app.html(), 'class="header-row header-sticky ov-bar"', 'the title bar is sticky');
     t.excludes(app.html(), 'overview-filters header-sticky', 'search is not');
     app.fn('enterSelectionMode') && app.fn('enterSelectionMode')();
     const css = src('styles.css');

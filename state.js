@@ -648,6 +648,10 @@ let state = {
   // view transition (setView) and in loadFormForCursor(), same as failModalOpen.
   multiPickSheetOpen: false,
 
+  // V222: the notices above the jobs opened out, and the Jobs list's Filter sheet. This visit only.
+  noticesOpen: false,
+  jobsFilterOpen: false,
+
   // v47: quick-pick preset-switcher bottom-sheet open flag on the entry screen.
   // Opened by a long-press on the quick-pick grid; lists all item-type presets so
   // the active one can be switched without going into Settings. Cleared on every

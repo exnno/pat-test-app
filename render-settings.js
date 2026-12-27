@@ -893,7 +893,7 @@ function renderSettingsDescriptions() {
       ${typeof typosHTML === 'function' ? typosHTML(state.descriptions, 'own') : ''}
       <div class="settings-section">
         <h2 class="h2">Saved descriptions</h2>
-        <p class="muted">Item types you've typed into the custom field. Tap one to fix its spelling — you can also fix it on items already logged in unlocked jobs.</p>
+        <p class="muted">Item types you've typed into the custom field. Tap one to fix its spelling — you can also fix it on items already logged in unfinished jobs.</p>
         ${state.descriptions.length > 12 ? `<input aria-label="Find a description" class="input" id="desc-filter" data-input-action="desc-filter" placeholder="Find a description" autocomplete="off" style="margin-bottom:10px">` : ''}
         <div class="desc-list">${rows || '<p class="muted">No saved descriptions yet.</p>'}</div>
       </div>
@@ -997,7 +997,7 @@ function renderSettingsDisplay() {
       ${typeof businessColoursHTML === 'function' ? businessColoursHTML() : ''}
       ${typeof setMotion !== 'function' ? '' : `<div class="settings-section">
         <h2 class="h2">Animations</h2>
-        <p class="muted">The PATGo plug as you open it for the first time each day, while something is loading, and when a job is locked, a certificate is made or work is sent. Never on the testing screen. Tap the opening to skip it. If your device is set to reduce motion, they&rsquo;re off already.</p>
+        <p class="muted">The PATGo plug as you open it for the first time each day, while something is loading, and when a job is finished, a certificate is made or work is sent. Never on the testing screen. Tap the opening to skip it. If your device is set to reduce motion, they&rsquo;re off already.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Show animations</div>
@@ -1424,7 +1424,7 @@ function renderSettingsRetest() {
       ${renderSettingsSubHeader('Retest Reminders')}
       ${may ? `<div class="settings-section">
         <h2 class="h2">Retests</h2>
-        <p class="muted">PATGo works out when each site is due from its latest locked job. Tick a site as a <strong>Repeat site</strong> and it stays on the Retests list until you book it or say otherwise.</p>
+        <p class="muted">PATGo works out when each site is due from its latest finished job. Tick a site as a <strong>Repeat site</strong> and it stays on the Retests list until you book it or say otherwise.</p>
         <div class="toggle-row">
           <div class="toggle-row-text">
             <div class="toggle-row-title">Show retests that are due</div>
@@ -1489,7 +1489,7 @@ function renderSettingsRetest() {
 // shared by the page and the row summary live in REMINDER_LABELS so the two
 // can't disagree.
 const REMINDER_LABELS = {
-  exportAfter: { off: 'Off', '1h': '1 hour after locking', '4h': '4 hours after locking', morning: 'The next morning (8am)' },
+  exportAfter: { off: 'Off', '1h': '1 hour after finishing', '4h': '4 hours after finishing', morning: 'The next morning (8am)' },
   unlockedAt: { off: 'Off', '16': 'From 4pm', '17': 'From 5pm', '18': 'From 6pm', '19': 'From 7pm', '20': 'From 8pm' },
   backupDays: { off: 'Off', '3': 'Every 3 days', '7': 'Every 7 days', '14': 'Every 14 days', '30': 'Every 30 days' },
 };
@@ -1497,7 +1497,7 @@ function reminderSettingsSummary() {
   const r = normaliseReminders(state.reminders);
   const on = [];
   if (r.exportAfter !== 'off') on.push('Not exported');
-  if (unlockedReminderAt().at !== 'off') on.push('Unlocked jobs');   // V171 (8B): always on for a team's Engineer
+  if (unlockedReminderAt().at !== 'off') on.push('Unfinished jobs');   // V171 (8B): always on for a team's Engineer
   const backup = r.backupDays === 'off' ? 'Backups off' : `Backups every ${r.backupDays} days`;
   return (on.length ? on.join(' · ') + ' · ' : '') + backup;
 }
@@ -1512,23 +1512,23 @@ function _reminderSelect(id, field, action, list, label, value) {
 // can only make a job's certificate once it's locked.
 function _reminderUnlockedHTML() {
   const team = (typeof businessTeamEngineer === 'function') ? businessTeamEngineer() : '';
-  if (!team) return _reminderSelect('remind-unlocked', 'unlockedAt', 'remind-unlocked', REMINDER_UNLOCKED_CHOICES, 'Jobs still unlocked');
+  if (!team) return _reminderSelect('remind-unlocked', 'unlockedAt', 'remind-unlocked', REMINDER_UNLOCKED_CHOICES, 'Jobs not finished');
   const at = unlockedReminderAt().at;
-  return _reminderSelect('remind-unlocked', 'unlockedAt', 'remind-unlocked', REMINDER_UNLOCKED_CHOICES.filter(v => v !== 'off'), 'Jobs still unlocked', at) +
-    `<p class="muted pm-note" id="remind-unlocked-team">Always on in ${escapeHTML(team)} &mdash; the office makes each job&rsquo;s certificate once it&rsquo;s locked.</p>`;
+  return _reminderSelect('remind-unlocked', 'unlockedAt', 'remind-unlocked', REMINDER_UNLOCKED_CHOICES.filter(v => v !== 'off'), 'Jobs not finished', at) +
+    `<p class="muted pm-note" id="remind-unlocked-team">Always on in ${escapeHTML(team)} &mdash; the office makes each job&rsquo;s certificate once it&rsquo;s finished.</p>`;
 }
 function renderSettingsReminders() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Reminders')}
       <div class="settings-section">
-        <h2 class="h2">Locked but not exported</h2>
-        <p class="muted">A reminder on the Jobs screen when a job you've locked still has no certificate and no CSV export. Making the certificate (Download or Share from the preview) or exporting the CSV clears it. Jobs locked before this version don't count.</p>
-        ${_reminderSelect('remind-export', 'exportAfter', 'remind-export', REMINDER_EXPORT_CHOICES, 'Locked but not exported')}
+        <h2 class="h2">Finished but not exported</h2>
+        <p class="muted">A reminder on the Jobs screen when a job you've finished still has no certificate and no CSV export. Making the certificate (Download or Share from the preview) or exporting the CSV clears it. Jobs finished before this version don't count.</p>
+        ${_reminderSelect('remind-export', 'exportAfter', 'remind-export', REMINDER_EXPORT_CHOICES, 'Finished but not exported')}
       </div>
       <div class="settings-section">
-        <h2 class="h2">Jobs still unlocked</h2>
-        <p class="muted">From this time each day, a reminder on the Jobs screen if any job on this device is still unlocked &mdash; a nudge to finish and lock the day's work.</p>
+        <h2 class="h2">Jobs not finished</h2>
+        <p class="muted">From this time each day, a reminder on the Jobs screen if any job on this device is not finished &mdash; a nudge to finish the day's work.</p>
         ${_reminderUnlockedHTML()}
       </div>
       <div class="settings-section">

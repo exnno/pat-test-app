@@ -583,7 +583,7 @@ function _placesTableHTML(m, org) {
   return `<table class="oj-table" id="places-table">${officeThHTML(cols)}<tbody>${m.rows.map(r => {
     const id = escapeHTML(r.id);
     return `<tr class="oj-row${r.id === on ? ' is-sel' : ''}" data-action="client-toggle" data-arg="${id}"><td class="op-name"><button class="oj-open" id="places-open-${id}" data-action="client-toggle" data-arg="${id}" aria-expanded="${r.id === on}">${escapeHTML(r.name)}</button><div class="oj-sub op-fold">${escapeHTML(r.contact)}</div></td>
-        <td class="op-sites">${r.sites.length}</td><td class="op-contact">${r.contact ? escapeHTML(r.contact) : r.c ? '<span class="muted">No contact yet</span>' : ''}</td>${m.due ? `<td class="op-last">${r.last ? escapeHTML(formatDate(r.last)) : '<span class="muted">No locked job yet</span>'}</td>` : ''}</tr>`;
+        <td class="op-sites">${r.sites.length}</td><td class="op-contact">${r.contact ? escapeHTML(r.contact) : r.c ? '<span class="muted">No contact yet</span>' : ''}</td>${m.due ? `<td class="op-last">${r.last ? escapeHTML(formatDate(r.last)) : '<span class="muted">No finished job yet</span>'}</td>` : ''}</tr>`;
   }).join('')}</tbody></table>`;
 }
 // One thing said about a site: what it needs, else that it's a repeat one.
@@ -591,7 +591,7 @@ function _placesSiteState(s, due) {
   const d = due ? due.by.get(String(s.id)) : null, det = placeDetailsOf(s);
   const next = d && d.next && typeof d.next === 'object' ? d.next : null;
   const sub = next && next.k === 'started' ? 'Started' + (next.who ? ' by ' + next.who : '') : next && next.k === 'planned' ? 'Planned' + (next.who ? ' for ' + next.who : '')
-    : d ? 'Tested ' + formatDate(d.on) : due ? 'No locked job yet' : '';
+    : d ? 'Tested ' + formatDate(d.on) : due ? 'No finished job yet' : '';
   const chip = det.r && d && !next && d.due < due.month ? ['Overdue', 'is-bad'] : det.r && d && !next && d.due === due.month ? ['Due this month', 'is-warn']
     : det.r ? ['Repeat' + (det.e ? `, ${det.e} month${det.e === 1 ? '' : 's'}` : ''), 'is-accent'] : null;
   return { sub, chip };

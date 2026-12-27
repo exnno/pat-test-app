@@ -104,6 +104,8 @@ function handleDelegatedClick(e) {
       return;
     }
     console.error('Action "' + name + '" threw; recovering to the Sessions list.', err);
+    // V222 (R125 5A): caught here, so the window never hears of it: kept for Report a problem.
+    if (typeof recordBugError === 'function') recordBugError('tap', name + ': ' + ((err && err.message) || err), bugErrorWhere(err), 0);
     try {
       state.multiPickSheetOpen = false;
       state.failModalOpen = false;
@@ -693,7 +695,15 @@ registerActions({
     render();
   },
   'produce-report': (arg) => { produceReport(arg).catch(() => {}); },
-  'finish-lock': (arg) => lockJobFinishAsk(arg),   // V171 (8A)
+  // V222 (finish.js): finishing a job, its certificate asked about, a card's icons on the Business tab.
+  'finish-job': (arg) => finishOpen(arg),
+  'finish-need': (arg) => { const s = state.sessions.find(x => x.id === arg); if (s) jobNeedSet(arg, !certNeedFinder()(s).need); },
+  'card-cert': (arg) => cardCertAsk(arg),
+  'cloud-card': (arg) => { const i = String(arg).indexOf('|'); cloudCardGo(String(arg).slice(0, i), String(arg).slice(i + 1)); },
+  'cloud-card-ask': (arg) => cloudCardAsk(arg),
+  'notices-more': () => { state.noticesOpen = !state.noticesOpen; render(); },
+  'jobs-filter': () => { state.jobsFilterOpen = true; refreshSessionsListAreaOnly(); },
+  'jobs-filter-close': () => { state.jobsFilterOpen = false; refreshSessionsListAreaOnly(); },
 
   // v56: Retest reminders nav + chase-list actions. open-retest-reminders is
   // defence-checked against the master switch (entry points are already hidden

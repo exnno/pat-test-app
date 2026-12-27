@@ -6,7 +6,7 @@
      106a  WHO MAY (1A 3A). The Owner (Team leader, Office) looking at a teammate's
            LOCKED job in their business: a Correct on every item and on the job,
            the sheet's note says so. Open: "Still being worked on — Eddie needs to
-           lock it". A leaver's locked job: correctable. Your own job, Your jobs, an
+           lock it". A leaver's finished job: correctable. Your own job, Your jobs, an
            Engineer's business: none — and cloudFixOpen does nothing even if called.
      106b  A CORRECTION (2C 5A 6A). The sheet starts from the job's values; Save
            sends ONE rpc — holder, job, business, only the fields that differ, each
@@ -61,10 +61,10 @@ function cloud(opts) {
   srv.add(ED, BIG, 'ZZOPEN', { site: 'ZZ Open Site', date: '2026-11-12', locked: false, items: [{ id: 'o1', assetNo: 'E-9', result: 'pass' }] });
   srv.add(LEE, BIG, 'ZZLFIX', { site: 'ZZ Leaver Fix', date: '2026-08-16', engineer: 'Lee Smith', locked: true,
     items: [{ id: 'l1', assetNo: 'L-1', location: 'Hal', result: 'pass' }] });
-  srv.add(O.id, BIG, 'ZZOWN', { site: 'ZZ Own Locked', date: '2026-11-08', locked: true, reportAt: REP, items: [{ id: 'w1', assetNo: 'W-1', result: 'pass' }] });
+  srv.add(O.id, BIG, 'ZZOWN', { site: 'ZZ Own Finished', date: '2026-11-08', locked: true, reportAt: REP, items: [{ id: 'w1', assetNo: 'W-1', result: 'pass' }] });
   // V167.1: Olive's own jobs elsewhere — an Engineer in Other Co; the Owner of One Ltd (a business of one).
   srv.add(O.id, TWO, 'ZZTWOOWN', { site: 'ZZ Other Co Own', date: '2026-11-07', locked: true, items: [{ id: 't1', assetNo: 'T-1', result: 'pass' }] });
-  srv.add(O.id, K.ONE, 'ZZONELOCK', { site: 'ZZ One Ltd Locked', date: '2026-11-06', locked: true, items: [{ id: 'n1', assetNo: 'N-1', location: 'Hal', result: 'pass' }] });
+  srv.add(O.id, K.ONE, 'ZZONELOCK', { site: 'ZZ One Ltd Finished', date: '2026-11-06', locked: true, items: [{ id: 'n1', assetNo: 'N-1', location: 'Hal', result: 'pass' }] });
   srv.add(O.id, BIG, 'ZZOWNOPEN', { site: 'ZZ Own Open', date: '2026-11-05', locked: false, items: [{ id: 'q1', assetNo: 'Q-1', result: 'pass' }] });
   srv.noSql = !!(opts && opts.noSql);
   srv.lapsed = false;
@@ -180,27 +180,27 @@ const sheetErr = (app) => { const e = app.doc.getElementById('cloud-fix-error');
 
 module.exports = async function () {
   /* ------------------------------------------------------------------ 106a */
-  await t.group('106a — who may correct: a teammate’s locked job in your business; open, own, Your jobs and Engineers not (1A 3A)', async () => {
+  await t.group('106a — who may correct: a teammate’s finished job in your business; open, own, Your jobs and Engineers not (1A 3A)', async () => {
     const app = await ready();
     await lookAt(app, ED + '|ZZFIX');
     let b = body(app).innerHTML;
     t.includes(b, 'data-look="fix" data-arg="k1"', 'Correct on the first item');
     t.includes(b, 'data-look="fix" data-arg="k2"', '…and the second');
     t.includes(b, 'data-look="fix-job"', 'and on the job (site, name)');
-    t.includes(app.doc.getElementById('cloud-look-note').innerHTML, 'You can correct this job', 'the sheet says so');
+    t.includes(body(app).innerHTML, 'Tap an item to correct it', 'the sheet says so');
     t.eq(app.fn('cloudLookFixState')(app.state().cloudLook).can, true, 'the Owner may');
     app.doc.getElementById('cloud-look-close').click();
     // Open: said, nothing to tap.
     await lookAt(app, ED + '|ZZOPEN');
     b = body(app).innerHTML;
-    t.includes(b, 'Still being worked on — Eddie needs to lock it before it can be corrected.', 'an open job: lock it first, by name (3A)');
+    t.includes(b, 'Eddie is still working on this job. It can be corrected once it’s finished.', 'an open job: finish it first, by name (3A)');
     t.excludes(b, 'data-look="fix"', '…no Correct');
     app.fn('cloudFixOpen')('o1');
     t.notOk(app.state().cloudFix, '…and cloudFixOpen does nothing even if called');
     app.doc.getElementById('cloud-look-close').click();
     // A leaver's locked job, held by the business.
     await lookAt(app, LEE + '|ZZLFIX');
-    t.includes(body(app).innerHTML, 'data-look="fix" data-arg="l1"', 'a leaver’s locked job: correctable');
+    t.includes(body(app).innerHTML, 'data-look="fix" data-arg="l1"', 'a leaver’s finished job: correctable');
     app.doc.getElementById('cloud-look-close').click();
     // V167.1: your own job is correctable too — 107a has it (an Engineer's own isn't).
     // Office and Team leader may too; an Engineer has no business view at all.
@@ -253,7 +253,7 @@ module.exports = async function () {
     t.includes(b, 'Kitchen', '…repainted');
     t.includes(b, '<strong>Olive</strong> (Owner)', 'the trail names who');
     t.includes(b, 'Item E-1 · Location: ‘Kitchn’ → ‘Kitchen’', '…old → new, by asset number');
-    t.includes(b, 'Corrected since its certificate &mdash; make the certificate again', 'made after the certificate: said (4A)');
+    t.includes(b, 'Corrected since its certificate was made. Make it again.', 'made after the certificate: said (4A)');
     t.ok(app.toasts.some(m => m === 'Corrected. Eddie’s phone gets it the next time it syncs.'), 'a toast names Eddie');
     t.eq(html(app), before.html, 'no render while the sheet was open (MAP rule 3)');
     t.eq(app.srv.writes().length, before.w, 'no table written — only the rpc');
@@ -352,9 +352,9 @@ module.exports = async function () {
     fill(app, { location: 'Kitchen' });
     app.srv.sessions.find(s => s.id === 'ZZFIX' && s.user_id === ED).doc.locked = false;
     await save(app, '');
-    t.ok(app.toasts.includes('This job has been unlocked since you opened it, so it can’t be corrected now.'), 'unlocked since: said');
+    t.ok(app.toasts.includes('This job has been reopened since you opened it, so it can’t be corrected now.'), 'unlocked since: said');
     await until(() => !app.state().cloudLook.loading);
-    t.includes(body(app).innerHTML, 'Still being worked on — Eddie needs to lock it', '…and read again: lock it first');
+    t.includes(body(app).innerHTML, 'Eddie is still working on this job', '…and read again: finish it first');
     app.srv.sessions.find(s => s.id === 'ZZFIX' && s.user_id === ED).doc.locked = true;
     app.doc.getElementById('cloud-look-close').click();
     // No signal.
@@ -415,7 +415,7 @@ module.exports = async function () {
     t.eq(app.fn('jobDoneStatus')(sess), 'corrected', 'the job’s status: corrected');
     t.eq(app.fn('jobPaperworkDone')(sess), false, 'its paperwork is not done');
     app.run('state.view = "sessions"; state.sessionFilter = "all"; render();');
-    t.includes(html(app), 'Corrected since certificate</span>', 'the Jobs list badge');
+    t.includes(html(app), 'Finished, certificate to make again</span>', 'the Jobs list badge');
     app.run('state.sessionFilter = "modified"');
     t.ok(app.fn('sessionMatchesControlFilters')(sess), 'Modified since lists it');
     app.run('state.sessionFilter = "all"');
@@ -424,7 +424,7 @@ module.exports = async function () {
     const h = html(app);
     t.includes(h, 'data-action="corrections-open"', 'the Overview card');
     t.includes(h, 'Corrected by &lt;img src=x onerror=1&gt;Olive (Owner)', '…the name escaped, the role');
-    t.includes(h, 'Corrected since its certificate &mdash; make the certificate again.', '…make the certificate again');
+    t.includes(h, 'Corrected since its certificate was made. Make it again.', '…make the certificate again');
     t.excludes(h, '<img src=x', 'nothing from the cloud as markup');
     tap(app, 'corrections-open');
     const sheet = sheetOf(app, 'corrections-sheet');
@@ -451,7 +451,7 @@ module.exports = async function () {
     s.sessions.find(x => x.id === 'ZZFIX').doc.correctedAt = '2026-11-14T15:00:00.000Z';
     await openCloud(a);
     await openBig(a);
-    t.includes(html(a), 'Corrected &mdash; certificate to make again', 'the cloud row says so');
+    t.includes(html(a), 'Finished, certificate to make again</span>', 'the cloud row says so');
     t.eq((html(a).match(/certificate to make again/g) || []).length, 1, '…on that job only');
     // The pull takes a job whole — its trail and correctedAt with it.
     t.includes(read('sync.js'), '  state.sessions[i] = doc;\n  return true;', 'a pulled job replaces the phone’s copy whole (the trail comes with it)');
@@ -471,7 +471,7 @@ module.exports = async function () {
     t.includes(block, "returns jsonb language plpgsql volatile security definer set search_path = '' as $$", 'its own rights, a pinned search path');
     t.includes(block, "if not public.can_read_org(s.org_id) then raise exception 'patgo_correct_not_allowed'; end if;", 'only Owner / Team leader / Office of the JOB’s business');
     t.excludes(block, "patgo_correct_own", 'V167.1: your own job too — no own refusal (107d)');
-    t.includes(block, "(d -> 'locked') is distinct from 'true'::jsonb then", 'locked only');
+    t.includes(block, "(d -> 'locked') is distinct from 'true'::jsonb then", 'finished only');
     t.includes(block, "raise exception 'patgo_correct_changed';", 'what it was must still be so');
     t.includes(block, "if (needs and why is null) or length(coalesce(why, '')) > 300 then raise exception 'patgo_correct_reason'; end if;", 'a reason for a result or reading');
     t.includes(block, "select x.* into s from public.sessions x where x.user_id = holder and x.id = job for update;", 'the row held while it is changed');

@@ -247,9 +247,9 @@ function rulesFailSave() { pickFailReason(state.failGapReason, true); }
 function rulesLockAsk(sess, go) {
   const g = rulesJobGaps(rulesForJob(sess), sess);
   if (!g.n) return false;
-  const choices = [{ label: 'Lock anyway', style: 'secondary', onPick: go }];
+  const choices = [{ label: 'Finish anyway', style: 'secondary', onPick: go }];
   choices.unshift({ label: 'Show me', style: 'primary', onPick: () => rulesShow(sess.id) });
-  openChoiceSheet({ title: 'Something’s missing', message: `${businessLabel(_rulesBiz(_rulesJobOrg(sess)))} asks for these. The job isn’t locked yet.`, lines: g.lines, choices, cancelLabel: 'Cancel' });
+  openChoiceSheet({ title: 'Something’s missing', message: `${businessLabel(_rulesBiz(_rulesJobOrg(sess)))} asks for these. The job isn’t finished yet.`, lines: g.lines, choices, cancelLabel: 'Cancel' });
   return true;
 }
 function rulesShow(id) {
@@ -263,17 +263,6 @@ function rulesShow(id) {
 }
 
 // ---- where it shows ----------------------------------------------------------------------
-// The job's Overview: a line when something's missing, with the filter.
-function rulesOverviewHTML(sess) {
-  if (state.selectionMode) return '';
-  const g = rulesJobGaps(rulesForJob(sess), sess);
-  if (!g.n) return '';
-  return `<div class="info-card rules-card" id="rules-card">
-      <p>${icon('triangle-alert')} <strong>Missing from this job</strong></p>
-      <ul class="rules-lines">${g.lines.map(l => `<li>${escapeHTML(l)}</li>`).join('')}</ul>
-      ${g.items ? `<button class="link-btn" id="rules-filter" data-action="rules-filter">${state.showMissingOnly ? 'Show all items' : 'Show only these items'}</button>` : ''}
-    </div>`;
-}
 function rulesRowHTML(sess, item) {
   const w = rulesGapWords(rulesItemGaps(rulesForJob(sess), item));
   return w ? `<div class="item-miss">${escapeHTML(w)}</div>` : '';
@@ -426,7 +415,7 @@ function renderBusinessRules() {
     <div class="screen" id="rules-page">
       ${renderSettingsSubHeader('Rules')}
       <div class="settings-section">
-        <p class="muted" style="margin-top:0" id="rules-intro">What jobs for ${name} ask for. PATGo asks once and ${manage ? 'the engineer' : 'you'} can always carry on — the item is then marked, and locking the job lists what’s missing. Items already logged aren’t marked.</p>
+        <p class="muted" style="margin-top:0" id="rules-intro">What jobs for ${name} ask for. PATGo asks once and ${manage ? 'the engineer' : 'you'} can always carry on — the item is then marked, and finishing the job lists what’s missing. Items already logged aren’t marked.</p>
         ${row && row.b ? `<p class="muted rules-by" id="rules-by">Last changed by ${escapeHTML(row.b)}${day ? ' · ' + escapeHTML(day) : ''}</p>` : ''}
       </div>
       ${col(0)}<div class="settings-section">

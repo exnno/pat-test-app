@@ -1270,7 +1270,7 @@ function _reportCloudFailed(err) {
 // of the job is kept here: the copy lives in the preview and goes when it closes.
 // Resolves when the preview is open or the reason has been said. Never rejects.
 const _CERTSTAMP_WHY = {
-  unlocked: (who) => `${who} unlocked this job since it was read. Its certificate can be made once it’s locked again.`,
+  unlocked: (who) => `${who} reopened this job since it was read. Its certificate can be made once it’s finished again.`,
   moved: () => 'This job has moved to another business since it was read.',
   gone: () => 'This job isn’t in the cloud any more.',
   plan: () => 'This business’s plan has ended, so the cloud isn’t taking changes to its jobs.',
@@ -1303,7 +1303,7 @@ async function produceCloudReport(look) {
   const doc = look.doc;
   // 2A: a job still being worked on has no certificate.
   if (doc.locked !== true) {
-    openInfoSheet({ title: 'Not locked yet', message: `${who === 'You' ? 'You need' : who + ' needs'} to lock this job before its certificate can be made.` });
+    openInfoSheet({ title: 'Not finished yet', message: `${who === 'You' ? 'You need' : who + ' needs'} to finish this job before its certificate can be made.` });
     return;
   }
   // The tester as tested (V170 6A) — never this phone's own instruments. An older
@@ -1327,7 +1327,7 @@ async function produceCloudReport(look) {
       tester = tt.doc.tester;
     } else if (tt.code === 'none') {
       openInfoSheet({ title: 'No tester to put on this job',
-        message: `This job was locked before PATGo kept the tester’s details with it, and ${who === 'You' ? 'you have' : who + ' has'} no tester saved to the cloud it could have been. ${who === 'You' ? 'Add it' : 'Ask ' + who + ' to add it'} in Settings → Engineer & Tester, then try again.` });
+        message: `This job was finished before PATGo kept the tester’s details with it, and ${who === 'You' ? 'you have' : who + ' has'} no tester saved to the cloud it could have been. ${who === 'You' ? 'Add it' : 'Ask ' + who + ' to add it'} in Settings → Engineer & Tester, then try again.` });
       return;
     } else if (tt.needsUpdate) {
       openInfoSheet({ title: 'The cloud needs updating', message: 'The cloud hasn’t been set up to fill in an older job’s tester yet (supabase/v171-1-tester.sql). Nothing was made.' });

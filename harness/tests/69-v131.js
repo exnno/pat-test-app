@@ -84,7 +84,7 @@ function card(page, site) {
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 69a */
-  await t.group('69a — jobDoneStatus: CSV or a certificate after locking (1A 4A)', () => {
+  await t.group('69a — jobDoneStatus: CSV or a certificate after finishing (1A 4A)', () => {
     const app = ready();
     const st = app.fn('jobDoneStatus');
     const s = job(app, 'ZZDONE', true);
@@ -93,7 +93,7 @@ module.exports = async function () {
     t.eq(st(s), 'certificate', 'a certificate made after locking: certificate');
     t.ok(app.fn('jobIsDone')(s), '… and that is done');
     s.reportAt = after(s.lockedAt, -1000);
-    t.eq(st(s), 'reopened', 'a certificate made BEFORE this lock (locked again since): reopened');
+    t.eq(st(s), 'reopened', 'a certificate made BEFORE this finish (locked again since): reopened');
     t.notOk(app.fn('jobIsDone')(s), '… not done');
     s.reportAt = after(s.lockedAt, 1000);
     app.fn('markSessionExported')(s);
@@ -109,7 +109,7 @@ module.exports = async function () {
     app.state().editForm.locked = false;
     app.fn('saveSessionEdits')();
     const u = app.fn('activeSession')();
-    t.ok(!u.locked && !u.lockedAt, 'unlocked: no lock time');
+    t.ok(!u.locked && !u.lockedAt, 'unlocked: no finish time');
     t.eq(st(u), 'reopened', 'a certificate, then unlocked: reopened (4A)');
     delete u.reportAt;
     t.eq(st(u), 'none', 'unlocked, nothing made: none');
@@ -127,17 +127,18 @@ module.exports = async function () {
     const mod = job(app, 'ZZMODJOB', false);
     app.fn('markSessionExported')(mod); mod.exportDirty = true;
     job(app, 'ZZNONEJOB', false);
+    app.state().noticesOpen = true;   // V222
     app.fn('setView')('sessions');
     app.fn('render')();
     const p = html(app);
-    t.includes(card(p, 'ZZCERTJOB'), ' Certificate</span>', 'a certificate after locking: ✓ Certificate (3A)');
-    t.excludes(card(p, 'ZZCERTJOB'), ' Exported</span>', '… not "Exported"');
-    t.includes(card(p, 'ZZCSVJOB'), ' Exported</span>', 'a clean CSV: ✓ Exported');
-    t.includes(card(p, 'ZZREOJOB'), ' Reopened since certificate</span>', 'a stale certificate: Reopened since certificate (4A)');
-    t.includes(card(p, 'ZZMODJOB'), ' Modified since export</span>', 'an edited CSV: Modified since export');
+    t.includes(card(p, 'ZZCERTJOB'), ' Finished, certificate made</span>', 'a certificate after locking: ✓ Certificate (3A)');
+    t.excludes(card(p, 'ZZCERTJOB'), 'CSV sent', '… not "Exported"');
+    t.includes(card(p, 'ZZCSVJOB'), 'CSV sent', 'a clean CSV: ✓ Exported');
+    t.includes(card(p, 'ZZREOJOB'), 'Reopened since its certificate', 'a stale certificate: Reopened since certificate (4A)');
+    t.includes(card(p, 'ZZMODJOB'), 'Changed since its CSV was sent', 'an edited CSV: Modified since export');
     t.excludes(card(p, 'ZZNONEJOB'), 'export-badge', 'nothing made: no badge');
     t.eq(app.fn('unexportedSessionCount')(), 3, 'not done: reopened, modified, none — the certificate job is done (1A)');
-    t.includes(p, '3 jobs not yet exported', 'the nudge says 3');
+    t.includes(p, '3 jobs not sent yet', 'the nudge says 3');
     t.includes(p, 'data-action="review-unexported"', 'tapping it shows them (2A)');
     t.excludes(p, 'bulk-export-unexported', 'the bulk CSV export is not wired');
     t.excludes(p, 'Export all</span>', '… nor offered');
@@ -160,11 +161,12 @@ module.exports = async function () {
     tap(app, 'review-unexported');
     const st = app.state();
     t.eq(st.sessionFilter, 'notdone', 'the list is filtered');
-    t.eq(st.lockFilter, 'all', '… on both axes (the lock filter cleared)');
+    t.eq(st.lockFilter, 'all', '… on both axes (the finish filter cleared)');
     t.eq(st.sessionsSearchQuery, '', '… and the search cleared');
     t.ok(m(reo) && m(none), 'it shows the reopened job and the one with nothing');
     t.ok(!m(cert) && !m(csv), '… not the certificate job nor the CSV one');
-    const p = html(app);
+    st.jobsFilterOpen = true; app.fn('render')();
+    const p = html(app); st.jobsFilterOpen = false;
     t.includes(p, '<option value="notdone" selected>Still to export</option>', 'the Status filter says what it is showing');
     t.excludes(p, 'data-action="review-unexported"', 'the nudge steps aside while its own list is showing');
     t.ok(p.indexOf('ZZREOJOB') > -1 && p.indexOf('ZZNONEJOB') > -1, 'the two jobs are drawn');

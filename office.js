@@ -561,12 +561,12 @@ const OFFICE_COLS = [
 // V207 (l2): a number with a hyphen in it stays in one piece: "Certificate" may sit above "BT-0001".
 function officeWhole(words) { return escapeHTML(words).replace(/\S*-\S*/g, (w) => `<span class="nw">${w}</span>`); }
 function officeStatus(r) {
-  if (r.locked !== true) return { words: 'Not locked', cls: '', rank: 2 };
+  if (r.locked !== true) return { words: 'Not finished', cls: '', rank: 2 };
   if (r.redo || r.combRedo) return { words: 'Certificate to make again', cls: 'is-warn', rank: 0 };
   if (r.certNo) return { words: 'Certificate ' + r.certNo, cls: 'is-accent', rank: 3 };
   if (jobRowCertDone(r)) return { words: 'Certificate made', cls: 'is-accent', rank: 3 };   // V193: numbering switched off
   if (r.combDone || r.comb) return { words: 'Combined ' + (r.comb || 'certificate'), cls: 'is-accent', rank: 3 };
-  if (r.noCert) return { words: r.noCert === 'off' ? 'Locked' : 'No certificate needed', cls: '', rank: 3 };   // V200
+  if (r.noCert) return { words: r.noCert === 'off' ? 'Finished' : 'No certificate needed', cls: '', rank: 3 };   // V200
   return { words: 'Needs certificate', cls: 'is-warn', rank: 1 };
 }
 // A business of one is 'mine' to the Cloud tab: every job of this person's, whoever for. Under
@@ -629,7 +629,7 @@ function officeTableHTML(m) {
 function officeFilterHTML(m) {
   const cj = state.cloudJobs || {}, on = m.lockf || '';
   const pill = (k, words, is) => `<button class="cloud-chip${is ? ' is-on' : ''}" data-action="office-filter" data-arg="${k}" aria-pressed="${is ? 'true' : 'false'}">${words}</button>`;
-  return `<div class="cloud-chips office-pills" role="group" aria-label="Show">${pill('all', 'All', !on && !cj.fails)}${pill('cert', 'Needs certificate', on === 'cert')}${pill('open', 'Not locked', on === 'open')}${pill('fails', 'With fails', !!cj.fails)}</div>`;
+  return `<div class="cloud-chips office-pills" role="group" aria-label="Show">${pill('all', 'All', !on && !cj.fails)}${pill('cert', 'Needs certificate', on === 'cert')}${pill('open', 'Not finished', on === 'open')}${pill('fails', 'With fails', !!cj.fails)}</div>`;
 }
 function officeFilter(k) {
   if (!state.cloudJobs) _cloudReset();

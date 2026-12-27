@@ -273,8 +273,8 @@ module.exports = async function () {
     shown = html(app);
     // V164 (2A): the practice cloud holds the phone's three too, marked On this phone.
     t.includes(shown, '<p class="cloud-count">8 jobs</p>', 'cloud: Show them reads the eight sample jobs (five only in the cloud)');
-    t.eq((shown.match(/On this device<\/span>/g) || []).length, 3, '…the phone\u2019s three marked On this device');
-    t.includes(shown, 'Certificate PAT-', '…with their certificate numbers');
+    t.eq((shown.match(/ is-on-phone"/g) || []).length, 3, '…the phone\u2019s three marked On this device');
+    t.includes(shown, 'Finished, PAT-', '…with their certificate numbers');
     t.ok(inMarkup(shown, '.cloud-storage-link'), 'cloud: Cloud Storage is there for its step');
     stepTo(app, 'select');
     t.includes(html(app), '3 of 8 jobs match', 'cloud: the search finds the three Riverside jobs (one on this device — V164)');
@@ -289,7 +289,7 @@ module.exports = async function () {
     t.ok(/^PAT-\d{4}-0031$/.test(app.run('_tut.st.sessions.find(s => s.id === "tutorial-cloud-1").certNo')), '…and its certificate number');
     // V175 (R86 1B): the card's title is the site; the client is on line 2.
     t.includes(shown, '<span class="cloud-title-text">Branch Surgery</span>', '…on the Jobs list, the site as the title');
-    t.includes(shown, 'Riverside Dental · 18 items', '…the client on the line below');
+    t.includes(shown, '<div class="jc-client">Riverside Dental</div>', '…the client on the line below');
     t.ok(/id="cloud-mark"/.test(html(app)), '…with the cloud at the top');
     t.eq(app.run('_tut.st.cloudJobs.selecting'), false, '…and nothing left ticked');
 

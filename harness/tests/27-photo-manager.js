@@ -475,7 +475,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 27g */
-  await t.group('27g — Delete everywhere: phone, known and found photos all go by the ledger; a locked job is refused (8A, 9A)', async () => {
+  await t.group('27g — Delete everywhere: phone, known and found photos all go by the ledger; a finished job is refused (8A, 9A)', async () => {
     const app = await signedIn();
     const a = await jobWithPhotos(app, 'ZZDEL', 1);
     await run(app);
@@ -499,14 +499,14 @@ module.exports = async function () {
     t.includes(msg, 'Delete 3 photos everywhere?', 'the confirm names the count, everywhere (9A)');
     t.includes(msg, 'every phone', '…says every phone loses them');
     t.includes(msg, 'can\u2019t be undone', '…and that it can\u2019t be undone');
-    t.includes(msg, '2 photos on locked jobs are left alone', '…and what is left alone (8A)');
+    t.includes(msg, '2 photos on finished jobs are left alone', '…and what is left alone (8A)');
     t.includes(msg, 'Delete 3 photos', 'the button repeats the count');
     t.ok(confirmSheet(app, 'yes'), 'confirmed'); await until(() => !app.state().photoMgr.busy); await tick(20);
     const led = ledger(app).filter(x => x.kind === 'photo').map(x => x.id);
     t.ok(led.includes(String(a.ids[0])) && led.includes('ZZKNOWN') && led.includes('ZZFOUND1'), 'all three in the ledger');
-    t.notOk(led.includes(String(lk.ids[0])) || led.includes('ZZFOUNDL'), 'locked jobs\u2019 photos are not');
+    t.notOk(led.includes(String(lk.ids[0])) || led.includes('ZZFOUNDL'), 'finished jobs\u2019 photos are not');
     t.notOk(app.state().photoMeta[a.ids[0]], 'the phone\u2019s copy went');
-    t.ok(!!app.state().photoMeta[lk.ids[0]], 'the locked job\u2019s photo is still on the phone');
+    t.ok(!!app.state().photoMeta[lk.ids[0]], 'the finished job\u2019s photo is still on the phone');
     t.ok(!!known(app).ZZFOUND1, 'the found photo was made known first');
     await run(app);
     const row = (id) => app.srv.tables.photos.find(r => r.id === id);
@@ -515,7 +515,7 @@ module.exports = async function () {
     t.eq(row(String(a.ids[0])).deleted, true, '…and the phone photo\u2019s');
     t.notOk(app.srv.files.has(UID + '/ZZFOUND1.jpg') || app.srv.files.has(UID + '/ZZFOUND1_t.jpg'), 'both files went');
     t.notOk(known(app).ZZFOUND1, 'then it is forgotten');
-    t.eq(row('ZZFOUNDL').deleted, false, 'the locked job\u2019s cloud photo is untouched');
+    t.eq(row('ZZFOUNDL').deleted, false, 'the finished job\u2019s cloud photo is untouched');
     t.ok(app.srv.files.has(UID + '/ZZFOUNDL.jpg'), '…file and all');
   });
 
@@ -590,7 +590,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 27j */
-  await t.group('27j — the preview: what it is, where it is, and no delete on a locked job', async () => {
+  await t.group('27j — the preview: what it is, where it is, and no delete on a finished job', async () => {
     const app = await signedIn();
     const a = await jobWithPhotos(app, 'ZZPREV', 1);
     await run(app);
@@ -604,12 +604,12 @@ module.exports = async function () {
     app.run(`state.sessions.find(s => String(s.id) === ${JSON.stringify(String(a.sess.id))}).locked = true`);
     tap(app, 'pm-tile', a.ids[0]); await tick(20);
     html = app.html();
-    t.includes(html, 'This job is locked', 'a locked job says so');
+    t.includes(html, 'This job is finished', 'a finished job says so');
     t.excludes(html, 'data-action="pm-delete"', '…and offers no delete');
     const led = ledger(app).length;
     tap(app, 'pm-delete', a.ids[0]); await tick(10);
     t.eq(ledger(app).length, led, 'a delete reaching it anyway is refused');
-    t.includes(app.toasts.join(), 'locked', '…and says why');
+    t.includes(app.toasts.join(), 'finished', '…and says why');
   });
 
   /* ------------------------------------------------------------------ 27k */

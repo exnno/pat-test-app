@@ -358,7 +358,7 @@ module.exports = async function () {
     await openCloud(app);
     t.ok(app.state().cloudJobs.ok, 'the list was read');
     // V164 (2A): the job on this phone is listed, marked — and can't be ticked.
-    t.includes(app.html(), 'On this device', 'nothing is cloud-only (the one job is marked On this device)');
+    t.includes(app.html(), 'is-on-phone', 'nothing is cloud-only (the one job is marked On this device)');
     t.excludes(app.fn('cloudFilterHTML')(), 'data-cf="select"', '…so no Select');
     t.includes(cloudHead(app), 'data-action="cs-open"', '…and Cloud Storage is still offered (phone jobs use cloud space too)');
     // A cloud-only job: the link sits left of Select.

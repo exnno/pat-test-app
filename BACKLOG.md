@@ -10,8 +10,10 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. V222: an automatic error report. V223: the professional run-through. V224: the free users' notice and move (its end date and the
-   new address first).
+1. The rest of the professional run-through (R125), drawn and agreed: Planned Jobs, Retests, Jobs on This Device, page tops and
+   empty pages, the settings pages, first start and sign-in, Diagnostics, the certificate and the email, the testing screen's
+   message. Then an error report (anonymous, with the device's model), then the free users' notice and move (its end date
+   and the new address first).
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
    ran out of memory from counting as "caught".
 3. The production move (`PATGo_Launch_Checklist.md` in the Claude project).
@@ -61,6 +63,9 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 ## Known and accepted
 
 Things somebody could notice. Each was looked at and left.
+
+**On any device**
+- Sharing the CSV of somebody else's job may need a second tap on Share: the job is read from the cloud first (V222).
 
 **On a tablet or a computer**
 - An Engineer's tutorials, and a signed-out person's, still show the phone's layout (V221).

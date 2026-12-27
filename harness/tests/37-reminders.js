@@ -3,7 +3,7 @@
 
    NOT shipped. Excluded from index.html and from sw.js ASSETS.
 
-   WHAT THIS RELEASE DID. Locked: 1A a job's lock TIME `lockedAt`, absent unless
+   WHAT THIS RELEASE DID. Locked: 1A a job's finish TIME `lockedAt`, absent unless
    locked; jobs locked before V100 have none and never remind. 2B "exported" =
    a clean CSV export OR a certificate made (downloaded/shared) at or after the
    lock — `reportAt`. 3A not-exported after 1 h / 4 h / next morning, off by
@@ -64,25 +64,25 @@ const ago = (ms) => new Date(Date.now() - ms).toISOString();
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 37a */
-  t.group('37a — the lock time: stamped on locking, gone on unlocking (1A)', () => {
+  t.group('37a — the finish time: stamped on finishing, gone on unlocking (1A)', () => {
     const app = boot();
     withSession(app, { site: 'ZZLOCKTIME' });
     const before = app.fn('activeSession')();
-    t.ok(!('lockedAt' in before), 'a new job has no lock time');
+    t.ok(!('lockedAt' in before), 'a new job has no finish time');
     app.fn('startEditSession')();
     app.state().editForm.locked = true;
     const t0 = Date.now();
     app.fn('saveSessionEdits')();
     const sess = app.fn('activeSession')();
-    t.ok(sess.locked && typeof sess.lockedAt === 'string', 'locking stamps lockedAt');
-    t.ok(Date.parse(sess.lockedAt) >= t0 - 5, '… with the time of locking');
+    t.ok(sess.locked && typeof sess.lockedAt === 'string', 'finishing stamps lockedAt');
+    t.ok(Date.parse(sess.lockedAt) >= t0 - 5, '… with the time of finishing');
     const stored = app.fn('serialiseSessions')(app.state().sessions);
     t.includes(stored, sess.lockedAt, 'and it reaches storage');
     sess.lockedAt = '2026-01-01T00:00:00.000Z';
     app.fn('startEditSession')();
     app.state().editForm.locked = true;
     app.fn('saveSessionEdits')();
-    t.eq(app.fn('activeSession')().lockedAt, '2026-01-01T00:00:00.000Z', 're-saving a locked job keeps its time');
+    t.eq(app.fn('activeSession')().lockedAt, '2026-01-01T00:00:00.000Z', 're-saving a finished job keeps its time');
     app.fn('startEditSession')();
     app.state().editForm.locked = false;
     app.fn('saveSessionEdits')();
@@ -91,7 +91,7 @@ module.exports = async function () {
     app.state().editForm.locked = true;
     app.fn('saveSessionEdits')();
     app.fn('unlockActiveSession')();
-    t.ok(!('lockedAt' in app.fn('activeSession')()), 'and so does the entry-screen unlock');
+    t.ok(!('lockedAt' in app.fn('activeSession')()), 'and so does the entry-screen reopen');
     const sig = app.fn('_sessionSig');
     const a = { id: 'x', items: [] }, b = { id: 'x', items: [], lockedAt: 'T', reportAt: 'R' };
     t.ok(sig(a) !== sig(b), 'the encoding signature covers both new fields (section 6 trap)');
@@ -136,13 +136,13 @@ module.exports = async function () {
     app.fn('setReminder')('exportAfter', 'morning');
     const at = app.fn('exportReminderDueAt');
     const lockMs = new Date(2026, 9, 5, 15, 30).getTime();
-    t.eq(at(lockMs, 'morning'), new Date(2026, 9, 6, 8, 0).getTime(), 'next morning = 8am the day after the lock');
+    t.eq(at(lockMs, 'morning'), new Date(2026, 9, 6, 8, 0).getTime(), 'next morning = 8am the day after the finish');
     t.eq(at(new Date(2026, 9, 31, 23, 0).getTime(), 'morning'), new Date(2026, 10, 1, 8, 0).getTime(), '… across a month end');
     app.fn('setReminder')('exportAfter', '1h');
     sess.reportAt = new Date(Date.parse(sess.lockedAt) + 1000).toISOString();
-    t.notOk(due(sess), 'a certificate made after locking clears it (2B)');
+    t.notOk(due(sess), 'a certificate made after finishing clears it (2B)');
     sess.reportAt = new Date(Date.parse(sess.lockedAt) - 1000).toISOString();
-    t.ok(due(sess), 'a certificate made BEFORE locking does not');
+    t.ok(due(sess), 'a certificate made BEFORE finishing does not');
     delete sess.reportAt;
     app.fn('markSessionExported')(sess);
     t.notOk(due(sess), 'a clean CSV export clears it');
@@ -150,9 +150,9 @@ module.exports = async function () {
     t.ok(due(sess), 'a CSV export changed since does not');
     sess.exportDirty = false; delete sess.exportedAt;
     delete sess.lockedAt;
-    t.notOk(due(sess), 'locked with no lock time (before V100): never (1A)');
+    t.notOk(due(sess), 'finished with no finish time (before V100): never (1A)');
     sess.lockedAt = ago(2 * HOUR); sess.locked = false;
-    t.notOk(due(sess), 'a lock time left on an UNLOCKED job (a V99 phone) is ignored');
+    t.notOk(due(sess), 'a finish time left on an UNLOCKED job (a V99 phone) is ignored');
     sess.locked = true; sess.isExample = true;
     t.notOk(due(sess), 'the example job never');
   });
@@ -167,8 +167,8 @@ module.exports = async function () {
     sess.lockedAt = ago(2 * HOUR);
     app.fn('setView')('sessions');
     t.includes(app.html(), 'reminder-export', 'the banner shows');
-    t.includes(app.html(), '1 locked job has no certificate or CSV export yet.', 'counting the job');
-    t.includes(app.html(), 'value="remindexport"', 'and the Status filter offers it');
+    t.includes(app.html(), '1 finished job has no certificate or CSV yet', 'counting the job');
+    app.state().jobsFilterOpen = true; app.fn('render')(); t.includes(app.html(), 'value="remindexport"', 'and the Status filter offers it');
     tap(app, 'remind-export-review');
     t.eq(app.state().sessionFilter, 'remindexport', 'Review filters the list');
     t.ok(app.fn('sessionMatchesControlFilters')(sess), '… to the due job');
@@ -186,7 +186,7 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 37e */
-  t.group('37e — jobs still unlocked: from the chosen hour, every unlocked job (4A)', () => {
+  t.group('37e — jobs still unlocked: from the chosen hour, every unfinished job (4A)', () => {
     const app = boot();
     withSession(app, { site: 'ZZOPEN1' });
     withItem(app, { assetNo: 'ZZU1', result: 'pass', notes: '' });
@@ -196,7 +196,7 @@ module.exports = async function () {
     t.eq(fn(at(19)).length, 0, 'off by default');
     app.fn('setReminder')('unlockedAt', '18');
     t.eq(fn(at(17)).length, 0, 'before the hour: nothing');
-    t.eq(fn(at(18)).length, 1, 'from the hour: the unlocked job, not the locked one');
+    t.eq(fn(at(18)).length, 1, 'from the hour: the unfinished job, not the finished one');
     app.fn('quietReminder')('unl');
     const today = app.fn('reminderLocalDay')();
     t.eq(fn(new Date(today + 'T23:00:00').getTime()).length, 0, '× → quiet for the rest of today');
@@ -268,7 +268,7 @@ module.exports = async function () {
     t.eq(app.state().reminders.exportAfter, 'morning', 'a pick through #app sets it');
     pick(app, 'remind-unlocked', '19');
     pick(app, 'remind-backup', '14');
-    t.eq(app.fn('settingsPageSubtitle')('settingsReminders'), 'Not exported · Unlocked jobs · Backups every 14 days', 'the row says what is on');
+    t.eq(app.fn('settingsPageSubtitle')('settingsReminders'), 'Not exported · Unfinished jobs · Backups every 14 days', 'the row says what is on');
     t.includes(app.html(), '<option value="morning" selected>', 'the page shows the choice');
     t.eq(app.val('SETTINGS_PAGE_META').settingsDisplay.title, 'Theme & Sound', 'the display row is retitled');
     t.includes(app.val('SETTINGS_PAGE_META').settingsDisplay.aliases, 'phone and display', '… and its old name still searches');

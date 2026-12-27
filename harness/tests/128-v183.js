@@ -136,7 +136,7 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 128b */
   await t.group('128b — the button and the sheet: who may, which jobs, the same certificate or a new one (1A 2A 5A)', async () => {
     const srv = cloud(), app = await phone(srv);
-    t.includes(part(app, 'cloud-look-body'), 'id="combine-btn"', 'the Owner, a locked job in a team: offered');
+    t.includes(part(app, 'cloud-look-body'), 'id="combine-btn"', 'the Owner, a finished job in a team: offered');
     app.run("state.cloudLook.doc.locked = false; renderCloudLookBody(state.cloudLook)");
     t.excludes(part(app, 'cloud-look-body'), 'combine-btn', 'not locked: not offered');
     t.eq(app.run('combineMay(state.cloudLook)'), false, '…nor opened any other way');
@@ -153,7 +153,7 @@ module.exports = async function () {
     let h = part(app, 'combine-body');
     t.eq((h.match(/class="jm-row/g) || []).length, 3, 'three there; the job elsewhere isn’t');
     t.includes(h, 'Unit 4', 'the site is named');
-    t.includes(h, 'Not locked yet', 'the open one says so');
+    t.includes(h, 'Not finished yet', 'the open one says so');
     const on = () => app.run('JSON.stringify(_combineOn().map(r => r.key))');
     t.eq(on(), J([K1]), 'the job opened is on');
     t.includes(part(app, 'combine-foot'), 'Tick at least two jobs.', 'one isn’t enough');
@@ -161,7 +161,7 @@ module.exports = async function () {
     act(app, 'row', K1); act(app, 'row', K3);
     t.eq(on(), J([K1]), 'it can’t come off, and an open job can’t go on');
     act(app, 'row', K2);
-    t.eq(on(), J([K1, K2]), 'a locked one ticks');
+    t.eq(on(), J([K1, K2]), 'a finished one ticks');
     t.includes(part(app, 'combine-foot'), '2 jobs, 4 items. It takes the next certificate number.', 'what will be made');
     t.includes(part(app, 'combine-body'), 'Big Co’s signature prints.', 'signed by the business to start (7B)');
     act(app, 'row', K2); t.eq(on(), J([K1]), '…and off again');
@@ -223,10 +223,10 @@ module.exports = async function () {
       return { h: part(app, 'combine-body'), app, srv };
     };
     let r = await tryIt({ combine_save: 'patgo_combine_unlocked:2' });
-    t.includes(r.h, 'Olive’s job of 16/12/2026 has been unlocked.', 'unlocked since: which job');
+    t.includes(r.h, 'Olive’s job of 16/12/2026 has been reopened.', 'unlocked since: which job');
     t.excludes(part(r.app, 'combine-foot'), 'disabled', '…and it can be tried again');
     r = await tryIt({ combine_save: 'patgo_combine_tester:1' });
-    t.includes(r.h, 'Ed W’s job of 14/12/2026 was locked before PATGo kept the tester', 'no tester: whose');
+    t.includes(r.h, 'Ed W’s job of 14/12/2026 was finished before PATGo kept the tester', 'no tester: whose');
     r = await tryIt({ combine_save: (b) => b.looking ? '' : 'patgo_combine_twice' }, (s) => { s.sessions.find(x => x.id === 'CO1').doc.items.push(it(101, { itemType: 'Fan' })); });
     t.includes(r.h, '<strong>101</strong>: Ed W: Kettle, Bay 101; Olive: Fan, Bay 101', 'twice: the number and both items (8B)');
     t.eq(J(r.srv.said('combine_save').map(b => b.looking)), J([false, true]), '…by a look that writes nothing');
@@ -282,7 +282,7 @@ module.exports = async function () {
     t.eq(app.built.length, 2, 'drawn: made straight away');
     t.eq(app.built[1].s.combo.sig, PIC, '…with it');
     app.fn('signPadOpen')(() => {}); app.fn('signPadCancel')();
-    t.eq(app.toasts[app.toasts.length - 1], 'The job isn’t locked yet', 'a lock’s own words are as they were');
+    t.eq(app.toasts[app.toasts.length - 1], 'The job isn’t finished yet', 'a finish’s own words are as they were');
   });
 
   /* ------------------------------------------------------------------ 128f */
@@ -291,25 +291,25 @@ module.exports = async function () {
     const doc = (x, c) => Object.assign({ locked: true, lockedAt: '2026-12-14T10:00:00Z', items: [], combined: Object.assign({ id: 'c', no: 'BC-7', at: '2026-12-15T10:00:00.000Z', name: 'Olive', role: 'owner' }, c) }, x);
     const st = (d) => app.fn('jobCombinedStale')(d), txt = (d) => app.fn('combineJobText')(d);
     t.eq(J([st(doc()), st(doc({ correctedAt: '2026-12-16T10:00:00Z' })), st(doc({ correctedAt: '2026-12-14T10:00:00Z' })), st(doc({ lockedAt: '2026-12-16T10:00:00Z' })), st(doc({ locked: false })), st({ locked: true })]),
-      J([false, true, false, true, true, false]), 'corrected since, locked again since, or open: out of date');
+      J([false, true, false, true, true, false]), 'corrected since, finished again since, or open: out of date');
     t.includes(txt(doc()), 'On combined certificate BC-7, made by Olive (Owner)', 'the line');
     t.excludes(txt(doc()), 'changed since', '…nothing more while it is current');
     t.includes(txt(doc({ correctedAt: '2026-12-16T10:00:00Z' })), 'This job has changed since: make it again.', '…out of date: said');
     t.eq(txt(doc({}, { at: undefined })), 'On combined certificate BC-7, not sent yet.', 'numbered, not yet sent');
     t.eq(txt(doc({}, { no: null, at: undefined })), 'On a combined certificate, not sent yet.', 'numbers off');
-    t.includes(app.fn('combineOverviewHTML')(doc({}, { no: '<b>' })), '&lt;b&gt;', 'only ever as text');
+    t.includes(app.fn('finishedBoxHTML')(Object.assign(doc({}, { no: '<b>' }), { id: 'j' })), '&lt;b&gt;', 'only ever as text');
     const done = (d) => app.fn('jobPaperworkDone')(d);
     t.eq(J([done(doc()), done(doc({ correctedAt: '2026-12-16T10:00:00Z' })), done(doc({}, { at: undefined }))]), J([true, false, false]), 'paperwork done, until it is out of date; not before it is sent');
     app.run('businessCertHidden = () => true');
-    t.includes(app.run("renderOverviewCertHTML({ locked: true, items: [] })"), 'the office makes its certificate', 'an engineer’s locked job: as before');
-    t.eq(app.run("(() => { state.selectionMode = false; return renderOverviewCertHTML({ locked: true, items: [], combined: { at: '2026-12-15T10:00:00Z' } }); })()"), '', 'the engineer isn’t also told the office will make one');
+    t.includes(app.run("finishedBoxHTML({ locked: true, items: [] })"), 'The office makes its certificate', 'an engineer’s finished job: as before');
+    t.excludes(app.run("(() => { state.selectionMode = false; return finishedBoxHTML({ locked: true, items: [], combined: { at: '2026-12-15T10:00:00Z' } }); })()"), 'The office makes', 'the engineer isn’t also told the office will make one');
     const srv = cloud(), b = (id) => srv.sessions.find(s => s.id === id).doc;
     const C = { id: 'c', no: 'BC-7', at: '2026-12-18T10:00:00.000Z' };
     b('CE1').combined = C; b('CX1').combined = C; b('CX1').correctedAt = '2026-12-19T10:00:00.000Z';
     const p = await phone(srv, '');
     const h = p.doc.getElementById('app').innerHTML;
-    t.eq((h.match(/Combined BC-7/g) || []).length, 2, 'the cloud rows name it');
-    t.eq((h.match(/combined certificate to make again/g) || []).length, 2, '…and both say so once one has changed (V206)');
+    t.eq((h.match(/Combined certificate BC-7/g) || []).length, 0, 'out of date: the cloud rows don’t offer its number (V222)');
+    t.eq((h.match(/Finished, certificate to make again/g) || []).length, 2, '…and both say so once one has changed (V206)');
     p.run('state.reportSettings.enabled = true'); tap(p, 'cloud-lockf', 'cert'); await tick(2);
     const rows = p.run("JSON.stringify(Array.from(cloudJobsModel().byId.keys()))");
     t.eq(rows, J([ED + '|CE1', ED + '|CX1']), 'Needs certificate: every job on a combined certificate one of them has put out of date (V206), and not Olive’s, which has its own');
@@ -318,7 +318,7 @@ module.exports = async function () {
     b('CO1').combined = undefined; p.run('cloudJobsLoad(true)'); await until(() => p.state().cloudJobs.biz.ok);
     tap(p, 'cloud-lockf', 'cert'); p.run("cloudJobsSearch('bc-7')");
     t.eq(p.run('cloudJobsModel().shown'), 2, 'found by its number');
-    t.includes(read('render-review.js'), "${typeof combineOverviewHTML === 'function' ? combineOverviewHTML(sess) : ''}", 'on the engineer’s Overview');
+    t.includes(read('render-review.js'), '${finishedBoxHTML(sess)}', 'on the engineer’s Overview');
     t.includes(read('sync.js'), 'sig: 1, combined: 1, given: 1 }', 'two phones: not listed as a difference');
   });
 

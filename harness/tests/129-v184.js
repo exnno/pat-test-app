@@ -199,10 +199,10 @@ module.exports = async function () {
     set('CE1', { cor: '2026-12-18T11:00:00.000Z' });
     t.eq(J([row(app, 'c:c-a').changed, row(app, 'c:c-a').since[0]]), J(['Changed since', 'Corrected since']), 'a job corrected after it was made');
     set('CE1', { cor: '2026-12-18T09:00:00.000Z' }); t.eq(row(app, 'c:c-a').changed, '', '…before: no');
-    set('CE1', { lk: '2026-12-18T12:00:00.000Z' }); t.includes(row(app, 'c:c-a').since[0], 'Locked after this was made', 'locked again');
+    set('CE1', { lk: '2026-12-18T12:00:00.000Z' }); t.includes(row(app, 'c:c-a').since[0], 'Finished after this was made', 'finished again');
     set('CE1', { lk: '', locked: false });
-    t.eq(J([row(app, 'c:c-a').open, row(app, 'c:c-a').since[0]]), J([1, 'Not locked, so it may have changed since']), 'not locked');
-    t.includes(row(app, 'c:c-a').why, 'isn’t locked', '…so it can’t be made yet');
+    t.eq(J([row(app, 'c:c-a').open, row(app, 'c:c-a').since[0]]), J([1, 'Not finished, so it may have changed since']), 'not finished');
+    t.includes(row(app, 'c:c-a').why, 'isn’t finished', '…so it can’t be made yet');
     const k = 'j:' + O.id + '|CO1';
     t.eq(row(app, k).changed, '', 'an ordinary one: current');
     set('CO1', { cor: '2026-12-17T10:00:00.000Z' }); t.eq(row(app, k).changed, 'Corrected since', '…corrected');
@@ -243,7 +243,7 @@ module.exports = async function () {
     t.eq(app.run("_certsMadeText({ kind: 'job', made: '' }, null)"), '', 'a number and no date: nothing made up');
     t.includes(app.run("_certsMadeText({ kind: 'combined', made: '' }, null)"), 'Not sent yet', 'never sent');
     app.run(`state.cloudJobs.biz.jobs.find(j => j.id === 'CX1').locked = false`);
-    t.includes(row(app, k).why, 'The job isn’t locked', 'not locked: can’t be made again');
+    t.includes(row(app, k).why, 'The job isn’t finished', 'not locked: can’t be made again');
     setList(app, [{ id: BIG, name: 'Big Co', role: 'owner', def: true, n: 1, oj: true }]);
     t.includes(row(app, 'c:c-a').why, 'more than one person', 'down to one person: looked up, not made');
   });

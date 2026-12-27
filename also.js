@@ -133,23 +133,20 @@ function _alsoRowHTML(r, i, today) {
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const runs = alsoRuns(r.assets);
   const shown = runs.slice(0, ALSO_RUNS_SHOWN).join(', ') + (runs.length > ALSO_RUNS_SHOWN ? `, and ${runs.length - ALSO_RUNS_SHOWN} more` : '');
-  const when = r.date && r.date !== today ? ' · ' + formatDate(r.date) : '';
+  const when = r.date && r.date !== today ? ', ' + formatDate(r.date) : '';
   return `<li class="also-row">
-        <button class="also-who" data-action="also-open" data-arg="${i}" aria-label="Look at ${escapeHTML(r.who)}’s job">${escapeHTML(r.who)}</button><span class="also-counts">, ${pl(r.items, 'item')}${r.fails ? ` · <span class="fail-text">${pl(r.fails, 'fail')}</span>` : ''}${r.locked ? ' · locked' : ''}${escapeHTML(when)}</span>
-        ${shown ? `<span class="also-runs muted">${escapeHTML(shown)}</span>` : ''}
+        <button class="ov-line also-who" data-action="also-open" data-arg="${i}" aria-label="Look at ${escapeHTML(r.who)}’s job">${escapeHTML(r.who)} is here too, ${pl(r.items, 'item')}${shown ? `, ${escapeHTML(shown)}` : ''}${r.locked ? ', finished' : ''}${escapeHTML(when)} ${icon('chevron-right')}</button>
       </li>`;
 }
 function _alsoBodyHTML(sess) {
   const d = _also && _also.data;
   if (!d || (!d.rows.length && !d.plans.length)) return '';
   const today = typeof todayISO === 'function' ? todayISO() : '';
-  const plans = d.plans.map(p => `<li class="also-row also-plan"><span>${escapeHTML(p.who)}: planned, not started${p.on ? ' · ' + escapeHTML(formatDate(p.on)) : ''}</span></li>`).join('');
+  const plans = d.plans.map(p => `<li class="also-row also-plan"><span>${escapeHTML(p.who)} is planned here, not started${p.on ? ', ' + escapeHTML(formatDate(p.on)) : ''}</span></li>`).join('');
   const clash = alsoClashes(sess, d.rows);
   const clashHTML = clash.length
     ? `<span class="also-clash fail-text" id="also-clash">${icon('triangle-alert')} On a teammate’s job here too: ${escapeHTML(clash.slice(0, 8).join(', '))}${clash.length > 8 ? `, and ${clash.length - 8} more` : ''}</span>` : '';
-  return `<span class="site-notes-head">${icon('map-pin')} Also here</span>
-        <ul class="also-list">${d.rows.map((r, i) => _alsoRowHTML(r, i, today)).join('')}${plans}</ul>${clashHTML}
-        <span class="site-notes-more">Tap a name to look at their job. Nothing is kept on this device.</span>`;
+  return `<ul class="also-list">${d.rows.map((r, i) => _alsoRowHTML(r, i, today)).join('')}${plans}</ul>${clashHTML}`;
 }
 // The Overview's line (render-review.js). Always the box when this job could have one, so a
 // read that lands has somewhere to go; empty (and hidden) until it has something to say.
@@ -159,7 +156,7 @@ function alsoOverviewHTML(sess) {
   alsoRead(sess);
   if (!_also || _also.key !== key) return '';   // nothing read and nothing asked (no signal): no box
   const body = _alsoBodyHTML(sess);
-  return `<div class="site-notes-card site-notes-card-static also-card" id="also-line"${body ? '' : ' hidden'}>${body}</div>`;
+  return `<div class="also-lines" id="also-line"${body ? '' : ' hidden'}>${body}</div>`;
 }
 function _alsoPaint(jobId) {
   if (state.view !== 'overview' || state.activeId !== jobId) return;

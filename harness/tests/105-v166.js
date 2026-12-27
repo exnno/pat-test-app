@@ -302,7 +302,7 @@ module.exports = async function () {
     t.ok(look.doc && look.doc.site === 'ZZ Eddie Same', 'his job, not yours of the same id');
     const body = app.doc.getElementById('cloud-look-body').innerHTML;
     t.includes(body, 'Show photos (4)', 'Show photos is there');
-    t.includes(body, 'By <strong>Eddie</strong>', 'named');
+    t.includes(body, '<span>Eddie</span></div>', 'named');
     t.eq(app.doc.getElementById('cloud-look-bring'), null, 'not yours: nothing to bring onto this device');
     app.doc.getElementById('cloud-look-close').click();
     tap(app, 'cs-look', O.id + '|ZZO1');

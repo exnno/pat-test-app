@@ -294,7 +294,7 @@ const idbJob = (app, photoId) => app.run(`_photoTx('readonly', (s) => s.get(${J(
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 38a */
-  t.group('38a — the menu offers the move; a locked job and "everything" are refused (4A, 5A)', () => {
+  t.group('38a — the menu offers the move; a finished job and "everything" are refused (4A, 5A)', () => {
     const app = boot();
     const { sess } = threeItems(app);
     select(app, [0]);
@@ -318,8 +318,8 @@ module.exports = async function () {
     app.fn('saveSessionEdits')();
     select(app, [0]);
     tap(app, 'move-job-open');
-    t.eq(app.state().moveJob.step, 'blocked', 'a locked job: refused');
-    t.includes(app.html(), 'Unlock it in Job settings', '… and says how');
+    t.eq(app.state().moveJob.step, 'blocked', 'a finished job: refused');
+    t.includes(app.html(), 'Reopen it in Job settings', '… and says how');
     t.eq(app.fn('activeSession')().items.length, 3, 'nothing moved');
     t.eq(app.state().sessions.length, 1, 'no job made');
   });

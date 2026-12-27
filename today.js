@@ -180,7 +180,7 @@ function todayModel(org) {
   if (c) add(c.redo, 'corrected job, certificate to make again', 'corrected jobs, certificates to make again', 'Open', 'Open', 'cert');
   const rt = (typeof _retOf === 'function' && typeof retestsModel === 'function') ? _retOf(org) : null, rm = rt && rt.data ? retestsModel(rt.data, { all: true }, day) : null;
   if (rm) add(rm.counts.overdue, 'repeat site overdue a retest', 'repeat sites overdue a retest', 'Open', 'Open', 'retests');
-  if (c && !team) add(c.open, 'job from an earlier day not locked', 'jobs from earlier days not locked', 'Open', 'Open', 'open');
+  if (c && !team) add(c.open, 'job from an earlier day not finished', 'jobs from earlier days not finished', 'Open', 'Open', 'open');
 
   // Coming up: a team's planned jobs by day; working on your own, the retests booked.
   const days = new Map();
@@ -207,12 +207,12 @@ function _todayDate(iso, short) {
 function _todayClock(ms) { return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
 function _todayHeard(r, now) {
   if (r.kind === 'planned') return 'Nothing sent today';
-  if (r.kind === 'done') return !r.la ? 'Locked' : `Locked ${r.finished ? 'at ' + _todayClock(r.la) : formatDate(reminderLocalDay(r.la))}`;
+  if (r.kind === 'done') return !r.la ? 'Finished' : `Finished ${r.finished ? 'at ' + _todayClock(r.la) : formatDate(reminderLocalDay(r.la))}`;
   if (r.kind === 'quiet') return `Last heard ${_todayClock(r.at)}`;
   const m = Math.max(0, Math.floor((now - r.at) / 60000));
   return m < 1 ? 'Last heard just now' : `Last heard ${m} min ago`;
 }
-const _TODAY_CHIPS = { now: ['is-good', 'Testing now'], quiet: ['', 'Not locked'], planned: ['is-warn', 'Not started'], done: ['is-accent', 'Finished'] };
+const _TODAY_CHIPS = { now: ['is-good', 'Testing now'], quiet: ['', 'Not finished'], planned: ['is-warn', 'Not started'], done: ['is-accent', 'Finished'] };
 function _todayInitials(name) {
   const w = String(name || '').trim().split(/\s+/).filter(Boolean);
   const ch = (t) => Array.from(t || '')[0] || '';

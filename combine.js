@@ -82,9 +82,9 @@ const _COMBINE_WHY = {
   nosite: () => 'This job has no site, so there’s nothing to match it with. Correct the site first.',
   gone: (w) => `${w} isn’t in the cloud any more.`,
   moved: (w) => `${w} has moved to another business.`,
-  unlocked: (w) => `${w} has been unlocked. It can go on the certificate once it’s locked again.`,
+  unlocked: (w) => `${w} has been reopened. It can go on the certificate once it’s finished again.`,
   site: (w) => `${w} is no longer for the same client and site.`,
-  tester: (w) => `${w} was locked before PATGo kept the tester’s details with it, and no tester is saved to the cloud it could have been. Ask the engineer to add it in Settings → Engineer & Tester, then try again.`,
+  tester: (w) => `${w} was finished before PATGo kept the tester’s details with it, and no tester is saved to the cloud it could have been. Ask the engineer to add it in Settings → Engineer & Tester, then try again.`,
   plan: () => 'This business’s plan has ended, so the cloud isn’t taking changes to its jobs.',
   bad: () => 'The cloud couldn’t read that. Please close this and try again.',
 };
@@ -124,20 +124,10 @@ function combineJobText(doc) {
     : `, made by ${_combineTxt(c.name).slice(0, 80) || 'someone'}${correctionRoleText(c.role)}${correctionWhen(c.at) ? ', ' + correctionWhen(c.at) : ''}`;
   return `On ${no ? 'combined certificate ' + no : 'a combined certificate'}${made}.${jobCombinedStale(doc) ? ' This job has changed since: make it again.' : ''}`;
 }
-function combineOverviewHTML(sess) {
-  const w = (sess && !state.selectionMode) ? combineJobText(sess) : '';
-  return w ? `<p class="cert-made-line${jobCombinedStale(sess) ? ' cloud-redo' : ''}" id="combine-line">${icon('layers')} <span>${escapeHTML(w)}</span></p>` : '';
-}
 // 1A: offered in the look-only job to those who may correct it, in a team.
 function combineMay(look) {
   if (typeof cloudLookFixState !== 'function' || !cloudLookFixState(look).can) return false;
   return businessCertModeOrg(cloudLookFixOrg(look)).kind === 'cloud';
-}
-function combineLookHTML(look) {
-  if (!combineMay(look)) return '';
-  const w = combineJobText(look.doc);
-  return `<button class="btn-secondary cloud-cert-btn" id="combine-btn" data-look="combine">${icon('layers')} Combined certificate…</button>`
-    + (w ? `<p class="${jobCombinedStale(look.doc) ? 'cloud-redo' : 'muted'} pm-note" id="combine-line">${escapeHTML(w)}</p>` : '');
 }
 
 // ---- choosing the jobs (2A 7B) -----------------------------------------------------------------
@@ -242,7 +232,7 @@ function combineTap(act, arg) {
 function _combineRowHTML(r, i) {
   const m = _combine, on = !!m.on[r.key] && r.locked, first = r.key === m.first;
   const pl = `${r.items} item${r.items === 1 ? '' : 's'}${r.fails ? `, ${r.fails} fail${r.fails === 1 ? '' : 's'}` : ''}`;
-  const more = [!r.locked ? 'Not locked yet' : (first ? 'The job you opened' : ''), r.cert ? 'Certificate ' + r.cert : '', r.comb ? 'On combined ' + r.comb : '', r.other ? 'Called ' + r.other : ''].filter(Boolean).join(' · ');
+  const more = [!r.locked ? 'Not finished yet' : (first ? 'The job you opened' : ''), r.cert ? 'Certificate ' + r.cert : '', r.comb ? 'On combined ' + r.comb : '', r.other ? 'Called ' + r.other : ''].filter(Boolean).join(' · ');
   return `<button class="jm-row combine-row${on ? ' is-selected' : ''}${r.locked ? '' : ' is-dim'}" id="combine-row-${i}" data-combine="row" data-arg="${escapeHTML(r.key)}" aria-pressed="${on}" ${r.locked && !first ? '' : 'aria-disabled="true"'}>
       <span class="jm-tick${on ? ' is-on' : (r.locked ? '' : ' is-off')}" aria-hidden="true">${on ? icon('check') : ''}</span>
       <span class="combine-row-text"><strong>${escapeHTML(r.who)}</strong> · ${escapeHTML(r.date ? formatDate(r.date) : 'No date')}<br>
@@ -268,7 +258,7 @@ function _combinePaint() {
   const note = m.own ? (own ? 'Your signature from Settings prints, with your name.' : 'You haven’t added a signature yet. You’ll draw it next, and it’s kept for other times.')
     : (m.rs && m.rs.signature ? `${m.name}’s signature prints.` : `${m.name} has no signature saved, so there’s a line to sign by hand.`);
   body.innerHTML = `
-    <p class="muted pm-note">Tick the jobs at <strong>${escapeHTML(m.site)}</strong> to go on one certificate. Jobs need to be locked first.</p>
+    <p class="muted pm-note">Tick the jobs at <strong>${escapeHTML(m.site)}</strong> to go on one certificate. Jobs need to be finished first.</p>
     <div role="group" aria-label="Jobs at this site">${m.rows.map(_combineRowHTML).join('')}</div>
     ${m.rows.length < 2 ? '<p class="muted pm-note" id="combine-alone">This is the only job at this client and site, so there’s nothing to combine it with.</p>' : ''}
     <h4 class="combine-h">Signed by</h4>

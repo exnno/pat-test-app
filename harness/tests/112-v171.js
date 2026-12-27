@@ -6,19 +6,19 @@
 
    Round R82 (19 Nov, Peter — "1A 2A 3A 4A 5A 6B 7B", then "8 A B C"): the Owner, a
    Team leader or the Office make a job's certificate from the cloud — someone
-   else's, or their own held only there (1A); locked jobs only (2A); the business's
+   else's, or their own held only there (1A); finished jobs only (2A); the business's
    signature (3A); photos downloaded for that certificate only (4A); the engineer's
    phone says who made it (5A); "Needs certificate" in the business view (6B); no
    Produce report for an Engineer in a team (7B) — Finish & lock in its place (8A),
-   the unlocked reminder always on (8B), "Not locked yet" for the office (8C).
+   the unlocked reminder always on (8B), "Not finished yet" for the office (8C).
 
-     112a  THE BUTTON (1A 2A). Olive (Owner) looking at Eddie's locked job: Make
+     112a  THE BUTTON (1A 2A). Olive (Owner) looking at Eddie's finished job: Make
            certificate; a numbered one: Make the certificate again. An open job: no
            button, and cloudLookCert does nothing even if called. A job of Olive's
            that is on this device too: made from the phone's copy, as always.
      112b  MAKING IT. The business's settings, its next number, the number written
            onto Eddie's job (cert_stamp, made false) — all BEFORE the build; built
-           from the cloud's copy with the tester frozen at lock (never this device's
+           from the cloud's copy with the tester frozen at finish (never this device's
            instruments), the business's prefix; nothing of the job kept here (jobs,
            storage). A job already numbered: no take, no stamp. Two at once: the
            cloud's number is the one printed. A business of one: the phone's counter.
@@ -33,7 +33,7 @@
            report settings button gone; closing the preview drops the cloud job.
      112e  AN ENGINEER IN A TEAM (7B 8A 8B). No Produce report on the job, the job off
            the Reports list, no Reports button when every business is a team where
-           they're an Engineer; Finish & lock (a confirm, then locked the Job settings
+           they're an Engineer; Finish & finish (a confirm, then finished the Job settings
            way — lockedAt, the tester copied, saved); the locked line; no "not
            exported" reminder for those jobs; "jobs still unlocked" at 5pm when left
            Off — for the team's jobs only; the settings page offers no Off. A solo
@@ -77,7 +77,7 @@ function cloud() {
       { id: 'c2', assetNo: 'E-2', itemType: 'Lamp', location: 'Office', result: 'pass' }] });
   srv.add(ED, BIG, 'ZZC2', { site: 'ZZ Numbered', date: '2026-11-10', locked: true, tester: TESTER, certNo: 'BC-2026-007', items: [{ id: 'n1', result: 'pass' }] });
   srv.add(ED, BIG, 'ZZC3', { site: 'ZZ Still Open', date: '2026-11-12', locked: false, items: [{ id: 'o1', result: 'pass' }] });
-  srv.add(ED, BIG, 'ZZC4', { site: 'ZZ Old Lock', date: '2026-10-01', locked: true, items: [{ id: 'q1', result: 'pass' }] });
+  srv.add(ED, BIG, 'ZZC4', { site: 'ZZ Old Finish', date: '2026-10-01', locked: true, items: [{ id: 'q1', result: 'pass' }] });
   srv.add(ED, BIG, 'ZZC5', { site: 'ZZ Redo', date: '2026-10-02', locked: true, tester: TESTER, certNo: 'BC-2026-003',
     reportAt: '2026-10-03T10:00:00.000Z', correctedAt: '2026-10-04T10:00:00.000Z', items: [{ id: 'r1', result: 'pass' }] });
   srv.add(O.id, ONE, 'ZZONEC', { site: 'ZZ One Cert', date: '2026-11-01', locked: true, tester: TESTER, items: [{ id: 'w1', result: 'pass' }] });
@@ -197,15 +197,15 @@ function overview(app, sess) {
 
 const run = async function () {
   /* ------------------------------------------------------------------ 112a */
-  await t.group('112a — the button: the people who may correct, on a locked job; open jobs none; your own job on this device from its copy (1A 2A)', async () => {
+  await t.group('112a — the button: the people who may correct, on a finished job; open jobs none; your own job on this device from its copy (1A 2A)', async () => {
     const { app, srv } = await ready();
     await lookAt(app, ED + '|ZZC1');
     let b = body(app).innerHTML;
-    t.includes(b, 'id="cloud-cert-btn" data-look="cert"', 'Make certificate on Eddie’s locked job');
+    t.includes(b, 'id="cloud-cert-btn" data-look="cert"', 'Make certificate on Eddie’s finished job');
     t.includes(b, 'Make certificate</button>', '…worded for a first certificate');
     app.doc.getElementById('cloud-look-close').click();
     await lookAt(app, ED + '|ZZC2');
-    t.includes(body(app).innerHTML, 'Make the certificate again</button>', 'a numbered job: Make the certificate again');
+    t.includes(body(app).innerHTML, 'Open the certificate</button>', 'a numbered job: Open the certificate');
     app.doc.getElementById('cloud-look-close').click();
     await lookAt(app, ED + '|ZZC3');
     b = body(app).innerHTML;
@@ -214,8 +214,8 @@ const run = async function () {
     await app.fn('cloudLookCert')();
     t.eq(r.built.length + srv.certCalls.length, 0, '…and cloudLookCert does nothing even if called');
     await app.fn('produceCloudReport')(app.state().cloudLook);
-    t.eq(r.sheets[0] && r.sheets[0].title, 'Not locked yet', '…and the certificate itself refuses an open job: said (2A)');
-    t.includes(r.sheets[0].message, 'Eddie needs to lock this job', '…by name');
+    t.eq(r.sheets[0] && r.sheets[0].title, 'Not finished yet', '…and the certificate itself refuses an open job: said (2A)');
+    t.includes(r.sheets[0].message, 'Eddie needs to finish this job', '…by name');
     t.eq(r.built.length + srv.certCalls.length, 0, '…nothing asked, nothing built');
     r.sheets.length = 0;
     app.doc.getElementById('cloud-look-close').click();
@@ -263,7 +263,7 @@ const run = async function () {
     t.eq(r.built.length, 1, 'built once');
     t.eq(r.built[0].session.certNo, `BC-${year}-041`, 'the certificate carries the number');
     t.eq(r.built[0].rs.companyName, 'Big Co', 'built from the business’s settings (3A: its signature with them)');
-    t.includes(r.built[0].tester, '"serial":"SN-ED"', 'the tester as Eddie locked it');
+    t.includes(r.built[0].tester, '"serial":"SN-ED"', 'the tester as Eddie finished it');
     t.excludes(r.built[0].tester, 'OFFICE OWN METER', '…never this device’s own instrument');
     t.eq(r.built[0].session.items.length, 2, 'the cloud’s copy of the job, every item');
     t.includes(r.built[0].cloud, '"holder":"' + ED + '"', 'the preview knows it’s a cloud job');
@@ -312,7 +312,7 @@ const run = async function () {
     let r = stubs(app);
     await app.fn('cloudLookCert')();
     // V171.1: the cloud is asked to make the copy; Eddie has no tester saved — said.
-    t.eq(r.sheets[0] && r.sheets[0].title, 'No tester to put on this job', 'locked before V170, no copy, nothing saved to make one: said');
+    t.eq(r.sheets[0] && r.sheets[0].title, 'No tester to put on this job', 'finished before V170, no copy, nothing saved to make one: said');
     t.includes(r.sheets[0].message, 'Ask Eddie to add it', '…by name');
     t.eq(srv.fns(), 'cert_tester', '…only the tester asked for');
     t.eq(r.built.length, 0, '…nothing built');
@@ -353,7 +353,7 @@ const run = async function () {
     await app.fn('cloudLookCert')();
     t.eq(srv.fns(), 'business_cert,cert_take,cert_stamp', 'the stamp was asked');
     t.eq(r.sheets[0] && r.sheets[0].title, 'Certificate not made', 'unlocked since: said');
-    t.includes(r.sheets[0].message, 'Eddie unlocked this job since it was read', '…by name');
+    t.includes(r.sheets[0].message, 'Eddie reopened this job since it was read', '…by name');
     t.eq(r.built.length, 0, '…nothing built (no number on the job, no certificate)');
     t.eq(app.fn('reportRs')(), app.state().reportSettings, '…the business’s copy dropped');
     t.eq(app.run('_reportCloud'), null, '…and the cloud job');
@@ -414,7 +414,7 @@ const run = async function () {
     const s = withSession(eng);
     eng.run(`(() => { const s = state.sessions[0]; s.locked = true; s.certNo = 'BC-2026-041'; s.certMade = ${J({ at: '2026-11-19T15:00:00.000Z', by: O.id, name: '<i>Cath</i>', role: 'office', no: 'BC-2026-041' })}; })()`);
     const ov = overview(eng, s);
-    t.includes(ov, 'id="cert-made-line"', 'on the Overview');
+    t.includes(ov, 'id="finished-box"', 'on the Overview');
     t.includes(ov, 'made by &lt;i&gt;Cath&lt;/i&gt; (Office)', '…escaped');
 
     // Readings print on a cloud job whatever this phone's switch says.
@@ -445,11 +445,11 @@ const run = async function () {
   });
 
   /* ------------------------------------------------------------------ 112e */
-  await t.group('112e — an Engineer in a team: no Produce report, Finish & lock, the reminders (7B 8A 8B); solo unchanged', async () => {
+  await t.group('112e — an Engineer in a team: no Produce report, Finish & finish, the reminders (7B 8A 8B); solo unchanged', async () => {
     let { app, sess } = await teamApp('engineer');
     let ov = overview(app, sess);
     t.excludes(ov, 'id="produce-report-btn"', 'no Produce report on the job (7B)');
-    t.includes(ov, 'id="finish-lock-btn" data-action="finish-lock"', 'Finish & lock in its place (8A)');
+    t.includes(ov, 'id="finish-btn" data-action="finish-job"', 'Finish job, as for everybody (V222)');
     t.ok(app.fn('businessReportsHidden')(), 'every business a team where they’re an Engineer: no Reports');
     app.run("state.view = 'sessions'; render();");
     t.excludes(html(app), 'id="reports-btn"', '…no Reports button on the Jobs screen');
@@ -459,23 +459,22 @@ const run = async function () {
     const sheets = [];
     app.sandbox.openConfirmSheet = (o) => sheets.push(o);
     overview(app, sess);
-    K.tap(app, 'finish-lock', sess.id);
-    t.eq(sheets.length && sheets[0].title, 'Finish and lock this job?', 'a confirm first');
-    t.includes(sheets[0].message, 'Locking tells Birchley Testing the job is finished', '…naming the business');
-    t.notOk(app.state().sessions.find(s => s.id === sess.id).locked, '…nothing locked yet');
+    K.tap(app, 'finish-job', sess.id);
+    t.includes(app.run("document.body.children.map(c => c.innerHTML).join('')"), 'The office makes it once you finish', 'the check first, saying who makes its certificate');
+    t.notOk(app.state().sessions.find(s => s.id === sess.id).locked, '…nothing finished yet');
     let saves = 0; const realSave = app.sandbox.save;
     app.sandbox.save = (...a) => { saves++; return realSave(...a); };
-    sheets[0].onConfirm();
+    app.fn('finishGo')(sess.id, true);
     app.sandbox.save = realSave;
     const s1 = app.state().sessions.find(s => s.id === sess.id);
     t.ok(s1.locked, 'locked');
-    t.ok(typeof s1.lockedAt === 'string' && s1.lockedAt, '…the lock time');
+    t.ok(typeof s1.lockedAt === 'string' && s1.lockedAt, '…the finish time');
     t.ok(s1.tester && s1.tester.calCertNo === 'CAL-77', '…the tester copied in (V170 6A)');
     t.eq(saves, 1, '…and saved (which syncs it)');
     ov = overview(app, s1);
-    t.includes(ov, 'id="cert-office-line"', 'locked: the office makes its certificate');
-    t.excludes(ov, 'finish-lock-btn', '…no Finish & lock');
-    t.eq(app.fn('lockJobFinish')(sess.id), false, 'locking a locked job: nothing');
+    t.includes(ov, 'The office makes its certificate', 'finished: the office makes its certificate');
+    t.excludes(ov, 'finish-btn', '…no Finish job');
+    t.eq(app.fn('finishGo')(sess.id), false, 'finishing a finished job: nothing');
     // The not-exported reminder isn't theirs.
     app.run("state.reminders = { exportAfter: '1h', unlockedAt: 'off', backupDays: '7' }");
     t.notOk(app.fn('isExportReminderJob')(s1, Date.parse(s1.lockedAt) + 2 * 3600e3), 'no "not exported" reminder for the team’s job (7B)');
@@ -483,7 +482,7 @@ const run = async function () {
     const s2 = withSession(app); withItem(app, { assetNo: 'T-2' });
     const at = (h) => new Date(2026, 10, 19, h, 30).getTime();
     t.eq(app.fn('unlockedReminderDue')(at(16)).length, 0, 'before 5pm: nothing');
-    t.eq(app.fn('unlockedReminderDue')(at(17)).map(s => s.id).join(), s2.id, 'from 5pm, Off or not: the team’s unlocked job (8B)');
+    t.eq(app.fn('unlockedReminderDue')(at(17)).map(s => s.id).join(), s2.id, 'from 5pm, Off or not: the team’s unfinished job (8B)');
     // A job of another business (their own, solo) isn't nagged by the forced reminder.
     app.run(`state.sessions.find(s => s.id === ${J(s2.id)}).businessId = 'b9b9b9b9-0000-4000-8000-000000000009'`);
     H.setBiz(app, [{ id: H.OWN, name: 'Birchley Testing', role: 'engineer', def: true, n: 3 },
@@ -491,7 +490,7 @@ const run = async function () {
     t.eq(app.fn('unlockedReminderDue')(at(18)).length, 0, '…their own business’s jobs follow their own choice (Off)');
     t.notOk(app.fn('businessReportsHidden')(), 'with a business of their own: Reports stays');
     app.run("state.reminders = { exportAfter: 'off', unlockedAt: '19', backupDays: '7' }");
-    t.eq(app.fn('unlockedReminderDue')(at(19)).length, 1, 'their own time chosen: every unlocked job, as before');
+    t.eq(app.fn('unlockedReminderDue')(at(19)).length, 1, 'their own time chosen: every unfinished job, as before');
     // The settings page: no Off.
     app.run("state.reminders = { exportAfter: 'off', unlockedAt: 'off', backupDays: '7' }");
     app.run("state.view = 'settingsReminders'; render();");
@@ -501,13 +500,13 @@ const run = async function () {
     const sel = page.slice(page.indexOf('id="remind-unlocked"'), page.indexOf('</select>', page.indexOf('id="remind-unlocked"')));
     t.excludes(sel, '<option value="off"', '…no Off');
     t.includes(sel, '<option value="17" selected>', '…5pm shown while left Off');
-    t.includes(app.fn('reminderSettingsSummary')(), 'Unlocked jobs', 'the summary says it’s on');
+    t.includes(app.fn('reminderSettingsSummary')(), 'Unfinished jobs', 'the summary says it’s on');
 
     // A Team leader in the same team, and a solo engineer: as before.
     ({ app, sess } = await teamApp('team_leader'));
     ov = overview(app, sess);
     t.includes(ov, 'id="produce-report-btn"', 'a Team leader: Produce report');
-    t.excludes(ov, 'finish-lock-btn', '…no Finish & lock');
+    t.includes(ov, 'id="finish-btn"', '…and Finish job, as for everybody (V222)');
     ({ app, sess } = await teamApp('owner', 1));
     ov = overview(app, sess);
     t.includes(ov, 'id="produce-report-btn"', 'solo: Produce report');
@@ -516,19 +515,19 @@ const run = async function () {
   });
 
   /* ------------------------------------------------------------------ 112f */
-  await t.group('112f — the office’s chips: Needs certificate, Not locked yet — a business’s view only (6B 8C)', async () => {
+  await t.group('112f — the office’s chips: Needs certificate, Not finished yet — a business’s view only (6B 8C)', async () => {
     const { app } = await ready();
     let h = html(app);
     h = app.fn('cloudFilterHTML')(); t.includes(h, 'data-cf="lockf" data-arg="cert"', 'Needs certificate');
-    t.includes(h, 'data-cf="lockf" data-arg="open"', 'Not locked yet');
+    t.includes(h, 'data-cf="lockf" data-arg="open"', 'Not finished yet');
     app.run('state.reportSettings.enabled = true');   // V200: reports off = no job needs one
     const titles = () => app.fn('cloudJobsModel')().groups.flatMap(g => g.rows.map(r => r.id)).sort().join(',');
     K.tap(app, 'cloud-lockf', 'cert');
-    t.eq(titles(), 'ZZC1,ZZC4,ZZC5', 'locked with no number, or corrected since (V167)');
+    t.eq(titles(), 'ZZC1,ZZC4,ZZC5', 'finished with no number, or corrected since (V167)');
     t.includes(html(app), 'aria-label="Take off: Needs certificate"', '…the tag on');
     K.tap(app, 'cloud-lockf', 'open');
-    t.ok(titles().split(',').includes('ZZC3') && !titles().split(',').includes('ZZC1'), 'Not locked yet: the open jobs only — one chip at a time');
-    t.includes(html(app), 'id="cloud-lockf-note"', '…the note about a lock made with no signal');
+    t.ok(titles().split(',').includes('ZZC3') && !titles().split(',').includes('ZZC1'), 'Not finished yet: the open jobs only — one chip at a time');
+    t.includes(html(app), 'id="cloud-lockf-note"', '…the note about a finish made with no signal');
     K.tap(app, 'cloud-lockf', 'open');
     t.ok(titles().split(',').includes('ZZC1') && titles().split(',').includes('ZZC3'), 'a second tap: off');
     K.tap(app, 'cloud-lockf', 'cert');
@@ -546,9 +545,9 @@ const run = async function () {
     t.ok(block.length > 3000, 'the migration has its definitions');
     t.ok(read('supabase/schema.sql').includes(block), 'a new project gets them byte for byte, as a section of schema.sql (V171.1: no longer the last)');
     t.includes(block, "  if s.org_id is null or coalesce(public.my_role(s.org_id), '') not in ('owner','team_leader','office') then", 'Owner / Team leader / Office of the JOB’s business');
-    t.includes(block, "  if jsonb_typeof(d) is distinct from 'object' or (d -> 'locked') is distinct from 'true'::jsonb then\n    raise exception 'patgo_certstamp_unlocked';", 'locked only (2A)');
+    t.includes(block, "  if jsonb_typeof(d) is distinct from 'object' or (d -> 'locked') is distinct from 'true'::jsonb then\n    raise exception 'patgo_certstamp_unlocked';", 'finished only (2A)');
     t.includes(block, '  if have is null and no is not null then', 'a job that has a number keeps it');
-    t.includes(block, "  select x.* into s from public.sessions x where x.user_id = holder and x.id = job for update;", 'the job row locked while it is written');
+    t.includes(block, "  select x.* into s from public.sessions x where x.user_id = holder and x.id = job for update;", 'the job row finished while it is written');
     t.includes(block, 'revoke all on function public.cert_stamp(uuid, text, uuid, text, boolean) from public, anon;', 'nobody signed out');
     t.includes(block, 'returns jsonb language plpgsql volatile security definer set search_path = \'\' as $$', 'its own rights, a pinned search path');
     for (let n = 1; n <= 5; n++) t.ok(new RegExp('^select ' + n + ", '", 'm').test(mig), `self-check G${n}`);

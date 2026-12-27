@@ -127,8 +127,8 @@ function _certsSince(j, at) {
   const t = Date.parse(at || '');
   if (!Number.isFinite(t)) return '';
   if (Date.parse(j.cor || '') > t) return 'Corrected since';
-  if (!j.locked) return 'Not locked, so it may have changed since';
-  if (Date.parse(j.lk || '') > t) return 'Locked after this was made, so it may have changed';
+  if (!j.locked) return 'Not finished, so it may have changed since';
+  if (Date.parse(j.lk || '') > t) return 'Finished after this was made, so it may have changed';
   return '';
 }
 // Your own jobs as this phone has them: newer than a list read earlier, and free.
@@ -370,12 +370,12 @@ function _certsMadeText(c, m) {
 }
 // '' when it can be made again, else why not.
 function _certsCant(c) {
-  if (c.kind === 'job') return c.job.locked || c.job.onPhone ? '' : 'The job isn’t locked. It can be made again once it is.';
+  if (c.kind === 'job') return c.job.locked || c.job.onPhone ? '' : 'The job isn’t finished. It can be made again once it is.';
   if (typeof combineAgain !== 'function') return 'Combined certificates can’t be made on this device just now.';
   if (businessCertModeOrg(cloudScope()).kind !== 'cloud') return 'A combined certificate can only be made in a business with more than one person.';
   if (!c.jobs.every(j => j.row) && !c.gone) return 'The jobs on it haven’t been read yet.';
   if (c.gone) return `${c.gone === 1 ? 'A job' : c.gone + ' jobs'} on it ${c.gone === 1 ? 'is' : 'are'} no longer in the cloud, so it can’t be made again.`;
-  if (c.open) return `${c.open === 1 ? 'A job' : c.open + ' jobs'} on it ${c.open === 1 ? 'isn’t' : 'aren’t'} locked. It can be made again once ${c.open === 1 ? 'it is' : 'they are'}.`;
+  if (c.open) return `${c.open === 1 ? 'A job' : c.open + ' jobs'} on it ${c.open === 1 ? 'isn’t' : 'aren’t'} finished. It can be made again once ${c.open === 1 ? 'it is' : 'they are'}.`;
   return '';
 }
 function _certsSheetPaint() {

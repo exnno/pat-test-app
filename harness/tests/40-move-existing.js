@@ -310,7 +310,7 @@ const ids = (s) => J((s.items || []).map(i => String(i.id)));
 module.exports = async function () {
 
   /* ------------------------------------------------------------------ 40a */
-  t.group('40a — the menu offers it; the picker: newest first, locked greyed, a filter at 9+ (1A, 2A)', () => {
+  t.group('40a — the menu offers it; the picker: newest first, finished greyed, a filter at 9+ (1A, 2A)', () => {
     const app = boot();
     const solo = withSession(app, { site: 'ZZSOLO', client: 'ZZC' });
     withItem(app, { assetNo: 'ZZS1' });
@@ -337,11 +337,11 @@ module.exports = async function () {
     t.eq(app.state().bulkEdit.menuOpen, false, 'the menu closes behind it');
     t.eq(J(app.fn('moveToTargets')(app.fn('activeSession')()).map(s => String(s.site).split(' \u2014 ').pop())), J(['ZZLATER', 'ZZTARGETSITE', 'ZZSOLO']), 'newest first, the job itself left out');
     const h = app.html();
-    t.includes(h, 'Locked \u2014 unlock it first', 'a locked job is listed, saying why');
+    t.includes(h, 'Finished \u2014 reopen it first', 'a finished job is listed, saying why');
     t.excludes(h, `data-action="move-to-pick" data-arg="${late.id}"`, '… and cannot be picked');
-    t.includes(h, `data-action="move-to-pick" data-arg="${r.k.id}"`, 'an unlocked job can');
+    t.includes(h, `data-action="move-to-pick" data-arg="${r.k.id}"`, 'an unfinished job can');
     tap(app, 'move-to-pick', late.id);
-    t.eq(app.state().moveTo.step, 'pick', 'a locked job tapped anyway: nothing happens');
+    t.eq(app.state().moveTo.step, 'pick', 'a finished job tapped anyway: nothing happens');
     t.excludes(h, 'id="move-to-filter"', 'three jobs: no filter box');
     tap(app, 'move-to-close');
 
@@ -411,7 +411,7 @@ module.exports = async function () {
     job(app2, r2.sess.id).locked = true;
     select(app2, [0]);
     tap(app2, 'move-to-open');
-    t.eq(app2.state().moveTo.step, 'blocked', 'a locked original: refused');
+    t.eq(app2.state().moveTo.step, 'blocked', 'a finished original: refused');
   });
 
   /* ------------------------------------------------------------------ 40d */
@@ -553,7 +553,7 @@ module.exports = async function () {
     pickTo(app, [0], r.k.id);
     job(app, r.k.id).locked = true;
     tap(app, 'move-to-go');
-    t.eq(app.state().moveTo.step, 'blocked', 'the target locked meanwhile: stopped');
+    t.eq(app.state().moveTo.step, 'blocked', 'the target finished meanwhile: stopped');
     t.eq(job(app, r.sess.id).items.length, 3, 'nothing moved');
     tap(app, 'move-to-close');
     job(app, r.k.id).locked = false;

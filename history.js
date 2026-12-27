@@ -158,9 +158,9 @@ function historyWords(r) {
   const said = d.said && Date.parse(d.said) ? [`Done ${correctionWhen(d.said)}, and reached the cloud later.`] : [];
   switch (r.k) {
     case 'corrected': return job('corrected a job', why.concat(_historyJobLines(d)));
-    case 'reopened': return job('reopened a locked job', cert);
-    case 'relocked': { const l = _historyJobLines(d); return job(d.off ? 'reopened a job and locked it again' : 'locked a reopened job', said.concat(d.off ? cert : [], l.length ? l : ['Nothing on it was different.'])); }
-    case 'changed': return job('changed a locked job', _historyJobLines(d));
+    case 'reopened': return job('reopened a finished job', cert);
+    case 'relocked': { const l = _historyJobLines(d); return job(d.off ? 'reopened a job and finished it again' : 'finished a reopened job', said.concat(d.off ? cert : [], l.length ? l : ['Nothing on it was different.'])); }
+    case 'changed': return job('changed a finished job', _historyJobLines(d));
     case 'need': return job(d.v === 'no' ? 'marked a job as needing no certificate' : 'marked a job as needing a certificate');
     case 'asked': return job('asked to delete a job', why);
     case 'refused': return job(`refused ${w}’s request to delete a job`);
@@ -243,7 +243,7 @@ function renderHistory() {
   const body = rows.length ? `<div class="hy-days" id="history-list">${_historyListHTML(rows, x.open, false)}</div>`
     : x.busy ? waitHTML('<p class="muted pm-note" id="history-none" role="status">Reading the cloud…</p>') : `<p class="muted pm-note" id="history-none" role="status">${ x.rows ? (st.who || st.g ? 'Nothing matches.' : 'Nothing yet. Changes show here as they happen.') : ''}</p>`;
   const more = x.more ? `<button class="btn-secondary hy-next" id="history-more" data-action="history-more"${x.busy ? ' disabled' : ''}>${x.busy ? 'Reading…' : 'Show more'}</button>` : '';
-  const main = `${picks}${note}${body}${more}<p class="muted pp-note hy-foot">Kept for 7 years. Nobody can change it. Testing a job isn’t listed, only what changes once it’s been locked.</p>`;
+  const main = `${picks}${note}${body}${more}<p class="muted pp-note hy-foot">Kept for 7 years. Nobody can change it. Testing a job isn’t listed, only what changes once it’s been finished.</p>`;
   const sub = `<p class="muted office-more-sub" id="history-sub">${escapeHTML(businessLabel(b))}. Who changed what.</p>`;
   if (wide) return `<div class="screen screen-wide" id="history-page">${officeHeadHTML('History', sub, again)}${officeSplitHTML(main)}</div>`;
   return `<div class="screen" id="history-page"><header class="td-head">${lv === '' ? `<button class="icon-btn" id="history-back" data-action="history-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}<div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">History</h1>${sub}</div>${again}</header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}${officeChooserBarHTML()}${main}</div>`;
@@ -313,19 +313,19 @@ function _historyJobPaint() {
   const h = _historyJob;
   if (!h || !h.el) return;
   h.el.innerHTML = h.busy ? '<p class="muted pm-note" role="status">Reading the cloud…</p>' : h.error ? `<p class="pm-note pm-error" role="status">${escapeHTML(h.error)}</p>`
-    : h.rows.length ? _historyListHTML(h.rows, h.open, true) : '<p class="muted pm-note" role="status">Nothing has changed on this job since it was locked.</p>';
+    : h.rows.length ? _historyListHTML(h.rows, h.open, true) : '<p class="muted pm-note" role="status">Nothing has changed on this job since it was finished.</p>';
 }
 // On the open cloud job and on Overview: one line, no read until it is tapped.
 function historyLookHTML(look) {
   const org = look && look.row ? (look.row.mine ? look.jobOrg || look.org : look.org) : '';
-  return org && historyJobMay(org) ? `<button type="button" class="pm-look-link hy-job" id="hy-look" data-look="history">${icon('history')} History of this job</button>` : '';
+  return org && historyJobMay(org) ? `<button type="button" class="ov-tile" id="hy-look" data-look="history" aria-label="History of this job">${icon('history')}<span>History</span></button>` : '';
 }
 function historyLookOpen(look) { return look && look.row ? historyJobSheet(look.row.mine ? look.jobOrg || look.org : look.org, look.user, look.id) : Promise.resolve(false); }
 function historyOverviewHTML(sess) {
   if (!sess || state.selectionMode) return '';
   if (typeof _tut !== 'undefined' && _tut) return '';
   if (typeof businessOfJob !== 'function') return '';
-  return historyJobMay(businessOfJob(sess)) ? `<button type="button" class="pm-look-link hy-job" id="hy-overview" data-action="history-overview">${icon('history')} History of this job</button>` : '';
+  return historyJobMay(businessOfJob(sess)) ? `<button type="button" class="ov-tile" id="hy-overview" data-action="history-overview" aria-label="History of this job">${icon('history')}<span>History</span></button>` : '';
 }
 function historyOverviewOpen() {
   const sess = (typeof activeSession === 'function') ? activeSession() : null;

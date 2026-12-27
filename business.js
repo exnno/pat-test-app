@@ -953,7 +953,7 @@ function businessMoveBlockReason(sess) {
   if (!(state.cloud && state.cloud.status === 'signed-in') || (typeof syncActive === 'function' && !syncActive())) {
     return 'Sign in to move a job to another business.';
   }
-  if (sess.locked) return 'This job is locked. Unlock it in Job settings first, then change its business.';
+  if (sess.locked) return 'This job is finished. Reopen it in Job settings first, then change its business.';
   if (typeof sess.certNo === 'string' && sess.certNo.trim()) {
     return 'This job has a certificate number, so it stays with the business it was certified for.';
   }
@@ -1015,7 +1015,7 @@ function businessSetJob(sess, id) {
 
 function businessMoveError(e) {
   const msg = String((e && (e.message || e.msg)) || '');
-  if (msg.indexOf('patgo_move_locked') !== -1) return 'A locked or certified job stays with its business.';
+  if (msg.indexOf('patgo_move_locked') !== -1) return 'A finished or certified job stays with its business.';
   if (msg.indexOf('patgo_move_waiting') !== -1) return 'This job already has a move waiting for approval.';
   if (msg.indexOf('patgo_move_both') !== -1) return 'You need to belong to both businesses — check Settings → Account & Sync → Business.';
   if (msg.indexOf('patgo_move_same') !== -1) return 'The job is already in that business.';

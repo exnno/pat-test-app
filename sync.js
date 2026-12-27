@@ -4521,7 +4521,7 @@ function syncJobDiff(local, cloud) {
   // ---- the job's own details
   const JOB = { name: 'Job name', site: 'Site', engineer: 'Engineer', date: 'Date',
     prefix: 'Asset prefix', startNumber: 'Start number', startPad: 'Number padding',
-    locked: 'Locked', instrumentId: 'Instrument', instrumentSnapshot: 'Instrument details',
+    locked: 'Finished', instrumentId: 'Instrument', instrumentSnapshot: 'Instrument details',
     clientId: 'Client in your list', siteId: 'Site in your list' };
   // V100: the lock time is shown by Locked; the certificate time by Export.
   // V101: movedOut is bookkeeping — the items' own differences say what moved.
@@ -5222,7 +5222,7 @@ function _syncPhotosHalf(c, uid, st, chk) {
 
       // 2. Uploads, oldest first, a few per run (SYNC_PHOTOS_PER_RUN).
       return chain.then(() => {
-        if (kept) showToast(kept === 1 ? 'A photo you took off stays in the cloud — its job is locked' : `${kept} photos you took off stay in the cloud — their job is locked`);
+        if (kept) showToast(kept === 1 ? 'A photo you took off stays in the cloud — its job is finished' : `${kept} photos you took off stay in the cloud — their job is finished`);
         const jobs = _syncPhotoJobs() || new Map();
         const cands = [];
         for (const [id, job] of jobs) {

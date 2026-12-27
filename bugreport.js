@@ -56,6 +56,12 @@ function recordBugError(kind, message, source, line) {
   }
 }
 
+// V222: where a caught failure was thrown, from its stack: "file.js:123" or ''. Never the whole stack.
+function bugErrorWhere(err) {
+  const m = /([\w.-]+\.js)(?:\?[^:\s)]*)?:(\d+)/.exec(String((err && err.stack) || ''));
+  return m ? m[1] + ':' + m[2] : '';
+}
+
 // Attach the global handlers. Called ONCE from boot.js, wrapped there in its own
 // try/catch so that if this ever throws it cannot stop the app starting.
 //
@@ -276,7 +282,7 @@ function collectDiagnostics() {
     ['SCREEN', scr],
     ['DEVICE', (typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown')],
     ['ENGINEER', state.engineer || 'not set'],
-    ['JOBS', `${sessions.length} (${open} open, ${locked} locked)`],
+    ['JOBS', `${sessions.length} (${open} open, ${locked} finished)`],
     ['ITEMS', `${items} (${fails} failed)`],
     ['STORAGE', _bugStorageKB()],
     ['FEATURES', flags],

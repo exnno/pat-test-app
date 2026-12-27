@@ -22,7 +22,7 @@ const click = (app, id) => { const b = app.doc.getElementById(id); if (!b) throw
 module.exports = async function run() {
   await t.group('170a — V219: the certificate number box', () => {
     const app = freshApp(); withSession(app, { site: 'Acme — Unit 1' }); withItem(app, { result: 'pass' }); app.run("state.reportSettings.enabled = state.reportSettings.certEnabled = true; state.view = 'overview'; render()");
-    const box = () => { app.fn('render')(); return app.run("document.getElementById('app').innerHTML").includes('id="session-cert-no"'); }, id = app.run('activeSession().id'), no = () => app.run("activeSession().certNo || ''");
+    const box = () => { app.fn('render')(); return app.run("renderJobNotesCardHTML(activeSession())").includes('id="session-cert-no"'); }, id = app.run('activeSession().id'), no = () => app.run("activeSession().certNo || ''");
     t.ok(box(), 'your own job: there, as before'); app.fn('setSessionCertNo')(id, 'A-1'); t.eq(no(), 'A-1', '…and it takes a number');
     app.run("activeSession().certNo = ''; businessCertHidden = () => true"); t.notOk(box(), 'an Engineer on a firm’s job: not there');
     app.fn('setSessionCertNo')(id, 'BT-0077'); t.eq(no(), '', '…nor taken by any other way in'); t.includes(app.doc.body.children.map((c) => c.textContent).join(' '), 'The office gives this job its certificate number.', '…and it says why');

@@ -364,7 +364,7 @@ module.exports = async function run() {
 
     // The change dispatcher notes a switch or list too.
     withSession(app, { site: 'Second site' });     // the sort list shows with two jobs
-    st.view = 'sessions'; app.fn('render')();
+    st.view = 'sessions'; st.jobsFilterOpen = true; app.fn('render')();   // V222: in the Filter sheet
     const sort = app.doc.getElementById('sort-select');
     sort.setAttribute('data-change-action', 'sessions-sort');
     sort.value = 'name';
