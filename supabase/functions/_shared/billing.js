@@ -324,19 +324,67 @@ export function seatEmail(d, every, status) {
     '',
     '— PATGo',
   ].join('\n');
-  return { subject: `PATGo: paid seats changed in ${biz}`, text };
+  return { subject: `PATGo: paid seats changed in ${biz}`, text, html: seatEmailHTML(d, e, status, changes), attachments: [EMAIL_LOGO] };
+}
+
+// V226 (p3): the same news laid out: the logo, the change, the new total. An email reader without
+// HTML gets `text` above, so a fact that changes here changes there. Tables and styles on each tag:
+// it is what email readers understand. ⚠ Names are typed by people: every one goes through _esc.
+const _esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function _seatHow(changes, e, status, end) {
+  if (status === 'trialing') return `You’re in your free trial. Your first payment${end ? ', on ' + end + ',' : ''} counts the seats you have that day.`;
+  const paid = (r) => r === 'engineer' || r === 'team_leader';
+  const more = changes.filter((c) => !paid(c.role_from) && paid(c.role_to)).length, less = changes.length - more;
+  if (more && less) return e === 'year' ? 'The rest of this year for a new seat is charged today. The unused part of a freed one is taken off your next bill.'
+    : 'The part of this month for a new seat is added to your next bill. The unused part of a freed one is taken off it.';
+  const seat = (n) => n > 1 ? 'seats' : 'seat';
+  if (less) return `The unused part of this ${e} for the freed ${seat(less)} is taken off your next bill.`;
+  return e === 'year' ? `The rest of this year for the new ${seat(more)} is charged today.` : `The part of this month for the new ${seat(more)} is added to your next bill.`;
+}
+
+export function seatEmailHTML(d, e, status, changes) {
+  const n = Math.max(0, Number(d.seats) || 0), INK = '#111827', DIM = '#4b5563';
+  const font = "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;";
+  const day = (iso) => { const ms = Date.parse(String(iso || '').replace(/(\.\d{3})\d+/, '$1')); return isFinite(ms) ? new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/London' }) : ''; };
+  // The person in bold: their name goes in after the sentence is made safe, so it can't be mistaken for another's.
+  const rows = changes.map((c) => {
+    const who = String(c.person || '').trim() || 'Someone';
+    const m = /^(.*?)(?: \(([+−])1 paid seat\))?$/s.exec(seatChangeWords(Object.assign({}, c, { person: '\u0001' })).replace(' — Office is free', ''));   // said once, below
+    const when = [day(c.at), m[2] ? (m[2] === '+' ? '1 seat added' : '1 seat freed') : ''].filter(Boolean).join(', ');
+    return `<p style="margin:0 0 12px;${font}font-size:16px;line-height:23px;color:${INK}">${_esc(m[1]).replace('\u0001', () => `<strong>${_esc(who)}</strong>`)}<br><span style="color:${DIM}">${when}</span></p>`;
+  }).join('');
+  const line = (a, b, big) => `<tr><td style="padding:${big ? '10px 0 0' : '4px 0'};${big ? 'border-top:1px solid #d9dee7;font-weight:700;font-size:19px;' : 'font-size:16px;'}${font}line-height:24px;color:${INK}">${a}</td>`
+    + `<td align="right" style="padding:${big ? '10px 0 0' : '4px 0'};${big ? 'border-top:1px solid #d9dee7;font-weight:700;font-size:19px;' : 'font-size:16px;'}${font}line-height:24px;color:${INK}">${b}</td></tr>`;
+  const p = (words) => `<p style="margin:0 0 14px;${font}font-size:16px;line-height:23px;color:${INK}">${words}</p>`;
+  const head = n === 0 ? 'You have no paid seats now' : n === 1 ? 'You now have 1 paid seat' : `Your paid seats are now ${n}`;
+  const total = _pounds(PENCE.base[e] + n * PENCE.seat[e]);
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>PATGo</title></head>`
+    + `<body style="margin:0;padding:0;background:#ffffff"><div style="display:none;max-height:0;overflow:hidden">Your plan is ${total} a ${e} now.</div>`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:24px 16px">`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px"><tr><td align="center" style="padding:0 0 26px"><img src="cid:patgo-logo" width="124" height="90" alt="PATGo" style="display:block;border:0"></td></tr>`
+    + `<tr><td><h1 style="margin:0 0 18px;${font}font-size:25px;line-height:31px;color:${INK}">${head}</h1></td></tr>`
+    + `<tr><td style="background:#eef5ff;border-radius:12px;padding:16px 18px 4px">${rows}</td></tr><tr><td style="height:14px;line-height:14px;font-size:0">&nbsp;</td></tr>`
+    + `<tr><td style="border:1px solid #d9dee7;border-radius:12px;padding:12px 18px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">`
+    + line('You', _pounds(PENCE.base[e])) + (n ? line(n === 1 ? '1 engineer or team leader' : `${n} engineers and team leaders`, _pounds(n * PENCE.seat[e])) : '') + line(`Each ${e}`, total, true)
+    + `</table></td></tr><tr><td style="padding:16px 0 0">` + p(`${_seatHow(changes, e, status, _day(d.period_end))} People in the Office are free.`)
+    + p(`Didn’t expect this? See who’s in ${_esc(String(d.name || '').trim() || 'your business')} in PATGo, under Settings, Account &amp; Sync, Business. Or reply to this email.`)
+    + `</td></tr></table></td></tr></table></body></html>`;
 }
 
 export async function sendEmail(deps, to, msg) {
   const key = deps.env('RESEND_API_KEY');
   if (!key) return { ok: false, why: 'no email key' };
   if (!to) return { ok: false, why: 'no address', final: true };
-  const res = await deps.fetch('https://api.resend.com/emails', {
+  const send = (more) => deps.fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: fromAddress(deps.env('EMAIL_FROM')), to: [to], subject: msg.subject, text: msg.text,
-                           reply_to: 'hello@patgo.co.uk' }),
+    body: JSON.stringify(Object.assign({ from: fromAddress(deps.env('EMAIL_FROM')), to: [to], subject: msg.subject, text: msg.text,
+                           reply_to: 'hello@patgo.co.uk' }, more)),
   });
+  let res = await send(msg.html ? { html: msg.html, attachments: msg.attachments } : {});
+  // V226: Resend not liking the look must never cost the Owner the news: the plain words go instead.
+  if (msg.html && (res.status === 400 || res.status === 422)) res = await send({});
   if (!res.ok) {
     // V169.1: Resend's own reason kept (seat_changes.email_result) — "email 403" alone
     // didn't say whether the key, the sending domain or the address was the trouble.
@@ -653,5 +701,9 @@ export function makeSwitch(deps) {
 export function denoDeps() {
   return { env: (k) => Deno.env.get(k), fetch: (...a) => fetch(...a), now: () => Date.now() };
 }
+
+// V226: PATGo's logo for the emails (288 x 209, drawn from icons.js patgoLogoHTML). It travels inside the
+// email (content_id), so it needs no web address and shows without "load pictures".
+export const EMAIL_LOGO = { filename: 'patgo.png', content_id: 'patgo-logo', content_type: 'image/png', content: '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' };
 
 // (c) 2026 Peter Birchley. All rights reserved.
