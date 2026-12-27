@@ -101,7 +101,7 @@ module.exports = async function () {
     tap(app, 'pm-open');
     t.eq(app.state().view, 'photoManager', 'Manage Photos opened');
     tap(app, 'pm-back');
-    t.eq(app.state().view, 'settingsStorage', 'Back → Device Storage, not the Backup page');
+    t.eq(app.state().view, 'settingsBackup', 'Back → the page it was opened from (V224.1)');
     app.fn('setView')('settingsBackup');
     tap(app, 'jm-open');
     t.eq(app.state().mgrReturnView, 'settingsStorage', 'Jobs on This Device notes Device Storage too');

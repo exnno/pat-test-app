@@ -168,7 +168,7 @@ module.exports = async function () {
     app.fn('activeSession')().locked = true;
     const entry = draw(app, 'entry');
     t.includes(entry, 'Job finished, no more items', 'a finished job says Job finished');
-    t.includes(entry, 'aria-label="Back to jobs"', 'the back button says jobs');
+    t.includes(entry, 'data-action="go-sessions" aria-label="Back"', 'the back button says Back (V224.1: it isn’t always to Jobs)');
     stray.push(...strayIn('finished entry', entry));
 
     stray.push(...strayIn('reports', draw(app, 'reports')));

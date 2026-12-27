@@ -419,33 +419,18 @@ module.exports = async function () {
     }
   });
 
-  await t.group('13l — the preset-edit return marker is set, consumed, and cannot go stale', () => {
+  t.group('13l — Back from the preset page is where it was opened from (V224.1: the app’s one trail)', () => {
     const app = populated();
     app.fn('setView')('entry');
     app.state().presetSheetOpen = true;
-
     // Through the real action table, the way a tap arrives.
     app.run('ACTIONS["preset-sheet-edit"]()');
     t.eq(app.state().view, 'settingsItems', 'the deep link landed on Quick Pick Items');
-    t.eq(app.state().presetEditReturnView, 'entry',
-      'the marker survived setView — it is set BEFORE the call and setView spares this target');
-
     app.run('ACTIONS["back-to-settings"]()');
     t.eq(app.state().view, 'entry', 'Back returned to the entry screen, not the Settings hub');
-    t.eq(app.state().presetEditReturnView, null, 'the marker was consumed');
-
-    // The staleness guard, which is the half that is easy to omit. Reaching the
-    // same page later by an ordinary route must NOT fire a leftover marker.
-    const app2 = populated();
-    app2.fn('setView')('entry');
-    app2.run('ACTIONS["preset-sheet-edit"]()');
-    t.eq(app2.state().presetEditReturnView, 'entry', 'precondition: armed');
-    app2.fn('setView')('settings');            // walked away without using Back
-    t.eq(app2.state().presetEditReturnView, null, 'navigating away disarmed it');
-    app2.fn('setView')('settingsItems');       // arrived again, the ordinary way
-    app2.run('ACTIONS["back-to-settings"]()');
-    t.eq(app2.state().view, 'settings',
-      'Back from an ordinarily-reached page still goes to Settings');
+    app.fn('setView')('settings'); app.fn('setView')('settingsItems');       // the ordinary way
+    app.run('ACTIONS["back-to-settings"]()');
+    t.eq(app.state().view, 'settings', 'Back from an ordinarily-reached page still goes to Settings');
   });
 
   await t.group('13m — both hold sites suppress text selection', () => {

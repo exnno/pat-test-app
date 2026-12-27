@@ -153,6 +153,7 @@ module.exports = function run() {
     t.includes(app.html(), 'id="cloud-sign-in-form"', '…with the way to sign in');
     tap(app, 'back-to-settings');
     t.eq(app.state().view, 'settings', 'Back returns to Settings');
+    tap(app, 'settings-category', 'catCloud');
     for (const p of ['cloudSync', 'cloudSubscription', 'cloudBusiness']) { tap(app, 'settings-page', p); tap(app, 'back-to-settings'); t.eq(app.state().view, 'cloudAccount', `Back from ${p}: the page it opens from`); }
 
     app.state().settingsSearchQuery = 'subscription';

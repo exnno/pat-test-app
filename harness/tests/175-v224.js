@@ -53,8 +53,8 @@ module.exports = async function run() {
     app = account('ok'); app.run("state.cloud.plan = ''; planRecord = () => null; settingsPageVisible = () => true"); t.includes(see(app, 'cloudAccount'), 'id="cloud-plan-open" data-action="settings-page"', 'the plan not read yet: the way to it is still there');
     app = account('ok', { total: 0, upToDate: 0 }); t.includes(words(see(app, 'cloudAccount')), 'No jobs on this device yet.', 'none yet: said');
     t.eq(app.run("SETTINGS_CATEGORIES.find((c) => c.id === 'catCloud').pages.join()"), 'cloudAccount,cloudBusiness,cloudSubscription,cloudSync', 'the group’s pages');
-    app.run('settingsWideOn = () => false'); app.fn('settingsOpenCategory')('catCloud'); t.eq(app.run('state.view'), 'cloudAccount', 'a phone: the group opens the page itself');
-    for (const p of ['cloudSync', 'cloudSubscription', 'cloudDevices', 'cloudBusiness']) { app.run(`state.view = ${J(p)}`); app.fn('settingsBackNav')(); t.eq(app.run('state.view'), 'cloudAccount', `Back from ${p}: Account & Sync`); }
+    app.run('settingsWideOn = () => false'); app.fn('setView')('settings'); app.fn('settingsOpenCategory')('catCloud'); t.eq(app.run('state.view'), 'cloudAccount', 'a phone: the group opens the page itself');
+    for (const p of ['cloudSync', 'cloudSubscription', 'cloudDevices', 'cloudBusiness']) { app.fn('setView')(p); app.fn('settingsBackNav')(); t.eq(app.run('state.view'), 'cloudAccount', `Back from ${p}: Account & Sync`); }
     app.fn('settingsBackNav')(); t.eq(app.run('state.view'), 'settings', '…and from there, Settings');
   });
 
@@ -97,7 +97,7 @@ module.exports = async function run() {
   await t.group('175g — V224: About, and where its parts went', () => {
     const app = freshApp(), h = see(app, 'settingsAbout'); t.includes(h, '<svg', 'the logo'); for (const p of ['settingsNews', 'settingsPrivacy', 'settingsContact']) t.includes(h, `data-arg="${p}"`, p + ' is a tap away'); t.ok(words(h).length < 700, 'and little else'); t.excludes(h, 'iagnostic', 'nothing says there is a hidden page');
     t.includes(see(app, 'settingsContact'), 'data-action="about-reload"', 'Reload is on Contact'); t.includes(see(app, 'settingsSetup'), 'first-time setup', 'first-time setup is with the other setup');
-    for (const p of ['settingsNews', 'settingsPrivacy']) { app.run(`state.view = ${J(p)}`); app.fn('settingsBackNav')(); t.eq(app.run('state.view'), 'settingsAbout', `Back from ${p}: About`); }
+    for (const p of ['settingsNews', 'settingsPrivacy']) { app.fn('setView')('settingsAbout'); app.fn('setView')(p); app.fn('settingsBackNav')(); t.eq(app.run('state.view'), 'settingsAbout', `Back from ${p}: About`); }
   });
 
   await t.group('175h — V224: Diagnostics', async () => {
@@ -117,7 +117,7 @@ module.exports = async function run() {
   });
 
   await t.group('175j — release V224', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V224', 'V224']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v224';", 'cache key pat-v224');
+    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V224', 'V224']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v224-1';", 'cache key pat-v224-1');
     const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
     t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>Shorter settings.</strong>', '…this one'); t.includes(w, 'whether everything is safe.</li>', '…to its end');
     t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V224', 'V223', 'V222']), 'three versions'); t.includes(help, 'Settings pages are shorter', 'V224’s line'); t.includes(help, 'Every page has the same top', 'V223’s'); t.includes(help, 'Finish job on a job&rsquo;s Overview', 'V222’s');

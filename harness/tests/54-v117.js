@@ -92,7 +92,7 @@ module.exports = async function () {
     const st = app.state();
     app.run(`state.reportSettings.companyName = 'ZZ Co'; state.reportSettings.reportTitle = 'ZZ Title';
       state.reportSettings.declarationText = 'ZZ Declared'; saveReportSettings();`);
-    st.settingsCategory = 'catReports';
+    st.settingsCategory = 'catReports'; app.fn('setView')('settingsCategory');
     // Save on Certificate Content: its typing kept, the company untouched.
     // (The stub keeps ids it has seen, so "not on this half" reads the markup.)
     t.excludes(draw(app, 'settingsReportContent'), 'id="report-company-name"', 'the company box is not on this half');

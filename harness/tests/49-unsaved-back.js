@@ -82,6 +82,7 @@ const pick = (app, which) => {
 function open(app, view, cat) {
   const st = app.state();
   st.settingsCategory = cat === undefined ? 'catTesting' : cat;
+  if (st.settingsCategory) app.fn('setView')('settingsCategory');   // V224.1: the group first, as a person does
   app.fn('setView')(view);
 }
 function paint(app, values) {
@@ -124,8 +125,8 @@ module.exports = async function () {
     t.deepEq(pages, ['editSession', 'settingsCsv', 'settingsDescriptions', 'settingsFails', 'settingsItems',
       'settingsMultiPick', 'settingsReport', 'settingsReportContent', 'settingsUser'], 'guarded pages (2A; V117 + Certificate Content)');
     const d = fs.readFileSync(path.join(APP_DIR, 'dispatch.js'), 'utf8');
-    t.includes(d, "'back-to-settings': () => unsavedLeave(settingsBackNav),", 'Settings Back goes through the guard');
-    t.includes(d, "'edit-back': () => unsavedLeave(() => setView('overview')),", 'the Edit session arrow goes through the guard');
+    t.includes(d, "'back-to-settings': () => unsavedLeave(() => settingsBackNav(true)),", 'Settings Back goes through the guard');
+    t.includes(d, "'edit-back': () => unsavedLeave(() => goBack(() => setView('overview'))),", 'the Edit session arrow goes through the guard');
     t.includes(d, "'edit-cancel': () => setView('overview'),", 'the Cancel button stays a plain discard');
     const sa = fs.readFileSync(path.join(APP_DIR, 'settings-actions.js'), 'utf8');
     const body = sa.slice(sa.indexOf('function unsavedLeave('), sa.indexOf('function settingsBackNav('));

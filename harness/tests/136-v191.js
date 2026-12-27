@@ -258,7 +258,7 @@ module.exports = async function () {
     t.eq(app.state().view, 'retests', 'View: the Retests page');
     tap(app, 'retests-back');
     t.eq(J([app.state().view, app.state().jobsTab]), J(['sessions', 'phone']), 'Back: the phone’s list it was opened from');
-    app.run('retestsOpen()'); tap(app, 'retests-back');
+    app.run("state.jobsTab = 'cloud'; render(); retestsOpen()"); tap(app, 'retests-back');
     t.eq(app.state().jobsTab, 'cloud', '…from the Cloud tab: the Cloud tab');
     tap(app, 'open-retest-reminders'); await tick(1);
     t.eq(app.state().view, 'retests', 'the old Retest reminders screen: the Retests page now (2A of the draft)');

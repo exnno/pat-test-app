@@ -139,7 +139,7 @@ module.exports = async function run() {
     t.eq(app.run("simpleBlurb('catReports')"), 'The CSV export', 'as it starts: the CSV export is still there');
     app.run("state.view = 'settings'; settingsOpenCategory('catReports')");
     t.eq(app.state().view, 'settingsCsv', '…and opens straight to it');
-    app.run(`state.view = 'settings'; rulesOpen('${BIG}')`);
+    app.run(`setView('settings'); rulesOpen('${BIG}')`);
     t.includes(html(app), 'id="simple-list"', 'See what’s hidden: the list');
     app.run('rulesBack()');
     t.eq(app.state().view, 'settings', '…and Back is Settings');

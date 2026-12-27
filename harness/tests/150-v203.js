@@ -112,7 +112,7 @@ module.exports = async function run() {
     const biznone = await phone([]); t.includes(await page(biznone), 'Keep one list of the testers Big Co owns', 'empty: what it’s for'); const engnone = await phone([], { list: ENG }); t.eq(engnone.fn('testersBizHTML')(engnone.fn('businessList')()[0], 0), '', 'an engineer with no list: no line'); t.eq(engnone.fn('testersNoteHTML')(), '', '…no note');
     t.includes(app.fn('testersBizHTML')(app.fn('businessList')()[0], 0), 'Calibration, and who has which</span></span><span class="set-row-value">2</span>', 'Settings → Business'); t.includes(app.fn('testersNoteHTML')(), 'New jobs for Big Co use <strong>Seaward Apollo 2', 'Engineer & Tester: which one I have'); t.includes((await phone([T(1)])).fn('testersNoteHTML')(), 'Until then they use yours', '…or that I have none');
     const solo = await phone([], { list: SOLO }); t.eq(solo.fn('testersBusinesses')().length, 0, 'a sole trader: none of it');
-    app.run("state.view = 'settingsUser'; render()"); t.includes(html(app), 'id="testers-note"', 'drawn there'); tap(app, 'testers-open', BIG); t.eq(app.state().view, 'businessTesters', '…opens it'); app.fn('testersBack')(); t.eq(app.state().view, 'settingsUser', 'and Back goes back');
+    app.run("setView('settingsUser')"); t.includes(html(app), 'id="testers-note"', 'drawn there'); tap(app, 'testers-open', BIG); t.eq(app.state().view, 'businessTesters', '…opens it'); app.fn('testersBack')(); t.eq(app.state().view, 'settingsUser', 'and Back goes back');
     app.run("testersOpen('nonsense')"); t.eq(app.state().view, 'settingsUser', 'a bad id opens nothing');
   });
 
@@ -134,7 +134,7 @@ module.exports = async function run() {
 
   await t.group('150f — the serial number', async () => {
     const app = freshApp(), mk = app.fn('makeInstrument'); t.eq('serial' in mk({ make: 'A' }), false, 'blank: no key, so an older record is as it was'); t.eq(mk({ make: 'A', serial: ' S1 ' }).serial, 'S1', 'kept, tidied'); t.eq('serial' in app.fn('instrumentSnapshotOf')({ make: 'A' }), false, 'a job’s copy: the same');
-    const inst = withInstrument(app, { make: 'Meg' }); app.fn('openInstrumentEditor')(inst.id); t.includes(html(app), 'id="inst-serial"', 'a box on my own tester'); const put = (v) => { el(app, 'inst-make').value = 'Meg'; el(app, 'inst-model').value = 'P'; el(app, 'inst-serial').value = v; app.fn('saveInstrumentFromEditor')(); };
+    const inst = withInstrument(app, { make: 'Meg' }); app.fn('setView')('settingsUser'); app.fn('openInstrumentEditor')(inst.id); t.includes(html(app), 'id="inst-serial"', 'a box on my own tester'); const put = (v) => { el(app, 'inst-make').value = 'Meg'; el(app, 'inst-model').value = 'P'; el(app, 'inst-serial').value = v; app.fn('saveInstrumentFromEditor')(); };
     put(' Z<9 '); t.eq(app.run('state.instruments[0].serial'), 'Z<9', 'saved'); t.includes(html(app), 'Serial number Z&lt;9', '…shown, as text'); const doc = (x) => app.fn('_syncRecordDoc')('instrument', Object.assign({ id: 'i', make: 'A', model: '' }, x)); t.eq(doc({ serial: 'S1 ' }).serial, 'S1', '…synced'); t.eq('serial' in doc({ serial: ' ' }), false, '…blank sends nothing new');
     const raw = JSON.parse(app.run("localStorage.getItem('pat:instruments')")); t.eq(raw[0].serial, 'Z<9', '…stored'); app.fn('loadInstruments')(); t.eq(app.run('state.instruments[0].serial'), 'Z<9', '…and read back');
     app.fn('openInstrumentEditor')(inst.id); put(''); t.eq('serial' in app.run('state.instruments[0]'), false, 'emptied: gone');

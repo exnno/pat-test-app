@@ -201,7 +201,7 @@ module.exports = async function () {
     t.includes(h, 'id="dev-detail-2">Signed in, never synced · last used 15/10/2026</div>', 'a sign-in that never synced');
     t.includes(h, 'id="dev-old-2">Hasn’t synced since it signed in — holds up invites until it does or is signed out.</div>', '…says so');
     t.excludes(h, 'id="dev-old-0"', 'this one isn’t behind: no warning');
-    t.eq(attrOf(h, 'dev-back', 'data-arg'), 'cloudAccount', 'Back goes to Account');
+    t.eq(attrOf(h, 'dev-back', 'data-action'), 'back-to-settings', 'Back goes where it was opened from');
     tap(app, 'settings-page', 'cloudAccount');
     t.eq(app.state().view, 'cloudAccount', '…through the tap');
     // a stale view on a locked phone: the code box, never the page

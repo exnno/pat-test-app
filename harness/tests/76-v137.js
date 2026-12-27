@@ -102,6 +102,7 @@ function paint(app) {
 // Open a page as the hub does, then paint it (as 49).
 function open(app, view, cat) {
   app.state().settingsCategory = cat || null;
+  if (cat) app.fn('setView')('settingsCategory');   // V224.1: the group first, as a person does
   app.fn('setView')(view);
   paint(app);
 }
