@@ -287,6 +287,30 @@ function _toastClearGone() {
   _toastGone = null;
   if (typeof g === 'function') { try { g(); } catch (e) { /* the toast still goes */ } }
 }
+// V226 (t1): on the testing screen a message sits just above the Asset number box, over the "Item 41"
+// line, not over Prev / New / Next. Measured, as that box is somewhere else in each layout; near the
+// top of the screen if the page is scrolled past it. Nothing on the screen moves. Asked again after
+// every redraw (render-core.js overlaysCarryOn), as a message can outlive the screen it was said on.
+// Goes by the box being there, not state.view: the practice job draws the same screen from a state of its own.
+// A pop-up's own rule (styles.css @@ V207) still wins, and so does a tutorial's card.
+let _toastEl = null;
+function toastPlace() {
+  const el = _toastEl;
+  if (!el) return;
+  el.classList.remove('toast-item');
+  const box = document.getElementById('f-asset');
+  if (!box) return;
+  const r = box.getBoundingClientRect();
+  if (!r.width) return;
+  el.style.setProperty('--toast-x', Math.round(r.left + r.width / 2) + 'px');
+  el.style.setProperty('--toast-w', Math.round(r.width) + 'px');
+  el.classList.add('toast-item');
+  const h = el.offsetHeight, seen = (window.visualViewport && window.visualViewport.offsetTop) || 0;
+  const top = Math.round(Math.max(seen + 8, r.top - 3 - h));
+  el.style.setProperty('--toast-y', top + 'px');
+  const card = document.getElementById('tut-card'), c = card && card.getBoundingClientRect();
+  if (c && c.top < top + h && c.bottom > top) el.classList.remove('toast-item');
+}
 function showToast(message) {
   _toastClearGone();
   document.querySelectorAll('body > .toast').forEach(el => el.remove());
@@ -299,12 +323,14 @@ function showToast(message) {
   announce(message);
   el.textContent = message;
   document.body.appendChild(el);
+  _toastEl = el;
+  toastPlace();
   // Force a reflow so the transition runs, then reveal.
   void el.offsetWidth;
   el.classList.add('toast-show');
   _toastTimer = setTimeout(() => {
     el.classList.remove('toast-show');
-    setTimeout(() => el.remove(), 250);   // wait out the fade-out transition
+    setTimeout(() => { el.remove(); if (_toastEl === el) _toastEl = null; }, 250);   // wait out the fade-out transition
     _toastTimer = null;
   }, 1900);
 }
@@ -334,10 +360,12 @@ function showActionToast(message, label, onTap, ms, onGone) {
   el.appendChild(text);
   el.appendChild(btn);
   document.body.appendChild(el);
+  _toastEl = el;
+  toastPlace();
   const close = () => {
     if (_toastTimer) { clearTimeout(_toastTimer); _toastTimer = null; }
     el.classList.remove('toast-show');
-    setTimeout(() => el.remove(), 250);
+    setTimeout(() => { el.remove(); if (_toastEl === el) _toastEl = null; }, 250);
   };
   _toastGone = onGone || null;
   btn.addEventListener('click', () => {

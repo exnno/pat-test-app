@@ -890,6 +890,22 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+/* V226 (t1): the testing screen's, above the Asset number box (feedback.js toastPlace measures). */
+.toast.toast-item {
+  left: var(--toast-x, 50%);
+  bottom: auto;
+  top: max(calc(8px + env(safe-area-inset-top)), var(--toast-y, 0px));
+  width: max-content;
+  max-width: var(--toast-w, 80%);
+  padding: 8px 16px;
+  line-height: 1.35;
+  text-align: center;
+  border-radius: 12px;
+  background: #111827;
+  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5), 0 6px 20px rgba(0, 0, 0, 0.25);   /* an edge, or it's lost on PATGo Dark */
+}
+.toast.toast-item.toast-action { padding: 4px 4px 4px 16px; text-align: left; }
+
 /* V147: the toast with a button (Undo after a renumber) — tappable, unlike the
    plain toast, and the button a decent target for a thumb. */
 .toast.toast-action {

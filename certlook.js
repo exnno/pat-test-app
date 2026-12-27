@@ -173,7 +173,7 @@ function certLookStart(doc, look, rs, o) {
       const head = _certColours(rs).head;
       y = _certTitle(doc, !get('Engineer') ? 'Test equipment' : (tester || cal) ? 'Engineer and test equipment' : 'Engineer', margin, y);
       runAutoTable(doc, { startY: y, head: [cols.map(x => x[0])], body: [cols.map(x => pdfSafe(x[1]))], margin: { left: margin, right: margin },
-        styles: { fontSize: 8.5, cellPadding: 4 }, headStyles: { fillColor: head, textColor: contrastColor(head) }, rowPageBreak: 'avoid' });
+        styles: { fontSize: 8.5, cellPadding: 4, textColor: REPORT_INK }, headStyles: { fillColor: head, textColor: contrastColor(head) }, rowPageBreak: 'avoid' });
       y = doc.lastAutoTable.finalY + 20;
     }
   }

@@ -489,7 +489,7 @@ function _combineBuild(session, photoData, tail) {
   title(inst || cal ? (eng ? 'Engineers and test equipment' : 'Test equipment') : (eng ? 'Engineers' : 'Testing'));
   const ai = eng ? 1 : 0;
   table({ startY: y, head: [cols.map(x => x[0])], body: c.groups.map(g => cols.map(x => pdfSafe(x[1](g)))),
-    margin: { left: margin, right: margin }, styles: { fontSize: 8.5, cellPadding: 4 }, headStyles: head, rowPageBreak: 'avoid',
+    margin: { left: margin, right: margin }, styles: { fontSize: 8.5, cellPadding: 4, textColor: REPORT_INK }, headStyles: head, rowPageBreak: 'avoid',
     columnStyles: { [ai]: { cellWidth: (pageW - margin * 2) * (cols.length > 4 ? 0.3 : 0.45) }, [ai + 1]: { halign: 'center', cellWidth: 38 } } }, null, -1);
   y = doc.lastAutoTable.finalY + 20;
 
@@ -514,7 +514,7 @@ function _combineBuild(session, photoData, tail) {
   const rows = rs.showFails ? session.items : session.items.filter(i => i.result !== 'fail');
   const register = (list) => table({ startY: y, head: [columns.map(x => pdfSafe(x[0]))],
     body: list.length ? list.map(it => columns.map(x => pdfSafe(x[1](it)))) : [columns.map(() => '')],
-    margin: { left: margin, right: margin }, styles: { fontSize: 9, cellPadding: 4 }, columnStyles, headStyles: head, rowPageBreak: 'avoid',
+    margin: { left: margin, right: margin }, styles: { fontSize: 9, cellPadding: 4, textColor: REPORT_INK }, columnStyles, headStyles: head, rowPageBreak: 'avoid',
     didParseCell: (d) => {
       if (d.section === 'body' && rs.showFails && list[d.row.index] && list[d.row.index].result === 'fail') {
         d.cell.styles.fillColor = [250, 224, 224]; d.cell.styles.textColor = [120, 20, 20];
@@ -563,7 +563,7 @@ function _combineBuild(session, photoData, tail) {
     title('Asset numbers tested by each engineer'.replace(eng ? '' : ' by each engineer', ''));
     table({ startY: y, head: [(eng ? ['Engineer'] : ['Test instrument']).concat('Items', 'Asset numbers')],
       body: long.map(g => [pdfSafe(eng ? g.who : _combineTester(g)), String(g.items.length), pdfSafe(g.runs.join(', '))]), margin: { left: margin, right: margin },
-      styles: { fontSize: 9, cellPadding: 4 }, headStyles: head, columnStyles: { 0: { cellWidth: 110 }, 1: { cellWidth: 40, halign: 'center' } } }, null, -1);
+      styles: { fontSize: 9, cellPadding: 4, textColor: REPORT_INK }, headStyles: head, columnStyles: { 0: { cellWidth: 110 }, 1: { cellWidth: 40, halign: 'center' } } }, null, -1);
   }
 
   // The client and the number at the top of every later page, then the footer.

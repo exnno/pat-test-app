@@ -62,7 +62,7 @@ function renderSettingsAbout() {
   `;
 }
 
-// v8: rolling 3-version changelog, on a page of its own since V224. V225: V225 on top, V222 dropped.
+// v8: rolling 3-version changelog, on a page of its own since V224. V226: V226 on top, V223 dropped.
 function renderSettingsNews() {
   return `
     <div class="screen">
@@ -70,14 +70,14 @@ function renderSettingsNews() {
       <div class="info-card set-prose">
         <h3 class="about-title-tap" data-action="about-new-tap">The latest versions</h3>
 
+        <p><strong>V226</strong> &middot; December 2026</p>
+        <p class="muted">The words in a certificate&rsquo;s tables are darker, so they print clearly, and the foot no longer carries PATGo&rsquo;s version number. Nothing else on a certificate has moved. On the testing screen, messages show above the Asset number box in place of over Prev, New and Next. The email a business&rsquo;s owner gets when the paid seats change is laid out clearly, with the new total.</p>
+
         <p><strong>V225</strong> &middot; December 2026</p>
         <p class="muted">Opening PATGo for the first time starts with creating an account or signing in. Sign in has a page of its own, and if you already have an account your name, testers, certificate settings and recent jobs come down by themselves. Setting up a new account is two short pages. A setup file is imported from Settings &rarr; Data &rarr; Export / Import Setup.</p>
 
         <p><strong>V224</strong> &middot; December 2026</p>
         <p class="muted">Settings pages are shorter: one line under each switch, and the rest a tap away. Your account and syncing are one page, which opens with whether everything is safe. The Business page is a list that says how each thing is set. Multi Pick shows only the ones you have. The Subscription page has both prices in full. Back now always returns to the page you came from, and a computer has a Back wherever one page opens another.</p>
-
-        <p><strong>V223</strong> &middot; December 2026</p>
-        <p class="muted">Every page has the same top: a large title, a blue ? that shows you how the page works, and one round arrow to read it again. Planned Jobs, Retests and Jobs on This Device use the same cards as the Jobs screen, a planned job shows its note, and Retests and Certificates have a Filter button. Empty pages say what comes next. On a computer, History uses the whole width.</p>
       </div>
     </div>
   `;

@@ -524,7 +524,7 @@ function _appendRemedialPages(doc, session, data, margin, headerRgb) {
       body: listed.map(it => [it.assetNo || '', it.itemType || '', it.location || '', (it.notes || '').trim()]
         .concat(anyPin ? [pinOf(it) ? '///' + pinOf(it) : ''] : []).map(v => pdfSafe(v))),
       margin: { left: margin, right: margin },
-      styles: { fontSize: 9, cellPadding: 4 },
+      styles: { fontSize: 9, cellPadding: 4, textColor: REPORT_INK },
       headStyles: { fillColor: headerRgb, textColor: contrastColor(headerRgb) },
       ...(anyPin ? { didDrawCell: (d) => {
         if (!d || d.section !== 'body' || d.column.index !== 4 || !d.cell) return;
@@ -545,6 +545,10 @@ function _appendRemedialPages(doc, session, data, margin, headerRgb) {
     _drawPhotoOmitTail(doc, data, margin, contentW, G.bottomLimit, y);
   }
 }
+
+// V226 (p2): the words in every table on a certificate. autoTable's own is a mid grey (80), which prints faint.
+// Only the colour: nothing moves. A failed row and Bold's register set their own.
+const REPORT_INK = 20;
 
 // ---- V183: the parts every certificate shares — moved here from buildReportDoc, line for
 // line, so the combined certificate (combine.js) has the same top, details and footer.
@@ -658,10 +662,12 @@ function _drawReportFooter(doc, margin, pageW) {
     doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(120);
     doc.text(`Page ${p} of ${pageCount}`, pageW - margin, pageH - 20, { align: 'right' });
     // v48: app credit is optional. When off, the footer shows just the generated
-    // stamp; when on (default), it reads "Generated … · PATGo {version}".
+    // stamp; when on (default), it reads "Generated … · PATGo".
+    // V226 (p1): no version number. A customer has no use for one, and the same certificate
+    // made again after an update no longer differs by it.
     const creditOn = !(reportRs() && reportRs().showAppCredit === false);
     const footerLeft = creditOn
-      ? `Generated ${genStamp} · PATGo ${APP_VERSION}`
+      ? `Generated ${genStamp} · PATGo`
       : `Generated ${genStamp}`;
     // v49: the PATGo footer logo. Subordinate to the credit toggle (Q2): it only
     // draws when the credit line is on AND showFooterLogo is on (default). Drawn
@@ -866,7 +872,7 @@ function buildReportDoc(session, photoData, tail) {
     head: [columns.map(c => pdfSafe(c.header))],
     body: body.length ? body : [columns.map(() => '')],
     margin: { left: margin, right: margin },
-    styles: { fontSize: 9, cellPadding: 4 },
+    styles: { fontSize: 9, cellPadding: 4, textColor: REPORT_INK },
     columnStyles,
     // v35: header band uses the chosen header colour, with auto-contrast text
     // (white on dark, black on light) so a light theme stays legible.

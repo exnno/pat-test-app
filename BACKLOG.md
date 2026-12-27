@@ -10,9 +10,8 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. The rest of the professional run-through (R125), drawn and agreed: the certificate and the email, the testing screen's
-   message. Then an error report (anonymous, with the device's model), then the free users' notice and move (its end date
-   and the new address first).
+1. An error report (anonymous, with the device's model; its message, x7, is drawn and agreed), then the free users' notice
+   and move (its end date and the new address first). The run-through (R125) is complete with V226.
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
    ran out of memory from counting as "caught".
 3. The production move (`PATGo_Launch_Checklist.md` in the Claude project).
@@ -96,6 +95,9 @@ Things somebody could notice. Each was looked at and left.
 - A phone that never comes online again keeps what it had. Nothing reaches into a phone.
 
 **Certificates**
+- A certificate made again after V226 has darker words in its tables than the copy sent before (R125 p2).
+- The declaration keeps its own grey (V226).
+- The paid seats email shows PATGo's normal prices: a founder's discount isn't in its total (V169, V226).
 - PATGo keeps no PDFs: a certificate is made again from the job and the settings as they are now.
 - A number taken and then not used (signal lost half way) is a gap, never a repeat.
 - A job unlocked and locked again counts as changed, even when nothing was.

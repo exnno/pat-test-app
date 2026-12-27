@@ -100,6 +100,7 @@ function overlaysCarryOn(root) {
     });
     _overlayShown = seen;
     sheetForget();   // V216
+    toastPlace();    // V226 (feedback.js)
   } catch (e) { _overlayShown = {}; }
 }
 
@@ -361,7 +362,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Signing in is simpler.</strong> On a new device it&rsquo;s the first thing you see, and if you already have an account there&rsquo;s nothing to set up again.</li>
+        <li><strong>Certificates are easier to read.</strong> The words in the tables print darker. On the testing screen, messages now show at the top, clear of the buttons.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

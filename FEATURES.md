@@ -8,6 +8,12 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Clearer certificates, messages clear of the buttons, and the paid seats email (V226)
+Peter, 26 and 27 Dec — R125, the last part of the run-through.
+- **Certificates**: the words in every table are near black in place of grey, in all three looks and on combined ones. Nothing moves. The foot says *Generated … · PATGo*, with no version number.
+- **Messages on the testing screen** show just above the Asset number box, over the "Item 41" line, in place of over Prev, New and Next. No button moves. The practice job does the same.
+- **The email an Owner gets when paid seats change** has the logo, who joined or left, the new total as a small bill, and how it is charged. Its plain version still goes with it.
+
 ## The first page, signing in, and a two-page setup (V225)
 Peter, 26 and 27 Dec — R125, part four of the run-through.
 - **A device nobody has used** opens on a page of its own: the full logo, what PATGo does, Create an account (30 days free, no card), Sign in, and until launch *Use it without an account*. The opening animation plays each time it is opened there and ends as that logo.

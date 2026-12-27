@@ -1,4 +1,4 @@
-# PATGo — Code Map (V225)
+# PATGo — Code Map (V226)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2923,6 +2923,12 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V226 — the certificate, the paid seats email, the testing screen's messages (R125). No SQL, script or storage key; one Edge Function (billing-seats)
+- report.js `REPORT_INK`: the words in every certificate table, in combine.js and certlook.js too. ⚠ A new table on a certificate says `textColor: REPORT_INK`, or autoTable prints it pale grey. Bold's register has its own (certLookTable).
+- The foot says "PATGo", never a version.
+- feedback.js `toastPlace()`: a message sits above `#f-asset` whenever that box is on show (the practice job too), else at the bottom. It measures; overlaysCarryOn asks again after every redraw. ⚠ Rename that id and messages go back over Prev / New / Next.
+- supabase/functions/_shared/billing.js `seatEmailHTML`: ⚠ names are typed by people, so `_esc` on each. `text` stays beside it: a fact changed in one is changed in both. The logo is inside the file and travels with the email (`content_id`). A 400 or 422 from Resend sends the plain words instead.
 
 ## V225 — the first page, sign in, two setup pages (R125). No SQL, script or storage key
 - Two whole pages that own #app, like the tutorial: render-core.js `_firstPageDraw` asks onboarding.js `startShows()` (render-help.js renderAccountWall: the launch wall, and the same page before launch on a device with no owner, not set up) then `setupShows()` (renderSetup). `_lastRenderedView` is 'wall', 'setup1' or 'setup2' while one is on show.
