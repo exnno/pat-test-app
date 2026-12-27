@@ -510,9 +510,10 @@ const MUTATIONS = [
     to:   "  if (typeof state === 'undefined' || !state) { return false; }\n  if (typeof DEFAULT_ITEM_TYPES === 'undefined') {\n    console.error('Boot integrity check failed: DEFAULT_ITEM_TYPES missing",
     why:  'ordering, not presence. The probe still exists and still reads correctly, but state.js is already dead by the time it runs, so the guard throws and the console names the wrong file (09k)',
   },
-  { name: "M66 (V71) config.js grows a top-level read of a data.js name",
+  {
+    name: "M66 (V71) config.js grows a top-level read of a data.js name",
     file: "config.js",
-    from: "const APP_VERSION = 'V223';",   // V223: re-aimed.
+    from: "const APP_VERSION = 'V224';",
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  "the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)",
   },
@@ -628,9 +629,10 @@ const MUTATIONS = [
     to:   '',
     why:  'works for whoever deployed it, fails for every installed PWA on the next cold start with no signal. Same shape as M67 and M74 (09v)',
   },
-  { name: "M82 (V73) the About changelog is appended to rather than rolled",
+  {
+    name: "M82 (V73) the About changelog is appended to rather than rolled",
     file: "render-help.js",
-    from: '        <p><strong>V221</strong> &middot; December 2026</p>',   // V223: re-aimed.
+    from: '        <p><strong>V222</strong> &middot; December 2026</p>',
     to:   "        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class=\"muted\">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>",
     why:  "the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 173h)",
   },
@@ -1186,8 +1188,8 @@ const MUTATIONS = [
   {
     name: 'M158 (V80) the Sync page assumes sync.js loaded',
     file: 'render-help.js',
-    from: "  } else if (typeof syncStatusSummary !== 'function') {",
-    to:   '  } else if (false) {',
+    from: "  if (typeof syncStatusSummary !== 'function') {\n    return `<div class=\"set-list set-pad\" id=\"sync-status\">",
+    to:   "  if (false) {\n    return `<div class=\"set-list set-pad\" id=\"sync-status\">",
     why:  'a missing optional file would throw inside render() — MAP rule 6 (16m)',
   },
   {
@@ -1925,8 +1927,8 @@ const MUTATIONS = [
   {
     name: 'M259 (V83) the Sync page drops the instruments and presets count',
     file: 'render-help.js',
-    from: 'id="sync-list-counts"',
-    to:   'id="sync-list-countz"',
+    from: "${of('sync-list-counts',",
+    to:   "${of('sync-list-countz',",
     why:  'the page shows nothing about the new lists syncing (19v)',
   },
   {
@@ -3816,13 +3818,6 @@ const MUTATIONS = [
     why:  "the no-repaint rule for a page that owns a synced row (34d)",
   },
   {
-    name: "M525 (V97) About says nothing is uploaded while signed in",
-    file: "render-help.js",
-    from: "  return syncing\n    ? 'Your data is saved",
-    to:   "  return false\n    ? 'Your data is saved",
-    why:  "4A: wrong for every signed-in customer (34f)",
-  },
-  {
     name: "M526 (V97) a setup import lands on Backup & Restore",
     file: "setup.js",
     from: "        state.view = 'settingsSetup';",
@@ -4854,8 +4849,8 @@ const MUTATIONS = [
   {
     name: "M673 (V104) the earth box shows with the check off",
     file: "render-settings.js",
-    from: "        ${on ? `\n        <label class=\"reading-field-label\" for=\"readings-earth-limit\">",
-    to:   "        ${true ? `\n        <label class=\"reading-field-label\" for=\"readings-earth-limit\">",
+    from: "${on ? `<label class=\"set-row set-field\" for=\"readings-earth-limit\">",
+    to:   "${true ? `<label class=\"set-row set-field\" for=\"readings-earth-limit\">",
     why:  "a setting for a switched-off feature (41f)",
   },
   {
@@ -6071,11 +6066,12 @@ const MUTATIONS = [
     to:   "(office && !cloudTab ? 'My Testing' : 'PAT Jobs');",
     why:  "Settings would name a screen the engineer cannot find (51b)",
   },
-  { name: "M846 (V114; re-aimed V115, V116, V117) the What's new sheet loses a line",
+  {
+    name: "M846 (V114; re-aimed V115, V116, V117) the What's new sheet loses a line",
     file: "render-core.js",
-    from: "<li><strong>Tidier pages.</strong>",   // V223: re-aimed.
+    from: "<li><strong>Shorter settings.</strong>",
     to:   "<li>",
-    why:  "11A: the welcome says plainly what changed on screen (173h)",
+    why:  "11A: the welcome says plainly what changed on screen (175j)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -6095,15 +6091,15 @@ const MUTATIONS = [
   {
     name: "M849 (V114) Logging Options says a session's overview",
     file: "render-settings.js",
-    from: "beneath the item in a job's Overview",
-    to:   "beneath the item in a session's overview",
+    from: "are always recorded. This decides whether you see them on a job’s Overview",
+    to:   "are always recorded. This decides whether you see them on a session’s overview",
     why:  "4A (51a 51e)",
   },
   {
     name: "M850 (V114) a switch title goes back to Title Case",
     file: "render-settings.js",
-    from: "<div class=\"toggle-row-title\">Record item times</div>",
-    to:   "<div class=\"toggle-row-title\">Record Item Times</div>",
+    from: "title: 'Show item times'",
+    to:   "title: 'Show Item Times'",
     why:  "3A on a switch, not a heading: proves 51c reads switch titles too (51c)",
   },
   // ---------------------------------------------------------------- V115
@@ -6234,8 +6230,8 @@ const MUTATIONS = [
   {
     name: "M877 (V116) Theme & Sound still mentions Classic emoji",
     file: "render-settings.js",
-    from: "<div class=\"toggle-row-title\">Sound on pass / fail / copy</div>",
-    to:   "<div class=\"toggle-row-title\">Sound on pass / fail / copy</div><div class=\"muted\">Classic emoji icons</div>",
+    from: "${setSwitchHTML({ id: 'sound-toggle'",
+    to:   "<div class=\"muted\">Classic emoji icons</div>${setSwitchHTML({ id: 'sound-toggle'",
     why:  "1A: the switch and its words are gone from the page (53a)",
   },
   {
@@ -6648,8 +6644,8 @@ const MUTATIONS = [
   {
     name: "M938 (V121) a script writes a px text size again",
     file: "render-help.js",
-    from: '<p class="muted" id="sync-last" style="font-size:0.8125rem">',
-    to:   '<p class="muted" id="sync-last" style="font-size:13px">',
+    from: "<p class=\"muted\" style=\"font-size:0.8125rem\" id=\"cloud-pw-new-note\">",
+    to:   "<p class=\"muted\" style=\"font-size:13px\" id=\"cloud-pw-new-note\">",
     why:  "3A: inline sizes in scripts must scale too (59a)",
   },
   {
@@ -7705,8 +7701,8 @@ const MUTATIONS = [
   {
     name: "M1092 (V127) the Account page loses Renew now",
     file: "render-help.js",
-    from: "        ${(typeof planAccountHTML === 'function') ? planAccountHTML() : ''}\n",
-    to:   "",
+    from: "const nag = typeof planAccountHTML === 'function' ? planAccountHTML() : '';",
+    to:   "const nag = '';",
     why:  "Settings \u2192 Cloud says where the account stands (65e)",
   },
   {
@@ -8553,33 +8549,26 @@ const MUTATIONS = [
     to:   "      fitLines(String(rs.companyName)).forEach(l => { doc.text(l, pageW - margin, ty, { align: 'right' }); }); ty += 16;",
     why:  "the wrapped lines would print on top of each other, and the address over them (70a)",
   },
-  { name: "M1221 (V132) What's new not rolled",
+  {
+    name: "M1221 (V132) What's new not rolled",
     file: "config.js",
-    from: "const WELCOME_VERSION = 'V223';",   // V223: re-aimed.
+    from: "const WELCOME_VERSION = 'V224';",
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (173h)",
+    why:  "What's new is rolled on a feature release (175j)",
   },
-  { name: "M1222 (V132) the What's new sheet gains a second line",
+  {
+    name: "M1222 (V132) the What's new sheet gains a second line",
     file: "render-core.js",
-    from: "shows you how a page works.</li>",   // V223: re-aimed.
-    to:   "shows you how a page works.</li>\n        <li>And another.</li>",
-    why:  "one line (173h)",
+    from: "opens with whether everything is safe.</li>",
+    to:   "opens with whether everything is safe.</li>\n        <li>And another.</li>",
+    why:  "one line (175j)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
     file: "render-help.js",
-    // V135: V132's line rolled off — re-aimed at V135's. V136: at V136's.
-    // V139: V136's line rolled off — re-aimed at V139's own.
-    // V140: re-aimed at V140's own (V139's moves to M1259).
-    // V141: re-aimed at V141's own (V140's moves to M1259, V139's to M1238).
-    // V142: re-aimed at V142's own (V141's moves to M1259, V140's to M1238).
-    // V143: re-aimed at V143's own (V142's moves to M1259, V141's to M1238).
-    // V145: re-aimed at V145's own (V144's moves to M1259, V143's to M1238).
-    // V146: re-aimed at V146's own (V145's moves to M1259, V144's to M1238).
-    // V147: re-aimed at V147's own (V146's moves to M1259, V145's to M1238).
-    from: "everybody now has the menu down the side",   // V221: re-aimed.
+    from: "Settings pages are shorter",
     to:   "Better",
-    why:  "the About page must say what changed in this version (173h)",   // V154: at V154's. V147: re-aimed at V147's line. V148: at V148's. V149: at V149's. V150: at V150's. V151: at V151's (M1238 carried it). V152: at V152's. V153: at V153's
+    why:  "the About page must say what changed in this version (175j)",
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8681,11 +8670,12 @@ const MUTATIONS = [
     to:   "",
     why:  "a new project would never run the job (71g)",
   },
-  { name: "M1238 (V133; re-aimed V136) the About changelog loses an older line",
+  {
+    name: "M1238 (V133; re-aimed V136) the About changelog loses an older line",
     file: "render-help.js",
-    from: "On a tablet or a computer everybody now has the menu down the side",   // V223: re-aimed.
-    to:   "The menu is down the side",
-    why:  "the About page keeps the last three versions' lines (173h)",
+    from: "Every page has the same top: a large title",
+    to:   "Pages have a large title",
+    why:  "the About page keeps the last three versions' lines (175j)",
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8958,11 +8948,12 @@ const MUTATIONS = [
     to:   "",
     why:  "no typing in the practice — a blank location would block every PASS (73e)",
   },
-  { name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
+  {
+    name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
-    from: "const CACHE_VERSION = 'pat-v223';",   // V223: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v224';",
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (173h)",
+    why:  "a release needs its cache bump or phones never get it (175j)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -9212,7 +9203,7 @@ const MUTATIONS = [
   {
     name: "M1312 (V136) the Sync page isn't drawn by its own render function",
     file: "tour.js",
-    from: "  cloudSync: () => renderCloudSync()   // V136\n",
+    from: "  cloudAccount: () => renderCloudAccount()   // V136; V224: the one page\n",
     to:   "",
     why:  "1A: the real screens (75a)",
   },
@@ -9362,7 +9353,7 @@ const MUTATIONS = [
   {
     name: "M1334 (V137) the Sync tutorial names no page",
     file: "tour.js",
-    from: "start: 'settings', page: 'cloudSync',",
+    from: "start: 'settings', page: 'cloudAccount',",
     to:   "start: 'settings',",
     why:  "1A: Sync's own link (76a)",
   },
@@ -9887,8 +9878,8 @@ const MUTATIONS = [
   {
     name: "M1408 (V142) the trial's line forgets the free days are kept",
     file: "plan.js",
-    from: "      else if (end) out.lines.push(`Your free trial ends on ${end}. Subscribe now and you keep the rest of your free days.`);",
-    to:   "      else if (end) out.lines.push(`Your free trial ends on ${end}.`);",
+    from: "out.lines.push(`Choose now and you still keep every free day. The first payment is on ${end}.`)",
+    to:   "out.lines.push(`Your free trial ends on ${end}.`)",
     why:  "3A: paying in the trial keeps the rest of it — say so (81a)",
   },
   {
@@ -9908,22 +9899,22 @@ const MUTATIONS = [
   {
     name: "M1411 (V142) the Account page's Subscription › opens Account",
     file: "render-help.js",
-    from: "id=\"cloud-plan-open\" data-action=\"settings-page\" data-arg=\"cloudSubscription\"",
-    to:   "id=\"cloud-plan-open\" data-action=\"settings-page\" data-arg=\"cloudAccount\"",
+    from: "action: planOpen ? 'settings-page' : '', arg: 'cloudSubscription'",
+    to:   "action: planOpen ? 'settings-page' : '', arg: 'cloudAccount'",
     why:  "2A: the way from Account to the plan (81a)",
   },
   {
     name: "M1412 (V142) the Account page shows the raw plan word",
     file: "render-help.js",
-    from: "    const planWords = { trial: 'Free trial', active: 'Paid', lapsed: 'Ended', comped: 'Free' }[c.plan] || c.plan;",
-    to:   "    const planWords = c.plan;",
+    from: "comped: 'Free' }[plan] || plan;",
+    to:   "comped: 'Free' }[''] || plan;",
     why:  "plain words, not database words (81a)",
   },
   {
     name: "M1413 (V142) the waiting card offers Subscribe again",
     file: "render-help.js",
-    from: "        ${wait || v.actions.map((a) => btn[a] || '').join('')}",
-    to:   "        ${wait}${v.actions.map((a) => btn[a] || '').join('')}",
+    from: "!== -1 && !busy, others",
+    to:   "!== -1, others",
     why:  "nothing to tap twice while Stripe's window is open (81a)",
   },
   {
@@ -9943,8 +9934,8 @@ const MUTATIONS = [
   {
     name: "M1416 (V142) Subscribe loses its typeof guard",
     file: "dispatch.js",
-    from: "  'billing-subscribe':   () => { if (typeof billingSubscribe === 'function') billingSubscribe(); },",
-    to:   "  'billing-subscribe':   () => billingSubscribe(),",
+    from: "  'billing-choose':      (arg) => { if (typeof billingCheckout === 'function') billingCheckout(",
+    to:   "  'billing-choose':      (arg) => { billingCheckout(",
     why:  "MAP rule 6 — with plan.js missing a tap must be a no-op, not a ReferenceError (84e)",
   },
   {
@@ -10622,8 +10613,8 @@ const MUTATIONS = [
   {
     name: "M1512 (V144) the Account page doesn't count the days",
     file: "render-help.js",
-    from: "      ? (typeof planTrialWords === 'function' ? planTrialWords(c.trialEndsAt)",
-    to:   "      ? (false ? planTrialWords(c.trialEndsAt)",
+    from: "left = typeof planTrialWords === 'function' ? planTrialWords(ends)",
+    to:   "left = false ? planTrialWords(ends)",
     why:  "7A: days left from day one (81a 83d)",
   },
   {
@@ -11784,8 +11775,8 @@ const MUTATIONS = [
   {
     name: "M1681 (V149) an Engineer gets a Rename button",
     file: "business.js",
-    from: "    const btn = x.role === 'owner'\n",
-    to:   "    const btn = true\n",
+    from: "          ${x.role === 'owner' ? `<button class=\"btn-secondary biz-rename\"",
+    to:   "          ${true ? `<button class=\"btn-secondary biz-rename\"",
     why:  "3A: the Owner names it (88e)",
   },
   {
@@ -11826,8 +11817,8 @@ const MUTATIONS = [
   {
     name: "M1687 (V149) no Business row in Account & Sync",
     file: "data.js",
-    from: "    pages: ['cloudAccount', 'cloudBusiness', 'cloudSync', 'cloudSubscription'] },",
-    to:   "    pages: ['cloudAccount', 'cloudSync', 'cloudSubscription'] },",
+    from: "pages: ['cloudAccount', 'cloudBusiness', 'cloudSubscription', 'cloudSync'] }",
+    to:   "pages: ['cloudAccount', 'cloudSubscription', 'cloudSync'] }",
     why:  "3A: the page can't be reached (88e)",
   },
   {
@@ -12294,8 +12285,8 @@ const MUTATIONS = [
   {
     name: "M1753 (V151) the Sync page loses the version line",
     file: "render-help.js",
-    from: "      ${renderSettingsSubHeader('Sync')}\n      ${version}\n",
-    to:   "      ${renderSettingsSubHeader('Sync')}\n",
+    from: "      ${version}\n",
+    to:   "      \n",
     why:  "the Sync page shows the counts but not why nothing moves (90c)",
   },
   {
@@ -12735,15 +12726,15 @@ const MUTATIONS = [
   {
     name: "M1816 (V154) the Sync page doesn't say a cloud job was kept off",
     file: "render-help.js",
-    from: "        ${sum.badCloud ? `<p class=\"sync-bad-line\"",
-    to:   "        ${false ? `<p class=\"sync-bad-line\"",
+    from: "${sum.badCloud ? `<p class=\"acct-ask\"",
+    to:   "${false ? `<p class=\"acct-ask\"",
     why:  "3A: the Sync page says so (93d)",
   },
   {
     name: "M1817 (V154) the Sync page doesn't say a job here isn't sent",
     file: "render-help.js",
-    from: "        ${sum.badHere ? `<p class=\"sync-bad-line\"",
-    to:   "        ${false ? `<p class=\"sync-bad-line\"",
+    from: "${sum.badHere ? `<p class=\"acct-ask\"",
+    to:   "${false ? `<p class=\"acct-ask\"",
     why:  "5A: the Sync page says so (93d)",
   },
   {
@@ -12897,8 +12888,8 @@ const MUTATIONS = [
   {
     name: "M1839 (V155) the main business offers Make main",
     file: "business.js",
-    from: "${!x.def && x.role !== 'office' ? `<button class=\"backup-action-btn\" id=\"biz-main-${i}\"",
-    to:   "${x.role !== 'office' ? `<button class=\"backup-action-btn\" id=\"biz-main-${i}\"",
+    from: "${!x.def && x.role !== 'office' ? setRowHTML({ id: 'biz-main-' + i",
+    to:   "${x.role !== 'office' ? setRowHTML({ id: 'biz-main-' + i",
     why:  "4A: Make main only where it would change something (94b)",
   },
   { name: "M1840 (V155) the Jobs list loses the invite line",
@@ -13049,8 +13040,8 @@ const MUTATIONS = [
   {
     name: "M1861 (V156) the Account page loses Your devices",
     file: "render-help.js",
-    from: "        ${(typeof renderCloudDevices === 'function') ? `<button class=\"backup-action-btn\" id=\"cloud-devices-open\" data-action=\"settings-page\" data-arg=\"cloudDevices\" ${dis} style=\"margin-top:6px\">Your devices ›</button>` : ''}\n",
-    to:   "",
+    from: "${typeof renderCloudDevices === 'function' ? setRowHTML({ title: 'Your devices'",
+    to:   "${false ? setRowHTML({ title: 'Your devices'",
     why:  "3A: Account → Your devices (95b)",
   },
   {
@@ -13077,8 +13068,8 @@ const MUTATIONS = [
   {
     name: "M1865 (V156) Your devices isn't read on open",
     file: "session.js",
-    from: "  if (v === 'cloudDevices' && typeof businessDevicesRefresh === 'function') businessDevicesRefresh();\n",
-    to:   "",
+    from: "  if ((v === 'cloudDevices' || (v",
+    to:   "  if ((false || (v",
     why:  "3A: read on every open (95b)",
   },
   {
@@ -13246,8 +13237,8 @@ const MUTATIONS = [
   {
     name: "M1889 (V157) the Business page loses the approvals",
     file: "business.js",
-    from: ": businessWaitingHTML(x, i)}\n        ${typeof businessSeatsHTML",   // V198: re-aimed (the card as it is without people.js)
-    to:   ": ''}\n        ${typeof businessSeatsHTML",
+    from: "ppl ? '' : businessWaitingHTML(x, i) + businessPeopleHTML(x, i);",
+    to:   "ppl ? '' : businessPeopleHTML(x, i);",
     why:  "1A: Waiting for your approval (96b)",
   },
   {
@@ -13515,8 +13506,8 @@ const MUTATIONS = [
   {
     name: "M1927 (V159) the Office card doesn't say where jobs go",
     file: "business.js",
-    from: "        ${x.role === 'office' ? `<p class=\"muted\" id=\"biz-office-${i}\">${escapeHTML(businessOfficeLine())}</p>` : ''}\n",
-    to:   "",
+    from: "          ${x.role === 'office' ? `<p class=\"set-row biz-says\"",
+    to:   "          ${false ? `<p class=\"set-row biz-says\"",
     why:  "3A: the Office line (98c)",
   },
   {
@@ -15183,8 +15174,8 @@ const MUTATIONS = [
   {
     name: "M2167 (V169) the count and total are the Owner's",
     file: "business.js",
-    from: "  if (!s || !s.owner) return '';\n  const e = s.every || 'month';",
-    to:   "  if (!s) return '';\n  const e = s.every || 'month';",
+    from: "  if (!s || !s.owner) return '';\n  const n = s.seats, total",
+    to:   "  if (!s) return '';\n  const n = s.seats, total",
     why:  "the count and total are the Owner's (109a)",
   },
   {
@@ -19446,8 +19437,8 @@ const MUTATIONS = [
   {
     name: "M2780 (V180) no way to a plan of their own",
     file: "render-help.js",
-    from: "      </div>${ownWork}`;",
-    to:   "      </div>`;",
+    from: "          + setRowHTML({ title: 'Want PATGo",
+    to:   "          + (() => '')({ title: 'Want PATGo",
     why:  "they can still become a customer (124e)",
   },
   {
@@ -19935,8 +19926,8 @@ const MUTATIONS = [
   {
     name: "M2850 (V181) Business sends them to a page they haven't got",
     file: "places.js",
-    from: "${settingsPageVisible('settingsClients') ? `<button",
-    to:   "${true ? `<button",
+    from: "action: open ? 'places-open' : ''",
+    to:   "action: 'places-open'",
     why:  "V181 — R90 (125d)",
   },
   {
@@ -25466,8 +25457,8 @@ const MUTATIONS = [
   {
     name: "M3646 (V195) a page inside a page lights no group",
     file: "render-settings.js",
-    from: "{ settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount' }",
-    to:   "{}",
+    from: "settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount',",
+    to:   "",
     why:  "V195 — R101 (140f)",
   },
   {
@@ -27183,8 +27174,8 @@ const MUTATIONS = [
   {
     name: "M3900 (V198) Settings loses the business",
     file: "render-settings.js",
-    from: "businessMyInvitesHTML() : '') + details + subs",
-    to:   "businessMyInvitesHTML() : '') + subs",
+    from: "businessMyInvitesHTML() : '') + details + `",
+    to:   "businessMyInvitesHTML() : '') + `",
     why:  "V198 — R104 (144f)",
   },
   {
@@ -27232,8 +27223,8 @@ const MUTATIONS = [
   {
     name: "M3907 (V198) the phone's card has the people twice",
     file: "business.js",
-    from: "        ${ppl ? '' : businessPeopleHTML(x, i)}\n",
-    to:   "        ${businessPeopleHTML(x, i)}\n",
+    from: "  const others = ppl ? '' : businessWaitingHTML(x, i) + businessPeopleHTML",
+    to:   "  const others = businessWaitingHTML(x, i) + businessPeopleHTML",
     why:  "V198 — R104 (144f)",
   },
   {
@@ -27862,8 +27853,8 @@ const MUTATIONS = [
   {
     name: "M4000 (V201) Settings doesn't say what the switch covers",
     file: "render-settings.js",
-    from: "Makes the testing screen, Overview, New job and Job settings fill",
-    to:   "Makes the testing screen fill",
+    from: "sub: 'The testing screen, Overview, New job and Job settings.",
+    to:   "sub: 'The testing screen.",
     why:  "R107 (148d)",
   },
   {
@@ -31563,23 +31554,9 @@ const MUTATIONS = [
   // ---- V218, the final tidy (R115 2A 4A 5A). Group 169. ----
   {
     name: "M4539 (V218) the product says (test) as well",
-    file: "render-help.js",
-    from: "CLOUD_ENV === 'test' ? ' (test)' : ''; }",
-    to:   "true ? ' (test)' : ''; }",
-    why:  "V218 (169a)",
-  },
-  {
-    name: "M4540 (V218) the Sync page doesn't ask which site it is",
-    file: "render-help.js",
-    from: "<h2>Sync${cloudTestWord()}</h2>",
-    to:   "<h2>Sync (test)</h2>",
-    why:  "V218 (169a)",
-  },
-  {
-    name: "M4541 (V218) the Account page doesn't ask which site it is",
-    file: "render-help.js",
-    from: "<h2>Your PATGo account${cloudTestWord()}</h2>",
-    to:   "<h2>Your PATGo account</h2>",
+    file: "cloud.js",
+    from: "  return cloudIsTestSignedIn() ? ' TEST' : '';",
+    to:   "  return ' TEST';",
     why:  "V218 (169a)",
   },
   {
@@ -32854,6 +32831,203 @@ const MUTATIONS = [
     from: "${x.removable ? '' : ' is-dim'}`, open:",
     to:   "`, open:",
     why:  "V223 — R125 (174f)",
+  },
+  // ---- V224 (R125): the settings pages. Group 175 + M4723–M4750. ----
+  {
+    name: "M4723 (V224) a switch has no name for a screen reader",
+    file: "render-settings.js",
+    from: " aria-label=\"${o.title}\" data-change-action",
+    to:   " data-change-action",
+    why:  "V224 — R125 (175a)",
+  },
+  {
+    name: "M4724 (V224) what a line hands on isn't text",
+    file: "render-settings.js",
+    from: "data-arg=\"${escapeHTML(o.arg)}\"` : ''}${o.off",
+    to:   "data-arg=\"${o.arg}\"` : ''}${o.off",
+    why:  "V224 — R125 (175a)",
+  },
+  {
+    name: "M4725 (V224) a line that opens nothing is a button",
+    file: "render-settings.js",
+    from: "  return o.action\n    ? `<button class=\"set-row\"",
+    to:   "  return true\n    ? `<button class=\"set-row\"",
+    why:  "V224 — R125 (175a)",
+  },
+  {
+    name: "M4726 (V224) a held job reads as safe",
+    file: "render-help.js",
+    from: "sum.held && (!mark || mark.kind === 'ok') ? 'ask' : mark",
+    to:   "mark",
+    why:  "V224 — R125 (175b)",
+  },
+  {
+    name: "M4727 (V224) photos still to go aren't said",
+    file: "render-help.js",
+    from: "left > 0 ? `${left} photo",
+    to:   "false ? `${left} photo",
+    why:  "V224 — R125 (175b)",
+  },
+  {
+    name: "M4728 (V224) a change other than a job isn't said",
+    file: "render-help.js",
+    from: "kind === 'send' && up === n && !left ? 'A few",
+    to:   "false ? 'A few",
+    why:  "V224 — R125 (175b)",
+  },
+  {
+    name: "M4729 (V224) what needs settling isn't text",
+    file: "render-help.js",
+    from: "<p class=\"acct-ask\">${escapeHTML(a)}</p>",
+    to:   "<p class=\"acct-ask\">${a}</p>",
+    why:  "V224 — R125 (175b)",
+  },
+  {
+    name: "M4730 (V224) a phone opens the old list of pages",
+    file: "settings-actions.js",
+    from: "cloudDevices: 'cloudAccount', cloudBusiness: 'cloudAccount', cloudSub",
+    to:   "cloudBusiness: 'cloudAccount', cloudSub",
+    why:  "V224 — R125 (175b)",
+  },
+  {
+    name: "M4731 (V224) Send everything again doesn't ask",
+    file: "dispatch.js",
+    from: "'sync-resend-ask':  () => { if (typeof syncPush === 'function') openConfirmSheet(",
+    to:   "'sync-resend-ask':  () => { if (typeof syncPush === 'function') ((o) => o.onConfirm())(",
+    why:  "V224 — R125 (175c)",
+  },
+  {
+    name: "M4732 (V224) an engineer sees what the seats cost",
+    file: "business.js",
+    from: "  if (!s || !s.owner) return false;\n",
+    to:   "  if (!s) return false;\n",
+    why:  "V224 — R125 (175d)",
+  },
+  {
+    name: "M4733 (V224) an Owner is offered Leave",
+    file: "business.js",
+    from: "${x.role !== 'owner' ? `<button class=\"link-btn danger set-reset biz-leave\"",
+    to:   "${true ? `<button class=\"link-btn danger set-reset biz-leave\"",
+    why:  "V224 — R125 (175d)",
+  },
+  {
+    name: "M4734 (V224) History is offered to anyone",
+    file: "business.js",
+    from: "${typeof historyMay === 'function' && historyMay(x.id) ? `<h3 class=\"set-h\">Records",
+    to:   "${true ? `<h3 class=\"set-h\">Records",
+    why:  "V224 — R125 (175d)",
+  },
+  {
+    name: "M4735 (V224) the price leaves out the seats",
+    file: "render-help.js",
+    from: "const total = base + seats * each;",
+    to:   "const total = base;",
+    why:  "V224 — R125 (175e)",
+  },
+  {
+    name: "M4736 (V224) monthly buys yearly",
+    file: "dispatch.js",
+    from: "billingCheckout(arg === 'month' ? 'month' : 'year')",
+    to:   "billingCheckout('year')",
+    why:  "V224 — R125 (175e)",
+  },
+  {
+    name: "M4737 (V224) Multi Pick's switch isn't saved",
+    file: "dispatch.js",
+    from: "state.multiPick.enabled = !!checked; save(); render();",
+    to:   "state.multiPick.enabled = !!checked; render();",
+    why:  "V224 — R125 (175f)",
+  },
+  {
+    name: "M4738 (V224) two multi-picks on one tile",
+    file: "multipick.js",
+    from: "slots.forEach((s, i) => { if (i !== at && s.qp === qp) delete s.qp; });",
+    to:   "",
+    why:  "V224 — R125 (31b)",
+  },
+  {
+    name: "M4739 (V224) one changed is added again",
+    file: "multipick.js",
+    from: "if (at === 'new' || !slots[at]) slots.push(one); else slots[at] = one;",
+    to:   "slots.push(one);",
+    why:  "V224 — R125 (175f)",
+  },
+  {
+    name: "M4740 (V224) one with no items is saved",
+    file: "multipick.js",
+    from: "  if (!items.length) { showToast('Type the items it should log'); return; }\n",
+    to:   "",
+    why:  "V224 — R125 (175f)",
+  },
+  {
+    name: "M4741 (V224) Remove doesn't ask",
+    file: "multipick.js",
+    from: "  openConfirmSheet({ title: 'Remove this multi-pick?'",
+    to:   "  ((o) => o.onConfirm())({ title: 'Remove this multi-pick?'",
+    why:  "V224 — R125 (175f)",
+  },
+  {
+    name: "M4742 (V224) one more than there is room for",
+    file: "multipick.js",
+    from: "arg === 'new' ? slots.length >= MULTIPICK_MAX_SLOTS : !slots[i]",
+    to:   "arg === 'new' ? false : !slots[i]",
+    why:  "V224 — R125 (175f)",
+  },
+  {
+    name: "M4743 (V224) Back from one leaves the page",
+    file: "settings-actions.js",
+    from: "  if (state.view === 'settingsMultiPick' && state.multiPickEdit != null) { state.multiPickEdit = null; render(); return; }",
+    to:   "",
+    why:  "V224 — R125 (49b)",
+  },
+  {
+    name: "M4744 (V224) Back from What's New goes to Settings",
+    file: "settings-actions.js",
+    from: "settingsNews: 'settingsAbout', ",
+    to:   "",
+    why:  "V224 — R125 (175g)",
+  },
+  {
+    name: "M4745 (V224) a customer's name in Diagnostics",
+    file: "bugreport.js",
+    from: "({ what: _scrubCustomerData(e.message), where",
+    to:   "({ what: e.message, where",
+    why:  "V224 — R125 (175h)",
+  },
+  {
+    name: "M4746 (V224) the same problem listed over and over",
+    file: "bugreport.js",
+    from: "if (had) { had.n++; had.at = e.at; } else seen.set(k,",
+    to:   "seen.set(k + Math.random(),",
+    why:  "V224 — R125 (175h)",
+  },
+  {
+    name: "M4747 (V224) an old copy isn't said",
+    file: "bugreport.js",
+    from: ": old ? 'an older copy is running'",
+    to:   ": false ? 'an older copy is running'",
+    why:  "V224 — R125 (175h)",
+  },
+  {
+    name: "M4748 (V224) a failed copy says nothing",
+    file: "bugreport.js",
+    from: "  const no = () => { showToast('Couldn’t copy. Use Send to PATGo instead'); return false; };",
+    to:   "  const no = () => false;",
+    why:  "V224 — R125 (175h)",
+  },
+  {
+    name: "M4749 (V224) no way to the subscription until the plan is read",
+    file: "render-help.js",
+    from: ": planWords || planOpen ? setRowHTML(",
+    to:   ": planWords ? setRowHTML(",
+    why:  "V224 — R125 (175b)",
+  },
+  {
+    name: "M4750 (V224) Manage billing can be tapped again while its window is open",
+    file: "render-help.js",
+    from: "        ${wait || others}\n",
+    to:   "        ${wait}${others}\n",
+    why:  "V224 — R125 (81a)",
   },
 ];
 
