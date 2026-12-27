@@ -513,7 +513,7 @@ const MUTATIONS = [
   {
     name: "M66 (V71) config.js grows a top-level read of a data.js name",
     file: "config.js",
-    from: "const APP_VERSION = 'V225';",
+    from: "const APP_VERSION = 'V226';",
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  "the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)",
   },
@@ -632,9 +632,9 @@ const MUTATIONS = [
   {
     name: "M82 (V73) the About changelog is appended to rather than rolled",
     file: "render-help.js",
-    from: '        <p><strong>V223</strong> &middot; December 2026</p>',
+    from: '        <p><strong>V224</strong> &middot; December 2026</p>',
     to:   "        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class=\"muted\">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>",
-    why:  "the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 173h)",
+    why:  "the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 178e)",
   },
 
   {
@@ -6005,9 +6005,9 @@ const MUTATIONS = [
   {
     name: "M846 (V114; re-aimed V115, V116, V117) the What's new sheet loses a line",
     file: "render-core.js",
-    from: "<li><strong>Signing in is simpler.</strong>",
+    from: "<li><strong>Certificates are easier to read.</strong>",
     to:   "<li>",
-    why:  "11A: the welcome says plainly what changed on screen (175j)",
+    why:  "11A: the welcome says plainly what changed on screen (178e)",
   },
   {
     name: "M847 (V114) the retest how-to says Open any session",
@@ -8474,23 +8474,23 @@ const MUTATIONS = [
   {
     name: "M1221 (V132) What's new not rolled",
     file: "config.js",
-    from: "const WELCOME_VERSION = 'V225';",
+    from: "const WELCOME_VERSION = 'V226';",
     to:   "const WELCOME_VERSION = 'V172';",
-    why:  "What's new is rolled on a feature release (175j)",
+    why:  "What's new is rolled on a feature release (178e)",
   },
   {
     name: "M1222 (V132) the What's new sheet gains a second line",
     file: "render-core.js",
-    from: "nothing to set up again.</li>",
-    to:   "nothing to set up again.</li>\n        <li>And another.</li>",
-    why:  "one line (175j)",
+    from: "clear of the buttons.</li>",
+    to:   "clear of the buttons.</li>\n        <li>And another.</li>",
+    why:  "one line (178e)",
   },
   {
     name: "M1223 (V132; re-aimed V135) the About changelog loses this release's line",
     file: "render-help.js",
-    from: "Settings pages are shorter",
-    to:   "Better",
-    why:  "the About page must say what changed in this version (175j)",
+    from: "tables are darker, so they print clearly",
+    to:   "tables are better",
+    why:  "the About page must say what changed in this version (178e)",
   },
 
   // ---- V133 (1A–6A): the clean-up job, part 1 (SQL) + the phone version report. Group 71 + M1224–M1239. ----
@@ -8595,9 +8595,9 @@ const MUTATIONS = [
   {
     name: "M1238 (V133; re-aimed V136) the About changelog loses an older line",
     file: "render-help.js",
-    from: "Every page has the same top: a large title",
-    to:   "Pages have a large title",
-    why:  "the About page keeps the last three versions' lines (175j)",
+    from: "Settings pages are shorter",
+    to:   "Settings are better",
+    why:  "the About page keeps the last three versions' lines (178e)",
   },
   {
     name: "M1239 (V133) Privacy doesn't mention the version report",
@@ -8745,8 +8745,8 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Every page has the same top",   // V223: re-aimed.
-    to:   "Better.",
+    from: "starts with creating an account or signing in",
+    to:   "is better",
     why:  "the About page keeps the last three versions' lines (173h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
   {
@@ -8866,9 +8866,9 @@ const MUTATIONS = [
   {
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
-    from: "const CACHE_VERSION = 'pat-v225';",
+    from: "const CACHE_VERSION = 'pat-v226';",
     to:   "const CACHE_VERSION = 'pat-v133';",
-    why:  "a release needs its cache bump or phones never get it (175j)",
+    why:  "a release needs its cache bump or phones never get it (178e)",
   },
   // ---- V135 (1A–10A, all defaults): Tutorials, part 2 — the Settings tutorials. Group 74 + M1278–M1294. ----
   {
@@ -15391,8 +15391,8 @@ const MUTATIONS = [
   {
     name: "M2211 (V169.1) EMAIL_FROM ignored",
     file: "supabase/functions/_shared/billing.js",
-    from: "body: JSON.stringify({ from: fromAddress(deps.env('EMAIL_FROM')), to: [to],",
-    to:   "body: JSON.stringify({ from: DEFAULT_FROM, to: [to],",
+    from: "JSON.stringify(Object.assign({ from: fromAddress(deps.env('EMAIL_FROM')), to: [to],",
+    to:   "JSON.stringify(Object.assign({ from: DEFAULT_FROM, to: [to],",
     why:  "a good EMAIL_FROM is used (110c)",
   },
   {
@@ -33261,6 +33261,182 @@ const MUTATIONS = [
     from: "    saveReportSettings();   // ⚠ as well as save(): this is what tells the cloud, and so the next device\n",
     to:   "",
     why:  "R125 (177g)",
+  },
+  // ---- V226 (R125): the certificate, the paid seats email, the testing screen's messages. Group 178 + M4801 on. ----
+  {
+    name: "M4801 (V226) the version is back at the foot",
+    file: "report.js",
+    from: "      ? `Generated ${genStamp} · PATGo`",
+    to:   "      ? `Generated ${genStamp} · PATGo ${APP_VERSION}`",
+    why:  "R125 (178a)",
+  },
+  {
+    name: "M4802 (V226) the register in pale grey",
+    file: "report.js",
+    from: "textColor: REPORT_INK },\n    columnStyles,",
+    to:   "},\n    columnStyles,",
+    why:  "R125 (178a)",
+  },
+  {
+    name: "M4803 (V226) remedial actions in pale grey",
+    file: "report.js",
+    from: "textColor: REPORT_INK },\n      headStyles",
+    to:   "},\n      headStyles",
+    why:  "R125 (178a)",
+  },
+  {
+    name: "M4804 (V226) Modern's tester table in pale grey",
+    file: "certlook.js",
+    from: "cellPadding: 4, textColor: REPORT_INK",
+    to:   "cellPadding: 4",
+    why:  "R125 (178a)",
+  },
+  {
+    name: "M4805 (V226) a combined one's register in pale grey",
+    file: "combine.js",
+    from: "styles: { fontSize: 9, cellPadding: 4, textColor: REPORT_INK }, columnStyles, headStyles: head, rowPageBreak: 'avoid',\n    didParseCell",
+    to:   "styles: { fontSize: 9, cellPadding: 4 }, columnStyles, headStyles: head, rowPageBreak: 'avoid',\n    didParseCell",
+    why:  "R125 (178a)",
+  },
+  {
+    name: "M4806 (V226) a combined one's engineers in pale grey",
+    file: "combine.js",
+    from: "fontSize: 8.5, cellPadding: 4, textColor: REPORT_INK",
+    to:   "fontSize: 8.5, cellPadding: 4",
+    why:  "R125 (178a)",
+  },
+  {
+    name: "M4807 (V226) a message over the Asset number box",
+    file: "feedback.js",
+    from: "r.top - 3 - h",
+    to:   "r.top - 3",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4808 (V226) a message off the top",
+    file: "feedback.js",
+    from: "Math.max(seen + 8, r.top - 3 - h)",
+    to:   "r.top - 3 - h",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4809 (V226) a message hidden once the keyboard is up",
+    file: "feedback.js",
+    from: "Math.max(seen + 8,",
+    to:   "Math.max(8,",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4810 (V226) a message over a tutorial's card",
+    file: "feedback.js",
+    from: "  if (c && c.top < top + h && c.bottom > top) el.classList.remove('toast-item');\n",
+    to:   "",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4811 (V226) a message left behind when the screen changes",
+    file: "render-core.js",
+    from: "    toastPlace();    // V226 (feedback.js)\n",
+    to:   "",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4812 (V226) a message by a box nobody can see",
+    file: "feedback.js",
+    from: "  if (!r.width) return;\n",
+    to:   "",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4813 (V226) the old place never comes back",
+    file: "feedback.js",
+    from: "  if (!el) return;\n  el.classList.remove('toast-item');\n",
+    to:   "  if (!el) return;\n",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4814 (V226) a message with a button stays at the bottom",
+    file: "feedback.js",
+    from: "  el.appendChild(btn);\n  document.body.appendChild(el);\n  _toastEl = el;\n  toastPlace();\n",
+    to:   "  el.appendChild(btn);\n  document.body.appendChild(el);\n",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4815 (V226) a message under the clock",
+    file: "styles.css",
+    from: "  top: max(calc(8px + env(safe-area-inset-top)), var(--toast-y, 0px));",
+    to:   "  top: var(--toast-y, 0px);",
+    why:  "R125 (178b)",
+  },
+  {
+    name: "M4816 (V226) ⚠ a name in the email is a tag",
+    file: "supabase/functions/_shared/billing.js",
+    from: "() => `<strong>${_esc(who)}</strong>`",
+    to:   "() => `<strong>${who}</strong>`",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4817 (V226) ⚠ whoever did it is a tag",
+    file: "supabase/functions/_shared/billing.js",
+    from: "${_esc(m[1]).replace(",
+    to:   "${m[1].replace(",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4818 (V226) ⚠ the business's name is a tag",
+    file: "supabase/functions/_shared/billing.js",
+    from: "_esc(String(d.name || '').trim() || 'your business')",
+    to:   "(String(d.name || '').trim() || 'your business')",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4819 (V226) the total leaves the seats out",
+    file: "supabase/functions/_shared/billing.js",
+    from: "_pounds(PENCE.base[e] + n * PENCE.seat[e]);\n  return `<!DOCTYPE",
+    to:   "_pounds(PENCE.base[e]);\n  return `<!DOCTYPE",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4820 (V226) a freed seat said to be charged",
+    file: "supabase/functions/_shared/billing.js",
+    from: "  if (less) return `The unused part",
+    to:   "  if (false) return `The unused part",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4821 (V226) the trial says there is a bill",
+    file: "supabase/functions/_shared/billing.js",
+    from: "  if (status === 'trialing') return `You’re in your free trial. Your",
+    to:   "  if (false) return `You’re in your free trial. Your",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4822 (V226) a line of £0 for no seats",
+    file: "supabase/functions/_shared/billing.js",
+    from: "+ (n ? line(n === 1",
+    to:   "+ (true ? line(n === 1",
+    why:  "R125 (178c)",
+  },
+  {
+    name: "M4823 (V226) ⚠ refused for its look, the news is lost",
+    file: "supabase/functions/_shared/billing.js",
+    from: "  if (msg.html && (res.status === 400 || res.status === 422)) res = await send({});\n",
+    to:   "",
+    why:  "R125 (178d)",
+  },
+  {
+    name: "M4824 (V226) Resend down: sent twice",
+    file: "supabase/functions/_shared/billing.js",
+    from: "(res.status === 400 || res.status === 422)",
+    to:   "!res.ok",
+    why:  "R125 (178d)",
+  },
+  {
+    name: "M4825 (V226) the email goes without its logo",
+    file: "supabase/functions/_shared/billing.js",
+    from: "{ html: msg.html, attachments: msg.attachments }",
+    to:   "{ html: msg.html }",
+    why:  "R125 (178d)",
   },
 ];
 
