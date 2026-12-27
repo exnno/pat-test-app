@@ -169,10 +169,7 @@ module.exports = async function () {
     const o = read('office.js'); t.includes(o, "state.view = 'today'; if (typeof trailForget === 'function') trailForget();", 'a computer opens on Today with no Back to a Jobs page nobody opened');
   });
 
-  await t.group('177j — release V225', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V225', 'V225']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v225';", 'cache key pat-v225');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>Signing in is simpler.</strong>', '…this one'); t.includes(w, 'nothing to set up again.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V225', 'V224', 'V223']), 'three versions'); t.includes(help, 'starts with creating an account or signing in', 'V225’s line'); t.includes(help, 'Every page has the same top', 'V223’s');
+  await t.group('177j — V225 (the release checks: 178e)', () => {
+    t.includes(read('render-help.js'), 'if you already have an account your name, testers, certificate settings and recent jobs come down by themselves', 'V225’s line in What’s New');
   });
 };
