@@ -55,7 +55,7 @@ module.exports = async function () {
   });
 
   await t.group('145c — the tags, the count, nothing found', async () => {
-    const app = await owner(); t.includes(html(app), '<b>Your jobs</b>, 3 jobs</p>', 'whose, and how many'); t.excludes(html(app), 'cloud-tags-on', 'nothing on: no tags'); t.ok(/aria-label="Read the list again \(checked \d\d:\d\d\)"/.test(html(app)), 'Read again says when it was read');
+    const app = await owner(); t.includes(html(app), '<b>Your jobs</b>, 3 jobs</p>', 'whose, and how many'); t.excludes(html(app), 'cloud-tags-on', 'nothing on: no tags'); t.ok(/aria-label="Read the list again \(last read \d\d:\d\d\)"/.test(html(app)), 'Read again says when it was read');
     await openBig(app); app.run(`Object.assign(state.cloudJobs, { person: ${J(ED)}, lockf: 'open', fails: true }); render()`); const tags = () => (html(app).match(/aria-label="Take off: [^"]+/g) || []).map((x) => x.slice(22));
     t.deepEq(tags(), ['Not finished', 'Has fails'], 'each thing that is on; who, in the row of names (V222)'); t.includes(html(app), 'id="cloud-lockf-note"', '…with the note about no signal'); t.includes(html(app), ' of 2 jobs match', 'how many of how many');
     tap(app, 'cloud-lockf', 'open'); t.deepEq(tags(), ['Has fails'], 'tapped off'); t.excludes(html(app), 'id="cloud-lockf-note"', '…its note too'); tap(app, 'cloud-fails'); tap(app, 'cloud-person', ''); t.deepEq(tags(), [], 'all off');
@@ -73,7 +73,7 @@ module.exports = async function () {
   });
 
   await t.group('145e — never stuck; Select', async () => {
-    const app = await owner(); pick(app, BIG); await until(() => app.state().cloudJobs.biz.ok); app.run('state.cloudJobs.biz.jobs = []; render()'); t.includes(html(app), 'No jobs in this business yet.', 'a business with no jobs'); t.includes(html(app), 'data-action="cloud-filter"', '…can still be left');
+    const app = await owner(); pick(app, BIG); await until(() => app.state().cloudJobs.biz.ok); app.run('state.cloudJobs.biz.jobs = []; render()'); t.includes(html(app), 'Everyone’s jobs for this business show here as they test.', 'a business with no jobs'); t.includes(html(app), 'data-action="cloud-filter"', '…can still be left');
     app.run("Object.assign(state.cloudJobs.biz, { ok: false, error: 'No signal' }); render()"); t.includes(html(app), 'class="cloud-whose">Big Co</b>', 'one that couldn’t be read: says whose'); t.includes(html(app), 'data-action="cloud-filter"', '…and can be left'); t.includes(sheet(app), '>Close</button>', '…the button claims no number');
     const eng = phone(cloud(), [{ id: BIG, name: 'Big Co', role: 'engineer', def: true, n: 3 }]); eng.run("state.view = 'sessions'; state.jobsTab = 'cloud'; state.cloudJobs = null; _cloudReset(); render()"); t.excludes(html(eng), 'data-action="cloud-filter"', 'nothing read and nothing to choose: no button');
     const me = await owner(); tap(me, 'cloud-filter'); t.includes(sheet(me), 'data-cf="select"', 'Select, for your own jobs in the cloud'); click(me, 'select', ''); t.notOk(up(me), 'closes'); t.ok(me.state().cloudJobs.selecting, '…and ticking starts'); const h = html(me); t.includes(h, 'data-action="cloud-select-toggle" >Done</button>', 'Done, where Filter was'); for (const x of ['class="cloud-pages"', 'data-action="cloud-filter"', 'class="cloud-foot"']) t.excludes(h, x, 'out of the way while ticking: ' + x);
@@ -81,9 +81,9 @@ module.exports = async function () {
   });
 
   await t.group('145f — the ways in; the office’s page as it was', async () => {
-    const app = await owner(); app.run("state.view = 'jobsOnPhone'"); t.includes(app.fn('renderJobManager') ? app.fn('renderJobManager')() : read('render-review.js'), 'See them in ', 'Jobs on This Device points there'); t.eq(app.run('jobsTabNames().cloud'), 'Business', '…by its name');
+    const app = await owner(); app.run("state.view = 'jobsOnPhone'"); t.includes(app.fn('renderJobManager') ? app.fn('renderJobManager')() : read('render-review.js'), 'data-action="jm-cloud-link"', 'Jobs on This Device points there'); t.eq(app.run('jobsTabNames().cloud'), 'Business', '…by its name');
     const tour = read('tour.js'); t.excludes(tour, '<strong>In the cloud</strong>', 'the tutorials don’t name a tab that has gone'); t.eq((tour.match(/Tap <strong>All Jobs<\/strong> \(it says <strong>Business<\/strong> if you run one\)/g) || []).length, 2, '…both say the new one');
-    const wide = await dev(1440, 900, TEAM, world([], TEAM)); wide.run("officeGo('jobs')"); await tick(6); const w = html(wide); t.includes(w, 'office-pills', 'a computer keeps its own filters'); t.excludes(w, 'cloud-filter-btn', '…no Filter button'); t.excludes(w, 'cloud-count-row', '…and its own count');
+    const wide = await dev(1440, 900, TEAM, world([], TEAM)); wide.run("officeGo('jobs')"); await tick(6); const w = html(wide); t.includes(w, 'office-pills', 'a computer keeps its own filters'); t.excludes(w, 'cloud-filter-btn', '…no Filter button'); t.includes(w, 'jobs in the cloud</p>', '…and its own count'); t.includes(w, 'class="cloud-again"', '…with the same arrow (V223)');
   });
 
   await t.group('145g — V199: no SQL, no new script; the icons (V200: the release checks → 146g)', async () => {

@@ -26,7 +26,7 @@ let _certSheet = null;    // { key, made, busy, error, close } — the one that 
 function _certsUid() { return (typeof _syncCurrentUserId === 'function') ? (_syncCurrentUserId() || '') : ''; }
 function _certsState() {
   const uid = _certsUid();
-  if (!_certs || _certs.uid !== uid) _certs = { uid, q: '', shown: CERTS_STEP, comb: {} };
+  if (!_certs || _certs.uid !== uid) _certs = { uid, q: '', only: '', shown: CERTS_STEP, comb: {} };
   return _certs;
 }
 
@@ -45,7 +45,7 @@ function certsLineHTML(scope) {
 
 function certsOpen() {
   const st = _certsState();
-  st.q = ''; st.shown = CERTS_STEP;
+  st.q = ''; st.only = ''; st.shown = CERTS_STEP;
   setView('certificates');
   certsLoad(false);
 }
@@ -194,43 +194,57 @@ function certsModel() {
       ds.map(d => `${d} ${formatDate(d)} ${_certsMonth(d)}`).join(' ')].join(' ').toLowerCase();
     return words.every(w => hay.includes(w));
   };
-  const rows = words.length ? all.filter(hit) : all;
-  return { scope, status, comb, total: all.length, rows, words: words.length, byKey: new Map(all.map(c => [c.key, c])) };
+  // V223: Filter, on a phone. ⚠ Asked for only where its button is, or a list would be short with nothing to say why.
+  const only = typeof officeWide === 'function' && officeWide() ? '' : st.only;
+  const kind = (c) => only === 'unsent' ? !c.made : only === 'changed' ? !!c.changed : only === 'combined' ? c.kind === 'combined' : true;
+  const rows = all.filter(c => kind(c) && (!words.length || hit(c)));
+  return { scope, status, comb, total: all.length, rows, words: words.length, only, byKey: new Map(all.map(c => [c.key, c])) };
 }
 
 // ---- the page --------------------------------------------------------------------------------
 // The search box is an input: typing, and anything landing, paints #certs-area only (MAP rule 3).
 function renderCertificates() {
-  const st = _certsState(), choices = cloudScopeChoices(), scope = cloudScope();
+  const st = _certsState(), busy = certsBusy(), again = pageAgainHTML('certs-refresh', busy.on, busy.at);
   if (typeof officeWide === 'function' && officeWide()) {   // V194: a table, with the open one beside it
     return `<div class="screen screen-wide certs-screen">
-      ${officeHeadHTML('Certificates', '', certsSettingsMay() ? `<button class="btn-secondary office-head-btn" id="certs-settings" data-action="certs-settings">${icon('settings')} Certificate settings</button>` : '')}
+      ${officeHeadHTML('Certificates', '', again + (certsSettingsMay() ? `<button class="btn-secondary office-head-btn" id="certs-settings" data-action="certs-settings">${icon('settings')} Certificate settings</button>` : ''))}
       ${officeSplitHTML(`<div class="office-search"><input aria-label="Search certificates" type="search" class="search-input" id="certs-search" data-input-action="certs-search" placeholder="Number, client, site, engineer or date" value="${escapeHTML(st.q)}" autocomplete="off"></div>
       <div id="certs-area">${_certsAreaHTML()}</div>`)}
     </div>`;
   }
-  const picker = choices.length ? `
-      <label class="cloud-scope" for="certs-scope">
-        <span class="cloud-scope-label">Showing</span>
-        <select class="cloud-scope-select" id="certs-scope" data-change-action="certs-scope" aria-label="Showing"><option value="mine"${scope === 'mine' ? ' selected' : ''}>Your jobs</option>${
-          choices.map(c => `<option value="${escapeHTML(c.id)}"${scope === c.id ? ' selected' : ''}>${escapeHTML(c.label)} · everyone</option>`).join('')}</select>
-      </label>` : '';
   return `<div class="screen certs-screen">
-    <header class="header-row">
-      <button class="icon-btn" data-action="certs-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Certificates</div>
-      ${certsSettingsMay() ? `<button class="icon-btn" id="certs-settings" data-action="certs-settings" aria-label="Certificate settings" title="Certificate settings">${icon('settings')}</button>` : '<span style="width:40px"></span>'}
-    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
-    ${picker}
+    ${pageTopHTML({ title: 'Certificates', back: 'certs-back', right: again + (certsSettingsMay() ? `<button class="icon-btn" id="certs-settings" data-action="certs-settings" aria-label="Certificate settings" title="Certificate settings">${icon('settings')}</button>` : '') })}
     <div class="sessions-search-row cloud-search-row">
-      <input aria-label="Search certificates" type="search" class="search-input" id="certs-search" data-input-action="certs-search" placeholder="Number, client, site, engineer, date…" value="${escapeHTML(st.q)}" autocomplete="off">
+      <input aria-label="Search certificates" type="search" class="search-input" id="certs-search" data-input-action="certs-search" placeholder="Number, client, site or date" value="${escapeHTML(st.q)}" autocomplete="off">
+      ${filterBtnHTML('certs-filter-btn', 'certs-filter')}
     </div>
-    ${jobsReportsMay() ? `<button class="pm-look-link certs-make" id="certs-make" data-action="certs-make">${icon('file-text')} Make one from a job on this device ${icon('chevron-right', 'ic-trail')}</button>` : ''}
     <div id="certs-area">${_certsAreaHTML()}</div>
   </div>`;
 }
+// Being read, the list of jobs or the combined ones; and when the list last was.
+function certsBusy() {
+  const s = cloudScopeStatus(), c = _certsState().comb[cloudScope()];
+  return { on: !!s.loading || !!(c && c.loading), at: s.at };
+}
+// ---- V223 (c2): Filter, as on Business: whose (the picker's old job), and which ones -------------
+const CERTS_ONLY = [['unsent', 'Not sent yet'], ['changed', 'Changed since'], ['combined', 'Combined']];
+function certsOnly(k) { const st = _certsState(); st.only = st.only === k || !CERTS_ONLY.some(o => o[0] === k) ? '' : k; st.shown = CERTS_STEP; certsPaint(); }
+function certsFilterOpen() { filterSheetOpen(_certsFilterHTML, _certsFilterTap); }
+function _certsFilterHTML() {
+  const m = certsModel(), choices = cloudScopeChoices(), n = m.rows.length;
+  const whose = choices.length ? cfGroup('Whose certificates', [cfChip('scope', 'mine', 'Your jobs', m.scope === 'mine')].concat(choices.map(c => cfChip('scope', c.id, c.label, m.scope === c.id)))) : '';
+  return cfSheetHTML(!!m.only, whose + cfGroup('Only show', CERTS_ONLY.map(([k, w]) => cfChip('only', k, w, m.only === k))),
+    m.status.ok ? `Show ${n.toLocaleString('en-GB')} certificate${n === 1 ? '' : 's'}` : (m.status.loading ? 'Reading the cloud…' : 'Close'));
+}
+function _certsFilterTap(what, arg) {
+  if (what === 'scope') certsScopeSet(arg);
+  else if (what === 'only') certsOnly(arg);
+  else if (what === 'clear') certsOnly('');
+}
 function certsPaint() {
   if (typeof document === 'undefined' || state.view !== 'certificates') return;
+  const b = certsBusy();
+  pageAgainPaint(b.on, b.at);
   const el = document.getElementById('certs-area');
   if (el) el.innerHTML = _certsAreaHTML();
   if (_certSheet && !_certSheet.busy) _certsSheetPaint();
@@ -251,18 +265,23 @@ function _certsAreaHTML() {
     return s.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>') : `<p class="pm-note pm-error" role="status">${escapeHTML(s.error || 'The cloud hasn’t been read yet.')}</p>${again}`;
   }
   const pl = (n) => `${n.toLocaleString('en-GB')} certificate${n === 1 ? '' : 's'}`;
-  const when = s.at ? new Date(s.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
   const c = m.comb, notes = [];
-  if (s.loading || (c && c.loading && !c.ok)) notes.push('<p class="muted pm-note" role="status">Reading the cloud…</p>');
-  else if (s.error) notes.push(`<p class="pm-note pm-error">${escapeHTML(s.error)}</p>`);
+  if (s.error && !s.loading) notes.push(`<p class="pm-note pm-error">${escapeHTML(s.error)}</p>`);
   if (c && c.error) notes.push(`<p class="pm-note pm-error" id="certs-comb-error">${escapeHTML(c.error)}</p>`);
   if (c && c.more) notes.push('<p class="muted pm-note">Only the newest 1,000 combined certificates are here.</p>');
   const wide = typeof officeWide === 'function' && officeWide();
-  if (!wide && m.scope === 'mine' && cloudScopeChoices().length) notes.push('<p class="muted pm-note" id="certs-mine">These are for your own jobs. For everyone’s, combined ones included, change Showing.</p>');
-  const head = `<p class="muted pm-note cloud-count" role="status">${m.words ? `${m.rows.length.toLocaleString('en-GB')} of ${pl(m.total)} match` : pl(m.total)}${when ? ` · checked ${when}` : ''} · <button class="pm-look-link" data-action="certs-refresh" aria-label="Read the cloud again">${icon('refresh-cw')} Refresh</button></p>${notes.join('')}`;
-  if (!m.rows.length) {
-    return head + `<p class="muted pm-note" id="certs-none">${m.words ? 'No certificates match.' : (s.loading ? '' : 'No certificates yet. One is listed here once a job has a certificate number or its certificate has been sent.')}</p>`;
+  const whose = cloudScopeChoices().find(v => v.id === m.scope), some = m.words || m.only;
+  const n = some ? `${m.rows.length.toLocaleString('en-GB')} of ${pl(m.total)} match` : pl(m.total);
+  const count = `<p class="muted pm-note cloud-count" role="status">${!wide && cloudScopeChoices().length ? `<b>${escapeHTML(whose ? whose.label : 'Your jobs')}</b>, ` : ''}${n}</p>`;
+  const tags = m.only ? filterTagsHTML([['certs-only', m.only, CERTS_ONLY.find(o => o[0] === m.only)[1]]]) : '';
+  // V211: from a job on this device, for whoever makes certificates here.
+  const make = !wide && jobsReportsMay();
+  if (!m.total) {
+    if (s.loading) return notes.join('') + waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>');
+    return (wide ? '' : count) + notes.join('') + emptyStateHTML('file-text', 'No certificates yet', 'Finish a job, then make its certificate. They all collect here, ready to find or send again.', make ? 'Make one from a job' : '', 'certs-make', 'certs-none');
   }
+  const head = tags + count + notes.join('');
+  if (!m.rows.length) return head + '<p class="muted pm-note" id="certs-none">No certificates match.</p>';
   const left = m.rows.length - st.shown;
   const more = left > 0 ? `<button class="btn-secondary certs-more" id="certs-more" data-action="certs-more">Show ${Math.min(left, CERTS_STEP)} more</button>` : '';
   if (wide) return head + _certsTableHTML(m, m.rows.slice(0, st.shown)) + more;   // V194
@@ -272,7 +291,7 @@ function _certsAreaHTML() {
     if (label !== last) { out += `<h3 class="cloud-month">${escapeHTML(label)}</h3>`; last = label; }
     out += _certsRowHTML(x);
   }
-  return head + out + more;
+  return head + out + more + (make && !some ? '<button class="btn-secondary certs-make" id="certs-make" data-action="certs-make">Make one from a job on this device</button>' : '');
 }
 // V194: one thing said about each: what needs doing, else what it is.
 function certsStatus(c) {

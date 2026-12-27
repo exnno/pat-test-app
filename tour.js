@@ -1344,9 +1344,10 @@ function tutNextTutorial() {
   openTutorial(next.id, _tut.from);
 }
 
-// ---------- V137: "Show me how ›" on the pages the tutorials cover ----------
+// ---------- V137: "Show me how" on the pages the tutorials cover ----------
+// V223 (c2): a blue ? beside the title, on every page the same (render-core.js pageTopHTML).
 // `page` on a TUTORIALS entry is the page that tutorial teaches; that page draws
-// tutShowMeHowHTML(its view) under its title (1A 2A). No switch (5A) — it does
+// tutShowMeHowHTML(its view) beside its title (1A 2A). No switch (5A) — it does
 // nothing until tapped.
 // V209 (5A): is this tutorial for something this person has? Not one for a page their business
 // hides from its engineers (simple.js), nor the testing ones for somebody who only does office
@@ -1372,7 +1373,7 @@ function tutShowMeHowHTML(view) {
   if (_tut || state.tourOpen) return '';
   const d = tutorialForPage(view);
   if (!d || ((d.biz || d.id === 'engineer') && !tutorialMay(d))) return '';
-  return `<div class="tut-howto-row"><button class="link-btn tut-howto" id="tut-howto" data-action="tut-show-me-how" data-arg="${escapeHTML(d.id)}">${icon('compass')} Show me how ${icon('chevron-right', 'ic-trail')}</button></div>`;
+  return `<button class="tut-howto" id="tut-howto" data-action="tut-show-me-how" data-arg="${escapeHTML(d.id)}" aria-label="Show me how this page works" title="Show me how">?</button>`;
 }
 // The tap. Only from the page the tutorial covers (a stale tap elsewhere does
 // nothing). Typing the page still holds goes through the same question as Back

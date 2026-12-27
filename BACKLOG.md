@@ -10,8 +10,7 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. The rest of the professional run-through (R125), drawn and agreed: Planned Jobs, Retests, Jobs on This Device, page tops and
-   empty pages, the settings pages, first start and sign-in, Diagnostics, the certificate and the email, the testing screen's
+1. The rest of the professional run-through (R125), drawn and agreed: the settings pages, first start and sign-in, Diagnostics, the certificate and the email, the testing screen's
    message. Then an error report (anonymous, with the device's model), then the free users' notice and move (its end date
    and the new address first).
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
@@ -65,6 +64,9 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 Things somebody could notice. Each was looked at and left.
 
 **On any device**
+- The four numbers on Retests count what still needs arranging, so a planned site isn't in them though it is in the list below (V190's rule, kept in V223).
+- In dark, the two buttons at the top of the testing screen keep their grey boxes: that screen is left alone (V223).
+- Certificates' Filter is on a phone only; a computer has the menu's business chooser and the search (V223).
 - Sharing the CSV of somebody else's job may need a second tap on Share: the job is read from the cloud first (V222).
 
 **On a tablet or a computer**

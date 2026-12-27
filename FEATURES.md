@@ -8,6 +8,17 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## One top for every page, empty pages, and cards everywhere (V223)
+Peter, 26 and 27 Dec — R125, part two of the run-through.
+- **The top of a page** is the same everywhere: Back, a large title on the left, a blue **?** where a tutorial teaches the page (it was a "Show me how" line), and the page's own buttons. In dark, no grey boxes round them. The testing screen, the Overview and the two tabs of Jobs have their own.
+- **One round arrow** reads a page again. It turns while it reads; hold or hover to see when it last did.
+- **Empty pages** have a picture, a line and what comes next.
+- **Planned Jobs:** cards like Jobs, with the note itself in blue. Several engineers at one site are one card with a line each. An engineer's Jobs for you show the note too.
+- **Retests on a phone:** a card a site: when it's due, last tested, what was found, who has it or Not planned yet, and one button (Plan it, or Start a job when you work alone). Colour only where something is due. Engineer, Repeat sites and hidden ones are behind **Filter**.
+- **Certificates on a phone:** Filter has whose, Not sent yet, Changed since and Combined.
+- **Jobs on This Device:** the same cards, with whether each is safe in the cloud. Reports has them too.
+- **On a computer:** New job and Import are the size of buttons, History uses the whole width, Reports has the office's title, and a planned job's note is in the table.
+
 ## Finishing a job, and one look for every job (V222)
 Peter, 26 and 27 Dec — R125, on a before and after page.
 - **Finish job** is a button on a job's Overview. A quick check first: items and repeated numbers, fails with no reason, the tester and its calibration, what the business's rules ask for; whether it needs a certificate, and a note to print on it. Then a green box: Finished, when, Make certificate, Reopen.
@@ -91,7 +102,7 @@ Peter, 26 Dec — R124: 1A 2A 3A 4A 5A.
 
 ## Tutorials for the business pages (V210)
 Round R114 (24 Dec, Peter: 4A 5A 6A). Seven more, on the real pages with a made-up business (Practice PAT Services). Nothing is sent, marked, given out or numbered.
-- **Running your business:** Today and the menu · Planned Jobs (plan one, give it to two engineers) · Retests (who to ring, Booked, Plan this) · Certificates (find one, make it again, combine two jobs) · People & History · Rules & shared lists.
+- **Running your business:** Today and the menu · Planned Jobs (plan one, give it to two engineers) · Retests (who to ring, Booked, Plan it) · Certificates (find one, make it again, combine two jobs) · People & History · Rules & shared lists.
 - **Testing for a business:** Jobs for you & testers.
 - **Offered:** an Owner or Team leader all seven; the Office all but the last; an Engineer the last alone; a sole trader Today, Retests and Certificates, in a sole trader's words. In Settings → Help → Tutorials, and by Show me how at the top of each page. It never pops up.
 - **Layout:** the device's own: the phone's row of buttons, the side menu, the bar and More, panels beside the list. The practice plays the part the person has in the business they run.
@@ -257,10 +268,10 @@ Peter, 21 Dec — R97 18A–23A, R99 (1A–7A). Proper client management: every 
 
 - **Where:** Cloud tab → Retests (with how many are overdue or due this month), or "Open Retests" under the due line on Settings → Clients. The Owner, a Team leader or the Office of a business; someone working on their own sees their own. Never an Engineer. (V191: kept on the phone as last read.)
 - **The list:** worked out in the cloud from each site's latest locked job. Overdue, Due this month, Due next month, then later months and Past customers (not a Repeat site, due by now) folded away. Four counts on top — Overdue, This month, Next month, Booked — are Repeat sites still to do; tap one to show just those. Search (client, site, contact), Engineer last there, Repeat sites only, Show declined and lost.
-- **Each site:** due month, last tested (date, engineer, items, fails), contact, status (Not contacted, Booked, Not now, Declined, Lost, Planned · who · when, Started).
-- **The site page** (tap a site): the due box with Plan this and the marks; contacts with Call and Email (the mail app, filled in — PATGo sends nothing); the Repeat site tick and period; site notes; every job there (tap to look, look only, no photos); the retest history. The Owner, a Team leader or the Office change the site's contact, Repeat site, period and notes there (Settings → Clients' own sheet), and the client's contact.
-- **Marks:** Booked (an optional date, which Plan this starts on), Not now (hidden until a date), Declined (off until the next retest is due), Lost customer (off for good, the Repeat site tick left alone). Each with an optional note, who and when; take it off again. A mark never changes a job.
-- **Plan this:** in a team, Plan a job opens with the client, site and booked date filled in, and the row then says Planned. Working on your own, it's "Start a job here" — New job with the client and site filled in.
+- **Each site:** due month, last tested (date, engineer, items, fails), contact, status (Not planned yet, Booked, Not now, Declined, Lost, Planned · who · when, Started).
+- **The site page** (tap a site): the due box with Plan it and the marks; contacts with Call and Email (the mail app, filled in — PATGo sends nothing); the Repeat site tick and period; site notes; every job there (tap to look, look only, no photos); the retest history. The Owner, a Team leader or the Office change the site's contact, Repeat site, period and notes there (Settings → Clients' own sheet), and the client's contact.
+- **Marks:** Booked (an optional date, which Plan it starts on), Not now (hidden until a date), Declined (off until the next retest is due), Lost customer (off for good, the Repeat site tick left alone). Each with an optional note, who and when; take it off again. A mark never changes a job.
+- **Plan it:** in a team, Plan a job opens with the client, site and booked date filled in, and the row then says Planned. Working on your own, it's "Start a job" — New job with the client and site filled in.
 - **On a computer:** a table by month with the site page beside it; a little narrower, the table folds Items and Contact into the other columns; narrower still, the site page slides in over the table; on a phone, cards.
 
 ## Tidy your sites, and the due line (V189)

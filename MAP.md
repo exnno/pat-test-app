@@ -1,4 +1,4 @@
-# PATGo — Code Map (V222)
+# PATGo — Code Map (V223)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2934,6 +2934,17 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V223 — one top for every page, empty pages, cards on the lists (R125). No SQL, script or storage key
+- render-core.js `pageTopHTML({ title, back, backArg, backId, right, how })` draws the top of every page but the testing screen, the Overview, the tabs of Jobs and Today / People / History (`.td-head`) and the office's (office.js officeHeadHTML). ⚠ 174a fails on a `<header class="header-row">` anywhere else. Settings pages go through renderSettingsSubHeader.
+- The **?** is tour.js tutShowMeHowHTML(state.view), asked for by pageHowHTML: a tutorial's `page` or `also` is all a page needs. `how: false` where one page stands in for another (the access code).
+- **The arrow:** `pageAgainHTML(action, busy, at)`, id `page-again`. ⚠ A page repainted in place must call `pageAgainPaint(busy, at)` in its paint, or the arrow never stops. No "Checked at … Refresh" lines.
+- `emptyStateHTML(icon, title, body, action words, action, id)`: for a page with nothing in it yet. ⚠ A search or filter that finds nothing is one grey line instead.
+- **Filter:** `filterSheetOpen(html, tap)` (render-review.js) is the one sheet for Business, Certificates and Retests; build it with cfSheetHTML / cfGroup / cfChip, the button with filterBtnHTML, what is on with filterTagsHTML. The Testing tab's has drop-downs and is still its own (V222).
+- `phoneJobCardHTML(sess, { certFind, … })` (render-core.js) is a job on this device as the one card: Testing, Jobs on This Device, Reports. `open`, `lead`, `extra`, `btns`, `cls` change it for another page.
+- assign.js: `.plan-card` is a card that is one button; `.assign-site` one card with a `.plan-row` each. `_assignNoteHTML` is the note in both places.
+- retests.js: `_retCardsHTML` on a phone, `_retTableHTML` where officeWide().
+- ⚠ `.jc-counts` runs over the icons' column on purpose (the icons sit lower): never put anything tall in it.
 
 ## V222 — finishing a job, the one job card, the simpler Overview (R125). One script (finish.js); no SQL, no storage key
 finish.js (NOT optional: boot.js asks for it) — the card, the certificate question, Finish job, the finished box, the notices, the icons on somebody else's job.

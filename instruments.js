@@ -643,11 +643,7 @@ function renderSettingsInstrument() {
 
   return `
     <div class="screen">
-      <header class="header-row">
-        <button class="icon-btn" data-action="instrument-editor-close" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Test instrument</div>
-        <span style="width:40px"></span>
-      </header>
+      ${pageTopHTML({ title: 'Test Instrument', back: 'instrument-editor-close' })}
 
       <div class="settings-section">
         <h2 class="h2">Instrument</h2>

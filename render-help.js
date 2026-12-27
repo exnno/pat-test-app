@@ -60,18 +60,18 @@ function renderSettingsAbout() {
         ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
       </div>
 
-      <!-- v8: rolling 3-version changelog. V222: rolled forward — V222 on top, V219 dropped. -->
+      <!-- v8: rolling 3-version changelog. V223: rolled forward — V223 on top, V220 dropped. -->
       <div class="info-card">
         <h3 class="about-title-tap" data-action="about-new-tap">What's new</h3>
+
+        <p><strong>V223</strong> &middot; December 2026</p>
+        <p class="muted">Every page has the same top: a large title, a blue ? that shows you how the page works, and one round arrow to read it again. Planned Jobs, Retests and Jobs on This Device use the same cards as the Jobs screen, a planned job shows its note, and Retests and Certificates have a Filter button. Empty pages say what comes next. On a computer, History uses the whole width.</p>
 
         <p><strong>V222</strong> &middot; December 2026</p>
         <p class="muted">Finish job on a job&rsquo;s Overview: one tap, a quick check, done. Every job now says whether it&rsquo;s finished, and it&rsquo;s quick to say a job doesn&rsquo;t need a certificate. The Overview, the Jobs and Business lists and a job opened from the cloud share one simpler look, with whose job it is and which business it&rsquo;s for. Job notes and the certificate number are in Job settings.</p>
 
         <p><strong>V221</strong> &middot; December 2026</p>
         <p class="muted">On a tablet or a computer everybody now has the menu down the side, on every page but the testing screen, a job&rsquo;s Overview and Job settings: a slim one when a tablet is upright. Settings keeps its groups beside the page, and jobs sit side by side. On the testing screen, the page goes back to where it was once you&rsquo;ve finished in a box, and the note box folds away.</p>
-
-        <p><strong>V220</strong> &middot; December 2026</p>
-        <p class="muted">Animations made from the PATGo plug: an opening the first time you use PATGo each day, a picture while something loads, a tick when a job is finished or a certificate is made, and the GO arrow when work is sent. Never on the testing screen, and Settings &rsaquo; Theme &amp; Sound turns them off. The update message is now a card below the clock, so the top of the screen no longer flashes blue.</p>
       </div>
 
       <div class="info-card">
@@ -711,7 +711,7 @@ function renderCloudLocked() {
       </div>`;
   return `
     <div class="screen" id="cloud-locked-page">
-      ${renderSettingsSubHeader('Account & Sync')}
+      ${renderSettingsSubHeader('Account & Sync', false)}
       ${body}
     </div>
   `;
@@ -781,7 +781,6 @@ function renderCloudSync() {
     <div class="screen" id="cloud-sync-page">
       ${renderSettingsSubHeader('Sync')}
       ${version}
-      ${settingsHowToHTML('cloudSync')}
       <div class="info-card">
         <h2>Sync${cloudTestWord()}</h2>
         <p class="muted" style="font-size:0.75rem">Your jobs, clients and sites, testers, presets and report settings are copied both ways between this device and the cloud: sent a few seconds after you stop logging, and checked for whenever you sign in, reopen PATGo or get signal back. Which preset is in use stays separate on each device, and the example job is never sent.</p>

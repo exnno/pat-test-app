@@ -6,7 +6,7 @@
      173e  the Business tab: the business first, whose job, the names, the icons on somebody else's.
      173f  one notice at a time; the Filter sheet.
      173g  a failure caught by PATGo itself is kept for Report a problem.
-     173h  release V222.
+     173h  finish.js is kept offline (the release checks: 174g).
      173i  why an item failed is in red; a note on a pass isn't.
    ⚠ CANNOT PROVE: how it looks (Chrome did, at 320, 390 and 1440), or a real share sheet.
    (c) 2026 Peter Birchley. All rights reserved. */
@@ -122,11 +122,8 @@ module.exports = async function () {
     t.includes(read('boot.js'), "recordBugError('start'", 'a start that failed too');
   });
 
-  await t.group('173h — release V222', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V222', 'V222']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v222';", 'cache key pat-v222'); t.includes(read('sw.js'), "'./finish.js'", 'finish.js is kept offline');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>Finish a job in one tap.</strong>', '…this one'); t.includes(w, 'says whether it&rsquo;s done.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V222', 'V221', 'V220']), 'About: three versions'); t.includes(help, 'Finish job on a job&rsquo;s Overview', 'V222’s line'); t.includes(help, 'everybody now has the menu down the side', 'V221’s'); t.includes(help, 'Animations made from the PATGo plug', 'V220’s');
+  await t.group('173h — V222 (the release checks: 174g)', () => {
+    t.includes(read('sw.js'), "'./finish.js'", 'finish.js is kept offline'); t.includes(read('render-help.js'), 'Finish job on a job&rsquo;s Overview', 'V222’s line in About');
   });
   await t.group('173i — why an item failed, in red', () => {
     const { app } = job(); app.run("state.sessions[0].items[0].notes = 'Under desk'; state.sessions[0].items[1].location = 'Hall'; render()"); let h = html(app);

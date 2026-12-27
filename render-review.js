@@ -802,11 +802,7 @@ function renderEditSession() {
   }
   return `
     <div class="screen">
-      <header class="header-row">
-        <button class="icon-btn" id="cancel-edit-btn" data-action="edit-back" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Job settings</div>
-        <span style="width:40px"></span>
-      </header>
+      ${pageTopHTML({ title: 'Job settings', back: 'edit-back', backId: 'cancel-edit-btn' })}
       <div class="card">
         <div class="es-cols"><div class="es-job">
         <!-- V146 (3A): client and site in their own boxes, joined on Save. -->
@@ -1117,11 +1113,7 @@ function renderRetestReminders() {
 
   return `
     <div class="screen">
-      <header class="header-row">
-        <button class="icon-btn" id="retest-back-btn" data-action="go-sessions" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Retest reminders</div>
-        <button class="icon-btn" id="retest-settings-btn" data-action="settings-page" data-arg="settingsRetest" data-page="settingsRetest" aria-label="Retest settings">${icon('settings')}</button>
-      </header>
+      ${pageTopHTML({ title: 'Retest Reminders', back: 'go-sessions', backId: 'retest-back-btn', right: `<button class="icon-btn" id="retest-settings-btn" data-action="settings-page" data-arg="settingsRetest" data-page="settingsRetest" aria-label="Retest settings">${icon('settings')}</button>` })}
       <div class="settings-section" style="margin-top:4px">
         <p class="muted" style="margin-top:0">Jobs you've flagged that are coming due for retest, most urgent first. Ring the customer to rebook, then mark each one done.</p>
       </div>
@@ -1156,34 +1148,20 @@ function renderReports() {
   } else {
     // V171 (7B): an Engineer's jobs in a team are the office's to certify — not listed here.
     const mine = sorted.filter(s => !(typeof businessCertHidden === 'function' && businessCertHidden(s)));
+    const certFind = certNeedFinder();
     list = !mine.length ? emptyStateHTML('file-text', 'Nothing to report here',
-      'The office makes the certificates for your business\u2019s jobs.') : mine.map(s => {
-      const passes = s.items.filter(i => i.result === 'pass').length;
-      const fails = s.items.filter(i => i.result === 'fail').length;
-      const lockMark = s.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : '';
-      const biz = typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '';   // V197
-      return `
-        <div class="session-card">
-          <div class="session-info" data-action="produce-report" data-arg="${escapeHTML(s.id)}">
-            <div class="session-title">${lockMark}${escapeHTML(s.site || s.name)}</div>
-            <div class="session-meta">${escapeHTML(formatDate(s.date))} · ${s.items.length} item${s.items.length === 1 ? '' : 's'} · <span class="pass-text">${passes} pass</span> · <span class="fail-text">${fails} fail</span></div>
-            ${biz ? `<div class="session-meta cloud-tags">${biz}</div>` : ''}
-          </div>
-          <button class="icon-btn-sm" data-action="produce-report" data-arg="${escapeHTML(s.id)}" aria-label="Produce report">${icon('file-text')}</button>
-        </div>
-      `;
+      'The office makes the certificates for your business\u2019s jobs.') : mine.map((s) => {
+      const go = `data-action="produce-report" data-arg="${escapeHTML(s.id)}"`;   // V223: the one job card
+      return phoneJobCardHTML(s, { certFind, open: go, extra: '', btns: [`<button class="icon-btn-sm" ${go} aria-label="Produce report">${icon('file-text')}</button>`] });
     }).join('');
   }
 
   return `
     <div class="screen${typeof officeMenuSide === 'function' && officeMenuSide() ? ' jobs-room' : ''}">
-      <header class="header-row">
-        <button class="icon-btn" id="reports-back-btn" data-action="${state.reportsBack || 'go-sessions'}" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Reports</div>
-        ${settingsPageVisible('settingsReport') ? `<button class="icon-btn" id="reports-settings-btn" data-action="settings-page" data-arg="settingsReport" data-page="settingsReport" aria-label="Company and Branding">${icon('settings')}</button>` : '<span style="width:40px"></span>'}
-      </header>
+      ${pageTopHTML({ title: 'Reports', back: typeof officeMenuSide === 'function' && officeMenuSide() ? '' : state.reportsBack || 'go-sessions', backId: 'reports-back-btn',
+        right: settingsPageVisible('settingsReport') ? `<button class="icon-btn" id="reports-settings-btn" data-action="settings-page" data-arg="settingsReport" data-page="settingsReport" aria-label="Company and Branding">${icon('settings')}</button>` : '' })}
       <div class="settings-section" style="margin-top:4px">
-        <p class="muted" style="margin-top:0">Choose a job to produce a PDF Portable Appliance Test Report. You can preview it before sharing or saving.</p>
+        <p class="muted" style="margin-top:0">Choose a job to make its certificate. You see it before it’s shared or saved.</p>
       </div>
       ${needsCompany}
       <div class="sessions-list">${list}</div>
@@ -1385,12 +1363,8 @@ function renderPhotoManager() {
   const anything = m.byId.size > 0;
   const plural = (n) => `${n} photo${n === 1 ? '' : 's'}`;
 
-  const header = `
-    <header class="header-row">
-      <button class="icon-btn" data-action="pm-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Manage Photos</div>
-      ${anything ? `<button class="pm-select-btn" data-action="pm-select-toggle" ${pm.busy ? 'disabled' : ''}>${pm.selecting ? 'Done' : 'Select'}</button>` : '<span style="width:40px"></span>'}
-    </header>`;
+  const header = pageTopHTML({ title: 'Manage Photos', back: 'pm-back',
+    right: anything ? `<button class="pm-select-btn" data-action="pm-select-toggle" ${pm.busy ? 'disabled' : ''}>${pm.selecting ? 'Done' : 'Select'}</button>` : '' });
 
   // 3A: the cloud read is a tap, never automatic.
   const cl = pm.cloud;
@@ -1543,12 +1517,7 @@ function renderTidyBlock(m, cls) {
 function renderJobManager() {
   const jm = state.jobMgr || {};
   const m = jobMgrModel();
-  const header = `
-    <header class="header-row">
-      <button class="icon-btn" data-action="jm-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Jobs on This Device</div>
-      ${m.active && m.counts.all ? `<button class="pm-select-btn" data-action="jm-select-toggle" ${jm.busy ? 'disabled' : ''}>${jm.selecting ? 'Done' : 'Select'}</button>` : '<span style="width:40px"></span>'}
-    </header>`;
+  const header = pageTopHTML({ title: 'Jobs on This Device', back: 'jm-back' });
   if (!m.active) {
     return `
     <div class="screen jm-screen">
@@ -1556,60 +1525,40 @@ function renderJobManager() {
       <p class="muted pm-note">Sign in to the cloud to see which jobs are safe there.</p>
     </div>`;
   }
-
-  const summary = `
-    <div class="settings-section pm-totals">
-      <div class="pm-total-row"><span>${icon('cloud-check')} Safe in the cloud</span><strong>${m.counts.safe} of ${m.counts.all}</strong></div>
-      <p class="muted pm-note">A job can come off this device once the cloud copy matches it and all its photos are uploaded. It stays in the cloud and on your other phones, and you can bring it back.</p>
+  const runs = jobsTabNames(), n = m.counts.all, all = m.counts.safe === n;
+  const cloudLink = `<button class="pm-look-link" data-action="jm-cloud-link">${icon(runs.runs ? 'building-2' : 'layers')} ${runs.cloud}</button>`;
+  if (!n) {
+    return `
+    <div class="screen jm-screen">
+      ${header}
+      ${emptyStateHTML('smartphone', 'No jobs on this device', 'Jobs you start here, or bring back from the cloud, are kept on it.')}
+      <p class="muted pm-note jm-cleared">Older jobs are in ${cloudLink} on the Jobs screen.</p>
     </div>`;
-
-  const tidy = renderTidyBlock(tidyModel(false), 'jm-tidy');
-
-  const opt = (v, label) => `<option value="${v}"${m.filter === v ? ' selected' : ''}>${label}</option>`;
-  const controls = m.counts.all ? `
-    <div class="list-controls">
-      <label class="control-field">
-        <span class="control-label">Show</span>
-        <select class="sort-select" data-change-action="jm-filter">
-          ${opt('all', 'All')}${opt('safe', 'Safe in the cloud')}${opt('notyet', 'Not safe yet')}
-        </select>
-      </label>
-    </div>` : '';
-
-  const busy = jm.busy ? `<p class="pm-busy" id="jm-busy" role="status">${escapeHTML(jm.busy)}</p>` : '';
-
-  let body;
-  if (!m.counts.all) {
-    body = `<p class="muted pm-note">No jobs on this device.</p>`;
-  } else if (!m.rows.length) {
-    body = `<p class="muted pm-note">No jobs match this filter.</p>`;
-  } else {
-    body = m.rows.map((x) => {
-      const sel = !!(jm.selected || {})[x.id];
-      const meta = [x.client, formatDate(x.date), `${x.items} item${x.items === 1 ? '' : 's'}`].filter(Boolean).join(' \u00b7 ');
-      // V115: the photo count's camera is markup, so it joins after the escaped text.
-      const photoBit = x.photos ? ` \u00b7 ${icon('camera')} ${x.photos}` : '';
-      const status = x.r.safe
-        ? `<span class="jm-status is-safe">${icon('cloud-check')} ${escapeHTML(syncSafetyText(x.r))}</span>`
-        : `<span class="jm-status">${escapeHTML(syncSafetyText(x.r))}</span>`;
-      const tick = jm.selecting
-        ? `<span class="jm-tick${sel ? ' is-on' : ''}${x.removable ? '' : ' is-off'}" role="img" aria-label="${sel ? 'Selected' : (x.removable ? 'Not selected' : 'Can\u2019t be selected')}">${sel ? icon('check') : ''}</span>`
-        : '';
-      return `
-        <div class="jm-row${sel ? ' is-selected' : ''}${jm.selecting && !x.removable ? ' is-dim' : ''}" data-action="jm-tap" data-arg="${escapeHTML(x.id)}">
-          ${tick}
-          <div class="jm-text">
-            <div class="pm-group-title">${x.locked ? `<span class="session-lock" title="Finished">${icon('check')}</span>` : ''}${escapeHTML(x.title)}</div>
-            <div class="pm-group-sub">${escapeHTML(meta)}${photoBit}</div>
-            <div class="jm-status-row">${status}</div>
-          </div>
-        </div>`;
-    }).join('');
   }
-
-  // V93 (7A): cleared jobs live with every other cloud job — on the Jobs
-  // screen's cloud tab. One path, not two.
-  const cleared = `<p class="muted pm-note">Jobs you remove from this device stay in the cloud, with every older job. <button class="pm-look-link" data-action="jm-cloud-link">See them in ${icon(jobsTabNames().runs ? 'building-2' : 'layers')} ${jobsTabNames().cloud}</button> on the Jobs screen \u2014 tap one to bring it back.</p>`;
+  // V223 (s6): how things stand in one line, then the same cards as the Jobs screen.
+  const words = all ? (n === 1 ? 'It’s safe in the cloud' : `All ${n} are safe in the cloud`) : `${m.counts.safe} of ${n} safe in the cloud`;
+  const sub = all ? `You can take ${n === 1 ? 'it' : 'them'} off and bring ${n === 1 ? 'it' : 'them'} back.` : 'Only a safe one can come off this device. You can bring it back.';
+  const summary = `
+    <div class="jm-top">
+      <div class="jm-top-text"><h2 class="jm-top-h" id="jm-sum">${words}</h2><p class="muted">${sub}</p></div>
+      <button class="pm-select-btn" data-action="jm-select-toggle" ${jm.busy ? 'disabled' : ''}>${jm.selecting ? 'Done' : 'Select'}</button>
+    </div>`;
+  const tidy = renderTidyBlock(tidyModel(false), 'jm-tidy');
+  // Nothing to choose between while they are all the same.
+  const pill = (k, w) => `<button class="cloud-chip${m.filter === k ? ' is-on' : ''}" data-action="jm-filter" data-arg="${k}" aria-pressed="${m.filter === k ? 'true' : 'false'}">${w}</button>`;
+  const controls = (m.counts.safe && m.counts.notyet) || m.filter !== 'all'
+    ? `<div class="cloud-chips" role="group" aria-label="Show">${pill('all', 'All')}${pill('safe', 'Safe')}${pill('notyet', 'Not safe yet')}</div>` : '';
+  const busy = jm.busy ? `<p class="pm-busy" id="jm-busy" role="status">${escapeHTML(jm.busy)}</p>` : '';
+  const certFind = certNeedFinder();
+  const body = !m.rows.length ? '<p class="muted pm-note">No jobs match this filter.</p>' : m.rows.map((x) => {
+    const sel = !!(jm.selected || {})[x.id];
+    const safe = `<div class="jm-status${x.r.safe ? ' is-safe' : ''}">${x.r.safe ? icon('cloud-check') + ' ' : ''}${escapeHTML(syncSafetyText(x.r))}</div>`;
+    const tick = jm.selecting
+      ? `<span class="jm-tick${sel ? ' is-on' : ''}${x.removable ? '' : ' is-off'}" role="img" aria-label="${sel ? 'Selected' : (x.removable ? 'Not selected' : 'Can\u2019t be selected')}">${sel ? icon('check') : ''}</span>` : '';
+    return phoneJobCardHTML(x.s, jm.selecting
+      ? { certFind, lead: tick, extra: safe, btns: [], cls: `jm-row${sel ? ' is-selected' : ''}${x.removable ? '' : ' is-dim'}`, open: `data-action="jm-tap" data-arg="${escapeHTML(x.id)}"` }
+      : { certFind, extra: safe, cls: 'jm-row' });
+  }).join('');
 
   let bar = '';
   if (jm.selecting) {
@@ -1628,11 +1577,8 @@ function renderJobManager() {
       ${tidy}
       ${controls}
       ${busy}
-      ${body}
-      <div class="settings-section jm-cleared">
-        <h2 class="h2">Cleared from this device</h2>
-        ${cleared}
-      </div>
+      <div class="sessions-list">${body}</div>
+      <p class="muted pm-note jm-cleared">The ones you’ve taken off are in ${cloudLink} on the Jobs screen.</p>
     </div>
     ${bar}
   `;
@@ -1681,8 +1627,7 @@ function renderCloudTagsHTML(m) {
   const tags = cloudFilterTags(m);
   if (!tags.length) return '';
   const note = m.lockf === 'open' ? `<p class="muted pm-note cloud-lockf-note" id="cloud-lockf-note">A job finished with no signal shows here until that phone next syncs.</p>` : '';
-  return `<div class="cloud-tags-on" role="group" aria-label="Filters on">${tags.map(([a, arg, w]) =>
-    `<button class="cloud-chip is-on" data-action="${a}" data-arg="${escapeHTML(arg)}" aria-label="Take off: ${escapeHTML(w)}">${escapeHTML(w)} ${icon('x')}</button>`).join('')}</div>${note}`;
+  return filterTagsHTML(tags) + note;
 }
 // V222 (s1): whose jobs, one tap: a row that scrolls sideways, on a phone with a business's list.
 function renderCloudPeopleHTML(m) {
@@ -1704,11 +1649,17 @@ function cloudCountHTML(m) {
 
 function openCloudFilterSheet() {
   const cj = state.cloudJobs;
-  if (_cloudFilter || !cj || cj.busy || cj.selecting) return;
+  if (!cj || cj.busy || cj.selecting) return;
+  filterSheetOpen(cloudFilterHTML, cloudFilterTap);
+}
+// V223: one sheet for every list with a Filter button (Business, Certificates, Retests). `html()` is
+// drawn again after every tap; `tap(what, arg)` does what was asked. ⚠ Nothing to type in, ever.
+function filterSheetOpen(html, tap) {
+  if (_cloudFilter) return;
   const { sheet, backdrop, cleanup } = _openSheet('Filter');
   const close = () => { _cloudFilter = null; cleanup(); };
   sheet.classList.add('cloud-filter-sheet');
-  _cloudFilter = { sheet, close };
+  _cloudFilter = { sheet, close, html, tap };
   backdrop.addEventListener('click', () => { _cloudFilter = null; });
   sheet.addEventListener('click', cloudFilterClick);
   cloudFilterPaint();
@@ -1716,24 +1667,34 @@ function openCloudFilterSheet() {
   document.body.appendChild(sheet);
   focusSheetOpened(sheet);
 }
+function cfChip(what, arg, words, on) { return `<button class="cloud-chip${on ? ' is-on' : ''}" data-cf="${what}" data-arg="${escapeHTML(arg)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHTML(words)}</button>`; }
+function cfGroup(head, chips) { return `<h4 class="cf-h">${head}</h4><div class="cf-chips" role="group" aria-label="${head}">${chips.join('')}</div>`; }
+function cfSheetHTML(clear, body, show) {
+  return `<div class="bulk-sheet-handle"></div>
+    <div class="bulk-sheet-header">
+      <button class="cf-clear" data-cf="clear"${clear ? '' : ' disabled'}>Clear</button>
+      <h3 class="bulk-sheet-title">Filter</h3>
+      <button class="fail-close-btn" data-cf="close" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-scroll">${body}</div>
+    <button class="btn-primary cf-show" data-cf="close">${show}</button>`;
+}
+// The button that opens it, and what is on, each a tag above the list that takes it off.
+function filterBtnHTML(id, action) { return `<button class="cloud-filter-btn" id="${id}" data-action="${action}" aria-haspopup="dialog">${icon('list-filter')} Filter</button>`; }
+function filterTagsHTML(tags) {
+  return tags.length ? `<div class="cloud-tags-on" role="group" aria-label="Filters on">${tags.map(([a, arg, w]) =>
+    `<button class="cloud-chip is-on" data-action="${a}" data-arg="${escapeHTML(arg)}" aria-label="Take off: ${escapeHTML(w)}">${escapeHTML(w)} ${icon('x')}</button>`).join('')}</div>` : '';
+}
 function cloudFilterHTML() {
   const cj = state.cloudJobs || {}, m = cloudJobsModel(), st = cloudScopeStatus(), choices = cloudScopeChoices();
-  const chip = (what, arg, words, on) => `<button class="cloud-chip${on ? ' is-on' : ''}" data-cf="${what}" data-arg="${escapeHTML(arg)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHTML(words)}</button>`;
-  const group = (head, chips) => `<h4 class="cf-h">${head}</h4><div class="cf-chips" role="group" aria-label="${head}">${chips.join('')}</div>`;
+  const chip = cfChip, group = cfGroup;
   const whose = choices.length ? group('Whose jobs', [chip('scope', 'mine', 'Your jobs', m.scope === 'mine')].concat(choices.map(c => chip('scope', c.id, c.label, m.scope === c.id)))) : '';
   const who = m.people.length > 1 ? group('Tested by', [chip('person', '', 'Everyone', !m.person)].concat(m.people.map(p => chip('person', p.user, cloudChipLabel(p), m.person === p.user)))) : '';
   const lock = (m.scope !== 'mine' || cloudRunsBusiness()) ? [chip('lockf', 'cert', 'Needs certificate', m.lockf === 'cert'), chip('lockf', 'open', 'Not finished', m.lockf === 'open')] : [];
   const only = group('Only show', lock.concat(chip('fails', '', 'Has fails', !!cj.fails)));
   const select = (st.ok && m.scope === 'mine' && m.cloudOnly) ? `<button class="btn-secondary cf-select" data-cf="select">Select jobs to bring back or delete</button>` : '';
   const show = st.ok ? `Show ${m.shown.toLocaleString('en-GB')} job${m.shown === 1 ? '' : 's'}` : (st.loading ? 'Reading the cloud…' : 'Close');
-  return `<div class="bulk-sheet-handle"></div>
-    <div class="bulk-sheet-header">
-      <button class="cf-clear" data-cf="clear"${cloudFilterTags(m).length ? '' : ' disabled'}>Clear</button>
-      <h3 class="bulk-sheet-title">Filter</h3>
-      <button class="fail-close-btn" data-cf="close" aria-label="Close">&times;</button>
-    </div>
-    <div class="sheet-scroll">${whose}${who}${only}${select}</div>
-    <button class="btn-primary cf-show" data-cf="close">${show}</button>`;
+  return cfSheetHTML(cloudFilterTags(m).length, `${whose}${who}${only}${select}`, show);
 }
 // In place, keeping the scroll and the button that was tapped (VoiceOver's place).
 function cloudFilterPaint() {
@@ -1741,26 +1702,27 @@ function cloudFilterPaint() {
   const sheet = _cloudFilter.sheet, box = sheet.querySelector('.sheet-scroll'), top = box ? box.scrollTop : 0;
   const was = (typeof document !== 'undefined' && document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset : null;
   const cf = was && was.cf, arg = was && was.arg;
-  sheet.innerHTML = cloudFilterHTML();
+  sheet.innerHTML = _cloudFilter.html();
   const now = sheet.querySelector('.sheet-scroll');
   if (now && top) now.scrollTop = top;
   if (cf) for (const b of sheet.querySelectorAll('[data-cf]')) if (b.dataset.cf === cf && b.dataset.arg === arg) { b.focus(); break; }
 }
 function cloudFilterClick(e) {
   const b = e && e.target && e.target.closest ? e.target.closest('[data-cf]') : null;
-  if (b && !b.disabled) cloudFilterTap(b.dataset.cf, b.dataset.arg || '');
+  if (!b || b.disabled || !_cloudFilter) return;
+  if (b.dataset.cf === 'close') { _cloudFilter.close(); return; }
+  _cloudFilter.tap(b.dataset.cf, b.dataset.arg || '');
+  cloudFilterPaint();
 }
 function cloudFilterTap(what, arg) {
   if (!_cloudFilter) return;
   const cj = state.cloudJobs;
-  if (what === 'close') { _cloudFilter.close(); return; }
   if (what === 'select') { _cloudFilter.close(); cloudJobsToggleSelecting(); return; }
   if (what === 'scope') cloudScopeSet(arg);
   else if (what === 'person') cloudPersonSet(arg);
   else if (what === 'lockf') cloudLockFilter(arg);
   else if (what === 'fails') cloudFailsToggle();
   else if (what === 'clear') { Object.assign(cj, { person: '', fails: false, lockf: '', lockMine: false }); render(); }
-  cloudFilterPaint();
 }
 
 function renderCloudJobsHTML() {
@@ -1775,7 +1737,7 @@ function renderCloudJobsHTML() {
   const pages = cj.selecting ? '' : renderCloudPagesHTML(st.ok ? m.scope : '');
   // The button is there whenever it could change what is shown: a business with no jobs, or one
   // that couldn't be read, must still be left.
-  const filterBtn = (m.total || cloudScopeChoices().length) ? `<button class="cloud-filter-btn" id="cloud-filter-btn" data-action="cloud-filter" aria-haspopup="dialog">${icon('list-filter')} Filter</button>` : '';
+  const filterBtn = (m.total || cloudScopeChoices().length) ? filterBtnHTML('cloud-filter-btn', 'cloud-filter') : '';
   if (!st.ok) {
     let msg;
     if (st.loading) msg = waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>');
@@ -1873,10 +1835,10 @@ function renderCloudListAreaHTML(model) {
   const count = filtered ? `${m.shown} of ${pl(m.total)} match` : `${pl(m.total)} in the cloud`;
   // V199: on a phone, whose they are and how many, with Read again as an icon; the office's page as it was.
   const phone = !(typeof officeLevel === 'function' && officeLevel());
-  const head = (phone ? `<div class="cloud-count-row"><p class="cloud-count">${cloudCountHTML(m)}</p><button class="cloud-again" data-action="cloud-refresh" aria-label="Read the list again (checked ${when})">${icon('refresh-cw')}</button></div>`
-    : `<p class="muted pm-note cloud-count">${count} · checked ${when} · <button class="pm-look-link" data-action="cloud-refresh" aria-label="Read the cloud list again">${icon('refresh-cw')} Refresh</button></p>`) +
+  const head = `<div class="cloud-count-row"><p class="cloud-count">${phone ? cloudCountHTML(m) : count}</p><button class="cloud-again" data-action="cloud-refresh" aria-label="Read the list again (last read ${when})" title="Read the list again (last read ${when})">${icon('refresh-cw')}</button></div>` +
     (st.capped ? `<p class="muted pm-note">Showing the first ${SYNC_CLOUD_MAX.toLocaleString('en-GB')} jobs.</p>` : '');
-  if (!m.total) return head + `<p class="muted pm-note">${m.scope === 'mine' ? 'No jobs in the cloud yet.' : 'No jobs in this business yet.'}</p>`;
+  if (!m.total) return head + (m.scope === 'mine' ? emptyStateHTML('cloud', 'No jobs in the cloud yet', 'A job is kept here as you test, safe if this device is lost.')
+    : emptyStateHTML('clipboard-list', 'No jobs yet', 'Everyone’s jobs for this business show here as they test.'));
   if (!m.shown) {
     const none = (m.lockf === 'cert' && !cj.fails && !String(cj.q || '').trim()) ? 'No jobs waiting for a certificate.'
       : (m.lockf === 'open' && !cj.fails && !String(cj.q || '').trim()) ? 'Every job here is finished.'
@@ -2520,26 +2482,17 @@ function _binLinePaint() {
 // reads it. No inputs — render() may run while it is up (MAP rule 3).
 function renderRecentlyDeleted() {
   const bl = state.binList || {};
-  const header = `
-    <header class="header-row">
-      <button class="icon-btn" data-action="bin-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Recently Deleted</div>
-      <span style="width:40px"></span>
-    </header>`;
-  const intro = `<p class="muted pm-note bin-intro">Jobs deleted from the cloud wait here for 30 days. Put one back and it&rsquo;s in the cloud again &mdash; and back on its engineer&rsquo;s phone at their next sync, if it&rsquo;s a recent job. After 30 days it&rsquo;s gone for good, with its photos.</p>`;
-  const when = bl.at ? escapeHTML(new Date(bl.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
-  if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl, when);   // V194
+  const header = pageTopHTML({ title: 'Recently Deleted', back: 'bin-back', right: pageAgainHTML('bin-refresh', bl.loading, bl.at) });
+  const intro = `<p class="muted pm-note bin-intro">Each waits here for 30 days, then goes for good with its photos. A recent one put back returns to its engineer&rsquo;s device at the next sync.</p>`;
+  if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl);   // V194
   if (!bl.ok) {
     const body = bl.loading
       ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
       : `${bl.error ? `<p class="pm-note pm-error" id="bin-error">${escapeHTML(bl.error)}</p>` : ''}<button class="btn-secondary cloud-retry" data-action="bin-refresh">Try again</button>`;
-    return `<div class="screen bin-screen">${header}${intro}${body}</div>`;
+    return `<div class="screen bin-screen">${header}${body}</div>`;
   }
   const m = binModel();
-  const checked = bl.loading
-    ? `<p class="muted pm-note" role="status">Reading the cloud…</p>`
-    : `<p class="muted pm-note">Checked ${when} · <button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently Deleted again">${icon('refresh-cw')} Refresh</button></p>`;
-  if (!m.rows.length) return `<div class="screen bin-screen">${header}${intro}${checked}<p class="muted pm-note" id="bin-empty">${binEmptyWords()}</p></div>`;
+  if (!m.rows.length) return `<div class="screen bin-screen">${header}${binEmptyHTML()}</div>`;
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const cards = m.rows.map((r) => {
     const meta = [r.client ? escapeHTML(r.client) : '', r.date ? escapeHTML(formatDate(r.date)) : ''];
@@ -2568,19 +2521,17 @@ function renderRecentlyDeleted() {
         </div>`}`}
       </div>`;
   }).join('');
-  return `<div class="screen bin-screen">${header}${intro}${checked}<div class="settings-section" id="bin-list">${cards}</div></div>`;
+  return `<div class="screen bin-screen">${header}${intro}<div class="settings-section" id="bin-list">${cards}</div></div>`;
 }
 
 // V194: the same page with room for a table (office.js officeWide).
-function _binWideHTML(bl, when) {
-  const again = `<button class="pm-look-link" data-action="bin-refresh" aria-label="Read Recently Deleted again">${icon('refresh-cw')} Refresh</button>`;
-  const head = officeHeadHTML('Recently Deleted', `<p class="muted">Jobs deleted from the cloud wait here for 30 days, then go for good with their photos. One put back is in the cloud again, and back on its engineer’s phone at their next sync if it’s a recent job.</p>`, '',
+function _binWideHTML(bl) {
+  const head = officeHeadHTML('Recently Deleted', `<p class="muted">Jobs deleted from the cloud wait here for 30 days, then go for good with their photos. One put back is in the cloud again, and back on its engineer’s device at the next sync if it’s a recent job.</p>`, pageAgainHTML('bin-refresh', bl.loading, bl.at),
     { action: 'bin-back', words: bl.ret === 'cloudStorage' ? 'Cloud Storage' : (bl.ret === 'sessions' ? 'Jobs' : 'Back') });
   const page = (body) => `<div class="screen screen-wide bin-screen">${head}${body}</div>`;
   if (!bl.ok) return page(bl.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
     : `${bl.error ? `<p class="pm-note pm-error" id="bin-error">${escapeHTML(bl.error)}</p>` : ''}<button class="btn-secondary cloud-retry" data-action="bin-refresh">Try again</button>`);
   const m = binModel(), rows = officeBinRows(m.rows), st = _officeState();
-  const checked = bl.loading ? '<p class="muted pm-note" role="status">Reading the cloud…</p>' : `<p class="muted pm-note">Checked ${when} · ${again}</p>`;
   const others = st.binOther ? `<button class="pm-look-link office-other" id="bin-others" data-action="bin-others">${st.binAll ? 'Hide the ones from your other businesses' : `Show ${st.binOther} more from your other businesses`}</button>` : '';
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const line = (r) => {
@@ -2595,8 +2546,8 @@ function _binWideHTML(bl, when) {
           <button class="pm-look-link bin-forget" data-action="bin-forget" data-arg="${n}" aria-label="Delete ${escapeHTML(r.title)} now">Delete now…</button></div>`}</td>
       </tr>`;
   };
-  return page(checked + (rows.length ? `<table class="oj-table" id="bin-table">${officeThHTML([['oj-date ob-job', 'Job'], ['ob-when', 'Tested'], ['ob-by', 'Deleted by'], ['ob-left', 'Time left'], ['ob-act', '<span class="sr-only">Put back or delete</span>']])}<tbody>${rows.map(line).join('')}</tbody></table>`
-    : `<p class="muted pm-note" id="bin-empty">${binEmptyWords()}</p>`) + others);
+  return page((rows.length ? `<table class="oj-table" id="bin-table">${officeThHTML([['oj-date ob-job', 'Job'], ['ob-when', 'Tested'], ['ob-by', 'Deleted by'], ['ob-left', 'Time left'], ['ob-act', '<span class="sr-only">Put back or delete</span>']])}<tbody>${rows.map(line).join('')}</tbody></table>`
+    : binEmptyHTML()) + others);
 }
 
 // The cloud search's partial refresh — the input itself is left alone.
@@ -2627,12 +2578,8 @@ function renderCloudStorage() {
   const m = cloudStoreModel();
   const about = (b) => 'about ' + cloudBytesText(b || 0);
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const header = `
-    <header class="header-row">
-      <button class="icon-btn" data-action="cs-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Cloud Storage</div>
-      ${cs.ok && m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>${cs.selecting ? 'Done' : 'Select'}</button>` : '<span style="width:40px"></span>'}
-    </header>`;
+  const header = pageTopHTML({ title: 'Cloud Storage', back: 'cs-back', right: pageAgainHTML('cs-refresh', cs.loading, cs.at)
+    + (cs.ok && m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>${cs.selecting ? 'Done' : 'Select'}</button>` : '') });
   const busy = cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : '';
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>` +
     (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V108 database update). Nothing on this device is affected.</p>` : '') : '';
@@ -2642,17 +2589,12 @@ function renderCloudStorage() {
       : `${err}<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>`;
     return `<div class="screen cs-screen">${header}${body}</div>`;
   }
-  const when = cs.at ? escapeHTML(new Date(cs.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
-  const checked = cs.loading
-    ? `<p class="muted pm-note cs-checked" role="status">Reading the cloud…</p>`
-    : `<p class="muted pm-note cs-checked">Checked ${when} · <button class="pm-look-link" data-action="cs-refresh" aria-label="Read the cloud again">${icon('refresh-cw')} Refresh</button></p>`;
   const totals = `
     <div class="settings-section pm-totals" id="cs-totals">
       <div class="pm-total-row"><span>${icon('clipboard-list')} Jobs</span><strong>${escapeHTML(m.jobs.n.toLocaleString('en-GB'))} · ${escapeHTML(about(m.jobs.bytes))}</strong></div>
       <div class="pm-total-row"><span>${icon('camera')} Photos</span><strong>${escapeHTML(m.photos.n.toLocaleString('en-GB'))} · ${escapeHTML(about(m.photos.bytes))}</strong></div>
       <div class="pm-total-row cs-total"><span>${icon('cloud')} In the cloud</span><strong>${escapeHTML(about(m.total))}</strong></div>
       ${cs.capped ? `<p class="muted pm-note">Counted from the first ${SYNC_CLOUD_MAX.toLocaleString('en-GB')} jobs — there is more than this.</p>` : ''}
-      ${checked}
       <p class="muted pm-note">Sizes are approximate. Photos are counted at full size. This device’s own space is on Device Storage.</p>
       <button class="backup-action-btn" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>
       ${renderBinLineHTML('store')}
@@ -2684,7 +2626,7 @@ function renderCloudStorage() {
       <h2 class="h2">Biggest jobs</h2>
       ${cards}
       <p class="muted pm-note">Only jobs that aren’t on this device can be deleted here. A job on this device is deleted from your Testing list (${icon('trash-2')} → Delete everywhere).</p>
-    </div>` : `<p class="muted pm-note">No jobs in the cloud yet.</p>`;
+    </div>` : emptyStateHTML('cloud', 'Nothing in the cloud yet', 'Your jobs and photos are counted here once they’re sent.');
   let bar = '';
   if (cs.selecting) {
     const pick = m.rows.filter(r => m.selected.indexOf(r.id) !== -1);
@@ -2709,11 +2651,9 @@ function renderCloudStorage() {
 // V194: Cloud Storage with room for tables, a business's or your own. The same figures, the same
 // actions: your own has Select and Manage Photos; a business's jobs open beside it, look only.
 function _storeWideHTML(cs) {
-  const m = cloudStoreModel(), team = !!cs.org, when = cs.at ? escapeHTML(new Date(cs.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
-  const again = `<button class="pm-look-link" data-action="cs-refresh" aria-label="Read the cloud again">${icon('refresh-cw')} Refresh</button>`;
-  const sub = !cs.ok ? '' : `<p class="muted cs-checked" role="status">${cs.loading ? 'Reading the cloud…' : `Checked ${when} · ${again}`}</p>`;
-  const right = cs.ok && !team ? `<div class="office-links"><button class="pm-look-link" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>${m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>Select</button>` : ''}</div>` : '';
-  const head = officeHeadHTML('Cloud Storage', sub, right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
+  const m = cloudStoreModel(), team = !!cs.org;
+  const right = pageAgainHTML('cs-refresh', cs.loading, cs.at) + (cs.ok && !team ? `<div class="office-links"><button class="pm-look-link" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>${m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>Select</button>` : ''}</div>` : '');
+  const head = officeHeadHTML('Cloud Storage', '', right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this device is affected.</p>` : ''}` : '';
   const page = (body) => `<div class="screen screen-wide cs-screen">${head}${cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : ''}${err}${body}</div>`;
   if (!cs.ok) return page(cs.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
@@ -2731,7 +2671,7 @@ function _storeWideHTML(cs) {
     return `<tr class="${team ? 'oj-row' : ''}${team && j.key === open ? ' is-sel' : ''}"${act}><td class="oj-date cs-job">${team ? `<button class="oj-open"${act}>${escapeHTML(j.title)}</button>` : `<b>${escapeHTML(j.title)}</b>`}<div class="oj-sub">${under}</div>${on}</td><td>${num(j.photos)}</td><td>${size(j.total)}</td></tr>`;
   };
   const top = m.rows.length ? `<section id="cs-top"><h2 class="h2">Biggest jobs</h2><table class="oj-table">${officeThHTML([['oj-date cs-job', 'Job'], ['cs-n', 'Photos'], ['cs-n', 'Space']])}<tbody>${m.rows.map(line).join('')}</tbody></table>
-      <p class="muted pm-note">${team ? 'Click a job to look at it. Nothing in the business can be deleted from here.' : `Only jobs that aren’t on this device can be deleted here: Select, then Delete.`}</p></section>` : `<p class="muted pm-note">No jobs ${team ? 'in this business' : 'in the cloud'} yet.</p>`;
+      <p class="muted pm-note">${team ? 'Click a job to look at it. Nothing in the business can be deleted from here.' : `Only jobs that aren’t on this device can be deleted here: Select, then Delete.`}</p></section>` : emptyStateHTML('cloud', team ? 'No jobs in this business yet' : 'Nothing in the cloud yet', 'Jobs and photos are counted here once they’re sent.');
   return page(`${figs}${officeSplitHTML(`<div class="cs-tables${people ? ' is-two' : ''}">${people}${top}</div>`)}
     <p class="muted pm-note">Sizes are approximate. Photos are counted at full size.</p>${renderBinLineHTML('store')}`);
 }
@@ -2745,12 +2685,7 @@ function renderCloudStorageBusiness(cs) {
   const m = cloudStoreModel();
   const about = (b) => 'about ' + cloudBytesText(b || 0);
   const pl = (n, w) => `${(n || 0).toLocaleString('en-GB')} ${w}${n === 1 ? '' : 's'}`;
-  const header = `
-    <header class="header-row">
-      <button class="icon-btn" data-action="cs-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Cloud Storage</div>
-      <span style="width:40px"></span>
-    </header>
+  const header = `${pageTopHTML({ title: 'Cloud Storage', back: 'cs-back', right: typeof cloudStoreScopeOk === 'function' && !cloudStoreScopeOk() ? '' : pageAgainHTML('cs-refresh', cs.loading, cs.at) })}
     ${m.label ? `<p class="muted pm-note cs-scope" id="cs-scope">${icon('building-2')} ${escapeHTML(m.label)} · everyone</p>` : ''}`;
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>` +
     (cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the V166 database update). Nothing on this device is affected.</p>` : '') : '';
@@ -2760,16 +2695,11 @@ function renderCloudStorageBusiness(cs) {
       : `${err}${(typeof cloudStoreScopeOk === 'function' && !cloudStoreScopeOk()) ? '' : `<button class="btn-secondary cloud-retry" data-action="cs-refresh">Try again</button>`}`;
     return `<div class="screen cs-screen cs-business">${header}${body}</div>`;
   }
-  const when = cs.at ? escapeHTML(new Date(cs.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
-  const checked = cs.loading
-    ? `<p class="muted pm-note cs-checked" role="status">Reading the cloud…</p>`
-    : `<p class="muted pm-note cs-checked">Checked ${when} · <button class="pm-look-link" data-action="cs-refresh" aria-label="Read the cloud again">${icon('refresh-cw')} Refresh</button></p>`;
   const totals = `
     <div class="settings-section pm-totals" id="cs-totals">
       <div class="pm-total-row"><span>${icon('clipboard-list')} Jobs</span><strong>${escapeHTML(m.jobs.n.toLocaleString('en-GB'))} · ${escapeHTML(about(m.jobs.bytes))}</strong></div>
       <div class="pm-total-row"><span>${icon('camera')} Photos</span><strong>${escapeHTML(m.photos.n.toLocaleString('en-GB'))} · ${escapeHTML(about(m.photos.bytes))}</strong></div>
       <div class="pm-total-row cs-total"><span>${icon('cloud')} In the cloud</span><strong>${escapeHTML(about(m.total))}</strong></div>
-      ${checked}
       <p class="muted pm-note">Sizes are approximate. Photos are counted at full size.</p>
     </div>`;
   const people = m.people.length ? `

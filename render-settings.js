@@ -291,11 +291,7 @@ function renderSettingsHub() {
 
   return `
     <div class="screen">
-      <header class="header-row">
-        <button class="icon-btn" id="back-btn" data-action="overview-back" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Settings</div>
-        <span style="width:40px"></span>
-      </header>
+      ${pageTopHTML({ title: 'Settings', back: 'overview-back', backId: 'back-btn' })}
       ${searchBox}
       <div id="settings-hub-body">${renderSettingsHubBodyHTML()}</div>
       <p class="settings-footer">PATGo ${APP_VERSION}${typeof cloudVersionTag === 'function' ? cloudVersionTag() : ''} · © 2026 Peter Birchley<br>${settingsWhereDataLives()}</p>
@@ -423,11 +419,7 @@ function renderSettingsCategory() {
   }
   return `
     <div class="screen">
-      <header class="header-row">
-        <button class="icon-btn" id="back-to-settings-btn" data-action="back-to-settings" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(cat.title)}</div>
-        <span style="width:40px"></span>
-      </header>
+      ${pageTopHTML({ title: cat.title, back: 'back-to-settings', backId: 'back-to-settings-btn' })}
       <p class="settings-category-blurb">${escapeHTML(settingsCategoryBlurb(cat))}</p>
       <div class="settings-list">
         ${settingsCategoryPages(cat).map(pageId => settingsPageRowHTML(pageId)).join('')}
@@ -436,21 +428,12 @@ function renderSettingsCategory() {
   `;
 }
 
-// V137 (1A 2A): the "Show me how ›" line under a page's title, on the pages a
-// tutorial covers (tour.js tutShowMeHowHTML decides; '' everywhere else).
-function settingsHowToHTML(view) {
-  return (typeof tutShowMeHowHTML === 'function') ? tutShowMeHowHTML(view) : '';
-}
-
-function renderSettingsSubHeader(title) {
+// Every Settings page's top; its ? is pageTopHTML's own (V137's line under the title, until V223).
+function renderSettingsSubHeader(title, how) {
   // V195: the business's own pages share one heading, with their tabs, where there is room (office.js).
   if (typeof officeWide === 'function' && officeWide() && officeAt() === 'rules') return officeSetupHeadHTML('');
   return `
-    <header class="header-row">
-      <button class="icon-btn" id="back-to-settings-btn" data-action="back-to-settings" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(title)}</div>
-      <span style="width:40px"></span>
-    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
+    ${pageTopHTML({ title, back: 'back-to-settings', backId: 'back-to-settings-btn', how })}
   `;
 }
 
@@ -467,7 +450,6 @@ function renderSettingsUser() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader(settingsTitleOf('settingsUser', 'Engineer & Tester'))}
-      ${_settingsOfficeOnly() ? '' : settingsHowToHTML('settingsUser')}
       <div class="settings-section">
         <h2 class="h2">${_settingsOfficeOnly() ? 'Your name' : 'Engineer name'}</h2>
         ${_settingsOfficeOnly() ? '' : '<p class="muted">Used as the default for new jobs and shown on exported CSVs.</p>'}
@@ -526,7 +508,6 @@ function renderSettingsItems() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Quick Pick Items')}
-      ${settingsHowToHTML('settingsItems')}
       ${typeof kitNoteHTML === 'function' ? kitNoteHTML('p') : ''}
 
       <!-- v9: Presets picker. Switching here changes which list is edited below
@@ -1180,7 +1161,6 @@ function renderSettingsBackup() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Backup & Restore')}
-      ${settingsHowToHTML('settingsBackup')}
       ${unreadableBlock}
       ${exportAllBlock}
       <div class="settings-section">
@@ -1859,7 +1839,6 @@ function renderSettingsReport(part) {
       <div class="screen" id="cert-form">
         ${renderSettingsSubHeader('Certificate Content')}
         ${typeof businessCertWhoseHTML === 'function' ? businessCertWhoseHTML() : ''}
-      ${settingsHowToHTML('settingsReportContent')}
 
         <div class="settings-section">
           <h2 class="h2">What to include</h2>
@@ -1948,7 +1927,6 @@ function renderSettingsReport(part) {
     <div class="screen" id="cert-form">
       ${renderSettingsSubHeader('Company & Branding')}
       ${typeof businessCertWhoseHTML === 'function' ? businessCertWhoseHTML() : ''}
-      ${settingsHowToHTML('settingsReport')}
 
       <div class="settings-section">
         <h2 class="h2">Reports</h2>

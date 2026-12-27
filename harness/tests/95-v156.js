@@ -190,7 +190,7 @@ module.exports = async function () {
     t.eq(app.state().view, 'cloudDevices', '…through the tap');
     h = await openDevices(app);
     t.ok(app.srv.rpcs('my_devices').length >= 1, '3A: read on open (my_devices)');
-    t.includes(h, '>Your devices</div>', 'the title');
+    t.includes(h, '>Your Devices</div>', 'the title');
     t.includes(h, 'id="dev-name-0">This iPhone (the one you’re using)</div>', 'this device first, said so');
     t.excludes(h, 'id="dev-signout-0"', '…with no Sign it out (the Account page’s Sign out is for this one)');
     t.includes(h, 'id="dev-detail-0">PATGo V156 · last used 11/11/2026</div>', '…its version and last used');

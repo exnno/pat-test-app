@@ -190,6 +190,10 @@ function _assignWhen(r) {
   const t = todayISO();
   return r.d === t ? 'Today' : (r.d < t ? `Was planned for ${formatDate(r.d)}` : formatDate(r.d));
 }
+// A planned job's note, whole, in the Overview's blue: on the engineer's card and on Planned Jobs.
+function _assignNoteHTML(n) {
+  return n ? `<div class="note-box plan-note">${icon('clipboard-list')}<div class="note-parts"><div class="note-part"><b>Note</b>${escapeHTML(n)}</div></div></div>` : '';
+}
 function assignGroupHTML() {
   const rows = assignMine();
   if (!rows.length) return '';
@@ -199,13 +203,16 @@ function assignGroupHTML() {
       <h2 class="drift-head">Jobs for you</h2>
       ${rows.map((r) => {
     const tag = !seen[r.id] ? 'New' : (seen[r.id] !== r.v ? 'Changed' : ''), biz = businessTagHTML(r.o);   // V197
-    return `<button class="session-card cloud-card assign-card" data-action="assign-look" data-arg="${escapeHTML(r.id)}">
-        <span class="session-info">
-          <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : '')}</span></span>
-          <span class="session-meta">${escapeHTML([r.c, r.b ? `from ${r.b}` : ''].filter(Boolean).join(' · '))}</span>
-          ${biz || tag || r.n || (r.d && r.d < todayISO()) ? `<span class="session-meta cloud-tags">${biz}${tag ? `<span class="assign-tag">${tag}</span>` : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}${r.d && r.d < todayISO() ? '<span class="cloud-redo">Planned date has passed</span>' : ''}</span>` : ''}
-        </span>
-      </button>`;
+    // V223: the one card's shape, with the note itself (Peter, on c1: "make the fact its got notes more clear").
+    const late = r.d && r.d < todayISO();
+    return `<button class="session-card cloud-card job-card plan-card assign-card" data-action="assign-look" data-arg="${escapeHTML(r.id)}"><div class="session-info">
+          <div class="jc-top">
+            <div class="jc-name"><div class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span></div><div class="jc-client">${escapeHTML(r.c)}${r.b ? ` · from ${escapeHTML(r.b)}` : ''}</div></div>
+            <div class="jc-right"><span class="cloud-date">${escapeHTML(r.d ? formatDate(r.d) : '')}</span>${biz}</div>
+          </div>
+          ${tag || late ? `<div class="jc-low"><div class="plan-says">${tag ? `<span class="assign-tag">${tag}</span>` : ''}${late ? '<span class="job-state is-need">Planned date has passed</span>' : ''}</div></div>` : ''}
+          ${_assignNoteHTML(r.n)}
+        </div></button>`;
   }).join('')}
     </div>`;
 }
@@ -407,10 +414,9 @@ function _assignTableHTML(org, x) {
   const line = (r) => {
     const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) + (r.u === _bizUid() ? ' (you)' : '') : 'Nobody yet';
     const sel = r.st ? !!(look && look.panel && look.id === r.j) : open === r.id, id = escapeHTML(r.id), act = r.st ? 'assign-job' : 'assign-edit';
-    const more = [r.f ? `From ${escapeHTML(r.f)}` : '', r.n ? 'Has a note' : ''].filter(Boolean).join(' · ');
     return `<tr class="oj-row${sel ? ' is-sel' : ''}" data-action="${act}" data-arg="${id}">
         <td class="oj-date">${escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</td>
-        <td class="oj-site"><button class="oj-open" data-action="${act}" data-arg="${id}">${escapeHTML(r.s)}</button><div class="oj-sub">${escapeHTML(r.c)}</div><div class="oj-sub oj-fold">${escapeHTML(who)}</div>${more ? `<div class="oj-sub">${more}</div>` : ''}</td>
+        <td class="oj-site"><button class="oj-open" data-action="${act}" data-arg="${id}">${escapeHTML(r.s)}</button><div class="oj-sub">${escapeHTML(r.c)}</div><div class="oj-sub oj-fold">${escapeHTML(who)}</div>${r.f ? `<div class="oj-sub">From ${escapeHTML(r.f)}</div>` : ''}${r.n ? `<div class="oj-sub plan-said">${icon('clipboard-list')} ${escapeHTML(r.n)}</div>` : ''}</td>
         <td class="oj-who">${r.u ? escapeHTML(who) : `<b class="fail-text">${who}</b>`}</td>
         <td class="oj-status"><span class="office-chip ${r.st ? 'is-good' : (r.u ? (late ? 'is-warn' : '') : 'is-bad')}">${r.st ? 'Started' : (r.u ? 'Not started' : 'To assign')}</span>${r.st ? `<div class="oj-sub">${escapeHTML(_bizDay(r.st))}</div>` : ''}${late ? '<div class="oj-sub">Date has passed</div>' : ''}</td>
       </tr>`;
@@ -422,25 +428,21 @@ function _assignTableHTML(org, x) {
 }
 
 function renderPlannedJobs() {
-  const list = assignChoices(), org = assignOrg();
+  const list = assignChoices(), org = assignOrg(), x = _assignOf(org);
   if (typeof officeWide === 'function' && officeWide()) {
     return `<div class="screen screen-wide assign-screen">
-      ${officeHeadHTML('Planned Jobs', `<p class="muted" id="assign-sum">${escapeHTML(_assignSumText(org))}</p>`, '<button class="btn-primary office-head-btn" id="assign-new" data-action="assign-edit" data-arg="">Plan a job</button>')}
+      ${officeHeadHTML('Planned Jobs', `<p class="muted" id="assign-sum">${escapeHTML(_assignSumText(org))}</p>`, pageAgainHTML('assign-refresh', x.loading, x.at) + '<button class="btn-primary office-head-btn" id="assign-new" data-action="assign-edit" data-arg="">Plan a job</button>')}
       ${officeSplitHTML(`<div id="assign-area">${_assignAreaHTML(org)}</div>`)}
     </div>`;
   }
   return `<div class="screen certs-screen assign-screen">
-    <header class="header-row">
-      <button class="icon-btn" data-action="assign-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Planned Jobs</div>
-      <span style="width:40px"></span>
-    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
+    ${pageTopHTML({ title: 'Planned Jobs', back: 'assign-back', right: pageAgainHTML('assign-refresh', x.loading, x.at) })}
     ${list.length > 1 ? `
       <label class="cloud-scope" for="assign-scope">
         <span class="cloud-scope-label">Business</span>
         <select class="cloud-scope-select" id="assign-scope" data-change-action="assign-scope">${list.map(b => `<option value="${escapeHTML(b.id)}"${b.id === org ? ' selected' : ''}>${escapeHTML(b.label)}</option>`).join('')}</select>
       </label>` : ''}
-    <button class="btn-primary" id="assign-new" data-action="assign-edit" data-arg="">+ Plan a job</button>
+    <button class="btn-primary" id="assign-new" data-action="assign-edit" data-arg="">Plan a job</button>
     <div id="assign-area">${_assignAreaHTML(org)}</div>
   </div>`;
 }
@@ -450,6 +452,7 @@ function assignPaint() {
   if (state.view === 'people' && typeof peoplePaint === 'function') peoplePaint();   // V198: what is planned for them
   if (typeof document === 'undefined' || state.view !== 'plannedJobs') return;
   const el = document.getElementById('assign-area');
+  pageAgainPaint(_assignOf(assignOrg()).loading, _assignOf(assignOrg()).at);
   if (el) el.innerHTML = _assignAreaHTML(assignOrg());
   const sum = document.getElementById('assign-sum');
   if (sum) sum.textContent = _assignSumText(assignOrg());
@@ -470,39 +473,38 @@ function _assignAreaHTML(org) {
   if (x.error) out.push(`<p class="pm-note pm-error" id="assign-list-error" role="status">${escapeHTML(x.error)}</p><button class="btn-secondary cloud-retry" data-action="assign-refresh">Try again</button>`);
   if (!x.ok) return out.join('');
   const today = todayISO();
-  // V186 (2A): inside a site's group the site, client and day are its heading; the card names who.
-  const card = (r, inGroup) => {
-    const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) : 'Nobody yet';
-    const meta = (inGroup ? [r.f ? `from ${r.f}` : ''] : [r.c, who, r.f ? `from ${r.f}` : '']).filter(Boolean).join(' · ');
-    const inner = `<span class="session-info">
-          <span class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(inGroup ? who : r.s)}</span><span class="cloud-date">${inGroup ? '' : escapeHTML(r.d ? formatDate(r.d) : 'Any day')}</span></span>
-          ${meta ? `<span class="session-meta">${escapeHTML(meta)}</span>` : ''}
-          ${r.u || late || r.n ? `<span class="session-meta cloud-tags">${r.st ? `<span class="export-badge exported">${icon('check')} Started ${escapeHTML(_bizDay(r.st))}</span>` : (r.u ? '<span class="assign-idle">Not started</span>' : '')}${late ? '<span class="cloud-redo">Planned date has passed</span>' : ''}${r.n ? `<span class="cloud-cert">${icon('list')} Has a note</span>` : ''}</span>` : ''}
-        </span>`;
-    // V185.2 (Peter: "maybe we need to make it clear whats started"): a started one opens the job itself.
-    return r.st ? `<button class="session-card cloud-card certs-card assign-done" data-action="assign-job" data-arg="${escapeHTML(r.id)}">${inner}${icon('chevron-right', 'ic-trail')}</button>`
-      : `<button class="session-card cloud-card certs-card" data-action="assign-edit" data-arg="${escapeHTML(r.id)}">${inner}</button>`;
+  if (!x.rows.length) return out.concat(emptyStateHTML('clipboard-list', 'Nothing planned', 'Plan a job and it goes to the engineer’s phone. Or keep it here until you know who’s doing it.', '', '', 'assign-empty')).join('');
+  if (typeof officeWide === 'function' && officeWide()) { out.push(_assignTableHTML(org, x)); return out.join(''); }   // V194
+  // V223 (c1): the one card's shape (finish.js jobCardHTML), the whole of it a button: site and client,
+  // the day on the right, who has it, and the note itself in the Overview's blue.
+  const act = (r) => `data-action="${r.st ? 'assign-job' : 'assign-edit'}" data-arg="${escapeHTML(r.id)}"`;
+  const day = (r) => escapeHTML(r.d ? formatDate(r.d) : 'Any day');
+  const top = (r) => `<div class="jc-top">
+        <div class="jc-name"><div class="session-title cloud-title"><span class="cloud-title-text">${escapeHTML(r.s)}</span></div><div class="jc-client">${escapeHTML(r.c)}</div></div>
+        <div class="jc-right"><span class="cloud-date">${day(r)}</span></div>
+      </div>`;
+  const who = (r) => r.u ? jobWhoHTML(_assignName(x, r.u), r.u === _bizUid(), false) : '<div class="plan-none">Nobody yet</div>';
+  // What it has got to, when that needs saying. V185.2 (Peter): a started one says so, and opens the job itself.
+  const says = (r) => {
+    const bits = [r.st ? `<span class="job-state is-done">${icon('check')} Started ${escapeHTML(_bizDay(r.st))}</span>` : '',
+      !r.st && r.d && r.d < today ? '<span class="job-state is-need">Planned date has passed</span>' : '', r.f && !r.st ? `<span class="jc-note">Asset numbers from ${escapeHTML(r.f)}</span>` : ''].filter(Boolean);
+    return bits.length ? `<div class="plan-says">${bits.join('')}</div>` : '';
   };
-  if (x.at) out.push(`<p class="muted pm-note" id="assign-checked">Checked at ${new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · <button class="pm-look-link" data-action="assign-refresh">Refresh</button></p>`);
-  if (x.rows.length && typeof officeWide === 'function' && officeWide()) { out.push(_assignTableHTML(org, x)); return out.join(''); }   // V194
-  const part = (id, title, rows, note) => rows.length ? `<h3 class="cloud-month" id="assign-${id}">${title} (${rows.length})</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${rows.map(r => card(r)).join('')}` : '';
+  const card = (r) => `<button class="session-card cloud-card job-card plan-card certs-card${r.st ? ' assign-done' : ''}" ${act(r)}><div class="session-info">${top(r)}<div class="jc-low">${who(r)}${says(r)}</div>${_assignNoteHTML(r.n)}</div></button>`;
+  // One site, one day, several people (V186 2A): one card, a line for each. The same note is said once.
+  const site = (g) => {
+    const same = g.every(r => r.n === g[0].n);
+    return `<div class="session-card cloud-card job-card plan-card assign-site"><div class="session-info">${top(g[0])}</div>
+      ${g.map(r => `<button class="plan-row${r.st ? ' assign-done' : ''}" ${act(r)}><div class="plan-row-in">${who(r)}${says(r)}${same ? '' : _assignNoteHTML(r.n)}</div>${icon('chevron-right', 'ic-trail')}</button>`).join('')}
+      ${same && g[0].n ? `<div class="plan-foot">${_assignNoteHTML(g[0].n)}</div>` : ''}</div>`;
+  };
+  const part = (id, title, cards, note) => cards.length ? `<h3 class="cloud-month" id="assign-${id}">${title}, ${cards.length}</h3>${note ? `<p class="muted pm-note">${note}</p>` : ''}${cards.join('')}` : '';
   const { groups, alone } = assignGroups(x.rows);
-  if (groups.length) {
-    out.push(`<h3 class="cloud-month" id="assign-sites">Sites with several engineers (${groups.length})</h3>`);
-    for (const g of groups) {
-      const r0 = g[0], people = g.filter(r => r.u).length, none = g.length - people, started = g.filter(r => r.st).length;
-      const count = [people ? `${people} engineer${people > 1 ? 's' : ''}` : '', none ? `${none} to assign` : '', people ? `${started} started` : ''].filter(Boolean).join(' · ');
-      out.push(`<div class="assign-site">
-        <p class="assign-site-head"><strong>${escapeHTML(r0.s)}</strong> · ${escapeHTML(r0.c)} · ${escapeHTML(r0.d ? formatDate(r0.d) : 'Any day')}<br><span class="muted">${escapeHTML(count)}</span></p>
-        ${g.map(r => card(r, true)).join('')}
-      </div>`);
-    }
-  }
-  const lone = alone.filter(r => !r.st);
-  out.push(part('none', 'To assign', lone.filter(r => !r.u)));
-  out.push(part('wait', 'Not started', lone.filter(r => r.u), 'An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet.'));
-  out.push(part('done', 'Started in the last 30 days', alone.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)), 'The engineer has these now, so the plan can’t be changed. Tap one to see the job so far.'));
-  if (!x.rows.length) out.push('<p class="muted pm-note" id="assign-empty">Nothing planned. Plan a job and it goes to the engineer’s phone, or keep it here until you know who’s doing it.</p>');
+  out.push(part('none', 'To assign', alone.filter(r => !r.st && !r.u).map(card)));
+  out.push(part('sites', 'Several engineers at one site', groups.map(site)));
+  out.push(part('wait', 'Not started', alone.filter(r => !r.st && r.u).map(card)));
+  out.push(part('done', 'Started in the last 30 days', alone.filter(r => r.st).sort((a, b) => b.st.localeCompare(a.st)).map(card), 'The engineer has these now. Tap one to see the job so far.'));
+  if (x.rows.some(r => r.u && !r.st)) out.push('<p class="muted pm-note plan-end">An engineer sees a job the next time PATGo opens with a signal. There’s no alert yet.</p>');
   return out.join('');
 }
 

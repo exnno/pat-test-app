@@ -338,7 +338,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Finish a job in one tap.</strong> Finish job is on every job&rsquo;s Overview, and each job&rsquo;s card says whether it&rsquo;s done.</li>
+        <li><strong>Tidier pages.</strong> Planned Jobs, Retests and the jobs on your device use the same cards as Jobs. A blue ? at the top shows you how a page works.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -869,17 +869,47 @@ function refreshNfSiteNotesOnly() {
   if (box.innerHTML !== html) box.innerHTML = html;
 }
 
-// v32: shared empty-state block — a centred icon, a bold line, a muted line, and
-// an optional primary action button. Used on the Sessions list, Overview,
-// Clients and Reports screens so "nothing here yet" always looks intentional and
-// points to the next step rather than showing a bare line of text.
-// V115 (2A): iconName is a Lucide name (icons.js), drawn large in soft grey.
-function emptyStateHTML(iconName, title, body, actionLabel, actionName) {
+// ---- V223 (R125 c1 c2 c3 c6): the top of a page, reading it again, an empty page -------------
+// One top for every page but the testing screen, the Overview and the two tabs of Jobs: Back, the
+// title large on the left, a blue ? when a tutorial teaches the page, then the page's own buttons.
+// `o`: { title, back, backArg, backId, right }: back '' = no way back to press (a menu beside it).
+// `how: false`: the page is standing in for another (the access code). ⚠ `right` is HTML already escaped. The ? asks the page on show (tour.js), never the title.
+function pageTopHTML(o) {
+  const arg = o.backArg ? ` data-arg="${escapeHTML(o.backArg)}"` : '';
+  return `<header class="header-row page-top">
+      ${o.back ? `<button class="icon-btn"${o.backId ? ` id="${o.backId}"` : ''} data-action="${o.back}"${arg} aria-label="Back">${icon('chevron-left')}</button>` : ''}
+      <div class="pt-name"><div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(o.title)}</div>${o.how === false ? '' : pageHowHTML()}</div>
+      ${o.right || ''}
+    </header>`;
+}
+function pageHowHTML() { return typeof tutShowMeHowHTML === 'function' ? tutShowMeHowHTML(state.view) : ''; }
+// The round arrow. It turns while the page is being read, and says when it last was. The page
+// under it is repainted in place, so the arrow is told too (pageAgainPaint).
+function _pageAgainWords(at) {
+  const d = at ? new Date(at) : null;
+  return `Read again${d && !isNaN(d) ? ` (last read ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })})` : ''}`;
+}
+function pageAgainHTML(action, busy, at) {
+  const w = _pageAgainWords(at);
+  return `<button class="icon-btn page-again${busy ? ' is-busy' : ''}" id="page-again" data-action="${action}" aria-label="${w}" title="${w}">${icon('refresh-cw')}</button>`;
+}
+function pageAgainPaint(busy, at) {
+  const el = typeof document !== 'undefined' ? document.getElementById('page-again') : null;
+  if (!el) return;
+  el.classList.toggle('is-busy', !!busy);
+  const w = _pageAgainWords(at);
+  el.setAttribute('aria-label', w);
+  el.setAttribute('title', w);
+}
+// v32: nothing here yet: an icon, a line, what comes next, and a button when there is something
+// to do about it. V115: iconName is a Lucide name (icons.js). ⚠ Never for a search or a filter
+// that found nothing: that is one grey line, as the page isn't empty.
+function emptyStateHTML(iconName, title, body, actionLabel, actionName, id) {
   const btn = (actionLabel && actionName)
-    ? `<button class="btn-primary empty-state-action" data-action="${actionName}">+ ${escapeHTML(actionLabel)}</button>`
+    ? `<button class="btn-primary empty-state-action" data-action="${actionName}">${escapeHTML(actionLabel)}</button>`
     : '';
   return `
-    <div class="empty-state">
+    <div class="empty-state"${id ? ` id="${id}"` : ''}>
       <div class="empty-state-icon" aria-hidden="true">${icon(iconName)}</div>
       <div class="empty-state-title">${escapeHTML(title)}</div>
       <p class="empty-state-body">${escapeHTML(body)}</p>
@@ -1486,6 +1516,76 @@ function listWatch() {
 }
 function listForget() { _lists = {}; }
 
+// One job on this device, as the one card (finish.js jobCardHTML). `o`: { certFind (clients.js
+// certNeedFinder(), one for the whole list), at, matches: found by a search } and, for another
+// page's list, what differs there: { open, lead, extra, btns, cls }.
+function phoneJobCardHTML(s, o) {
+  const matchedItemIndex = o.at === undefined ? -1 : o.at, itemMatchCount = o.matches || 0;
+  const passes = s.items.filter(i => i.result === 'pass').length;
+  const fails = s.items.filter(i => i.result === 'fail').length;
+  // v89 (Peter, V89 round): photos after pass/fail, with how many are only in
+  // the cloud. Nothing at all for a job with no photos.
+  const pc = (typeof photoCountsForSession === 'function') ? photoCountsForSession(s) : { total: 0, cloud: 0 };
+  const photoMeta = pc.total
+    ? `<span class="photo-text">${icon('camera')} ${pc.total}${pc.cloud ? ` (${pc.cloud} in cloud)` : ''}</span>`
+    : '';
+  // v14: export-status badge in the meta row. V131 (3A 4A): certificates
+  // count — jobDoneStatus(). 'exported' → ✓ Exported; 'certificate' →
+  // ✓ Certificate; 'modified' → ✓✎ Modified since export; 'reopened' →
+  // ✓✎ Reopened since certificate; 'none' → no badge.
+  const xStatus = jobDoneStatus(s);
+  // V222: the card says what the job has got to; this line only what is worth adding to that.
+  const xWords = { exported: 'CSV sent', modified: 'Changed since its CSV was sent', reopened: 'Reopened since its certificate' }[xStatus] || '';
+  // v10: when the query only hit item-level fields, show how many items matched
+  // and (via data-open-at) jump straight to the first match.
+  const itemBadge = matchedItemIndex !== -1
+    ? `<div><span class="session-match-badge">${itemMatchCount} match${itemMatchCount === 1 ? '' : 'es'} in items</span></div>`
+    : '';
+  // v56: retest chase chip — only when the feature is on and this session is
+  // on the active chase list. Quiet for everything else so it never clutters.
+  const rStatus = retestShown(s) ? retestStatus(s) : null;
+  let retestChip = '';
+  if (rStatus === 'overdue' || rStatus === 'duesoon' || rStatus === 'upcoming') {
+    // V87: month wording, not day counts — a retest is due for a whole month.
+    const rCls = rStatus === 'overdue' ? 'retest-chip-overdue'
+      : (rStatus === 'duesoon' ? 'retest-chip-soon' : 'retest-chip-upcoming');
+    const rLabel = retestChipLabel(rStatus);
+    retestChip = `<div class="session-export-row"><span class="retest-chip ${rCls}">${icon('bell')} ${escapeHTML(rLabel)}</span></div>`;
+  }
+  const openAttr = matchedItemIndex !== -1
+    ? `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}" data-open-at="${matchedItemIndex}"`
+    : `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}"`;
+  // V175 (R86 1B): the Cloud tab's row shape — title and date on one line;
+  // items · pass · fail · photos; then the tags (lock / certificate, export
+  // status, retest chip). The title is the site alone (the client is the first
+  // thing on line 2, as on a cloud row). The pass count stays (1B).
+  const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(s.site) : { client: '', site: s.site || '' };
+  const title = split.site || s.name || s.site || 'Untitled job';
+  let clientName = '';
+  try { clientName = (typeof clientNameForSession === 'function' ? clientNameForSession(s) : '') || split.client || ''; } catch (e) { clientName = split.client || ''; }
+  // V175.2: shown even when it is the same as the title (a job made for a client
+  // alone) — as the Cloud tab does. V175 hid it here, so the same job lost its
+  // business name on the phone and kept it in the cloud.
+  const office = typeof businessCertHidden === 'function' && businessCertHidden(s), reports = !!state.reportSettings.enabled && !office;
+  const bits = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(s)) : { locked: !!s.locked, certNo: s.certNo || '' };
+  if (jobCorrectedSinceCertificate(s) || jobRelockedSinceCertificate(s)) bits.redo = true;
+  bits.locked = !!s.locked; bits.noCert = o.certFind(s).none;
+  const id = escapeHTML(s.id), noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
+  const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);
+  return jobCardHTML({
+    cls: `phone-card${s.locked ? ' locked' : ''}${o.cls ? ' ' + o.cls : ''}`, open: o.open || openAttr, lead: o.lead || '', title, date: s.date, client: clientName,
+    biz: typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '',   // V197
+    counts: jobCountsHTML(s.items.length, passes, fails, photoMeta),
+    state: jobStateHTML(bits, office, reports && !o.btns ? { action: 'card-cert', arg: s.id } : null),
+    extra: o.extra !== undefined ? o.extra : (xWords ? `<div class="jc-note">${xWords}</div>` : '') + retestChip + itemBadge,
+    // The certificate, or the CSV copied where this person makes none.
+    btns: o.btns || [reports ? `<button class="icon-btn-sm" data-action="produce-report" data-arg="${id}" aria-label="Certificate" title="Certificate">${icon('file-text')}</button>`
+      : noCsv ? '' : `<button class="icon-btn-sm" data-action="copy-session" data-arg="${id}" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>`,
+    noCsv ? '' : `<button class="icon-btn-sm" data-action="export-session" data-arg="${id}" data-export="${id}" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`,
+    noBin ? '' : `<button class="icon-btn-sm" data-action="delete-session" data-arg="${id}" data-delete-session="${id}" aria-label="Delete">${icon('trash-2')}</button>`],
+  });
+}
+
 // v10: The dynamic portion of the Sessions screen — count + sort + list. Built
 // as a separate function so we can refresh just this region on every keystroke
 // in the search input without re-rendering the input itself (which would lose
@@ -1595,71 +1695,7 @@ function renderSessionsListAreaHTML() {
     // V211: no mark on each job (V91's shield: "That was confusing", Peter). The cloud at the top
     // speaks for all of them, and a tap on it names the ones still to go (cloudmark.js).
     const certFind = certNeedFinder();   // V200
-    const card = ({ session: s, matchedItemIndex, itemMatchCount }) => {
-      const passes = s.items.filter(i => i.result === 'pass').length;
-      const fails = s.items.filter(i => i.result === 'fail').length;
-      // v89 (Peter, V89 round): photos after pass/fail, with how many are only in
-      // the cloud. Nothing at all for a job with no photos.
-      const pc = (typeof photoCountsForSession === 'function') ? photoCountsForSession(s) : { total: 0, cloud: 0 };
-      const photoMeta = pc.total
-        ? `<span class="photo-text">${icon('camera')} ${pc.total}${pc.cloud ? ` (${pc.cloud} in cloud)` : ''}</span>`
-        : '';
-      // v14: export-status badge in the meta row. V131 (3A 4A): certificates
-      // count — jobDoneStatus(). 'exported' → ✓ Exported; 'certificate' →
-      // ✓ Certificate; 'modified' → ✓✎ Modified since export; 'reopened' →
-      // ✓✎ Reopened since certificate; 'none' → no badge.
-      const xStatus = jobDoneStatus(s);
-      // V222: the card says what the job has got to; this line only what is worth adding to that.
-      const xWords = { exported: 'CSV sent', modified: 'Changed since its CSV was sent', reopened: 'Reopened since its certificate' }[xStatus] || '';
-      // v10: when the query only hit item-level fields, show how many items matched
-      // and (via data-open-at) jump straight to the first match.
-      const itemBadge = matchedItemIndex !== -1
-        ? `<div><span class="session-match-badge">${itemMatchCount} match${itemMatchCount === 1 ? '' : 'es'} in items</span></div>`
-        : '';
-      // v56: retest chase chip — only when the feature is on and this session is
-      // on the active chase list. Quiet for everything else so it never clutters.
-      const rStatus = retestShown(s) ? retestStatus(s) : null;
-      let retestChip = '';
-      if (rStatus === 'overdue' || rStatus === 'duesoon' || rStatus === 'upcoming') {
-        // V87: month wording, not day counts — a retest is due for a whole month.
-        const rCls = rStatus === 'overdue' ? 'retest-chip-overdue'
-          : (rStatus === 'duesoon' ? 'retest-chip-soon' : 'retest-chip-upcoming');
-        const rLabel = retestChipLabel(rStatus);
-        retestChip = `<div class="session-export-row"><span class="retest-chip ${rCls}">${icon('bell')} ${escapeHTML(rLabel)}</span></div>`;
-      }
-      const openAttr = matchedItemIndex !== -1
-        ? `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}" data-open-at="${matchedItemIndex}"`
-        : `data-action="open-session" data-arg="${escapeHTML(s.id)}" data-open="${escapeHTML(s.id)}"`;
-      // V175 (R86 1B): the Cloud tab's row shape — title and date on one line;
-      // items · pass · fail · photos; then the tags (lock / certificate, export
-      // status, retest chip). The title is the site alone (the client is the first
-      // thing on line 2, as on a cloud row). The pass count stays (1B).
-      const split = (typeof splitSiteSnapshot === 'function') ? splitSiteSnapshot(s.site) : { client: '', site: s.site || '' };
-      const title = split.site || s.name || s.site || 'Untitled job';
-      let clientName = '';
-      try { clientName = (typeof clientNameForSession === 'function' ? clientNameForSession(s) : '') || split.client || ''; } catch (e) { clientName = split.client || ''; }
-      // V175.2: shown even when it is the same as the title (a job made for a client
-      // alone) — as the Cloud tab does. V175 hid it here, so the same job lost its
-      // business name on the phone and kept it in the cloud.
-      const office = typeof businessCertHidden === 'function' && businessCertHidden(s), reports = !!state.reportSettings.enabled && !office;
-      const bits = typeof _syncCertBits === 'function' ? _syncCertBits(_syncCertPicks(s)) : { locked: !!s.locked, certNo: s.certNo || '' };
-      if (jobCorrectedSinceCertificate(s) || jobRelockedSinceCertificate(s)) bits.redo = true;
-      bits.locked = !!s.locked; bits.noCert = certFind(s).none;
-      const id = escapeHTML(s.id), noCsv = typeof simpleHidesOnJob === 'function' && simpleHidesOnJob(s, 'csv');   // V181
-      const noBin = typeof simpleKeepsJob === 'function' && simpleKeepsJob(s);
-      return jobCardHTML({
-        cls: `phone-card${s.locked ? ' locked' : ''}`, open: openAttr, title, date: s.date, client: clientName,
-        biz: typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '',   // V197
-        counts: jobCountsHTML(s.items.length, passes, fails, photoMeta),
-        state: jobStateHTML(bits, office, reports ? { action: 'card-cert', arg: s.id } : null),
-        extra: (xWords ? `<div class="jc-note">${xWords}</div>` : '') + retestChip + itemBadge,
-        // The certificate, or the CSV copied where this person makes none.
-        btns: [reports ? `<button class="icon-btn-sm" data-action="produce-report" data-arg="${id}" aria-label="Certificate" title="Certificate">${icon('file-text')}</button>`
-          : noCsv ? '' : `<button class="icon-btn-sm" data-action="copy-session" data-arg="${id}" aria-label="Copy CSV" title="Copy CSV">${icon('clipboard-list')}</button>`,
-        noCsv ? '' : `<button class="icon-btn-sm" data-action="export-session" data-arg="${id}" data-export="${id}" aria-label="Share CSV">${icon('share', 'share-icon')}</button>`,
-        noBin ? '' : `<button class="icon-btn-sm" data-action="delete-session" data-arg="${id}" data-delete-session="${id}" aria-label="Delete">${icon('trash-2')}</button>`],
-      });
-    };
+    const card = ({ session, matchedItemIndex, itemMatchCount }) => phoneJobCardHTML(session, { certFind, at: matchedItemIndex, matches: itemMatchCount });
     // V175 (R86 3A): months with counts when sorted by date, not while searching.
     const heads = !queryTrimmed && state.sort !== 'name_asc' && state.sort !== 'name_desc' ? phoneListHeads(filtered) : {};
     const key = JSON.stringify([queryTrimmed, state.sort, state.sessionFilter, state.lockFilter, state.bizFilter || '']);

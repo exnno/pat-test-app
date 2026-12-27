@@ -2288,10 +2288,6 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
 }
 
 /* @@ tour */
-/* V137 (2A): "Show me how ›" under a covered page's title — one line, centred,
-   a 44px tap height, before the page's first section. */
-.tut-howto-row { display: flex; justify-content: center; margin: -4px 0 8px; }
-:is(.screen-wide, .office-setup-head) .tut-howto-row { justify-content: flex-start; } :is(.screen-wide, .office-setup-head) .tut-howto { padding-left: 0; }   /* V210 */
 #tutorials-cloud-list, #tutorials-forbiz-list { margin-bottom: 24px; }
 .tut-howto { display: inline-flex; align-items: center; gap: 6px; min-height: 2.75rem; padding: 0 12px; font-size: 0.875rem; }
 /* V134: the practice job (tour.js). The screen underneath is the app's REAL
@@ -4241,19 +4237,10 @@ body.has-selection-bar .screen.pm-screen { padding-bottom: 140px; }
 .tidy-text { flex: 1; min-width: 0; font-size: 0.8125rem; color: var(--text); overflow-wrap: anywhere; }
 .tidy-btn { width: auto; flex: 0 0 auto; margin: 0; padding: 8px 12px; font-size: 0.8125rem; }
 /* Jobs on this phone */
-.jm-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 2px;
-  border-bottom: 1px solid var(--row-separator);
-}
 .jm-row.is-dim { opacity: 0.55; }
-.jm-row.is-selected { background: var(--accent-soft); }
-.jm-text { flex: 1; min-width: 0; }
-.jm-status-row { margin-top: 4px; }
-.jm-status { font-size: 0.75rem; color: var(--text-muted); }
-.jm-status.is-safe { color: var(--pass-word); font-weight: 600; }
+.jm-status { display: flex; align-items: center; gap: 5px; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); }
+.jm-status .ic { flex: none; width: 15px; height: 15px; }
+.jm-status.is-safe { color: var(--pass-word); }
 .jm-tick {
   flex: 0 0 auto;
   width: 24px; height: 24px;
@@ -4349,7 +4336,6 @@ body.has-selection-bar .cloud-tab { padding-bottom: 100px; }
 /* V108: Cloud Storage (Settings → Data). Reuses the photo manager's totals and
    the cloud tab's cards; only the size line and the "on this phone" tag are new. */
 .cs-total strong { font-size: 1rem; }
-.cs-checked { margin-top: 8px; }
 .cs-size { margin-top: 2px; }
 .cs-where { font-size: 0.75rem; font-weight: 600; color: var(--accent-text); }
 .cs-card.cs-on-phone { opacity: 0.92; }
@@ -4805,16 +4791,9 @@ li.cloud-redo { font-size: 0.875rem; }
 
 /* ---- V185: giving out jobs (assign.js) ---- */
 .assign-group { margin: 0 0 18px; }
-.assign-card { width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; border-left: 4px solid var(--accent); }
-.assign-card .session-info, .assign-card .session-meta { display: block; min-width: 0; overflow-wrap: anywhere; }
-.assign-card .cloud-tags, .assign-card .cloud-title { display: flex; }
-.assign-screen .certs-card .cloud-title { display: flex; }
+.assign-card { border-left: 4px solid var(--accent); }
 .assign-screen #assign-new { margin: 4px 0 8px; }
-.assign-done { display: flex; align-items: center; gap: 8px; }
-.assign-done .session-info { flex: 1; }
-.assign-done .ic-trail { flex: none; color: var(--text-muted); }
-.assign-idle { font-size: 0.75rem; font-weight: 600; }
-.assign-tag { font-weight: 700; color: var(--accent-text); }
+.assign-tag { font-size: 0.8125rem; font-weight: 700; color: var(--accent-text); }
 .assign-sheet .label { margin-top: 12px; }
 .assign-sheet #assign-body { padding-bottom: 14px; }
 #assign-area > .pm-note { margin-bottom: 10px; }
@@ -4827,8 +4806,6 @@ li.cloud-redo { font-size: 0.875rem; }
 .assign-pick-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .assign-saved { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--pass-word); }
 .assign-pick-first { margin: 0 0 6px 34px; width: calc(100% - 34px); }
-.assign-site { border-left: 3px solid var(--accent); padding-left: 10px; margin: 0 0 14px; }
-.assign-site-head { margin: 4px 0 6px; overflow-wrap: anywhere; }
 .assign-sheet [hidden] { display: none !important; }   /* .label and .input set display, which would beat [hidden] (found looking at 320 px) */
 
 /* V187: teammates' jobs at the same site — "Also here" on a team job's Overview (also.js). */
@@ -4886,15 +4863,14 @@ li.cloud-redo { font-size: 0.875rem; }
 .ret-count { min-height: 44px; padding: 6px 10px; border-radius: 10px; font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer;
   border: 1px solid var(--border-strong); background: var(--card-bg); color: var(--text); }
 .ret-count strong { font-size: 1.125rem; margin-right: 2px; }
-.ret-count-overdue { background: var(--fail-soft-bg); color: var(--fail-soft-text); border-color: var(--fail-soft-border); }
-.ret-count-month { background: var(--warn-soft-bg); color: var(--warn-soft-text); border-color: var(--warn-soft-border); }
-.ret-count-next { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent-border); }
-.ret-count-booked { background: color-mix(in srgb, var(--pass) 12%, var(--card-bg)); color: var(--pass-word); border-color: color-mix(in srgb, var(--pass) 35%, var(--card-bg)); }
+.ret-count-overdue.has-n { background: var(--fail-soft-bg); color: var(--fail-soft-text); border-color: var(--fail-soft-border); }
+.ret-count-month.has-n { background: var(--warn-soft-bg); color: var(--warn-soft-text); border-color: var(--warn-soft-border); }
+.ret-count-next.has-n { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent-border); }
 .ret-count.is-on { outline: 3px solid currentColor; outline-offset: -1px; }
 .ret-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .ret-eng { flex: 1 1 180px; min-width: 0; }
 .ret-select { min-height: 36px; padding: 4px 8px; width: 100%; }
-.ret-h { margin: 14px 0 6px; font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.ret-h { margin: 16px 2px 6px; font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); }
 .ret-h-overdue { color: var(--fail-soft-text); }
 .ret-h-month { color: var(--warn-soft-text); }
 .ret-more { width: 100%; margin: 8px 0 0; }
@@ -4916,8 +4892,8 @@ li.cloud-redo { font-size: 0.875rem; }
 .ret-reg { color: var(--accent-text); font-weight: 600; }
 .ret-fold { display: none; }
 .ret-chip { display: inline-block; font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--neutral-bg); color: var(--neutral-text); }
-.ret-chip-todo, .ret-chip-lost { background: var(--fail-soft-bg); color: var(--fail-soft-text); }
-.ret-chip-notnow, .ret-chip-declined { background: var(--warn-soft-bg); color: var(--warn-soft-text); }
+.ret-chip-lost { background: var(--fail-soft-bg); color: var(--fail-soft-text); }
+.ret-chip-todo, .ret-chip-notnow, .ret-chip-declined { background: var(--warn-soft-bg); color: var(--warn-soft-text); }
 .ret-chip-planned, .ret-chip-started { background: var(--accent-soft); color: var(--accent-text); }
 .ret-chip-booked { background: color-mix(in srgb, var(--pass) 14%, var(--card-bg)); color: var(--pass-word); }
 .ret-plan { width: 100%; }
@@ -4986,25 +4962,6 @@ li.cloud-redo { font-size: 0.875rem; }
     overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); box-shadow: -8px 0 24px var(--modal-shadow); }
   .ret-wrap.has-site .ret-site-backdrop { display: block; position: fixed; inset: 0; z-index: 209; background: var(--backdrop); }
 }
-/* Phone: cards. */
-@media (max-width: 699px) {
-  .ret-table, .ret-table tbody { display: block; border: 0; background: none; }
-  .ret-table thead { display: none; }
-  .ret-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px; margin: 0 0 8px; background: var(--card-bg);
-    border: 1px solid var(--border); border-radius: 10px; }
-  .ret-table td { display: block; padding: 0; border: 0; width: auto; }
-  .ret-row:hover td, .ret-row.is-sel td { background: none; }
-  .ret-row.is-sel { border-color: var(--accent); }
-  .ret-c-items, .ret-c-contact { display: none !important; }
-  .ret-fold { display: inline; }
-  div.ret-fold { display: block; }
-  .ret-c-site { grid-column: 1; grid-row: 1; }
-  .ret-c-due { grid-column: 2; grid-row: 1; text-align: right; }
-  .ret-c-last { grid-column: 1 / -1; }
-  .ret-c-status { grid-column: 1; align-self: center; }
-  .ret-c-act { grid-column: 2; }
-}
-
 /* V192: the office layout (office.js). 'full' (1000px and up): .office = the menu and the page.
    The page keeps its own column inside; Jobs and Retests fill the room. The open job sits beside
    the Jobs table; upright tablets have no menu and it slides in over the table instead. */
@@ -5537,7 +5494,7 @@ body.bf-new #sessions-list-area { max-width: 560px; margin: 0 auto; }
 .hy-what { list-style: none; margin: 4px 0 0; padding: 0; font-size: 0.875rem; color: var(--text-muted); line-height: 1.45; }
 .hy-more, .hy-open { display: inline-flex; align-items: center; min-height: 44px; margin: 0 14px 0 0; padding: 0; } .hy-job { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .hy-next { width: 100%; margin: 14px 0 0; } .hy-foot { margin: 14px 0 0; } .hy-days.sheet-scroll { padding-bottom: 12px; }
-#history-page .td-title { min-width: 0; } .screen-wide .hy-days { max-width: 860px; } .screen-wide .hy-next { max-width: 320px; }
+#history-page .td-title { min-width: 0; } .screen-wide .hy-next { max-width: 320px; }
 
 /* ================= @@ V203 — A business's testers (R109) ================= */
 .instrument-head.tester-look { cursor: default; } #testers-page .instrument-head-name, #testers-page .instrument-head-sub { overflow-wrap: anywhere; }
@@ -5922,3 +5879,73 @@ body.bf-over .td-why { display: none; }   /* it has a Notes column */
 @media (max-width: 359px) { html.ts-larger .ov-tiles { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
 /* b1-x4: why an item failed, in the Fail word's own red. A note on a pass stays grey. */
 #app .td .why-fail, body.bf-over #app td.ov-note.why-fail, .cloud-look-item .cloud-look-notes.why-fail { color: var(--fail-word); }
+
+/* @@ V223 (R125): one top for every page, empty pages, Planned Jobs, Retests and Jobs on This Device as cards. */
+/* The title is large and on the left; the page's own buttons keep to the right. */
+.page-top { gap: 4px; margin: 0 0 10px; padding: 0; border: 0; min-height: 48px; }
+.page-top > .icon-btn { flex: none; width: 44px; height: 44px; }
+.page-top > .icon-btn:first-child { margin-left: -10px; } .page-top > .icon-btn:last-child { margin-right: -8px; }
+.pt-name { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.page-top .site-name { flex: 0 1 auto; min-width: 0; padding: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; text-align: left; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+body.bf-fill .screen > .page-top .site-name { font-size: calc(1.5rem * var(--en-u)); }
+.set-main > .screen .page-top .site-name { font-size: 1.375rem; }
+@media (max-width: 699px) { .td-head { gap: 4px; } .td-head > .icon-btn { flex: none; width: 44px; height: 44px; } .td-head > .icon-btn:first-child { margin-left: -10px; } .td-title .h1 { font-size: 1.5rem; line-height: 1.2; } .td-head { align-items: flex-start; margin-bottom: 12px; } .td-title .pt-name { min-height: 44px; } .td-title p { margin-top: -4px; } .td-head .td-plan { min-height: 44px; padding-top: 0; padding-bottom: 0; } }
+/* Show me how: the same blue ? beside any title (Peter: coloured, so it isn't read as part of it). */
+.pt-name .tut-howto { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); color: var(--accent-text); font: inherit; font-size: 1rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.pt-name .tut-howto::after { content: ''; position: absolute; inset: -8px; }
+/* Reading the page again: the arrow turns until it has been. */
+.page-again.is-busy .ic { animation: page-again 0.9s linear infinite; }
+@keyframes page-again { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .page-again.is-busy .ic { animation: none; opacity: 0.45; } }
+/* c9: in dark no grey boxes round the buttons at the top, as in light. The testing screen's are as they were. */
+.page-top > .icon-btn, .td-head > .icon-btn, .office-head > .icon-btn, .header-sticky > .icon-btn, .ret-site-head > .icon-btn { background: transparent; }
+
+.empty-state { padding: clamp(36px, 13vh, 130px) 24px 40px; gap: 8px; }
+.empty-state-icon { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 8px; border-radius: 50%; background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); opacity: 1; }
+.empty-state-icon .ic { color: var(--accent); width: 36px; height: 36px; stroke-width: 1.8; }
+.empty-state-title { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.empty-state-body { font-size: 0.9375rem; overflow-wrap: anywhere; }
+.empty-state-action { width: auto; min-width: 200px; margin-top: 12px; padding-left: 28px; padding-right: 28px; }
+
+/* A card that is one button, or a card with buttons along its foot. */
+.plan-card { width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.plan-card .session-info { display: block; width: 100%; } .plan-card .cloud-title { display: flex; }
+.plan-card .jc-who { margin: 4px 0 2px; }
+.plan-none { margin: 3px 0 1px; font-size: 0.875rem; font-weight: 600; color: var(--fail-word); }
+.plan-says { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.plan-note { margin: 9px 0 1px; } .plan-note .note-part { white-space: pre-wrap; }
+.assign-site { cursor: default; } .assign-site .session-info { padding-bottom: 6px; }
+.plan-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 7px 12px 7px 14px; border: 0; border-top: 1px solid var(--row-separator); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.plan-row:active { background: var(--row-active); } .plan-row-in { flex: 1; min-width: 0; } .plan-row .ic-trail { flex: none; color: var(--text-muted); }
+.plan-foot { padding: 0 14px 12px; border-top: 1px solid var(--row-separator); }
+.plan-end { margin-top: 14px; } .plan-said { white-space: pre-wrap; }
+
+.ret-card { cursor: pointer; } .ret-card .ret-site-btn { font-size: 1.0625rem; line-height: 1.25; }
+.ret-card .session-info { padding-bottom: 4px; } .ret-card .jc-low { gap: 1px; margin-top: 5px; } .ret-card .jc-low .jc-client { margin: 0; }
+.ret-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 14px 12px; }
+.ret-how { flex: 1 1 auto; min-width: min-content; display: flex; flex-direction: column; align-items: flex-start; overflow-wrap: anywhere; } .ret-how .jc-who { margin: 0; }
+.ret-foot .ret-plan-sm { flex: none; margin-left: auto; width: auto; min-height: 44px; padding: 0 18px; font-size: 0.9375rem; }
+.ret-says-todo { color: var(--warn-soft-text); } .ret-says-booked { color: var(--pass-word); }
+.ret-search { display: flex; gap: 8px; align-items: center; } .ret-search .search-input { flex: 1 1 auto; min-width: 0; margin: 0; }
+.ret-main .cloud-tags-on, .certs-screen .cloud-tags-on { margin: 0 0 10px; }
+.ret-count { background: var(--card-bg); color: var(--text-muted); border-color: var(--border); }
+.certs-screen .cloud-search-row { margin: 0 0 6px; } .certs-screen .certs-make { margin-top: 14px; }
+
+.jm-top { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; } .jm-top-text { flex: 1; min-width: 0; } .jm-top-text p { margin: 2px 0 0; font-size: 0.9375rem; }
+.jm-top-h { margin: 0; font-size: 1.0625rem; font-weight: 700; } .jm-top .pm-select-btn { flex: none; min-height: 48px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card-bg); color: var(--text); }
+.jm-row .session-title .jm-tick { flex: none; } .jm-screen .cloud-chips { margin-bottom: 10px; }
+.jm-status { max-width: 100%; }
+.cs-card.locked .session-title { color: var(--text); } #cs-photos-btn { margin-top: 12px; }
+.ret-how .jc-who span { overflow-wrap: break-word; } .ret-day { white-space: nowrap; }
+/* On a computer a page of the phone's sits level with the office's own. */
+.office-main > .screen > .page-top { min-height: 40px; margin-bottom: 14px; } .office-main > .screen > .page-top .site-name { font-size: 1.625rem; }
+/* The smallest phones with Larger words: a title is never split inside a word, and nothing sits on the ?. */
+@media (max-width: 374px) {
+  html.ts-large .page-top .site-name, html.ts-large .td-title .h1 { font-size: 1.3125rem; } html.ts-larger .page-top .site-name, html.ts-larger .td-title .h1 { font-size: 1.1875rem; }
+  html.ts-larger .pt-name { gap: 7px; } html.ts-larger .page-top { gap: 0; }
+  .today-screen > .td-head { flex-wrap: wrap; } .today-screen > .td-head .td-title { flex: 1 1 40%; } .today-screen > .td-head .td-plan { flex: 1 0 100%; }
+}
+/* The counts sit above the icons, so they may run over them: "4 fail" never drops to a line of its own. */
+.job-card .jc-low.jc-b3 .jc-counts { margin-right: -122px; } .job-card .jc-low.jc-b2 .jc-counts { margin-right: -80px; } .job-card .jc-low.jc-b1 .jc-counts { margin-right: -38px; }
+/* s2: on a computer the two buttons are the size of buttons. */
+@media (min-width: 900px) { .jobs-room .sessions-actions-row { justify-content: flex-start; } .jobs-room .sessions-actions-row > button { flex: 0 0 auto; width: auto; min-width: 190px; } }

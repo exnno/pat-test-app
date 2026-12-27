@@ -116,18 +116,18 @@ module.exports = async function () {
     const n = srv.calls.length;
     tap(app, 'assign-open'); await until(() => app.run('_assignOf(assignOrg()).ok'));
     t.eq(J(srv.said('assigned_list')), J([{ o: BIG, have: '' }]), 'opening reads the list once');
-    t.eq(srv.calls.length, n, '…and nothing else');
+    t.eq(srv.calls.length, n, '…and nothing else'); t.ok(/id="page-again" data-action="assign-refresh" aria-label="Read again/.test(html(app)), 'the arrow reads it again');
     const a = part(app, 'assign-area'), at = (w) => a.indexOf(w);
-    t.ok(at('To assign (1)') > -1 && at('To assign (1)') < at('Unit 2') && at('Unit 2') < at('Not started (2)') && at('Not started (2)') < at('Unit 1') && at('Unit 1') < at('Started in the last 30 days (1)') && at('Started in the last 30 days (1)') < at('Unit 4'), 'To assign, then Not started, then Started');
-    t.includes(a, 'Acme Ltd · Eddie', 'who'); t.includes(a, 'Acme Ltd · Nobody yet', 'nobody');
-    t.includes(a, 'Someone who has left · from BT-0100', 'someone no longer there, and the first number');
-    t.eq((a.match(/Planned date has passed/g) || []).length, 1, 'late: said, on that one'); t.includes(a, 'Has a note', 'a note is said');
+    t.ok(at('To assign, 1') > -1 && at('To assign, 1') < at('Unit 2') && at('Unit 2') < at('Not started, 2') && at('Not started, 2') < at('Unit 1') && at('Unit 1') < at('Started in the last 30 days, 1') && at('Started in the last 30 days, 1') < at('Unit 4'), 'To assign, then Not started, then Started');
+    t.ok(/>Unit 1<[^]*?>Acme Ltd<[^]*?>Eddie</.test(a), 'who'); t.ok(/>Unit 2<[^]*?>Acme Ltd<[^]*?>Nobody yet</.test(a), 'nobody');
+    t.ok(/>Someone who has left<[^]*?Asset numbers from BT-0100/.test(a), 'someone no longer there, and the first number');
+    t.eq((a.match(/Planned date has passed/g) || []).length, 1, 'late: said, on that one'); t.ok(/note-box plan-note[^]*?<b>Note<\/b>Gate code</.test(a), 'the note itself, in blue'); t.eq((a.match(/plan-note/g) || []).length, 1, '…only where there is one');
     t.includes(a, 'Started 19/12/2026', 'when it was started');
     t.eq((a.match(/data-action="assign-edit"/g) || []).length, 3, 'a started one can’t be opened to change');
     t.includes(a, 'There’s no alert yet', 'says there is no alert');
     // V185.2: what is started is plain, and opens.
-    t.ok(/export-badge exported">[^§]*?Started 19\/12\/2026/.test(a), 'a started one says so, on a green badge'); t.eq((a.match(/>Not started</g) || []).length, 2, 'the others given to someone say Not started; To assign has nobody to start it');
-    t.includes(a, 'data-action="assign-job" data-arg="' + id(4), '…and it can be tapped'); t.includes(a, 'the plan can’t be changed', '…with why it can’t be changed'); t.includes(a, 'id="assign-checked"', 'when it was read, and Refresh');
+    t.ok(/job-state is-done">[^§]*?Started 19\/12\/2026/.test(a), 'a started one says so, in green');
+    t.includes(a, 'data-action="assign-job" data-arg="' + id(4), '…and it can be tapped'); t.includes(a, 'The engineer has these now', '…with why it can’t be changed');
     srv.add(ED, BIG, 'job-4', { site: 'Acme Ltd — Unit 4', date: '2026-12-19', engineer: 'Eddie', locked: false, given: { id: id(4), by: 'Olive', d: '2026-12-17' }, items: [{ id: 'i1', assetNo: 'ZZ9', itemType: 'Kettle', location: 'Bay', result: 'pass' }] });
     srv.photos.push({ id: 'p1', user_id: ED, session_id: 'job-4', item_id: 'i1', deleted: false, thumb: true });
     app.sandbox.syncCloudJobPhotos = (u, j) => { app.asked = [u, j]; return Promise.resolve({ ok: true, photos: [{ id: 'p1' }, { id: 'p2' }] }); };
@@ -172,14 +172,14 @@ module.exports = async function () {
     const sent = srv.said('assign_save');
     t.eq(sent[0].entry, sent[1].entry, '⚠ the same planned job both times, never two'); t.ok(app.run(`businessValidId(${J(sent[0].entry)})`), '…a real id');
     t.eq(J(sent[1].d), J({ u: ED, c: 'Bee Ltd', s: 'Dock', d: '2026-12-23', p: '', f: 'BT-0100', n: 'Ask for Dave\nGate 12' }), 'everything filled in is sent, tidied'); t.eq(sent[1].seen, 0, '…as new');
-    t.includes(part(app, 'assign-area'), 'Bee Ltd · Eddie · from BT-0100', 'on the page from the answer'); t.eq(srv.said('assigned_list').length, reads, '…the list isn’t read again');
+    t.ok(/>Bee Ltd<[^]*?>Eddie<[^]*?from BT-0100/.test(part(app, 'assign-area')), 'on the page from the answer'); t.eq(srv.said('assigned_list').length, reads, '…the list isn’t read again');
     t.eq(app.toasts.pop(), 'Given to Eddie', 'says who has it'); t.eq(app.run('_assignSheet'), null, 'the sheet closed');
     // change, swap, take back
     tap(app, 'assign-edit', sent[0].entry); el(app, 'as-who').value = ED; app.run('_assignSheet.label()'); t.eq(el(app, 'as-save').textContent, 'Save', 'the same person: Save');
     el(app, 'as-who').value = ''; app.run('_assignSheet.label()'); t.eq(el(app, 'as-save').textContent, 'Take it back', 'nobody: Take it back');
     await save(app, { client: 'Bee Ltd', site: 'Dock' });
     t.eq(J([srv.said('assign_save').pop().seen, srv.said('assign_save').pop().d.u]), J([1, '']), 'the version looked at goes with it');
-    t.includes(part(app, 'assign-area'), 'To assign (1)', 'back under To assign');
+    t.includes(part(app, 'assign-area'), 'To assign, 1', 'back under To assign');
     tap(app, 'assign-edit', id(1)); await save(app, { who: ED, client: 'Acme Ltd', site: 'Unit 1', date: '2026-12-22' });
     t.eq(srv.said('assign_save').pop().d.p, id(77), 'a preset this device can’t show is kept, not wiped');
     // refusals

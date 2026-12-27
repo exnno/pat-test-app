@@ -456,7 +456,7 @@ const TUT_STEPS_RETESTS = [
   _tutBizWay('retests', 'retests', '#retests-line', 'Retests'),
   { key: 'counts', target: '.ret-counts',
     text: 'Every site you’ve tested, by when it’s due again. PATGo works that out from the last job there. Tap a number to see just those.' },
-  { key: 'open', target: `tr[data-arg="${TUT_RET_SITE}"]`, go: true,
+  { key: 'open', target: `.ret-card .session-info[data-arg="${TUT_RET_SITE}"]`, wide: `tr[data-arg="${TUT_RET_SITE}"]`, go: true,
     text: 'Head Office is due this month. Tap it.', run: () => _tutBizRetSite() },
   { key: 'contact', target: '.ret-contact',
     text: 'Who to ring. Tap the number to call, or the email and one opens ready written for you to send. PATGo never emails a customer by itself.' },
@@ -466,7 +466,7 @@ const TUT_STEPS_RETESTS = [
   { key: 'save', target: '#ret-mark-save', go: true,
     text: 'The date is filled in for you here. Tap <strong>Save</strong>.', run: () => _tutBizRetMark() },
   { key: 'plan', target: '.ret-due-box .ret-plan',
-    text: () => _tut.biz.team ? 'It’s booked. <strong>Plan this</strong> opens Plan a job with the client, site and date already in, ready to give to an engineer.' : 'It’s booked. <strong>Start a job here</strong> opens New job with the client and site already in.' },
+    text: () => _tut.biz.team ? 'It’s booked. <strong>Plan it</strong> opens Plan a job with the client, site and date already in, ready to give to an engineer.' : 'It’s booked. <strong>Start a job</strong> opens New job with the client and site already in.' },
   { key: 'repeat', target: '.ret-reg-line',
     text: 'A <strong>Repeat site</strong> stays on this list year after year. Tick it on the site, with how often it’s tested. A site without the tick drops to Past customers.' },
   { key: 'jobs', target: '.ret-job',
@@ -594,13 +594,6 @@ function tutBizArrive(d, part) {
     _tut.biz.sheet = '';
   } else if (way && (_tut.fromPage || !steps.some((s) => s.key === 'page' && (!s.has || s.has())))) way.run();
   else if (way) _tutBizPath(way.at);
-}
-
-// "Show me how" on these pages (R114 6A): one line their headings share (office.js officeHeadHTML,
-// render-settings.js renderSettingsSubHeader, and the phone's own heading on each).
-function tutBizHowToHTML() {
-  const d = tutorialForPage(state.view);
-  return d && d.biz ? tutShowMeHowHTML(state.view) : '';
 }
 
 // ---- on the list ------------------------------------------------------------------------------------------------

@@ -170,11 +170,11 @@ module.exports = async function () {
     const app = await opened(srv);
     t.eq(app.state().view, 'retests', 'the page');
     const a = area(app);
-    t.includes(a, '<strong>1</strong> Overdue', 'the counts…'); t.includes(a, '<strong>0</strong> Booked', '…Booked 0');
-    t.includes(a, 'Due this month · December 2026', 'sections by month');
-    t.includes(a, 'Planned · Sam · 05/01/2027', 'a planned one says who and when');
-    t.includes(a, 'Past customers (not repeat sites) · 1 due', 'past customers: their own section (3A)');
-    t.includes(a, 'February 2027 onwards · 1 site', 'later months folded away');
+    t.includes(a, '<strong>1</strong> overdue', 'the counts…'); t.includes(a, '<strong>0</strong> booked', '…Booked 0');
+    t.includes(a, 'Due December 2026, ', 'sections by month');
+    t.includes(a, 'Sam, <span class="ret-day">05/01/2027', 'a planned one says who and when');
+    t.includes(a, 'Past customers (1 due), ', 'past customers: their own section (3A)');
+    t.includes(a, 'February 2027 onwards, 1 site', 'later months folded away');
     app.run('window.__r = 0; const _r = render; render = function () { window.__r++; return _r.apply(this, arguments); };');
     app.run("INPUT_ACTIONS['retests-search']('Unit 2')");
     t.eq(app.run('window.__r'), 0, 'typing a search: painted in place, never a render (the keyboard stays)');
@@ -191,7 +191,7 @@ module.exports = async function () {
     t.includes(s, 'href="mailto:jo@acme.example?subject=PAT%20testing%20retest', 'Email: the mail app, filled in (16A)');
     t.includes(s, '12/11/2025 · Sam', 'every job there');
     t.includes(s, '<b>Booked</b> · Peter, 21/10/2025', 'the marks history');
-    t.includes(s, 'Plan this', 'a team: Plan this');
+    t.includes(s, 'Plan it', 'a team: Plan it');
     t.includes(s, 'Change site contact, Repeat site and notes', 'the Owner can change the site there (7A)');
 
     const css = read('styles.css');
@@ -226,14 +226,14 @@ module.exports = async function () {
     el(app, 'ret-mark-save').click(); await tick(3); app.stop();
     t.eq(J(sent(srv)[0]), J({ o: BIG, site: UNIT1, k: 'booked', due: '2026-11', on_d: '2027-01-14', note: 'Ring Jo', seen: null }), 'Booked: the site, the cycle it belongs to, the date and the note (4A)');
     t.includes(app.toasts(), 'Marked as booked', 'said');
-    t.includes(area(app), '<strong>0</strong> Overdue', 'the count moves at once…');
-    t.includes(area(app), '<strong>1</strong> Booked', '…to Booked');
-    t.includes(side(app), 'Booked · 14/01/2027', 'the site page says so');
+    t.includes(area(app), '<strong>0</strong> overdue', 'the count moves at once…');
+    t.includes(area(app), '<strong>1</strong> booked', '…to Booked');
+    t.includes(side(app), 'Booked, 14/01/2027', 'the site page says so');
     t.includes(side(app), 'Take this mark off', '…and offers to take it off');
 
     await app.fn('retestsUnmark')(); await tick(2); app.stop();
     t.eq(J(sent(srv)[1]), J({ o: BIG, site: UNIT1, k: 'clear', due: '2026-11', on_d: null, note: '', seen: app.run('0') || sent(srv)[1].seen }), 'take it off: clear');
-    t.includes(area(app), '<strong>1</strong> Overdue', '…back to overdue');
+    t.includes(area(app), '<strong>1</strong> overdue', '…back to overdue');
 
     tap(app, 'retests-mark', 'lost'); el(app, 'ret-mark-save').click(); await tick(3); app.stop();
     t.eq(calls(srv, 'retest_mark_add')[2].body.k, 'lost', 'Lost…');
@@ -284,7 +284,7 @@ module.exports = async function () {
     // a sole trader: Start a job here
     const s2 = cloud('owner'); s2.page.list = 'own';
     const solo = await opened(s2, [{ id: ONE, name: 'One Ltd', role: 'owner', def: true, n: 1 }]);
-    t.includes(area(solo), 'Start a job here', 'a business of one: Start a job here (2A)');
+    t.includes(area(solo), 'Start a job', 'a business of one: Start a job (2A)');
     t.excludes(area(solo), '>Plan this<', '…not Plan this');
     await solo.fn('retestsPlan')(UNIT2); await tick(1); solo.stop();
     const nf = solo.state().newForm;

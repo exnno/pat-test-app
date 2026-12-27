@@ -10,12 +10,12 @@
    - 3A the four counts (Overdue, This month, Next month, Booked) are Repeat sites only,
      and count what still needs doing: not in hand (a newer job, or one planned) and not
      marked. Past customers (not a Repeat site, due by now) are their own section with their own count.
-   - 15A marks: Booked (4A: an optional date, which Plan this then starts on), Not now (a date
+   - 15A marks: Booked (4A: an optional date, which Plan it then starts on), Not now (a date
      to remind on), Declined (back next cycle), Lost (6A: hidden for good — the switch shows
      it — and the Repeat site tick left as it is). A mark belongs to the cycle it was made in
      (`due`): once a newer job moves the due month on, only Lost still applies.
-   - Plan this: a team → V185's Plan a job, client, site and date filled; a sole trader (2A) →
-     "Start a job here", New job with the client and site filled.
+   - Plan it: a team → V185's Plan a job, client, site and date filled; a sole trader (2A) →
+     "Start a job", New job with the client and site filled.
    - 7A the site page edits contacts, Repeat site, period and notes with the same sheets as
      Settings → Clients (a business's list: places.js; your own: render-settings.js).
    - 5A on a computer the site page sits beside the table; narrower, the table folds two
@@ -442,6 +442,7 @@ function _retPaint(listOnly) {
   }
   if (state.view !== 'retests') return;
   const area = document.getElementById('retests-area');
+  pageAgainPaint(_retOf(org).busy, _retOf(org).at);
   if (area) area.innerHTML = _retAreaHTML(org);
   if (listOnly) return;
   const side = document.getElementById('retests-site');
@@ -475,17 +476,15 @@ function renderRetests() {
     : (typeof renderClientSiteDialogHTML === 'function' ? renderClientSiteDialogHTML() : '')) : '';
   // V194: with a menu there is no Back to press, and the title is the other pages' (office.js).
   const wide = typeof officeWide === 'function' && officeWide();
+  const again = pageAgainHTML('retests-refresh', _retOf(org).busy, _retOf(org).at);
   return `<div class="screen screen-wide ret-screen">
-    ${wide ? officeHeadHTML('Retests', '', `<button class="icon-btn" data-action="retests-refresh" aria-label="Read again">${icon('refresh-cw')}</button>`) : `<header class="header-row">
-      <button class="icon-btn" data-action="retests-back" aria-label="Back">${icon('chevron-left')}</button>
-      <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Retests</div>
-      <button class="icon-btn" data-action="retests-refresh" aria-label="Read again">${icon('refresh-cw')}</button>
-    </header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}`}
+    ${wide ? officeHeadHTML('Retests', '', again) : pageTopHTML({ title: 'Retests', back: 'retests-back', right: again })}
     ${picker}
     <div class="ret-wrap${site ? ' has-site' : ''}">
       <div class="ret-main">
         <div class="sessions-search-row cloud-search-row ret-search">
           <input aria-label="Search retests" type="search" class="search-input" id="retests-search" data-input-action="retests-search" placeholder="Search client, site or contact" value="${escapeHTML(ui.q)}" autocomplete="off">
+          ${wide ? '' : filterBtnHTML('retests-filter-btn', 'retests-filter-open')}
         </div>
         <div id="retests-area">${_retAreaHTML(org)}</div>
       </div>
@@ -509,7 +508,7 @@ function _retRow(org, id) {
   return (x.data && x.data.rows.find(r => r.id === id)) || null;
 }
 function _retCount(k, n, label, on) {
-  return `<button class="ret-count ret-count-${k}${on ? ' is-on' : ''}" data-action="retests-filter" data-arg="${k}" aria-pressed="${on ? 'true' : 'false'}"><strong>${n}</strong> ${label}</button>`;
+  return `<button class="ret-count ret-count-${k}${n ? ' has-n' : ''}${on ? ' is-on' : ''}" data-action="retests-filter" data-arg="${k}" aria-pressed="${on ? 'true' : 'false'}"><strong>${n}</strong> ${label}</button>`;
 }
 
 function _retAreaHTML(org) {
@@ -519,6 +518,7 @@ function _retAreaHTML(org) {
     : `<p class="pm-note pm-error" id="retests-error" role="status">${escapeHTML(x.error)}</p>${again}`;
   const today = typeof reminderLocalDay === 'function' ? reminderLocalDay() : '';
   const m = retestsModel(x.data, ui, today), c = m.counts;
+  const wide = typeof officeWide === 'function' && officeWide();
   const engs = m.engineers.length > 1 ? `<label class="ret-eng"><span class="sr-only">Engineer last there</span><select class="input ret-select" id="retests-eng" data-change-action="retests-eng" aria-label="Engineer last there">
       <option value="">Engineer: anyone</option>${m.engineers.map(e => `<option value="${escapeHTML(e)}"${e === ui.eng ? ' selected' : ''}>${escapeHTML(e)}</option>`).join('')}</select></label>` : '';
   const chip = (k, label, on) => `<button class="cloud-chip${on ? ' is-on' : ''}" data-action="retests-toggle" data-arg="${k}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
@@ -532,24 +532,24 @@ function _retAreaHTML(org) {
   const note = trouble ? `<p class="pm-note pm-error" role="status">${escapeHTML(trouble + read)}</p>` : (x.busy ? '<p class="muted pm-note" role="status">Reading again…</p>' : '');
   const head = `
     <div class="ret-counts" role="group" aria-label="Filter by">
-      ${_retCount('overdue', c.overdue, 'Overdue', ui.f === 'overdue')}${_retCount('month', c.month, 'This month', ui.f === 'month')}${_retCount('next', c.next, 'Next month', ui.f === 'next')}${_retCount('booked', c.booked, 'Booked', ui.f === 'booked')}
+      ${_retCount('overdue', c.overdue, 'overdue', ui.f === 'overdue')}${_retCount('month', c.month, 'this month', ui.f === 'month')}${_retCount('next', c.next, 'next month', ui.f === 'next')}${_retCount('booked', c.booked, 'booked', ui.f === 'booked')}
     </div>
-    <div class="ret-filters">${engs}${chip('reg', 'Repeat sites only', ui.reg)}${chip('all', `Show not now, declined and lost${m.hidden ? ` (${m.hidden})` : ''}`, ui.all)}</div>${note}${said}`;
-  const sec = (k, title, cls) => m.groups[k].length ? `<h2 class="ret-h ret-h-${cls || k}">${escapeHTML(title)}</h2>${_retTableHTML(org, m.groups[k])}` : '';
+    ${wide ? `<div class="ret-filters">${engs}${chip('reg', 'Repeat sites only', ui.reg)}${chip('all', `Show not now, declined and lost${m.hidden ? ` (${m.hidden})` : ''}`, ui.all)}</div>` : filterTagsHTML(_retTags(ui))}${note}${said}`;
+  const sec = (k, title, cls) => m.groups[k].length ? `<h2 class="ret-h ret-h-${cls || k}">${escapeHTML(title)}, ${m.groups[k].length} site${m.groups[k].length === 1 ? '' : 's'}</h2>${wide ? _retTableHTML(org, m.groups[k]) : _retCardsHTML(org, m.groups[k])}` : '';
   const fold = (k, title) => {
     const n = m.groups[k].length;
     if (!n) return '';
-    return ui.more[k] ? sec(k, title) + `<button class="pm-look-link ret-fold-btn" data-action="retests-more" data-arg="${k}">Hide ${escapeHTML(title.toLowerCase())}</button>`
-      : `<button class="btn-secondary ret-more" data-action="retests-more" data-arg="${k}">${escapeHTML(title)} · ${n} site${n === 1 ? '' : 's'}</button>`;
+    return ui.more[k] ? sec(k, title) + `<button class="pm-look-link ret-fold-btn" data-action="retests-more" data-arg="${k}">Hide ${escapeHTML(title)}</button>`
+      : `<button class="btn-secondary ret-more" data-action="retests-more" data-arg="${k}">${escapeHTML(title)}, ${n} site${n === 1 ? '' : 's'}</button>`;
   };
   const off = (ui.f || ui.reg || ui.eng || ui.q || !x.data.off.length) ? '' : _retOffHTML(x.data.off);
   const body = [
     off,
     sec('overdue', 'Overdue'),
-    sec('month', 'Due this month · ' + retestsMonthName(m.month)),
-    sec('next', 'Due next month · ' + retestsMonthName(m.next)),
+    sec('month', 'Due ' + retestsMonthName(m.month)),
+    sec('next', 'Due ' + retestsMonthName(m.next)),
     fold('later', retestsMonthName(retestsMonthAdd(m.month, 2)) + ' onwards'),
-    fold('past', `Past customers (not repeat sites)${c.past ? ' · ' + c.past + ' due' : ''}`)
+    fold('past', `Past customers${c.past ? ' (' + c.past + ' due)' : ''}`)
   ].join('');
   const empty = !m.total && !off ? _retEmptyHTML(x, ui, m) : '';
   return head + body + empty;
@@ -557,12 +557,48 @@ function _retAreaHTML(org) {
 
 // V207 (c6): an empty page says why, what comes next, and how a site gets here.
 function _retEmptyHTML(x, ui, m) {
-  const p = (t, id) => `<p class="muted pm-note"${id ? ` id="${id}"` : ''}>${t}</p>`;
-  if (!x.data.rows.length) return p('No retests yet. A site shows here once it has a finished job.', 'retests-empty');
-  if (ui.q || ui.f || ui.reg || ui.eng) return p('Nothing matches.', 'retests-empty');
+  if (!x.data.rows.length) return emptyStateHTML('bell', 'No retests yet', 'A site joins by itself once it has a finished job, and shows here when it’s due again.', '', '', 'retests-empty');
+  if (ui.q || ui.f || ui.reg || ui.eng) return '<p class="muted pm-note" id="retests-empty">Nothing matches.</p>';
   const s = m.soonest;
-  return p(`Nothing is due yet.${s ? ` Next: ${escapeHTML(s.n || 'a site')}, in ${escapeHTML(retestsMonthName(s.due))}.` : ''}`, 'retests-empty')
-    + p(`Sites join by themselves when they fall due. Tick <strong>Repeat site</strong> on a site under ${escapeHTML(clientsPath())} and it stays on this list, with how often it’s tested.`, 'retests-empty-how');
+  return emptyStateHTML('bell', 'Nothing is due yet', `${s ? `Next is ${s.n || 'a site'}, in ${retestsMonthName(s.due)}. ` : ''}Tick Repeat site on a site under ${clientsPath().replace(/<[^>]+>/g, '')} and it stays on this list.`, '', '', 'retests-empty');
+}
+// V223 (s4): on a phone, what narrows the list is behind Filter, as on Business; what is on shows as a tag.
+function _retTags(ui) {
+  return [ui.eng ? ['retests-eng-off', '', ui.eng] : null, ui.reg ? ['retests-toggle', 'reg', 'Repeat sites only'] : null, ui.all ? ['retests-toggle', 'all', 'Not now, declined and lost too'] : null].filter(Boolean);
+}
+function retestsFilterOpen() { if (_retOf(retestsOrg()).data) filterSheetOpen(_retFilterHTML, _retFilterTap); }
+function _retFilterHTML() {
+  const ui = _retUI(), x = _retOf(retestsOrg()), m = retestsModel(x.data, ui, reminderLocalDay());
+  const eng = m.engineers.length > 1 ? cfGroup('Last tested by', [cfChip('eng', '', 'Anyone', !ui.eng)].concat(m.engineers.map(e => cfChip('eng', e, e, ui.eng === e)))) : '';
+  return cfSheetHTML(_retTags(ui).length, eng + cfGroup('Only show', [cfChip('reg', '', 'Repeat sites', ui.reg)])
+    + cfGroup('Show as well', [cfChip('all', '', `Not now, declined and lost${m.hidden ? ` (${m.hidden})` : ''}`, ui.all)]), `Show ${m.total} site${m.total === 1 ? '' : 's'}`);
+}
+function _retFilterTap(what, arg) {
+  if (what === 'eng') retestsEng(arg);
+  else if (what === 'reg' || what === 'all') retestsToggle(what);
+  else if (what === 'clear') { Object.assign(_retUI(), { eng: '', reg: false, all: false }); _retPaint(true); }
+}
+// One site: the job card's shape, what was found last time, and one clear button. The rest (who to
+// ring, the marks, its past jobs) is on the site's own page, a tap away.
+function _retCardsHTML(org, rows) {
+  const sel = _retUI().site;
+  return rows.map((r) => {
+    const s = _retStatus(r), by = _retByLine(s.by), nx = r.next, id = escapeHTML(r.id), items = Number(r.items) || 0, fails = Number(r.fails) || 0;
+    const first = (n) => String(n || 'Someone').split(' ')[0];
+    const when = nx && (nx.k === 'started' ? 'started' : nx.on ? escapeHTML(formatDate(nx.on)) : 'any day');
+    const how = nx ? jobWhoHTML(nx.who, false, false, `${escapeHTML(first(nx.who))}, <span class="ret-day">${when}</span>`)
+      : `<span class="job-state ret-says-${s.cls}">${escapeHTML(s.text)}</span>${by ? `<span class="jc-note">${escapeHTML(by)}</span>` : ''}`;
+    return `<div class="session-card cloud-card job-card ret-card${r.id === sel ? ' is-selected' : ''}">
+      <div class="session-info" data-action="retests-site" data-arg="${id}">
+        <div class="jc-top">
+          <div class="jc-name"><button class="ret-site-btn session-title" data-action="retests-site" data-arg="${id}">${escapeHTML(r.n)}</button><div class="jc-client">${escapeHTML(r.c || 'No client')}</div></div>
+          <div class="jc-right"><span class="cloud-date">Due ${escapeHTML(retestsMonthName(r.due, true))}</span></div>
+        </div>
+        <div class="jc-low"><div class="jc-client">Last tested ${escapeHTML(formatDate(r.on))}</div><div class="session-meta jc-counts">${jobCountsHTML(items, Math.max(0, items - fails), fails, '')}</div></div>
+      </div>
+      <div class="ret-foot"><div class="ret-how">${how}</div>${_retPlanBtn(org, r, true)}</div>
+    </div>`;
+  }).join('');
 }
 function _retDay(at) { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function _retTime(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -607,15 +643,15 @@ function retestsOffDrop(i) {
 function _retStatus(r) {
   const nx = r.next;
   if (nx) {
-    const on = nx.on ? ' · ' + formatDate(nx.on) : '';
-    return nx.k === 'started' ? { cls: 'started', text: `Started · ${nx.who || 'Someone'}${on}` } : { cls: 'planned', text: `Planned · ${nx.who || 'Someone'}${on}` };
+    const on = nx.on ? ', ' + formatDate(nx.on) : '';
+    return nx.k === 'started' ? { cls: 'started', text: `Started, ${nx.who || 'Someone'}${on}` } : { cls: 'planned', text: `Planned, ${nx.who || 'Someone'}${on}` };
   }
   const mk = r.mark;
-  if (r.act === 'booked') return { cls: 'booked', text: 'Booked' + (mk.on ? ' · ' + formatDate(mk.on) : ''), by: mk };
-  if (r.act === 'notnow') return { cls: 'notnow', text: 'Not now · ' + formatDate(mk.on), by: mk };
+  if (r.act === 'booked') return { cls: 'booked', text: 'Booked' + (mk.on ? ', ' + formatDate(mk.on) : ''), by: mk };
+  if (r.act === 'notnow') return { cls: 'notnow', text: 'Not now, until ' + formatDate(mk.on), by: mk };
   if (r.act === 'declined') return { cls: 'declined', text: 'Declined', by: mk };
   if (r.act === 'lost') return { cls: 'lost', text: 'Lost customer', by: mk };
-  return { cls: 'todo', text: 'Not contacted' };
+  return { cls: 'todo', text: 'Not planned yet' };
 }
 function _retByLine(mk) { return mk && mk.wait ? 'You · waiting for a signal' : mk && mk.by ? `${mk.by}${mk.at ? ' · ' + formatDate(String(mk.at).slice(0, 10)) : ''}` : ''; }
 function _retContact(r) {
@@ -626,7 +662,7 @@ function _retPlanBtn(org, r, small) {
   const cls = small ? ' ret-plan-sm' : '';
   if (r.next) return (r.next.k === 'planned' && retestsTeam(org)) ? `<button class="btn-secondary ret-plan${cls}" data-action="retests-open-plan">Open plan</button>` : '';
   if (r.act === 'lost') return '';
-  return `<button class="btn-primary ret-plan${cls}" data-action="retests-plan" data-arg="${escapeHTML(r.id)}">${retestsTeam(org) ? 'Plan this' : 'Start a job here'}</button>`;
+  return `<button class="btn-primary ret-plan${cls}" data-action="retests-plan" data-arg="${escapeHTML(r.id)}">${retestsTeam(org) ? 'Plan it' : 'Start a job'}</button>`;
 }
 
 function _retTableHTML(org, rows) {
@@ -749,7 +785,7 @@ function retestsMarkOpen(k) {
   const org = retestsOrg(), r = _retRow(org, _retUI().site);
   if (!r || _retSheet || RETEST_MARK_KINDS.indexOf(k) === -1 || typeof _openSheet !== 'function') return;
   const title = { booked: 'Booked', notnow: 'Not now', declined: 'Declined this time', lost: 'Lost customer' }[k];
-  const help = { booked: 'The customer has agreed to a retest. A date is optional' + (retestsTeam(org) ? '; Plan this then starts on it.' : '.'),   // V207 (c24)
+  const help = { booked: 'The customer has agreed to a retest. A date is optional' + (retestsTeam(org) ? '; Plan it then starts on it.' : '.'),   // V207 (c24)
     notnow: 'Hide it until a date, then it comes back.', declined: 'Off the list until the next retest is due.',
     lost: 'Off the list for good. “Show not now, declined and lost” still shows it, and the mark can be taken off.' }[k];
   const { sheet, backdrop, cleanup } = _openSheet(title);
@@ -859,7 +895,7 @@ function _retMarkCall(me, org, r, k, on, note) {
   });
 }
 
-// ---- Plan this / Start a job here / a past job ----------------------------------------------
+// ---- Plan it / Start a job / a past job ----------------------------------------------
 function retestsPlan(id) {
   const org = retestsOrg(), r = _retRow(org, id || _retUI().site);
   if (!r) return Promise.resolve(false);

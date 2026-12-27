@@ -3588,9 +3588,10 @@ function binMayRestore(org) {
   return !b || b.role === 'owner';
 }
 // An empty page, for somebody whose business may have some they can't see.
-function binEmptyWords() {
+function binEmptyHTML() {
   const b = typeof businessList === 'function' ? businessList().find(x => x.role === 'team_leader') : null;
-  return b ? `Nothing of yours is here. Only ${escapeHTML(businessLabel(b))}’s Owner and Office see its deleted jobs.` : 'Nothing here.';
+  return b ? emptyStateHTML('trash-2', 'Nothing of yours is here', `Only ${businessLabel(b)}${/s$/i.test(businessLabel(b)) ? '’' : '’s'} Owner and Office see its deleted jobs.`, '', '', 'bin-empty')
+    : emptyStateHTML('trash-2', 'Nothing deleted', 'A job you delete waits here for 30 days, photos and all, in case you want it back.', '', '', 'bin-empty');
 }
 
 // What the page shows — pure. Another account's rows are never shown.

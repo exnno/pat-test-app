@@ -170,7 +170,7 @@ module.exports = async function () {
     await mark(app, 'booked', '2027-01-14');
     t.eq(adds(srv).length, 0, 'no signal: nothing sent…');
     t.includes(app.toasts(), 'Marked as booked', '…saved');
-    t.ok(area(app).includes('Booked · 14/01/2027') && area(app).includes('You · waiting for a signal'), '…shown as marked, and as waiting');
+    t.ok(area(app).includes('Booked, 14/01/2027') && area(app).includes('You · waiting for a signal'), '…shown as marked, and as waiting');
     t.includes(area(app), '1 mark waiting for a signal.', '…and counted');
     const q = store(app).q;
     t.eq(J([q.length, q[0].site, q[0].k, q[0].due, q[0].on, q[0].seen]), J([1, UNIT1, 'booked', '2026-11', '2027-01-14', null]), 'kept on the phone, with what it was looking at (no mark)');
@@ -196,7 +196,7 @@ module.exports = async function () {
     t.eq(J([adds(srv).slice(-1)[0].k, adds(srv).slice(-1)[0].seen]), J(['lost', 'theirs1']), 'sent late: the last change, naming the cloud’s mark it began from');
     t.eq(store(app).q.length, 0, 'someone else marked it meanwhile: yours isn’t sent again');
     t.includes(area(app), 'Unit 2: Fay marked it “Booked” before yours (“Lost customer”) was sent. Theirs stays.', '…said, and it stays on the page');
-    t.includes(area(app), 'Booked · 01/02/2027', '…theirs shown');
+    t.includes(area(app), 'Booked, 01/02/2027', '…theirs shown');
     app.run('retestsForget()'); app.run('render()');
     t.includes(area(app), 'Theirs stays.', '…still said after PATGo is closed and opened');
     tap(app, 'retests-told-ok');

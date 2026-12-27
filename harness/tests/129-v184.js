@@ -82,7 +82,7 @@ module.exports = async function () {
     app.run(`state.cloudJobs.selecting = false; state.cloudJobs.scope = ${J(BIG)}; render()`);
     tap(app, 'certs-open');
     t.includes(html(app), '>Certificates</div>', 'a tap opens the page');
-    t.includes(html(app), 'id="certs-scope"', '…with the same Showing');
+    t.ok(html(app).includes('data-action="certs-filter"') && app.fn('_certsFilterHTML')().includes('data-cf="scope" data-arg="mine"'), '…whose they are is behind Filter');
     app.run("state.jobsTab = 'phone'"); tap(app, 'certs-back');
     t.eq(app.run('state.view + state.jobsTab'), 'sessionscloud', 'Back: the Cloud tab');
     app.run('_tut = { st: {} }'); t.eq(app.run("certsMay('mine')"), false, 'never in a tutorial'); app.run('_tut = null');
@@ -150,13 +150,12 @@ module.exports = async function () {
     app.run("state.sessions.find(s => s.id === 'L1')[DEMO_SESSION_FLAG] = true");
     t.excludes(keys(app), 'ON-1', 'the example job never');
     // Your own jobs.
-    const el = app.doc.createElement('select'); el.dataset.changeAction = 'certs-scope'; el.value = 'mine';
     const asked = srv.said('certs_combined').length;
-    app.doc.getElementById('app').dispatchEvent({ type: 'change', target: el, defaultPrevented: false, preventDefault() {}, stopPropagation() {} });
+    app.fn('_certsFilterTap')('scope', 'mine');
     await until(() => app.run('cloudScopeStatus().ok')); await tick(2);
     t.eq(keys(app), J(['ON-2', 'BC-1b']), 'Your jobs: yours in any business, no one else’s, none combined');
     t.eq(srv.said('certs_combined').length, asked, '…and no combined ones asked for');
-    t.includes(area(app), 'id="certs-mine"', '…with where everyone’s are');
+    t.includes(area(app), '<b>Your jobs</b>, 2 certificates', '…and it says whose');
     app.run("_syncCurrentUserId = () => 'someone-else'");
     app.run("state.sessions = []"); t.eq(app.run('certsModel().total'), 0, 'another account: nothing held is shown');
   });

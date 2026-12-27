@@ -49,10 +49,10 @@ function jobCountsHTML(items, passes, fails, photos) {
   if (photos) out.push(photos);
   return out.join(' ');
 }
-// Whose job it is, on a list of more than one person's.
-function jobWhoHTML(name, you, left) {
+// Whose job it is, on a list of more than one person's. `says`: words in place of the name, HTML already escaped (V223).
+function jobWhoHTML(name, you, left, says) {
   const n = String(name || 'Someone'), ini = n.split(/\s+/).filter(Boolean).map(x => x[0]).slice(0, 2).join('').toUpperCase();
-  return `<div class="jc-who${you ? ' is-you' : ''}"><span class="jc-face" aria-hidden="true">${escapeHTML(ini)}</span><span>${escapeHTML(you ? 'You' : n)}${left ? ' (left)' : ''}</span></div>`;
+  return `<div class="jc-who${you ? ' is-you' : ''}"><span class="jc-face" aria-hidden="true">${escapeHTML(ini)}</span><span>${says || escapeHTML(you ? 'You' : n) + (left ? ' (left)' : '')}</span></div>`;
 }
 // What the job has got to. `r` a list's row or a job's bits (settings-actions.js jobCertWords);
 // `ask` { action, arg }: "needs certificate" is a button that asks what to do about it.

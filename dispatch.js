@@ -263,6 +263,7 @@ registerActions({
   'jm-back':            () => mgrGoBack(),
   'jm-select-toggle':   () => jobMgrToggleSelecting(),
   'jm-tap':             (arg) => jobMgrTap(arg),
+  'jm-filter':          (arg) => jobMgrSetFilter(arg),         // V91 (a row of choices since V223)
   'jm-remove':          () => jobMgrRemoveSelected(),
   'jm-cloud-link':      () => jobMgrCloudLink(),              // V93 (7A)
   // V93 (Stage 5 part 2): the Jobs screen's tabs and the cloud tab.
@@ -293,6 +294,8 @@ registerActions({
   'certs-back':         () => certsBack(),
   'certs-settings':     () => certsSettingsOpen(),   // V205
   'certs-refresh':      () => certsLoad(true),
+  'certs-filter':       () => certsFilterOpen(),               // V223
+  'certs-only':         (arg) => certsOnly(arg),               // V223: a filter's tag taken off
   'certs-tap':          (arg) => certsTap(arg),
   'certs-more':         () => certsMore(),
   // V185: giving out jobs (assign.js; drawn only by it)
@@ -1311,6 +1314,8 @@ registerActions({
   'retests-back': () => { if (typeof retestsBack === 'function') retestsBack(); },
   'retests-refresh': () => { if (typeof retestsRefresh === 'function') retestsRefresh(); },
   'retests-filter': (arg) => { if (typeof retestsFilter === 'function') retestsFilter(arg); },
+  'retests-filter-open': () => { if (typeof retestsFilterOpen === 'function') retestsFilterOpen(); },   // V223
+  'retests-eng-off': () => { if (typeof retestsEng === 'function') retestsEng(''); },   // V223
   'retests-toggle': (arg) => { if (typeof retestsToggle === 'function') retestsToggle(arg); },
   'retests-more': (arg) => { if (typeof retestsMore === 'function') retestsMore(arg); },
   'retests-site': (arg) => { if (typeof retestsSite === 'function') retestsSite(arg); },
@@ -1495,7 +1500,6 @@ registerChangeActions({
   'history-who': (v) => { if (typeof historyFilter === 'function') historyFilter('who', v); },
   'history-kind': (v) => { if (typeof historyFilter === 'function') historyFilter('kind', v); },
   'today-scope': (v) => { if (typeof todayOrgSet === 'function') todayOrgSet(v); },   // V193
-  'certs-scope': (v) => certsScopeSet(v),   // V184
   'assign-scope': (v) => assignScopeSet(v),   // V185
   'retests-scope': (v) => { if (typeof retestsOrgSet === 'function') retestsOrgSet(v); },   // V190
   'retests-tick': (checked) => { if (typeof retestsTickSet === 'function') retestsTickSet(checked === true); },   // V191 (3A)
@@ -1526,7 +1530,6 @@ registerChangeActions({
   'biz-filter': (v) => { state.bizFilter = v; refreshSessionsListAreaOnly(); },   // V197 (7A): not saved
   'lock-filter': (v) => { state.lockFilter = v; save(); refreshSessionsListAreaOnly(); },
   'pm-filter': (v) => photoMgrSetFilter(v),   // V90
-  'jm-filter': (v) => jobMgrSetFilter(v),     // V91
   'pm-sort': (v) => photoMgrSetSort(v),
 
   // Import / backup file pickers (the change fires when a file is chosen)

@@ -63,7 +63,7 @@ module.exports = async function run() {
     app.run("wasRender = render; drew = 0; render = () => { drew++; wasRender(); }; state.view = 'settings'"); app.fn('historyPaint')(); t.eq(app.run('drew'), 0, 'an answer landing after they have gone redraws nothing');
     const bad = await page({ answers: { history_list: () => ({}) } }); t.includes(html(bad), 'Couldn’t reach the cloud.', 'not an answer: said');
     t.eq(bad.run("_historyErrWords({ code: 'PGRST202', message: 'Could not find the function public.history_list(g, last, o, who)' })"), 'The cloud hasn’t been set up for this yet (supabase/v202-history.sql).', 'no V202 SQL: names the file'); t.eq(bad.run("_historyErrWords({ message: 'patgo_history_role' })"), 'Only the Owner, a Team leader or the Office can see this.', 'refused: why');
-    const none = await page({ answers: { history_list: () => ({ rows: [], people: [] }) } }); t.includes(html(none), 'Nothing yet.', 'nothing: said');
+    const none = await page({ answers: { history_list: () => ({ rows: [], people: [] }) } }); t.includes(html(none), '>Nothing yet</div>', 'nothing: said');
     t.excludes(read('history.js'), 'localStorage', 'nothing is stored'); t.excludes(read('history.js'), 'setInterval', 'and no clock runs');
   });
 

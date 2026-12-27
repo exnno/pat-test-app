@@ -119,13 +119,13 @@ module.exports = async function run() {
   await t.group('171g — V220: where they are, and are not', () => {
     const idx = read('index.html'), at = (f) => idx.indexOf(`src="${f}"`); t.ok(at('icons.js') < at('motion.js') && at('motion.js') < at('storage.js'), 'early, so a slow start has its picture'); t.includes(read('sw.js'), "'./motion.js',", 'kept for no signal');
     const core = read('render-core.js'), entry = core.slice(core.indexOf('function renderEntry('), core.indexOf('\nfunction ', core.indexOf('function renderEntry(') + 10)); t.ok(entry.length > 500, 'the testing screen’s own drawing'); t.ok(!/waitHTML|moPic|sayCard|mo-cv/.test(entry), '…has none of it');
-    for (const [f, n] of [['assign.js', 1], ['certs.js', 1], ['history.js', 1], ['office.js', 1], ['retests.js', 1], ['render-review.js', 6], ['report.js', 1], ['certlook.js', 1], ['exportall.js', 1]]) t.eq((read(f).match(/waitHTML\(/g) || []).length, n, f);
+    for (const [f, n] of [['assign.js', 1], ['certs.js', 2], ['history.js', 1], ['office.js', 1], ['retests.js', 1], ['render-review.js', 6], ['report.js', 1], ['certlook.js', 1], ['exportall.js', 1]]) t.eq((read(f).match(/waitHTML\(/g) || []).length, n, f);
     const others = fs.readdirSync(APP_DIR).filter((f) => /\.js$/.test(f) && !/umd|min\.js|^motion\.js$/.test(f)).filter((f) => /(?<!typeof )\bmo(Card|Opening|WaitHTML|PicHTML|OpeningOn)\(/.test(read(f)) && !/typeof mo/.test(read(f))); t.eq(J(others), '[]', 'PATGo works without the file');
     const app = moving(); app.run("syncActive = () => true; _cmark = { kind: 'send', n: 1 }"); t.includes(app.fn('cloudMarkHTML')('menu'), 'data-mo="send"', 'the menu’s foot: the arrow while there is something to send'); t.excludes(app.fn('cloudMarkHTML')(''), 'data-mo', '…not on the phone’s small cloud'); app.run("_cmark = { kind: 'ok', n: 0 }"); t.excludes(app.fn('cloudMarkHTML')('menu'), 'data-mo', '…and the cloud again once it’s safe');
     app.run("state.sync.busy = true; cloudMarkState = () => ({ kind: 'send', n: 1 })"); t.includes(app.fn('cloudSheetHTML')(), 'data-mo="send"', 'Send now: the arrow while it goes'); app.run("state.sync.busy = false; cloudMarkState = () => ({ kind: 'ok', n: 0 })"); t.excludes(app.fn('cloudSheetHTML')(), 'data-mo', 'opened with everything safe: just the cloud'); app.run('_cmSentHere = true'); t.includes(app.fn('cloudSheetHTML')(), 'data-mo="tick"', '…after sending from there: the tick');
   });
 
   await t.group('171h — V220’s line in About (the release checks: 172h)', () => {
-    t.includes(read('render-help.js'), 'Animations made from the PATGo plug', 'V220’s line');
+    t.excludes(read('render-help.js'), 'Animations made from the PATGo plug', 'V220’s line has rolled off (V223)');
   });
 };

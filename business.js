@@ -1945,16 +1945,11 @@ function renderCloudDevices() {
     }).join('');
     body = `
       ${status ? `<p class="muted cloud-msg" id="dev-status" role="status">${escapeHTML(status)}</p>` : ''}
-      ${rows ? `<div class="info-card"><ul class="dev-list" id="dev-list">${rows}</ul></div>` : ''}
-      <button class="backup-action-btn" id="dev-refresh" data-action="dev-refresh" ${_bizDev.reading ? 'disabled' : ''} style="margin-top:4px">Check again</button>`;
+      ${rows ? `<div class="info-card"><ul class="dev-list" id="dev-list">${rows}</ul></div>` : ''}`;
   }
   return `
     <div class="screen" id="cloud-devices-page">
-      <header class="header-row">
-        <button class="icon-btn" id="dev-back" data-action="settings-page" data-arg="cloudAccount" aria-label="Back">${icon('chevron-left')}</button>
-        <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Your devices</div>
-        <span style="width:40px"></span>
-      </header>
+      ${pageTopHTML({ title: 'Your Devices', back: 'settings-page', backArg: 'cloudAccount', backId: 'dev-back', right: pageAgainHTML('dev-refresh', _bizDev.reading) })}
       <div class="info-card">
         <p class="muted" id="dev-intro">Every phone, tablet or computer signed in to your PATGo account. Sign out one you don’t use any more — an old one left signed in can hold up inviting people to a business.</p>
       </div>

@@ -132,9 +132,8 @@ module.exports = async function () {
       t.eq((page.match(/data-action="tut-show-me-how"/g) || []).length, 1, `${view}: once`);
       t.includes(page, `${LINK} data-arg="${id}"`, `${view}: opens its own tutorial (${id})`);
       const header = page.indexOf('</header>');
-      const firstAfter = page.slice(header).search(/class="(settings-section|info-card)/);
-      t.ok(header > -1 && at > header && at < header + firstAfter, `${view}: under the title, before the page's first section (2A)`);
-      t.ok(/Show me how <svg[^]*?<\/svg><\/button>/.test(page.slice(at)) || page.slice(at, at + 400).includes('Show me how'), `${view}: says Show me how`);
+      t.ok(header > -1 && at > page.indexOf('id="screen-title"') && at < header, `${view}: beside the title (V223 c2)`);
+      t.ok(page.slice(at, at + 400).includes('aria-label="Show me how this page works"') && />\?<\/button>/.test(page.slice(at, at + 400)), `${view}: a ?, and it says Show me how`);
     }
     t.eq(app.run("TUTORIALS.filter(d => d.page && !d.biz).map(d => d.id + ':' + d.page).join()"),
       'engineer:settingsUser,branding:settingsReport,content:settingsReportContent,items:settingsItems,backup:settingsBackup,sync:cloudSync',

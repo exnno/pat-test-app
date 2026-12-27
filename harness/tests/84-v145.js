@@ -670,7 +670,7 @@ module.exports = async function () {
     t.excludes(pg, 'data-action="tut-show-me-how"', 'the Tutorials page itself has no Show me how');
     t.eq(app.run('typeof TOUR_SLIDES'), 'undefined', 'the five picture slides stay retired');
     t.eq(app.run('TUT_STEPS.length'), 21, 'the practice job: 21 steps (V134.1, unchanged)');
-    t.includes(read('styles.css'), '.tut-howto-row {', 'the Show me how line has its own style (V137)');
+    t.includes(read('styles.css'), '.pt-name .tut-howto {', 'the Show me how ? has its own style (V137)');
     t.includes(disp, "'tut-show-me-how': (arg) => tutShowMeHow(arg),", 'the tap is wired (V137)');
     t.includes(read('tour.js'), "const TUT_WALK_KEYS = ['group', 'page'];", 'a page tutorial skips the walk (V138)');
   });

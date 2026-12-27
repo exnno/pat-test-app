@@ -512,7 +512,7 @@ const MUTATIONS = [
   },
   { name: "M66 (V71) config.js grows a top-level read of a data.js name",
     file: "config.js",
-    from: "const APP_VERSION = 'V222';",   // V222: re-aimed.
+    from: "const APP_VERSION = 'V223';",   // V223: re-aimed.
     to:   "const APP_VERSION = 'V154';\nconst _FIRST_TYPE = DEFAULT_ITEM_TYPES[0];",
     why:  "the dependency has to stay one way — config.js runs first, so a top-level read of anything in data.js is a ReferenceError at boot for every user. Reading the source cannot tell this from the same read inside a function body; running config.js alone can (09j)",
   },
@@ -630,7 +630,7 @@ const MUTATIONS = [
   },
   { name: "M82 (V73) the About changelog is appended to rather than rolled",
     file: "render-help.js",
-    from: '        <p><strong>V220</strong> &middot; December 2026</p>',   // V222: re-aimed.
+    from: '        <p><strong>V221</strong> &middot; December 2026</p>',   // V223: re-aimed.
     to:   "        <p><strong>V148</strong> &middot; November 2026</p>\n        <p class=\"muted\">Housekeeping only.</p>\n\n        <p><strong>V149</strong> &middot; November 2026</p>",
     why:  "the rolling 3-version changelog is a standing release rule that nothing enforced before V73. Appending rather than rolling grows the About page unboundedly and is the kind of thing that is only ever noticed months later (09w 173h)",
   },
@@ -2535,8 +2535,8 @@ const MUTATIONS = [
   {
     name: "M343 (V87) the Jobs chip keeps day wording",
     file: "render-core.js",
-    from: "        const rLabel = retestChipLabel(rStatus);",
-    to:   "        const rLabel = 'Retest due';",
+    from: "    const rLabel = retestChipLabel(rStatus);",   // V223: re-aimed.
+    to:   "    const rLabel = 'Retest due';",
     why:  "11A: the three month states are not shown where the engineer looks (24d)",
   },
   {
@@ -5720,8 +5720,8 @@ const MUTATIONS = [
   {
     name: "M796 (V112) the Edit session arrow is plain Cancel again",
     file: "render-review.js",
-    from: "data-action=\"edit-back\" aria-label=\"Back\">",
-    to:   "data-action=\"edit-cancel\" aria-label=\"Back\">",
+    from: "back: 'edit-back'",   // V223: re-aimed.
+    to:   "back: 'edit-cancel'",
     why:  "the arrow at the top of Edit session drops a renamed job without asking (49g)",
   },
   {
@@ -6073,7 +6073,7 @@ const MUTATIONS = [
   },
   { name: "M846 (V114; re-aimed V115, V116, V117) the What's new sheet loses a line",
     file: "render-core.js",
-    from: "<li><strong>Finish a job in one tap.</strong>",   // V222: re-aimed.
+    from: "<li><strong>Tidier pages.</strong>",   // V223: re-aimed.
     to:   "<li>",
     why:  "11A: the welcome says plainly what changed on screen (173h)",
   },
@@ -6777,8 +6777,8 @@ const MUTATIONS = [
   {
     name: "M957 (V122) the Job settings screen is titled Edit session again",
     file: "render-review.js",
-    from: '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Job settings</div>',
-    to:   '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Edit session</div>',
+    from: "pageTopHTML({ title: 'Job settings'",   // V223: re-aimed.
+    to:   "pageTopHTML({ title: 'Edit session'",
     why:  "3A: the button and the screen it opens share one name (51b 60a 60b)",
   },
   { name: "M958 (V122) a locked job's banner says Session locked",
@@ -6969,9 +6969,9 @@ const MUTATIONS = [
   },
   {
     name: "M986 (V123) the Settings sub-pages lose their heading",
-    file: "render-settings.js",
-    from: "      <div class=\"site-name\" id=\"screen-title\" role=\"heading\" aria-level=\"1\" tabindex=\"-1\">${escapeHTML(title)}</div>",
-    to:   "      <div class=\"site-name\">${escapeHTML(title)}</div>",
+    file: "render-core.js",
+    from: "<div class=\"site-name\" id=\"screen-title\" role=\"heading\" aria-level=\"1\" tabindex=\"-1\">${escapeHTML(o.title)}</div>",   // V223: re-aimed.
+    to:   "<div class=\"site-name\">${escapeHTML(o.title)}</div>",
     why:  "every screen needs one heading to land on (61a sweep)",
   },
   {
@@ -8555,14 +8555,14 @@ const MUTATIONS = [
   },
   { name: "M1221 (V132) What's new not rolled",
     file: "config.js",
-    from: "const WELCOME_VERSION = 'V222';",   // V222: re-aimed.
+    from: "const WELCOME_VERSION = 'V223';",   // V223: re-aimed.
     to:   "const WELCOME_VERSION = 'V172';",
     why:  "What's new is rolled on a feature release (173h)",
   },
   { name: "M1222 (V132) the What's new sheet gains a second line",
     file: "render-core.js",
-    from: "says whether it&rsquo;s done.</li>",   // V222: re-aimed.
-    to:   "says whether it&rsquo;s done.</li>\n        <li>And another.</li>",
+    from: "shows you how a page works.</li>",   // V223: re-aimed.
+    to:   "shows you how a page works.</li>\n        <li>And another.</li>",
     why:  "one line (173h)",
   },
   {
@@ -8683,8 +8683,8 @@ const MUTATIONS = [
   },
   { name: "M1238 (V133; re-aimed V136) the About changelog loses an older line",
     file: "render-help.js",
-    from: "Animations made from the PATGo plug: an opening the first time",   // V222: re-aimed.
-    to:   "An opening the first time",
+    from: "On a tablet or a computer everybody now has the menu down the side",   // V223: re-aimed.
+    to:   "The menu is down the side",
     why:  "the About page keeps the last three versions' lines (173h)",
   },
   {
@@ -8833,7 +8833,7 @@ const MUTATIONS = [
     // V145: re-aimed at V144's, still in the window.
     // V146: re-aimed at V145's, still in the window (V144's is the oldest: M1238).
     // V147: re-aimed at V146's, still in the window (V145's is the oldest: M1238).
-    from: "Animations made from the PATGo plug",   // V221: re-aimed.
+    from: "Every page has the same top",   // V223: re-aimed.
     to:   "Better.",
     why:  "the About page keeps the last three versions' lines (173h)",   // V190: 134f now (V189's). V188: 132f (V187's). V187: 131f (V186's). V147: re-aimed at V146's. V148: at V147's. V149: at V148's. V150: at V149's, still in the window. V152: at V151's, still in the window. V153: at V152's, still in the window
   },
@@ -8960,7 +8960,7 @@ const MUTATIONS = [
   },
   { name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
-    from: "const CACHE_VERSION = 'pat-v222';",   // V222: re-aimed.
+    from: "const CACHE_VERSION = 'pat-v223';",   // V223: re-aimed.
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (173h)",
   },
@@ -9261,18 +9261,13 @@ const MUTATIONS = [
   // ---- V137 (0A, 1A–6A, all defaults): "Show me how ›" on the pages the tutorials cover. Group 76 + M1319–M1335. ----
   {
     name: "M1319 (V137) Engineer & Tester loses its Show me how",
-    file: "render-settings.js",
-    from: "${_settingsOfficeOnly() ? '' : settingsHowToHTML('settingsUser')}",
-    to:   "",
+    file: "render-core.js",
+    from: "${o.how === false ? '' : pageHowHTML()}</div>",   // V223: re-aimed.
+    to:   "</div>",
     why:  "1A: on each page a tutorial covers (76a)",
   },
-  {
-    name: "M1320 (V137) the Sync page loses its Show me how",
-    file: "render-help.js",
-    from: "${settingsHowToHTML('cloudSync')}",
-    to:   "",
-    why:  "1A: Sync too (76a)",
-  },
+  // M1320: retired, every page's ? is pageTopHTML's: M1319 covers it (V223).
+
   {
     name: "M1321 (V137) Show me how drawn inside a tutorial",
     file: "tour.js",
@@ -9374,8 +9369,8 @@ const MUTATIONS = [
   {
     name: "M1335 (V137) the line loses its style",
     file: "styles.css",
-    from: ".tut-howto-row { display: flex; justify-content: center; margin: -4px 0 8px; }",
-    to:   "",
+    from: ".pt-name .tut-howto { position: relative;",   // V223: re-aimed.
+    to:   ".pt-name .x { position: relative;",
     why:  "2A: one centred line under the title (84e)",
   },
   // ---- V138 (1A 2A 3A, all defaults): Show me how starts on the page. Group 77 + M1336–M1343. ----
@@ -12508,8 +12503,8 @@ const MUTATIONS = [
   {
     name: "M1783 (V152) the Backup page leaves the section out",
     file: "render-settings.js",
-    from: "      ${settingsHowToHTML('settingsBackup')}\n      ${unreadableBlock}\n",
-    to:   "      ${settingsHowToHTML('settingsBackup')}\n",
+    from: "      ${unreadableBlock}\n",   // V223: re-aimed.
+    to:   "",
     why:  "Show me leads nowhere: no Save a copy, no Delete (91f)",
   },
   {
@@ -13075,8 +13070,8 @@ const MUTATIONS = [
   {
     name: "M1864 (V156) Back from Your devices climbs to the Settings list",
     file: "business.js",
-    from: "id=\"dev-back\" data-action=\"settings-page\" data-arg=\"cloudAccount\"",
-    to:   "id=\"dev-back\" data-action=\"back-to-settings\" data-arg=\"\"",
+    from: "back: 'settings-page', backArg: 'cloudAccount', backId: 'dev-back'",   // V223: re-aimed.
+    to:   "back: 'back-to-settings', backArg: '', backId: 'dev-back'",
     why:  "Account → Your devices → Back is Account (95b)",
   },
   {
@@ -17028,8 +17023,8 @@ const MUTATIONS = [
   },
   { name: "M2431 (V175) the export badge leaves the tag line",
     file: "render-core.js",
-    from: "extra: (xWords ? `<div class=\"jc-note\">${xWords}</div>` : '') + retestChip",   // V222: re-aimed.
-    to:   "extra: retestChip",
+    from: "(xWords ? `<div class=\"jc-note\">${xWords}</div>` : '') + retestChip",   // V223: re-aimed.
+    to:   "retestChip",
     why:  "V175 — R86 1B: the export status is one of the tags (117b)",
   },
   { name: "M2432 (V175) the retest chip is dropped from the card",
@@ -21240,8 +21235,8 @@ const MUTATIONS = [
   {
     name: "M3038 (V184) the last search is still there",
     file: "certs.js",
-    from: "st.q = ''; st.shown = CERTS_STEP;\n  setView",
-    to:   "st.shown = CERTS_STEP;\n  setView",
+    from: "st.q = ''; st.only = ''; st.shown = CERTS_STEP;\n  setView",   // V223: re-aimed.
+    to:   "st.only = ''; st.shown = CERTS_STEP;\n  setView",
     why:  "V184 — R93 (129b)",
   },
   {
@@ -21953,15 +21948,15 @@ const MUTATIONS = [
   {
     name: "M3140 (V185) a started one can be opened to change",
     file: "assign.js",
-    from: "    return r.st ? `<button class",
-    to:   "    return false ? `<button class",
+    from: "`data-action=\"${r.st ? 'assign-job' : 'assign-edit'}\" data-arg",   // V223: re-aimed.
+    to:   "`data-action=\"${'assign-edit'}\" data-arg",
     why:  "V185 — R94 (130a)",
   },
   {
     name: "M3141 (V185) late isn't said",
     file: "assign.js",
-    from: "const late = !r.st && r.d && r.d < today, who = r.u ? _assignName(x, r.u) : ",   // V194: re-aimed
-    to:   "const late = false, who = r.u ? _assignName(x, r.u) : ",
+    from: "!r.st && r.d && r.d < today ? '<span class=\"job-state is-need\">",   // V223: re-aimed.
+    to:   "false ? '<span class=\"job-state is-need\">",
     why:  "V185 — R94 (130a)",
   },
   {
@@ -22170,17 +22165,12 @@ const MUTATIONS = [
   {
     name: "M3171 (V185.2) a started one isn't said",
     file: "assign.js",
-    from: "${r.st ? `<span class=\"export-badge exported\">",
-    to:   "${false ? `<span class=\"export-badge exported\">",
+    from: "const bits = [r.st ? `<span class=\"job-state is-done\">",   // V223: re-aimed.
+    to:   "const bits = [false ? `<span class=\"job-state is-done\">",
     why:  "V185.2 (130a)",
   },
-  {
-    name: "M3172 (V185.2) not started isn't said",
-    file: "assign.js",
-    from: ": (r.u ? '<span class=\"assign-idle\">Not started</span>' : '')",
-    to:   ": ''",
-    why:  "V185.2 (130a)",
-  },
+  // M3172: retired, its heading says Not started (V223).
+
   {
     name: "M3173 (V185.2) a started one doesn't open",
     file: "assign.js",
@@ -22352,22 +22342,17 @@ const MUTATIONS = [
   {
     name: "M3197 (V186) a group's card doesn't say who",
     file: "assign.js",
-    from: "escapeHTML(inGroup ? who : r.s)",
-    to:   "escapeHTML(r.s)",
+    from: "<div class=\"plan-row-in\">${who(r)}",   // V223: re-aimed.
+    to:   "<div class=\"plan-row-in\">",
     why:  "V186 — R95 (131d)",
   },
-  {
-    name: "M3198 (V186) a group doesn't say how many started",
-    file: "assign.js",
-    from: "people ? `${started} started` : ''",
-    to:   "''",
-    why:  "V186 — R95 (131d)",
-  },
+  // M3198: retired, each line says whether it has been started (V223).
+
   {
     name: "M3199 (V186) a grouped job is listed twice",
     file: "assign.js",
-    from: "  const lone = alone.filter(r => !r.st);",
-    to:   "  const lone = x.rows.filter(r => !r.st);",
+    from: "alone.filter(r => !r.st && r.u).map(card)",   // V223: re-aimed.
+    to:   "x.rows.filter(r => !r.st && r.u).map(card)",
     why:  "V186 — R95 (131d)",
   },
   {
@@ -23467,8 +23452,8 @@ const MUTATIONS = [
   {
     name: "M3356 (V190) a sole trader offered Plan this",
     file: "retests.js",
-    from: "${retestsTeam(org) ? 'Plan this' : 'Start a job here'}",
-    to:   "${'Plan this'}",
+    from: "${retestsTeam(org) ? 'Plan it' : 'Start a job'}",   // V223: re-aimed.
+    to:   "${'Plan it'}",
     why:  "V190 — R99 (135e)",
   },
   {
@@ -24905,8 +24890,8 @@ const MUTATIONS = [
   {
     name: "M3562 (V194) Retests keeps the phone's heading",
     file: "retests.js",
-    from: "  const wide = typeof officeWide === 'function' && officeWide();\n",
-    to:   "  const wide = false;\n",
+    from: "  const wide = typeof officeWide === 'function' && officeWide();\n  const again",   // V223: re-aimed.
+    to:   "  const wide = false;\n  const again",
     why:  "V194 — R101 (139a)",
   },
   {
@@ -25234,7 +25219,7 @@ const MUTATIONS = [
   {
     name: "M3609 (V194) Recently Deleted stays cards",
     file: "render-review.js",
-    from: "  if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl, when);",
+    from: "  if (typeof officeWide === 'function' && officeWide()) return _binWideHTML(bl);",   // V223: re-aimed.
     to:   "  if (false) return '';",
     why:  "V194 — R101 (139e)",
   },
@@ -25297,8 +25282,8 @@ const MUTATIONS = [
   {
     name: "M3618 (V194) a business's page offers Select",
     file: "render-review.js",
-    from: "const right = cs.ok && !team ?",
-    to:   "const right = cs.ok ?",
+    from: "+ (cs.ok && !team ?",   // V223: re-aimed.
+    to:   "+ (cs.ok ?",
     why:  "V194 — R101 (139f)",
   },
   {
@@ -26190,8 +26175,8 @@ const MUTATIONS = [
   },
   { name: "M3755 (V197) the Jobs list doesn't say",
     file: "render-core.js",
-    from: "        biz: typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '',",   // V222: re-aimed.
-    to:   "        biz: '',",
+    from: "    biz: typeof businessJobTagHTML === 'function' ? businessJobTagHTML(s) : '',",   // V223: re-aimed.
+    to:   "    biz: '',",
     why:  "V197 — R103 (143c)",
   },
   {
@@ -26201,13 +26186,8 @@ const MUTATIONS = [
     to:   "",
     why:  "V197 — R103 (143c)",
   },
-  {
-    name: "M3757 (V197) Reports doesn't say",
-    file: "render-review.js",
-    from: "            ${biz ? `<div class=\"session-meta cloud-tags\">${biz}</div>` : ''}\n",
-    to:   "",
-    why:  "V197 — R103 (143c)",
-  },
+  // M3757: retired, Reports draws the one card: M3755 covers it (V223).
+
   { name: "M3758 (V197) the cloud list doesn't say",
     file: "render-review.js",
     from: "biz: typeof businessTagHTML === 'function' ? businessTagHTML(j.org || (own ? '' : cloudScope())) : '',",   // V222: re-aimed.
@@ -26230,8 +26210,8 @@ const MUTATIONS = [
   {
     name: "M3761 (V197) Jobs for you doesn't say",
     file: "assign.js",
-    from: "cloud-tags\">${biz}${tag ?",
-    to:   "cloud-tags\">${tag ?",
+    from: "formatDate(r.d) : '')}</span>${biz}</div>",   // V223: re-aimed.
+    to:   "formatDate(r.d) : '')}</span></div>",
     why:  "V197 — R103 (143c)",
   },
   {
@@ -27336,15 +27316,15 @@ const MUTATIONS = [
   {
     name: "M3919 (V199) two Filter sheets",
     file: "render-review.js",
-    from: "if (_cloudFilter || !cj || cj.busy || cj.selecting) return;",
-    to:   "if (!cj || cj.busy || cj.selecting) return;",
+    from: "  if (_cloudFilter) return;\n  const { sheet, backdrop, cleanup } = _openSheet('Filter');",   // V223: re-aimed.
+    to:   "  const { sheet, backdrop, cleanup } = _openSheet('Filter');",
     why:  "R105 (145b)",
   },
   {
     name: "M3920 (V199) Filter opens while busy",
     file: "render-review.js",
-    from: "if (_cloudFilter || !cj || cj.busy || cj.selecting) return;",
-    to:   "if (_cloudFilter || !cj || cj.selecting) return;",
+    from: "  if (!cj || cj.busy || cj.selecting) return;\n  filterSheetOpen",   // V223: re-aimed.
+    to:   "  if (!cj || cj.selecting) return;\n  filterSheetOpen",
     why:  "R105 (145b)",
   },
   {
@@ -27364,8 +27344,8 @@ const MUTATIONS = [
   {
     name: "M3923 (V199) a tap does not repaint the sheet",
     file: "render-review.js",
-    from: "lockMine: false }); render(); }\n  cloudFilterPaint();",
-    to:   "lockMine: false }); render(); }",
+    from: "  _cloudFilter.tap(b.dataset.cf, b.dataset.arg || '');\n  cloudFilterPaint();",   // V223: re-aimed.
+    to:   "  _cloudFilter.tap(b.dataset.cf, b.dataset.arg || '');",
     why:  "R105 (145b)",
   },
   {
@@ -27378,15 +27358,15 @@ const MUTATIONS = [
   {
     name: "M3925 (V199) Clear lit with nothing on",
     file: "render-review.js",
-    from: "${cloudFilterTags(m).length ? '' : ' disabled'}",
-    to:   "",
+    from: "data-cf=\"clear\"${clear ? '' : ' disabled'}>",   // V223: re-aimed.
+    to:   "data-cf=\"clear\">",
     why:  "R105 (145b)",
   },
   {
     name: "M3926 (V199) a business name as markup",
     file: "render-review.js",
-    from: "aria-pressed=\"${on ? 'true' : 'false'}\">${escapeHTML(words)}</button>`;\n  const group",
-    to:   "aria-pressed=\"${on ? 'true' : 'false'}\">${words}</button>`;\n  const group",
+    from: "data-cf=\"${what}\" data-arg=\"${escapeHTML(arg)}\" aria-pressed=\"${on ? 'true' : 'false'}\">${escapeHTML(words)}</button>`; }",   // V223: re-aimed.
+    to:   "data-cf=\"${what}\" data-arg=\"${escapeHTML(arg)}\" aria-pressed=\"${on ? 'true' : 'false'}\">${words}</button>`; }",
     why:  "R105 (145b)",
   },
   // M3927 retired in V222: who is in the row of names now (173e).
@@ -27456,8 +27436,8 @@ const MUTATIONS = [
   {
     name: "M3937 (V199) an empty business is a trap",
     file: "render-review.js",
-    from: "(m.total || cloudScopeChoices().length) ? `<button class=\"cloud-filter-btn\"",
-    to:   "(m.total) ? `<button class=\"cloud-filter-btn\"",
+    from: "(m.total || cloudScopeChoices().length) ? filterBtnHTML(",   // V223: re-aimed.
+    to:   "(m.total) ? filterBtnHTML(",
     why:  "R105 (145e)",
   },
   {
@@ -28697,15 +28677,15 @@ const MUTATIONS = [
   {
     name: "M4116 (V205) a computer's button isn't there",
     file: "certs.js",
-    from: "officeHeadHTML('Certificates', '', certsSettingsMay() ?",
-    to:   "officeHeadHTML('Certificates', '', false ?",
+    from: "officeHeadHTML('Certificates', '', again + (certsSettingsMay() ?",   // V223: re-aimed.
+    to:   "officeHeadHTML('Certificates', '', again + (false ?",
     why:  "R111 (152a)",
   },
   {
     name: "M4117 (V205) a phone has no cog",
     file: "certs.js",
-    from: "      ${certsSettingsMay() ? `<button class=\"icon-btn\"",
-    to:   "      ${false ? `<button class=\"icon-btn\"",
+    from: "back: 'certs-back', right: again + (certsSettingsMay() ?",   // V223: re-aimed.
+    to:   "back: 'certs-back', right: again + (false ?",
     why:  "R111 (152a)",
   },
   {
@@ -30093,13 +30073,8 @@ const MUTATIONS = [
     to:   "  if (!d) return '';",
     why:  "V210 (158e)",
   },
-  {
-    name: "M4321 (V210) the certificate settings page has the link twice",
-    file: "tourbiz.js",
-    from: "return d && d.biz ? tutShowMeHowHTML",
-    to:   "return d ? tutShowMeHowHTML",
-    why:  "V210 (158e)",
-  },
+  // M4321: retired, one place draws the ?, so never twice (V223).
+
   {
     name: "M4322 (V210) a rolled sheet leaves its control under the card",
     file: "tour.js",
@@ -30525,15 +30500,15 @@ const MUTATIONS = [
   {
     name: "M4382 (V211) no way left to the Reports list",
     file: "certs.js",
-    from: "    ${jobsReportsMay() ? `<button",
-    to:   "    ${false ? `<button",
+    from: "make ? 'Make one from a job' : ''",   // V223: re-aimed.
+    to:   "''",
     why:  "V211 (160g)",
   },
   {
     name: "M4383 (V211) Back from it lands on Jobs",
     file: "render-review.js",
-    from: "data-action=\"${state.reportsBack || 'go-sessions'}\"",
-    to:   "data-action=\"go-sessions\"",
+    from: "? '' : state.reportsBack || 'go-sessions'",   // V223: re-aimed.
+    to:   "? '' : 'go-sessions'",
     why:  "V211 (160g)",
   },
   {
@@ -32392,8 +32367,8 @@ const MUTATIONS = [
   {
     name: "M4653 (V222) the first icon is always Copy CSV",
     file: "render-core.js",
-    from: "btns: [reports ? `<button",
-    to:   "btns: [false ? `<button",
+    from: "btns: o.btns || [reports ? `<button",   // V223: re-aimed.
+    to:   "btns: o.btns || [false ? `<button",
     why:  "R125 (173a)",
   },
   {
@@ -32640,6 +32615,245 @@ const MUTATIONS = [
     from: ".cloud-look-notes.why-fail { color: var(--fail-word); }",
     to:   ".cloud-look-notes.why-fail { color: inherit; }",
     why:  "R125 b1-x4 (173i)",
+  },
+  // ---- V223 (R125): one top, empty pages, cards on Planned Jobs, Retests and Jobs on This Device. Group 174 + M4689–M4722. ----
+  {
+    name: "M4689 (V223) the page's own title isn't text",
+    file: "render-core.js",
+    from: "aria-level=\"1\" tabindex=\"-1\">${escapeHTML(o.title)}</div>",
+    to:   "aria-level=\"1\" tabindex=\"-1\">${o.title}</div>",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4690 (V223) a page with nowhere to go back to shows Back",
+    file: "render-core.js",
+    from: "${o.back ? `<button class=\"icon-btn\"${o.backId",
+    to:   "${true ? `<button class=\"icon-btn\"${o.backId",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4691 (V223) the access code page offers Sync's tutorial",
+    file: "render-core.js",
+    from: "${o.how === false ? '' : pageHowHTML()}",
+    to:   "${pageHowHTML()}",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4692 (V223) the arrow never turns",
+    file: "render-core.js",
+    from: "  el.classList.toggle('is-busy', !!busy);",
+    to:   "",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4693 (V223) the arrow never says when",
+    file: "render-core.js",
+    from: "  el.setAttribute('aria-label', w);\n",
+    to:   "",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4694 (V223) the arrow says Invalid Date",
+    file: "render-core.js",
+    from: "${d && !isNaN(d) ?",
+    to:   "${d ?",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4695 (V223) the arrow turns with Reduce Motion on",
+    file: "styles.css",
+    from: "{ .page-again.is-busy .ic { animation: none; opacity: 0.45; } }",
+    to:   "{ }",
+    why:  "V223 — R125 (174a)",
+  },
+  {
+    name: "M4696 (V223) an empty page's words are markup",
+    file: "render-core.js",
+    from: "<div class=\"empty-state-title\">${escapeHTML(title)}</div>",
+    to:   "<div class=\"empty-state-title\">${title}</div>",
+    why:  "V223 — R125 (174b)",
+  },
+  {
+    name: "M4697 (V223) still reading is called empty",
+    file: "certs.js",
+    from: "    if (s.loading) return notes.join('') + waitHTML(",
+    to:   "    if (false) return notes.join('') + waitHTML(",
+    why:  "V223 — R125 (174b)",
+  },
+  {
+    name: "M4698 (V223) somebody who makes none is sent to make one",
+    file: "certs.js",
+    from: "  const make = !wide && jobsReportsMay();",
+    to:   "  const make = !wide;",
+    why:  "V223 — R125 (174b)",
+  },
+  {
+    name: "M4699 (V223) a planned note is markup",
+    file: "assign.js",
+    from: "<b>Note</b>${escapeHTML(n)}</div>",
+    to:   "<b>Note</b>${n}</div>",
+    why:  "V223 — R125 (174c)",
+  },
+  {
+    name: "M4700 (V223) the same note is said for everyone",
+    file: "assign.js",
+    from: "const same = g.every(r => r.n === g[0].n);",
+    to:   "const same = false;",
+    why:  "V223 — R125 (174c)",
+  },
+  {
+    name: "M4701 (V223) different notes are said once",
+    file: "assign.js",
+    from: "const same = g.every(r => r.n === g[0].n);",
+    to:   "const same = true;",
+    why:  "V223 — R125 (174c)",
+  },
+  {
+    name: "M4702 (V223) a planned job doesn't show its note",
+    file: "assign.js",
+    from: "${who(r)}${says(r)}</div>${_assignNoteHTML(r.n)}</div></button>`;",
+    to:   "${who(r)}${says(r)}</div></div></button>`;",
+    why:  "V223 — R125 (174c)",
+  },
+  {
+    name: "M4703 (V223) Retests stays a table on a phone",
+    file: "retests.js",
+    from: "${wide ? _retTableHTML(org, m.groups[k]) : _retCardsHTML(org, m.groups[k])}",
+    to:   "${_retTableHTML(org, m.groups[k])}",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4704 (V223) Retests is cards on a computer",
+    file: "retests.js",
+    from: "${wide ? _retTableHTML(org, m.groups[k]) : _retCardsHTML(org, m.groups[k])}",
+    to:   "${_retCardsHTML(org, m.groups[k])}",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4705 (V223) fails are counted as passes",
+    file: "retests.js",
+    from: "Math.max(0, items - fails)",
+    to:   "items",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4706 (V223) a planned name is markup",
+    file: "retests.js",
+    from: "`${escapeHTML(first(nx.who))}, <span",
+    to:   "`${first(nx.who)}, <span",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4707 (V223) Retests shouts about nothing",
+    file: "retests.js",
+    from: "${n ? ' has-n' : ''}",
+    to:   " has-n",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4708 (V223) what is on isn't said",
+    file: "retests.js",
+    from: ": filterTagsHTML(_retTags(ui))}${note}",
+    to:   ": ''}${note}",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4709 (V223) Clear leaves the engineer",
+    file: "retests.js",
+    from: "{ eng: '', reg: false, all: false }",
+    to:   "{ reg: false, all: false }",
+    why:  "V223 — R125 (174d)",
+  },
+  {
+    name: "M4710 (V223) Certificates' filter does nothing",
+    file: "certs.js",
+    from: "all.filter(c => kind(c) && (",
+    to:   "all.filter(c => (",
+    why:  "V223 — R125 (174e)",
+  },
+  {
+    name: "M4711 (V223) a filter holds rows back on a computer",
+    file: "certs.js",
+    from: "const only = typeof officeWide === 'function' && officeWide() ? '' : st.only;",
+    to:   "const only = st.only;",
+    why:  "V223 — R125 (174e)",
+  },
+  {
+    name: "M4712 (V223) a filter's tag isn't there",
+    file: "certs.js",
+    from: "const tags = m.only ? filterTagsHTML(",
+    to:   "const tags = false ? filterTagsHTML(",
+    why:  "V223 — R125 (174e)",
+  },
+  {
+    name: "M4713 (V223) the filter is still on next time",
+    file: "certs.js",
+    from: "st.q = ''; st.only = ''; st.shown",
+    to:   "st.q = ''; st.shown",
+    why:  "V223 — R125 (174e)",
+  },
+  {
+    name: "M4714 (V223) nothing found is called none yet",
+    file: "certs.js",
+    from: "  if (!m.total) {\n    if (s.loading)",
+    to:   "  if (!m.rows.length) {\n    if (s.loading)",
+    why:  "V223 — R125 (174e)",
+  },
+  {
+    name: "M4715 (V223) Show doesn't close the sheet",
+    file: "render-review.js",
+    from: "  if (b.dataset.cf === 'close') { _cloudFilter.close(); return; }",
+    to:   "",
+    why:  "V223 — R125 (174e)",
+  },
+  {
+    name: "M4716 (V223) all safe is said when one isn't",
+    file: "render-review.js",
+    from: "all = m.counts.safe === n;",
+    to:   "all = true;",
+    why:  "V223 — R125 (174f)",
+  },
+  {
+    name: "M4717 (V223) a choice with nothing to choose",
+    file: "render-review.js",
+    from: "(m.counts.safe && m.counts.notyet) || m.filter !== 'all'",
+    to:   "true",
+    why:  "V223 — R125 (174f)",
+  },
+  {
+    name: "M4718 (V223) a filter can't be taken off",
+    file: "render-review.js",
+    from: "(m.counts.safe && m.counts.notyet) || m.filter !== 'all'",
+    to:   "(m.counts.safe && m.counts.notyet)",
+    why:  "V223 — R125 (174f)",
+  },
+  {
+    name: "M4719 (V223) Select keeps the icons",
+    file: "render-review.js",
+    from: "lead: tick, extra: safe, btns: [], cls:",
+    to:   "lead: tick, extra: safe, cls:",
+    why:  "V223 — R125 (174f)",
+  },
+  {
+    name: "M4720 (V223) Select keeps the certificate question",
+    file: "render-core.js",
+    from: "reports && !o.btns ? { action: 'card-cert'",
+    to:   "reports ? { action: 'card-cert'",
+    why:  "V223 — R125 (174f)",
+  },
+  {
+    name: "M4722 (V223) an engineer's card doesn't show the note",
+    file: "assign.js",
+    from: "          ${_assignNoteHTML(r.n)}\n        </div></button>`;",
+    to:   "        </div></button>`;",
+    why:  "V223 — R125 (174c)",
+  },
+  {
+    name: "M4721 (V223) one that can't come off isn't dimmed",
+    file: "render-review.js",
+    from: "${x.removable ? '' : ' is-dim'}`, open:",
+    to:   "`, open:",
+    why:  "V223 — R125 (174f)",
   },
 ];
 

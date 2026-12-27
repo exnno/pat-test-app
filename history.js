@@ -233,7 +233,7 @@ function _historyListHTML(rows, open, job) {
 }
 function renderHistory() {
   const st = _historyState(), org = historyOrg(), x = _historyOf(), wide = officeWide(), lv = officeLevel(), b = _bizOrg(org);
-  const again = `<button class="icon-btn" id="history-refresh" data-action="history-refresh" aria-label="Read again"${x.busy ? ' disabled' : ''}>${icon('refresh-cw')}</button>`;
+  const again = `<button class="icon-btn page-again${x.busy ? ' is-busy' : ''}" id="history-refresh" data-action="history-refresh" aria-label="Read again"${x.busy ? ' disabled' : ''}>${icon('refresh-cw')}</button>`;
   const pick = (id, label, list, on) => `<select class="input hy-pick" id="${id}" data-change-action="${id}" aria-label="${label}">${list.map(([v, w]) => `<option value="${escapeHTML(v)}"${v === on ? ' selected' : ''}>${escapeHTML(w)}</option>`).join('')}</select>`;
   const people = x.people.map(p => [p.u, p.w + (p.u === st.uid ? ' (you)' : '')]);
   if (st.who && !people.some(p => p[0] === st.who)) people.push([st.who, 'Somebody']);
@@ -241,12 +241,13 @@ function renderHistory() {
   const note = x.error ? `<p class="pm-note pm-error" id="history-error" role="status">${escapeHTML(x.error)}${x.rows ? ' This is as last read.' : ''}</p>` : '';
   const rows = x.rows || [];
   const body = rows.length ? `<div class="hy-days" id="history-list">${_historyListHTML(rows, x.open, false)}</div>`
-    : x.busy ? waitHTML('<p class="muted pm-note" id="history-none" role="status">Reading the cloud…</p>') : `<p class="muted pm-note" id="history-none" role="status">${ x.rows ? (st.who || st.g ? 'Nothing matches.' : 'Nothing yet. Changes show here as they happen.') : ''}</p>`;
+    : x.busy ? waitHTML('<p class="muted pm-note" id="history-none" role="status">Reading the cloud…</p>') : (x.rows && !st.who && !st.g ? emptyStateHTML('history', 'Nothing yet', 'Changes to finished jobs, sites, rules and people show here as they happen.', '', '', 'history-none')
+      : `<p class="muted pm-note" id="history-none" role="status">${x.rows ? 'Nothing matches.' : ''}</p>`);
   const more = x.more ? `<button class="btn-secondary hy-next" id="history-more" data-action="history-more"${x.busy ? ' disabled' : ''}>${x.busy ? 'Reading…' : 'Show more'}</button>` : '';
   const main = `${picks}${note}${body}${more}<p class="muted pp-note hy-foot">Kept for 7 years. Nobody can change it. Testing a job isn’t listed, only what changes once it’s been finished.</p>`;
   const sub = `<p class="muted office-more-sub" id="history-sub">${escapeHTML(businessLabel(b))}. Who changed what.</p>`;
   if (wide) return `<div class="screen screen-wide" id="history-page">${officeHeadHTML('History', sub, again)}${officeSplitHTML(main)}</div>`;
-  return `<div class="screen" id="history-page"><header class="td-head">${lv === '' ? `<button class="icon-btn" id="history-back" data-action="history-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}<div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">History</h1>${sub}</div>${again}</header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}${officeChooserBarHTML()}${main}</div>`;
+  return `<div class="screen" id="history-page"><header class="td-head">${lv === '' ? `<button class="icon-btn" id="history-back" data-action="history-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}<div class="td-title"><div class="pt-name"><h1 class="h1" id="screen-title" tabindex="-1">History</h1>${pageHowHTML()}</div>${sub}</div>${again}</header>${officeChooserBarHTML()}${main}</div>`;
 }
 // An answer landed: this page only, and the focus kept (nothing on it is typed in).
 function historyPaint() {

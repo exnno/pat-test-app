@@ -107,8 +107,8 @@ module.exports = async function () {
     t.eq(J(sent.map(b => [b.o, b.seen])), J([[BIG, 0], [BIG, 0]]), '…both new, in the business on the page');
     t.eq(app.toasts.pop(), 'Given to 2 engineers', 'says how many'); t.eq(app.run('_assignSheet'), null, 'the sheet closed');
     const a = part(app, 'assign-area');
-    t.includes(a, 'Sites with several engineers (1)', 'together on the page'); t.includes(a, '<strong>Unit 9</strong> · Acme Ltd', '…under the site');
-    t.includes(a, '2 engineers · 0 started', '…with how many'); t.eq(reads(), n, '…from the answers: the list isn’t read again');
+    t.includes(a, 'Several engineers at one site, 1', 'together on the page'); t.ok(/assign-site[^]*?>Unit 9<[^]*?>Acme Ltd</.test(a), '…under the site');
+    t.eq((a.match(/class="plan-row"/g) || []).length, 2, '…a line for each'); t.eq(reads(), n, '…from the answers: the list isn’t read again');
     // with myself among them: my own phone reads what it has been given
     const mine = srv.said('assigned_mine').length;
     tap(app, 'assign-edit', '');
@@ -174,17 +174,17 @@ module.exports = async function () {
       row(6, { s: 'Dock', u: ED }), row(7, { s: 'Dock', u: TOM }), row(8, { s: 'Dock', d: D }),
     ]);
     const app = await planned(srv), a = part(app, 'assign-area'), at = (w) => a.indexOf(w);
-    t.includes(a, 'Sites with several engineers (2)', 'two sites with several');
-    t.includes(a, '<strong>Unit 9</strong> · Acme Ltd · ' + app.run(`formatDate(${J(D)})`), 'the same client and site, however spelt, on the same day: one group');
-    t.includes(a, '3 engineers · 1 to assign · 1 started', '…counted: who, nobody yet, started');
-    t.includes(a, '<strong>Dock</strong> · Acme Ltd · Any day', 'both any day: a group too'); t.includes(a, '2 engineers · 0 started', '…counted');
-    const g1 = a.slice(at('<strong>Unit 9</strong>'), at('<strong>Dock</strong>'));
-    t.includes(g1, '>Eddie<', 'inside a group a card names who'); t.includes(g1, 'from E-1', '…and their first number'); t.includes(g1, '>Nobody yet<', '…or nobody yet');
-    t.excludes(g1, 'Acme Ltd · Eddie', '…not the client again');
+    t.includes(a, 'Several engineers at one site, 2', 'two sites with several');
+    const cut = a.split('assign-site"').slice(1), g1 = cut[0], g2 = cut[1].split('<h3')[0];
+    t.includes(g1, '>Unit 9<', 'the same client and site, however spelt, on the same day: one group'); t.includes(g1, `<span class="cloud-date">${app.run(`formatDate(${J(D)})`)}</span>`, '…with its day');
+    t.eq((g1.match(/<button class="plan-row/g) || []).length, 4, '…a line for each: who, nobody yet, started');
+    t.ok(g2.includes('>Dock<') && g2.includes('Any day'), 'both any day: a group too'); t.eq((g2.match(/class="plan-row"/g) || []).length, 2, '…both on it');
+    t.includes(g1, '>Eddie<', 'inside a group a card names who'); t.includes(g1, 'Asset numbers from E-1', '…and their first number'); t.includes(g1, '>Nobody yet<', '…or nobody yet');
+    t.eq((g1.match(/Acme Ltd/g) || []).length, 1, '…not the client again');
     t.includes(g1, 'data-action="assign-job" data-arg="' + id(4), 'a started one still opens the job'); t.includes(g1, 'data-action="assign-edit" data-arg="' + id(2), 'one not started still opens to change');
-    t.includes(a, 'Not started (2)', 'another day, or one alone at its site: listed as before');
-    t.ok(at('Not started (2)') > at('<strong>Dock</strong>') && at('Unit 5') < 0, '…after the groups');
-    t.excludes(a, 'To assign (', 'nobody yet inside a group isn’t listed twice'); t.excludes(a, 'Started in the last 30 days (', '…nor a started one');
+    t.includes(a, 'Not started, 2', 'another day, or one alone at its site: listed as before');
+    t.ok(at('Not started, 2') > at('>Dock<') && at('Unit 5') < 0, '…after the groups');
+    t.excludes(a, 'To assign, ', 'nobody yet inside a group isn’t listed twice'); t.excludes(a, 'Started in the last 30 days, ', '…nor a started one');
     t.eq((a.match(/data-action="assign-edit"/g) || []).length, 7, 'every job not started opens, once'); t.eq((a.match(/data-action="assign-job"/g) || []).length, 1, '…the started one too');
     t.eq(J(app.run('JSON.stringify(assignGroups([{ c: "A", s: "B", d: "" }, { c: "A", s: "B", d: "2027-01-01" }]).groups.length)')), J('0'), 'a day and any day aren’t the same day');
   });

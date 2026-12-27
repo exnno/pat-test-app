@@ -82,7 +82,7 @@ module.exports = async function () {
     t.eq(app.run('_assignSumText(assignOrg())'), '2 with nobody on them, 4 not started, 2 started', 'the counts beside the title');
     t.includes(h, '<b class="fail-text">Nobody yet</b>', 'nobody on it'); t.eq((h.match(/office-chip is-bad">To assign/g) || []).length, 2, '…To assign');
     t.eq((h.match(/office-chip is-warn">Not started/g) || []).length, 1, 'only the late one is amber'); t.eq((h.match(/Date has passed/g) || []).length, 1, '…and says why');
-    t.includes(h, 'From 1200', 'the first number'); t.includes(h, 'Has a note', 'a note'); t.includes(h, '<td class="oj-date">Any day</td>', 'no date');
+    t.includes(h, 'From 1200', 'the first number'); t.ok(/plan-said">[^]*?<\/svg> \S/.test(h), 'the note itself'); t.includes(h, '<td class="oj-date">Any day</td>', 'no date');
     t.eq((h.match(/data-action="assign-job"/g) || []).length, 4, 'started ones open the job (the row and its name)'); t.includes(h, 'office-chip is-good">Started</span><div class="oj-sub">19/12/2026', '…and say when');
     const f = (k) => { tap(app, 'assign-filter', k); return order(app); };
     t.deepEq(f('none'), [8, 3], 'To assign'); t.deepEq(f('wait'), [2, 6, 1, 5], 'Not started'); t.deepEq(f('done'), [7, 4], 'Started'); t.eq(f('done').length, 8, '…again: off'); f('done'); t.eq(f('').length, 8, 'All');

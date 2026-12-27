@@ -297,7 +297,7 @@ function renderPeople() {
   const side = document.getElementById('people-side');
   st.top = side ? (side.scrollTop || 0) : 0;
   const all = m.here.concat(m.left), on = st.sel ? all.find(r => r.u === st.sel) : null;
-  const again = `<button class="icon-btn" id="people-refresh" data-action="people-refresh" aria-label="Read again"${x.busy ? ' disabled' : ''}>${icon('refresh-cw')}</button>`;
+  const again = `<button class="icon-btn page-again${x.busy ? ' is-busy' : ''}" id="people-refresh" data-action="people-refresh" aria-label="Read again"${x.busy ? ' disabled' : ''}>${icon('refresh-cw')}</button>`;
   const back = `<button class="icon-btn" id="people-back" data-action="people-back" aria-label="Back">${icon('chevron-left')}</button>`;
   if (on && !wide) {
     return `<div class="screen" id="people-page"><header class="td-head">${back}<div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">${escapeHTML(_peopleName(on))}</h1><p class="muted">${_peopleSub(on)}</p></div>${again}</header>
@@ -315,7 +315,7 @@ function renderPeople() {
     const picks = lv === '' ? peopleChoices() : [];
     const pick = picks.length > 1 ? `<label class="cloud-scope" for="people-scope"><span class="cloud-scope-label">Showing</span>
       <select class="cloud-scope-select" id="people-scope" data-change-action="people-scope" aria-label="Showing">${picks.map(c => `<option value="${escapeHTML(c.id)}"${c.id === org ? ' selected' : ''}>${escapeHTML(c.label)}</option>`).join('')}</select></label>` : '';
-    return `<div class="screen" id="people-page"><header class="td-head">${lv === '' ? back : ''}<div class="td-title"><h1 class="h1" id="screen-title" tabindex="-1">People</h1><p class="muted" id="people-sub">${escapeHTML(sub)}</p></div>${again}</header>${typeof tutBizHowToHTML === 'function' ? tutBizHowToHTML() : ''}
+    return `<div class="screen" id="people-page"><header class="td-head">${lv === '' ? back : ''}<div class="td-title"><div class="pt-name"><h1 class="h1" id="screen-title" tabindex="-1">People</h1>${pageHowHTML()}</div><p class="muted" id="people-sub">${escapeHTML(sub)}</p></div>${again}</header>
       ${officeChooserBarHTML()}${pick}${invite}${main}</div>`;
   }
   // A job opened from a person takes the panel; shutting it is back to the person.

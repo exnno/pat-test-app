@@ -85,7 +85,7 @@ module.exports = async function () {
     t.includes(core, "(office && !cloudTab ? 'My Testing' : 'Jobs');", '"Jobs" is the main list’s title');
     t.includes(review, 'data-action="edit-session" aria-label="Job settings">', '"Job settings" is the button on a job');
     t.includes(core, '<h2 class="h2" id="nf-title" tabindex="-1">New job</h2>', '"New job" is the new-job screen’s title');
-    t.includes(review, '<div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">Job settings</div>', '"Job settings" is also that screen’s title (V122 3A)');
+    t.includes(review, "pageTopHTML({ title: 'Job settings',", '"Job settings" is also that screen’s title (V122 3A)');
     // And Settings quotes them in exactly that spelling.
     const settings = read('render-settings.js');
     t.includes(settings, 'tap <strong>Job settings</strong>', 'Retest Reminders quotes the button exactly');
