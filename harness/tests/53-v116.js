@@ -43,7 +43,7 @@ module.exports = async function () {
     const p = draw(app, 'settingsDisplay');
     t.excludes(p, 'Classic emoji', 'Theme & Sound has no Classic emoji switch or note');
     t.excludes(p, 'icons-classic', '…and nothing wired to the old action');
-    t.includes(p, 'Sound on pass / fail / copy', 'the rest of the page still draws');
+    t.includes(p, 'A different tone for pass, fail and copy', 'the rest of the page still draws');
     const hub = draw(app, 'settings');
     t.excludes(hub, 'Classic emoji', 'the Theme & Sound summary never says Classic emoji');
     const aliases = (read('data.js').match(/settingsDisplay:[^\n]*aliases: '([^']*)'/) || [])[1] || '';

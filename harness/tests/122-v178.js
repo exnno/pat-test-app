@@ -308,11 +308,11 @@ module.exports = async function () {
   await t.group('122e — the page: who may change it, exactly the calls, and what is said (3A)', async () => {
     const srv = cloud(null, 'team_leader');
     const app = await phone(srv);
-    t.includes(app.run('wordsBizHTML(businessList()[0], 0)'), 'Shared list: 4 descriptions', 'the Business card counts it');
+    t.includes(app.run('wordsBizHTML(businessList()[0], 0)'), 'Shared with everyone</span></span><span class="set-row-value">4</span>', 'the Business card counts it');
     t.eq(app.run('wordsBizHTML(businessList()[2], 2)'), '', '…nothing on a business of one');
     t.eq(app.run('wordsBizHTML(businessList()[1], 1)'), '', '…nor where nothing is shared and I’m not the Owner');
     app.run("setView('settingsDescriptions')");
-    t.includes(html(app), 'Jobs for Big Co suggest its shared descriptions first, then these.', 'my own page says how the two work together');
+    t.includes(html(app), 'Its jobs suggest its own list first, then these.', 'my own page says how the two work together');
     tap(app, 'words-open', BIG);
     let h = html(app);
     t.eq(app.state().view, 'businessWords', '…and opens the business’s');
@@ -380,8 +380,8 @@ module.exports = async function () {
     const srv = cloud([]);
     const app = await phone(srv);
     app.run("setView('settingsDescriptions')");
-    t.includes(html(app), 'Everyone in Big Co uses their own descriptions.', 'my own page offers it');
-    t.includes(app.run('wordsBizHTML(businessList()[0], 0)'), 'nobody new starts from scratch', '…and the Business card');
+    t.includes(html(app), 'Everyone in Big Co uses their own', 'my own page offers it');
+    t.includes(app.run('wordsBizHTML(businessList()[0], 0)'), 'Everyone uses their own', '…and the Business card');
     tap(app, 'words-open', BIG);
     t.ok(html(app).includes('id="words-share"') && !html(app).includes('desc-list'), 'the page: just Share');
     app.run(`state.descriptions.push('z'.repeat(101))`);

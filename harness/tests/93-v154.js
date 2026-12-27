@@ -71,6 +71,11 @@ const ALLOWED = [
   { file: 'render-help.js',     expr: 'r.id',        n: 1, why: 'the bug report repro choices — a fixed list in the code' },
   { file: 'render-review.js',   expr: "sess.certNo ? ' (No. ' + sess.certNo + ')' : ''", n: 1, why: 'plain text for a note escaped where it is shown (move-job-warn)' },
   { file: 'render-review.js',   expr: "target.certNo ? ' (No. ' + target.certNo + ')' : ''", n: 1, why: 'plain text for a note escaped where it is shown (move-job-warn)' },
+  // V224: the settings pages' own parts. The caller escapes a name somebody typed: the scan sees it do so where it is handed in.
+  { file: 'render-settings.js', expr: 'o.title',     n: 3, why: 'setSwitchHTML / setRowHTML: a heading in the code, or escaped by the caller' },
+  { file: 'render-settings.js', expr: 'o.value',     n: 1, why: 'setRowHTML: a count or a word, escaped by the caller' },
+  { file: 'render-settings.js', expr: 'o.id',        n: 2, why: 'setSwitchHTML / setRowHTML: an id in the code' },
+  { file: 'render-settings.js', expr: 'o.action || o.id', n: 1, why: 'setSwitchHTML: an action’s name in the code' },
   { file: 'render-settings.js', expr: 'activeP.name', n: 1, why: 'a Settings row subtitle — escaped where it is shown (settingsPageRowHTML)' },
   { file: 'render-settings.js', expr: 'rs.companyName', n: 1, why: 'a Settings row subtitle — escaped where it is shown (settingsPageRowHTML)' },
   { file: 'render-settings.js', expr: 'c.email',     n: 1, why: 'a Settings row subtitle — escaped where it is shown (settingsPageRowHTML)' },
@@ -375,8 +380,8 @@ module.exports = async function () {
     t.eq(app.fn('_syncValidDoc')(cloudDoc('fine1', ['ok', BAD_TAG]), 'fine1'), false, '…a bad item id');
     t.eq(app.fn('_syncValidDoc')(cloudDoc('fine2', ['ok']), 'fine2'), true, '…and still takes a good one');
 
-    app.run('state.view = "cloudSync"; render();');
-    const page = app.fn('renderCloudSync')();
+    app.run('state.view = "cloudAccount"; render();');
+    const page = app.fn('renderCloudAccount')();
     t.includes(page, 'id="sync-bad-cloud"', 'the Sync page: the line');
     t.includes(page, '2 jobs in the cloud couldn’t be brought down safely', '…in plain words');
     t.excludes(page, 'id="sync-bad-here"', '…and no "on this device" line');
@@ -387,7 +392,7 @@ module.exports = async function () {
     await tick(5);
     app.stop();
     t.deepEq(Object.keys(syncSt(app).bad || {}), ['cloudbaditem'], 'a bad row deleted in the cloud is forgotten');
-    t.includes(app.fn('renderCloudSync')(), '1 job in the cloud couldn’t be brought down safely', '…the line counts what is left');
+    t.includes(app.fn('renderCloudAccount')(), '1 job in the cloud couldn’t be brought down safely', '…the line counts what is left');
 
     // 5A: a bad job already on this phone.
     const here = hostileJob();
@@ -399,7 +404,7 @@ module.exports = async function () {
     t.ok(sent.includes('okhere1'), 'the good job here is sent');
     t.ok(!sent.includes(BAD_ID), 'the bad job here is never sent');
     t.ok(app2.state().sessions.some(s => s.id === BAD_ID), '…and is kept on the phone');
-    const pg = app2.fn('renderCloudSync')();
+    const pg = app2.fn('renderCloudAccount')();
     t.includes(pg, '1 job on this device isn’t sent to the cloud', 'the Sync page says so');
     t.includes(pg, 'It stays safe on this device.', '…and that it is safe');
     t.eq(app2.fn('syncStatusSummary')().total, 1, 'it is not counted as waiting to send');

@@ -300,7 +300,7 @@ module.exports = async function () {
     t.eq(st.cloud.welcome, 'due', 'the welcome waits for the password');
     t.eq(sheets(app).length, 0, '…not shown yet');
     const pg = html(app);
-    t.includes(pg, '<h3 style="margin-top:14px">Choose a password</h3>', 'the card: Choose a password');
+    t.includes(pg, '<h3>Choose a password</h3>', 'the card: Choose a password');
     t.includes(pg, 'One last step: choose a password to sign in with next time.', '…one last step');
     t.excludes(pg, 'id="cloud-password-cancel"', '…with no Cancel or Not now (2A)');
     t.excludes(pg, 'id="cloud-sign-out"', '…and nothing else to tap away to');
@@ -472,7 +472,7 @@ module.exports = async function () {
     Object.assign(st.cloud, { status: 'signed-in', plan: 'trial', trialEndsAt: iso(end) });
     st.view = 'cloudAccount';
     acc.fn('render')();
-    t.includes(html(acc), `Plan: <strong>Free trial</strong> &middot; <span id="cloud-trial-left">26 days left (ends ${acc.fn('_planDate')(end)})</span>`,
+    t.includes(html(acc), `<span id="cloud-plan">Free trial</span>, <span id="cloud-trial-left">26 days left (ends ${acc.fn('_planDate')(end)})</span>`,
       'Account: Free trial · 26 days left (ends date)');
     st.cloud.trialEndsAt = iso(Date.now() + 3600000); acc.fn('render')();
     t.includes(html(acc), '1 day left (ends', 'one day: “1 day left”');

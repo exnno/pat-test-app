@@ -210,18 +210,17 @@ module.exports = async function run() {
     t.notOk(a.run("settingsPageVisible('cloudSubscription')"), 'Settings: no Subscription row');
     t.ok(a.run("settingsPageVisible('cloudAccount') && settingsPageVisible('cloudBusiness')"), '…the rest are there');
     h = page(a, 'cloudAccount');
-    t.ok(h.includes('Want PATGo for your own work too?') && h.includes('You work for Big Co on their paid seat'), 'Account: the way to a plan of their own');
-    t.ok(h.includes('Big Co&rsquo;s</strong> &middot; your seat is paid for by them') && !h.includes('id="cloud-plan-open"'), '…and whose plan covers them');
+    t.ok(h.includes('Want PATGo for your own work too?') && h.includes('id="cloud-own-plans"'), 'Account: the way to a plan of their own');
+    t.ok(h.includes('Big Co’s plan') && h.includes('Your seat is paid for by them') && !h.includes('id="cloud-plan-open"'), '…and whose plan covers them');
     tap(a, 'settings-page', 'cloudSubscription');
     await until(() => a.run('!!(state.billing && state.billing.info && !state.billing.reading)')); a.stop();
     h = html(a);
     t.eq(srv.asked('my_own_billing').length >= 1 && srv.asked('my_billing').length === 0, true, 'their own business’s plan is read');
     t.ok(h.includes('PATGo for your own work') && h.includes('Your jobs for Big Co are covered by your seat there.') && h.includes('£6 a month or £60 a year'), 'Subscription: what it is for, and the price');
     t.includes(h, 'You keep the rest of your free days', '…the trial’s days kept');
-    t.includes(h, 'data-action="billing-subscribe"', '…with Subscribe');
+    t.includes(h, 'data-action="billing-choose" data-arg="year"', '…with a price to choose');
     t.eq(a.run('state.cloud.plan'), 'active', 'the account is still covered by the seat');
-    tap(a, 'billing-subscribe');
-    t.ok(sheet(a).includes('£6 a month') && !sheet(a).includes('seat'), 'the prices: their own, no seats in them');
+    t.ok(/£60<\/strong> a year/.test(h) && /£6<\/strong> a month/.test(h) && !h.includes('for you, and'), 'the prices: their own, no seats in them');
     // Paid: both, and the page looks after their own.
     srv.own = 'active';
     await a.run('billingRead()'); a.stop();

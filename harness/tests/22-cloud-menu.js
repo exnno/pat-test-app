@@ -147,19 +147,13 @@ module.exports = function run() {
     const app = boot({ localStorage: { [KEY]: '1' } });
     openHub(app);
     tap(app, 'settings-category', 'catCloud');
-    t.includes(app.html(), 'data-page="cloudAccount"', 'next launch: straight to the rows, no code');
-    t.includes(app.html(), 'Not signed in', 'Account row says not signed in');
-    t.includes(app.html(), 'Sign in first', 'Sync row says sign in first');
-    t.ok(/data-page="cloudSubscription"[\s\S]*?Sign in first/.test(app.html()), 'Subscription row says sign in first (V142)');
-
-    tap(app, 'settings-page', 'cloudAccount');
-    t.eq(app.state().view, 'cloudAccount', 'row opens the Account page');
-    t.includes(app.html(), 'id="cloud-account-page"', 'the real Account page painted');
+    // V224: the account, syncing and the plan are one page, so the group opens it.
+    t.eq(app.state().view, 'cloudAccount', 'next launch: straight to the page, no code');
+    t.includes(app.html(), 'id="cloud-account-page"', 'the real page painted');
+    t.includes(app.html(), 'id="cloud-sign-in-form"', '…with the way to sign in');
     tap(app, 'back-to-settings');
-    t.eq(app.state().view, 'settingsCategory', 'Back from Account returns to Cloud');
-    t.eq(app.state().settingsCategory, 'catCloud', '… the Cloud group specifically');
-    tap(app, 'back-to-settings');
-    t.eq(app.state().view, 'settings', 'Back again returns to the hub');
+    t.eq(app.state().view, 'settings', 'Back returns to Settings');
+    for (const p of ['cloudSync', 'cloudSubscription', 'cloudBusiness']) { tap(app, 'settings-page', p); tap(app, 'back-to-settings'); t.eq(app.state().view, 'cloudAccount', `Back from ${p}: the page it opens from`); }
 
     app.state().settingsSearchQuery = 'subscription';
     t.includes(app.fn('renderSettingsHubBodyHTML')(), 'data-page="cloudSubscription"',

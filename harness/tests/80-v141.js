@@ -50,8 +50,8 @@ function ready() {
 }
 function draw(app, v) { app.fn('setView')(v); app.fn('render')(); return html(app); }
 function privacyCard(page) {
-  const at = page.indexOf('<h3>Privacy</h3>');
-  return at < 0 ? '' : page.slice(at, page.indexOf('<div class="info-card">', at));
+  const at = page.indexOf('id="about-privacy-summary"');   // V224: a page of its own
+  return at < 0 ? '' : page.slice(at, page.indexOf('</div>', at));
 }
 function boot(opts = {}) {
   const app = bootApp(opts);
@@ -68,8 +68,8 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 80a */
   await t.group('80a — About → Privacy: the policy summed up, and a link to the whole of it (3A)', () => {
     const app = ready();
-    const card = privacyCard(draw(app, 'settingsAbout'));
-    t.ok(card.length > 0, 'About has its Privacy card');
+    const card = privacyCard(draw(app, 'settingsPrivacy'));
+    t.ok(card.length > 0, 'Privacy has its page');
     t.includes(card, 'Your jobs, photos and settings are kept on this device.', 'records: on this device');
     t.includes(card, "If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone", 'the cloud copy — and where it is');
     t.includes(card, 'along with your email address, your plan, and which version of the app each of your devices runs.', 'what else the cloud knows (the version report too)');
@@ -100,7 +100,7 @@ module.exports = async function () {
                  preventDefault() { this.defaultPrevented = true; }, stopPropagation() {} };
     app.doc.getElementById('app').dispatchEvent(ev);
     t.eq(ev.defaultPrevented, false, 'a tap on it is not cancelled — the browser opens it');
-    t.eq(app.state().view, 'settingsAbout', '…and the app stays where it was');
+    t.eq(app.state().view, 'settingsPrivacy', '…and the app stays where it was');
   });
 
   /* ------------------------------------------------------------------ 80b */

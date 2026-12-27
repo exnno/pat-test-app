@@ -201,7 +201,7 @@ module.exports = async function () {
       'the card lists both lists');
     t.eq(st(app).failReasons.join('|'), 'ZZ Cracked plug|ZZ Burnt', 'nothing changed here');
     t.eq(sentIds(app).includes(FAILS), false, 'nothing held is sent');
-    app.fn('setView')('cloudSync');
+    app.fn('setView')('cloudAccount');
     app.storage.setItem('pat:cloudUnlocked', '1');
     app.fn('render')();
     t.includes(app.doc.getElementById('app').innerHTML, 'id="sync-held-general"', 'under its own "General settings" heading');

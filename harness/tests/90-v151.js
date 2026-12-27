@@ -258,10 +258,10 @@ module.exports = async function () {
     t.includes(html(app), 'Update PATGo to keep syncing', 'a business of one (a sole trader): the solo words');
     t.excludes(html(app), 'your team', '…never "your team"');
 
-    st.view = 'cloudSync';
+    st.view = 'cloudAccount';
     app.fn('render')();
     t.includes(html(app), 'id="sync-version"', 'the Sync page leads with the line');
-    t.ok(html(app).indexOf('id="sync-version"') < html(app).indexOf('Sync (test)'), '…above the page’s long introduction');
+    t.ok(html(app).indexOf('id="sync-version"') < html(app).indexOf('id="sync-status"'), '…above the page’s long introduction');
 
     // Update now, an update already waiting: straight in.
     st.view = 'sessions';

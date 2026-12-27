@@ -71,12 +71,10 @@ module.exports = async function () {
     t.includes(retest, 'Open any job, tap Job settings', 'Retest Reminders: open a job, tap the button by its real name');
     t.includes(retest, 'on your Jobs screen', 'Retest Reminders: the list by its real name');
     const logging = page(app, 'settingsLogging');
-    t.includes(logging, 'in a job\'s Overview', 'Logging Options: a job\'s Overview');
-    t.includes(logging, 'Settings → Reports & Exports → CSV Columns', 'Logging Options: the full path to CSV Columns');
-    const about = page(app, 'settingsAbout');
-    t.includes(about, 'Your jobs and settings are not affected', 'About: reload leaves jobs alone');
-    // V134 (7A): the picture tour is retired; About points at Tutorials, which says job.
-    t.includes(about, 'Practise a job on the real testing screen', 'About: the Tutorials card says job');
+    t.includes(logging, 'on a job’s Overview', 'Logging Options: a job\'s Overview');
+    t.includes(logging, 'Settings Reports & Exports CSV Columns', 'Logging Options: the full path to CSV Columns');
+    const about = page(app, 'settingsContact');
+    t.includes(about, 'Your jobs and settings aren’t affected', 'About: reload leaves jobs alone');
   });
 
   /* ------------------------------------------------------------------ 51b */
@@ -99,11 +97,11 @@ module.exports = async function () {
     const pages = Object.values(app.val('SETTINGS_PAGE_META')).map(m => m.title);
     // Names that keep capitals wherever they appear: page names, features named
     // after them, the button the Undo switch is about, and abbreviations.
-    const ALLOW = pages.concat(['Quick Pick', 'Smart Quick Pick', 'Multi Pick', 'Undo', 'PDF', 'CSV', 'IET', 'Bluetooth', 'HID']);
+    const ALLOW = pages.concat(['Open Retests', 'Quick Pick', 'Smart Quick Pick', 'Multi Pick', 'Undo', 'PDF', 'CSV', 'IET', 'Bluetooth', 'HID']);
     const heads = [];
-    const re = /<(h2|h3) class="(?:h2|bulk-sheet-title)">([^<$]+)<\/\1>|class="toggle-row-title">([^<$]+)</g;
+    const re = /<(h2|h3) class="(?:h2|bulk-sheet-title)">([^<$]+)<\/\1>|class="toggle-row-title">([^<$]+)<|class="set-h">([^<$]+)<|set(?:Switch|Row)HTML\(\{[^}]*?title: '([^'$]+)'/g;
     let m;
-    while ((m = re.exec(src))) heads.push((m[2] || m[3]).trim());
+    while ((m = re.exec(src))) heads.push((m[2] || m[3] || m[4] || m[5]).trim());
     t.ok(heads.length >= 50, `found the page headings and switch titles (${heads.length})`);
     const longestFirst = ALLOW.slice().sort((x, y) => y.length - x.length);
     const bad = heads.filter(h => {

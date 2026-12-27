@@ -115,8 +115,8 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 54d */
   await t.group('54d — words point at the right half; Certificate Content’s summary line', () => {
     const rs = read('render-settings.js');
-    t.includes(rs, 'switch them on or off under Certificate Content → What to include.', 'Test Readings points at Certificate Content');
-    t.includes(rs, 'The interval is taken from your Certificate Content default', 'Retest Reminders points at Certificate Content');
+    t.includes(rs, 'For the certificate, under Certificate Content → What to include.', 'Test Readings points at Certificate Content');
+    t.includes(rs, 'The interval starts as your Certificate Content one', 'Retest Reminders points at Certificate Content');
     t.includes(rs, 'replaces all your report settings on both pages — including the logo, signature, colours and look on Company &amp; Branding.', 'Templates: a template covers both pages');
     t.excludes(rs, 'under Report Settings →', 'no page still sends people to Report Settings');
     const rv = read('render-review.js');

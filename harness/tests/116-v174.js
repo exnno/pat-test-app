@@ -86,7 +86,7 @@ module.exports = async function () {
     app.fn('setView')('settingsStorage');
     let html = app.html();
     t.includes(html, 'id="drift-section"', 'Device Storage has the switch, signed in');
-    t.includes(html, 'id="drift-toggle" data-change-action="drift-toggle" checked', 'on');
+    t.includes(html, 'id="drift-toggle" aria-label="Move old jobs to the cloud" data-change-action="drift-toggle" checked', 'on');
     t.includes(html, 'Clear old photos after', '7A: the photo age only…');
     t.excludes(html, 'id="prune-age-input"', '…no job age');
     t.includes(html, 'id="photo-age-input"', 'the photo age stays');
@@ -96,7 +96,7 @@ module.exports = async function () {
     app.doc.getElementById('app').dispatchEvent({ type: 'change', target: box, preventDefault() {}, stopPropagation() {} });
     t.eq(app.storage.getItem('pat:driftOn'), '0', 'turned off through the change event');
     html = app.html();
-    t.includes(html, 'id="drift-toggle" data-change-action="drift-toggle" >', 'it shows off');
+    t.includes(html, 'id="drift-toggle" aria-label="Move old jobs to the cloud" data-change-action="drift-toggle" >', 'it shows off');
     t.includes(html, 'Clear old jobs after', 'off: the job age is back');
     t.includes(html, 'id="prune-age-input"', '…with its box');
 

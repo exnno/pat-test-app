@@ -133,7 +133,7 @@ module.exports = async function () {
     t.includes(body, 'openChoiceSheet(', 'it is the choice sheet');
     // Every Settings page that has a Save button is guarded (a new one must be added).
     const rs = fs.readFileSync(path.join(APP_DIR, 'render-settings.js'), 'utf8');
-    const saves = [...rs.matchAll(/data-action="(settings-[a-z]+-save)"/g)].map(m => m[1]).sort();
+    const saves = [...rs.matchAll(/data-action="(settings-[a-z]+-save)"/g), ...rs.matchAll(/setSaveHTML\('(settings-[a-z]+-save)'/g)].map(m => m[1]).sort();
     t.deepEq(saves, ['settings-csv-save', 'settings-descriptions-save', 'settings-fails-save', 'settings-items-save',
       'settings-multipick-save', 'settings-report-save', 'settings-report-save', 'settings-user-save'],
       'every Save button is on a guarded page (V117: the report Save twice, once per half)');
@@ -215,21 +215,14 @@ module.exports = async function () {
     pick(app, 'discard');
     t.eq(app.state().engineer, 'Old Name', 'Discard saves nothing');
     t.eq(app.state().view, 'settingsCategory', 'and leaves the way Back does');
-    // Multi Pick: the On switch alone counts (it waits for Save — 16).
-    open(app, 'settingsMultiPick');
-    const seq = classed(app, 'mp-slot-seq', '');
-    paint(app, { 'multipick-enabled': false });
-    app.doc.getElementById('multipick-enabled').checked = true;
-    tapBack(app);
-    t.ok(sheet(app), 'Multi Pick: switching it on is a change');
-    pick(app, 'discard');
-    t.eq(app.state().multiPick.enabled, false, 'Discard: still off');
-    open(app, 'settingsMultiPick'); paint(app, { 'multipick-enabled': false });
-    seq.value = 'Lead, PC';
+    // Multi Pick (V224): the switch saves by itself; one of them open is what has something to lose.
+    open(app, 'settingsMultiPick'); app.fn('multiPickEditOpen')('new'); paint(app, { 'mp-name': '', 'mp-items': '', 'mp-qp': '' });
+    app.doc.getElementById('mp-items').value = 'Lead, PC';
     tapBack(app);
     t.ok(sheet(app), 'Multi Pick: typing a list is a change');
     pick(app, 'discard');
-    seq.remove();
+    t.eq(app.state().multiPick.slots.length, 0, 'Discard: not kept'); t.eq(app.state().multiPickEdit, null, '…and back on the list');
+    t.eq(app.state().view, 'settingsMultiPick', '…of multi-picks, not Settings');
     // Descriptions in "Edit as text": Discard leaves text mode, as Save does.
     app.state().descTextMode = true;
     open(app, 'settingsDescriptions'); paint(app, { 'settings-descriptions': 'Kettle' });

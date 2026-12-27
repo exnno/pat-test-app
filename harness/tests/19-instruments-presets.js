@@ -305,7 +305,7 @@ module.exports = async function () {
     t.eq(h && h.inUse, true, 'marked as the tester in use');
     t.ok(findI(app, 'ZZFU'), 'the instrument is still here');
     t.eq(app.state().activeInstrumentId, 'ZZFU', 'and still the one in use');
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'Instruments &amp; presets', 'under its own heading');
     t.includes(html, 'the tester this device is using', 'the card says why it is asking');
     t.includes(html, 'Keep it here', 'and offers to keep it');
@@ -414,7 +414,7 @@ module.exports = async function () {
     t.ok(h, 'held');
     t.eq(c.state().activeInstrumentId, 'ZZK2', 'this device keeps its own until answered');
     t.eq(c.srv.rows('records').filter(r => r.id === INUSE).length, 0, 'and does not send it over the other');
-    const html = c.fn('renderCloudSync')();
+    const html = c.fn('renderCloudAccount')();
     t.includes(html, 'Use ZZ Two', 'the card offers this device\u2019s tester by name');
     t.includes(html, 'Use ZZ Three', 'and the other device\u2019s');
     await c.fn('syncHeldResolve')('settings/' + INUSE, 'cloud');
@@ -516,7 +516,7 @@ module.exports = async function () {
     t.ok(findP(app, 'preset_ZZP1'), 'it stays');
     const h = held(app).find(e => e.id === 'preset_ZZP1');
     t.eq(h && h.onlyOne, true, 'held, marked as the last one');
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'only preset on this device', 'the card says why');
     t.excludes(html, 'data-action="sync-keep-cloud" data-arg="preset/preset_ZZP1"', 'and offers no delete');
   });
@@ -561,7 +561,7 @@ module.exports = async function () {
     const h = held(app).find(e => e.id === 'ZZRI');
     t.eq(h && h.reason, 'both-changed', 'held');
     t.eq(findI(app, 'ZZRI').calDate, '2026-06-06', 'this device\u2019s copy is untouched');
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'Calibration date', 'the card names the field');
     t.includes(html, '2026-06-06', 'with this device\u2019s value');
     t.includes(html, '2026-05-05', 'and the cloud\u2019s');
@@ -609,7 +609,7 @@ module.exports = async function () {
     local(app, { instruments: [inst('ZZVI', 'ZZ Page Tester')], active: 'ZZVI' });
     const html = app.fn('renderCloudSync')();
     t.includes(html, 'id="sync-list-counts"', 'instruments and presets have their own count');
-    t.includes(html, 'Tester in use: <strong>ZZ Page Tester</strong>', 'and the tester in use is named');
+    t.includes(html, 'ZZ Page Tester, the same on each of your devices', 'and the tester in use is named');
     const out = app.fn('_syncOutcome');
     const p0 = { applied: 0, added: 0, removed: 0, held: 0 };
     const r = { applied: 1, added: 0, removed: 0, held: 0, unassigned: 0, sent: 1, deleted: 0, error: null,

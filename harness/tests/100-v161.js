@@ -185,7 +185,7 @@ module.exports = async function () {
     const e = { code: 'patgo_signed_out', message: 'patgo_signed_out: this sign-in has been signed out', status: 401 };
     t.eq(c.fn('syncErrorMessage')(e), WORDS, 'the Sync page: the words, not "sign-in has lapsed"');
     t.eq(c.fn('syncErrorMessage')({ status: 401, code: 'PGRST303', message: 'JWT expired' }),
-      'Your sign-in has lapsed. Sign out and back in on the Account page.', '…an ordinary lapse unchanged');
+      'Your sign-in has lapsed. Sign out and back in on the Account & Sync page.', '…an ordinary lapse unchanged');
     t.eq(c.fn('businessTeamError')(e), WORDS, 'the Business page: the words');
     t.eq(c.fn('cloudSignedOutCode')('{"code":"patgo_signed_out"}'), true, 'the code recognised');
     t.eq(c.fn('cloudSignedOutCode')('{"code":"PGRST303"}'), false, '…nothing else');

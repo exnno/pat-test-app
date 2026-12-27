@@ -211,7 +211,7 @@ module.exports = async function () {
     t.eq(app.srv.rows('records').filter(r => r.id === 'client_ZZB').length, 0, 'and it is not pushed over the cloud copy');
     t.notOk(syncState(app).rec.pulledAt, 'the cursor stays at the first unresolved row');
 
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'Clients &amp; Sites', 'records have their own heading');
     t.includes(html, 'ZZ Mine', 'the card names this device\u2019s version');
     t.includes(html, 'ZZ Theirs', 'and the cloud\u2019s, without a tap (decision 7A)');
@@ -284,7 +284,7 @@ module.exports = async function () {
     const h = held(app).find(e => e.id === 'client_ZZF');
     t.eq(h && h.reason, 'deleted-elsewhere', 'held as deleted on the other phone');
     t.ok(client(app, 'client_ZZF'), 'and not deleted here');
-    t.includes(app.fn('renderCloudSync')(), 'Delete it here too', 'the buttons say what they do');
+    t.includes(app.fn('renderCloudAccount')(), 'Delete it here too', 'the buttons say what they do');
 
     const table = app.run('ACTIONS');
     table['sync-keep-phone']('client/client_ZZF');
@@ -308,7 +308,7 @@ module.exports = async function () {
     await app.fn('syncPull')();
     await tick(5);
     t.eq((held(app)[0] || {}).reason, 'deleted-here', 'held as deleted on this device');
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'Keep it deleted', 'one button keeps the delete');
     t.includes(html, 'Bring it back', 'the other undoes it');
     t.notOk(client(app, 'client_ZZG'), 'nothing is brought back until asked');
@@ -327,7 +327,7 @@ module.exports = async function () {
     await tick(5);
     t.eq((held(app)[0] || {}).reason, 'unreadable', 'a nameless client is held');
     t.notOk(client(app, 'client_ZZU'), 'not applied \u2014 loadClients() would drop it and it would read as a delete');
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'data-action="sync-keep-phone" data-arg="client/client_ZZU"', 'the phone answer is offered');
     t.excludes(html, 'data-action="sync-keep-cloud" data-arg="client/client_ZZU"', 'the cloud answer is not \u2014 there is nothing to apply');
   });
@@ -453,7 +453,7 @@ module.exports = async function () {
     app.storage.setItem('pat:syncHeld', JSON.stringify([
       { id, at: T1, reason: 'both-changed', name: 'ZZ DIFF JOB', localItems: 1, cloudItems: 2 },
     ]));
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, `data-action="sync-held-diff" data-arg="${id}"`, 'a job on both sides offers the comparison');
 
     app.run('ACTIONS')['sync-held-diff'](id);
@@ -481,7 +481,7 @@ module.exports = async function () {
       { id: 'site_ZZS', kind: 'site', at: T1, reason: 'both-changed', name: 'ZZ Site',
         localName: 'ZZ Site', cloudName: 'ZZ Site', localParent: 'ZZ Client A', cloudParent: null },
     ]));
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'Keep it deleted', 'deleted here: keep the delete');
     t.includes(html, 'Bring it back', 'or undo it');
     t.includes(html, 'Keep this job', 'deleted elsewhere: keep it');

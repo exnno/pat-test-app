@@ -21,12 +21,10 @@ const bare = (f) => read(f).replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\*[\s
 const page = (app, view) => { app.state().view = view; app.fn('render')(); return app.run("document.getElementById('app').innerHTML").replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '); };
 
 module.exports = async function run() {
-  await t.group('169a — V218: the cloud pages say (test) only on the test site', () => {
-    const word = (host) => freshApp({ hostname: host }).fn('cloudTestWord')();
-    t.eq(word('exnno.github.io'), ' (test)', 'the test site'); t.eq(word('pat-test-app.peterbirchley.workers.dev'), '', 'the product'); t.eq(word('example.com'), '', 'anywhere else');
-    const help = bare('render-help.js');
-    t.includes(help, '<h2>Your PATGo account${cloudTestWord()}</h2>', 'the Account page asks'); t.includes(help, '<h2>Sync${cloudTestWord()}</h2>', 'the Sync page asks');
-    t.eq((help.match(/\(test\)/g) || []).length, 1, 'and nothing else in there says it'); t.excludes(help, 'cloud test', 'nor "the cloud test"'); t.excludes(help, 'master copy', 'this device isn’t called the master copy');
+  await t.group('169a — V218: no cloud page says (test); only the version line does, on the test site', () => {
+    const tag = (host) => { const a = freshApp({ hostname: host }); a.run("state.cloud.status = 'signed-in'"); return a.fn('cloudVersionTag')(); };
+    t.eq(tag('exnno.github.io').trim(), 'TEST', 'the test site'); t.eq(tag('pat-test-app.peterbirchley.workers.dev'), '', 'the product'); t.eq(tag('example.com'), '', 'anywhere else');
+    const help = bare('render-help.js'); t.eq((help.match(/\(test\)/g) || []).length, 0, 'nothing in there says (test)'); t.excludes(help, 'cloud test', 'nor "the cloud test"'); t.excludes(help, 'master copy', 'this device isn’t called the master copy');
   });
 
   await t.group('169b — V218: what a backup holds', () => {

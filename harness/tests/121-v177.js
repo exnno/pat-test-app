@@ -272,11 +272,11 @@ module.exports = async function () {
   await t.group('121e — the page: who may change, exactly the calls, and never over someone else’s newer change (3A)', async () => {
     const srv = cloud(null, 'team_leader');
     const app = await phone(srv);
-    t.includes(app.run('kitBizHTML(businessList()[0], 0)'), 'Shared setup: 2 presets · 2 fail reasons · 2 multi-picks', 'the Business card counts it');
+    t.includes(app.run('kitBizHTML(businessList()[0], 0)'), 'Shared: 2 presets · 2 fail reasons · 2 multi-picks', 'the Business card counts it');
     t.eq(app.run('kitBizHTML(businessList()[2], 2)'), '', '…nothing on a business of one');
     t.eq(app.run('kitBizHTML(businessList()[1], 1)'), '', '…nor where I’m an Engineer and nothing is shared');
     app.run("setView('settingsFails')");
-    t.includes(html(app), 'Jobs for Big Co use its shared fail reasons, not these.', 'my own page says which jobs don’t use it');
+    t.includes(html(app), 'Shared by Big Co</span><span class="set-row-sub">Its jobs use its own fail reasons, not these', 'my own page says which jobs don’t use it');
     tap(app, 'kit-open', BIG);
     let h = html(app);
     t.eq(app.state().view, 'businessKit', '…and opens the business’s');
@@ -375,7 +375,7 @@ module.exports = async function () {
     const app = await phone(srv);
     app.run("state.activePresetId = 'mine2'; syncItemTypesFromActivePreset()");
     const mine = own(app);
-    t.includes(app.run('kitBizHTML(businessList()[0], 0)'), 'No shared setup yet', 'the Business card offers it');
+    t.includes(app.run('kitBizHTML(businessList()[0], 0)'), 'Everyone uses their own', 'the Business card offers it');
     tap(app, 'kit-open', BIG);
     t.includes(html(app), 'Not shared — everyone uses their own.', 'the page says where things stand');
     tap(app, 'kit-share');

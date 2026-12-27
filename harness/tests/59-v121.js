@@ -85,7 +85,7 @@ module.exports = async function () {
       for (const m of read(f).matchAll(/font-size:\s*[\d.]+px/g)) inline.push(f + ': ' + m[0]);
     }
     t.deepEq(inline, [], `no text size in px written by a script${inline.length ? ' — ' + inline.slice(0, 5).join(' | ') : ''}`);
-    t.includes(read('render-help.js'), '<p class="muted" id="sync-last" style="font-size:0.8125rem">', 'a known inline size reads rem (0.8125rem = 13px)');
+    t.includes(read('render-help.js'), 'font-size:0.8125rem', 'a known inline size reads rem (0.8125rem = 13px)');
 
     // The fixed icon sizes grow with the text (3A: icons too).
     const css = stripCss(read('styles.css'));
@@ -184,7 +184,7 @@ module.exports = async function () {
     const opts = [...page.matchAll(/data-action="set-text-size" data-arg="(\w+)"[^>]*aria-pressed="(\w+)"/g)].map(m => m[1] + ':' + m[2]);
     t.deepEq(opts, ['standard:false', 'large:true', 'larger:false'], 'three options; the chosen one is pressed');
     t.ok(/<h2 class="h2">Text size<\/h2>/.test(page), 'its own section, headed Text size');
-    t.ok(page.indexOf('Text size</h2>') < page.indexOf('Haptics</h2>') && page.indexOf('Theme</h2>') < page.indexOf('Text size</h2>'), 'between Theme and Haptics');
+    t.ok(page.indexOf('Text size</h2>') < page.indexOf('Movement, vibration and sound</h2>') && page.indexOf('Theme</h2>') < page.indexOf('Text size</h2>'), 'between Theme and Haptics');
     t.eq((page.match(/class="theme-option-label text-size-sample-(standard|large|larger)"/g) || []).length, 3, 'each label is drawn at its own size');
     t.ok(/<span class="theme-option-radio checked"><\/span>\s*<span class="theme-option-label text-size-sample-large">/.test(page), 'the chosen size shows the filled circle');
 

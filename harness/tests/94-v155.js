@@ -414,7 +414,7 @@ module.exports = async function () {
     const ok = await r.run(`cloudClient().then(c => businessMaybeRead(c, '${UID}'))`);
     t.ok(ok === true, 'no V155 SQL: the list is still read');
     const h = await (async () => { r.fn('setView')('cloudBusiness'); await until(() => !r.run('state.business && state.business.reading')); await tick(30); r.fn('render')(); return html(r); })();
-    t.includes(h, 'id="biz-name-0">Birchley Testing</h3>', 'no V155 SQL: the page as before');
+    t.includes(h, 'id="biz-name-0">Birchley Testing</h2>', 'no V155 SQL: the page as before');
   });
 
   /* ------------------------------------------------------------------ 94d */

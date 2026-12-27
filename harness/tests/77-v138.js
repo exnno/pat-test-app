@@ -43,13 +43,13 @@ const html = (app) => app.doc.getElementById('app').innerHTML;
 // tutorial's step count from Tutorials (the walk) and from its page (none).
 const PAGES = {
   settingsUser: 'engineer', settingsReport: 'branding', settingsReportContent: 'content',
-  settingsItems: 'items', settingsBackup: 'backup', cloudSync: 'sync'
+  settingsItems: 'items', settingsBackup: 'backup', cloudAccount: 'sync'
 };
 const CAT = {
   settingsUser: 'catUser', settingsReport: 'catReports', settingsReportContent: 'catReports',
-  settingsItems: 'catTesting', settingsBackup: 'catData', cloudSync: 'catCloud'
+  settingsItems: 'catTesting', settingsBackup: 'catData', cloudAccount: 'catCloud'
 };
-const FULL      = { engineer: 10, branding: 10, content: 10, items: 11, backup: 7, sync: 9 };
+const FULL      = { engineer: 10, branding: 10, content: 10, items: 11, backup: 7, sync: 8 };
 const FROM_PAGE = { engineer: 9,  branding: 8,  content: 8,  items: 9,  backup: 5, sync: 7 };
 const BACK_HERE = 'tap <strong>Finish</strong> — it brings you back to this page.';
 

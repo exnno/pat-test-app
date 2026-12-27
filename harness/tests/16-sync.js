@@ -395,11 +395,11 @@ module.exports = async function () {
     const app = signedIn();
     job(app, 'ZZPAGE');
     const st = app.state();
-    st.view = 'cloudSync';
+    st.view = 'cloudAccount';
     app.fn('render')();
     const html = app.doc.getElementById('app').innerHTML;
-    t.includes(html, 'id="cloud-sync-page"', 'real Sync page');
-    t.includes(html, 'waiting to send', 'shows the job waiting');
+    t.includes(html, 'id="cloud-account-page"', 'real Sync page');
+    t.includes(html, '<strong>0</strong> of 1 job is in the cloud.', 'shows the job waiting');
     t.includes(html, 'id="sync-push"', 'Push now button');
     t.includes(html, 'id="sync-resend-all"', 'Re-send all button');
     app.online();
@@ -460,9 +460,9 @@ module.exports = async function () {
     t.doesNotThrow(() => { withSession(app, { site: 'ZZNOSYNC' }); withItem(app, {}); }, 'logging works');
     const actions = app.run('ACTIONS');
     for (const a of ['sync-push', 'sync-resend-all']) t.doesNotThrow(() => actions[a](), `${a} is harmless`);
-    app.state().view = 'cloudSync';
+    app.state().view = 'cloudAccount';
     t.doesNotThrow(() => app.fn('render')(), 'Sync page renders');
-    t.includes(app.doc.getElementById('app').innerHTML, "Sync didn't load", 'and says sync is missing');
+    t.includes(app.doc.getElementById('app').innerHTML, 'Sync didn’t load', 'and says sync is missing');
     t.doesNotThrow(() => app.fn('pruneOldSessions')(), 'clearing old jobs still works');
     t.notOk('syncPruned' in JSON.parse(JSON.stringify(app.fn('buildBackup')())), 'backup unaffected');
   });

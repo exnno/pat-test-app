@@ -185,7 +185,7 @@ module.exports = async function () {
     t.eq(app.run(`csvCellValue('readingClass', state.sessions.find(s => s.id === ${J(j)}), state.sessions.find(s => s.id === ${J(j)}).items[0])`), 'I', 'the CSV has its readings with my own switch off');
     t.eq(app.run(`csvCellValue('readingClass', { id: 'x', businessId: ${J(TWO)} }, { readings: { class: 'I' } })`), '', '…another business’s job: by my switch, as before');
     app.run("setView('settingsReadings')");
-    t.ok(html(app).includes('Jobs for Big Co always record readings') && !html(app).includes('Other Co'), 'my own Test Readings page says whose jobs don’t go by it');
+    t.ok(html(app).includes('Set by Big Co</span><span class="set-row-sub">Its jobs always record readings') && !html(app).includes('Other Co'), 'my own Test Readings page says whose jobs don’t go by it');
     app.run("setView('settingsReportContent')");
     t.includes(html(app), 'report-show-readings', '…and the certificate’s readings switch is there');
 
@@ -440,7 +440,7 @@ module.exports = async function () {
   await t.group('123i — the page: who may, exactly the calls, never over a newer change; reading, leaving, junk (8A)', async () => {
     const srv = cloud(null, 'office');
     const app = await phone(srv);
-    t.includes(app.run('rulesBizHTML(businessList()[0], 0)'), 'No rules yet.', 'the Business card offers it');
+    t.includes(app.run('rulesBizHTML(businessList()[0], 0)'), 'None yet', 'the Business card offers it');
     t.eq(app.run('rulesBizHTML(businessList()[2], 2) + rulesBizHTML(businessList()[1], 1)'), '', '…not to a business of one, nor an Engineer where there are none');
     app.run("setView('cloudBusiness')");
     tap(app, 'rules-open', BIG);

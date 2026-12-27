@@ -261,7 +261,7 @@ module.exports = async function () {
     t.eq(st.cloud.pwReset, true, '…as a reset');
     t.eq(st.cloud.forgot, false, 'the reset flag spent');
     const page = html(app);
-    t.includes(page, '<h3 style="margin-top:14px">Choose a new password</h3>', 'Choose a new password');
+    t.includes(page, '<h3>Choose a new password</h3>', 'Choose a new password');
     t.includes(page, 'id="cloud-pw-reset-note"', '…with the signed-in-by-code note');
     t.ok(/id="cloud-password-cancel"[^>]*>Not now</.test(page), '…and Not now');
     t.notOk(srv.calls.some(c => /\/auth\/v1\/recover/.test(c.path)), 'nothing ever asked for a reset LINK (it would open in Safari)');
@@ -306,7 +306,7 @@ module.exports = async function () {
     const srv = fakeServer();
     installLibrary(app, srv.fetchImpl);
     await signedInWithCode(app);
-    t.ok(/id="cloud-password-open"[^>]*>Set or change password</.test(html(app)), 'signed in: Set or change password');
+    t.ok(/id="cloud-password-open"[^>]*>[^]{0,60}Password</.test(html(app)), 'signed in: Password');
     tap(app, 'cloud-password-open');
     const st = app.state();
     t.eq(st.cloud.pwOpen, true, 'opens the card');
@@ -317,7 +317,7 @@ module.exports = async function () {
     t.ok(/id="cloud-new-password2"[^>]*autocomplete="new-password"/.test(page), '…both boxes');
     t.includes(page, 'Use at least 8 characters, with a letter and a number.', 'the rule is shown');
     t.excludes(page, 'urrent password', 'no current password asked (5A)');
-    t.excludes(page, 'id="cloud-check"', 'the other buttons make way for the card');
+    t.excludes(page, 'id="cloud-sign-out"', 'the other buttons make way for the card');
 
     const puts = () => srv.calls.filter(c => c.path === '/auth/v1/user' && c.method === 'PUT');
     const fill = (a, b) => { app.doc.getElementById('cloud-new-password').value = a; app.doc.getElementById('cloud-new-password2').value = b; };
@@ -340,7 +340,7 @@ module.exports = async function () {
     t.eq(sent.password, PW_CANARY, '…exactly as typed');
     t.eq(st.cloud.pwOpen, false, 'the card closes');
     t.includes(st.cloud.message, 'Password saved', '…Password saved');
-    t.includes(html(app), 'id="cloud-check"', 'the Account buttons are back');
+    t.includes(html(app), 'id="cloud-sign-out"', 'the Account buttons are back');
     t.excludes(kept(app), PW_CANARY, 'the new password is kept nowhere either');
 
     // The server's refusals, plainly.

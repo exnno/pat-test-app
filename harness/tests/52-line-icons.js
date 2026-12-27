@@ -158,9 +158,9 @@ module.exports = async function () {
     h = draw(app, 'settingsItems');
     t.ok(btn(h, 'preset-new').startsWith('>+ New'), '+ New is plain');
     t.ok(btn(h, 'preset-rename').startsWith('>Rename'), 'Rename is plain');
-    t.ok(btn(h, 'settings-items-reset').includes(I('rotate-ccw') + ' Reset to defaults'), 'reset: rotate-ccw');
+    t.ok(/^[^>]*>Put back the usual ones$/.test(btn(h, 'settings-items-reset')), 'reset: a link under Save (V224 c7)');
     h = draw(app, 'settingsCsv');
-    t.ok(btn(h, 'settings-csv-reset').includes(I('rotate-ccw') + ' Reset to defaults'), 'CSV Columns reset gains its icon');
+    t.ok(/^[^>]*>Put back the usual[^<]*$/.test(btn(h, 'settings-csv-reset')), 'CSV Columns: the same');
     app.state().reportSettings.enabled = true;
     h = draw(app, 'settingsReportContent');   // V117: templates moved to Certificate Content
     t.ok(/data-action="report-template-save-new"[^>]*>Save current settings/.test(h), 'the template save is plain words (💾 is Backup’s)');
@@ -168,7 +168,6 @@ module.exports = async function () {
     // Signed in only (needs the cloud), so source-guarded like Account below.
     t.includes(rs, `data-action="jm-open" style="margin-top:10px">\${icon('smartphone')} Jobs on This Device \${icon('chevron-right', 'ic-trail')}</button>`, 'Jobs on This Device opens a page: its icon and \u203a');
     t.includes(rs, `data-arg="settingsRetest">\${icon('bell')} Retest reminders \${icon('chevron-right', 'ic-trail')}</button>`, 'Retest reminders opens a page: ›');
-    t.includes(read('render-help.js'), `>\${icon('user')} Account \${icon('chevron-right', 'ic-trail')}</button>`, 'Account opens a page: ›');
     t.ok(/data-client-delete="\$\{escapeHTML\(c\.id\)\}">\$\{icon\('trash-2'\)\} Delete<\/button>/.test(rs), 'Clients: Delete gains trash');
   });
 

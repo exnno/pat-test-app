@@ -6,7 +6,6 @@
      174d  Retests: cards on a phone, the table on a computer; colour only for what's due; Filter.
      174e  Certificates: Filter, on a phone alone; the way to make one.
      174f  Jobs on This Device: the Jobs screen's cards; how things stand; nothing to choose between.
-     174g  release V223.
    ⚠ CANNOT PROVE: how it looks (Chrome did, at 320, 390, 820 and 1200, light and dark).
    (c) 2026 Peter Birchley. All rights reserved. */
 'use strict';
@@ -86,12 +85,5 @@ module.exports = async function run() {
     app.run("ok2 = true"); t.includes(page(), 'data-action="jm-filter" data-arg="all"', 'a filter still on can always be taken off'); app.run("ACTIONS['jm-filter']('all'); ok2 = false; state.jobMgr.selecting = true"); h = page();
     t.eq((h.match(/data-action="jm-tap"/g) || []).length, 2, 'Select: a tap ticks'); t.excludes(h, 'data-action="delete-session"', '…and the icons go'); t.excludes(h, 'data-action="card-cert"', '…every one'); t.eq((h.match(/is-dim/g) || []).length, 1, 'one that can’t come off is dimmed');
     app.run('state.jobMgr.selecting = false; state.sessions = []'); h = page(); t.includes(h, 'No jobs on this device', 'none: said'); t.excludes(h, 'jm-select-toggle', '…nothing to select');
-  });
-
-  await t.group('174g — release V223', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V223', 'V223']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v223';", 'cache key pat-v223');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>Tidier pages.</strong>', '…this one'); t.includes(w, 'shows you how a page works.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V223', 'V222', 'V221']), 'About: three versions'); t.includes(help, 'Every page has the same top', 'V223’s line'); t.includes(help, 'Finish job on a job&rsquo;s Overview', 'V222’s'); t.includes(help, 'everybody now has the menu down the side', 'V221’s');
   });
 };

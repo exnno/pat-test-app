@@ -498,8 +498,8 @@ module.exports = async function () {
     t.eq(sum.phTotal, 2, 'two photos counted');
     t.eq(sum.phUp, 0, 'none in the cloud');
     app.fn('setView')('cloudSync');
-    t.includes(app.doc.getElementById('app').innerHTML, 'Photos: <strong>0</strong> of 2 on this device in the cloud', 'the page line (V89 wording)');
-    t.includes(app.doc.getElementById('app').innerHTML, '<strong>2</strong> waiting to send', '…with what waits');
+    t.includes(app.doc.getElementById('app').innerHTML, 'Photos</span></span><span class="set-row-value">0 of 2</span>', 'the page line (V89 wording)');
+    app.fn('setView')('cloudAccount'); t.includes(app.doc.getElementById('app').innerHTML, '2 photos still to go.', '…with what waits');
     app.srv.fail.delete('upload');
     await run(app);
     sum = app.fn('syncStatusSummary')();

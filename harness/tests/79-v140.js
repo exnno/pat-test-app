@@ -226,7 +226,7 @@ module.exports = async function () {
     s.cloud.google = 'peter.<b>@gmail.com';
     account(app);
     p2 = html(app);
-    t.includes(p2, 'id="cloud-google-email">Google: <strong>peter.&lt;b&gt;@gmail.com</strong>', 'connected: the Google address (escaped)');
+    t.includes(p2, 'id="cloud-google-email">peter.&lt;b&gt;@gmail.com</span>', 'connected: the Google address (escaped)');
     t.includes(p2, 'data-action="cloud-google-off"', '…with Disconnect Google');
     t.excludes(p2, 'id="cloud-google-connect"', '…and no Connect');
 
@@ -479,7 +479,7 @@ module.exports = async function () {
     t.eq(st.cloud.googlePending, '', 'no longer waiting');
     t.ok(opened[0].closed, 'window closed');
     t.eq(srv.calls.filter(c => c.path.startsWith('/rest/v1/profiles')).length, profiles0, 'connecting is not a new sign-in (no second round trip)');
-    t.includes(html(app), 'Google: <strong>peter.birchley@gmail.com</strong>', 'the Account page shows it');
+    t.includes(html(app), 'id="cloud-google-email">peter.birchley@gmail.com</span>', 'the Account page shows it');
 
     // Disconnect: only after asking.
     t.notOk(await app.fn('cloudGoogleDisconnect')(), 'Disconnect without asking first does nothing');

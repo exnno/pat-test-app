@@ -104,9 +104,8 @@ module.exports = async function run() {
     t.ok(/loadFormForCursor\(\);\n {2}render\(\);\n {2}startNote\(\);/.test(read('boot.js')), 'timed as the first screen is drawn');
     const app = freshApp(); app.run(`localStorage.removeItem(STARTS_KEY); document.visibilityState = 'visible'; globalThis._now = 900; globalThis.performance = window.performance = { now: () => _now, getEntriesByType: (k) => k === 'navigation' ? [{ responseEnd: 100.4 }] : [{ initiatorType: 'script', responseEnd: 700 }, { initiatorType: 'link', responseEnd: 300 }, { initiatorType: 'fetch', responseEnd: 5000 }] };`);
     t.eq(app.run('startNote()'), true, 'kept'); t.eq(app.run("localStorage.getItem(STARTS_KEY).split(',').slice(1).join()"), '900,100,700', 'the whole, the page, the files; not the cloud’s reads');
-    app.run('_now = 3200; startNote(); _now = 400; startNote()'); const words = (env) => app.run(`(() => { try { return startWords(); } catch (e) { return String(e); } })()`);
-    if (app.run('CLOUD_ENV') === 'test') { t.includes(words(), 'Opened in 0.4 s. Slowest of the last 3: 3.2 s, ', 'this one and the slowest'); t.includes(words(), '(0.1 s for the page, 0.6 s for the files, 2.5 s to draw)', '…and where the time went'); }
-    else t.eq(words(), '', 'nothing said away from the test site');
+    app.run('_now = 3200; startNote(); _now = 400; startNote()'); const words = (env) => app.run(`(() => { try { const f = startFigures(); return [f.last, f.usual, f.n, f.slowest, f.parts].join(' | '); } catch (e) { return String(e); } })()`);
+    t.ok(/^0\.4 s \| [\d.]+ s \| 3 \| 3\.2 s, /.test(words()), 'this one, the usual one and the slowest'); t.includes(words(), 'Page 0.1 s, files 0.6 s, drawing 2.5 s', '…and where the time went');
     app.run('for (let i = 0; i < 30; i++) startNote()'); t.eq(app.run('startsRead().length'), 20, 'the last twenty only');
     app.run("localStorage.setItem(STARTS_KEY, '1,2|x,y,z,w|5,6,7,8|-1,2,3,4')"); t.eq(app.run('JSON.stringify(startsRead())'), J([[5, 6, 7, 8]]), 'garbage is passed over');
     app.run("document.visibilityState = 'hidden'"); t.eq(app.run('startNote()'), false, 'opened out of sight: not a wait'); app.run("document.visibilityState = 'visible'; windowMine = () => false"); t.eq(app.run('startNote()'), false, 'nor from a window that has stopped');

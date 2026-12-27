@@ -54,7 +54,7 @@ const read = (f) => fs.readFileSync(path.join(APP_DIR, f), 'utf8');
 const html = (app) => app.doc.getElementById('app').innerHTML;
 
 const IDS = ['jobs', 'cloud', 'sync'];
-const COUNTS = { jobs: 11, cloud: 11, sync: 9 };
+const COUNTS = { jobs: 11, cloud: 11, sync: 8 };
 const STUBS = ['cloudAvailable', 'cloudPagesUnlocked', 'syncStatusSummary', 'syncHeldList', 'syncJobsSafety', 'planBannerHTML'];
 
 function stepKey(app) { return app.run('_tutSteps()[state.tourStep].key'); }
@@ -108,7 +108,7 @@ module.exports = async function () {
 
   /* ------------------------------------------------------------------ 75a */
   await t.group('75a — identical: the real Jobs list, cloud tab and Sync page (1A)', () => {
-    const fns = { sessions: 'renderSessions', settings: 'renderSettingsHub', settingsCategory: 'renderSettingsCategory', cloudSync: 'renderCloudSync' };
+    const fns = { sessions: 'renderSessions', settings: 'renderSettingsHub', cloudAccount: 'renderCloudAccount' };
     const seen = new Set();
     for (const id of IDS) {
       const app = populated();
@@ -129,7 +129,7 @@ module.exports = async function () {
       }
     }
     t.deepEq(Object.keys(fns).filter(v => !seen.has(v)), [], 'every screen these tutorials use was compared');
-    t.includes(read('tour.js'), 'cloudSync: () => renderCloudSync()', 'the Sync page comes from its own render function');
+    t.includes(read('tour.js'), 'cloudAccount: () => renderCloudAccount()', 'the Sync page comes from its own render function');
   });
 
   /* ------------------------------------------------------------------ 75b */
@@ -299,22 +299,23 @@ module.exports = async function () {
     t.eq(app.run('_tut.st.view'), 'settings', 'sync: starts on the Settings list');
     stepTo(app, 'counts');
     shown = html(app);
-    t.includes(shown, '<strong>2</strong> of 3 jobs in the cloud and up to date', 'sync: the practice\'s own counts');
-    t.includes(shown, '<strong>1</strong> waiting to send', '…one waiting');
+    t.includes(shown, '<strong>2</strong> of 3 jobs are in the cloud.', 'sync: the practice\'s own counts');
+    t.includes(shown, 'Still to send</h2>', '…one waiting');
     stepTo(app, 'pull');
     shown = html(app);
-    t.includes(shown, '<strong>3</strong> of 3 jobs in the cloud and up to date', 'sync: Push now sends it');
+    t.includes(shown, 'All 3 jobs are in the cloud.', 'sync: Sync now sends it');
     t.includes(shown, 'Sent 1 job.', '…in the real sync\'s own words');
     t.notOk(inMarkup(shown, '.sync-held-row'), '…no held job yet');
     stepOn(app);
     shown = html(app);
-    t.eq(stepKey(app), 'held', 'sync: Check for updates');
+    t.eq(stepKey(app), 'held', 'sync: the same button again');
     t.ok(inMarkup(shown, '.sync-held-row'), '…finds a job held for an answer (6A)');
     t.includes(shown, 'This device: 12 items &middot; cloud: 13 items', '…changed on both phones');
     t.ok(inMarkup(shown, '[data-tut-action="sync-held-diff"]') && inMarkup(shown, '[data-tut-action="sync-keep-phone"]') && inMarkup(shown, '[data-tut-action="sync-keep-cloud"]'),
       '…with What\'s different? and both answers');
     t.includes(shown, 'needs you to decide', '…and the real sync\'s words say so');
-    t.deepEq(app.run('_tutSteps().filter(s => s.go).map(s => s.key)'), ['group', 'page', 'push', 'pull'], 'sync: the held job is look-only (6A)');
+    t.includes(shown, 'id="sync-heading">Something needs you</h2>', '…with nothing above it saying all is safe (V224)');
+    t.deepEq(app.run('_tutSteps().filter(s => s.go).map(s => s.key)'), ['group', 'push', 'pull'], 'sync: the held job is look-only (6A)');
     stepTo(app, 'done');
     app.run('ACTIONS["tut-quit"]()');
     t.eq(app.run('state.view'), 'settingsTutorials', 'Finish lands on Tutorials');

@@ -266,20 +266,22 @@ module.exports = async function () {
     app.state().view = 'cloudBusiness';
     app.fn('render')();
     let h = html(app);
-    t.includes(h, 'Paid seats: 2 — Engineers and Team leaders at £3 a month each. You and Office are free.', 'the count, what each costs, who is free (3A)');
+    const seats = () => { app.fn('businessSeatsOpen')(OWN); const o = app.sheets.pop() || { lines: [] }; return [o.title, o.message, ...o.lines].join(' | '); };
+    t.ok(/>Paid seats<[^]*?£12 a month<[^]*?>2</.test(h), 'the row: how many, and what the plan comes to'); h = seats();
+    t.includes(h, 'Paid seats: 2 |', 'a tap opens the rest'); t.includes(h, 'Engineers and Team leaders at £3 a month each. You and Office are free.', 'what each costs, who is free (3A)');
     t.includes(h, 'Your plan: £6 + 2 × £3 = £12 a month.', 'the total');
     t.includes(h, 'You added Kim as Team leader (+1 paid seat)', 'the changes, newest first');
     t.ok(h.indexOf('You added Kim') < h.indexOf('Sam added Jo'), '…in order');
-    t.includes(h, 'Each change is emailed to you too.', 'the email said (4B)');
+    t.includes(h, 'Each change is emailed to you.', 'the email said (4B)');
     setBiz(app, null, [seatRow({ seats: 1, plan: 'trial', billed: false, every: null })]);
     app.fn('render')();
-    t.includes(html(app), 'Seats are free in your trial. When you subscribe: £6 + 1 × £3 = £9 a month (or £60 + 1 × £30 = £90 a year).', 'the trial: free now, what it will be (4A)');
+    t.includes(html(app), '£9 a month once you subscribe', 'the trial: said on the row'); t.includes(seats(), 'Seats are free in your trial. When you subscribe: £6 + 1 × £3 = £9 a month (or £60 + 1 × £30 = £90 a year).', 'the trial: free now, what it will be (4A)');
     setBiz(app, null, [seatRow({ plan: 'comped', billed: false })]);
     app.fn('render')();
-    t.includes(html(app), 'Free — seats included.', 'comped: free');
+    t.includes(html(app), 'Free, seats included', 'comped: the row'); t.includes(seats(), 'Free — seats included.', 'comped: free');
     setBiz(app, null, [seatRow({ every: 'year', seats: 3 })]);
     app.fn('render')();
-    t.includes(html(app), 'Your plan: £60 + 3 × £30 = £150 a year.', 'yearly');
+    t.includes(seats(), 'Your plan: £60 + 3 × £30 = £150 a year.', 'yearly');
     // Not the Owner: no block.
     setBiz(app, [{ id: OWN, name: 'Birchley Testing', role: 'team_leader', def: true, n: 3 }], [seatRow({ is_owner: false, changes: [] })]);
     app.fn('render')();

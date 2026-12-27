@@ -295,7 +295,7 @@ module.exports = async function () {
     t.excludes(app.html(), 'id="party-sparks"', 'a repaint does not bring them back');
     tap(app, 'party-close');
     app.fn('setView')('settingsAbout');
-    t.includes(app.html(), 'data-action="about-new-tap"', 'About’s What’s new takes the taps'); t.excludes(app.html(), 'V100 moment', '…and nothing says so');
+    app.state().view = 'settingsNews'; app.fn('render')(); t.includes(app.html(), 'data-action="about-new-tap"', 'What’s New takes the taps'); t.excludes(app.html(), 'V100 moment', '…and nothing says so');
     play();
     t.ok(app.state().partyOpen, 'it opens the moment');
     t.includes(app.html(), 'party-sheet', '… as a sheet');

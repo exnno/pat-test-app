@@ -128,7 +128,7 @@ module.exports = async function () {
   await t.group('140f — Settings: the groups beside the page; nothing typed is lost to them', async () => {
     const app = await dev(1440, 900, TEAM, world([], TEAM)); tap(app, 'office-go', 'settings');
     const on = () => (html(app).match(/set-nav-row is-on" id="set-nav-(\w+)"/) || [])[1];
-    t.eq(on(), 'catCloud', 'opens on Account & Sync'); for (const w of ['id="set-signout"', 'id="set-sync"', 'Signed in as', 'data-arg="cloudDevices"', 'data-arg="cloudSubscription"', 'data-action="people-open"']) t.includes(html(app), w, w);
+    t.eq(on(), 'catCloud', 'opens on Account & Sync'); for (const w of ['id="cloud-sign-out"', 'id="sync-push"', 'id="cloud-signed-in-email"', 'data-arg="cloudDevices"', 'data-arg="cloudSubscription"', 'data-action="people-open"']) t.includes(html(app), w, w);
     t.eq((html(app).match(/id="settings-search-input"/g) || []).length, 1, 'one search box'); t.eq((html(app).match(/id="screen-title"/g) || []).length, 1, 'one heading');
     tap(app, 'office-settings-group', 'catData'); t.deepEq([app.state().view, on()], ['settingsCategory', 'catData'], 'a group: its pages'); t.includes(html(app), 'data-page="settingsBackup"', '…listed');
     tap(app, 'settings-page', 'settingsBackup'); t.eq(on(), 'catData', 'a page keeps its group lit'); t.eq((html(app).match(/id="screen-title"/g) || []).length, 1, '…still one heading: the page’s'); t.includes(html(app), 'class="set-nav"', '…beside it');

@@ -117,12 +117,12 @@ module.exports = async function run() {
     st.multiPick = c;
     t.eq(app.fn('qpTiles')().map(x => x.qp + ':' + x.slot.name).join(' '), '1:D 2:A', 'qpTiles: assigned ones, by slot number');
 
-    // Settings page: picking a slot clears it from every other row.
-    const mk = (id, v) => { const el = app.doc.register(id, 'select'); el.classList.add('mp-slot-qp'); el.value = v; return el; };
-    const a = mk('zzqp-a', '1'), b = mk('zzqp-b', '2'), c2 = mk('zzqp-c', '');
-    c2.value = '1';
-    app.fn('mpQpPicked')(c2);
-    t.eq([a.value, b.value, c2.value].join('|'), '|2|1', 'choosing slot 1 on one row clears it from the row that had it');
+    // Settings page (V224: one at a time): the tile Save takes comes off whichever had it.
+    st.multiPick = norm({ enabled: true, slots: [{ name: 'A', items: ['x'], qp: 1 }, { name: 'B', items: ['y'], qp: 2 }, { name: 'C', items: ['z'] }] });
+    app.fn('setView')('settingsMultiPick'); app.fn('multiPickEditOpen')('2');
+    for (const [id, v] of [['mp-name', 'C'], ['mp-items', 'z'], ['mp-qp', '1']]) app.doc.getElementById(id).value = v;
+    app.fn('saveMultiPickSettings')();
+    t.eq(st.multiPick.slots.map(s => s.name + (s.qp || '-')).join(' '), 'A- B2 C1', 'choosing slot 1 for one takes it from the one that had it');
   });
 
   /* ------------------------------------------------------------------ 31c */

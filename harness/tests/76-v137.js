@@ -51,12 +51,12 @@ const html = (app) => app.doc.getElementById('app').innerHTML;
 // The six pages (1A) and the tutorial each one opens.
 const PAGES = {
   settingsUser: 'engineer', settingsReport: 'branding', settingsReportContent: 'content',
-  settingsItems: 'items', settingsBackup: 'backup', cloudSync: 'sync'
+  settingsItems: 'items', settingsBackup: 'backup', cloudAccount: 'sync'
 };
 const RENDER = {
   settingsUser: 'renderSettingsUser()', settingsReport: 'renderSettingsReport()',
   settingsReportContent: 'renderSettingsReportContent()', settingsItems: 'renderSettingsItems()',
-  settingsBackup: 'renderSettingsBackup()', cloudSync: 'renderCloudSync()'
+  settingsBackup: 'renderSettingsBackup()', cloudAccount: 'renderCloudAccount()'
 };
 const LINK = 'data-action="tut-show-me-how"';
 
@@ -136,10 +136,10 @@ module.exports = async function () {
       t.ok(page.slice(at, at + 400).includes('aria-label="Show me how this page works"') && />\?<\/button>/.test(page.slice(at, at + 400)), `${view}: a ?, and it says Show me how`);
     }
     t.eq(app.run("TUTORIALS.filter(d => d.page && !d.biz).map(d => d.id + ':' + d.page).join()"),
-      'engineer:settingsUser,branding:settingsReport,content:settingsReportContent,items:settingsItems,backup:settingsBackup,sync:cloudSync',
+      'engineer:settingsUser,branding:settingsReport,content:settingsReportContent,items:settingsItems,backup:settingsBackup,sync:cloudAccount',
       'each tutorial names the page it teaches; the practice job, Jobs list and cloud have none (1A)');
     // Every other page: no link. Through render(), as the phone draws them.
-    const views = app.run('Object.keys(SETTINGS_PAGE_META)').concat(['settings', 'settingsCategory', 'sessions', 'cloudAccount']);
+    const views = app.run('Object.keys(SETTINGS_PAGE_META)').concat(['settings', 'settingsCategory', 'sessions', 'cloudSync']);
     const others = [];
     for (const v of views) {
       if (PAGES[v]) continue;
@@ -150,7 +150,7 @@ module.exports = async function () {
     t.deepEq(others, [], 'no other page has it');
     t.ok(views.length > 20, '…of every Settings page there is (' + views.length + ')');
     // The locked cloud pages (no access code yet) draw the access box, not Sync.
-    app.run("state.view = 'cloudSync'");
+    app.run("state.view = 'cloudAccount'");
     app.fn('render')();
     if (!app.run("typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked()")) {
       t.excludes(html(app), LINK, 'Sync locked behind the access code: no link on the code box');
@@ -177,7 +177,7 @@ module.exports = async function () {
   await t.group('76b — the tap: its tutorial, Finish only, back to the page (4A)', () => {
     for (const [view, id] of Object.entries(PAGES)) {
       const app = populated();
-      open(app, view, view === 'cloudSync' ? 'catCloud' : 'catHelp');
+      open(app, view, view === 'cloudAccount' ? 'catCloud' : 'catHelp');
       tap(app, 'tut-show-me-how', id);
       t.ok(app.run('state.tourOpen'), `${view}: the tap opens a tutorial`);
       t.eq(app.run('_tut.id'), id, `${view}: …its own (${id})`);
@@ -189,7 +189,7 @@ module.exports = async function () {
       t.eq(app.run('state.view'), view, `${view}: Finish lands back on the page`);
       // (Sync draws through the cloud lock — a phone without the access code
       // gets the code box at render(); the page's own markup is what matters.)
-      t.includes(view === 'cloudSync' ? app.run(RENDER[view]) : html(app), LINK, `${view}: …the page drawn, its link there again`);
+      t.includes(view === 'cloudAccount' ? app.run(RENDER[view]) : html(app), LINK, `${view}: …the page drawn, its link there again`);
       // Quit part-way: also back here.
       paint(app);
       tap(app, 'tut-show-me-how', id);
@@ -296,7 +296,7 @@ module.exports = async function () {
     t.notOk(app.run('state.tourOpen'), 'Back → Save: no tutorial');
     t.eq(app.state().view, 'settingsCategory', 'Back → Save: lands where Back does, as before');
     // Backup & Restore and Sync hold no typing: straight in.
-    for (const [view, id] of [['settingsBackup', 'backup'], ['cloudSync', 'sync']]) {
+    for (const [view, id] of [['settingsBackup', 'backup'], ['cloudAccount', 'sync']]) {
       app = freshApp();
       open(app, view, 'catData');
       tap(app, 'tut-show-me-how', id);

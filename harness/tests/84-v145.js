@@ -575,7 +575,6 @@ module.exports = async function () {
     t.includes(core, 'New here? Try the practice job.', 'setup offers the practice job');
     t.includes(core, 'You can do it again any time from Settings → Help → Tutorials.', '…and says where it lives');
     const help = read('render-help.js');
-    t.includes(help, 'data-action="settings-page" data-arg="settingsTutorials"', 'About points at Tutorials');
     const prices = app.run('PLAN_PRICES');
     t.deepEq({ year: prices.year, month: prices.month }, { year: '£60 a year', month: '£6 a month' }, 'the prices shown match the pricing round (1B)');
     t.eq(app.run('PLAN_TRIAL_DAYS'), 30, 'PLAN_TRIAL_DAYS 30…');
@@ -593,9 +592,9 @@ module.exports = async function () {
 
     // The taps: wired, guarded, harmless without plan.js / cloud.js (rule 6).
     const disp = read('dispatch.js');
-    const NEWB = ['billing-subscribe', 'billing-manage', 'billing-card', 'billing-cancel-wait', 'plan-check'];
+    const NEWB = ['billing-choose', 'billing-manage', 'billing-card', 'billing-cancel-wait', 'plan-check'];
     t.includes(disp, "'plan-check': () => { if (typeof planCheckNow === 'function') planCheckNow(); },", 'Check now wired, typeof-guarded (V143)');
-    for (const n of NEWB.slice(0, 4)) t.ok(new RegExp(`'${n}':\\s*\\(\\) => \\{ if \\(typeof billing\\w+ === 'function'\\)`).test(disp), `${n} wired, typeof-guarded`);
+    for (const n of NEWB.slice(0, 4)) t.ok(new RegExp(`'${n}':\\s*\\((?:arg)?\\) => \\{ if \\(typeof billing\\w+ === 'function'\\)`).test(disp), `${n} wired, typeof-guarded`);
     const noPlan = bootApp({ skip: ['plan.js'] });
     noPlan.state = () => noPlan.refresh('state').state;
     const actsP = noPlan.run('ACTIONS');

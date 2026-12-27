@@ -248,7 +248,7 @@ module.exports = async function () {
     // the database's "this device"
     app.srv.refuse = 'sign_out_device'; app.srv.refuseWith = 'patgo_this_device';
     await app.run(`businessDeviceSignOutGo('${S_MAC}')`);
-    t.includes(topSheet(app), 'That’s the device you’re using — sign out from the Account page instead.', 'patgo_this_device in words');
+    t.includes(topSheet(app), 'That’s the device you’re using — sign out from Account &amp; Sync instead.', 'patgo_this_device in words');
     app.srv.refuse = '';
     // no signal
     const sent = app.srv.rpcs('sign_out_device').length;

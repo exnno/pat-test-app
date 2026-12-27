@@ -253,21 +253,21 @@ module.exports = async function () {
     const d = (ms) => app.fn('_planDate')(ms);
     let p = page(app, info({ trial_ends_at: iso(end) }));
     t.includes(p, 'id="cloud-subscription-page"', 'the real page');
-    t.includes(p, '<h3 id="billing-title">Free trial</h3>', 'trial: says so');
-    t.includes(p, `Your free trial ends on ${d(end)}. Subscribe now and you keep the rest of your free days.`, '…when it ends, and that paying now keeps the rest (3A)');
-    t.includes(p, 'data-action="billing-subscribe"', '…Subscribe');
+    t.includes(p, 'left of your free trial</h2>', 'trial: says so');
+    t.includes(p, `Choose now and you still keep every free day. The first payment is on ${d(end)}.`, '…when it ends, and that paying now keeps the rest (3A)');
+    t.ok(p.includes('data-action="billing-choose" data-arg="year"') && p.includes('data-action="billing-choose" data-arg="month"'), '…both prices, each with its button');
     t.excludes(p, 'data-action="billing-manage"', '…no Manage billing (nothing to manage)');
-    t.includes(p, 'Payments are handled by Stripe — PATGo never sees your card details.', 'the Stripe note');
+    t.includes(p, 'Stripe takes the payment. PATGo never sees your card.', 'the Stripe note');
     t.ok(/<a href="https:\/\/www\.patgo\.co\.uk\/terms\.html#refunds" id="billing-terms" target="_blank" rel="noopener noreferrer">Cancelling and refunds<\/a>/.test(p), '…with the terms’ refunds section, in the browser');
 
     const pe = Date.now() + 300 * DAY;
     p = page(app, info({ plan: 'active', status: 'active', interval: 'year', period_end: iso(pe), has_customer: true, has_subscription: true }));
-    t.includes(p, '<h3 id="billing-title">Yearly — £60 a year</h3>', 'yearly: the plan and its price');
+    t.includes(p, '<h2 id="billing-title">Yearly — £60 a year</h2>', 'yearly: the plan and its price');
     t.includes(p, `Renews on ${d(pe)}.`, '…when it renews');
     t.includes(p, 'data-action="billing-manage"', '…Manage billing');
-    t.excludes(p, 'data-action="billing-subscribe"', '…no Subscribe');
+    t.excludes(p, 'data-action="billing-choose"', '…no Subscribe');
     p = page(app, info({ plan: 'active', status: 'active', interval: 'month', period_end: iso(pe), has_customer: true, has_subscription: true }));
-    t.includes(p, '<h3 id="billing-title">Monthly — £6 a month</h3>', 'monthly: the plan and its price');
+    t.includes(p, '<h2 id="billing-title">Monthly — £6 a month</h2>', 'monthly: the plan and its price');
     p = page(app, info({ plan: 'active', status: 'trialing', interval: 'year', period_end: iso(end), has_customer: true, has_subscription: true }));
     t.includes(p, `Free until ${d(end)}, when the first payment is taken.`, 'subscribed in the trial: free until it ends (3A)');
     p = page(app, info({ plan: 'active', status: 'active', interval: 'year', period_end: iso(pe), cancel_at_period_end: true, has_customer: true, has_subscription: true }));
@@ -279,16 +279,16 @@ module.exports = async function () {
     t.ok(card > -1 && man > card, '…Update card first, then Manage billing');
     t.ok(/<button class="btn-primary" id="billing-card"/.test(p), '…Update card is the main button');
     p = page(app, info({ plan: 'comped' }));
-    t.includes(p, '<h3 id="billing-title">Free</h3>', 'comped: Free');
+    t.includes(p, '<h2 id="billing-title">Free</h2>', 'comped: Free');
     t.includes(p, 'nothing is charged', '…nothing charged');
-    t.excludes(p, 'data-action="billing-subscribe"', '…never Subscribe');
+    t.excludes(p, 'data-action="billing-choose"', '…never Subscribe');
     p = page(app, info({ plan: 'active', role: 'engineer', can_manage: false }));
     t.includes(p, 'Your business’s owner looks after its plan.', 'a team member: the owner pays');
-    t.excludes(p, 'data-action="billing-subscribe"', '…no Subscribe');
+    t.excludes(p, 'data-action="billing-choose"', '…no Subscribe');
     t.excludes(p, 'data-action="billing-manage"', '…no Manage billing');
     p = page(app, info({ plan: 'lapsed', status: 'canceled', has_customer: true, has_subscription: true }));
-    t.includes(p, '<h3 id="billing-title">Plan ended</h3>', 'ended: says so');
-    t.includes(p, 'data-action="billing-subscribe"', '…Subscribe again');
+    t.includes(p, '<h2 id="billing-title">Plan ended</h2>', 'ended: says so');
+    t.includes(p, 'data-action="billing-choose"', '…Subscribe again');
     t.includes(p, 'data-action="billing-manage"', '…and Manage billing (old invoices)');
     p = page(app, null, { error: 'offline' });
     t.includes(p, 'No signal right now — your plan will show when you’re back online.', 'not read, no signal: says so');
@@ -297,7 +297,9 @@ module.exports = async function () {
     p = page(app, info(), { pending: 'checkout' });
     t.includes(p, 'Continue in the Stripe window, then come back here', 'waiting: says where to look');   // V169.1: + "— this page updates by itself."
     t.includes(p, 'data-action="billing-cancel-wait"', '…with Cancel');
-    t.excludes(p, 'data-action="billing-subscribe"', '…and nothing to tap twice');
+    t.excludes(p, 'data-action="billing-choose"', '…and nothing to tap twice');
+    p = page(app, info({ plan: 'active', interval: 'month', status: 'active', has_customer: true, has_subscription: true }), { pending: 'portal' });
+    t.ok(p.includes('id="billing-wait"') && !p.includes('data-action="billing-manage"'), '…nor Manage billing, while its window is open');
     p = page(app, info(), { message: 'You’re subscribed. <b>' });
     t.includes(p, 'id="billing-msg" role="status">You’re subscribed. &lt;b&gt;</p>', 'a message: spoken, escaped');
 
@@ -318,12 +320,12 @@ module.exports = async function () {
     app.fn('render')();
     const a = html(app);
     // V144 (7A): the date now follows the days left.
-    t.includes(a, `Plan: <strong>Free trial</strong> &middot; <span id="cloud-trial-left">`, 'Account: the plan in words');
+    t.includes(a, `<span id="cloud-plan">Free trial</span>, <span id="cloud-trial-left">`, 'Account: the plan in words');
     t.includes(a, `(ends ${d(end)})`, 'Account: the plan in words, UK date');
     t.includes(a, 'id="cloud-plan-open" data-action="settings-page" data-arg="cloudSubscription"', '…and Subscription ›');
     st.cloud.plan = 'comped';
     app.fn('render')();
-    t.includes(html(app), 'Plan: <strong>Free</strong>', 'comped: Free');
+    t.includes(html(app), '<span id="cloud-plan">Free</span>', 'comped: Free');
 
     // The Settings row.
     const word = () => app.fn('billingRowStatus')();
@@ -347,7 +349,7 @@ module.exports = async function () {
     const app = await signedIn();
     app.srv.billing = info();
     await app.fn('billingRead')();   // as the page does when it opens
-    act(app, 'billing-subscribe');
+    app.fn('billingSubscribe')();
     const sh = sheets(app).pop();
     t.ok(!!sh && /Choose your plan/.test(sh.innerHTML), 'Subscribe → the choice');
     t.includes(sh.innerHTML, '£60 a year — two months free', '…yearly first, with two months free');
@@ -371,7 +373,7 @@ module.exports = async function () {
 
     // Monthly.
     const m = await signedIn();
-    act(m, 'billing-subscribe');
+    m.fn('billingSubscribe')();
     m.doc.getElementById('choice-sheet-1').click();
     await until(() => m.srv.fnCalls('billing-checkout').length === 1);
     t.eq(m.srv.fnCalls('billing-checkout')[0].body.every, 'month', 'monthly asks for monthly');
@@ -379,7 +381,7 @@ module.exports = async function () {
     // Already subscribed (another phone): the billing page instead, same window.
     const s = await signedIn();
     s.srv.checkout = () => json({ error: 'You already have a plan. Use Manage billing to change it.', manage: true }, 409);
-    act(s, 'billing-subscribe');
+    s.fn('billingSubscribe')();
     s.doc.getElementById('choice-sheet-0').click();
     await until(() => s.opened[0].location.href !== 'about:blank');
     t.eq(s.srv.fnCalls('billing-portal').length, 1, 'already paying → our billing-page function');
@@ -389,7 +391,7 @@ module.exports = async function () {
     // A refusal says why, and closes the window.
     const r = await signedIn();
     r.srv.checkout = () => json({ error: 'Only your business’s owner can subscribe.' }, 403);
-    act(r, 'billing-subscribe');
+    r.fn('billingSubscribe')();
     r.doc.getElementById('choice-sheet-0').click();
     await until(() => r.opened[0].closed);
     t.ok(r.opened[0].closed, 'refused → the window closes');
@@ -398,13 +400,13 @@ module.exports = async function () {
     // A reply that isn't a Stripe page is never followed.
     const x = await signedIn();
     x.srv.checkout = () => json({ url: 'https://evil.example.com/pay' });
-    act(x, 'billing-subscribe');
+    x.fn('billingSubscribe')();
     x.doc.getElementById('choice-sheet-0').click();
     await until(() => x.opened[0].closed);
     t.ok(x.opened[0].closed && x.opened[0].location.href === 'about:blank', 'only a Stripe address is ever opened');
     // A blocked window.
     const bl = await signedIn({ blocked: true });
-    act(bl, 'billing-subscribe');
+    bl.fn('billingSubscribe')();
     bl.doc.getElementById('choice-sheet-0').click();
     await tick(30);
     t.eq(bl.state().billing.message, 'Your device blocked the Stripe window. Try again.', 'blocked window: says so');
@@ -412,7 +414,7 @@ module.exports = async function () {
     // No signal.
     const off = await signedIn();
     off.run('navigator.onLine = false');
-    act(off, 'billing-subscribe');
+    off.fn('billingSubscribe')();
     t.eq(sheets(off).filter(x2 => /Choose your plan/.test(x2.innerHTML)).length, 0, 'no signal: no choice');
     t.eq(off.opened.length, 0, '…no window');
 
@@ -461,7 +463,7 @@ module.exports = async function () {
     // The app.
     const app = await signedIn();
     app.srv.billing = info();
-    act(app, 'billing-subscribe');
+    app.fn('billingSubscribe')();
     app.doc.getElementById('choice-sheet-0').click();
     await until(() => app.opened[0].location.href === CHECKOUT_URL);
     handBack(app, 'paid', 'https://evil.example.com');
@@ -498,7 +500,7 @@ module.exports = async function () {
 
     // Cancelled on Stripe's page.
     const cn = await signedIn();
-    act(cn, 'billing-subscribe');
+    cn.fn('billingSubscribe')();
     cn.doc.getElementById('choice-sheet-0').click();
     await until(() => cn.opened[0].location.href === CHECKOUT_URL);
     handBack(cn, 'cancelled');
@@ -537,7 +539,7 @@ module.exports = async function () {
     await until(() => op.srv.calls.some(c => c.url.endsWith('/rest/v1/rpc/my_billing')));
     t.ok(op.srv.calls.some(c => c.url.endsWith('/rest/v1/rpc/my_billing')), 'opening the page reads the plan (every time)');
     await until(() => /Free trial/.test(html(op)));
-    t.includes(html(op), '<h3 id="billing-title">Free trial</h3>', '…and shows it');
+    t.includes(html(op), 'left of your free trial</h2>', '…and shows it');
   });
 
   /* ------------------------------------------------------------------ 81d */

@@ -579,13 +579,13 @@ module.exports = async function () {
     await app.fn('syncPull')();
     await tick(5);
 
-    const html = app.fn('renderCloudSync')();
+    const html = app.fn('renderCloudAccount')();
     t.includes(html, 'Needs a decision', 'the page says there is something to settle');
     t.includes(html, 'ZZPAGEASK', 'naming the job');
     t.includes(html, 'data-action="sync-keep-phone"', 'with the keep-this-phone answer');
     t.includes(html, 'data-action="sync-keep-cloud"', 'and the take-the-cloud answer');
-    t.includes(html, 'data-action="sync-pull"', 'and a way to check for updates by hand');
-    t.includes(html, 'Last checked', 'and says when it last looked');
+    t.includes(html, 'data-action="sync-push"', 'and a way to check for updates by hand');
+    t.includes(app.fn('renderCloudSync')(), 'Last checked', 'and How Syncing Works says when it last looked');
     t.excludes(html, 'fingerprint', 'in plain language \u2014 no jargon of ours on a screen a user reads');
 
     // Through the real dispatch table, not by calling the function.

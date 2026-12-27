@@ -429,7 +429,7 @@ module.exports = async function () {
     t.excludes(sheetText(eng), 'Remove client?', 'Remove refused on the phone too');
     // the Business page
     eng.run("state.cloud = Object.assign({}, state.cloud, { status: 'signed-in' })");
-    t.includes(eng.run('placesBizHTML(businessList()[0], 0)'), 'Shared list: 2 clients · 3 sites', 'the Business card counts it');
+    t.includes(eng.run('placesBizHTML(businessList()[0], 0)'), 'Shared with everyone, 3 sites</span></span><span class="set-row-value">2 clients</span>', 'the Business card counts it');
     t.eq(eng.run('placesBizHTML(businessList()[2], 2)'), '', '…nothing on a business of one');
     t.includes(eng.fn('placesSummary')(), '1 shared list', 'Settings’ Clients row mentions it');
   });

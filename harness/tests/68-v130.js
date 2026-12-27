@@ -81,7 +81,7 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 68a */
   await t.group('68a — About → Privacy says the cloud copy and the update check (4A)', () => {
     const app = ready();
-    const p = draw(app, 'settingsAbout');
+    const p = draw(app, 'settingsPrivacy');
     t.excludes(p, 'makes no network calls', 'the old "no network calls" claim is gone');
     // V141: the records and cloud-copy sentences became the policy summary — 80a.
     t.includes(p, 'The app goes online to check for updates.', 'the update check, said plainly');

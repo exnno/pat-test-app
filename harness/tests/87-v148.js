@@ -384,9 +384,9 @@ module.exports = async function () {
   /* ------------------------------------------------------------------ 87e */
   await t.group('87e — the shared cards; reset and takeover; wiring', () => {
     const help = read('render-help.js');
-    const acct = help.slice(help.indexOf('function renderCloudAccount()'), help.indexOf('function cloudPasswordFormHTML('));
-    t.includes(acct, 'const pwCard = c.pwOpen ? cloudPasswordFormHTML(c, msg, dis, busy) : `', 'the Account page draws the password form from the shared helper…');
-    t.includes(acct, 'body = cloudSignedOutCardsHTML(c, msg, dis, busy);', '…and the signed-out cards');
+    const acct = help.slice(help.indexOf('function accountBodyHTML('), help.indexOf('function cloudPasswordFormHTML('));
+    t.includes(acct, 'if (c.pwOpen) return `<div class="info-card">${cloudPasswordFormHTML(c, msg, dis, busy)}</div>`', 'the Account page draws the password form from the shared helper…');
+    t.includes(acct, 'return cloudSignedOutCardsHTML(c, msg, dis, busy);', '…and the signed-out cards');
     const wallSrc = help.slice(help.indexOf('function renderAccountWall()'));
     t.includes(wallSrc, 'cloudSignedOutCardsHTML(c, msg, dis, busy)', 'the wall uses the same cards');
     t.includes(wallSrc, 'cloudPasswordFormHTML(c, msg, dis, busy)', '…and the same password form');

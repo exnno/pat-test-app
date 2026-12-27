@@ -66,7 +66,7 @@ module.exports = async function run() {
     t.ok(sels.length > 40, 'the section was read'); t.deepEq(sels.filter((s) => !/^body\.bf-(fill|over|set|new|up|side)\b/.test(s)), ['.ov-big'], 'every style needs a big screen, but the one that hides the extra columns');
     t.includes(part, '.ov-big { display: none; }', '…hidden'); t.includes(part, 'body.bf-set .es-save { position: fixed;', 'Save and Cancel always in view'); t.includes(part, 'body.bf-set #app > .screen { padding-bottom: calc(110px', '…with nothing left under them');
     t.excludes(part, 'overflow: hidden', 'never a page that can’t scroll (v12.1)');
-    const app = dev(1180, 820); t.includes(app.fn('renderTabletSettingsHTML')(), 'Makes the testing screen, Overview, New job and Job settings fill a tablet or a computer.', 'Settings says so'); t.includes(app.fn('renderTabletSettingsHTML')(), 'The testing screen, when it is wider', '…and the layouts are the testing screen’s');
+    const app = dev(1180, 820); t.includes(app.fn('renderTabletSettingsHTML')(), 'The testing screen, Overview, New job and Job settings. This device only', 'Settings says so'); t.includes(app.fn('renderTabletSettingsHTML')(), 'The testing screen, when it is wider', '…and the layouts are the testing screen’s');
   });
   await t.group('148e — V201: no SQL (V202: the release checks → 149g; V204: its About line rolled off)', async () => {
     t.eq(fs.readdirSync(path.join(APP_DIR, 'supabase')).filter((f) => /^v201/.test(f)).length, 0, 'no SQL');

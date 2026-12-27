@@ -161,14 +161,10 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 34f */
-  t.group('34f — About says where the data is (4A)', () => {
-    const app = boot();
-    const out = view(app, 'settingsAbout');
-    t.includes(out, 'Your data stays on this device. Nothing is uploaded', 'signed out: on this device, nothing uploaded');
-    app.run('syncActive = function () { return true; };');
-    const inn = view(app, 'settingsAbout');
-    t.includes(inn, 'a copy in your cloud account', 'signed in: a copy in the cloud');
-    t.excludes(inn, 'Nothing is uploaded', '… and never "nothing is uploaded"');
+  t.group('34f — Settings says where the data is (4A; V224: About no longer does)', () => {
+    const app = boot(); t.includes(view(app, 'settings'), 'Saved on this device only', 'signed out: on this device');
+    app.run('syncActive = function () { return true; };'); const inn = view(app, 'settings');
+    t.includes(inn, 'Saved on this device and in your cloud account', 'signed in: a copy in the cloud'); t.excludes(view(app, 'settingsAbout'), 'Nothing is uploaded', '… and About never says "nothing is uploaded"');
   });
 
   /* ------------------------------------------------------------------ 34g */

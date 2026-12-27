@@ -383,16 +383,16 @@ module.exports = async function () {
     await until(() => !app.run('state.business && state.business.reading'));
     t.ok(app.srv.rpcs('my_businesses').length > nOpen, 'opening reads the list (every open)');
     let h = html(app);
-    t.includes(h, '<h3 id="biz-name-0">Your business</h3>', 'card 1: your own, unnamed');
-    t.includes(h, 'id="biz-role-0">You: Owner · Just you</p>', '…Owner, just you');
+    t.includes(h, 'id="biz-name-0">Your business</h2>', 'card 1: your own, unnamed');
+    t.includes(h, 'id="biz-role-0">You’re the Owner · Just you</p>', '…Owner, just you');
     t.includes(h, 'id="biz-default-0">Your main business', '…the default line');
-    t.includes(h, '<h3 id="biz-name-1">Acme Testing Ltd</h3>', 'card 2: the team');
+    t.includes(h, 'id="biz-name-1">Acme Testing Ltd</h2>', 'card 2: the team');
     t.includes(h, 'id="biz-role-1">You: Engineer · 3 people</p>', '…Engineer, 3 people');
     t.excludes(h, 'id="biz-default-1"', '…not the default');
     t.eq(actionOf(h, 'biz-rename-0'), 'biz-rename', 'the Owner can name it');
     t.excludes(h, 'id="biz-rename-1"', 'an Engineer cannot');
-    t.eq(actionOf(h, 'biz-refresh'), 'biz-refresh', 'Check again is wired');
-    t.includes(h, 'Name your business</button>', 'unnamed: "Name your business"');
+    t.eq(actionOf(h, 'page-again'), 'biz-refresh', 'the arrow is wired');
+    t.includes(h, 'Name it</button>', 'unnamed: "Name your business"');
 
     // Rename: the sheet, pre-filled from Company & Branding; saved through the server.
     tap(app, 'biz-rename', argOf(h, 'biz-rename-0'));
@@ -410,7 +410,7 @@ module.exports = async function () {
     t.eq(JSON.parse(app.storage.getItem('pat:businesses')).list[0].name, 'Birchley PAT', 'the phone keeps the new name');
     t.ok(app.toasts.includes('Business name saved'), 'says so');
     app.fn('render')();
-    t.includes(html(app), '<h3 id="biz-name-0">Birchley PAT</h3>', 'the card shows it');
+    t.includes(html(app), 'id="biz-name-0">Birchley PAT</h2>', 'the card shows it');
     t.includes(html(app), 'id="biz-rename-0" data-action="biz-rename"', 'the button…');
     t.includes(html(app), '>Rename</button>', '…now says Rename');
     // The save trims on its own too — not only because the sheet hands it trimmed.
@@ -423,7 +423,7 @@ module.exports = async function () {
     // The Settings row.
     app.state().view = 'settingsCategory'; app.state().settingsCategory = 'catCloud';
     const cat = JSON.parse(app.run("JSON.stringify(settingsCategoryPages(SETTINGS_CATEGORIES.find(c => c.id === 'catCloud')))"));
-    t.deepEq(cat, ['cloudAccount', 'cloudBusiness', 'cloudSync', 'cloudSubscription'], 'Account & Sync: Account, Business, Sync, Subscription');
+    t.deepEq(cat, ['cloudAccount', 'cloudBusiness', 'cloudSubscription', 'cloudSync'], 'Account & Sync: the page, Business, Subscription, How syncing works');
     t.eq(app.run("settingsPageSubtitle('cloudBusiness')"), 'Birchley PAT + 1 more', 'the row says which');
 
     // Signed out: no list, a way to the Account page.

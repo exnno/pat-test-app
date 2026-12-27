@@ -273,7 +273,7 @@ module.exports = async function () {
     old.srv.noList = true;
     const oh = await openBusiness(old);
     t.excludes(oh, 'Waiting for your approval', 'no V157 SQL: no section');
-    t.includes(oh, 'id="biz-name-0">Birchley Testing</h3>', '…the page as before');
+    t.includes(oh, 'id="biz-name-0">Birchley Testing</h2>', '…the page as before');
   });
 
   /* ------------------------------------------------------------------ 96c */
