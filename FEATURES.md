@@ -8,6 +8,9 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Back goes where you came from (V224.1)
+Peter, 27 Dec: "We want to go back to where we came from in all cases". Every Back, on every page and size of screen, returns to the page before, in the same group or tab and as far down as you were. A Save that closes its page does the same. A computer shows a Back when one page opened another; a page picked from the menu has none, as the menu is still there. The Overview's Back still says Testing and goes to the testing screen.
+
 ## Shorter settings, and Account & Sync as one page (V224)
 Peter, 26 and 27 Dec — R125, part three of the run-through.
 - **Account & Sync** is one page. It opens with whether everything is safe, how many jobs are in the cloud and when it last synced, with one button, Sync now. Anything that needs a decision is there too. Then the account (email, password, Google, devices), the business and the plan. *How syncing works* has the counts and the longer words. *Send everything again* asks first.

@@ -3472,6 +3472,77 @@ function jumpTo(idx) {
   render();
 }
 
+// ---------- V224.1: Back goes where you came from ----------
+// One trail for the whole app (Peter, 27 Dec: "We want to go back to where we came from in all cases").
+// render() calls trailMove() on every draw, so it hears of a page however it was opened (setView, or
+// state.view set directly). Every Back arrow, and every Save that closes its page, calls goBack(otherwise):
+// the page before this one, with the group, tab, person and place on the page it had. `otherwise` is for a
+// page with nothing before it (PATGo opened straight on it, or what came before can't be shown any more).
+// ⚠ A new page needs nothing here. Its Back is goBack(), never setView('…').
+// ⚠ Jobs is where the trail starts: going there clears it.
+// ⚠ The Overview's Back says "Testing" and goes there (R125); so Back on the testing screen passes over it.
+// Memory only.
+let _trail = [], _trailSeen = null, _trailWay = null, _trailMenu = false, _trailBeside = false;
+const TRAIL_MOST = 30, TRAIL_JOB = /^(entry|overview|editSession)$/;
+const TRAIL_CLOUD = /^(business|cloud(Devices|Subscription|Storage|Business)|people$|history$|retests$|plannedJobs$|certificates$|recentlyDeleted$)/;
+function _trailUser() { return typeof _syncCurrentUserId === 'function' ? String(_syncCurrentUserId() || '') : ''; }
+function _trailHere() {
+  return { v: state.view, cat: state.settingsCategory, tab: state.jobsTab, job: state.activeId, u: _trailUser(), y: 0, menu: false,
+    setup: typeof officeAt === 'function' && officeAt() === 'rules' && !!officeLevel() };
+}
+// As a page is about to be drawn; `y` is how far down the one before was. Answers the place to
+// return to when this is a way back.
+function trailMove(y) {
+  const way = _trailWay, menu = _trailMenu, beside = _trailBeside, was = _trailSeen, v = state.view;
+  _trailWay = null; _trailMenu = false; _trailBeside = false;
+  if (v === 'tour') return null;   // a practice: the page it opened from is still the one to return to
+  const here = _trailHere();
+  here.menu = way ? way.menu : was && was.v === v ? was.menu || menu : menu;
+  if (was && was.v !== v) {
+    if (v === 'sessions') _trail = [];
+    else if (way) { /* goBack has taken it off */ }
+    else if (beside || (was.setup && here.setup && !menu)) here.menu = was.menu;   // Settings' groups beside the page, and Rules & Setup's own tabs: one page
+    else { was.y = y || 0; _trail.push(was); if (_trail.length > TRAIL_MOST) _trail.shift(); }
+  }
+  _trailSeen = here;
+  return way;
+}
+// A page that sent itself elsewhere while it was being drawn (its job has gone) was never seen.
+function trailSettle() { if (_trailSeen && state.view !== 'tour' && _trailSeen.v !== state.view) { _trailSeen = _trailHere(); if (state.view === 'sessions') _trail = []; } }
+function trailForget() { _trail = []; _trailSeen = null; }
+function _trailOk(e) {
+  if (e.v === state.view) return false;
+  if (state.view === 'entry' && TRAIL_JOB.test(e.v)) return false;
+  if (TRAIL_JOB.test(e.v)) { const s = activeSession(); return !!s && s.id === e.job; }
+  if (e.v === 'settingsInstrument') return !!findInstrument(state.instrumentEditorId);
+  if (e.v === 'reports') return !!state.reportSettings.enabled;
+  if (e.v === 'retestReminders') return typeof retestShown !== 'function' || retestShown();
+  if (TRAIL_CLOUD.test(e.v) && e.u !== _trailUser()) return false;
+  if (e.v !== 'settingsCategory' && SETTINGS_PAGE_META[e.v] && typeof settingsPageVisible === 'function' && !settingsPageVisible(e.v)) return false;
+  return true;
+}
+// Is there a page to go back to? Not one opened from the menu, which is still beside it.
+function pageFrom() {
+  if ((typeof _tut !== 'undefined' && _tut) || !_trailSeen || _trailSeen.menu) return '';
+  for (let i = _trail.length - 1; i >= 0; i--) if (_trailOk(_trail[i])) return _trail[i].v;
+  return '';
+}
+function goBack(otherwise) {
+  let to = null;
+  while (_trail.length && !to) { const e = _trail.pop(); if (_trailOk(e)) to = e; }
+  _trailWay = to || { y: 0, menu: false };
+  if (to) {
+    state.settingsCategory = to.cat;
+    if (to.v === 'sessions') state.jobsTab = to.tab;
+    setView(to.v);
+    // What this page may have changed there.
+    if (to.v === 'cloudStorage' && typeof cloudStoreLoad === 'function') cloudStoreLoad();
+    if (to.v === 'certificates' && typeof certsLoad === 'function') certsLoad(false);
+  } else if (typeof otherwise === 'function') otherwise();
+  else setView('sessions');
+  _trailWay = null;
+}
+
 function setView(v) {
   if (typeof rulesThaw === 'function') rulesThaw();   // V179
   if (typeof kitThaw === 'function') kitThaw();   // V177: frozen only while the test screen is up (kit.js)
@@ -3484,17 +3555,7 @@ function setView(v) {
   state.multiPickSheetOpen = false;   // v16
   state.presetSheetOpen = false;      // v47
   state.repeatSheetOpen = false;      // v77
-  // v77: the preset-edit return marker is the one flag here that must NOT be
-  // cleared unconditionally — it is set immediately BEFORE setView('settingsItems')
-  // and would erase itself on the way in. So it survives a transition TO that page
-  // and dies on any transition away from it, which means it cannot still be armed
-  // if the user later reaches Quick Pick Items by another route (hub, category,
-  // settings search). Clearing on arrival-elsewhere rather than only on
-  // consumption is deliberate: consumption alone would leave it set if the user
-  // left the page by a path that never reads it.
-  if (v !== 'settingsItems') state.presetEditReturnView = null;
   state.multiPickEdit = null;   // V224
-  if (v !== 'reports') state.reportsBack = '';   // V211
   if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) { state.certsReturn = false; state.reportCertBad = ''; if (state.certFor) businessCertLeave(); }   // V205; V206
   closeReadingsSheetState();          // v53
   discardPendingPhotos();             // v62

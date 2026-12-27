@@ -420,7 +420,7 @@ function retestsOpen(from) {
   setView('retests');
   retestsRead(retestsOrg(), false);
 }
-function retestsBack() { const ui = _retUI(); ui.site = ''; state.jobsTab = ui.from === 'phone' ? 'phone' : 'cloud'; setView('sessions'); }
+function retestsBack() { const ui = _retUI(); ui.site = ''; goBack(() => { state.jobsTab = ui.from === 'phone' ? 'phone' : 'cloud'; setView('sessions'); }); }   // V224.1
 function retestsOrgSet(v) { const ui = _retUI(); ui.org = v; ui.site = ''; ui.eng = ''; render(); retestsRead(retestsOrg(), false); }
 function retestsRefresh() { const org = retestsOrg(); _retOf(org).failed = false; retestsRead(org, true); }
 function retestsFilter(k) { const ui = _retUI(); ui.f = ui.f === k ? '' : (['overdue', 'month', 'next', 'booked'].indexOf(k) !== -1 ? k : ''); _retPaint(true); }

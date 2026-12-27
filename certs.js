@@ -70,7 +70,7 @@ function certsSettingsOpen() {
     render();
   });
 }
-function certsBack() { state.jobsTab = 'cloud'; setView('sessions'); }
+function certsBack() { goBack(() => { state.jobsTab = 'cloud'; setView('sessions'); }); }   // V224.1
 function certsScopeSet(v) {
   _certsState().shown = CERTS_STEP;
   cloudScopeSet(v);

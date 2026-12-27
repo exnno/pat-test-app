@@ -480,12 +480,12 @@ function closeInstrumentEditor() {
   state.instrumentEditorId = '';
   pruneBlankInstruments();
   save();
-  setView('settingsUser');
+  goBack(() => setView('settingsUser'));
 }
 
 function saveInstrumentFromEditor() {
   const inst = findInstrument(state.instrumentEditorId);
-  if (!inst) { state.instrumentEditorId = ''; setView('settingsUser'); return; }
+  if (!inst) { state.instrumentEditorId = ''; goBack(() => setView('settingsUser')); return; }
   const g = id => document.getElementById(id);
   const $make = g('inst-make');
   const $model = g('inst-model');
@@ -517,7 +517,7 @@ function saveInstrumentFromEditor() {
   syncActiveInstrumentMirror();
   state.instrumentEditorId = '';
   save();
-  setView('settingsUser');
+  goBack(() => setView('settingsUser'));
 }
 
 function setActiveInstrument(id) {
@@ -553,7 +553,7 @@ function deleteInstrument(id) {
       syncActiveInstrumentMirror();
       state.instrumentEditorId = '';
       save();
-      setView('settingsUser');
+      goBack(() => setView('settingsUser'));
     }
   });
 }

@@ -56,7 +56,7 @@ function todayTeam(org) { return typeof cloudScopeChoices === 'function' && clou
 function todayOrgSet(v) { _todayState().org = String(v || ''); render(); }
 
 function todayOpen() { if (!todayMay()) return; _todayState().org = ''; setView('today'); }
-function todayBack() { state.jobsTab = 'cloud'; setView('sessions'); }
+function todayBack() { goBack(() => { state.jobsTab = 'cloud'; setView('sessions'); }); }   // V224.1
 
 // ---- reading ----------------------------------------------------------------------------------
 function _todayErr(e) { return [e && e.message, e && e.code, e && e.hint, e && e.details].map(v => String(v || '')).join(' '); }
@@ -274,7 +274,7 @@ function renderToday() {
   const b = typeof jobsBanners === 'function' ? jobsBanners() : null;
   const top = b && lv ? b.version + b.plan + b.invite + b.decided + b.left + b.seat + b.unreadable + b.storage + b.held : '';   // approvals waiting are a line of their own below
   return `<div class="screen screen-wide today-screen">
-      <header class="td-head">${lv === '' ? `<button class="icon-btn" data-action="today-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}
+      <header class="td-head">${lv === '' || pageFrom() ? `<button class="icon-btn" data-action="today-back" aria-label="Back">${icon('chevron-left')}</button>` : ''}
         <div class="td-title"><div class="pt-name"><h1 class="h1" id="screen-title" tabindex="-1">${title}</h1>${pageHowHTML()}</div><p class="muted" id="today-sub" role="status">${escapeHTML(_todaySubText(org))}</p></div>
         <button class="icon-btn" id="today-refresh" data-action="today-refresh" aria-label="Read again">${icon('refresh-cw')}</button>
         ${lv && !officeMenuSide() && typeof cloudMarkHTML === 'function' ? cloudMarkHTML('') : ''}${plan}</header>

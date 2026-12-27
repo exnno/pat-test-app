@@ -71,7 +71,7 @@ function renderSettingsNews() {
         <h3 class="about-title-tap" data-action="about-new-tap">The latest versions</h3>
 
         <p><strong>V224</strong> &middot; December 2026</p>
-        <p class="muted">Settings pages are shorter: one line under each switch, and the rest a tap away. Your account and syncing are one page, which opens with whether everything is safe. The Business page is a list that says how each thing is set. Multi Pick shows only the ones you have. The Subscription page has both prices in full.</p>
+        <p class="muted">Settings pages are shorter: one line under each switch, and the rest a tap away. Your account and syncing are one page, which opens with whether everything is safe. The Business page is a list that says how each thing is set. Multi Pick shows only the ones you have. The Subscription page has both prices in full. Back now always returns to the page you came from, and a computer has a Back wherever one page opens another.</p>
 
         <p><strong>V223</strong> &middot; December 2026</p>
         <p class="muted">Every page has the same top: a large title, a blue ? that shows you how the page works, and one round arrow to read it again. Planned Jobs, Retests and Jobs on This Device use the same cards as the Jobs screen, a planned job shows its note, and Retests and Certificates have a Filter button. Empty pages say what comes next. On a computer, History uses the whole width.</p>

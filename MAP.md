@@ -2935,11 +2935,20 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
 
+## V224.1 — one way back (hotfix; no SQL, script or storage key)
+- session.js, above setView: `goBack(otherwise)` is what EVERY Back, and every Save that closes its page, calls. `otherwise` = where to go when nothing came before. ⚠ Never write a Back that names its page (176g fails).
+- render() calls `trailMove(y)` on every draw, so a page opened by setView or by setting state.view is heard of alike. A new page needs nothing. The place returned to has its group, Jobs tab and scroll.
+- Jobs clears the trail. The menu (`_trailMenu`, office.js officeGo) opens a page with no Back; Settings' groups beside the page (`_trailBeside`) and Rules & Setup's tabs aren't steps. A practice isn't on it.
+- `_trailOk(e)` passes over what can't be shown any more: a page now hidden, a job gone, the business's pages once signed out.
+- officeHeadHTML draws a computer's Back by itself when `pageFrom()` says there is one.
+- The Overview's Back says Testing and goes there, so the testing screen's Back passes over the Overview.
+- harness/rig/back.js: every link by a real tap, then that page's own Back.
+
 ## V224 — the settings pages (R125). No SQL, script or storage key
 - render-settings.js: a settings page is made of `setSwitchHTML` (a switch, ONE line under it), `setMoreHTML` (the rest, a tap away), `setRowHTML` (a line; with an `action` it opens something and has an arrow) and `setSaveHTML` (Save, and putting things back as a link). ⚠ What goes in as title / sub / value is HTML: escape a typed name where you hand it in. ⚠ A redraw shuts a <details>: nothing that must be seen goes inside one.
 - render-help.js: view `cloudAccount` is **Account & Sync**, one page: accountStatusHTML (is everything safe, Sync now, held jobs) + accountBodyHTML. The phone's catCloud group opens it; on a computer accountBodyHTML(true) is in the pane beside the groups. `accountOnScreen()` = can it be seen, for anything that repaints it. View `cloudSync` is now *How Syncing Works*: counts, long words, Check the connection. ⚠ Held jobs are answered on cloudAccount, never cloudSync.
 - ⚠ A held job never reads "Everything is safe": accountStatusHTML asks syncStatusSummary().held as well as the cloud mark (a tutorial's mark doesn't know).
-- A page opened from another goes back to it: `up` in settingsBackNav. A new one needs a line there and in SETTINGS_PAGE_PARENTS.
+- `_settingsParentNav`: a page's parent, only for when nothing came before it (V224.1). SETTINGS_PAGE_PARENTS says which group is lit.
 - business.js businessPageHTML: the Business page is rows; places / rules / kit / words / testers each give theirs (`…BizHTML`). Paid seats' detail is a pop-up (businessSeatsOpen).
 - Subscription: planPickHTML shows both prices; `billing-choose` goes straight to billingCheckout. `billingSubscribe` (the pop-up) is still used by the lock screens.
 - multipick.js: `state.multiPickEdit` = the one open (its number, or 'new'); null = the list. The switch saves by itself.

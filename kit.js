@@ -261,8 +261,7 @@ function kitPart() {
 
 // Back (settings-actions.js settingsBackNav): where it was opened from.
 function kitBack() {
-  const from = _kitUI().from;
-  setView(['settingsItems', 'settingsFails', 'settingsMultiPick', 'entry'].indexOf(from) !== -1 ? from : 'cloudBusiness');
+  goBack(() => setView('cloudBusiness'));   // V224.1
 }
 
 function _kitBy(r) {

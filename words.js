@@ -575,7 +575,7 @@ function wordsOpen(org) {
   ui.org = org; ui.find = '';
   setView('businessWords');
 }
-function wordsBack() { setView(_wordsUI().from === 'settingsDescriptions' ? 'settingsDescriptions' : 'cloudBusiness'); }
+function wordsBack() { goBack(() => setView('cloudBusiness')); }   // V224.1
 
 // Filtering touches the page in place (the keyboard stays up), and is kept through a fix.
 function wordsFilter(v) { _wordsUI().find = String(v == null ? '' : v); descFilter(v); }

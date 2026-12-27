@@ -69,8 +69,7 @@ function peopleOrgSet(v) { const st = _peopleState(); st.org = String(v || ''); 
 function peopleBack() {
   const st = _peopleState();
   if (st.sel) { peopleClose(); return; }
-  state.jobsTab = 'cloud';
-  setView('sessions');
+  goBack(() => { state.jobsTab = 'cloud'; setView('sessions'); });   // V224.1
 }
 
 // ---- reading ---------------------------------------------------------------------------------
@@ -315,7 +314,7 @@ function renderPeople() {
     const picks = lv === '' ? peopleChoices() : [];
     const pick = picks.length > 1 ? `<label class="cloud-scope" for="people-scope"><span class="cloud-scope-label">Showing</span>
       <select class="cloud-scope-select" id="people-scope" data-change-action="people-scope" aria-label="Showing">${picks.map(c => `<option value="${escapeHTML(c.id)}"${c.id === org ? ' selected' : ''}>${escapeHTML(c.label)}</option>`).join('')}</select></label>` : '';
-    return `<div class="screen" id="people-page"><header class="td-head">${lv === '' ? back : ''}<div class="td-title"><div class="pt-name"><h1 class="h1" id="screen-title" tabindex="-1">People</h1>${pageHowHTML()}</div><p class="muted" id="people-sub">${escapeHTML(sub)}</p></div>${again}</header>
+    return `<div class="screen" id="people-page"><header class="td-head">${lv === '' || pageFrom() ? back : ''}<div class="td-title"><div class="pt-name"><h1 class="h1" id="screen-title" tabindex="-1">People</h1>${pageHowHTML()}</div><p class="muted" id="people-sub">${escapeHTML(sub)}</p></div>${again}</header>
       ${officeChooserBarHTML()}${pick}${invite}${main}</div>`;
   }
   // A job opened from a person takes the panel; shutting it is back to the person.

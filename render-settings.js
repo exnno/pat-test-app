@@ -376,7 +376,7 @@ function renderSettingsWideHTML(html) {
 }
 // A group from the side. Asks first when the page open has something not saved (V112).
 function settingsWideGroup(id) {
-  const go = () => { state.settingsSearchQuery = ''; settingsOpenCategory(id); };
+  const go = () => { state.settingsSearchQuery = ''; _trailBeside = true; settingsOpenCategory(id); _trailBeside = false; };   // V224.1: a tab, not a page to go back from
   unsavedLeave(go, go);
 }
 // Typing in the box from a page beside it: the results take the page's place, the cursor stays.

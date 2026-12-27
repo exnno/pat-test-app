@@ -138,8 +138,11 @@ function render() {
   // back to list) still restores your place, and only a move to a genuinely
   // different area (Settings, Reports, the tour) tops out.
   const inSession = (vw) => vw === 'entry' || vw === 'overview' || vw === 'editSession';
+  const _wasY = (document.scrollingElement || document.documentElement || {}).scrollTop || 0, _way = trailMove(_wasY);   // V224.1
   if (v !== _lastRenderedView) {
-    if (_lastRenderedView === 'sessions' && inSession(v)) {
+    if (_way && _way.y && v !== 'sessions') _pendingScrollTop = _way.y;
+    else if (_way && v === 'sessions' && !inSession(_lastRenderedView)) { state.sessionsScrollTop = _way.y; _pendingScrollTop = 'restore'; }
+    else if (_lastRenderedView === 'sessions' && inSession(v)) {
       const sc = document.scrollingElement || document.documentElement;
       state.sessionsScrollTop = sc ? sc.scrollTop : 0;
       // The view we're opening (entry/overview) is a fresh page — start it at the
@@ -191,6 +194,7 @@ function render() {
     app.innerHTML = wallHTML;
     overlaysCarryOn(app);   // V195.1
     _lastRenderHadModal = false;
+    trailForget();   // V224.1
     _lastRenderedView = 'wall';   // leaving the wall is a new screen: the app starts at the top
     if (typeof focusAfterRender === 'function') { try { focusAfterRender(); } catch (e) {} }   // V123
     return;
@@ -631,13 +635,18 @@ function render() {
     const sc = document.scrollingElement || document.documentElement;
     if (sc) sc.scrollTop = top;
     window.scrollTo(0, top);
-  } else if (_pendingScrollTop === 'top') {
+  } else if (typeof _pendingScrollTop === 'number' && state.view === v) {   // V224.1: back where you were on the page
+    const sc = document.scrollingElement || document.documentElement;
+    if (sc) sc.scrollTop = _pendingScrollTop;
+    window.scrollTo(0, _pendingScrollTop);
+  } else if (_pendingScrollTop !== 'none') {
     const sc = document.scrollingElement || document.documentElement;
     if (sc) sc.scrollTop = 0;
     window.scrollTo(0, 0);
   }
   // Record the view actually committed this render, for next render's comparison.
   _lastRenderedView = state.view;
+  trailSettle();   // V224.1
   bindFocusFields();
   try { listWatch(); } catch (e) { console.error('listWatch failed (non-fatal).', e); }   // V215: after the scroll above
   try { ovBarWatch(); } catch (e) { console.error('ovBarWatch failed (non-fatal).', e); }   // V222
@@ -2446,7 +2455,7 @@ function renderEntry() {
   return `
     <div class="screen entry-screen">
       <header class="header-row">
-        <button class="icon-btn" id="sessions-btn" data-action="go-sessions" aria-label="Back to jobs">${icon('chevron-left')}</button>
+        <button class="icon-btn" id="sessions-btn" data-action="go-sessions" aria-label="Back">${icon('chevron-left')}</button>
         <div class="site-name" id="screen-title" role="heading" aria-level="1" tabindex="-1">${escapeHTML(sess.site || sess.name)}</div>
         <button class="icon-btn" id="overview-btn" data-action="go-overview" aria-label="Overview">${icon('layout-grid')}</button>
       </header>

@@ -463,7 +463,8 @@ function officeChoose() { const st = _officeState(); st.choosing = !st.choosing;
 
 // Everything in the menu. A page with unsaved changes asks first, as its Back does.
 function officeGo(key) {
-  officeDockLeave(() => unsavedLeave(() => _officeGo(key), () => _officeGo(key)));   // V194: the plan being typed asks too
+  const go = () => { _trailMenu = true; _officeGo(key); _trailMenu = false; };   // V224.1: the menu is still there to go back by
+  officeDockLeave(() => unsavedLeave(go, go));   // V194: the plan being typed asks too
 }
 function _officeGo(key) {
   const plain = _officeState().plain;   // V221
@@ -690,7 +691,9 @@ function officeSplitHTML(main) {
 // Room for a table: the menu down the side, or a tablet held upright. Not a phone, whoever's it is.
 function officeWide() { return _officeOn() && /^(full|mid)$/.test(_officeState().level); }
 // The top of a wide page. `back`: where it was opened from, for a page the menu has no line for.
+// V224.1: opened from another page, not the menu → a way back to it.
 function officeHeadHTML(title, sub, right, back) {
+  if (!back && pageFrom()) back = { action: state.view === 'people' ? 'people-leave' : officeAt() === 'rules' ? 'back-to-settings' : 'page-back', words: 'Back' };
   return `${back ? `<button class="pm-look-link office-back" data-action="${back.action}">${icon('chevron-left')} ${escapeHTML(back.words)}</button>` : ''}
     <header class="header office-head"><div class="td-title"><div class="pt-name"><h1 class="h1" id="screen-title" tabindex="-1">${escapeHTML(title)}</h1>${pageHowHTML()}</div>${sub || ''}</div>${right || ''}</header>
     ${officeChooserBarHTML()}`;

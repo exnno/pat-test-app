@@ -381,7 +381,6 @@ let state = {
   //   waiting:   v81.1 — {id, kind} when a pulled change is being held back
   //              because that job is open on screen (decision 3A). Recomputed
   //              by every pull, so it clears itself when it stops being true.
-  reportsBack: '',   // V211: where the Reports list's Back goes ('' = the Jobs screen)
   sync: { busy: false, message: '', resolving: null, waiting: null, diffing: null, versionLookAt: 0, netFails: 0, authFail: false },   // v82: diffing = held job being compared; V151: versionLookAt = when Update now asked for a version not yet here
   // v85: the one line under the Cloud access-code box ("That code isn't right.").
   // Replaces V43's cloudPagesRevealed and the About long-press (decision 3A):
@@ -396,15 +395,6 @@ let state = {
   // straight to a freshly-rebuilt preview instead of the settings hub. Cleared
   // once consumed. null = normal settings navigation.
   reportPreviewReturnSessionId: null,
-  // v77: the same deep-link-return idea as reportPreviewReturnSessionId above,
-  // for the entry screen's preset switcher. When "⚙ Edit presets" is tapped in
-  // that sheet we remember where the user actually came from, so Back on the
-  // Quick Pick Items page returns them to the entry screen instead of climbing
-  // into the Settings hierarchy they never walked down. Holds a view name
-  // ('entry') rather than a boolean so a second entry point could reuse it.
-  // Cleared the moment it is consumed, and by setView() on any navigation away
-  // from settingsItems — see the note there, which is what stops it going stale.
-  presetEditReturnView: null,
   // V205: the certificate settings were opened from the Certificates page: Back and Save return there.
   certsReturn: false,
   reportCertBad: '',   // V206: why the next certificate number was refused

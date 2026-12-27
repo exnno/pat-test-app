@@ -351,7 +351,7 @@ function assignLineHTML() {
   return assignChoices().length ? `<button class="pm-look-link bin-line certs-line" id="assign-line" data-action="assign-open">${icon('clipboard-list')} Planned<span class="pg-more"> Jobs</span> ${icon('chevron-right', 'ic-trail')}</button>` : '';
 }
 function assignOpen() { const st = _assignState(); st.org = ''; st.f = ''; setView('plannedJobs'); return assignListRead(); }
-function assignBack() { state.jobsTab = 'cloud'; setView('sessions'); }
+function assignBack() { goBack(() => { state.jobsTab = 'cloud'; setView('sessions'); }); }   // V224.1
 function assignScopeSet(v) { _assignState().org = v; render(); return assignListRead(); }
 
 function assignListRead() {

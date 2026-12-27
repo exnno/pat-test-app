@@ -405,7 +405,8 @@ registerActions({
 // ---------------------------------------------------------------------------
 registerActions({
   // Top-nav
-  'go-sessions': () => setView('sessions'),
+  'go-sessions': () => goBack(),   // V224.1: the testing screen's Back, and any page with nowhere else to go
+  'page-back': () => goBack(),
   'go-overview': () => setView('overview'),
 
   // New Session form (click parts). Start reads the field values at click time,
@@ -501,18 +502,11 @@ registerActions({
   'preset-sheet-pick': (arg) => { if (sheetDragMoved) return; switchPresetFromSheet(arg); },
   // Shortcut to the Settings preset page. Close the sheet, then navigate to the
   // Quick Pick Items settings page (which hosts the preset dropdown/editor).
-  // v77: leave a return marker first. Without it, Back on that page fell through
-  // to the ordinary Settings hierarchy and climbed to the hub or the category —
-  // a place the user had never been, since they arrived from the entry screen by
-  // a shortcut. Same mechanism as the report-preview deep link in
-  // 'back-to-settings' below. ⚠ Order matters: setView() clears this marker for
-  // any target that is not settingsItems, so it must be set BEFORE the call, and
-  // the call must be to settingsItems.
+  // V224.1: Back from it is the testing screen, as from any page (session.js goBack).
   'preset-sheet-edit': () => {
     const org = jobPresets(activeSession()).org;   // V177: the business's are edited on its own page
     state.presetSheetOpen = false;
     if (org) { kitOpen(org); return; }
-    state.presetEditReturnView = 'entry';
     setView('settingsItems');
   },
 
@@ -551,7 +545,7 @@ registerActions({
   // exactly as the old handler did.
   'overview-back': () => {
     if (state.view === 'overview') setView('entry');
-    else if (state.view === 'settings') setView('sessions');
+    else goBack();
   },
   'export-current': () => { const s = activeSession(); if (s) shareOrDownloadCSV(s); },
   'copy-current': () => { const s = activeSession(); if (s) copyCSV(s); },   // v37.1
@@ -646,7 +640,7 @@ registerActions({
   'edit-cancel': () => setView('overview'),
   // V112 (2A): the header arrow asks first if the draft changed. The Cancel
   // button beside Save stays a plain discard — it says what it does.
-  'edit-back': () => unsavedLeave(() => setView('overview')),
+  'edit-back': () => unsavedLeave(() => goBack(() => setView('overview'))),
   'edit-save': () => {
     captureEditSessionForm();   // V112: shared with the Back guard (session.js)
     saveSessionEdits();
@@ -680,11 +674,11 @@ registerActions({
   // V112 (1A 2A): Back asks first when the page holds unsaved changes. The
   // navigation itself moved to settingsBackNav() (settings-actions.js) so the
   // Save handlers can land in the same place (3A).
-  'back-to-settings': () => unsavedLeave(settingsBackNav),
+  'back-to-settings': () => unsavedLeave(() => settingsBackNav(true)),
 
   // v30: Reports hub nav + actions. open-reports is defence-checked against the
   // master switch (the button is already hidden when off, this is a backstop).
-  'certs-make': () => { state.reportsBack = 'certs-open'; setView('reports'); },   // V211: the Jobs screen's certificates button, for whoever has this page
+  'certs-make': () => setView('reports'),   // V211: the Jobs screen's certificates button, for whoever has this page
   'open-reports': () => { if (state.reportSettings.enabled) setView('reports'); else setView('settings'); },
   'settings-report-save': () => saveReportSettingsForm(),
   'report-logo-pick': () => { const inp = document.getElementById('report-logo-file'); if (inp) inp.click(); },
@@ -1289,6 +1283,7 @@ registerActions({
   // V198: the People page (people.js, optional)
   'tested-open': () => { if (typeof testedOpen === 'function') testedOpen(); },   // V208
   'people-open': (arg) => { if (typeof peopleOpen === 'function') peopleOpen(arg); },
+  'people-leave': () => goBack(),   // V224.1: a computer: the page, not the person beside the list
   'people-back': () => { if (typeof peopleBack === 'function') peopleBack(); },
   'people-refresh': () => { if (typeof peopleRefresh === 'function') peopleRefresh(); },
   'people-pick': (arg) => { if (typeof peoplePick === 'function') peoplePick(arg); },

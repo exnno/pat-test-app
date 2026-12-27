@@ -351,7 +351,7 @@ function rulesOpen(org, part) {
   ui.org = org; ui.part = part === 'screens' ? 'screens' : '';
   setView('businessRules');
 }
-function rulesBack() { const from = _rulesUI().from; setView(from === 'settingsReadings' || from === 'settings' ? from : 'cloudBusiness'); }   // V181: + the Settings note
+function rulesBack() { goBack(() => setView('cloudBusiness')); }   // V224.1
 
 // V195 (office.js): with room, the simpler PATGo for engineers is a tab of its own. '' = the whole page.
 function rulesPart() { return _rulesUI().part || ''; }

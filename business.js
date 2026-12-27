@@ -1955,7 +1955,7 @@ function renderCloudDevices() {
   }
   return `
     <div class="screen" id="cloud-devices-page">
-      ${pageTopHTML({ title: 'Your Devices', back: 'settings-page', backArg: 'cloudAccount', backId: 'dev-back', right: pageAgainHTML('dev-refresh', _bizDev.reading) })}
+      ${pageTopHTML({ title: 'Your Devices', back: 'back-to-settings', backId: 'dev-back', right: pageAgainHTML('dev-refresh', _bizDev.reading) })}
       <div class="info-card">
         <p class="muted" id="dev-intro">Every phone, tablet or computer signed in to your PATGo account. Sign out one you don’t use any more — an old one left signed in can hold up inviting people to a business.</p>
       </div>

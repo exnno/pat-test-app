@@ -306,7 +306,7 @@ function testersOpen(org) {
   testersRefresh();
   testersSetupRead(org);
 }
-function testersBack() { const from = _testersUI().from; setView(['settingsUser', 'sessions', 'today'].indexOf(from) !== -1 ? from : 'cloudBusiness'); }
+function testersBack() { goBack(() => setView('cloudBusiness')); }   // V224.1
 
 function _testerCardHTML(r, manage, tests) {
   const inst = _testerAsInst(r), rec = _testersMine(), mine = r.h === rec.u, who = _testerHolder(r), day = r.h && r.ha ? _bizDay(r.ha) : '', wait = rec.q.some(x => x.id === r.id);

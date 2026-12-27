@@ -214,7 +214,7 @@ function unsavedSaveThen(page, then) {
 
 // What a Settings page's Back arrow does (moved here from dispatch.js in V112 so
 // the Save handlers can land in the same place — 3A). Unchanged behaviour.
-function settingsBackNav() {
+function settingsBackNav(leaving) {
   // V137: a Save asked for by "Show me how ›" goes on into the tutorial, the
   // page's return markers untouched (unsavedSaveThen).
   if (_unsavedThen) { const go = _unsavedThen; _unsavedThen = null; go(); return; }
@@ -224,31 +224,20 @@ function settingsBackNav() {
   if (state.reportPreviewReturnSessionId && state.view === 'settingsReport') {
     const sid = state.reportPreviewReturnSessionId;
     state.reportPreviewReturnSessionId = null;
-    setView('reports');   // a sensible underlay behind the preview overlay
+    goBack(() => setView('reports'));   // V224.1: what the preview was opened over, else a sensible underlay
     // v64: async now (it may need to read photos before rebuilding the preview).
     reopenReportPreview(sid).catch(() => {});
     return;
   }
-  // v77: if we arrived at Quick Pick Items from the entry screen's preset
-  // switcher ("⚙ Edit presets"), Back returns there rather than climbing into
-  // the Settings hierarchy the user never walked down. Consume the marker
-  // BEFORE setView, exactly as the report-preview branch above does — setView
-  // would clear it on the way out anyway, but reading it first is what makes
-  // the two branches the same shape.
-  if (state.presetEditReturnView && state.view === 'settingsItems') {
-    const back = state.presetEditReturnView;
-    state.presetEditReturnView = null;
-    setView(back);
-    return;
-  }
-  if (state.certsReturn && REPORT_SETTINGS_VIEWS.indexOf(state.view) !== -1) { setView('certificates'); certsLoad(false); return; }   // V205
-  if (typeof officeSetupCert === 'function' && officeSetupCert()) { render(); return; }   // V195: saved on Rules and setup's own tab: it stays there
+  if (!leaving && typeof officeSetupCert === 'function' && officeSetupCert() && !state.certsReturn) { render(); return; }   // V195: saved on Rules & Setup's own tab: it stays there
   if (state.view === 'businessKit' && typeof kitBack === 'function') { kitBack(); return; }   // V177
   if (state.view === 'businessWords' && typeof wordsBack === 'function') { wordsBack(); return; }   // V178
   if (state.view === 'businessRules' && typeof rulesBack === 'function') { rulesBack(); return; }   // V179
   if (state.view === 'businessTesters' && typeof testersBack === 'function') { testersBack(); return; }   // V203
-  // V224: a page opened from another goes back to it. Account & Sync is the group's own page on a phone,
-  // and the pane beside the groups on a computer.
+  // V224.1: where they came from. What follows is for a page with nothing before it.
+  goBack(_settingsParentNav);
+}
+function _settingsParentNav() {
   const beside = typeof settingsWideOn === 'function' && settingsWideOn();
   const up = { cloudSync: 'cloudAccount', cloudDevices: 'cloudAccount', cloudBusiness: 'cloudAccount', cloudSubscription: 'cloudAccount', settingsNews: 'settingsAbout', settingsPrivacy: 'settingsAbout', diagnostics: 'settingsAbout' }[state.view];
   if (beside && (up === 'cloudAccount' || state.view === 'cloudAccount')) { state.settingsCategory = 'catCloud'; setView('settingsCategory'); return; }
@@ -361,7 +350,7 @@ function _saveReportSettingsForm() {
   if (state.reportPreviewReturnSessionId) {
     const sid = state.reportPreviewReturnSessionId;
     state.reportPreviewReturnSessionId = null;
-    setView('reports');
+    goBack(() => setView('reports'));   // V224.1
     reopenReportPreview(sid);
     return;
   }
@@ -1179,9 +1168,7 @@ function mgrNoteReturn() {
 function mgrGoBack() {
   const v = state.mgrReturnView || 'settingsStorage';
   state.mgrReturnView = null;
-  setView(v);
-  // V108: back on Cloud Storage from Manage Photos — photos may have gone.
-  if (v === 'cloudStorage' && typeof cloudStoreLoad === 'function') cloudStoreLoad();
+  goBack(() => setView(v));   // V224.1
 }
 
 function photoMgrOpen() {
@@ -3319,7 +3306,7 @@ function cloudStoreBack() {
   const cs = state.cloudStore || {};
   const v = cs.ret || 'settingsStorage';
   cs.selecting = false; cs.selected = {};
-  setView(v);
+  goBack(() => setView(v));   // V224.1
 }
 
 function cloudStoreLoad() {
@@ -3556,7 +3543,7 @@ function binOpen() {
 
 function binBack() {
   const bl = state.binList || {};
-  setView(bl.ret || 'settingsStorage');
+  goBack(() => setView(bl.ret || 'settingsStorage'));   // V224.1
 }
 
 function binLoad() {

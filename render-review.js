@@ -1113,7 +1113,7 @@ function renderRetestReminders() {
 
   return `
     <div class="screen">
-      ${pageTopHTML({ title: 'Retest Reminders', back: 'go-sessions', backId: 'retest-back-btn', right: `<button class="icon-btn" id="retest-settings-btn" data-action="settings-page" data-arg="settingsRetest" data-page="settingsRetest" aria-label="Retest settings">${icon('settings')}</button>` })}
+      ${pageTopHTML({ title: 'Retest Reminders', back: 'page-back', backId: 'retest-back-btn', right: `<button class="icon-btn" id="retest-settings-btn" data-action="settings-page" data-arg="settingsRetest" data-page="settingsRetest" aria-label="Retest settings">${icon('settings')}</button>` })}
       <div class="settings-section" style="margin-top:4px">
         <p class="muted" style="margin-top:0">Jobs you've flagged that are coming due for retest, most urgent first. Ring the customer to rebook, then mark each one done.</p>
       </div>
@@ -1158,7 +1158,7 @@ function renderReports() {
 
   return `
     <div class="screen${typeof officeMenuSide === 'function' && officeMenuSide() ? ' jobs-room' : ''}">
-      ${pageTopHTML({ title: 'Reports', back: typeof officeMenuSide === 'function' && officeMenuSide() ? '' : state.reportsBack || 'go-sessions', backId: 'reports-back-btn',
+      ${pageTopHTML({ title: 'Reports', back: typeof officeMenuSide === 'function' && officeMenuSide() && !pageFrom() ? '' : 'page-back', backId: 'reports-back-btn',
         right: settingsPageVisible('settingsReport') ? `<button class="icon-btn" id="reports-settings-btn" data-action="settings-page" data-arg="settingsReport" data-page="settingsReport" aria-label="Company and Branding">${icon('settings')}</button>` : '' })}
       <div class="settings-section" style="margin-top:4px">
         <p class="muted" style="margin-top:0">Choose a job to make its certificate. You see it before it’s shared or saved.</p>
@@ -2653,7 +2653,7 @@ function renderCloudStorage() {
 function _storeWideHTML(cs) {
   const m = cloudStoreModel(), team = !!cs.org;
   const right = pageAgainHTML('cs-refresh', cs.loading, cs.at) + (cs.ok && !team ? `<div class="office-links"><button class="pm-look-link" id="cs-photos-btn" data-action="cs-photos" ${cs.busy ? 'disabled' : ''}>${icon('images')} Manage Photos ${icon('chevron-right', 'ic-trail')}</button>${m.selectable ? `<button class="pm-select-btn" data-action="cs-select-toggle" ${cs.busy ? 'disabled' : ''}>Select</button>` : ''}</div>` : '');
-  const head = officeHeadHTML('Cloud Storage', '', right, { action: 'cs-back', words: cs.ret === 'sessions' ? 'Jobs' : 'Back' });
+  const head = officeHeadHTML('Cloud Storage', '', right, { action: 'cs-back', words: 'Back' });
   const err = cs.error ? `<p class="pm-note pm-error" id="cs-error">${escapeHTML(cs.error)}</p>${cs.needsUpdate ? `<p class="muted pm-note" id="cs-needs-update">It’s a one-off step on the cloud’s side (the ${team ? 'V166' : 'V108'} database update). Nothing on this device is affected.</p>` : ''}` : '';
   const page = (body) => `<div class="screen screen-wide cs-screen">${head}${cs.busy ? `<p class="pm-busy" id="cs-busy" role="status">${escapeHTML(cs.busy)}</p>` : ''}${err}${body}</div>`;
   if (!cs.ok) return page(cs.loading ? waitHTML('<p class="muted pm-note" role="status">Reading the cloud…</p>')
