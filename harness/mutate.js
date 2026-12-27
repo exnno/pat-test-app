@@ -881,28 +881,6 @@ const MUTATIONS = [
     why:  'the V77 fix itself, undone. This is the line that was missed when v61 changed the rule, and it survived six releases precisely because nothing asserted on the setting being OFF (13k)',
   },
   {
-    name: 'M117 (V77) the preset-edit deep link leaves no return marker',
-    file: 'dispatch.js',
-    from: "    state.presetEditReturnView = 'entry';\n    setView('settingsItems');",
-    to:   "    setView('settingsItems');",
-    why:  'the reported V76 bug, restored. Back climbs into the Settings hierarchy the user never walked down. Nothing throws, nothing looks broken, and the user simply ends up somewhere else (13l)',
-  },
-  {
-    name: 'M118 (V77) the return marker is set but never honoured',
-    // V112: the branch moved with Back's navigation into settingsBackNav().
-    file: 'settings-actions.js',
-    from: "  if (state.presetEditReturnView && state.view === 'settingsItems') {",
-    to:   '  if (false) {',
-    why:  'the half-fix. State is written, threaded and cleared correctly, and the branch that reads it is dead — so every test that checks the marker gets SET still passes while the user-visible behaviour is unchanged (13l)',
-  },
-  {
-    name: 'M119 (V77) the return marker survives navigating away',
-    file: 'session.js',
-    from: "  if (v !== 'settingsItems') state.presetEditReturnView = null;",
-    to:   '',
-    why:  'the staleness half, which is the one that is easy to leave out because it fixes nothing visible. Without it the marker stays armed after the user wanders off, and Back from an ordinarily-reached Quick Pick Items page later jumps them to the entry screen for no reason they can see (13l)',
-  },
-  {
     name: 'M120 (V77) the quick-pick buttons lose their selection suppression',
     file: 'styles.css',
     from: '.quick-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }',
@@ -5403,8 +5381,8 @@ const MUTATIONS = [
   },
   {
     name: "M752 (V108) back from Manage Photos does not read again",
-    file: "settings-actions.js",
-    from: "  if (v === 'cloudStorage' && typeof cloudStoreLoad === 'function') cloudStoreLoad();",
+    file: "session.js",
+    from: "if (to.v === 'cloudStorage' && typeof cloudStoreLoad === 'function') cloudStoreLoad();",
     to:   "",
     why:  "photos deleted in the manager still count in the figures (45i)",
   },
@@ -5708,8 +5686,8 @@ const MUTATIONS = [
   {
     name: "M795 (V112) Settings Back skips the unsaved-changes guard",
     file: "dispatch.js",
-    from: "  'back-to-settings': () => unsavedLeave(settingsBackNav),",
-    to:   "  'back-to-settings': () => settingsBackNav(),",
+    from: "  'back-to-settings': () => unsavedLeave(() => settingsBackNav(true)),",
+    to:   "  'back-to-settings': () => settingsBackNav(true),",
     why:  "Back throws a page's typing away without asking \u2014 the loss the browser test found (49a 49c)",
   },
   {
@@ -6786,8 +6764,8 @@ const MUTATIONS = [
   {
     name: "M959 (V122) the back button tells VoiceOver Back to sessions",
     file: "render-core.js",
-    from: 'aria-label="Back to jobs"',
-    to:   'aria-label="Back to sessions"',
+    from: "data-action=\"go-sessions\" aria-label=\"Back\"",
+    to:   "data-action=\"go-sessions\" aria-label=\"Back to sessions\"",
     why:  "1A covers what VoiceOver reads, not only what shows (60a 60b)",
   },
   {
@@ -8951,7 +8929,7 @@ const MUTATIONS = [
   {
     name: "M1277 (V134.1; re-aimed V135) the cache key isn't bumped",
     file: "sw.js",
-    from: "const CACHE_VERSION = 'pat-v224';",
+    from: "const CACHE_VERSION = 'pat-v224-1';",
     to:   "const CACHE_VERSION = 'pat-v133';",
     why:  "a release needs its cache bump or phones never get it (175j)",
   },
@@ -13061,8 +13039,8 @@ const MUTATIONS = [
   {
     name: "M1864 (V156) Back from Your devices climbs to the Settings list",
     file: "business.js",
-    from: "back: 'settings-page', backArg: 'cloudAccount', backId: 'dev-back'",   // V223: re-aimed.
-    to:   "back: 'back-to-settings', backArg: '', backId: 'dev-back'",
+    from: "back: 'back-to-settings', backId: 'dev-back'",
+    to:   "back: 'go-overview', backId: 'dev-back'",
     why:  "Account → Your devices → Back is Account (95b)",
   },
   {
@@ -16367,9 +16345,9 @@ const MUTATIONS = [
   {
     name: "M2337 (V172) Back goes to Settings, not where it came from",
     file: "settings-actions.js",
-    from: "  setView(bl.ret || 'settingsStorage');",
-    to:   "  setView('settingsStorage');",
-    why:  "V172 — 114e",
+    from: "goBack(() => setView(bl.ret || 'settingsStorage'));",
+    to:   "setView('settingsStorage');",
+    why:  "176a",
   },
   {
     name: "M2338 (V172) no Delete on the look",
@@ -17972,9 +17950,9 @@ const MUTATIONS = [
   {
     name: "M2571 (V177) Back goes to the Business page from anywhere",
     file: "kit.js",
-    from: ".indexOf(from) !== -1 ? from : 'cloudBusiness'",
-    to:   ".indexOf(from) === 99 ? from : 'cloudBusiness'",
-    why:  "V177 — R88 (121d 121e)",
+    from: "  goBack(() => setView('cloudBusiness'));   // V224.1",
+    to:   "  setView('cloudBusiness');",
+    why:  "V177 — R88 (176a)",
   },
   {
     name: "M2572 (V177) a name put in the page raw",
@@ -18486,13 +18464,6 @@ const MUTATIONS = [
     file: "words.js",
     from: "(b.n > 1 && b.role === 'owner')",
     to:   "(b.n > 1)",
-    why:  "V178 — R88 (122e)",
-  },
-  {
-    name: "M2645 (V178) Back goes to the wrong page",
-    file: "words.js",
-    from: "_wordsUI().from === 'settingsDescriptions' ?",
-    to:   "false ?",
     why:  "V178 — R88 (122e)",
   },
   {
@@ -19756,13 +19727,6 @@ const MUTATIONS = [
     from: "'place', 'simple', 'also'].indexOf(key)",   // V187: re-aimed.
     to:   "'place', 'also'].indexOf(key)",
     why:  "V181 — R90 (125g)",
-  },
-  {
-    name: "M2826 (V181) Back from what's hidden lands on Business",
-    file: "rules.js",
-    from: "|| from === 'settings' ? from",
-    to:   "? from",
-    why:  "V181 — R90 (125b)",
   },
   {
     name: "M2827 (V181) a repaint over a New job being typed",
@@ -21191,8 +21155,8 @@ const MUTATIONS = [
   {
     name: "M3033 (V184) Back lands on the phone’s jobs",
     file: "certs.js",
-    from: "function certsBack() { state.jobsTab = 'cloud'; ",
-    to:   "function certsBack() { ",
+    from: "function certsBack() { goBack(() => { state.jobsTab = 'cloud'; ",
+    to:   "function certsBack() { goBack(() => { ",
     why:  "V184 — R93 (129a)",
   },
   {
@@ -24145,8 +24109,8 @@ const MUTATIONS = [
   {
     name: "M3457 (V192) the menu throws unsaved changes away",
     file: "office.js",
-    from: "unsavedLeave(() => _officeGo(key), () => _officeGo(key))",   // V194: re-aimed
-    to:   "_officeGo(key)",
+    from: "officeDockLeave(() => unsavedLeave(go, go));",
+    to:   "go();",
     why:  "V192 — R101 (137c)",
   },
   {
@@ -25429,7 +25393,7 @@ const MUTATIONS = [
   {
     name: "M3642 (V195) Save on the certificate tab leaves it",
     file: "settings-actions.js",
-    from: "if (typeof officeSetupCert === 'function' && officeSetupCert()) { render(); return; }",
+    from: "if (!leaving && typeof officeSetupCert === 'function' && officeSetupCert() && !state.certsReturn) { render(); return; }",
     to:   "",
     why:  "V195 — R101 (140e)",
   },
@@ -25450,8 +25414,8 @@ const MUTATIONS = [
   {
     name: "M3645 (V195) a group keeps the old search",
     file: "render-settings.js",
-    from: "const go = () => { state.settingsSearchQuery = ''; settingsOpenCategory(id); };",
-    to:   "const go = () => { settingsOpenCategory(id); };",
+    from: "const go = () => { state.settingsSearchQuery = ''; _trailBeside",
+    to:   "const go = () => { _trailBeside",
     why:  "V195 — R101 (140f)",
   },
   {
@@ -26628,8 +26592,8 @@ const MUTATIONS = [
   {
     name: "M3822 (V198) Back goes to this device's jobs",
     file: "people.js",
-    from: "  state.jobsTab = 'cloud';\n  setView('sessions');\n}\n\n// ---- reading",
-    to:   "  setView('sessions');\n}\n\n// ---- reading",
+    from: "goBack(() => { state.jobsTab = 'cloud'; setView('sessions'); });   // V224.1\n}\n\n// ---- reading",
+    to:   "goBack(() => { setView('sessions'); });\n}\n\n// ---- reading",
     why:  "V198 — R104 (144a)",
   },
   {
@@ -27020,8 +26984,8 @@ const MUTATIONS = [
   {
     name: "M3878 (V198) the Office's phone has a Back",
     file: "people.js",
-    from: "${lv === '' ? back : ''}<div",
-    to:   "${back}<div",
+    from: "${lv === '' || pageFrom() ? back : ''}",
+    to:   "${back}",
     why:  "V198 — R104 (144a)",
   },
   {
@@ -27889,8 +27853,8 @@ const MUTATIONS = [
   {
     name: "M4005 (V202) a phone's Back stays put",
     file: "history.js",
-    from: "function historyBack() { state.jobsTab = 'cloud';",
-    to:   "function historyBack() {",
+    from: "function historyBack() { goBack(() => { state.jobsTab = 'cloud';",
+    to:   "function historyBack() { goBack(() => {",
     why:  "R108 (149a)",
   },
   {
@@ -28681,9 +28645,9 @@ const MUTATIONS = [
   },
   {
     name: "M4118 (V205) Back doesn't return to Certificates",
-    file: "settings-actions.js",
-    from: "  if (state.certsReturn && REPORT_SETTINGS_VIEWS",
-    to:   "  if (false && REPORT_SETTINGS_VIEWS",
+    file: "session.js",
+    from: "if (TRAIL_CLOUD.test(e.v) && e.u !== _trailUser()) return false;",
+    to:   "if (TRAIL_CLOUD.test(e.v)) return false;",
     why:  "R111 (152a)",
   },
   {
@@ -30493,20 +30457,6 @@ const MUTATIONS = [
     file: "certs.js",
     from: "make ? 'Make one from a job' : ''",   // V223: re-aimed.
     to:   "''",
-    why:  "V211 (160g)",
-  },
-  {
-    name: "M4383 (V211) Back from it lands on Jobs",
-    file: "render-review.js",
-    from: "? '' : state.reportsBack || 'go-sessions'",   // V223: re-aimed.
-    to:   "? '' : 'go-sessions'",
-    why:  "V211 (160g)",
-  },
-  {
-    name: "M4384 (V211) Back is remembered for ever",
-    file: "session.js",
-    from: "  if (v !== 'reports') state.reportsBack = '';   // V211\n",
-    to:   "",
     why:  "V211 (160g)",
   },
   {
@@ -33028,6 +32978,119 @@ const MUTATIONS = [
     from: "        ${wait || others}\n",
     to:   "        ${wait}${others}\n",
     why:  "V224 — R125 (81a)",
+  },
+  // ---- V224.1: one way back. Group 176 + M4751–M4766. ----
+  {
+    name: "M4751 (V224.1) Back forgets the group it came from",
+    file: "session.js",
+    from: "    state.settingsCategory = to.cat;\n",
+    to:   "",
+    why:  "V224.1 (176a)",
+  },
+  {
+    name: "M4752 (V224.1) Back forgets which Jobs tab",
+    file: "session.js",
+    from: "    if (to.v === 'sessions') state.jobsTab = to.tab;\n",
+    to:   "",
+    why:  "V224.1 (176a)",
+  },
+  {
+    name: "M4753 (V224.1) Back from a page is itself a page",
+    file: "session.js",
+    from: "    else if (way) { /* goBack has taken it off */ }\n",
+    to:   "",
+    why:  "V224.1 (176d)",
+  },
+  {
+    name: "M4754 (V224.1) Jobs doesn't start the trail afresh",
+    file: "session.js",
+    from: "    if (v === 'sessions') _trail = [];\n    else if (way)",
+    to:   "    if (way)",
+    why:  "V224.1 (176d)",
+  },
+  {
+    name: "M4755 (V224.1) the trail grows for ever",
+    file: "session.js",
+    from: "if (_trail.length > TRAIL_MOST) _trail.shift();",
+    to:   "",
+    why:  "V224.1 (176d)",
+  },
+  {
+    name: "M4756 (V224.1) a signed-out phone goes back to the business",
+    file: "session.js",
+    from: "if (TRAIL_CLOUD.test(e.v) && e.u !== _trailUser()) return false;",
+    to:   "",
+    why:  "V224.1 (176d)",
+  },
+  {
+    name: "M4757 (V224.1) a hidden page is gone back to",
+    file: "session.js",
+    from: "!settingsPageVisible(e.v)) return false;",
+    to:   "false) return false;",
+    why:  "V224.1 (176d)",
+  },
+  {
+    name: "M4758 (V224.1) Testing and the Overview go round and round",
+    file: "session.js",
+    from: "  if (state.view === 'entry' && TRAIL_JOB.test(e.v)) return false;\n",
+    to:   "",
+    why:  "V224.1 (176f)",
+  },
+  {
+    name: "M4759 (V224.1) each group beside the page is a page",
+    file: "session.js",
+    from: "else if (beside || (was.setup",
+    to:   "else if ((was.setup",
+    why:  "V224.1 (176e)",
+  },
+  {
+    name: "M4760 (V224.1) each Rules & Setup tab is a page",
+    file: "session.js",
+    from: "else if (beside || (was.setup && here.setup && !menu))",
+    to:   "else if (beside)",
+    why:  "V224.1 (176e)",
+  },
+  {
+    name: "M4761 (V224.1) the menu's pages have a Back",
+    file: "office.js",
+    from: "const go = () => { _trailMenu = true; _officeGo(key)",
+    to:   "const go = () => { _officeGo(key)",
+    why:  "V224.1 (176e)",
+  },
+  {
+    name: "M4762 (V224.1) a computer has no Back",
+    file: "office.js",
+    from: "  if (!back && pageFrom()) back = {",
+    to:   "  if (false) back = {",
+    why:  "V224.1 (176e)",
+  },
+  {
+    name: "M4763 (V224.1) Back starts at the top of a long page",
+    file: "render-core.js",
+    from: "    if (_way && _way.y && v !== 'sessions') _pendingScrollTop = _way.y;",
+    to:   "    if (false) _pendingScrollTop = 0;",
+    why:  "V224.1 (176c)",
+  },
+  {
+    name: "M4764 (V224.1) Back to Jobs loses the place in the list",
+    file: "render-core.js",
+    from: "{ state.sessionsScrollTop = _way.y; _pendingScrollTop = 'restore'; }",
+    to:   "{ state.sessionsScrollTop = 0; _pendingScrollTop = 'restore'; }",
+    why:  "V224.1 (176c)",
+  },
+  {
+    name: "M4765 (V224.1) a practice is on the trail",
+    file: "session.js",
+    from: "  if (v === 'tour') return null;",
+    to:   "",
+    why:  "V224.1 (176d)",
+  },
+  {
+    name: "M4766 (V224.1) Settings' own Back always goes to Jobs",
+    file: "dispatch.js",
+    from: "    else goBack();\n",
+    to:   "    else setView('sessions');\n",
+    why:  "V224.1 (176a)",
   },
 ];
 
