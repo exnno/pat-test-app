@@ -248,6 +248,9 @@ function render() {
   else if (v === 'retestReminders') html = renderRetestReminders();   // v56
   else if (v === 'settingsCalculator') html = renderSettingsCalculator();
   else if (v === 'settingsAbout') html = renderSettingsAbout();
+  else if (v === 'settingsNews') html = renderSettingsNews();   // V224: About's own pages
+  else if (v === 'settingsPrivacy') html = renderSettingsPrivacy();
+  else if (v === 'diagnostics') html = typeof renderDiagnostics === 'function' ? renderDiagnostics() : renderSettingsAbout();
   else if (v === 'settingsGlossary') html = renderSettingsGlossary();   // v58
   else if (v === 'settingsTutorials') html = renderSettingsTutorials();   // V134 (6A)
   else if (v === 'settingsContact') html = renderSettingsContact();
@@ -338,7 +341,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Tidier pages.</strong> Planned Jobs, Retests and the jobs on your device use the same cards as Jobs. A blue ? at the top shows you how a page works.</li>
+        <li><strong>Shorter settings.</strong> One line under each switch, with the rest a tap away. Your account and syncing are one page, and it opens with whether everything is safe.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
@@ -1867,12 +1870,12 @@ function syncWaitingBanner() {
   if (typeof syncHeldList === 'function') {
     const held = syncHeldList().find(h => String(h.id) === String(id)), stuck = !!held;
     if (stuck && held.fix) {   // V206: a correction from the office, never "your other device"
-      return `<div class="sync-waiting-banner">${syncFixWho(held.fix)} corrected this job. ${held.fix.wait ? 'Your own changes are kept too: they go together when you leave this job.' : 'It clashes with a change you made here. <button class="link-btn" data-action="sync-held-go" data-arg="cloudSync" style="margin-left:4px;font-weight:600">Choose which to keep</button>'}</div>`;
+      return `<div class="sync-waiting-banner">${syncFixWho(held.fix)} corrected this job. ${held.fix.wait ? 'Your own changes are kept too: they go together when you leave this job.' : 'It clashes with a change you made here. <button class="link-btn" data-action="sync-held-go" data-arg="cloudAccount" style="margin-left:4px;font-weight:600">Choose which to keep</button>'}</div>`;
     }
     if (stuck) {
       return '<div class="sync-waiting-banner">This job was changed on your other device too. '
-           + 'Nothing here has changed \u2014 pick which copy to keep on the Sync page. '
-           + '<button class="link-btn" data-action="sync-held-go" data-arg="cloudSync" style="margin-left:4px;font-weight:600">Choose</button></div>';
+           + 'Nothing here has changed \u2014 pick which copy to keep. '
+           + '<button class="link-btn" data-action="sync-held-go" data-arg="cloudAccount" style="margin-left:4px;font-weight:600">Choose</button></div>';
     }
   }
 
@@ -1904,7 +1907,7 @@ function heldJobsBannerHTML() {
   const what = list.length === 1 ? `${_heldName(list[0])} was changed in two places. Choose what to keep.` : `${list.length} jobs were changed in two places. Choose what to keep.`;
   return `<div class="cal-banner cal-due-soon" id="held-banner" role="status">
       <span class="cal-banner-text">${icon('triangle-alert')} ${escapeHTML(what)}</span>
-      <button class="cal-banner-action" data-action="sync-held-go" data-arg="cloudSync">Choose</button>
+      <button class="cal-banner-action" data-action="sync-held-go" data-arg="cloudAccount">Choose</button>
     </div>`;
 }
 function heldOverviewHTML(sess) {

@@ -3493,6 +3493,7 @@ function setView(v) {
   // consumption is deliberate: consumption alone would leave it set if the user
   // left the page by a path that never reads it.
   if (v !== 'settingsItems') state.presetEditReturnView = null;
+  state.multiPickEdit = null;   // V224
   if (v !== 'reports') state.reportsBack = '';   // V211
   if (REPORT_SETTINGS_VIEWS.indexOf(v) === -1) { state.certsReturn = false; state.reportCertBad = ''; if (state.certFor) businessCertLeave(); }   // V205; V206
   closeReadingsSheetState();          // v53
@@ -3548,7 +3549,8 @@ function setView(v) {
   // V149 (3A): the Business page reads the account's businesses on every open.
   if (v === 'cloudBusiness' && typeof businessRefresh === 'function') businessRefresh();
   // V156 (3A): Your devices reads the account's signed-in devices on every open.
-  if (v === 'cloudDevices' && typeof businessDevicesRefresh === 'function') businessDevicesRefresh();
+  // V224: Account & Sync says how many, so it asks too, once.
+  if ((v === 'cloudDevices' || (v === 'cloudAccount' && typeof businessDevices === 'function' && !businessDevices().length)) && typeof businessDevicesRefresh === 'function') businessDevicesRefresh();
   // V163 (5B): back on the Jobs list with a leaving not yet told — the sheet.
   if (HOME_VIEWS.indexOf(v) !== -1 && typeof _bizDepTellSoon === 'function') _bizDepTellSoon();
 }

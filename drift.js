@@ -338,17 +338,9 @@ function driftSectionHTML() {
   const on = driftOn();
   return `
       <div class="settings-section" id="drift-section">
-        <h2 class="h2">Move old jobs to the cloud</h2>
-        <p class="muted">Finished jobs more than ${DRIFT_AGE_DAYS} days old move off this device by themselves, a few at a time, once they're safe in the cloud. The last ${DRIFT_SHOW_DAYS} days still show on the Jobs list, and one tap brings any job back. Jobs you've opened in the last ${DRIFT_SEEN_DAYS} days, unfinished jobs and retests being chased stay put. On by default.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Move old jobs to the cloud</div>
-            <div class="toggle-row-sub">${on ? 'On' : 'Off'} &middot; this device only</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="drift-toggle" data-change-action="drift-toggle" ${on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
+        <div class="set-list">
+          ${setSwitchHTML({ id: 'drift-toggle', title: 'Move old jobs to the cloud', sub: `Finished jobs more than ${DRIFT_AGE_DAYS} days old. This device only`, on })}
+          ${setMoreHTML('More about this', `<p>They move by themselves, a few at a time, once they’re safe in the cloud. The last ${DRIFT_SHOW_DAYS} days still show on the Jobs list, and one tap brings any job back.</p><p>Jobs you’ve opened in the last ${DRIFT_SEEN_DAYS} days, unfinished jobs and retests being chased stay put.</p>`)}
         </div>
       </div>`;
 }

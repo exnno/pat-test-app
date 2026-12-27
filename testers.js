@@ -281,10 +281,7 @@ function testersBizHTML(b, i) {
   if (!b || !testersBusinesses().some(x => x.id === b.id)) return '';
   const n = testersOf(b.id).length, due = testersDue(b.id);
   return `
-        <div class="places-biz" id="biz-testers-${i}">
-          <p class="muted">${n ? `${_testersCount(n)} on the shared list${due ? `, ${due} due calibration` : ''}` : 'No shared testers yet. Keep one list of the business’s testers, their calibration and who has each one.'}</p>
-          <button class="backup-action-btn" data-action="testers-open" data-arg="${escapeHTML(b.id)}">Testers ›</button>
-        </div>`;
+        <div class="set-cell" id="biz-testers-${i}">${setRowHTML({ title: 'Testers', sub: due ? `${due} due calibration` : 'Calibration, and who has which', value: n ? String(n) : 'None yet', action: 'testers-open', arg: b.id })}</div>`;
 }
 // On the person's own Engineer & Tester page.
 function testersNoteHTML() {

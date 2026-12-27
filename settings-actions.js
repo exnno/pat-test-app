@@ -87,7 +87,7 @@ const UNSAVED_PAGES = {
     save: () => saveCsvColumnsSettings(),
   },
   settingsMultiPick: {
-    fields: ['#multipick-enabled', '.mp-slot-name', '.mp-slot-seq', '.mp-slot-qp'],
+    fields: ['#mp-name', '#mp-items', '#mp-qp'],   // V224: one at a time; the list itself has nothing to save
     save: () => saveMultiPickSettings(),
   },
   settingsReport: { report: true, save: () => saveReportSettingsForm() },
@@ -218,6 +218,7 @@ function settingsBackNav() {
   // V137: a Save asked for by "Show me how ›" goes on into the tutorial, the
   // page's return markers untouched (unsavedSaveThen).
   if (_unsavedThen) { const go = _unsavedThen; _unsavedThen = null; go(); return; }
+  if (state.view === 'settingsMultiPick' && state.multiPickEdit != null) { state.multiPickEdit = null; render(); return; }   // V224: one of them → the list
   // v35: if we arrived at Report Settings via the preview's "Edit settings"
   // deep-link, going back returns straight to a freshly-rebuilt preview.
   if (state.reportPreviewReturnSessionId && state.view === 'settingsReport') {
@@ -246,6 +247,13 @@ function settingsBackNav() {
   if (state.view === 'businessWords' && typeof wordsBack === 'function') { wordsBack(); return; }   // V178
   if (state.view === 'businessRules' && typeof rulesBack === 'function') { rulesBack(); return; }   // V179
   if (state.view === 'businessTesters' && typeof testersBack === 'function') { testersBack(); return; }   // V203
+  // V224: a page opened from another goes back to it. Account & Sync is the group's own page on a phone,
+  // and the pane beside the groups on a computer.
+  const beside = typeof settingsWideOn === 'function' && settingsWideOn();
+  const up = { cloudSync: 'cloudAccount', cloudDevices: 'cloudAccount', cloudBusiness: 'cloudAccount', cloudSubscription: 'cloudAccount', settingsNews: 'settingsAbout', settingsPrivacy: 'settingsAbout', diagnostics: 'settingsAbout' }[state.view];
+  if (beside && (up === 'cloudAccount' || state.view === 'cloudAccount')) { state.settingsCategory = 'catCloud'; setView('settingsCategory'); return; }
+  if (up) { setView(up); return; }
+  if (state.view === 'cloudAccount') state.settingsCategory = null;
   if (state.view === 'settingsCategory') {
     state.settingsCategory = null;
     setView('settings');
@@ -1143,6 +1151,12 @@ function settingsOpenCategory(id) {
   const cat = SETTINGS_CATEGORIES.find(c => c.id === id);
   const pages = (cat && cat.id !== 'catCloud' && typeof settingsCategoryPages === 'function')
     ? settingsCategoryPages(cat) : [];
+  // V224: the account, syncing and the plan are one page (render-help.js renderCloudAccount).
+  if (cat && cat.id === 'catCloud' && typeof cloudPagesUnlocked === 'function' && cloudPagesUnlocked() && !(typeof settingsWideOn === 'function' && settingsWideOn())) {
+    state.settingsCategory = null;
+    setView('cloudAccount');
+    return;
+  }
   if (pages.length === 1 && !(SETTINGS_PAGE_META[pages[0]] || {}).action) {
     state.settingsCategory = null;
     setView(pages[0]);

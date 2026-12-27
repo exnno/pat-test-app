@@ -555,10 +555,7 @@ function wordsBizHTML(b, i) {
   if (!b || !wordsBusinesses().some(x => x.id === b.id)) return '';
   const v = wordsOf(b.id);
   return `
-        <div class="places-biz" id="biz-words-${i}">
-          <p class="muted">${v.on ? 'Shared list: ' + _wordsCount(v.list.length) : 'No shared descriptions yet. Share yours, so nobody new starts from scratch.'}</p>
-          <button class="backup-action-btn" data-action="words-open" data-arg="${escapeHTML(b.id)}">Descriptions ›</button>
-        </div>`;
+        <div class="set-cell" id="biz-words-${i}">${setRowHTML({ title: 'Descriptions', sub: v.on ? 'Shared with everyone' : 'Everyone uses their own', value: v.on ? String(v.list.length) : '', action: 'words-open', arg: b.id })}</div>`;
 }
 
 // On the person's own Descriptions page.
@@ -567,10 +564,7 @@ function wordsNoteHTML() {
   return wordsBusinesses().map((b) => {
     const on = wordsOf(b.id).on, name = escapeHTML(businessLabel(b));
     return `
-      <div class="info-card kit-note">
-        <p class="muted">${on ? `Jobs for ${name} suggest its shared descriptions first, then these. New ones typed there go on the shared list.` : `Everyone in ${name} uses their own descriptions.`}</p>
-        <button class="link-btn" data-action="words-open" data-arg="${escapeHTML(b.id)}">${on ? 'See the shared list' : 'Share with the business'} ›</button>
-      </div>`;
+      <div class="set-list kit-note">${setRowHTML({ title: on ? `Shared by ${name}` : 'Share with the business', sub: on ? 'Its jobs suggest its own list first, then these. New ones typed there go on its list' : `Everyone in ${name} uses their own`, action: 'words-open', arg: b.id })}</div>`;
   }).join('');
 }
 

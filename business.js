@@ -654,6 +654,41 @@ function businessOfficeLine() {
   return `As Office you see and approve here. Jobs you test go to ${d ? businessLabel(d) : 'your own business'}.`;
 }
 
+// V224 (R125, r3): one business as rows that say how each thing is set. The name first, then who is in it
+// and what it costs, how everyone works, and the record of changes. `many`: more than one to choose from.
+function businessPageHTML(x, i, many) {
+  const who = BUSINESS_ROLE_WORDS[x.role] || 'Member', id = escapeHTML(x.id);
+  const ppl = typeof peopleMay === 'function' && peopleMay(x.id);   // V198: who is here, and what waits, are on the People page
+  const main = !x.def ? '' : businessAside() && businessHoldable().length < 2 ? 'Every new job you start is theirs.'
+    : businessNewJobChoices().length ? 'Your main business. New job asks which business each job is for.' : many ? 'Your main business.' : '';
+  const cells = (list) => { const h = list.filter(Boolean).join(''); return h ? `<div class="set-list">${h}</div>` : ''; };
+  const works = cells([typeof placesBizHTML === 'function' ? placesBizHTML(x, i) : '', typeof rulesBizHTML === 'function' ? rulesBizHTML(x, i) : '',
+    typeof kitBizHTML === 'function' ? kitBizHTML(x, i) : '', typeof wordsBizHTML === 'function' ? wordsBizHTML(x, i) : '', typeof testersBizHTML === 'function' ? testersBizHTML(x, i) : '']);
+  const team = cells([ppl ? setRowHTML({ id: 'biz-people-open-' + i, title: 'People', sub: escapeHTML(businessPeopleWords(x)), value: String(x.n), action: 'people-open', arg: x.id }) : '', businessSeatsHTML(x, i)]);
+  const others = ppl ? '' : businessWaitingHTML(x, i) + businessPeopleHTML(x, i);
+  return `
+      <section class="biz-page" id="biz-card-${i}" aria-labelledby="biz-name-${i}">
+        <div class="set-list"><div class="set-row biz-head"><div class="set-row-text"><h2 class="biz-title" id="biz-name-${i}">${escapeHTML(businessLabel(x))}</h2>
+            <p class="set-row-sub" id="biz-role-${i}">${x.role === 'owner' ? 'You’re the Owner' : `You: ${escapeHTML(who)}`}${x.n < 2 ? ' · Just you' : ppl ? '' : ` · ${x.n} people`}</p></div>
+          ${x.role === 'owner' ? `<button class="btn-secondary biz-rename" id="biz-rename-${i}" data-action="biz-rename" data-arg="${id}">${x.name ? 'Rename' : 'Name it'}</button>` : ''}</div>
+          ${main ? `<p class="set-row biz-says" id="biz-default-${i}">${main}</p>` : ''}
+          ${x.role === 'office' ? `<p class="set-row biz-says" id="biz-office-${i}">${escapeHTML(businessOfficeLine())}</p>` : ''}
+          ${!x.def && x.role !== 'office' ? setRowHTML({ id: 'biz-main-' + i, title: 'Make this my main business', action: 'biz-main', arg: x.id }) : ''}</div>
+        ${team}
+        ${others.trim() ? `<div class="info-card biz-others">${others}</div>` : ''}
+        ${works ? `<h3 class="set-h">How everyone works</h3>${works}` : ''}
+        ${typeof historyMay === 'function' && historyMay(x.id) ? `<h3 class="set-h">Records</h3>${cells([setRowHTML({ id: 'biz-history-' + i, title: 'History', sub: 'Who changed what, kept 7 years', action: 'history-open', arg: x.id })])}` : ''}
+        ${x.role !== 'owner' ? `<button class="link-btn danger set-reset biz-leave" id="biz-leave-${i}" data-action="biz-leave" data-arg="${id}">Leave ${escapeHTML(businessLabel(x))}</button>` : ''}
+      </section>`;
+}
+// "2 engineers, 1 team leader, 1 office": the others in it. Before they've been read, nothing.
+function businessPeopleWords(b) {
+  const list = businessTeam().people.filter(p => p.org === b.id && !p.you), n = (r) => list.filter(p => p.role === r).length;
+  const each = (k, one, many) => k ? `${k} ${k === 1 ? one : many}` : '';
+  return [each(n('owner'), 'owner', 'owners'), each(n('engineer'), 'engineer', 'engineers'), each(n('team_leader'), 'team leader', 'team leaders'), each(n('office'), 'office', 'office')].filter(Boolean).join(', ')
+    || 'See them, or invite someone';
+}
+
 function renderCloudBusiness() {
   if (typeof officeWide === 'function' && officeWide() && typeof peopleMay === 'function' && peopleMay(officeOrg())) return renderBusinessDetails();   // V198
   const signedIn = !!(state.cloud && state.cloud.status === 'signed-in');
@@ -663,7 +698,7 @@ function renderCloudBusiness() {
     body = `
       <div class="info-card">
         <p class="muted">Sign in to see your business.</p>
-        <button class="backup-action-btn" id="biz-account" data-action="settings-page" data-arg="cloudAccount" style="margin-top:8px">Account ›</button>
+        <button class="backup-action-btn" id="biz-account" data-action="settings-page" data-arg="cloudAccount" style="margin-top:8px">Account &amp; Sync</button>
       </div>`;
   } else {
     const rec = businessLoad();
@@ -672,43 +707,15 @@ function renderCloudBusiness() {
     const status = b.reading ? 'Checking your businesses…'
       : b.error === 'offline' ? `No signal — showing what this device last knew.`
       : b.error ? `Couldn’t check just now — showing what this device last knew.` : '';
-    const cards = list.map((x, i) => {
-      const who = BUSINESS_ROLE_WORDS[x.role] || 'Member';
-      const people = x.n > 1 ? `${x.n} people` : 'Just you';
-      const ppl = typeof peopleMay === 'function' && peopleMay(x.id);   // V198: who is here, and what waits, are on the People page
-      const btn = x.role === 'owner'
-        ? `<button class="backup-action-btn" id="biz-rename-${i}" data-action="biz-rename" data-arg="${escapeHTML(x.id)}" style="margin-top:8px">${x.name ? 'Rename' : 'Name your business'}</button>` : '';
-      return `
-      <div class="info-card biz-card" id="biz-card-${i}">
-        <h3 id="biz-name-${i}">${escapeHTML(businessLabel(x))}</h3>
-        <p class="muted" id="biz-role-${i}">You: ${escapeHTML(who)} · ${escapeHTML(people)}</p>
-        ${x.def ? `<p class="muted" id="biz-default-${i}">${businessAside() && businessHoldable().length < 2 ? 'Every new job you start is theirs.' : (businessNewJobChoices().length ? 'Your main business. New job asks which business each job is for.' : 'Your main business.')}</p>` : ''}
-        ${btn}
-        ${x.role === 'office' ? `<p class="muted" id="biz-office-${i}">${escapeHTML(businessOfficeLine())}</p>` : ''}
-        ${!x.def && x.role !== 'office' ? `<button class="backup-action-btn" id="biz-main-${i}" data-action="biz-main" data-arg="${escapeHTML(x.id)}" style="margin-top:8px">Make this my main business</button>` : ''}
-        ${ppl ? `<button class="backup-action-btn" id="biz-people-open-${i}" data-action="people-open" data-arg="${escapeHTML(x.id)}" style="margin-top:8px">See People</button>` : businessWaitingHTML(x, i)}
-        ${typeof businessSeatsHTML === 'function' ? businessSeatsHTML(x, i) : ''}
-        ${ppl ? '' : businessPeopleHTML(x, i)}
-        ${typeof placesBizHTML === 'function' ? placesBizHTML(x, i) : ''}
-        ${typeof kitBizHTML === 'function' ? kitBizHTML(x, i) : ''}
-        ${typeof wordsBizHTML === 'function' ? wordsBizHTML(x, i) : ''}
-        ${typeof testersBizHTML === 'function' ? testersBizHTML(x, i) : ''}
-        ${typeof rulesBizHTML === 'function' ? rulesBizHTML(x, i) : ''}
-        ${x.role !== 'owner' ? `<button class="link-btn biz-leave" id="biz-leave-${i}" data-action="biz-leave" data-arg="${escapeHTML(x.id)}" style="margin-top:10px">Leave ${escapeHTML(businessLabel(x))}</button>` : ''}
-      </div>`;
-    }).join('');
+    const cards = list.map((x, i) => businessPageHTML(x, i, list.length > 1)).join('');
     body = `
       ${status ? `<p class="muted cloud-msg" id="biz-status" role="status">${escapeHTML(status)}</p>` : ''}
       ${businessMyInvitesHTML()}
-      ${cards || (b.reading ? '' : '<div class="info-card"><p class="muted" id="biz-none">Nothing read yet.</p></div>')}
-      <button class="backup-action-btn" id="biz-refresh" data-action="biz-refresh" ${b.reading ? 'disabled' : ''} style="margin-top:4px">Check again</button>`;
+      ${cards || (b.reading ? '' : '<div class="info-card"><p class="muted" id="biz-none">Nothing read yet.</p></div>')}`;
   }
   return `
     <div class="screen" id="cloud-business-page">
-      ${renderSettingsSubHeader('Business')}
-      <div class="info-card">
-        <p class="muted" id="biz-intro">Every job belongs to a business. Most people have one — their own. Invite people to work in yours; if you work for more than one that’s paid for, New job asks which business each job is for.</p>
-      </div>
+      ${renderSettingsSubHeader('Business', undefined, signedIn ? pageAgainHTML('biz-refresh', b.reading) : '')}
       ${body}
     </div>
   `;
@@ -1722,10 +1729,9 @@ function renderBusinessDetails() {
   const status = st.reading ? 'Checking…' : st.error === 'offline' ? `No signal — showing what this device last knew.` : st.error ? `Couldn’t check just now — showing what this device last knew.` : '';
   return `
     <div class="screen" id="cloud-business-page">
-      ${renderSettingsSubHeader('Business')}
+      ${renderSettingsSubHeader('Business', undefined, pageAgainHTML('biz-refresh', st.reading))}
       ${status ? `<p class="muted cloud-msg" id="biz-status" role="status">${escapeHTML(status)}</p>` : ''}
       ${businessMyInvitesHTML()}${businessDetailsHTML(b)}
-      <button class="pm-look-link" id="biz-refresh" data-action="biz-refresh"${st.reading ? ' disabled' : ''}>${icon('refresh-cw')} Check again</button>
     </div>`;
 }
 
@@ -1870,7 +1876,7 @@ function businessDevicesRefresh() {
 }
 
 function _bizDevRepaint() {
-  if (state.view !== 'cloudDevices') return;
+  if (state.view !== 'cloudDevices' && !(state.view === 'cloudAccount' && _syncSafeToRepaint())) return;   // V224: the account page says how many
   try { if (document.querySelector('body > .bulk-sheet, body > .modal-backdrop')) return; } catch (e) { /* no DOM */ }
   render();
 }
@@ -1905,7 +1911,7 @@ function businessDeviceSignOutGo(sessionId) {
     .catch((e) => {
       const t = [e && e.message, e && e.details].map(x => String(x || '')).join(' ');
       openInfoSheet({ title: 'Not done', message: /patgo_this_device/.test(t)
-        ? 'That’s the device you’re using — sign out from the Account page instead.'
+        ? 'That’s the device you’re using — sign out from Account & Sync instead.'
         : 'That didn’t go through — try again with a signal.' });
       return false;
     })
@@ -1919,7 +1925,7 @@ function renderCloudDevices() {
     body = `
       <div class="info-card">
         <p class="muted">Sign in to see your devices.</p>
-        <button class="backup-action-btn" id="dev-account" data-action="settings-page" data-arg="cloudAccount" style="margin-top:8px">Account ›</button>
+        <button class="backup-action-btn" id="dev-account" data-action="settings-page" data-arg="cloudAccount" style="margin-top:8px">Account &amp; Sync</button>
       </div>`;
   } else {
     const list = businessDevices();
@@ -1984,7 +1990,7 @@ function businessHeldUp(err, orgId) {
       const message = orgId
         ? `Not sent yet: ${list.length === 1 ? 'a device' : list.length + ' devices'} in this business ${list.length === 1 ? 'has' : 'have'} an older PATGo signed in. `
           + (mineCount ? 'Open PATGo on yours with a signal so it updates, or sign it out if you don’t use it any more. ' : '')
-          + (theirs ? 'Ask the others to open PATGo with a signal, or sign out a device they don’t use (Account → Your devices). ' : '')
+          + (theirs ? 'Ask the others to open PATGo with a signal, or sign out a device they don’t use (Account & Sync → Your devices). ' : '')
           + 'Then try again.'
         : `Not joined yet: ${list.length === 1 ? 'a device' : list.length + ' devices'} signed in to your account ${list.length === 1 ? 'has' : 'have'} an older PATGo, or ${list.length === 1 ? 'hasn’t' : 'haven’t'} synced since signing in. `
           + 'Open PATGo on it with a signal so it updates, or sign it out if you don’t use it any more. Then tap Join again.';
@@ -2737,21 +2743,30 @@ function businessSeatsPlanWords(s) {
   else plan = `When you subscribe: ${businessBillWords(n, 'month')} (or ${businessBillWords(n, 'year')}).`;
   return plan;
 }
+// The whole plan, seats and all: "£15 a month".
+function businessPlanTotal(s) { const e = s.every || 'month'; return `${_bizPounds(PLAN_PENCE.base[e] + s.seats * PLAN_PENCE.seat[e])} a ${e}`; }
 function businessSeatsHTML(b, i) {
   const s = businessSeatsFor(b.id);
   if (!s || !s.owner) return '';
-  const e = s.every || 'month';
-  const n = s.seats;
-  const count = `Paid seats: ${n} — ${n === 1 ? 'one Engineer or Team leader' : 'Engineers and Team leaders'} at ${businessSeatPrice(e)} each. You and Office are free.`;
-  const plan = businessSeatsPlanWords(s);
-  const rows = s.changes.slice(0, 5).map((c, k) => `
-            <li class="biz-seat-change" id="biz-seat-change-${i}-${k}">${escapeHTML((_bizUntil(c.at) ? _bizUntil(c.at) + ' — ' : '') + businessSeatChangeWords(c))}</li>`).join('');
-  return `
-        <h4 class="biz-sub" id="biz-seats-head-${i}">Paid seats</h4>
-        <p class="muted" id="biz-seats-${i}">${escapeHTML(count)}</p>
-        <p class="muted" id="biz-seats-plan-${i}">${escapeHTML(plan)}</p>
-        ${rows ? `<ul class="biz-seat-changes" id="biz-seat-changes-${i}">${rows}</ul>` : ''}
-        ${rows && s.plan !== 'comped' ? `<p class="muted biz-seat-note" id="biz-seats-mail-${i}">Each change is emailed to you too.</p>` : ''}`;
+  const n = s.seats, total = businessPlanTotal(s);
+  const cost = s.plan === 'comped' ? 'Free, seats included' : !n ? `${businessSeatPrice(s.every || 'month')} for each Engineer or Team leader` : s.billed ? total : `${total} once you subscribe`;
+  return setRowHTML({ id: 'biz-seats-' + i, title: 'Paid seats', sub: escapeHTML(cost), value: String(n), action: 'biz-seats-open', arg: b.id });
+}
+// What a seat is, what it comes to, and the last changes.
+function businessSeatsOpen(id) {
+  const s = businessSeatsFor(id);
+  if (!s || !s.owner) return false;
+  const n = s.seats, rows = s.changes.slice(0, 5).map(c => (_bizUntil(c.at) ? _bizUntil(c.at) + ': ' : '') + businessSeatChangeWords(c));
+  const plan = typeof settingsPageVisible === 'function' && settingsPageVisible('cloudSubscription') && (businessDefault() || {}).id === id;
+  openChoiceSheet({
+    title: `Paid seats: ${n}`,
+    message: `${n === 1 ? 'One Engineer or Team leader' : 'Engineers and Team leaders'} at ${businessSeatPrice(s.every || 'month')} each. You and Office are free. ${businessSeatsPlanWords(s)}`
+      + (rows.length ? (s.plan === 'comped' ? ' The latest changes:' : ' Each change is emailed to you. The latest:') : ''),
+    lines: rows,
+    choices: plan ? [{ label: 'See your subscription', style: 'secondary', onPick: () => setView('cloudSubscription') }] : [],
+    cancelLabel: 'Close',
+  });
+  return true;
 }
 
 // 4B: the Jobs list line — a seat changed by someone ELSE, until Got it.

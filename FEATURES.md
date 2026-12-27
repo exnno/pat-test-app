@@ -8,6 +8,15 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## Shorter settings, and Account & Sync as one page (V224)
+Peter, 26 and 27 Dec — R125, part three of the run-through.
+- **Account & Sync** is one page. It opens with whether everything is safe, how many jobs are in the cloud and when it last synced, with one button, Sync now. Anything that needs a decision is there too. Then the account (email, password, Google, devices), the business and the plan. *How syncing works* has the counts and the longer words. *Send everything again* asks first.
+- **Business** is a list: who you are, People, Paid seats (a tap for what each costs and the latest changes), then how everyone works, each line saying how it is set.
+- **Subscription** shows both prices in full, seats included, and how each is made up. A tap goes straight to Stripe.
+- **One line under each switch**, with the rest under *More about this*: Barcode Scanner, Logging Options, Test Readings, Theme & Sound and others. Save is the height of any other button; putting things back is a link under it.
+- **Multi Pick** lists the ones you have; a tap opens one on its own to change or remove. The switch saves by itself.
+- **About** has the logo, and What's New, Privacy and Contact a tap away. Reload PATGo is on Contact. Run first-time setup again is on Export / Import Setup.
+
 ## One top for every page, empty pages, and cards everywhere (V223)
 Peter, 26 and 27 Dec — R125, part two of the run-through.
 - **The top of a page** is the same everywhere: Back, a large title on the left, a blue **?** where a tutorial teaches the page (it was a "Show me how" line), and the page's own buttons. In dark, no grey boxes round them. The testing screen, the Overview and the two tabs of Jobs have their own.

@@ -523,15 +523,10 @@ function placesSummary() {
 // The Business page's card.
 function placesBizHTML(b, i) {
   if (!b || !placesBusinesses().some(x => x.id === b.id)) return '';
-  const v = placesOf(b.id);
-  const words = v.on ? `Shared list: ${_placesPlural(v.clients.length, 'client')} · ${_placesPlural(v.sites.length, 'site')}`
-    : (b.role === 'owner' ? 'No shared client list yet. Share yours so everyone picks the same clients and sites.'
-      : 'No shared client list yet. Add a client to start one, or ask the owner to share theirs.');
+  const v = placesOf(b.id), open = settingsPageVisible('settingsClients');
   return `
-        <div class="places-biz" id="biz-places-${i}">
-          <p class="muted">${escapeHTML(words)}</p>
-          ${settingsPageVisible('settingsClients') ? `<button class="backup-action-btn" data-action="places-open" data-arg="${escapeHTML(b.id)}">Clients &amp; Sites ›</button>` : ''}
-        </div>`;
+        <div class="set-cell" id="biz-places-${i}">${setRowHTML({ title: 'Clients &amp; Sites', sub: v.on ? 'Shared with everyone, ' + _placesPlural(v.sites.length, 'site') : 'Not shared yet',
+    value: v.on ? _placesPlural(v.clients.length, 'client') : 'None yet', action: open ? 'places-open' : '', arg: b.id })}</div>`;
 }
 
 function _placesPlural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }

@@ -1383,10 +1383,10 @@ function billingView() {
     }
     if (info.plan === 'trial') {
       out.kind = 'trial';
-      out.title = 'Free trial';
-      const end = date(info.trial_ends_at);
+      const end = date(info.trial_ends_at), days = planTrialDaysLeft(info.trial_ends_at, planNow(planRecord()));
+      out.title = days > 0 ? `${days} day${days === 1 ? '' : 's'} left of your free trial` : 'Free trial';
       if (st.phase === 'grace' || st.phase === 'locked') out.lines.push(planLineText(st));
-      else if (end) out.lines.push(`Your free trial ends on ${end}. Subscribe now and you keep the rest of your free days.`);
+      else if (end) out.lines.push(`Choose now and you still keep every free day. The first payment is on ${end}.`);
       out.actions.push('subscribe');
       return out;
     }

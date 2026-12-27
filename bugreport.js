@@ -224,8 +224,8 @@ function _bugDisplayMode() {
 // releases ago. Async, hence resolved when the sheet opens rather than inline.
 function refreshBugCacheName() {
   try {
-    if (typeof caches === 'undefined' || !caches.keys) return;
-    caches.keys().then(names => {
+    if (typeof caches === 'undefined' || !caches.keys) return Promise.resolve();
+    return caches.keys().then(names => {
       const ours = (names || []).filter(n => String(n).indexOf('pat-v') === 0);
       state.bugDraft.cacheName = ours.length ? ours.join(', ') : 'none found';
     }).catch(() => { /* leave the default */ });
@@ -287,6 +287,7 @@ function collectDiagnostics() {
     ['STORAGE', _bugStorageKB()],
     ['FEATURES', flags],
     ['LISTS', lists],
+    ['OPENING', (() => { const f = typeof startFigures === 'function' ? startFigures() : null; return f ? `${f.last} (usually ${f.usual}; slowest ${f.slowest}: ${f.parts})` : 'not timed'; })()],   // V224
     ['ERRORS', bugErrorSummary()]
   ];
 }
@@ -530,3 +531,74 @@ async function copyBugReport() {
   }
   showToast(copied ? `Report copied — paste it into an email to ${BUG_REPORT_EMAIL}` : 'Could not copy the report');
 }
+
+// ---------- 5. Diagnostics (V224, R125 w2b) ----------
+// How PATGo is doing on this device, for Peter and for somebody he's helping. ⚠ Hidden on purpose: reached
+// from the end of About's self-test and nowhere else. Never in Help, About, What's new or the search.
+// Nothing here is a customer's: counts, times and PATGo's own errors, through _scrubCustomerData.
+function diagnosticsOpen() {
+  if (typeof eggClose === 'function' && state.egg) eggClose();
+  setView('diagnostics');
+  Promise.resolve(refreshBugCacheName()).then(() => { if (state.view === 'diagnostics') render(); });
+}
+// "iPhone, Safari 26.1, 402 × 874". An iPhone never says which model, and Safari no longer says which iOS.
+function diagnosticsDevice() {
+  const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+  const pad = /Macintosh/.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1;
+  const kind = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || pad ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : 'Device';
+  const app = [['Edge', /Edg\w*\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+(?:\.\d+)?)/]].find(([, r]) => r.test(ua));
+  const size = typeof window !== 'undefined' && window.innerWidth ? `${window.innerWidth} × ${window.innerHeight}` : '';
+  return [kind, app ? `${app[0]} ${ua.match(app[1])[1]}` : '', size].filter(Boolean).join(', ');
+}
+// [heading, [[what, value], …]], used by the page and by Copy it all.
+function diagnosticsFigures() {
+  const start = typeof startFigures === 'function' ? startFigures() : null, cache = String((state.bugDraft || {}).cacheName || '');
+  const mine = 'pat-' + APP_VERSION.toLowerCase(), old = cache && /^pat-v/.test(cache) && !cache.split(', ').some(c => c === mine || c.indexOf(mine + '-') === 0);
+  let sync = null, waiting = '';
+  try {
+    if (typeof syncActive === 'function' && syncActive()) {
+      sync = syncStatusSummary();
+      const n = syncOwnerPending(_syncCurrentUserId(), true).total;
+      waiting = n ? `${n} change${n === 1 ? '' : 's'}` : 'Nothing';
+    }
+  } catch (e) { sync = null; }
+  const day = (v) => v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' at ') : 'Never';
+  const space = getStorageStats();
+  return [
+    ['', [['PATGo', `${APP_VERSION}, ${state.updateAvailable ? 'a newer one is waiting' : old ? 'an older copy is running' : 'up to date'}`], ['Copy on this device', cache || 'Checking…'], ['Device', diagnosticsDevice()],
+      ['Opened from', /^Installed/.test(_bugDisplayMode()) ? 'Home Screen' : 'A browser']]],
+    ['Opening', start ? [['This time', start.last], ['Usually', `${start.usual}, last ${start.n} open${start.n === 1 ? '' : 's'}`], ['Slowest', start.slowest], ['Where that went', start.parts]] : [['This time', 'Not timed yet']]],
+    ['Saving and syncing', (sync ? [['Last sent', day(sync.lastPushAt)], ['Last checked', day(sync.lastPullAt)], ['Waiting to go', waiting]] : [['Syncing', 'Not signed in']])
+      .concat([['Space used', `${formatBytes(space.bytes)} of about 5 MB`], ['Jobs here', `${space.sessions}, ${space.items} items`]])],
+  ];
+}
+function diagnosticsProblems() {
+  const seen = new Map();   // the same one twice is one line, with how many times
+  _bugErrors.forEach((e) => { const k = e.message + e.where, had = seen.get(k); if (had) { had.n++; had.at = e.at; } else seen.set(k, { ...e, n: 1 }); });
+  return [...seen.values()].map((e) => ({ what: _scrubCustomerData(e.message), where: [e.kind, e.where,
+    'at ' + new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), e.n > 1 ? `${e.n} times` : ''].filter(Boolean).join(', ') }));
+}
+function renderDiagnostics() {
+  const bad = diagnosticsProblems();
+  return `
+    <div class="screen" id="diagnostics-page">
+      ${renderSettingsSubHeader('Diagnostics', false, pageAgainHTML('diagnostics-open', false))}
+      ${diagnosticsFigures().map(([h, rows]) => `${h ? `<h2 class="set-h">${h}</h2>` : ''}
+      <div class="set-list diag-list">${rows.map(([k, v]) => `<div class="diag-row"><span>${k}</span><strong>${escapeHTML(v)}</strong></div>`).join('')}</div>`).join('')}
+      <h2 class="set-h">Problems since PATGo was opened</h2>
+      <div class="set-list">${bad.length ? bad.map((b) => setRowHTML({ title: escapeHTML(b.what), sub: escapeHTML(b.where) })).join('') : setRowHTML({ title: 'None', sub: 'Closing PATGo clears this list' })}</div>
+      <div class="btn-row diag-foot"><button class="btn-secondary" id="diagnostics-copy" data-action="diagnostics-copy">Copy it all</button><button class="btn-primary" id="diagnostics-send" data-action="diagnostics-send">Send to PATGo</button></div>
+    </div>
+  `;
+}
+function diagnosticsPlain() {
+  return diagnosticsFigures().map(([h, rows]) => (h ? h + '\n' : '') + rows.map(([k, v]) => `${k}: ${v}`).join('\n')).join('\n\n')
+    + '\n\nProblems since PATGo was opened\n' + (diagnosticsProblems().map((b) => `${b.what} (${b.where})`).join('\n') || 'None');
+}
+function diagnosticsCopy() {
+  const no = () => { showToast('Couldn’t copy. Use Send to PATGo instead'); return false; };
+  try { return navigator.clipboard.writeText(diagnosticsPlain()).then(() => { showToast('Copied'); return true; }, no); } catch (e) { return Promise.resolve(no()); }
+}
+
+
+// (c) 2026 Peter Birchley. All rights reserved.

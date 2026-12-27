@@ -241,7 +241,7 @@ function cloudMarkOpen() {
     const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
     on('cloud-sheet-x', shut);
     on('cloud-sheet-go', () => { _cmSentHere = true; syncPush({ manual: true, pull: true }); draw(); });
-    on('cloud-sheet-page', () => { shut(); state.settingsCategory = 'catCloud'; setView('cloudSync'); });
+    on('cloud-sheet-page', () => { shut(); state.settingsCategory = 'catCloud'; setView('cloudAccount'); });
   };
   document.body.appendChild(backdrop);
   document.body.appendChild(sheet);

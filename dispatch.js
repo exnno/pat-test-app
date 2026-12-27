@@ -842,6 +842,8 @@ registerActions({
   'desc-text-mode': () => { state.descTextMode = true; render(); },      // V95
   'desc-list-mode': () => { state.descTextMode = false; render(); },     // V95
   'settings-multipick-save': () => saveMultiPickSettings(),
+  'mp-edit': (arg) => multiPickEditOpen(arg),   // V224
+  'mp-remove': () => multiPickRemoveAsk(),
   'settings-items-reset': () => resetItemsToDefaults(),
   'settings-fails-reset': () => resetFailReasonsToDefaults(),
   'settings-descriptions-reset': () => resetDescriptionsToDefaults(),
@@ -904,7 +906,7 @@ registerActions({
   'plan-renew': () => { if (typeof planRenew === 'function') planRenew(); },
   'plan-check': () => { if (typeof planCheckNow === 'function') planCheckNow(); },   // V143 (4A)
   // V142: paying (plan.js, optional). Each opens Stripe's window inside the tap.
-  'billing-subscribe':   () => { if (typeof billingSubscribe === 'function') billingSubscribe(); },
+  'billing-choose':      (arg) => { if (typeof billingCheckout === 'function') billingCheckout(arg === 'month' ? 'month' : 'year'); },   // V224: straight from the price
   // V149 (3A): the Business page (business.js, optional).
   'biz-refresh': () => { if (typeof businessRefresh === 'function') businessRefresh(); },
   'biz-rename': (arg) => { if (typeof businessRename === 'function') businessRename(arg); },
@@ -933,6 +935,7 @@ registerActions({
   'biz-del-refuse': (arg) => { if (typeof businessDelRefuse === 'function') businessDelRefuse(arg); },     // V173 (2A)
   'biz-told': () => { if (typeof businessMovesTold === 'function') businessMovesTold(); },
   'biz-seats-seen': () => { if (typeof businessSeatsSeen === 'function') businessSeatsSeen(); },   // V169 (4B)
+  'biz-seats-open': (arg) => { if (typeof businessSeatsOpen === 'function') businessSeatsOpen(arg); },   // V224
   'biz-role': (arg) => { if (typeof businessRoleStart === 'function') businessRoleStart(arg); },
   'biz-remove': (arg) => { if (typeof businessRemoveStart === 'function') businessRemoveStart(arg); },   // V163
   'biz-leave': (arg) => { if (typeof businessLeaveStart === 'function') businessLeaveStart(arg); },      // V163
@@ -982,6 +985,9 @@ registerActions({
   'about-new-tap': () => aboutNewTapped(),   // V219
   'party-close': () => { state.partyOpen = false; render(); },
   'egg-close': () => eggClose(),
+  'diagnostics-open': () => { if (typeof diagnosticsOpen === 'function') diagnosticsOpen(); },   // V224 (w2b): hidden on purpose
+  'diagnostics-copy': () => { if (typeof diagnosticsCopy === 'function') diagnosticsCopy(); },
+  'diagnostics-send': () => { setView('settingsContact'); openBugSheet(); },
   'egg-again': () => eggOpen(),
   // V87 (S12): a tap is a user gesture, which some browsers weigh when deciding.
   'storage-protect': () => { checkStorageProtection(true).catch(() => {}); },
@@ -1085,11 +1091,12 @@ registerActions({
   // v80: sync (sync.js), same guarding. "Re-send all" ignores the fingerprints
   // and sends every job again — the fix for a cloud copy that looks wrong.
   'sync-push':        () => { if (typeof syncPush === 'function') syncPush({ manual: true, pull: true }); },
+  'sync-resend-ask':  () => { if (typeof syncPush === 'function') openConfirmSheet({ title: 'Send everything again?', message: 'Every job on this device goes to the cloud again. Nothing is lost or doubled. You only need this if something looks missing on another device.',
+    confirmLabel: 'Send everything', danger: false, onConfirm: () => ACTIONS['sync-resend-all']() }); },   // V224: asked first
   'sync-resend-all':  () => { if (typeof syncPush === 'function') syncPush({ manual: true, force: true }); },
   // v81: pull. "Check for updates" is the same run as Push now — the button
   // exists because "send" and "check" are different questions to the engineer,
   // not because they are different operations underneath.
-  'sync-pull':        () => { if (typeof syncPull === 'function') syncPull({ manual: true }); },
   // arg is the job id: which copy of a held job wins (decision 2A).
   'sync-keep-phone':  (arg) => { if (typeof syncHeldResolve === 'function') syncHeldResolve(arg, 'phone'); },
   'sync-held-go':     (arg) => { setView(arg); const el = document.querySelector('.sync-held-row'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); },   // V206: the question, not the top of a long page
@@ -1633,15 +1640,10 @@ registerChangeActions({
   'remind-export': (v) => { setReminder('exportAfter', v); render(); },
   'remind-unlocked': (v) => { setReminder('unlockedAt', v); render(); },
   'remind-backup': (v) => { setReminder('backupDays', v); render(); },
-  // V94: a Quick Pick slot chosen for one multi-pick leaves every other row.
-  'mp-qp': (value, el) => mpQpPicked(el),
   'timestamps': (checked) => { setTimestamps(checked); render(); },
 
-  // Multi Pick enabled — live sub-text update (no full render, matches old)
-  'multipick-enabled': (checked) => {
-    const sub = document.getElementById('multipick-enabled-sub');
-    if (sub) sub.textContent = checked ? 'On' : 'Off';
-  },
+  // Multi Pick on the testing screen. V224: saved there and then, as every other switch.
+  'multipick-enabled': (checked) => { state.multiPick.enabled = !!checked; save(); render(); },
 
   // Smart Quick Pick on/off
   'sqp-toggle': (checked) => setSqp(checked),

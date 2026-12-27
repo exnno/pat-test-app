@@ -630,7 +630,7 @@ function syncSafetyText(r) {
   if (!r) return '';
   switch (r.why) {
     case 'safe':           return 'Safe in the cloud';
-    case 'held':           return 'Waiting for your answer on the Sync page';
+    case 'held':           return 'Waiting for your answer in Account & Sync';
     case 'unsent':         return 'Latest changes not sent yet';
     case 'photos-unknown': return 'Checking its photos\u2026';
     case 'photos':         return `${r.n} photo${r.n === 1 ? '' : 's'} still to upload`;
@@ -4462,7 +4462,7 @@ function _syncHeldResolveRecord(kind, sid, choice, key, reason) {
           if (local) {
             // v83: a tester in use this phone doesn't have (yet) is not taken.
             if (!_syncReplaceRecord(kind, local, row.doc) && kind === 'settings') {
-              done('That tester isn\u2019t on this device yet, so nothing has been changed. Check for updates, then try again.');
+              done('That tester isn\u2019t on this device yet, so nothing has been changed. Tap Sync now, then try again.');
               return false;
             }
           }
@@ -4777,7 +4777,7 @@ function syncErrorMessage(err) {
   const status = err && err.status;
   const code = String(err && (err.code || '') || '');
   const msg = String(err && err.message || '');
-  if (err && err.syncStage === 'auth') return 'Your sign-in has lapsed. Sign out and back in on the Account page.';
+  if (err && err.syncStage === 'auth') return 'Your sign-in has lapsed. Sign out and back in on the Account & Sync page.';
   if (err && err.syncStage === 'owner') return 'This device belongs to another account, so nothing was sent.';   // V145
   if (err && err.syncStage === 'version') return SYNC_VERSION_STOPPED_WORDS;   // V151
   if (status === 0 || /fetch|network/i.test(msg) || (err && err.name === 'AuthRetryableFetchError')) {
@@ -4788,7 +4788,7 @@ function syncErrorMessage(err) {
     return typeof CLOUD_SIGNED_OUT_ELSEWHERE_WORDS === 'string' ? CLOUD_SIGNED_OUT_ELSEWHERE_WORDS : 'This device was signed out from another device.';
   }
   if (status === 401 || /jwt|PGRST30/i.test(code + ' ' + msg)) {
-    return 'Your sign-in has lapsed. Sign out and back in on the Account page.';
+    return 'Your sign-in has lapsed. Sign out and back in on the Account & Sync page.';
   }
   // V143 (5A): the cloud refused this business's changes — its plan has ended.
   if (_syncIsPlanRefusal(err)) return syncPlanPausedWords();
@@ -4811,6 +4811,7 @@ function _syncSafeToRepaint() {
   // typing away (MAP rule 3), so the repaint is owed until the engineer leaves.
   if (SYNC_NO_REPAINT_VIEWS.indexOf(state.view) !== -1) return false;
   if (state.signaturePadOpen) return false;   // V182: a signature being drawn (either pad) — a repaint wipes it
+  if (state.cloud && state.cloud.pwOpen && typeof accountOnScreen === 'function' && accountOnScreen()) return false;   // V224: a password half typed
   if (state.moveJob) return false;   // V101: the Move sheet holds a selection and typing
   if (state.moveTo) return false;    // V103: the Move to another job sheet — choices and typing
   if (state.dupJob) return false;    // V102: the Duplicate sheet holds typing, or a copy under way
@@ -4824,7 +4825,7 @@ function _syncSafeToRepaint() {
 
 // Push results: the Sync page only, because nothing else shows them.
 function _syncRepaint() {
-  if (state.view !== 'cloudSync') return;
+  if (!(typeof accountOnScreen === 'function' ? accountOnScreen() : state.view === 'cloudSync')) return;
   if (!_syncSafeToRepaint()) return;
   render();
 }

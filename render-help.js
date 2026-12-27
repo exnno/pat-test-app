@@ -38,75 +38,60 @@
 // body — so this file's load position is free. It sits after render-settings.js
 // purely for readability.
 
-// V97 (4A): About said "Nothing is uploaded, no account needed" even while
-// signed in and syncing. Same test as the hub footer (settingsWhereDataLives).
-function aboutWhereDataLives() {
-  const syncing = typeof syncActive === 'function' && syncActive();
-  return syncing
-    ? 'Your data is saved on this device, with a copy in your cloud account so it reaches your other phones. No signal needed while you work &mdash; it catches up when you\'re back online.'
-    : 'Your data stays on this device. Nothing is uploaded, no account needed, no signal required once installed.';
+// V224 (w2): what PATGo is and who's behind it. What's new and Privacy have pages of their own; setting up
+// again is with Export / Import Setup, Reload with Contact. How long it takes to open is on Diagnostics.
+// ⚠ Seven taps on the logo open the hidden self-test, and its end has the way to Diagnostics (w2b). Hidden on
+//   purpose: never in Help, About or What's new.
+function renderSettingsAbout() {
+  const tag = typeof cloudVersionTag === 'function' ? cloudVersionTag() : '';
+  return `
+    <div class="screen" id="about-page">
+      ${renderSettingsSubHeader('About')}
+      <div class="about-hero">
+        <div id="about-title" class="about-title-tap about-logo" data-action="about-title-tap">${patgoLogoHTML()}</div>
+        <p class="about-say">The fast way to log PAT tests on site, with or without signal, and hand over the certificate before you leave.</p>
+        <p class="muted">Made in the UK by a working PAT engineer.</p>
+      </div>
+      <div class="set-list">
+        ${setRowHTML({ title: 'What’s new', sub: `${APP_VERSION}, December 2026`, id: 'about-news', action: 'settings-page', arg: 'settingsNews' })}
+        ${setRowHTML({ title: 'Privacy', sub: 'Where your work is kept, and who sees it', id: 'about-privacy', action: 'settings-page', arg: 'settingsPrivacy' })}
+        ${setRowHTML({ title: 'Contact', sub: 'hello@patgo.co.uk', id: 'about-contact', action: 'settings-page', arg: 'settingsContact' })}
+      </div>
+      <p class="settings-footer">PATGo ${APP_VERSION}${tag} · © 2026 Peter Birchley</p>
+    </div>
+  `;
 }
 
-function renderSettingsAbout() {
-  // v85 (decision 3A): the Cloud card and the long-press on the title that
-  // revealed it are gone — the cloud pages live in Settings → Cloud now.
+// v8: rolling 3-version changelog, on a page of its own since V224. V224: V224 on top, V221 dropped.
+function renderSettingsNews() {
   return `
     <div class="screen">
-      ${renderSettingsSubHeader('About')}
-      <div class="info-card">
-        <h2 id="about-title" class="about-title-tap" data-action="about-title-tap">PATGo ${APP_VERSION}${typeof cloudVersionTag === 'function' ? cloudVersionTag() : ''}</h2>
-        <p>A fast, offline-first portable appliance testing app for working PAT engineers. Built around speed of data entry — pass/fail decisions in two taps, no fighting the interface.</p>
-        <p>${aboutWhereDataLives()} PATGo is updated regularly. If something breaks, or you've an idea for what's next, get in touch from Settings → Help → Contact.</p>
-        ${typeof startWords === 'function' && startWords() ? `<p class="muted" id="about-start">${escapeHTML(startWords())}</p>` : ''}
-      </div>
+      ${renderSettingsSubHeader('What’s New')}
+      <div class="info-card set-prose">
+        <h3 class="about-title-tap" data-action="about-new-tap">The latest versions</h3>
 
-      <!-- v8: rolling 3-version changelog. V223: rolled forward — V223 on top, V220 dropped. -->
-      <div class="info-card">
-        <h3 class="about-title-tap" data-action="about-new-tap">What's new</h3>
+        <p><strong>V224</strong> &middot; December 2026</p>
+        <p class="muted">Settings pages are shorter: one line under each switch, and the rest a tap away. Your account and syncing are one page, which opens with whether everything is safe. The Business page is a list that says how each thing is set. Multi Pick shows only the ones you have. The Subscription page has both prices in full.</p>
 
         <p><strong>V223</strong> &middot; December 2026</p>
         <p class="muted">Every page has the same top: a large title, a blue ? that shows you how the page works, and one round arrow to read it again. Planned Jobs, Retests and Jobs on This Device use the same cards as the Jobs screen, a planned job shows its note, and Retests and Certificates have a Filter button. Empty pages say what comes next. On a computer, History uses the whole width.</p>
 
         <p><strong>V222</strong> &middot; December 2026</p>
         <p class="muted">Finish job on a job&rsquo;s Overview: one tap, a quick check, done. Every job now says whether it&rsquo;s finished, and it&rsquo;s quick to say a job doesn&rsquo;t need a certificate. The Overview, the Jobs and Business lists and a job opened from the cloud share one simpler look, with whose job it is and which business it&rsquo;s for. Job notes and the certificate number are in Job settings.</p>
-
-        <p><strong>V221</strong> &middot; December 2026</p>
-        <p class="muted">On a tablet or a computer everybody now has the menu down the side, on every page but the testing screen, a job&rsquo;s Overview and Job settings: a slim one when a tablet is upright. Settings keeps its groups beside the page, and jobs sit side by side. On the testing screen, the page goes back to where it was once you&rsquo;ve finished in a box, and the note box folds away.</p>
       </div>
+    </div>
+  `;
+}
 
-      <div class="info-card">
-        <h3>Set up another device</h3>
-        <p class="muted">Walk through the first-time setup again on this device — useful for re-importing a setup file or refreshing your details.</p>
-        <button class="backup-action-btn" id="about-restart-onboarding" data-action="restart-onboarding" style="margin-top:8px">${icon('rotate-cw')} Run first-time setup again</button>
-      </div>
-
-      <!-- V134 (7A): the old picture tour is retired; the practice job lives on Tutorials. -->
-      <div class="info-card">
-        <h3>Tutorials</h3>
-        <p class="muted">Practise a job on the real testing screen, set up your Settings, and find your way round your jobs and the cloud, step by step — handy when you're getting started or showing someone else the ropes.</p>
-        <button class="backup-action-btn" id="about-open-tutorials" data-action="settings-page" data-arg="settingsTutorials" style="margin-top:8px">${icon('compass')} Tutorials ${icon('chevron-right')}</button>
-      </div>
-
-      <div class="info-card">
-        <h3>Privacy</h3>
-        <!-- V141 (Stage 12, C — 3A): a short summary of the privacy policy, which
-             lives on the website (PRIVACY_URL, config.js) and opens in the browser.
-             Keep the two saying the same thing: change the policy, change this. -->
-        <p class="muted" id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your devices runs. If you test for a business on PATGo, the people who run it can see the jobs you do for them. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
+// V141 (Stage 12, C — 3A): a short summary of the privacy policy, which lives on the website (PRIVACY_URL,
+// config.js) and opens in the browser. Keep the two saying the same thing: change the policy, change this.
+function renderSettingsPrivacy() {
+  return `
+    <div class="screen">
+      ${renderSettingsSubHeader('Privacy')}
+      <div class="info-card set-prose">
+        <p id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your devices runs. If you test for a business on PATGo, the people who run it can see the jobs you do for them. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
         <a class="backup-action-btn" id="about-privacy-link" href="${escapeHTML(PRIVACY_URL)}" target="_blank" rel="noopener noreferrer" style="margin-top:8px">${icon('shield-check')} Read the full privacy policy</a>
-      </div>
-
-      <!-- v8: emergency reload — for the rare case where the app stops responding to
-           taps. A reload clears any in-memory weirdness without losing data. Kept
-           near the bottom (a maintenance utility, not a primary action). -->
-      <div class="info-card">
-        <h3>If the app stops responding</h3>
-        <p class="muted">If taps stop registering anywhere in the app, tap Reload below. Your jobs and settings are not affected — only the app itself reloads.</p>
-        <button class="backup-action-btn" id="about-reload-btn" data-action="about-reload" style="margin-top:8px">${icon('refresh-cw')} Reload app</button>
-      </div>
-
-      <div class="info-card">
-        <p class="muted">© 2026 Peter Birchley. All rights reserved.</p>
       </div>
     </div>
   `;
@@ -301,6 +286,12 @@ function renderSettingsContact() {
         <button class="bug-report-btn" id="bug-open" data-action="bug-open">${icon('bug')} Report a problem</button>
         <p class="muted" style="font-size:0.75rem;margin-top:10px">Reports carry counts and settings only — never client names, sites or asset numbers.</p>
       </div>
+      <!-- v8: a reload clears anything stuck in memory without losing data. V224: from About. -->
+      <div class="info-card">
+        <h3>If PATGo stops responding</h3>
+        <p>If taps stop doing anything, reload it. Your jobs and settings aren’t affected.</p>
+        <button class="backup-action-btn" id="about-reload-btn" data-action="about-reload" style="margin-top:8px">${icon('refresh-cw')} Reload PATGo</button>
+      </div>
       ${renderBugSheet()}
     </div>
   `;
@@ -401,73 +392,76 @@ function renderBugSheet() {
 // ⚠ This page has inputs. Async results reach it only through _cloudRepaint()
 // (cloud.js), which will not render while a field is focused — MAP rule 3.
 
-function renderCloudAccount() {
-  const c = state.cloud || {};
-  const busy = !!c.busy;
-  const dis = busy ? 'disabled' : '';
-  const msg = c.message ? `<p class="muted cloud-msg" id="cloud-msg" role="status">${escapeHTML(c.message)}</p>` : '';
-  let body = '';
+// V224 (R125, r4 w1): the account, syncing and the plan on ONE page, opening with whether everything is safe.
+// "How Syncing Works" (view cloudSync, renderCloudSync) holds the counts and the long words.
+// ⚠ On a computer the same parts are the pane beside Settings' groups (render-settings.js
+//   _settingsAccountPaneHTML): accountOnScreen() is the one question "can it be seen?".
+function accountOnScreen() {
+  if (state.view === 'cloudAccount' || state.view === 'cloudSync') return true;
+  return (state.view === 'settings' || state.view === 'settingsCategory') && settingsWideOn() && (settingsWideCategory() || {}).id === 'catCloud';
+}
+function _accountMsgHTML(c) { return c.message ? `<p class="muted cloud-msg" id="cloud-msg" role="status">${escapeHTML(c.message)}</p>` : ''; }
 
-  if (c.status === 'off') {
-    body = `
-      <div class="info-card">
-        <p class="muted">Cloud isn't available on this copy of the app.</p>
-      </div>`;
-  } else if (c.status === 'signed-in') {
-    // V142: the plan in words, and the way to the Subscription page.
-    const planWords = { trial: 'Free trial', active: 'Paid', lapsed: 'Ended', comped: 'Free' }[c.plan] || c.plan;
-    // V144 (7A): a trial says how many days are left, from day one.
-    const trialEnd = (c.plan === 'trial' && c.trialEndsAt)
-      ? (typeof planTrialWords === 'function' ? planTrialWords(c.trialEndsAt)
-         : (typeof _planDate === 'function' && typeof _planTime === 'function' && isFinite(_planTime(c.trialEndsAt))
-            ? 'ends ' + _planDate(_planTime(c.trialEndsAt)) : 'ends ' + new Date(c.trialEndsAt).toLocaleDateString('en-GB')))
-      : '';
-    // V180: covered by a seat in somebody else's business, their own put aside.
-    const aside = (typeof businessAside === 'function') ? businessAside() : null;
-    const ownWork = aside ? `
-      <div class="info-card" id="cloud-own-work">
-        <h3>Want PATGo for your own work too?</h3>
-        <p class="muted">You work for ${escapeHTML(businessLabel(businessSeatIn()))} on their paid seat, so new jobs are theirs. Subscribe and you can start jobs for your own business as well.</p>
-        <button class="backup-action-btn" id="cloud-own-plans" data-action="settings-page" data-arg="cloudSubscription" ${dis} style="margin-top:8px">See plans ›</button>
-      </div>` : '';
-    const plan = aside
-      ? `<p class="muted" id="cloud-plan">Plan: <strong>${escapeHTML(businessLabel(businessSeatIn()))}&rsquo;s</strong> &middot; your seat is paid for by them</p>`
-      : c.plan
-      ? `<p class="muted" id="cloud-plan">Plan: <strong>${escapeHTML(planWords)}</strong>${trialEnd ? ` &middot; <span id="cloud-trial-left">${escapeHTML(trialEnd)}</span>` : ''}</p>
-        <button class="backup-action-btn" id="cloud-plan-open" data-action="settings-page" data-arg="cloudSubscription" ${dis} style="margin-top:4px">Subscription ›</button>`
-      : '';
-    // V139 (3A): "Set or change password" opens the card below in place of the
-    // buttons. The hidden username box is how the iPhone knows which account a
-    // new password belongs to when it offers to save it.
-    // V140 (4→A): the Google login connected to this account — Connect, or the
-    // address with Disconnect (asked in place: no dialogs). While the Google
-    // window is open, only Cancel.
-    const gWait = c.googlePending === 'link';
-    const googleBlock = gWait ? `
-        <p class="muted cloud-google-note" id="cloud-google-wait">${busy ? 'Connecting Google…' : 'Continue in the Google window, then come back here.'}</p>
-        <button class="backup-action-btn" id="cloud-google-cancel" data-action="cloud-google-cancel" ${dis} style="margin-top:6px">Cancel</button>`
-      : c.googleOff ? `
-        <p class="muted cloud-google-note" id="cloud-google-off-note">Disconnect <strong>${escapeHTML(c.google || '')}</strong>? You’ll sign in with your email instead.</p>
-        <button class="backup-action-btn" id="cloud-google-disconnect" data-action="cloud-google-disconnect" ${dis} style="margin-top:6px">${busy ? 'Disconnecting…' : 'Disconnect'}</button>
-        <button class="backup-action-btn" id="cloud-google-keep" data-action="cloud-google-keep" ${dis} style="margin-top:6px">Keep it</button>`
-      : c.google ? `
-        <p class="muted cloud-google-note" id="cloud-google-email">Google: <strong>${escapeHTML(c.google)}</strong></p>
-        <button class="backup-action-btn" id="cloud-google-off" data-action="cloud-google-off" ${dis} style="margin-top:6px">Disconnect Google</button>`
-      : `
-        <button class="backup-action-btn" id="cloud-google-connect" data-action="cloud-google-connect" ${dis} style="margin-top:6px">Connect Google</button>`;
-    const pwCard = c.pwOpen ? cloudPasswordFormHTML(c, msg, dis, busy) : `
-        ${msg}
-        <button class="backup-action-btn" id="cloud-check" data-action="cloud-check" ${dis} style="margin-top:8px">${busy ? 'Checking…' : 'Check connection'}</button>
-        <button class="backup-action-btn" id="cloud-password-open" data-action="cloud-password-open" ${dis} style="margin-top:6px">Set or change password</button>
-        ${googleBlock}
-        <button class="backup-action-btn" id="cloud-sign-out" data-action="cloud-sign-out" ${dis} style="margin-top:6px">${c.signingOut ? 'Sending your last changes…' : 'Sign out'}</button>`;
-    // V145 (2A): a different account asking to take over this phone. Nothing of
-    // the owner's is shown or sent meanwhile; Cancel signs this account out.
-    const h = c.handover;
-    if (h) {
-      const from = h.from || (typeof cloudOwnerName === 'function' ? cloudOwnerName() : 'another account');
-      const to = h.email || c.email || 'this account';
-      body = `
+// How things stand, in the words the cloud at the top of Jobs uses (cloudmark.js, optional).
+function accountStatusHTML() {
+  const sy = state.sync || {}, busy = !!sy.busy;
+  if (typeof syncStatusSummary !== 'function') {
+    return `<div class="set-list set-pad" id="sync-status"><p class="muted" id="sync-missing">Sync didn’t load on this device. Your jobs are safe here as always. Close the app fully and reopen it to pick up the update.</p></div>`;
+  }
+  const sum = syncStatusSummary();
+  let mark = null, asks = [];
+  try { if (typeof cloudMarkState === 'function') { mark = cloudMarkState(); asks = mark && mark.kind === 'ask' ? cloudMarkAsks() : []; } } catch (e) { mark = null; }
+  // ⚠ The mark was worked out a moment ago; a job held since then must never read "safe".
+  const kind = sum.held && (!mark || mark.kind === 'ok') ? 'ask' : mark ? mark.kind : sum.waiting ? 'send' : 'ok';
+  const pics = { ok: ['cloud-check', 'Everything is safe'], send: ['cloud-up', 'Still to send'], off: ['cloud-off', 'No signal'], ask: ['cloud-alert', 'Something needs you'], look: ['cloud', 'Checking the cloud'] };
+  const n = sum.total, up = sum.upToDate, left = sum.phReady ? sum.phTotal - sum.phUp : 0;
+  const jobs = !n ? 'No jobs on this device yet.' : up === n ? (n === 1 ? 'Your job is in the cloud.' : `All ${n} jobs are in the cloud.`)
+    : `<strong>${up}</strong> of ${n} job${n === 1 ? ' is' : 's are'} in the cloud.`;
+  const more = [left > 0 ? `${left} photo${left === 1 ? '' : 's'} still to go.` : '', kind === 'send' && up === n && !left ? 'A few changes are still to go.' : '',
+    kind === 'off' ? 'Carry on. Work is saved here and goes when you’re back.' : ''].filter(Boolean).join(' ');
+  const last = typeof cloudMarkLastWords === 'function' ? cloudMarkLastWords() + '.' : '';
+  const it = (k, one, many) => k === 1 ? one : many;
+  return `
+      <div class="set-list set-pad" id="sync-status" data-kind="${kind}">
+        <div class="acct-now"><span class="acct-pic is-${kind}">${icon(pics[kind][0])}</span>
+          <div class="acct-words"><h2 class="acct-h" id="sync-heading">${pics[kind][1]}</h2>
+            <p id="sync-now-words">${[jobs, more, last].filter(Boolean).join(' ')}</p></div></div>
+        ${asks.map(a => `<p class="acct-ask">${escapeHTML(a)}</p>`).join('')}
+        ${sum.badHere ? `<p class="acct-ask" id="sync-bad-here" role="status">${it(sum.badHere, '1 job on this device isn’t sent to the cloud. It has', `${sum.badHere} jobs on this device aren’t sent to the cloud. They have`)} details PATGo didn’t make, from a changed backup file. ${it(sum.badHere, 'It stays', 'They stay')} safe on this device.</p>` : ''}
+        ${sum.badCloud ? `<p class="acct-ask" id="sync-bad-cloud" role="status">${it(sum.badCloud, '1 job in the cloud couldn’t be brought down safely. It has', `${sum.badCloud} jobs in the cloud couldn’t be brought down safely. They have`)} details PATGo didn’t make. Nothing on this device has been changed.</p>` : ''}
+        ${sy.message && !(kind === 'ok' && /already up to date/.test(sy.message)) ? `<p class="muted cloud-msg" id="sync-msg" role="status">${escapeHTML(sy.message)}</p>` : ''}
+        <button class="btn-secondary set-wide-btn" id="sync-push" data-action="sync-push" ${busy ? 'disabled' : ''}>${busy ? 'Working…' : 'Sync now'}</button>
+      </div>
+      ${renderSyncHeld(sy)}`;
+}
+
+// The plan in one line.
+// What the account said last, else what this device has kept (plan.js), so it is there with no signal.
+function _accountPlanWords(c) {
+  const kept = (typeof planRecord === 'function' && !(typeof _tut !== 'undefined' && _tut) && planRecord()) || {};
+  const plan = c.plan || kept.plan || '', ends = c.plan ? c.trialEndsAt : kept.trialEndsAt;
+  const words = { trial: 'Free trial', active: 'Paid', lapsed: 'Ended', comped: 'Free' }[plan] || plan;
+  let left = '';
+  if (plan === 'trial' && ends) left = typeof planTrialWords === 'function' ? planTrialWords(ends) : 'ends ' + new Date(ends).toLocaleDateString('en-GB');
+  // Paying: what it comes to, seats and all, where that has been read.
+  const b = plan === 'active' && typeof businessDefault === 'function' ? businessDefault() : null, s = b && typeof businessSeatsFor === 'function' ? businessSeatsFor(b.id) : null;
+  if (s && s.owner && s.billed) left = businessPlanTotal(s);
+  return words ? `<span id="cloud-plan">${escapeHTML(words)}</span>${left ? `, <span id="cloud-trial-left">${escapeHTML(left)}</span>` : ''}` : '';
+}
+
+// Everything under the title. `pane`: beside Settings' groups, where the business has its own card already.
+function accountBodyHTML(pane) {
+  const c = state.cloud || {};
+  const busy = !!c.busy, dis = busy ? 'disabled' : '', msg = _accountMsgHTML(c);
+  if (c.status === 'off') return `<div class="info-card"><p class="muted">Cloud isn't available on this copy of the app.</p></div>`;
+  if (c.status !== 'signed-in') return cloudSignedOutCardsHTML(c, msg, dis, busy);
+  // V145 (2A): a different account asking to take over this phone. Nothing of
+  // the owner's is shown or sent meanwhile; Cancel signs this account out.
+  const h = c.handover;
+  if (h) {
+    const from = h.from || (typeof cloudOwnerName === 'function' ? cloudOwnerName() : 'another account');
+    const to = h.email || c.email || 'this account';
+    return `
       <div class="info-card" id="cloud-handover">
         <h3>Take over this device?</h3>
         <p id="cloud-handover-words">This device has ${escapeHTML(from)}&rsquo;s jobs and setup &mdash; all safe in ${escapeHTML(from)}&rsquo;s cloud.
@@ -476,27 +470,61 @@ function renderCloudAccount() {
         <button class="btn-primary" id="cloud-handover-go" data-action="cloud-handover-go" ${dis} style="margin-top:10px;width:100%">${busy ? 'Setting up…' : 'Use ' + escapeHTML(to) + ' here'}</button>
         <button class="backup-action-btn" id="cloud-handover-cancel" data-action="cloud-handover-cancel" ${dis} style="margin-top:6px">Cancel</button>
       </div>`;
-    } else body = `
-      <div class="info-card">
-        <h3>Signed in as</h3>
-        <p id="cloud-signed-in-email"><strong>${escapeHTML(c.email || '(unknown)')}</strong></p>
-        ${plan}
-        ${(typeof planAccountHTML === 'function') ? planAccountHTML() : ''}
-        ${(typeof renderCloudDevices === 'function') ? `<button class="backup-action-btn" id="cloud-devices-open" data-action="settings-page" data-arg="cloudDevices" ${dis} style="margin-top:6px">Your devices ›</button>` : ''}
-        ${pwCard}
-      </div>${ownWork}`;
-  } else {
-    body = cloudSignedOutCardsHTML(c, msg, dis, busy);
   }
+  // V139 (3A): the password form has the page to itself while it's open. The hidden username box is how
+  // the iPhone knows which account a new password belongs to when it offers to save it.
+  if (c.pwOpen) return `<div class="info-card">${cloudPasswordFormHTML(c, msg, dis, busy)}</div>`;
+  // V180: covered by a seat in somebody else's business, their own put aside.
+  const aside = (typeof businessAside === 'function') ? businessAside() : null;
+  const firm = aside ? escapeHTML(businessLabel(businessSeatIn())) : '';
+  // V140 (4→A): the Google login connected to this account; Disconnect is asked in place. While the
+  // Google window is open, only Cancel.
+  const google = c.googlePending === 'link' ? `
+          <div class="set-row set-ask"><p id="cloud-google-wait">${busy ? 'Connecting Google…' : 'Continue in the Google window, then come back here.'}</p>
+            <button class="btn-secondary" id="cloud-google-cancel" data-action="cloud-google-cancel" ${dis}>Cancel</button></div>`
+    : c.googleOff ? `
+          <div class="set-row set-ask"><p id="cloud-google-off-note">Disconnect <strong>${escapeHTML(c.google || '')}</strong>? You’ll sign in with your email instead.</p>
+            <div class="btn-row"><button class="btn-secondary" id="cloud-google-keep" data-action="cloud-google-keep" ${dis}>Keep it</button>
+            <button class="btn-secondary" id="cloud-google-disconnect" data-action="cloud-google-disconnect" ${dis}>${busy ? 'Disconnecting…' : 'Disconnect'}</button></div></div>`
+    : c.google ? setRowHTML({ title: 'Google', sub: escapeHTML(c.google), subId: 'cloud-google-email', id: 'cloud-google-off', action: 'cloud-google-off', off: busy })
+    : setRowHTML({ title: 'Google', value: 'Not connected', id: 'cloud-google-connect', action: 'cloud-google-connect', off: busy });
+  const devices = typeof businessDevices === 'function' ? businessDevices().length : 0;
+  const planWords = _accountPlanWords(c), planOpen = settingsPageVisible('cloudSubscription');
+  const nag = typeof planAccountHTML === 'function' ? planAccountHTML() : '';
+  let version = '';   // V151: below the minimum app version this leads
+  try { version = (typeof syncVersionBannerHTML === 'function') ? syncVersionBannerHTML('sync') : ''; } catch (e) { version = ''; }
+  return `
+      ${version}
+      ${msg}
+      ${accountStatusHTML()}
+      <div class="set-list">
+        ${setRowHTML({ title: 'How syncing works', sub: 'What’s sent, and what stays on this device', id: 'sync-how', action: 'settings-page', arg: 'cloudSync' })}
+        ${typeof syncStatusSummary === 'function' ? setRowHTML({ title: 'Send everything again', sub: 'Only if something looks missing', id: 'sync-resend-all', action: 'sync-resend-ask', off: !!(state.sync && state.sync.busy) }) : ''}
+      </div>
+      <h2 class="set-h">Your account</h2>
+      <div class="set-list">
+        ${setRowHTML({ title: 'Email', sub: escapeHTML(c.email || '(unknown)'), subId: 'cloud-signed-in-email' })}
+        ${setRowHTML({ title: 'Password', id: 'cloud-password-open', action: 'cloud-password-open', off: busy })}
+        ${google}
+        ${typeof renderCloudDevices === 'function' ? setRowHTML({ title: 'Your devices', value: devices ? String(devices) : '', id: 'cloud-devices-open', action: 'settings-page', arg: 'cloudDevices', off: busy }) : ''}
+      </div>
+      ${!pane && settingsPageVisible('cloudBusiness') ? `<h2 class="set-h">Your business</h2>
+      <div class="set-list">${setRowHTML({ title: 'Business', sub: escapeHTML(settingsPageSubtitle('cloudBusiness')), id: 'cloud-business-open', action: 'settings-page', arg: 'cloudBusiness', off: busy })}</div>` : ''}
+      ${aside || planWords || planOpen || nag ? `<h2 class="set-h">Your plan</h2>
+      <div class="set-list">
+        ${aside ? setRowHTML({ title: `${firm}’s plan`, sub: 'Your seat is paid for by them', subId: 'cloud-plan' })
+          + setRowHTML({ title: 'Want PATGo for your own work too?', sub: 'Subscribe, and you can start jobs for your own business as well', id: 'cloud-own-plans', action: 'settings-page', arg: 'cloudSubscription', off: busy })
+          : planWords || planOpen ? setRowHTML({ title: 'Subscription', sub: planWords || 'What you pay, and when', id: 'cloud-plan-open', action: planOpen ? 'settings-page' : '', arg: 'cloudSubscription', off: busy }) : ''}
+        ${nag ? `<div class="set-row set-ask">${nag}</div>` : ''}
+      </div>` : ''}
+      <button class="link-btn danger set-reset" id="cloud-sign-out" data-action="cloud-sign-out" ${dis}>${c.signingOut ? 'Sending your last changes…' : 'Sign out'}</button>`;
+}
 
+function renderCloudAccount() {
   return `
     <div class="screen" id="cloud-account-page">
-      ${renderSettingsSubHeader('Account')}
-      <div class="info-card">
-        <h2>Your PATGo account${cloudTestWord()}</h2>
-        <p class="muted" style="font-size:0.75rem">While you're signed in, your jobs, clients and sites, testers, presets, report settings and most other settings are copied to the cloud (see Sync). Theme, sound, vibration and the barcode scanner are set on each device. PATGo works with or without a signal.</p>
-      </div>
-      ${body}
+      ${renderSettingsSubHeader('Account & Sync')}
+      ${accountBodyHTML(false)}
     </div>
   `;
 }
@@ -509,7 +537,7 @@ function renderCloudAccount() {
 function cloudPasswordFormHTML(c, msg, dis, busy) {
   return `
         <form class="cloud-form" id="cloud-new-password-form" autocomplete="on" novalidate>
-        <h3 style="margin-top:14px">${c.pwNew ? 'Choose a password' : c.pwReset ? 'Choose a new password' : 'Set or change password'}</h3>
+        <h3>${c.pwNew ? 'Choose a password' : c.pwReset ? 'Choose a new password' : 'Set or change password'}</h3>
         ${c.pwNew ? `<p class="muted" style="font-size:0.8125rem" id="cloud-pw-new-note">One last step: choose a password to sign in with next time.</p>`
           : c.pwReset ? `<p class="muted" style="font-size:0.8125rem" id="cloud-pw-reset-note">You’re signed in with the code. Choose a new password to use next time.</p>` : ''}
         <input type="email" autocomplete="username" aria-label="Email" value="${escapeHTML(c.email || '')}" hidden tabindex="-1">
@@ -685,9 +713,6 @@ function renderAccountWall() {
   `;
 }
 
-// V218: " (test)" beside a cloud page's heading on the test site only — the product never says it.
-function cloudTestWord() { return typeof CLOUD_ENV !== 'undefined' && CLOUD_ENV === 'test' ? ' (test)' : ''; }
-
 // v85 (decisions 1A/2A): what Settings → Cloud shows until this phone has been
 // unlocked (cloud.js cloudPagesUnlocked). A screen, not a sheet, and the only
 // render() on it comes from the Unlock tap — MAP rule 3 is not in play.
@@ -717,77 +742,50 @@ function renderCloudLocked() {
   `;
 }
 
-// v80: REAL — the push half of sync (sync.js). Read-only page (no inputs), so
-// async results may repaint it; they still go through _syncRepaint(), which
-// checks it is the page on screen. Hashing every job to count them is only
-// affordable here, on a page nobody logs from.
+// V224: How Syncing Works, opened from Account & Sync: what goes, what stays, and how much of each has
+// gone. Read-only, so results may repaint it (_syncRepaint). Counting reads every job, so only here and there.
 function renderCloudSync() {
-  const c = state.cloud || {};
-  const sy = state.sync || {};
-  let body = '';
-  if (c.status === 'off') {
-    body = `
-      <div class="info-card">
-        <p class="muted">Cloud isn't available on this copy of the app.</p>
-      </div>`;
-  } else if (typeof syncStatusSummary !== 'function') {
-    body = `
-      <div class="info-card">
-        <p class="muted">Sync didn't load on this device. Your jobs are safe here as always &mdash; fully close the app and reopen it to pick up the update.</p>
-      </div>`;
-  } else if (c.status !== 'signed-in') {
-    body = `
-      <div class="info-card">
-        <p class="muted" id="sync-signed-out">Sign in on the Account page first. Until you do, nothing leaves this device.</p>
-        <button class="backup-action-btn" id="sync-go-account" data-action="open-cloud-page" data-arg="account" style="margin-top:8px">${icon('user')} Account ${icon('chevron-right', 'ic-trail')}</button>
-      </div>`;
-  } else {
+  const c = state.cloud || {}, signedIn = c.status === 'signed-in';
+  let now = '';
+  if (signedIn && typeof syncStatusSummary === 'function') {
     const sum = syncStatusSummary();
     // v83 (decision 1B): which tester is in use now travels, so say which it is.
-    const inUseInst = (typeof activeInstrument === 'function') ? activeInstrument() : null;
-    const inUse = inUseInst ? instrumentDisplayName(inUseInst) : '';
-    const busy = !!sy.busy;
-    const dis = busy ? 'disabled' : '';
+    const inst = (typeof activeInstrument === 'function') ? activeInstrument() : null;
     const stamp = (v) => v
-      ? escapeHTML(new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
-      : 'never';
-    const msg = sy.message ? `<p class="muted cloud-msg" id="sync-msg" role="status">${escapeHTML(sy.message)}</p>` : '';
-    body = `
-      <div class="info-card">
-        <h3>Jobs</h3>
-        <p id="sync-counts"><strong>${sum.upToDate}</strong> of ${sum.total} job${sum.total === 1 ? '' : 's'} in the cloud and up to date${sum.waiting ? ` &middot; <strong>${sum.waiting}</strong> waiting to send` : ''}</p>
-        ${sum.recTotal ? `<p id="sync-rec-counts" style="font-size:0.875rem">Clients &amp; Sites: <strong>${sum.recUpToDate}</strong> of ${sum.recTotal} up to date</p>` : ''}
-        ${sum.listTotal ? `<p id="sync-list-counts" style="font-size:0.875rem">Instruments &amp; presets: <strong>${sum.listUpToDate}</strong> of ${sum.listTotal} up to date</p>` : ''}
-        ${sum.rpTotal ? `<p id="sync-rp-counts" style="font-size:0.875rem">Report settings &amp; templates: <strong>${sum.rpUpToDate}</strong> of ${sum.rpTotal} up to date</p>` : ''}
-        ${sum.gsTotal ? `<p id="sync-gs-counts" style="font-size:0.875rem">General settings: <strong>${sum.gsUpToDate}</strong> of ${sum.gsTotal} up to date</p>` : ''}
-        ${sum.phReady && (sum.phTotal || sum.phCloudOnly) ? `<p id="sync-ph-counts" style="font-size:0.875rem">Photos: <strong>${sum.phUp}</strong> of ${sum.phTotal} on this device in the cloud${sum.phTotal > sum.phUp ? ` &middot; <strong>${sum.phTotal - sum.phUp}</strong> waiting to send` : ''}${sum.phCloudOnly ? ` &middot; <strong>${sum.phCloudOnly}</strong> only in the cloud` : ''}</p>` : ''}
-        ${sum.badHere ? `<p class="sync-bad-line" id="sync-bad-here" role="status" style="font-size:0.875rem;color:var(--warn-soft-text)">${sum.badHere === 1 ? '1 job on this device isn’t sent to the cloud' : `${sum.badHere} jobs on this device aren’t sent to the cloud`} &mdash; ${sum.badHere === 1 ? 'it has' : 'they have'} details PATGo didn’t make (from a changed backup file). ${sum.badHere === 1 ? 'It stays' : 'They stay'} safe on this device.</p>` : ''}
-        ${sum.badCloud ? `<p class="sync-bad-line" id="sync-bad-cloud" role="status" style="font-size:0.875rem;color:var(--warn-soft-text)">${sum.badCloud === 1 ? '1 job in the cloud couldn’t be brought down safely' : `${sum.badCloud} jobs in the cloud couldn’t be brought down safely`} &mdash; ${sum.badCloud === 1 ? 'it has' : 'they have'} details PATGo didn’t make. Nothing on this device has been changed.</p>` : ''}
-        ${inUse ? `<p class="muted" id="sync-inuse" style="font-size:0.8125rem">Tester in use: <strong>${escapeHTML(inUse)}</strong> &mdash; the same on each of your devices</p>` : ''}
-        <p class="muted" id="sync-last" style="font-size:0.8125rem">Last sent: ${stamp(sum.lastPushAt)}</p>
-        <p class="muted" id="sync-last-pull" style="font-size:0.8125rem">Last checked: ${stamp(sum.lastPullAt)}</p>
-        ${msg}
-        <button class="btn-primary" id="sync-push" data-action="sync-push" ${dis} style="margin-top:10px">${busy ? 'Working…' : 'Push now'}</button>
-        <button class="backup-action-btn" id="sync-pull" data-action="sync-pull" ${dis} style="margin-top:8px">↓ Check for updates</button>
-        <button class="link-btn" id="sync-resend-all" data-action="sync-resend-all" ${dis} style="margin-top:8px">Re-send all jobs</button>
+      ? escapeHTML(new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'Never';
+    const of = (id, title, k, n) => n ? setRowHTML({ id, title, value: k === n ? `All ${n}` : `${k} of ${n}` }) : '';
+    now = `
+      <h2 class="set-h">In the cloud and up to date</h2>
+      <div class="set-list" id="sync-details">
+        ${of('sync-counts', 'Jobs', sum.upToDate, sum.total) || setRowHTML({ id: 'sync-counts', title: 'Jobs', value: 'None yet' })}
+        ${sum.phReady ? of('sync-ph-counts', 'Photos', sum.phUp, sum.phTotal) : ''}
+        ${sum.phReady && sum.phCloudOnly ? setRowHTML({ id: 'sync-ph-cloud', title: 'Photos only in the cloud', value: String(sum.phCloudOnly) }) : ''}
+        ${of('sync-rec-counts', 'Clients and sites', sum.recUpToDate, sum.recTotal)}
+        ${of('sync-list-counts', 'Testers and presets', sum.listUpToDate, sum.listTotal)}
+        ${of('sync-rp-counts', 'Report settings and templates', sum.rpUpToDate, sum.rpTotal)}
+        ${of('sync-gs-counts', 'General settings', sum.gsUpToDate, sum.gsTotal)}
+        ${inst ? setRowHTML({ id: 'sync-inuse', title: 'Tester in use', sub: escapeHTML(instrumentDisplayName(inst)) + ', the same on each of your devices' }) : ''}
+        ${setRowHTML({ id: 'sync-last', title: 'Last sent', value: stamp(sum.lastPushAt) })}
+        ${setRowHTML({ id: 'sync-last-pull', title: 'Last checked', value: stamp(sum.lastPullAt) })}
       </div>
-      ${renderSyncHeld(sy)}`;
+      ${_accountMsgHTML(c)}
+      <button class="btn-secondary set-wide-btn" id="cloud-check" data-action="cloud-check" ${c.busy ? 'disabled' : ''}>${c.busy ? 'Checking…' : 'Check the connection'}</button>`;
   }
-  // V151: below the minimum app version the Sync page LEADS with the line — above
-  // the long intro, so it is the first thing seen (sync.js; '' otherwise).
-  let version = '';
-  try { version = (typeof syncVersionBannerHTML === 'function') ? syncVersionBannerHTML('sync') : ''; } catch (e) { version = ''; }
   return `
     <div class="screen" id="cloud-sync-page">
-      ${renderSettingsSubHeader('Sync')}
-      ${version}
-      <div class="info-card">
-        <h2>Sync${cloudTestWord()}</h2>
-        <p class="muted" style="font-size:0.75rem">Your jobs, clients and sites, testers, presets and report settings are copied both ways between this device and the cloud: sent a few seconds after you stop logging, and checked for whenever you sign in, reopen PATGo or get signal back. Which preset is in use stays separate on each device, and the example job is never sent.</p>
-        <p class="muted" style="font-size:0.75rem">Taking a job off this device leaves it in the cloud, and finished jobs move there by themselves unless you&rsquo;ve switched that off in Device Storage. Deleting a job everywhere, or a client, site, tester or preset, takes it off your other devices too. Jobs that used a deleted tester keep their own copy of its details.</p>
-        <p class="muted" style="font-size:0.75rem">Photos go up after their job, while PATGo is open. They don&rsquo;t come down by themselves: one that&rsquo;s only in the cloud shows a &#9729;, and comes down when you tap it. It&rsquo;s still worth saving a backup file of your own now and then.</p>
+      ${renderSettingsSubHeader('How Syncing Works')}
+      ${signedIn ? '' : '<p class="muted" id="sync-signed-out">You’re not signed in, so nothing leaves this device.</p>'}
+      <div class="info-card set-prose">
+        <h3>What’s sent</h3>
+        <p>Your jobs, clients and sites, testers, presets and report settings are copied both ways between this device and the cloud. They go a few seconds after you stop logging. PATGo looks for changes when you sign in, reopen it or get signal back.</p>
+        <p>Photos go up after their job, while PATGo is open. They don&rsquo;t come down by themselves: one that&rsquo;s only in the cloud shows a &#9729;, and comes down when you tap it.</p>
+        <h3>What stays on this device</h3>
+        <p>Theme, sound, vibration, the barcode scanner and which preset is in use are set on each device. The example job is never sent.</p>
+        <h3>When you remove something</h3>
+        <p>Taking a job off this device leaves it in the cloud, and finished jobs move there by themselves unless you&rsquo;ve switched that off in Device Storage. Deleting a job everywhere, or a client, site, tester or preset, takes it off your other devices too. Jobs that used a deleted tester keep their own copy of its details.</p>
+        <p>It&rsquo;s still worth saving a backup file of your own now and then.</p>
       </div>
-      ${body}
+      ${now}
     </div>
   `;
 }
@@ -1066,6 +1064,23 @@ function openSyncDiffSheet(entry, diff) {
   if (typeof focusSheetOpened === 'function') focusSheetOpened(sheet);   // V123 (3A)
 }
 
+// V224 (r5): both prices in full on the page, each with its own button. The seats are the ones the plan
+// will carry on the day (plan.js billingSeats), so the figure is what Stripe will ask for.
+function planPickHTML(every, dis) {
+  const year = every === 'year', seats = billingSeats(), base = PLAN_PENCE.base[every], each = PLAN_PENCE.seat[every];
+  const pd = (p) => '£' + (p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2));
+  const total = base + seats * each;
+  const made = seats ? `${pd(base)} for you, and ${seats === 1 ? '1 engineer or team leader' : `${seats} engineers or team leaders`} at ${pd(each)}`
+    : year ? `The same as ${pd(Math.round(total / 12))} a month` : 'Change to yearly whenever you like';
+  return `
+      <section class="plan-pick${year ? ' is-best' : ''}" id="plan-${every}" aria-label="${year ? 'Yearly' : 'Monthly'}">
+        <div class="plan-pick-top"><h3>${year ? 'Yearly' : 'Monthly'}</h3>${year ? '<span class="plan-free">2 months free</span>' : ''}</div>
+        <p class="plan-price"><strong>${pd(total)}</strong> a ${every}</p>
+        <p class="plan-made">${made}</p>
+        <button class="${year ? 'btn-primary' : 'btn-secondary set-wide-btn'}" id="billing-${every}" data-action="billing-choose" data-arg="${every}" ${dis}>Choose ${year ? 'yearly' : 'monthly'}</button>
+      </section>`;
+}
+
 // V142 (2A): the Subscription page — the plan, Subscribe / Manage billing.
 // Words and rules in plan.js (billingView, optional — MAP rule 6); paying is
 // Stripe's own pages in a window (plan.js). Read on every open (setView).
@@ -1090,7 +1105,6 @@ function renderCloudSubscription() {
     const dis = busy || b.reading ? 'disabled' : '';
     const msg = b.message ? `<p class="muted cloud-msg" id="billing-msg" role="status">${escapeHTML(b.message)}</p>` : '';
     const btn = {
-      subscribe: `<button class="btn-primary" id="billing-subscribe" data-action="billing-subscribe" ${dis} style="margin-top:10px">Subscribe</button>`,
       card: `<button class="btn-primary" id="billing-card" data-action="billing-card" ${dis} style="margin-top:10px">Update card</button>`,
       manage: `<button class="backup-action-btn" id="billing-manage" data-action="billing-manage" ${dis} style="margin-top:8px">Manage billing</button>`,
       // V169 (3A): monthly ↔ yearly in PATGo (Stripe's page can't with seats on it)
@@ -1100,16 +1114,26 @@ function renderCloudSubscription() {
     const wait = busy ? `
         <p class="muted" id="billing-wait">${b.pending === 'checkout' ? 'Continue in the Stripe window, then come back here — this page updates by itself.' : b.pending === 'switch' ? 'Changing your plan with Stripe…' : 'Your billing page is open in the Stripe window. Close it when you’re finished — this page updates by itself.'}</p>
         ${b.pending === 'switch' ? '' : '<button class="backup-action-btn" id="billing-cancel-wait" data-action="billing-cancel-wait" style="margin-top:6px">Done</button>'}` : '';   /* V169.1: Done (was Cancel) */
-    body = `
+    const pick = v.actions.indexOf('subscribe') !== -1 && !busy, others = v.actions.map((a) => btn[a] || '').join('');
+    const note = `<p class="muted plan-stripe" id="billing-note">Stripe takes the payment. PATGo never sees your card. ${typeof TERMS_URL === 'string' ? `<a href="${escapeHTML(TERMS_URL)}#refunds" id="billing-terms" target="_blank" rel="noopener noreferrer">Cancelling and refunds</a>` : ''}</p>`;
+    body = pick ? `
+      <div class="plan-say" id="billing-card-${escapeHTML(v.kind)}">
+        <h2 id="billing-title">${escapeHTML(v.title || 'Your plan')}</h2>
+        ${v.lines.map((l, i) => `<p id="billing-line-${i}">${escapeHTML(l)}</p>`).join('')}
+        ${msg}
+      </div>
+      <div class="plan-picks">${planPickHTML('year', dis)}${planPickHTML('month', dis)}</div>
+      <ul class="plan-has"><li>${icon('check')}<span>Every part of PATGo, on all your devices</span></li><li>${icon('check')}<span>Office staff are free</span></li>
+        <li>${icon('check')}<span>Your jobs kept safe in the cloud</span></li><li>${icon('check')}<span>Cancel any time. It runs to the end of what you’ve paid for</span></li></ul>
+      ${others}
+      ${note}` : `
       <div class="info-card" id="billing-card-${escapeHTML(v.kind)}">
-        <h3 id="billing-title">${escapeHTML(v.title || 'Your plan')}</h3>
+        <h2 id="billing-title">${escapeHTML(v.title || 'Your plan')}</h2>
         ${v.lines.map((l, i) => `<p class="muted" id="billing-line-${i}">${escapeHTML(l)}</p>`).join('')}
         ${msg}
-        ${wait || v.actions.map((a) => btn[a] || '').join('')}
+        ${wait || others}
       </div>
-      <div class="info-card">
-        <p class="muted" style="font-size:0.75rem" id="billing-note">Payments are handled by Stripe — PATGo never sees your card details. Cancel any time: your plan runs to the end of what you've paid for. ${typeof TERMS_URL === 'string' ? `<a href="${escapeHTML(TERMS_URL)}#refunds" id="billing-terms" target="_blank" rel="noopener noreferrer">Cancelling and refunds</a>` : ''}</p>
-      </div>`;
+      ${note}`;
   }
   return `
     <div class="screen" id="cloud-subscription-page">
@@ -1342,6 +1366,7 @@ function renderEggSheet() {
         <button class="btn-secondary" data-action="egg-again">Test again</button>
         <button class="btn-primary" data-action="egg-close">Close</button>
       </div>
+      ${typeof renderDiagnostics === 'function' ? '<button class="link-btn egg-diag sheet-pin" id="egg-diagnostics" data-action="diagnostics-open">Diagnostics</button>' : ''}
     </div>
   `;
 }

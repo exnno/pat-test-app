@@ -257,7 +257,7 @@ const TUT_SETTINGS_VIEWS = {
   settingsReport: () => renderSettingsReport(),
   settingsReportContent: () => renderSettingsReportContent(),
   settingsBackup: () => renderSettingsBackup(),
-  cloudSync: () => renderCloudSync()   // V136
+  cloudAccount: () => renderCloudAccount()   // V136; V224: the one page
 };
 
 // One screen of the practice, drawn by the app's own render function.
@@ -1054,6 +1054,9 @@ const TUT_CLOUD_STUBS = {
   syncStatusSummary: () => _tutSyncSummary(),
   syncHeldList: () => ((_tut && _tut.held) || []).slice(),
   syncJobsSafety: () => _tutSafety(),
+  // V224: the account page says whose it is, so the practice answers for itself.
+  businessAside: () => null, businessRowStatus: () => 'Practice PAT Services', businessDevices: () => [{}, {}],
+  syncVersionBannerHTML: () => '', planAccountHTML: () => '',
   planBannerHTML: () => ''
 };
 function _tutStubs() {
@@ -1197,17 +1200,14 @@ const TUT_STEPS_CLOUD = [
 const TUT_STEPS_SYNC = [
   { key: 'group', target: '.settings-row[data-arg="catCloud"]', wide: '#set-nav-catCloud', go: true,
     text: 'This is Settings. Your account and syncing are under <strong>Account &amp; Sync</strong>. Tap it.',
-    run: () => _tutOpenGroup('catCloud') },
-  { key: 'page', target: '.settings-row[data-page="cloudSync"]', wide: '[data-tut-action="office-settings-page"][data-arg="cloudSync"]', go: true,
-    text: () => document.body.classList.contains('office-wide-on') ? 'Under <strong>Sync</strong>, tap <strong>See more</strong>.' : 'Tap <strong>Sync</strong>.',
-    run: () => _tutOpenPage('cloudSync') },
-  { key: 'counts', target: '#sync-counts',
-    text: 'Sync copies your jobs, clients, testers and presets between your phones and the cloud — by itself, a few seconds after you stop logging and whenever you open the app or get signal back. This line says how many jobs are up to date.' },
+    run: () => { if (document.body.classList.contains('office-wide-on')) _tutOpenGroup('catCloud'); else { _tut.st.settingsCategory = null; _tutOpenPage('cloudAccount'); } } },
+  { key: 'counts', target: '#sync-status',
+    text: 'It opens with how things stand. Your jobs, clients, testers and presets are copied between your devices and the cloud by themselves: a few seconds after you stop logging, and whenever you open PATGo or get signal back.' },
   { key: 'push', target: '#sync-push', go: true, pause: true,
-    text: 'One job is still waiting to go. You don’t have to wait — tap <strong>Push now</strong>.',
+    text: 'One job is still waiting to go. You don’t have to wait: tap <strong>Sync now</strong>.',
     run: () => _tutSyncPush() },
-  { key: 'pull', target: '#sync-pull', go: true, pause: true,
-    text: 'Working on two phones? <strong>Check for updates</strong> brings in what you did on the other one. Tap it.',
+  { key: 'pull', target: '#sync-push', go: true, pause: true,
+    text: 'The same button brings in what you did on another device. Tap it again.',
     run: () => _tutSyncPull() },
   { key: 'held', target: '.sync-held-row',
     text: 'Now and then the same job changes on both phones. PATGo never guesses which is right — it holds that job and asks you. Nothing is overwritten until you answer.' },
@@ -1216,8 +1216,8 @@ const TUT_STEPS_SYNC = [
   { key: 'answer', target: '[data-tut-action="sync-keep-phone"]',
     text: 'Then keep this device’s copy, or use the cloud copy. Until you choose, both are kept.' },
   { key: 'done', target: '',
-    text: 'That’s Sync — find it for real in Settings → Account &amp; Sync → Sync. Nothing in this tutorial was sent, checked or changed.',
-    fromPage: 'That’s Sync. To use it for real, tap <strong>Finish</strong> — it brings you back to this page. Nothing in this tutorial was sent, checked or changed.' }
+    text: 'That’s syncing. Find it for real in Settings → Account &amp; Sync. Nothing in this tutorial was sent, checked or changed.',
+    fromPage: 'That’s syncing. To use it for real, tap <strong>Finish</strong> — it brings you back to this page. Nothing in this tutorial was sent, checked or changed.' }
 ];
 
 // The tutorials, in the order the Tutorials page lists them and "Next
@@ -1243,8 +1243,8 @@ const TUTORIALS = [
     blurb: 'Tabs, search, reminders' },
   { id: 'cloud', title: 'Jobs in the cloud', group: 'cloud', cloud: true, icon: 'cloud', steps: TUT_STEPS_CLOUD,
     blurb: 'Find a job, bring it back' },
-  { id: 'sync', title: 'Syncing between phones', group: 'cloud', cloud: true, icon: 'refresh-cw', start: 'settings', page: 'cloudSync', steps: TUT_STEPS_SYNC,
-    blurb: 'Push, check, and jobs held for you' }
+  { id: 'sync', title: 'Syncing between phones', group: 'cloud', cloud: true, icon: 'refresh-cw', start: 'settings', page: 'cloudAccount', steps: TUT_STEPS_SYNC,
+    blurb: 'Is it safe, and jobs held for you' }
 ];
 
 // Which heading a tutorial sits under on the Tutorials page (V136 2A):

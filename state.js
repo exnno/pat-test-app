@@ -325,6 +325,7 @@ let state = {
   // and no migration for any of it. bugDraft holds the in-progress report
   // (type/severity/repro taps plus the two typed boxes); cacheName is filled in
   // asynchronously when the sheet opens by reading the live service-worker cache.
+  multiPickEdit: null,    // V224: the multi-pick open on its settings page (its number, or 'new'); this visit only
   bugSheetOpen: false,
   bugDraft: makeEmptyBugDraft(),
   // v46: remembered Sessions-list scroll offset. Captured (in render) when

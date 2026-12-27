@@ -219,14 +219,8 @@ function _kitSummary(kit) {
 function kitBizHTML(b, i) {
   if (!b || !kitBusinesses().some(x => x.id === b.id)) return '';
   const s = _kitSummary(kitOf(b.id));
-  const words = s ? 'Shared setup: ' + s
-    : (b.role === 'owner' ? 'No shared setup yet. Share your Quick Pick presets, fail reasons and multi-picks so everyone works the same way.'
-      : 'No shared setup yet. Add a preset to start one, or ask the owner to share theirs.');
   return `
-        <div class="places-biz" id="biz-kit-${i}">
-          <p class="muted">${escapeHTML(words)}</p>
-          <button class="backup-action-btn" data-action="kit-open" data-arg="${escapeHTML(b.id)}">Quick Pick, fails &amp; Multi Pick ›</button>
-        </div>`;
+        <div class="set-cell" id="biz-kit-${i}">${setRowHTML({ title: 'Quick Pick, Fails &amp; Multi Pick', sub: s ? 'Shared: ' + escapeHTML(s) : 'Everyone uses their own', action: 'kit-open', arg: b.id })}</div>`;
 }
 
 // On the person's own Quick Pick, Fail Reasons and Multi Pick pages: which jobs
@@ -237,11 +231,9 @@ function kitNoteHTML(k) {
   return kitBusinesses().map((b) => {
     const kit = kitOf(b.id), on = kit && (k === 'p' ? kit.presets.length : k === 'f' ? kit.fails : kit.multi.length);
     if (!on && !(b.n > 1 && kitMayManage(b.id))) return '';
+    const name = escapeHTML(businessLabel(b));
     return `
-      <div class="info-card kit-note">
-        <p class="muted">${on ? `Jobs for ${escapeHTML(businessLabel(b))} use its shared ${what}, not these.` : `Everyone in ${escapeHTML(businessLabel(b))} uses their own ${what}.`}</p>
-        <button class="link-btn" data-action="kit-open" data-arg="${escapeHTML(b.id)}">${on ? 'See the shared ones' : 'Share with the business'} ›</button>
-      </div>`;
+      <div class="set-list kit-note">${setRowHTML({ title: on ? `Shared by ${name}` : 'Share with the business', sub: on ? `Its jobs use its own ${what}, not these` : `Everyone in ${name} uses their own`, action: 'kit-open', arg: b.id })}</div>`;
   }).join('');
 }
 

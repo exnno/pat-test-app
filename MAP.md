@@ -1,4 +1,4 @@
-# PATGo — Code Map (V223)
+# PATGo — Code Map (V224)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -2934,6 +2934,17 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V224 — the settings pages (R125). No SQL, script or storage key
+- render-settings.js: a settings page is made of `setSwitchHTML` (a switch, ONE line under it), `setMoreHTML` (the rest, a tap away), `setRowHTML` (a line; with an `action` it opens something and has an arrow) and `setSaveHTML` (Save, and putting things back as a link). ⚠ What goes in as title / sub / value is HTML: escape a typed name where you hand it in. ⚠ A redraw shuts a <details>: nothing that must be seen goes inside one.
+- render-help.js: view `cloudAccount` is **Account & Sync**, one page: accountStatusHTML (is everything safe, Sync now, held jobs) + accountBodyHTML. The phone's catCloud group opens it; on a computer accountBodyHTML(true) is in the pane beside the groups. `accountOnScreen()` = can it be seen, for anything that repaints it. View `cloudSync` is now *How Syncing Works*: counts, long words, Check the connection. ⚠ Held jobs are answered on cloudAccount, never cloudSync.
+- ⚠ A held job never reads "Everything is safe": accountStatusHTML asks syncStatusSummary().held as well as the cloud mark (a tutorial's mark doesn't know).
+- A page opened from another goes back to it: `up` in settingsBackNav. A new one needs a line there and in SETTINGS_PAGE_PARENTS.
+- business.js businessPageHTML: the Business page is rows; places / rules / kit / words / testers each give theirs (`…BizHTML`). Paid seats' detail is a pop-up (businessSeatsOpen).
+- Subscription: planPickHTML shows both prices; `billing-choose` goes straight to billingCheckout. `billingSubscribe` (the pop-up) is still used by the lock screens.
+- multipick.js: `state.multiPickEdit` = the one open (its number, or 'new'); null = the list. The switch saves by itself.
+- About is a logo and three rows; What's New (settingsNews: the three-version list lives here), Privacy (settingsPrivacy). Reload is on Contact, first-time setup on Export / Import Setup.
+- bugreport.js **Diagnostics**: ⚠ hidden on purpose: seven taps on About's logo, then the link once the self-test ends. Never in Help, What's New, Search or a tutorial (175h). Anything it shows goes through _scrubCustomerData.
 
 ## V223 — one top for every page, empty pages, cards on the lists (R125). No SQL, script or storage key
 - render-core.js `pageTopHTML({ title, back, backArg, backId, right, how })` draws the top of every page but the testing screen, the Overview, the tabs of Jobs and Today / People / History (`.td-head`) and the office's (office.js officeHeadHTML). ⚠ 174a fails on a `<header class="header-row">` anywhere else. Settings pages go through renderSettingsSubHeader.

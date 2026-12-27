@@ -513,7 +513,7 @@ function _scanClock() {
 function renderScannerTestLogHTML() {
   const rows = Array.isArray(state.scannerTestLog) ? state.scannerTestLog : [];
   if (!rows.length) {
-    return '<p class="muted">Nothing scanned yet. Pull the trigger on your scanner with this page open — what it sends will appear here, whether or not the app accepted it.</p>';
+    return '<p class="muted">Nothing scanned yet. Whatever your scanner sends shows here, taken or not.</p>';
   }
   return rows.map(r => {
     const ok = r.ok !== false;   // pre-v67 shaped rows (no flag) read as accepted

@@ -332,14 +332,16 @@ function startNote() {
     return true;
   } catch (e) { return false; }   // never in the way of a start
 }
-function startWords() {
+function startFigures() {
   const all = startsRead();
-  if (!all.length || typeof CLOUD_ENV === 'undefined' || CLOUD_ENV !== 'test') return '';
-  const secs = (ms) => (ms / 1000).toFixed(1) + ' s';
-  const last = all[all.length - 1], slow = all.reduce((a, b) => (b[1] > a[1] ? b : a));
-  const when = new Date(slow[0]);
-  const parts = `${secs(slow[2])} for the page, ${secs(Math.max(0, slow[3] - slow[2]))} for the files, ${secs(Math.max(0, slow[1] - slow[3]))} to draw`;
-  return `Opened in ${secs(last[1])}. Slowest of the last ${all.length}: ${secs(slow[1])}, ${when.toLocaleDateString('en-GB')} at ${when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} (${parts}).`;
+  if (!all.length) return null;
+  const secs = (ms) => (ms / 1000).toFixed(1) + ' s', last = all[all.length - 1], slow = all.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const mid = all.map((r) => r[1]).sort((a, b) => a - b)[Math.floor((all.length - 1) / 2)], when = new Date(slow[0]);
+  return {
+    last: secs(last[1]), usual: secs(mid), n: all.length,
+    slowest: `${secs(slow[1])}, ${when.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })} at ${when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`,
+    parts: `Page ${secs(slow[2])}, files ${secs(Math.max(0, slow[3] - slow[2]))}, drawing ${secs(Math.max(0, slow[1] - slow[3]))}`,
+  };
 }
 
 // ---------- Boot ----------

@@ -64,6 +64,7 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 Things somebody could notice. Each was looked at and left.
 
 **On any device**
+- Diagnostics shows problems since PATGo was opened, not earlier ones: they are kept in memory only (V224; the automatic report will keep them).
 - The four numbers on Retests count what still needs arranging, so a planned site isn't in them though it is in the list below (V190's rule, kept in V223).
 - In dark, the two buttons at the top of the testing screen keep their grey boxes: that screen is left alone (V223).
 - Certificates' Filter is on a phone only; a computer has the menu's business chooser and the search (V223).

@@ -296,10 +296,7 @@ function rulesNoteHTML() {
   if (typeof _tut !== 'undefined' && _tut) return '';
   if (!_rulesMine()) return '';
   return businessList().filter(b => (rulesOf(b.id) || {}).readings).map(b => `
-      <div class="info-card kit-note">
-        <p class="muted">Jobs for ${escapeHTML(businessLabel(b))} always record readings, whatever is set here.</p>
-        <button class="link-btn" data-action="rules-open" data-arg="${escapeHTML(b.id)}">See its rules ›</button>
-      </div>`).join('');
+      <div class="set-list kit-note">${setRowHTML({ title: 'Set by ' + escapeHTML(businessLabel(b)), sub: 'Its jobs always record readings, whatever is set here', action: 'rules-open', arg: b.id })}</div>`).join('');
 }
 function rulesAnyReadings() { return !!_rulesMine() && businessList().some(b => (rulesOf(b.id) || {}).readings); }
 
@@ -371,10 +368,7 @@ function rulesBizHTML(b, i) {
   const words = [asks ? 'Asks for: ' + asks : '', d && d.simple ? 'Simpler PATGo for engineers: on' : '',
     d && !d.also ? 'Teammates’ jobs at the same site: off' : ''].filter(Boolean);
   return `
-        <div class="places-biz" id="biz-rules-${i}">
-          <p class="muted">${d ? words.map(escapeHTML).join('<br>') : 'No rules yet. Ask for test readings, a photo on every fail, or a client and site on every job, or make PATGo simpler for engineers.'}</p>
-          <button class="backup-action-btn" data-action="rules-open" data-arg="${escapeHTML(b.id)}">Rules ›</button>
-        </div>`;
+        <div class="set-cell" id="biz-rules-${i}">${setRowHTML({ title: 'Rules', sub: d ? words.map(escapeHTML).join('. ') : 'Readings, photos and reasons', value: d ? '' : 'None yet', action: 'rules-open', arg: b.id })}</div>`;
 }
 
 const _RULES_NEED_WORDS = { earth: 'Earth continuity', insulation: 'Insulation', leakage: 'Leakage', polarity: 'Polarity' };

@@ -266,38 +266,37 @@ function qpTileFire(qp) {
   showToast(`Added ${n} item${n === 1 ? '' : 's'} — ${label}`);
 }
 
-// Settings: picking a slot for one multi-pick takes it from any other, in the
-// page itself, so what is on screen is what saves.
-function mpQpPicked(el) {
-  if (!el || !el.value) return;
-  document.querySelectorAll('.mp-slot-qp').forEach(o => {
-    if (o !== el && o.value === el.value) o.value = '';
-  });
-}
-
-// v16: save the Multi Pick settings page. Reads the show/hide toggle and all 6
-// slot rows from the live DOM in one pass. Each row's sequence input is split on
-// commas; blanks dropped. Slots with no items are not stored. Matches the
-// "Save = commit" model of the other settings sub-pages (the toggle persists on
-// Save too, not instantly).
+// V224 (s5): Settings has a list and one open at a time. Save keeps the one on the page and goes back to
+// the list; a Quick Pick tile it takes comes off whichever had it. The switch saves by itself (dispatch.js).
 function saveMultiPickSettings() {
-  const enabledEl = document.getElementById('multipick-enabled');
-  const enabled = enabledEl ? !!enabledEl.checked : !!state.multiPick.enabled;
-  const slots = [];
-  document.querySelectorAll('.mp-slot').forEach(row => {
-    const nameEl = row.querySelector('.mp-slot-name');
-    const seqEl  = row.querySelector('.mp-slot-seq');
-    const name = nameEl ? String(nameEl.value || '').trim().slice(0, 40) : '';
-    const items = seqEl
-      ? String(seqEl.value || '').split(',').map(s => s.trim()).filter(Boolean)
-      : [];
-    // V94: the Quick Pick tile slot, if one is chosen.
-    const qpEl = row.querySelector('.mp-slot-qp');
-    const qp = qpEl ? parseInt(qpEl.value, 10) : NaN;
-    if (items.length) slots.push(Number.isInteger(qp) ? { name, items, qp } : { name, items });
-  });
+  const at = state.multiPickEdit, val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '') : ''; };
+  if (at == null) return;
+  const items = val('mp-items').split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  if (!items.length) { showToast('Type the items it should log'); return; }
+  const slots = (state.multiPick.slots || []).map(s => ({ ...s }));
+  const one = { name: val('mp-name').trim().slice(0, 40), items }, qp = parseInt(val('mp-qp'), 10);
+  if (Number.isInteger(qp)) { one.qp = qp; slots.forEach((s, i) => { if (i !== at && s.qp === qp) delete s.qp; }); }
+  if (at === 'new' || !slots[at]) slots.push(one); else slots[at] = one;
   // Through the normaliser, so a clash or a stray value can't be stored.
-  state.multiPick = normaliseMultiPickConfig({ enabled, slots: slots.slice(0, MULTIPICK_MAX_SLOTS) });
+  state.multiPick = normaliseMultiPickConfig({ enabled: !!state.multiPick.enabled, slots: slots.slice(0, MULTIPICK_MAX_SLOTS) });
   save();
   settingsBackNav();   // V112 (3A): Save lands where Back would
+}
+function multiPickEditOpen(arg) {
+  const slots = state.multiPick.slots || [], i = Number(arg);
+  if (arg === 'new' ? slots.length >= MULTIPICK_MAX_SLOTS : !slots[i]) return;
+  state.multiPickEdit = arg === 'new' ? 'new' : i;
+  render();
+  try { window.scrollTo(0, 0); } catch (e) { /* no window to scroll */ }
+}
+function multiPickRemoveAsk() {
+  const i = state.multiPickEdit, s = (state.multiPick.slots || [])[i];
+  if (!s) return;
+  openConfirmSheet({ title: 'Remove this multi-pick?', message: `“${s.name || s.items.join(', ')}” comes off the list. Items already logged with it stay as they are.`, confirmLabel: 'Remove',
+    onConfirm: () => {
+      state.multiPick = normaliseMultiPickConfig({ enabled: !!state.multiPick.enabled, slots: (state.multiPick.slots || []).filter(x => x !== s) });
+      save();
+      state.multiPickEdit = null;
+      render();
+    } });
 }

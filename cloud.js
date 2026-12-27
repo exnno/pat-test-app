@@ -483,7 +483,7 @@ function cloudBoot() {
 
 // ---- UI plumbing -------------------------------------------------------------
 function _cloudOnAccountPage() {
-  return state.view === 'cloudAccount';
+  return typeof accountOnScreen === 'function' ? accountOnScreen() : state.view === 'cloudAccount';
 }
 
 function _cloudRepaint() {

@@ -132,18 +132,7 @@ function settingsPageSubtitle(pageId) {
       if (c.status === 'code-sent') return 'Waiting for the code from your email';
       return 'Not signed in';
     }
-    case 'cloudSync': {
-      if (!state.cloud || state.cloud.status !== 'signed-in') return 'Sign in first';
-      if (typeof syncStatusSummary !== 'function') return '';
-      try {
-        const su = syncStatusSummary();
-        if (su.held > 0) return `${su.held} waiting for an answer`;
-        const toSend = su.waiting + (su.recTotal - su.recUpToDate)
-          + (su.listTotal - su.listUpToDate) + (su.rpTotal - su.rpUpToDate)
-          + ((su.gsTotal || 0) - (su.gsUpToDate || 0));   // v86
-        return toSend > 0 ? `${toSend} to send` : 'Up to date';
-      } catch { return ''; }
-    }
+    case 'cloudSync': return 'What’s sent, and what stays on this device';   // V224: how things stand is on the page above
     case 'cloudBusiness': {   // V149 (3A): business.js, optional
       if (!state.cloud || state.cloud.status !== 'signed-in') return 'Sign in first';
       try { return (typeof businessRowStatus === 'function' && businessRowStatus()) || 'Your business'; } catch { return 'Your business'; }
@@ -154,6 +143,42 @@ function settingsPageSubtitle(pageId) {
     }
     default: return '';
   }
+}
+
+// ---- V224 (R125): the parts every settings page is made of ------------------------------------
+// One card, a line a thing (.set-list); one line under each switch, the rest behind "More about …".
+// ⚠ Every value handed in is HTML already: a name somebody typed is escaped by the caller.
+// ⚠ A <details> shuts when the page is redrawn, so nothing that has to be seen goes inside one.
+function setSwitchHTML(o) {
+  return `
+        <div class="toggle-row">
+          <div class="toggle-row-text">
+            <div class="toggle-row-title">${o.title}</div>
+            <div class="toggle-row-sub">${o.sub}</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="${o.id}" aria-label="${o.title}" data-change-action="${o.action || o.id}" ${o.on ? 'checked' : ''}>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>`;
+}
+function setMoreHTML(words, html, sub) {
+  return `
+        <details class="set-more${sub ? ' set-more-row' : ''}"><summary><span class="set-row-text"><span class="set-row-title">${words}</span>${sub ? `<span class="set-row-sub">${sub}</span>` : ''}</span>${icon('chevron-down')}</summary><div class="set-more-in">${html}</div></details>`;
+}
+// A line that opens something. No `action`: a line that only says something, so no arrow and no press.
+function setRowHTML(o) {
+  const inner = `<span class="set-row-text"><span class="set-row-title">${o.title}</span>${o.sub ? `<span class="set-row-sub"${o.subId ? ` id="${o.subId}"` : ''}>${o.sub}</span>` : ''}</span>${o.value ? `<span class="set-row-value">${o.value}</span>` : ''}`;
+  const id = o.id ? ` id="${o.id}"` : '';
+  return o.action
+    ? `<button class="set-row"${id} data-action="${o.action}"${o.arg ? ` data-arg="${escapeHTML(o.arg)}"` : ''}${o.off ? ' disabled' : ''}>${inner}${icon('chevron-right')}</button>`
+    : `<div class="set-row"${id}>${inner}</div>`;
+}
+// Save the height of any other button, and putting things back as a link under it.
+function setSaveHTML(save, reset, words) {
+  return `
+      <button class="btn-primary set-save" id="${save}" data-action="${save}">Save</button>
+      ${reset ? `<button class="link-btn set-reset" id="${reset}" data-action="${reset}">${words || 'Put back the usual ones'}</button>` : ''}`;
 }
 
 // A single settings row button (used by category sub-lists and search results).
@@ -305,7 +330,8 @@ function renderSettingsHub() {
 // office.js officeFrameHTML hands over every Settings page as the phone draws it, so a page is
 // the same page, with the same boxes, buttons and questions, whichever way it is shown.
 function settingsWideOn() { return typeof officeWide === 'function' && (officeWide() || _officePlainOn()) && officeAt() === 'settings'; }   // V221: an Engineer and somebody signed out too
-const SETTINGS_PAGE_PARENTS = { settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount' };
+const SETTINGS_PAGE_PARENTS = { settingsInstrument: 'settingsUser', cloudDevices: 'cloudAccount',
+  settingsNews: 'settingsAbout', settingsPrivacy: 'settingsAbout', diagnostics: 'settingsAbout' };
 function settingsWideCategory() {
   const shown = settingsCategoriesInOrder(), v = SETTINGS_PAGE_PARENTS[state.view] || state.view;
   if (state.view === 'settings' || state.view === 'settingsCategory') return shown.find(c => c.id === state.settingsCategory) || shown[0];
@@ -318,25 +344,15 @@ function _settingsCardHTML(title, rows, buttons, more) {   // more: V198, words 
         ${more || ''}<div class="set-btns">${buttons.join('')}</div>
       </section>`;
 }
-// Account & Sync says how things stand, with the page behind each one tap away.
+// Account & Sync on a computer: the business, then the page a phone has (render-help.js accountBodyHTML).
 function _settingsAccountPaneHTML() {
-  const c = state.cloud || {}, open = (page, words) => settingsPageVisible(page) ? `<button class="btn-secondary" id="set-open-${page}" data-action="office-settings-page" data-arg="${page}">${words}</button>` : '';
-  let sync = {};
-  try { sync = typeof syncStatusSummary === 'function' ? syncStatusSummary() : {}; } catch (e) { sync = {}; }
-  const when = (v) => v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';
-  const plan = settingsPageSubtitle('cloudSubscription'), biz = typeof _officeBiz === 'function' ? _officeBiz() : null;
-  const s = biz && typeof businessSeatsFor === 'function' ? businessSeatsFor(biz.id) : null;
+  const biz = typeof _officeBiz === 'function' ? _officeBiz() : null;
   // V198 (R104): the business's own details first — they had a page to themselves for three small boxes.
   const alone = biz && !(typeof peopleMay === 'function' && peopleMay(biz.id));
-  const details = !settingsPageVisible('cloudBusiness') ? '' : alone ? _settingsCardHTML('Your Business', [['Name', businessLabel(biz)]], [open('cloudBusiness', 'See your business')])
-    : (biz ? businessDetailsHTML(biz) : _settingsCardHTML('Business', [], [open('cloudBusiness', 'See your business')]));   // V221: an Engineer runs none, but is in one
-  const account = _settingsCardHTML('Account', [['Signed in as', c.email || '(unknown)']],
-    [open('cloudAccount', 'Account and password'), typeof renderCloudDevices === 'function' ? '<button class="btn-secondary" id="set-devices" data-action="office-settings-page" data-arg="cloudDevices">Your devices</button>' : '',
-      '<button class="btn-secondary" id="set-signout" data-action="office-sign-out">Sign out</button>'])
-    + _settingsCardHTML('Sync', [['Last sent', when(sync.lastPushAt)], ['Last checked', when(sync.lastPullAt)], ['Now', settingsPageSubtitle('cloudSync')]],
-      [`<button class="btn-secondary" id="set-sync" data-action="sync-push"${state.sync && state.sync.busy ? ' disabled' : ''}>${state.sync && state.sync.busy ? 'Working…' : 'Sync now'}</button>`, open('cloudSync', 'See more')]);
-  const subs = (settingsPageVisible('cloudSubscription') ? _settingsCardHTML('Subscription', [['Plan', plan === 'Your plan' ? '' : plan], ['Price', s && s.owner && s.billed ? businessBillWords(s.seats, s.every) : '']], [open('cloudSubscription', 'See your subscription')]) : '');
-  return (typeof businessMyInvitesHTML === 'function' ? businessMyInvitesHTML() : '') + details + subs + account;
+  const see = '<button class="btn-secondary" id="set-open-cloudBusiness" data-action="office-settings-page" data-arg="cloudBusiness">See your business</button>';
+  const details = !settingsPageVisible('cloudBusiness') ? '' : alone ? _settingsCardHTML('Your Business', [['Name', businessLabel(biz)]], [see])
+    : (biz ? businessDetailsHTML(biz) : _settingsCardHTML('Business', [], [see]));   // V221: an Engineer runs none, but is in one
+  return (typeof businessMyInvitesHTML === 'function' ? businessMyInvitesHTML() : '') + details + `<div class="acct-pane">${accountBodyHTML(true)}</div>`;
 }
 function settingsPaneHTML(cat) {
   if (!cat) return '';
@@ -429,11 +445,11 @@ function renderSettingsCategory() {
 }
 
 // Every Settings page's top; its ? is pageTopHTML's own (V137's line under the title, until V223).
-function renderSettingsSubHeader(title, how) {
+function renderSettingsSubHeader(title, how, right) {
   // V195: the business's own pages share one heading, with their tabs, where there is room (office.js).
   if (typeof officeWide === 'function' && officeWide() && officeAt() === 'rules') return officeSetupHeadHTML('');
   return `
-    ${pageTopHTML({ title, back: 'back-to-settings', backId: 'back-to-settings-btn', how })}
+    ${pageTopHTML({ title, back: 'back-to-settings', backId: 'back-to-settings-btn', how, right })}
   `;
 }
 
@@ -540,28 +556,17 @@ function renderSettingsItems() {
            which only commits the items textarea / preset). -->
       <div class="settings-section">
         <h2 class="h2">Smart Quick Pick</h2>
-        <p class="muted">Adapt the quick-pick buttons to the current Location — swapping in the item types you've most often tested there (even ones not in your preset) so they're one tap away. Your preset list is the default row whenever a location has no match. It never changes what a tap logs. Off by default.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Adapt buttons to location</div>
-            <div class="toggle-row-sub">${state.sqpEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="sqp-toggle" data-change-action="sqp-toggle" ${state.sqpEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
+        <div class="set-list">
+          ${setSwitchHTML({ id: 'sqp-toggle', title: 'Adapt buttons to location', sub: 'Puts what you usually test there first', on: state.sqpEnabled })}
+          ${setMoreHTML('More about this', `<p>The buttons change with the Location you type: the item types you’ve most often tested there come first, even ones not in your preset. Where there’s no match you see your preset as it is. It never changes what a tap logs.</p><p id="sqp-history-note">${sqpHistoryNote}</p>`)}
         </div>
-        <p class="muted" style="margin-top:12px;font-size:0.75rem">${sqpHistoryNote}</p>
         <div class="preset-actions-row" style="margin-top:8px">
           <button class="preset-action-btn" id="sqp-rebuild-btn" data-action="sqp-rebuild">${icon('rotate-cw')} Rebuild from my data</button>
           <button class="preset-action-btn preset-action-danger" id="sqp-clear-btn" data-action="sqp-clear">${icon('trash-2')} Clear history</button>
         </div>
       </div>
 
-      <div class="btn-row" style="margin-top:24px">
-        <button class="btn-secondary" id="settings-items-reset" data-action="settings-items-reset">${icon('rotate-ccw')} Reset to defaults</button>
-        <button class="btn-primary" id="settings-items-save" data-action="settings-items-save">Save</button>
-      </div>
+      ${setSaveHTML('settings-items-save', 'settings-items-reset')}
 
       ${dialogModal}
     </div>
@@ -605,14 +610,10 @@ function renderSettingsFails() {
       ${renderSettingsSubHeader('Fail Reasons')}
       ${typeof kitNoteHTML === 'function' ? kitNoteHTML('f') : ''}
       <div class="settings-section">
-        <h2 class="h2">Fail reasons</h2>
-        <p class="muted">One per line. Up to 6. Shown when you tap FAIL.</p>
-        <textarea aria-label="Fail reasons, one per line" class="textarea" id="settings-reasons" style="min-height:200px">${escapeHTML(state.failReasons.join('\n'))}</textarea>
+        <p class="muted">One on each line, up to 6. They show when you tap FAIL.</p>
+        <textarea aria-label="Fail reasons, one per line" class="textarea" id="settings-reasons" style="min-height:180px">${escapeHTML(state.failReasons.join('\n'))}</textarea>
       </div>
-      <div class="btn-row" style="margin-top:24px">
-        <button class="btn-secondary" id="settings-fails-reset" data-action="settings-fails-reset">${icon('rotate-ccw')} Reset to defaults</button>
-        <button class="btn-primary" id="settings-fails-save" data-action="settings-fails-save">Save</button>
-      </div>
+      ${setSaveHTML('settings-fails-save', 'settings-fails-reset')}
       ${tagsSection}
     </div>
   `;
@@ -627,23 +628,15 @@ function renderSettingsReadingsCheck() {
   const earth = normaliseEarthLimit(state.readingsEarthLimit).toFixed(2);
   return `
       <div class="settings-section">
-        <h2 class="h2">Check readings</h2>
-        <p class="muted">When a PASS reading is outside the usual limit, a note appears under the box and you're asked once before it saves as a pass. It never fails anything for you. A reading typed as "&lt;5" or "≥19.99" is only flagged when it's definitely outside.</p>
-        <p class="muted">Usual limits (IET Code of Practice, 5th edition): insulation at least 1.0 MΩ for Class I and 2.0 MΩ for Class II; leakage at most 5 mA. Class III isn't checked.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Check against usual limits</div>
-            <div class="toggle-row-sub">${on ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="readings-check-toggle" data-change-action="readings-check-toggle" ${on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
+        <h2 class="set-h">Check readings</h2>
+        <div class="set-list">
+          ${setSwitchHTML({ id: 'readings-check-toggle', title: 'Check against usual limits', sub: 'Asks once before a pass that looks outside them', on })}
+          ${on ? `<label class="set-row set-field" for="readings-earth-limit"><span class="set-row-text"><span class="set-row-title">Earth continuity limit (Ω)</span><span class="set-row-sub">The highest you’d pass without checking: 0.10 to 0.50</span></span>
+            <input class="input set-num" id="readings-earth-limit" data-change-action="readings-earth-limit" value="${earth}" inputmode="decimal" autocomplete="off"></label>` : ''}
+          ${setMoreHTML('More about the limits', `<p>A note appears under the box and you’re asked once before it saves as a pass. It never fails anything for you. A reading typed as "&lt;5" or "≥19.99" is only flagged when it’s definitely outside.</p>
+            <p>Usual limits (IET Code of Practice, 5th edition): insulation at least 1.0 MΩ for Class I and 2.0 MΩ for Class II; leakage at most 5 mA. Class III isn’t checked.</p>
+            <p>For earth, the real limit is 0.1 Ω plus the lead’s own resistance, which depends on the lead. 0.15 suits a typical 2 m lead.</p>`)}
         </div>
-        ${on ? `
-        <label class="reading-field-label" for="readings-earth-limit">Earth continuity limit (Ω)</label>
-        <input class="input" id="readings-earth-limit" data-change-action="readings-earth-limit" value="${earth}" inputmode="decimal" autocomplete="off">
-        <p class="muted">The real limit is 0.1 Ω plus the lead's own resistance, which depends on the lead. Set the highest reading you'd pass without checking — 0.15 suits a typical 2 m lead. Between 0.10 and 0.50.</p>` : ''}
       </div>`;
 }
 
@@ -657,27 +650,13 @@ function renderSettingsReadings() {
     <div class="screen">
       ${renderSettingsSubHeader('Test Readings')}
       ${typeof rulesNoteHTML === 'function' ? rulesNoteHTML() : ''}
-      <div class="settings-section">
-        <h2 class="h2">Record test readings</h2>
-        <p class="muted">Off by default. When on, tapping PASS or saving a FAIL opens a short sheet to record the equipment class (I, II or III) and the relevant readings — earth continuity, insulation resistance and leakage. Pass readings are pre-filled with typical values, so it's still just a tap if you're happy with them. Leave this off and the testing screen works exactly as before.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Record readings</div>
-            <div class="toggle-row-sub">${on ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="readings-toggle" data-change-action="readings-toggle" ${on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
+      <div class="set-list">
+        ${setSwitchHTML({ id: 'readings-toggle', title: 'Record readings', sub: 'Asks for the class and readings after PASS or FAIL', on })}
+        ${setMoreHTML('More about this', `<p>A short sheet asks for the equipment class (I, II or III) and its readings: earth continuity, insulation resistance and leakage. Pass readings are filled in with typical values, so it’s still one tap if you’re happy with them. An empty box records nothing.</p>
+          <p>The class decides which boxes appear: Class II has no earth continuity, Class III is insulation only. On the Fail Reasons page you can say what each failure measures, so the right box shows.</p>
+          <p>For the CSV, turn the reading columns on under Settings → Reports &amp; Exports → CSV Columns. For the certificate, under Certificate Content → What to include.</p>`)}
       </div>
-      ${on ? `
-      <div class="settings-section">
-        <h2 class="h2">A few things to know</h2>
-        <p class="muted">The equipment class decides which boxes appear — Class II has no earth continuity, Class III is insulation only. You can tag each fail reason (on the Fail Reasons page) so the right box shows when something fails. Readings are optional even when this is on — an empty box just records no value.</p>
-        <p class="muted">To include readings in your CSV export, turn the reading columns on under Settings → Reports &amp; Exports → CSV Columns. Readings show on the PDF certificate too — switch them on or off under Certificate Content → What to include.</p>
-      </div>
-      ${renderSettingsReadingsCheck()}` : ''}
+      ${on ? renderSettingsReadingsCheck() : ''}
     </div>
   `;
 }
@@ -694,149 +673,83 @@ function renderSettingsScanner() {
   const paired = !!state.scannerPaired;
   const speed = Object.prototype.hasOwnProperty.call(SCAN_GAP_PRESETS, state.scanSpeed)
     ? state.scanSpeed : SCAN_SPEED_DEFAULT;
-  const speedOptions = [
-    ['strict',  'Strict',  'Fewest false positives. Try this only if hand-typing is ever mistaken for a scan.'],
-    ['normal',  'Normal',  'The default, and the right setting for almost everyone.'],
-    ['relaxed', 'Relaxed', 'For a slow scanner or a flaky Bluetooth link. Wide enough that fast typing in the asset box could occasionally be read as a scan — use it to get a stubborn scanner working, then try Normal again.'],
-  ];
-  const speedNote = (speedOptions.find(o => o[0] === speed) || speedOptions[1])[2];
-
+  const speeds = [['strict', 'Strict'], ['normal', 'Normal'], ['relaxed', 'Relaxed']];
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Barcode Scanner')}
-      <div class="settings-section">
-        <h2 class="h2">Scan asset labels</h2>
-        <p class="muted">If you have a Bluetooth barcode scanner that pairs with your phone as a keyboard — sometimes called a "wedge" or HID scanner — the app will pick up what it sends. On the testing screen a scan fills in the asset number; on the Jobs screen it searches for that asset, so you can see where it was last tested.</p>
-        <p class="muted">Leave this on even if you don't own a scanner — it does nothing at all until one is paired. Typing a number by hand is unaffected: the app tells a scanner apart from a person by how fast the characters arrive, so nothing you type can be mistaken for a scan.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Accept barcode scans</div>
-            <div class="toggle-row-sub">${on ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="scanner-toggle" data-change-action="scanner-toggle" ${on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
+      <div class="set-list">
+        ${setSwitchHTML({ id: 'scanner-toggle', title: 'Accept barcode scans', sub: 'Fine to leave on without a scanner', on })}
+        ${on ? setSwitchHTML({ id: 'scanner-paired-toggle', title: 'Scanner paired', sub: 'Puts the cursor ready for the next scan', on: paired }) : ''}
+        ${setMoreHTML(on ? 'More about these' : 'More about this', `<p>For a Bluetooth scanner that pairs with your phone as a keyboard, sometimes called a "wedge" or HID scanner. On the testing screen a scan fills in the asset number, in place of whatever was there. On the Jobs screen it searches for that asset.</p>
+          <p>PATGo tells a scanner from a person by how fast the characters arrive, so a number typed by hand is never taken for a scan.</p>
+          ${on ? '<p><strong>Scanner paired</strong> puts the cursor in the asset number box by itself, and again after every PASS or FAIL. The on-screen keyboard is kept away from that box while it’s on, so turn it off when your scanner isn’t with you.</p>' : ''}`)}
       </div>
 
       ${on ? `
       <div class="settings-section">
-        <h2 class="h2">Hands-free mode</h2>
-        <p class="muted">Turn this on when you actually have a scanner paired. The asset number box then takes the cursor by itself on the testing screen and again after every PASS or FAIL, so you can scan the next appliance without tapping anything first. The on-screen keyboard is kept out of the way while it's on.</p>
-        <p class="muted">Leave it off if you don't carry a scanner — otherwise you'd get a box with the cursor already in it on every item, for no reason.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Scanner paired</div>
-            <div class="toggle-row-sub">${paired ? 'On — asset box takes the cursor' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="scanner-paired-toggle" data-change-action="scanner-paired-toggle" ${paired ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
+        <h2 class="set-h">Test your scanner</h2>
+        <div class="set-list set-pad">
+          <input aria-label="Scanner test box" class="input" id="scanner-test" placeholder="Scan any label" autocomplete="off" inputmode="none">
+          <div class="scanner-log" id="scanner-test-log">${renderScannerTestLogHTML()}</div>
         </div>
-        ${paired ? `<p class="muted">While this is on, the app keeps the on-screen keyboard away from the asset box. If you need to type a number by hand and your scanner isn't with you, turn this switch back off. See "Typing while a scanner is connected" below.</p>` : ''}
       </div>
 
       <div class="settings-section">
-        <h2 class="h2">Test your scanner</h2>
-        <p class="muted">Scan any barcode while this page is open. Every burst appears below — including ones the app decided were <em>not</em> a scan, with the reason. That's the quickest way to tell a scanner that isn't connected from one that's sending too slowly.</p>
-        <input aria-label="Scanner test box" class="input-big" id="scanner-test" placeholder="Scan a label…" autocomplete="off" inputmode="none">
-        <div class="scanner-log" id="scanner-test-log">${renderScannerTestLogHTML()}</div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="h2">Scan speed</h2>
-        <p class="muted">The app spots a scanner by how quickly the characters arrive. If the test above says "too slow", move this one notch down the list and scan again.</p>
-        <select aria-label="Scan speed" class="input" id="scan-speed" data-change-action="scan-speed">
-          ${speedOptions.map(o => `<option value="${o[0]}"${o[0] === speed ? ' selected' : ''}>${escapeHTML(o[1])} — ${SCAN_GAP_PRESETS[o[0]]}ms</option>`).join('')}
-        </select>
-        <p class="muted" style="margin-top:8px">${escapeHTML(speedNote)}</p>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="h2">Typing while a scanner is connected</h2>
-        <p class="muted">When a Bluetooth scanner is paired, your phone treats it as the keyboard and hides the on-screen one — in every app, not just this one. That's the phone's decision and no app can override it.</p>
-        <p class="muted">Most scanners can bring the keyboard back themselves. On a NETUM, double-click the scanner's trigger button and the keyboard pops up without scanning anything; there's also a setup barcode in the manual that does the same. Check your manual for "show iOS keyboard".</p>
-        <p class="muted">If the scanner is switched off, flat or out of range and you just want to type, turn the <strong>Scanner paired</strong> switch above off. That's what's holding the keyboard back, and turning it off releases the asset box straight away. Turn it on again when the scanner is back.</p>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="h2">If nothing appears</h2>
-        <p class="muted">Check the scanner is paired in your phone's Bluetooth settings and shows as connected. Most scanners have a setup barcode in their manual for "HID" or "keyboard" mode — if yours is set to a different mode it won't type anything.</p>
-        <p class="muted">If scans show up in the test box as "Rejected", the scanner is talking to the app and the settings just need adjusting — try the scan speed above. If nothing appears at all, it's the pairing.</p>
-        <p class="muted">A scan replaces whatever is in the asset box rather than adding to it, so you never need to clear it first.</p>
+        <h2 class="set-h">If scans are missed</h2>
+        <div class="set-list">
+          <label class="set-row set-field" for="scan-speed"><span class="set-row-text"><span class="set-row-title">Scan speed</span><span class="set-row-sub">Normal suits almost every scanner. Try Relaxed if the test says "too slow".</span></span>
+            <select aria-label="Scan speed" class="input set-pick" id="scan-speed" data-change-action="scan-speed">
+              ${speeds.map(([k, w]) => `<option value="${k}"${k === speed ? ' selected' : ''}>${w}</option>`).join('')}
+            </select></label>
+          ${setMoreHTML('The keyboard has gone', `<p>When a Bluetooth scanner is paired, your phone treats it as the keyboard and hides the on-screen one in every app. No app can override that.</p>
+            <p>Most scanners can bring it back. On a NETUM, double-click the trigger. Others have a setup barcode in the manual: look for "show iOS keyboard".</p>
+            <p>If the scanner is off, flat or out of range, turn <strong>Scanner paired</strong> off above and the asset box is free straight away.</p>`, 'Why it happens, and how to bring it back')}
+          ${setMoreHTML('Nothing appears at all', `<p>Check the scanner is paired and connected in your phone’s Bluetooth settings. Most have a setup barcode in the manual for "HID" or "keyboard" mode: in any other mode it won’t type anything.</p>
+            <p>If scans show above as "Rejected", the scanner is getting through and only the speed needs changing. Relaxed is for a slow scanner or a weak link: very fast typing could then be taken for a scan. Strict is for the opposite.</p>`, 'Pairing, and what "Rejected" means')}
+        </div>
       </div>` : ''}
     </div>
   `;
 }
 
 function renderSettingsMultiPick() {
-  const enabled = !!(state.multiPick && state.multiPick.enabled);
-  const slots = state.multiPick.slots || [];
-
-  // Always render MULTIPICK_MAX_SLOTS fixed rows, pre-filled from the stored
-  // slots in order. Empty rows save as empty and are dropped on save. This keeps
-  // the editor predictable (no add/remove buttons to fiddle with on mobile).
-  const slotRows = [];
-  for (let i = 0; i < MULTIPICK_MAX_SLOTS; i++) {
-    const s = slots[i] || { name: '', items: [] };
-    const seqValue = (s.items || []).join(', ');
-    // V94 (7): which Quick Pick tile, if any. A plain <select> (fine on iOS);
-    // choosing a slot here clears it from any other row (mp-qp → mpQpPicked).
-    const qpOpts = [['', 'Not on Quick Pick'], ['1', 'Slot 1 — bottom right'], ['2', 'Slot 2 — bottom middle'], ['3', 'Slot 3 — bottom left']]
-      .map(([v, label]) => `<option value="${v}"${String(s.qp || '') === v ? ' selected' : ''}>${label}</option>`).join('');
-    slotRows.push(`
-      <div class="mp-slot">
-        <div class="mp-slot-head">Multi-pick ${i + 1}</div>
-        <input aria-label="Multi-pick ${i + 1} name" class="input mp-slot-name" value="${escapeHTML(s.name || '')}" placeholder="Name (optional) — e.g. Desk PC setup">
-        <input aria-label="Multi-pick ${i + 1} items, separated by commas" class="input mp-slot-seq" value="${escapeHTML(seqValue)}" placeholder="Lead, AC Adapter, Lead, PC, Lead, Monitor">
-        <label class="mp-slot-qp-label">Quick Pick tile
-          <select class="input mp-slot-qp" data-change-action="mp-qp">${qpOpts}</select>
-        </label>
-      </div>
-    `);
-  }
-
+  const slots = (state.multiPick && state.multiPick.slots) || [];
+  if (state.multiPickEdit != null) return renderMultiPickEditor(slots[state.multiPickEdit] || null);
+  const qp = { 1: 'bottom right', 2: 'bottom middle', 3: 'bottom left' };
   return `
-    <div class="screen">
+    <div class="screen" id="multipick-page">
       ${renderSettingsSubHeader('Multi Pick')}
       ${typeof kitNoteHTML === 'function' ? kitNoteHTML('m') : ''}
-
-      <div class="settings-section">
-        <h2 class="h2">Multi Pick button</h2>
-        <p class="muted">Multi Pick logs a fixed list of items as PASS, in order, with a single tap — handy on jobs with lots of identical setups, and easy to leave off when you don't need it. This switch shows or hides the Multi Pick button near the bottom of the testing screen; Quick Pick tiles (below) work either way.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Show on testing screen</div>
-            <div class="toggle-row-sub" id="multipick-enabled-sub">${enabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="multipick-enabled" data-change-action="multipick-enabled" ${enabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
+      <div class="set-list">
+        ${setSwitchHTML({ id: 'multipick-enabled', title: 'Show on testing screen', sub: 'Logs a set of items as passes in one tap', on: !!(state.multiPick && state.multiPick.enabled) })}
+        ${setMoreHTML('More about this', `<p>Handy on jobs with lots of identical setups. Each item is logged as a PASS, in order, at whatever is in the Location box.</p>
+          <p>A multi-pick can also go on the bottom row of the Quick Pick buttons, whether this switch is on or not. Tap its tile, then <strong>PASS</strong>: the first item takes the asset number on screen. Each tile takes the place of one of your preset’s buttons.</p>
+          <p>For a run of the <em>same</em> item, you don’t need one. Log the first, then press and hold <strong>Copy last result</strong> on the testing screen and choose how many more.</p>`)}
       </div>
-
-      <div class="settings-section">
-        <h2 class="h2">Your multi-picks</h2>
-        <p class="muted">For each one, type the item types you want logged, <strong>separated by commas</strong>, in the order they should be added. Add a name to label the button, or leave it blank to show the list itself. Leave a multi-pick's items blank to hide it. Up to ${MULTIPICK_MAX_SLOTS}.</p>
-        <div class="mp-example">Example — items <strong>Lead, AC Adapter, Lead, PC, Lead, Monitor</strong> log six passes in that order, each on whatever location is in the testing screen's Location field.</div>
-        ${slotRows.join('')}
-        <p class="muted">${icon('lightbulb')} <strong>Quick Pick tile</strong> (optional): puts that multi-pick on the bottom row of the Quick Pick buttons. Tap the tile, then <strong>PASS</strong> — the whole list is logged, the first item taking the asset number on screen. Each tile takes one button's place, so your preset shows one fewer item type per tile.</p>
-      </div>
-
-      <!-- v77: discoverability for the "Log again ×N" hold. Placed here, on the
-           page about logging several items at once, for the same reason the v47
-           preset tip sits on the Quick Pick Items page: the person reading this
-           is exactly the person who wants it, and a gesture with no visible
-           control is otherwise findable only from a welcome modal they have
-           already dismissed. Multi Pick is for a fixed MIXED list; this is for a
-           run of the SAME item, which is why they are different features and why
-           saying so here is useful rather than noise. -->
-      <p class="settings-tip">${icon('lightbulb')} <strong>Quick tip:</strong> for a run of the <em>same</em> item — ten identical desk lamps, say — you don't need a multi-pick. Log the first one, then press and hold <strong>Copy last result</strong> on the testing screen and choose how many more to add.</p>
-
-      <button class="btn-primary" id="settings-multipick-save" data-action="settings-multipick-save" style="margin-top:24px">Save</button>
+      <h2 class="set-h">Your multi-picks</h2>
+      ${slots.length ? `<div class="set-list">${slots.map((s, i) => setRowHTML({ id: 'mp-row-' + i, action: 'mp-edit', arg: String(i),
+        title: escapeHTML(s.name || (s.items || []).join(', ')), sub: escapeHTML([s.name ? (s.items || []).join(', ') : '', s.qp && qp[s.qp] ? 'Quick Pick, ' + qp[s.qp] : ''].filter(Boolean).join(' · ')) })).join('')}</div>`
+        : '<p class="muted set-none" id="mp-none">None yet. Add one for a set you test again and again, like a desk with a PC, a monitor and their leads.</p>'}
+      ${slots.length < MULTIPICK_MAX_SLOTS ? '<button class="btn-secondary set-wide-btn" id="mp-add" data-action="mp-edit" data-arg="new">Add a multi-pick</button>'
+        : `<p class="muted set-none" id="mp-full">That’s all ${MULTIPICK_MAX_SLOTS}. Remove one to add another.</p>`}
+    </div>
+  `;
+}
+// V224 (s5): one at a time, in the page's place. state.multiPickEdit = its number, or 'new'; Back and Save go to the list.
+function renderMultiPickEditor(s) {
+  const qpOpts = [['', 'Not on Quick Pick'], ['1', 'Bottom right'], ['2', 'Bottom middle'], ['3', 'Bottom left']]
+    .map(([v, label]) => `<option value="${v}"${String((s && s.qp) || '') === v ? ' selected' : ''}>${label}</option>`).join('');
+  return `
+    <div class="screen" id="multipick-edit">
+      ${renderSettingsSubHeader(s ? 'Change Multi-pick' : 'New Multi-pick', false)}
+      <label class="label" for="mp-name">Name <span class="hint">(optional)</span></label>
+      <input class="input" id="mp-name" maxlength="40" value="${escapeHTML(s ? s.name || '' : '')}" placeholder="Desk PC setup" autocomplete="off">
+      <label class="label" for="mp-items">Items, in order, with commas between</label>
+      <textarea class="textarea" id="mp-items" style="min-height:96px" placeholder="Lead, AC Adapter, Lead, PC, Lead, Monitor">${escapeHTML(s ? (s.items || []).join(', ') : '')}</textarea>
+      <label class="label" for="mp-qp">Quick Pick tile</label>
+      <select class="input" id="mp-qp">${qpOpts}</select>
+      <button class="btn-primary set-save" id="settings-multipick-save" data-action="settings-multipick-save">Save</button>
+      ${s ? '<button class="link-btn danger set-reset" id="mp-remove" data-action="mp-remove">Remove this multi-pick</button>' : ''}
     </div>
   `;
 }
@@ -854,13 +767,11 @@ function renderSettingsDescriptions() {
         <p class="muted">One description per line. Add lines to seed autocomplete, or delete lines you don't want. To fix a spelling on items you've already logged, use the list instead.</p>
         <textarea aria-label="Descriptions, one per line" class="textarea" id="settings-descriptions" style="min-height:280px">${escapeHTML(state.descriptions.join('\n'))}</textarea>
       </div>
-      <div class="btn-row" style="margin-top:24px">
+      <div class="btn-row" style="margin-top:16px">
         <button class="btn-secondary" data-action="desc-list-mode">Back to list</button>
-        <button class="btn-primary" id="settings-descriptions-save" data-action="settings-descriptions-save">Save</button>
+        <button class="btn-primary set-save" id="settings-descriptions-save" data-action="settings-descriptions-save">Save</button>
       </div>
-      <div class="btn-row" style="margin-top:12px">
-        <button class="btn-secondary" id="settings-descriptions-reset" data-action="settings-descriptions-reset">${icon('rotate-ccw')} Reset to defaults</button>
-      </div>
+      <button class="link-btn set-reset" id="settings-descriptions-reset" data-action="settings-descriptions-reset">Put back the usual ones</button>
     </div>
   `;
   }
@@ -898,18 +809,8 @@ function renderTabletSettingsHTML() {
   const tab = normaliseTablet(state.tablet);
   return `
       <div class="settings-section" id="tablet-settings">
-        <h2 class="h2">Tablet and computer</h2>
-        <p class="muted">Makes the testing screen, Overview, New job and Job settings fill a tablet or a computer. This device only.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Fill the screen</div>
-            <div class="toggle-row-sub">${tab.on ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="tablet-toggle" aria-label="Fill the screen" data-change-action="tablet-on" ${tab.on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
+        <h2 class="set-h">Tablet and computer</h2>
+        <div class="set-list">${setSwitchHTML({ id: 'tablet-toggle', action: 'tablet-on', title: 'Fill the screen', sub: 'The testing screen, Overview, New job and Job settings. This device only', on: tab.on })}</div>
         ${tab.on ? `<p class="muted" style="margin-top:14px">The testing screen, when it is wider than it is tall:</p>
         <div class="theme-options tab-lays">
           ${TABLET_LAYOUTS.map(k => `
@@ -919,16 +820,7 @@ function renderTabletSettingsHTML() {
               <span class="tab-words"><span class="theme-option-label">${TABLET_LAYOUT_WORDS[k][0]}</span><span class="tab-sub">${TABLET_LAYOUT_WORDS[k][1]}</span></span>
             </button>`).join('')}
         </div>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Left-handed</div>
-            <div class="toggle-row-sub">${tab.left ? 'On' : 'Off'}: swaps the two sides of the testing screen</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="tablet-left-toggle" aria-label="Left-handed" data-change-action="tablet-left" ${tab.left ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>` : ''}
+        <div class="set-list">${setSwitchHTML({ id: 'tablet-left-toggle', action: 'tablet-left', title: 'Left-handed', sub: 'Swaps the two sides of the testing screen', on: tab.left })}</div>` : ''}
       </div>`;
 }
 
@@ -976,48 +868,14 @@ function renderSettingsDisplay() {
 
       ${renderTabletSettingsHTML()}
       ${typeof businessColoursHTML === 'function' ? businessColoursHTML() : ''}
-      ${typeof setMotion !== 'function' ? '' : `<div class="settings-section">
-        <h2 class="h2">Animations</h2>
-        <p class="muted">The PATGo plug as you open it for the first time each day, while something is loading, and when a job is finished, a certificate is made or work is sent. Never on the testing screen. Tap the opening to skip it. If your device is set to reduce motion, they&rsquo;re off already.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Show animations</div>
-            <div class="toggle-row-sub">${state.motionEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="motion-toggle" data-change-action="motion" aria-label="Show animations" ${state.motionEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>`}
       <div class="settings-section">
-        <h2 class="h2">Haptics</h2>
-        <p class="muted">Vibration on pass, fail, and copy actions. Turn off if you find it distracting or if it's too aggressive on your device.</p>
-        <p class="muted" style="margin-top:8px">Note: iPhones on iOS 26.5 or later no longer allow apps like this one to trigger vibration from the web. On those phones the on-screen flash still confirms every action, and you can switch on Sound feedback below for an audible cue.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Haptic feedback</div>
-            <div class="toggle-row-sub">${state.hapticsEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="haptics-toggle" data-change-action="haptics" ${state.hapticsEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="h2">Sound feedback</h2>
-        <p class="muted">Play a short tone on pass, fail, and copy actions — a different tone for each. Useful where vibration isn't available (newer iPhones) or when you want an audible confirmation. Off by default.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Sound on pass / fail / copy</div>
-            <div class="toggle-row-sub">${state.soundEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="sound-toggle" data-change-action="sound" ${state.soundEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
+        <h2 class="set-h">Movement, vibration and sound</h2>
+        <div class="set-list">
+          ${typeof setMotion !== 'function' ? '' : setSwitchHTML({ id: 'motion-toggle', action: 'motion', title: 'Show animations', sub: 'Never on the testing screen', on: state.motionEnabled })}
+          ${setSwitchHTML({ id: 'haptics-toggle', action: 'haptics', title: 'Vibrate', sub: 'On pass, fail and copy. Not on newer iPhones', on: state.hapticsEnabled })}
+          ${setSwitchHTML({ id: 'sound-toggle', action: 'sound', title: 'Sounds', sub: 'A different tone for pass, fail and copy', on: state.soundEnabled })}
+          ${setMoreHTML('More about these', `<p><strong>Animations</strong> are the PATGo plug as you open it for the first time each day, while something loads, and when a job is finished, a certificate is made or work is sent. Tap the opening to skip it. If your device is set to reduce motion, they’re off already.</p>
+            <p><strong>Vibration</strong>: iPhones on iOS 26.5 or later don’t let an app like this one vibrate. The flash on screen still confirms every tap, and Sounds gives you something to hear.</p>`)}
         </div>
       </div>
 
@@ -1034,49 +892,13 @@ function renderSettingsLogging() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Logging Options')}
-      <div class="settings-section">
-        <h2 class="h2">Undo button</h2>
-        <p class="muted">Puts <strong>${icon('undo-2')} Undo</strong> beside Copy last on the testing screen. It takes back the last item you logged — or the whole batch from Log again or Multi Pick — after asking. Only the most recent, and only while those items are untouched. This device only.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Show Undo</div>
-            <div class="toggle-row-sub">${state.undoEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="undo-toggle" data-change-action="undo" ${state.undoEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="h2">Map pins for fails</h2>
-        <p class="muted">Puts <strong>${icon('map-pin')} Add map pin</strong> on a failed item, and offers it for a few seconds after you log a fail. Open what3words, copy the three words for where the item is, come back and paste them. Pins show on the Overview, print with each fail under Remedial actions on the report, and can go in a Map pin column (Settings &rarr; Reports &amp; Exports &rarr; CSV Columns). Turning this off only hides the button &mdash; pins already added still show and print. This device only.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Map pins</div>
-            <div class="toggle-row-sub">${state.mapPinEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="map-pin-toggle" data-change-action="map-pin-enabled" ${state.mapPinEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="h2">Item timestamps</h2>
-        <p class="muted">Shows the time each item was first logged. When on, the time appears beneath the item in a job's Overview and a Time column becomes available for CSV export (switch it on under Settings → Reports &amp; Exports → CSV Columns). Since V61 the app records item times on every job whether this is on or not, so switching it on will show times for everything logged from V61 onwards — not only from the moment you switch it. This setting decides what you see and export, nothing else.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Record item times</div>
-            <div class="toggle-row-sub">${state.timestampsEnabled ? 'On' : 'Off'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="timestamps-toggle" data-change-action="timestamps" ${state.timestampsEnabled ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
+      <div class="set-list">
+        ${setSwitchHTML({ id: 'undo-toggle', action: 'undo', title: 'Undo button', sub: 'Takes back the last thing you logged', on: state.undoEnabled })}
+        ${setSwitchHTML({ id: 'map-pin-toggle', action: 'map-pin-enabled', title: 'Map pins on fails', sub: 'Marks where a failed item is, with what3words', on: state.mapPinEnabled })}
+        ${setSwitchHTML({ id: 'timestamps-toggle', action: 'timestamps', title: 'Show item times', sub: 'The time each item was first logged', on: state.timestampsEnabled })}
+        ${setMoreHTML('More about these', `<p><strong>Undo</strong> sits beside Copy last on the testing screen. It takes back the last item, or the whole batch from Log again or Multi Pick, after asking. Only while those items are untouched. This device only.</p>
+          <p><strong>Map pins</strong>: open what3words, copy the three words for where the item is, come back and paste them. Pins show on the Overview, print with each fail under Remedial actions, and can go in a Map pin column (Settings &rarr; Reports &amp; Exports &rarr; CSV Columns). Turned off, pins already added still show and print. This device only.</p>
+          <p><strong>Item times</strong> are always recorded. This decides whether you see them on a job’s Overview and can export them (Settings &rarr; Reports &amp; Exports &rarr; CSV Columns).</p>`)}
       </div>
     </div>
   `;
@@ -1326,6 +1148,11 @@ function renderSettingsSetup() {
       ${renderSettingsSubHeader('Export / Import Setup')}
       <p class="muted" style="margin:0 16px 4px">Copy this device's configuration to another phone or a new engineer. <strong>Settings only</strong> — jobs, clients and sites are never shared.</p>
       ${renderSetupSection()}
+      <div class="settings-section">
+        <h2 class="h2">First-time setup</h2>
+        <p class="muted">Go through the questions PATGo asks when it’s new, again on this device.</p>
+        <button class="backup-action-btn" id="about-restart-onboarding" data-action="restart-onboarding">${icon('rotate-cw')} Run first-time setup again</button>
+      </div>
     </div>
   `;
 }
@@ -1380,8 +1207,7 @@ function renderSettingsCsv() {
         <div class="csv-cols-list">${rowsHtml}</div>
       </div>
 
-      <button class="btn-primary" id="settings-csv-save" data-action="settings-csv-save" style="margin-top:8px">Save</button>
-      <button class="btn-secondary" id="settings-csv-reset" data-action="settings-csv-reset" style="margin-top:8px;width:100%">${icon('rotate-ccw')} Reset to defaults</button>
+      ${setSaveHTML('settings-csv-save', 'settings-csv-reset', 'Put back the usual columns')}
     </div>
   `;
 }
@@ -1402,25 +1228,11 @@ function renderSettingsRetest() {
     return `
     <div class="screen">
       ${renderSettingsSubHeader('Retest Reminders')}
-      ${may ? `<div class="settings-section">
-        <h2 class="h2">Retests</h2>
-        <p class="muted">PATGo works out when each site is due from its latest finished job. Tick a site as a <strong>Repeat site</strong> and it stays on the Retests list until you book it or say otherwise.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Show retests that are due</div>
-            <div class="toggle-row-sub">${on ? 'On — on the Jobs list: overdue, this month and next month' : 'Off — Retests is still in ' + jobsTabNames().cloud}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="retest-reminders-toggle" aria-label="Show retests that are due" data-change-action="retest-reminders-toggle" ${on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-        <button class="btn-primary" data-action="retests-open" data-arg="phone" style="width:100%;margin-top:12px">Open Retests</button>
-      </div>
-      <div class="settings-section">
-        <h2 class="h2">How it works</h2>
-        <p class="muted">Tick Repeat site in ${escapeHTML(clientsPath())}, on the site’s page in Retests, or in a job’s settings while this switch is on. A retest is due for a whole month, and shows from the 1st of the month before.</p>
-        <p class="muted" style="margin-top:8px">With no signal you see the list as it was last read, and any marks you make are sent when there’s a signal.</p>
+      ${may ? `<div class="set-list">
+        ${setSwitchHTML({ id: 'retest-reminders-toggle', title: 'Show retests that are due', sub: on ? 'On the Jobs list: overdue, this month and next' : 'Off the Jobs list. Retests is still in ' + jobsTabNames().cloud, on })}
+        ${setRowHTML({ title: 'Open Retests', action: 'retests-open', arg: 'phone', id: 'retest-open' })}
+        ${setMoreHTML('How it works', `<p>PATGo works out when each site is due from its latest finished job. Tick a site as a <strong>Repeat site</strong> and it stays on the list until you book it or say otherwise. Do that in ${escapeHTML(clientsPath())}, on the site’s page in Retests, or in a job’s settings while this switch is on.</p>
+          <p>A retest is due for a whole month, and shows from the 1st of the month before. With no signal you see the list as it was last read, and any marks you make are sent when there’s a signal.</p>`)}
       </div>` : `<div class="settings-section"><p class="muted" style="margin:0">Your business looks after retests. The work comes to you as planned jobs.</p></div>`}
     </div>`;
   }
@@ -1434,32 +1246,13 @@ function renderSettingsRetest() {
   return `
     <div class="screen">
       ${renderSettingsSubHeader('Retest Reminders')}
-      <div class="settings-section">
-        <h2 class="h2">Retest reminders</h2>
-        <p class="muted">A chase list to help you win repeat work. Flag a job you'd like to rebook, and when it comes due the app reminds you to contact the customer and book the retest. Built for solo and commercial engineers who own the client relationship.</p>
-        <div class="toggle-row">
-          <div class="toggle-row-text">
-            <div class="toggle-row-title">Enable retest reminders</div>
-            <div class="toggle-row-sub">${on ? 'On' : 'Off — the feature is hidden everywhere'}</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="retest-reminders-toggle" data-change-action="retest-reminders-toggle" ${on ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
+      <div class="set-list">
+        ${setSwitchHTML({ id: 'retest-reminders-toggle', title: 'Retest reminders', sub: 'Tells you when a job you chose is due again', on })}
+        ${setMoreHTML('How it works', `<p>Open any job, tap <strong>Job settings</strong>, and switch on <strong>Remind me to chase this for retest</strong>. Only the jobs you choose are on the list, so subcontract work and one-offs never clutter it.</p>
+          <p>A retest is due for a whole month: a job tested on 30 September with a 12-month interval is due <strong>September</strong> the next year. The interval starts as your Certificate Content one (<strong>${defMonths} month${defMonths === 1 ? '' : 's'}</strong> now) and you can change it on each job.</p>
+          <p>It joins the list on the <strong>1st of the month before</strong>, so you have a full month to ring the customer. A line shows on your Jobs screen and the job says <em>due next month</em>, <em>due this month</em>, then <em>overdue</em>.</p>
+          <p>Once you’ve spoken to them, mark it <strong>Rebooked</strong> or <strong>Declined</strong>. Reminders show when you open PATGo: they aren’t notifications on your phone.</p>`)}
       </div>
-      ${on ? `
-      <div class="settings-section">
-        <h2 class="h2">How it works</h2>
-        <p class="muted">Open any job, tap <strong>Job settings</strong>, and switch on <strong>Remind me to chase this for retest</strong>. Only the jobs you flag appear on your chase list — so subcontract work and one-offs never clutter it.</p>
-        <p class="muted" style="margin-top:8px">A retest is due for a whole month: a job tested on 30 September with a 12-month interval is due <strong>September</strong> the following year. The interval is taken from your Certificate Content default (currently <strong>${defMonths} month${defMonths === 1 ? '' : 's'}</strong>) at the moment you flag it, and you can change it per job.</p>
-        <p class="muted" style="margin-top:8px">The job joins your chase list on the <strong>1st of the month before</strong> it's due, so you have a full month to ring the customer. A banner appears on your Jobs screen and the job shows a ${icon('bell')} chip: <em>due next month</em>, <em>due this month</em>, then <em>overdue</em> from the 1st of the month after.</p>
-        <p class="muted" style="margin-top:8px">When you've contacted the customer, mark the job <strong>Rebooked</strong> or <strong>Declined</strong> to clear it from the list.</p>
-      </div>
-      <div class="settings-section">
-        <p class="muted" style="margin:0"><strong>Note:</strong> reminders show inside the app when you open it — they aren't push notifications to your phone.</p>
-      </div>
-      ` : ''}
       ${viewLink}
     </div>
   `;
