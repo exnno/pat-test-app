@@ -755,11 +755,11 @@ function _planCanPrompt() {
   if (HOME_VIEWS.indexOf(state.view) === -1) return false;
   try { if (document.visibilityState === 'hidden') return false; } catch (e) { /* showing */ }
   if (state.newForm && state.newForm.show) return false;
-  if (state.tourOpen) return false;
+  if (state.tourOpen || setupShows() || startShows()) return false;   // V225
   if (state.saveFailure && !state.saveFailureDismissed) return false;
   if (typeof _updateSheetOpen === 'function' && _updateSheetOpen()) return false;
   if (typeof _updateFieldHeld === 'function' && _updateFieldHeld()) return false;
-  try { if (document.querySelector('.modal-backdrop, .bulk-sheet, .fail-sheet, .wizard-sheet')) return false; } catch (e) { /* no DOM */ }
+  try { if (document.querySelector('.modal-backdrop, .bulk-sheet, .fail-sheet')) return false; } catch (e) { /* no DOM */ }
   return true;
 }
 

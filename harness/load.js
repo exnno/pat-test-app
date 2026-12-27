@@ -81,6 +81,10 @@ const DEFAULT_BRIDGE = [
 /* Boot the app.
 
    opts.localStorage  seed object for localStorage
+   opts.firstRun      true = a device nobody has set up: the first page or setup is what is drawn.
+                      V225: otherwise a device starts past setup, with this version's What's new
+                      seen, unless the seed says how it stands (setup used to be a sheet over the
+                      app, so a test never noticed; now it is the page).
    opts.navigator     navigator overrides ({ canShare:false } etc)
    opts.skip          array of filenames NOT to load (for integrity-guard tests)
    opts.mutate        { file, from, to } — one-shot source substitution
@@ -88,6 +92,14 @@ const DEFAULT_BRIDGE = [
    opts.bridge        extra names to bridge out
 */
 function bootApp(opts = {}) {
+  if (!opts.firstRun) {
+    const seed = opts.localStorage || {}, past = {};
+    if (!('pat:onboardedV33' in seed)) {
+      past['pat:onboardedV33'] = '1';
+      if (!Object.keys(seed).some((k) => /^pat:v\d+welcome$/.test(k))) past['pat:' + readConst('config.js', 'WELCOME_VERSION').toLowerCase() + 'welcome'] = '1';
+    }
+    opts = Object.assign({}, opts, { localStorage: Object.assign(past, seed) });
+  }
   const sandbox = makeEnvironment(opts);
   const ctx = vm.createContext(sandbox);
 

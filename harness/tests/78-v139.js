@@ -133,8 +133,8 @@ module.exports = async function () {
     t.ok(/<button type="submit"[^>]*id="cloud-password-sign-in"[^>]*data-action="cloud-password-sign-in"/.test(page),
       'Sign in is the form’s submit button (Go on the keyboard clicks it) and a tap action');
     t.ok(/<button type="button"[^>]*data-action="cloud-forgot"/.test(page), 'Forgot password? — not a submit');
-    t.ok(/<button type="button"[^>]*data-action="cloud-use-code"[^>]*>Email me a code instead</.test(page), 'Email me a code instead — not a submit');
-    t.ok(/<button type="button" class="cloud-pw-toggle" data-action="cloud-password-toggle"/.test(page), 'Show / Hide beside the box');
+    t.ok(/<button type="button"[^>]*data-action="cloud-use-code"[^>]*>Email me a code</.test(page), 'Email me a code — not a submit');
+    t.ok(/<button type="button" class="link-btn cloud-pw-toggle" data-action="cloud-password-toggle"/.test(page), 'Show / Hide beside its label');
     t.excludes(page, 'id="cloud-send-code"', 'the code button is on the other card');
     t.excludes(page, 'No password', 'the old “No password.” line is gone');
 

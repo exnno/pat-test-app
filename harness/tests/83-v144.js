@@ -204,7 +204,7 @@ module.exports = async function () {
     const c = html(app);
     t.includes(c, 'id="cloud-signup-form"', 'the Create card is a form (Go on the keyboard sends it)');
     t.includes(c, '<h3>Create your account</h3>', '…titled Create your account');
-    t.includes(c, 'Free for 30 days &mdash; no card needed.', '…saying 30 days free, no card');
+    t.includes(c, 'Free for 30 days, no card needed.', '…saying 30 days free, no card');
     t.ok(/<button type="button"[^>]*id="cloud-signup-google" data-action="cloud-google"/.test(c), 'Continue with Google heads it (3A: it makes an account too)');
     t.ok(/<input[^>]*id="cloud-email"[^>]*autocomplete="email"[^>]*value="carried@example\.com"/.test(c), 'the email box (autocomplete email), carried');
     t.excludes(c, 'id="cloud-password"', 'no password yet — that comes after the code (1A)');
@@ -266,7 +266,7 @@ module.exports = async function () {
       account(app2);
       app2.doc.getElementById('cloud-email').value = 'stranger@example.com';
       await app2.fn('cloudSendCode')();
-      t.includes(app2.state().cloud.message, 'There’s no PATGo account for that email. Check the spelling, or tap Create an account.', 'an unknown email at sign-in: pointed at Create');
+      t.includes(app2.state().cloud.message, 'There’s no PATGo account for that email. Check the spelling, or create an account.', 'an unknown email at sign-in: pointed at Create');
     }
 
     // A new account, end to end.

@@ -79,7 +79,7 @@ function stripJsComments(src) {
     .replace(/^[ \t]*\/\/.*$/gm, '');
 }
 
-const KB_PROPS = ['--kb-inset', '--sheet-max', '--sheet-pad', '--sheet-min-release'];
+const KB_PROPS = ['--kb-inset', '--sheet-max', '--sheet-pad'];
 
 module.exports = async function () {
 
@@ -196,7 +196,6 @@ module.exports = async function () {
     t.ok(max > 400, 'the cap is not so small that the sheet is uselessly squashed');
 
     t.eq(prop(app, '--sheet-pad'), '20px', 'the safe-area strip is flattened while the keyboard is up');
-    t.eq(prop(app, '--sheet-min-release'), '0px', "the wizard's height floor is released");
   });
 
   await t.group('11h — the CSS actually reads every property that is published', () => {
@@ -210,8 +209,6 @@ module.exports = async function () {
     t.includes(css, 'max-height: var(--sheet-max, 85dvh)', 'the shell cap reads --sheet-max');
     t.includes(css, 'var(--sheet-pad,', 'the shell padding reads --sheet-pad');
     t.includes(css, 'max-height: var(--sheet-max, 88vh)', 'the bug sheet cap participates');
-    t.includes(css, 'min-height: var(--sheet-min-release, 72vh)', "the wizard's floor participates");
-    t.includes(css, 'max-height: var(--sheet-max, 92vh)', "the wizard's cap participates");
     t.includes(css, 'overscroll-behavior: contain', 'the shell contains overscroll');
   });
 

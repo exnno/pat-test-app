@@ -51,7 +51,7 @@
      27. import
      28. banners: backup reminder
      29. welcome modal
-     30. onboarding wizard
+     30. the first page and setup
      31. tour
      32. overview: bulk edit
      33. settings: csv columns
@@ -1716,8 +1716,6 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
 .settings-row-chevron .ic { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
 .empty-state-icon { color: var(--text-hint); }              /* 2A: soft grey */
 .empty-state-icon .ic { width: 2.75rem; height: 2.75rem; stroke-width: 1.5; }
-.wizard-icon { color: var(--accent); }                      /* 3A: PATGo blue */
-.wizard-icon .ic { width: 3rem; height: 3rem; stroke-width: 1.5; }
 .icon-btn .ic { width: 1.375rem; height: 1.375rem; }
 .pass-btn .icon .ic, .fail-btn .icon .ic { width: 1.875rem; height: 1.875rem; stroke-width: 2.5; }
 .preset-switch-tick .ic, .pm-tick .ic, .jm-tick .ic, .pm-group-tick .ic,
@@ -2081,108 +2079,49 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
   flex-shrink: 0;
 }
 
-/* @@ onboarding wizard */
-/* v33: first-run wizard — reuses the bottom-sheet shell; buttons stack full-width
-   with comfortable spacing, plus a step indicator and muted back/skip links.
-   v45: given a STABLE SHAPE so the action buttons no longer jump as you page
-   between steps of different heights. The sheet has a consistent min-height; the
-   content sits in a scrolling .wizard-body and the actions in a pinned .wizard-foot
-   that's always in the same place. v76: .wizard-body's scrolling now comes from
-   the shared .sheet-scroll class, not from a rule of its own — see below. */
-/* v45.1: paging the wizard calls render() which rebuilds #app, so the backdrop is
-   a new node each step and replayed its `fade-in` — a visible flash on every
-   Next/Back. Suppress it (the wizard opens once then just swaps content; other
-   modals keep their fade). Pairs with `animation:none` on .wizard-sheet. */
-.wizard-backdrop {
-  animation: none;
-}
-.wizard-sheet {
-  display: flex;
-  flex-direction: column;
-  /* v75: ⚠ THE min-height IS THE SHARPER TRAP OF THE TWO, and it is the reason
-     the wizard could not have been fixed by the shell change alone. A cap that
-     is too big merely fails to help; a FLOOR of 72vh actively FORCES the sheet
-     taller than the space above the keyboard, so it overflows off its own top
-     however small the cap gets. Both have to become the measured space, and the
-     floor has to give way first. `min-height: 0` is the released state, not a
-     smaller floor — the flex column then sizes to its content. */
-  min-height: var(--sheet-min-release, 72vh);
-  max-height: var(--sheet-max, 92vh);
-  /* v45.1: the wizard is a persistent multi-step flow, but paging calls render()
-     which rebuilds #app — so the sheet is a NEW node each step and the shared
-     .bulk-sheet `slide-up` entry animation replayed every time, making the sheet
-     look like it popped up again on each Next/Back. Suppress that entry animation
-     here so paging just swaps the content in place. (The welcome modal and all
-     other one-shot sheets keep their slide-up.) */
-  animation: none;
-}
-/* v76: ⚠ THE .wizard-body RULE THAT USED TO SIT HERE IS GONE, AND ITS ABSENCE IS
-   THE FIX. It hand-rolled the scroller — `flex: 1 1 auto; overflow-y: auto;
-   -webkit-overflow-scrolling: touch` — and omitted `min-height: 0`. That single
-   missing property is the whole defect: a flex child will not shrink below its
-   content height without it, so the wizard body never shrank, never scrolled,
-   and the shell's `overflow: hidden` clipped it. Because .wizard-foot IS pinned,
-   what got clipped was the buttons — Continue, Back and Skip — on the very first
-   screen a new install shows. Identical in effect to the v74 welcome modal.
-   The markup now carries `.sheet-scroll` (render-core.js) instead, so there is
-   one scroller implementation in this stylesheet rather than three. The
-   `.wizard-body` class stays in the markup as the semantic name for the region;
-   it just no longer carries behaviour of its own.
-   ⚠ DO NOT re-add a .wizard-body rule with layout properties. If the wizard needs
-   its own padding or spacing some day, add it under a name that cannot be
-   mistaken for the scroller. */
-.wizard-foot {
-  flex: 0 0 auto;
-  padding-top: 10px;
-}
-.wizard-sheet .btn-primary,
-.wizard-sheet .btn-secondary {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-}
-.wizard-foot .btn-primary:first-child,
-.wizard-foot .btn-secondary:first-child {
-  margin-top: 0;
-}
-.wizard-steps {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--neutral-text);
-  text-align: center;
-  margin: 2px 0 12px;
-}
-/* v45: progress dots for the fresh-path steps (decision 1A/8A). Non-interactive
-   — setup is forward-only — and styled to match the tour's dot indicator. */
-.wizard-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 2px 0 14px;
-}
-.wizard-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--border-strong);
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-.wizard-dot-on {
-  background: var(--accent);
-  transform: scale(1.25);
-}
-/* v45: a single large emoji header per step, for instant visual identity (3A). */
-.wizard-icon {
-  font-size: 2.125rem;
-  line-height: 1;
-  text-align: center;
-  margin: 4px 0 10px;
-}
-/* v49: PATGo logo in onboarding. The icon already has its own rounded white
+/* @@ the first page and setup (V225) */
+/* V225 (R125, r6 r6b r6c): the first page (render-help.js renderAccountWall) and the two setup pages
+   (onboarding.js renderSetup). Whole pages: what they say from the top, what to press at the foot,
+   and the page scrolls if a small phone, large text or the keyboard leaves no room for both. */
+.start-page { display: flex; flex-direction: column; max-width: 460px; padding: 12px 22px 24px; }
+.start-body { flex: 1 0 auto; }
+.start-first .start-body { display: flex; flex-direction: column; justify-content: center; padding: 16px 0 24px; }
+.start-foot { flex: none; margin-top: auto; padding-top: 20px; }
+.start-logo { width: 100%; max-width: 270px; margin: 0 auto 36px; }
+.start-logo-small { max-width: 148px; margin: 0 auto 14px; }
+.start-title { margin: 0; font-size: 2rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; color: var(--text); text-wrap: balance; outline: none; }
+.start-lead { margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.4; color: var(--text-muted); }
+.start-note { margin: 8px 0 14px; font-size: 0.9375rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
+.start-tell { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 0.9375rem; line-height: 1.45; }
+.start-tell p { margin: 0; } .start-tell strong { display: block; } .start-tell .link-btn { min-height: 44px; }
+.start-page .btn-primary, .start-page .btn-secondary { display: block; width: 100%; min-height: 54px; font-size: 1.0625rem; }
+.start-page .btn-secondary { font-weight: 700; color: var(--text); }
+.start-page .backup-action-btn { min-height: 52px; }
+.start-page .label { text-transform: none; letter-spacing: 0; font-size: 0.9375rem; color: var(--text); margin: 16px 0 6px; }
+.start-page .input { min-height: 50px; }
+.start-page .page-top { margin-bottom: 6px; }
+.start-card > .muted, .start-card .cloud-form > .muted { font-size: 0.9375rem !important; }
+.setup-top { display: flex; align-items: center; min-height: 48px; margin: 0 0 14px; }
+.setup-top .icon-btn { flex: none; width: 44px; height: 44px; margin-left: -12px; background: transparent; }
+.setup-step { flex: 1; font-size: 0.9375rem; font-weight: 600; color: var(--text-muted); }
+.setup-top .link-btn { min-height: 44px; padding: 0 4px; font-size: 1rem; }
+#setup-page .start-foot .start-note { text-align: left; }
+.start-page .link-btn { font-size: 1rem; } .start-page .cloud-pw-row .link-btn { font-size: 0.9375rem; }
+.cloud-form .muted a { color: var(--accent-word); }
+.start-page .cloud-or { margin: 14px 0 0; font-size: 0.9375rem; } .start-page .cloud-msg { color: var(--text); }
+.start-page .setup-logo-add { width: auto; padding: 0 18px; min-height: 50px; }
+.setup-logo { display: flex; align-items: center; gap: 18px; } .setup-logo img { display: block; max-width: 170px; max-height: 74px; border-radius: 6px; background: #fff; } .setup-logo .link-btn { min-height: 44px; }
+#setup-page .btn-primary + .btn-secondary { margin-top: 10px; }
+#wizard-finish-tour + .start-note { margin: 10px 0 0; }
+.cloud-other { display: block; width: 100%; min-height: 48px; margin-top: 6px; text-align: center; font-size: 1rem; }
+.cloud-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; margin-top: 8px; } .cloud-links .link-btn { min-height: 48px; }
+/* A short phone: the logo gives way first, never the buttons. */
+@media (max-height: 740px) { .start-logo { max-width: 210px; margin-bottom: 22px; } .start-logo-small { max-width: 104px; margin-bottom: 6px; } .start-title { font-size: 1.75rem; } }
+@media (min-width: 700px) { .start-page { justify-content: center; } .start-page .start-body, .start-page .start-foot { flex: none; margin-top: 0; } .start-first .start-body { padding-bottom: 28px; } #setup-page .start-foot { padding-top: 32px; } }
+
+/* v49: PATGo logo at the top of What's new. The icon has its own rounded white
    tile baked in, so it just needs centring and a soft radius to match. */
-.welcome-logo-wrap, .wizard-logo-wrap {
+.welcome-logo-wrap {
   text-align: center;
   margin: 2px 0 8px;
   /* v75: the shell is a flex column, so without this the logo squashes when the
@@ -2194,97 +2133,6 @@ body.has-selection-bar .screen { padding-bottom: 88px; }
   width: 64px;
   height: 64px;
   border-radius: 14px;
-}
-.wizard-logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 16px;
-}
-.wizard-lead {
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--text);
-  margin: 0 0 12px;
-}
-.wizard-back,
-.wizard-skip {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-  padding: 10px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  background: none;
-  border: none;
-  color: var(--neutral-text);
-  text-align: center;
-}
-/* v45: the finish step's "you can replay this" reassurance line (decision 9B). */
-.wizard-replay-note {
-  margin: 10px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--neutral-text);
-  text-align: center;
-}
-
-/* v42: first-run setup additions — branding step preview + the "show me around"
-   offer on the finish step. Reuse the wizard sheet shell. */
-.wizard-logo-preview {
-  display: block;
-  max-width: 160px;
-  max-height: 70px;
-  margin: 8px auto 4px;
-  border-radius: 6px;
-}
-.wizard-theme-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 8px 0 4px;
-}
-.wizard-theme {
-  flex: 1 1 0;
-  min-width: 64px;
-  padding: 8px 4px;
-  border-radius: 8px;
-  border: 2px solid var(--border);
-  background: var(--card-bg);
-  color: var(--text);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.wizard-theme.is-on {
-  border-color: var(--accent);
-}
-.wizard-theme-swatch {
-  display: block;
-  height: 16px;
-  border-radius: 4px;
-  margin-bottom: 4px;
-}
-/* v45: finish-step tour offer restyled (decision 9A) — the walkthrough is the
-   clear primary action inside a soft accent card, with a title + one-line blurb. */
-.wizard-finish-tour {
-  margin-top: 16px;
-  padding: 16px 14px;
-  border: 1px solid var(--accent-border);
-  border-radius: 12px;
-  background: var(--accent-soft);
-  text-align: center;
-}
-.wizard-finish-tour-title {
-  margin: 0 0 4px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--accent-text);
-}
-.wizard-finish-tour-sub {
-  margin: 0 0 12px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--accent-text);
-  opacity: 0.85;
 }
 
 /* @@ tour */
@@ -3323,7 +3171,7 @@ body.en-fill .tut-wrap, body.en-fill .tut-practice { flex: 1 0 auto; display: fl
 .bug-sheet { max-height: var(--sheet-max, 88vh); display: flex; flex-direction: column; }
 /* v76: this rule was CORRECT — it had min-height:0 and everything else the shared
    class has. It was converted anyway, and only because it was the third copy: with
-   .wizard-body's version deleted and this one reduced to its padding, .sheet-scroll
+   the old setup sheet's version deleted and this one reduced to its padding, .sheet-scroll
    is the only scroller in the stylesheet, so "did this sheet opt out" becomes one
    grep instead of three. Nothing about the bug sheet's behaviour changes. */
 .bug-sheet-body {
@@ -4046,16 +3894,11 @@ body.en-fill .tut-wrap, body.en-fill .tut-practice { flex: 1 0 auto; display: fl
 .cloud-msg { margin: 10px 0 0; font-size: 0.8125rem; }
 .cloud-code-input { font-size: 1.375rem; letter-spacing: 0.2em; text-align: center; }
 /* V139: password sign-in. The form is only there for the iPhone's Passwords —
-   it adds no spacing of its own. The Show/Hide button sits beside the box at a
-   full 44px tap height so it can't be mis-hit for the box itself. */
+   it adds no spacing of its own. V225: Show / Hide sits at the right of the label. */
 .cloud-form { margin: 0; }
-.cloud-pw-row { display: flex; gap: 8px; align-items: stretch; }
-.cloud-pw-row .input { flex: 1 1 auto; min-width: 0; }
-.cloud-pw-toggle {
-  flex: 0 0 auto; min-width: 64px; min-height: 44px; padding: 0 12px;
-  border: 1px solid var(--border-strong); border-radius: 8px;
-  background: var(--input-bg); color: var(--text); font-size: 0.875rem; font-weight: 600;
-}
+.cloud-pw-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.cloud-pw-row .link-btn { position: relative; min-width: 48px; padding: 0; margin-bottom: 6px; text-align: right; }
+.cloud-pw-row .link-btn::after { content: ''; position: absolute; inset: -10px -6px -4px; }
 /* V140: Google. "Continue with Google" heads the sign-in card, then a thin
    "or" rule before the email and password. Plain text, the app's own button
    style — no Google artwork. */
@@ -4564,17 +4407,6 @@ body.has-selection-bar .cs-screen { padding-bottom: 100px; }
 .reading-confirm-note { margin-top: 4px; font-size: 0.875rem; line-height: 1.35; }
 .reading-change-fail-btn { width: 100%; margin-top: 20px; padding: 16px 0; font-size: 1.0625rem; border-radius: 12px; }
 .readings-confirm .reading-pass-anyway-btn { margin-top: 10px; }
-
-/* V148 (2A): the launch wall — the first screen where an account is required.
-   A plain screen (render-help.js renderAccountWall): logo and welcome, then the
-   two choices, then V144's own cards. Sizes in rem so Text size moves them. */
-.wall-screen { padding-top: 28px; }
-.wall-hero { text-align: center; margin: 8px 0 18px; }
-.wall-logo { width: 72px; height: 72px; border-radius: 16px; display: block; margin: 0 auto 12px; }
-.wall-sub { margin: 6px 0 0; font-size: 0.9375rem; }
-.wall-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.wall-create { font-size: 1.0625rem; padding: 16px; }
-.wall-note { font-size: 0.8125rem; text-align: center; margin: 0 0 8px; }
 
 /* @@ V155 — the people in a business (business.js) */
 .biz-sub { margin: 14px 0 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }

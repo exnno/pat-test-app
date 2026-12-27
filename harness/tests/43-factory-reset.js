@@ -77,7 +77,7 @@ function busyPhone() {
   return app;
 }
 // What the phone looks like after the next start-up.
-const reboot = (app) => freshApp({ localStorage: app.storage._snapshot() });
+const reboot = (app) => freshApp({ firstRun: true, localStorage: app.storage._snapshot() });   // V225: exactly as it was left
 
 /* ---- the signed-in round trip (43h): the real library against a fake server ---- */
 function json(rows, status = 200) {

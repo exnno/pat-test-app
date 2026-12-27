@@ -132,7 +132,7 @@ function officePlain() {
   if (typeof _tut !== 'undefined' && _tut) return false;
   const w = (typeof window !== 'undefined' && window.innerWidth) || 0, h = (typeof window !== 'undefined' && window.innerHeight) || 0;
   if (w < OFFICE_RAIL_W || (w < OFFICE_FULL_W && h < OFFICE_MID_H) || officeOrgs().length) return false;
-  try { return !(typeof cloudWallShows === 'function' && cloudWallShows()); } catch (e) { return true; }
+  try { return !((typeof startShows === 'function' && startShows()) || setupShows()); } catch (e) { return true; }   // V225: nor round setup
 }
 // The menu is down the side (full or slim), not along the bottom and not missing. `lv`: the office level, for
 // a tutorial that knows its own.
@@ -238,7 +238,7 @@ function officeBeforeRender() {
     const nf = state.newForm;
     if ((lv === 'full' || (lv && officeOnly()) || officeOnComputer()) && state.view === 'sessions' && !(nf.show && (nf.clientId || nf.site || nf.name)) && !state.sessionsSearchQuery) {
       state.jobsTab = 'cloud';
-      if (officeMay('today')) state.view = 'today';
+      if (officeMay('today')) { state.view = 'today'; if (typeof trailForget === 'function') trailForget(); }   // V225: signed in just now, Jobs was drawn first: it isn't where they came from
     }
   }
   // A page this layout hasn't got, after a turn of the tablet or a change of role.

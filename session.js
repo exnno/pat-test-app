@@ -671,6 +671,7 @@ function applyEntryFill() {
 // (styles.css @@ V201): bf-fill + bf-up / bf-side + the page. '' = not one of them.
 const BIG_CLASSES = ['bf-fill', 'bf-up', 'bf-side', 'bf-over', 'bf-set', 'bf-new'];
 function bigPage() {
+  if (startShows() || setupShows()) return '';   // V225: New job is open underneath, and not on show
   if (state.view === 'overview') return 'over';
   if (state.view === 'editSession') return 'set';
   const cloud = state.jobsTab === 'cloud' && typeof syncActive === 'function' && syncActive();   // as renderSessions

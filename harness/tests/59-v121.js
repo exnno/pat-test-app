@@ -91,7 +91,6 @@ module.exports = async function () {
     const css = stripCss(read('styles.css'));
     const icons = css.slice(css.indexOf('.ic {'), css.indexOf('.icon-btn .share-icon'));
     t.notOk(/(?:width|height):\s*\d+px/.test(icons), 'no icon width/height in px');
-    t.ok(/\.wizard-icon \.ic \{ width: 3rem; height: 3rem;/.test(css), 'the wizard icon is 3rem (48px at Standard)');
     t.ok(/\.pass-btn \.icon \.ic, \.fail-btn \.icon \.ic \{ width: 1\.875rem; height: 1\.875rem;/.test(css), 'the PASS/FAIL icons are 1.875rem (30px)');
     t.ok(/\.share-icon \{\s*width: 1\.125rem;\s*height: 1\.125rem;/.test(css), 'the share icon is 1.125rem (18px)');
   });

@@ -486,8 +486,12 @@ function _cloudOnAccountPage() {
   return typeof accountOnScreen === 'function' ? accountOnScreen() : state.view === 'cloudAccount';
 }
 
+// V225: the first page (sign in, create, the code, a password) is redrawn too. Until V225 it wasn't: a
+// refused password or a code just sent left it on "Signing in…" / "Sending…" for good.
+function _cloudOnStartPage() { return typeof _lastRenderedView !== 'undefined' && _lastRenderedView === 'wall'; }
+
 function _cloudRepaint() {
-  if (!_cloudOnAccountPage()) return;
+  if (!_cloudOnAccountPage() && !_cloudOnStartPage()) return;
   try {
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
@@ -573,7 +577,7 @@ function cloudErrorMessage(err, stage) {
   }
   if (stage === 'send' && (code === 'otp_disabled' || /signups? not allowed/i.test(msg))) {
     // V144: sign-in never makes an account (1A) — point at the Create card.
-    return 'There\u2019s no PATGo account for that email. Check the spelling, or tap Create an account.';
+    return 'There\u2019s no PATGo account for that email. Check the spelling, or create an account.';
   }
   if (stage === 'signup') {
     // V144: the dashboard's "Allow new users to sign up" is off.
@@ -709,7 +713,7 @@ function _cloudSignedIn(user, email) {
 }
 
 function _cloudAfterSignIn(ok) {
-  _cloudRepaint();
+  if (!startLanded()) _cloudRepaint();   // V225
   // V145: refused (1A) or being asked (2A) — no profile read, no sync, no welcome.
   if (state.cloud.status !== 'signed-in' || state.cloud.handover) return ok;
   // Prove the round trip straight away: read our own profile row. v80: then
@@ -764,6 +768,7 @@ function cloudMaybeWelcome() {
     return false;
   }
   if (c.welcome !== 'due' || c.status !== 'signed-in' || c.pwOpen || c.busy) return false;
+  if (setupShows() || state.tourOpen) return false;   // V225: after the two setup pages, and the practice if they chose it
   if (typeof planShowWelcome !== 'function') return false;
   try { if (document.querySelector('body > .bulk-sheet, body > .fail-sheet, body > .modal-backdrop')) return false; } catch (e) { /* no DOM */ }
   _cloudSet({ welcome: 'shown' });
@@ -845,11 +850,13 @@ function cloudUsePassword() { _cloudSwitchCard(false); }
 // 3A: Account → "Set or change password". 5A: no current password asked.
 function cloudPasswordOpen() {
   if (state.cloud.status !== 'signed-in' || state.cloud.busy) return;
+  state.startPw = false;   // V225: this one belongs to the Account page
   _cloudSet({ pwOpen: true, pwReset: false, message: '' });
   render();
 }
 function cloudPasswordCancel() {
   if (state.cloud.pwNew) return;   // V144 (2A): a new account's password can't be skipped
+  state.startPw = false;
   _cloudSet({ pwOpen: false, pwReset: false, message: '' });
   render();
 }
@@ -884,6 +891,8 @@ function cloudPasswordSave() {
       _cloudSet({ busy: false, pwOpen: false, pwReset: false, pwNew: false,
         message: isNew ? 'Your account is ready. Next time, sign in with your email and this password.'
                        : 'Password saved. Next time, sign in with your email and this password.' });
+      if (state.startPw && !isNew && typeof showToast === 'function') showToast('Password saved');   // V225: the line above is on a page they aren't on
+      state.startPw = false;
       return true;
     })
     .catch((e) => { _cloudSet({ busy: false, message: cloudErrorMessage(e, 'new-password') }); return false; })
@@ -1395,6 +1404,51 @@ function cloudWallShows() {
     if (cloudOwnerHeld()) return false;
     return true;
   } catch (e) { return false; }
+}
+
+// ---- V225 (R125, r6 r6b r6c): the first page --------------------------------------
+// What somebody sees who has never used PATGo here: the logo, Create an account, Sign in. It is the
+// launch wall above, and until launch the same page with "Use it without an account" on it.
+// ⚠ Never on a device that has an owner or jobs of its own to protect (cloudWallShows' rules), and it
+//   fails OPEN like the wall: a throw means no first page.
+// Whether it is due: onboarding.js startShows (cloud.js is optional, and that is asked everywhere).
+// Somebody has just signed in on it. An account that was there already keeps its name, testers and
+// certificate settings in the cloud, so there is nothing to set up; a new one goes on to setup.
+// ⚠ Nothing is saved here: an empty device must take what the account has, never send its own blanks up.
+function startLanded() {
+  const c = state.cloud;
+  if (!_cloudOnStartPage() || c.status !== 'signed-in' || c.handover) return false;
+  state.wallStage = 'start';
+  state.startPw = !!c.pwOpen;
+  if (!state.onboardedV33Seen && !c.pwNew && c.welcome !== 'due') {
+    state.newForm.show = false;   // open on a device with no jobs, and theirs are on their way
+    onboardingDone();
+    state.arriving = true;
+    _startArriving(60);
+    const had = c.welcome === 'had';
+    if (had) _cloudSet({ welcome: '' });
+    if (typeof showToast === 'function') showToast(had ? 'You already had a PATGo account with that email, so you\u2019re signed in' : 'Signed in. Your jobs and settings are coming down');
+  }
+  render();
+  return true;
+}
+// Their first read of the cloud takes a few seconds, and until it is done an empty list isn't "No jobs
+// yet" (render-core.js). Looked at twice a second, for half a minute at most.
+function _startArriving(left) {
+  setTimeout(() => {
+    if (!state.arriving) return;
+    let here = left <= 0 || state.cloud.status !== 'signed-in' || _cloudOffline() || typeof _syncLoad !== 'function';
+    try { here = here || (!_syncRunning && !!_syncLoad().lastPullAt); } catch (e) { here = true; }
+    if (!here) { _startArriving(left - 1); return; }
+    state.arriving = false;
+    if (typeof _syncRepaintApp === 'function') _syncRepaintApp(); else render();
+  }, 500);
+}
+// "Use it without an account" (gone at launch: the wall never offers it).
+function startWithout() {
+  if (cloudWallShows() || (state.cloud || {}).busy) return;
+  state.startSkipped = true;
+  render();
 }
 
 // 4A: a phone that has an owner, where the wall is on, with nobody signed in —

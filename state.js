@@ -415,22 +415,17 @@ let state = {
   mySignature: '',
   signatureError: '',
   onboardedV33Seen: false,
-  // Transient wizard nav (not persisted): which step is showing and which path
-  // the user chose ('' | 'import' | 'fresh'). Reset whenever the wizard opens.
-  // v42 (commercial onboarding) EXPANDS the fresh path into a multi-step guided
-  // setup. Step numbering (fresh path):
-  //   1 intro → 2 choose path → 3 your details (engineer + cal date)
-  //   → 4 company / report branding → 5 add an example session? → 6 all set
-  // The import path still jumps straight out via onboardSetupImport. wizardStep
-  // is clamped against the step list, so an out-of-range value is harmless.
-  // v42: wizardSeedDemo — the step-5 opt-in toggle for the example session
-  // (decision 9A); transient, consumed at finish on the fresh path only.
+  // Transient setup nav (not persisted). V225: two pages, 1 what goes on certificates, 2 the tester
+  // (onboarding.js, renderSetup).
   wizardStep: 1,
-  wizardPath: '',
-  wizardSeedDemo: false,
-  // V112 (4A): the step-4 "Make PDF reports" switch. Transient. ON for a new
-  // phone; restartOnboarding() sets it from the phone's current setting, so a
-  // re-run cannot quietly switch reports back on. Applied on Continue from step 4.
+  // V225: past the first page (cloud.js startShows): '' | true, by "Use it without an account" |
+  // 'again', setup run again from Settings. startPw: a password being chosen on that page.
+  startSkipped: '',
+  startPw: false,
+  // V225: signed in to an account that was there already, its first read not finished.
+  arriving: false,
+  // V112 (4A): does finishing page 1 switch certificates on? Yes on a new phone; restartOnboarding()
+  // takes the device's own setting, so running it again never switches them back on.
   wizardReportsOn: true,
 
   // v42: full-screen feature walkthrough (decision 6-i). Transient — never

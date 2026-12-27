@@ -52,7 +52,7 @@ module.exports = async function run() {
     t.eq(app.run('overlayCalls'), 1, 'the quick redraw asks');
     app.fn('render')(); t.eq(app.run('overlayCalls'), 2, 'the full redraw asks');
     s.updateDismissed = true; app.fn('refreshEntryAfterLog')(); t.excludes(app.doc.getElementById('app').innerHTML, 'id="update-refresh"', 'put away with ×: not brought back');
-    const wall = core.indexOf('app.innerHTML = wallHTML;');
-    t.eq(core.slice(wall, wall + 80).includes('overlaysCarryOn(app)'), true, 'the wall asks too');
+    const wall = core.indexOf('app.innerHTML = html;');
+    t.eq(core.slice(wall, wall + 110).includes('overlaysCarryOn(app)'), true, 'the wall asks too');
   });
 };

@@ -123,7 +123,7 @@ module.exports = async function () {
   });
 
   await t.group('173h — V222 (the release checks: 174g)', () => {
-    t.includes(read('sw.js'), "'./finish.js'", 'finish.js is kept offline'); t.includes(read('render-help.js'), 'Finish job on a job&rsquo;s Overview', 'V222’s line in About');
+    t.includes(read('sw.js'), "'./finish.js'", 'finish.js is kept offline');   // (V225: its About line rolled off)
   });
   await t.group('173i — why an item failed, in red', () => {
     const { app } = job(); app.run("state.sessions[0].items[0].notes = 'Under desk'; state.sessions[0].items[1].location = 'Hall'; render()"); let h = html(app);

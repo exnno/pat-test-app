@@ -188,24 +188,10 @@ module.exports = async function () {
     const fresh = freshApp();
     const e = draw(fresh, 'sessions');
     t.includes(e, '<div class="empty-state-icon" aria-hidden="true">' + I('clipboard-list') + '</div>', 'empty state: a line icon, not a name or an emoji');
-    // The wizard, every step.
-    const wz = freshApp();
-    wz.state().onboardedV33Seen = false;
-    const seen = []; let boxes = 0;
-    for (let s = 1; s <= 6; s++) {
-      wz.state().wizardStep = s; wz.fn('render')();
-      const h = html(wz);
-      boxes += (h.match(/<div class="wizard-icon">/g) || []).length;
-      for (const m of h.matchAll(/<div class="wizard-icon"><svg class="ic ic-([a-z0-9-]+)"/g)) seen.push(m[1]);
-    }
-    t.ok(boxes >= 4, `the wizard draws its big icons (${boxes} across the steps)`);
-    t.eq(seen.length, boxes, `every one is a line icon (${seen.join(', ')})`);
-    t.ok(seen.includes('smartphone'), '…including the first step\u2019s phone');
     const css = strip(read('styles.css'));
     t.ok(/\.empty-state-icon \{ color: var\(--text-hint\); \}/.test(css), '2A: empty states soft grey');
-    t.ok(/\.wizard-icon \{ color: var\(--accent\); \}/.test(css), '3A: wizard icons PATGo blue');
     // V121: icon sizes are rem now (44px = 2.75rem, 48px = 3rem at Standard).
-    t.ok(/\.empty-state-icon \.ic \{ width: 2\.75rem; height: 2\.75rem;/.test(css) && /\.wizard-icon \.ic \{ width: 3rem; height: 3rem;/.test(css), '…both large');
+    t.ok(/\.empty-state-icon \.ic \{ width: 2\.75rem; height: 2\.75rem;/.test(css), '…large');
   });
 
   /* 52g — RETIRED V116 (1A): the Classic emoji switch it tested is gone. Its

@@ -195,7 +195,8 @@ function updateSafeMoment() {
   // V148: on the launch wall, only its start screen is a safe moment — past it
   // someone is typing an email, a code or a password, or waiting on Google.
   try {
-    if (typeof cloudWallShows === 'function' && cloudWallShows()) {
+    if (typeof setupShows === 'function' && setupShows()) return false;   // V225: someone is typing
+    if (typeof startShows === 'function' && startShows()) {
       const c = state.cloud || {};
       if (state.wallStage !== 'start' || c.status !== 'signed-out' || c.busy || c.googlePending) return false;
     }

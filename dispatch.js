@@ -1018,9 +1018,6 @@ registerActions({
   'wizard-next': () => wizardNextStep(),
   'wizard-back': () => wizardBack(),
   'wizard-skip': () => skipOnboarding(),
-  'wizard-fresh': () => wizardChoosePath('fresh'),
-  'wizard-import': () => { const f = document.getElementById('wizard-import-file'); if (f) f.click(); },
-  'wizard-theme': (arg) => wizardPickTheme(arg),
   'wizard-finish': () => wizardFinishFresh(false),
   'wizard-finish-tour': () => wizardFinishFresh(true),
   'restart-onboarding': () => restartOnboarding(),
@@ -1074,6 +1071,7 @@ registerActions({
   'cloud-signup-send':  () => { if (typeof cloudSignupSend === 'function') cloudSignupSend(); },
   // V148 (2A): the launch wall's start buttons and Back (cloud.js), same guarding.
   'wall-create':  () => { if (typeof cloudWallCreate === 'function') cloudWallCreate(); },
+  'wall-without': () => { if (typeof startWithout === 'function') startWithout(); },   // V225
   'wall-sign-in': () => { if (typeof cloudWallSignIn === 'function') cloudWallSignIn(); },
   'wall-back':    () => { if (typeof cloudWallBack === 'function') cloudWallBack(); },
   'cloud-check':      () => { if (typeof cloudCheckConnection === 'function') cloudCheckConnection(); },
@@ -1555,20 +1553,6 @@ registerChangeActions({
     importSetupFromFile(file);
     el.value = '';
   },
-  // v33: setup import launched from the first-run wizard. Marks onboarding
-  // complete then reuses importSetupFromFile (via onboardSetupImport).
-  'wizard-import-file': (v, el) => {
-    const file = el.files && el.files[0];
-    onboardSetupImport(file);
-    el.value = '';
-  },
-  // v42: step-5 example-session opt-in (decision 9A). In-memory only; consumed at
-  // finish on the fresh path. No re-render needed (the checkbox holds its own
-  // visual state), so just record the value.
-  'wizard-seed-demo': (checked) => { wizardToggleDemo(checked); },
-  // V112 (4A): the step-4 reports switch. Recorded only — no re-render (the
-  // switch shows its own state, and step 4 holds a typed company name).
-  'wizard-reports': (checked) => { state.wizardReportsOn = !!checked; },
 
   // Overview — fails-only toggle + the per-row selection checkbox
   // (checkbox was in render-core.js bindOverviewBodyEvents).

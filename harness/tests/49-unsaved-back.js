@@ -338,58 +338,26 @@ module.exports = async function () {
   });
 
   /* ------------------------------------------------------------------ 49i */
-  await t.group('49i — setup: "Make PDF reports" on the branding step (4A)', () => {
-    const fresh = () => {
-      const app = freshApp();
-      const st = app.state();
-      st.onboardedV33Seen = false; st.wizardPath = 'fresh'; st.wizardStep = 4;
-      paintWizard(app);
-      return app;
-    };
-    // The stub does not read `checked` from markup (header): set the box the way
-    // the browser's paint would, from what render() actually wrote.
-    function paintWizard(app) {
-      app.fn('render')();
-      const on = /id="wizard-reports"[^>]*\bchecked\b/.test(html(app));
-      const el = app.doc.getElementById('wizard-reports');
-      el.type = 'checkbox'; el.checked = on;
-    }
+  await t.group('49i — setup: page 1 switches certificates on (4A; V225: by Next, no switch)', () => {
+    const fresh = () => { const app = freshApp({ firstRun: true }); app.state().startSkipped = true; app.fn('render')(); return app; };
     let app = fresh();
-    t.includes(html(app), 'id="wizard-reports" data-change-action="wizard-reports" checked', 'a new phone: the switch starts ON');
-    t.eq(app.state().reportSettings.enabled, false, 'reports are off until Continue');
+    t.includes(html(app), 'id="wizard-next"', 'page 1'); t.eq(app.state().reportSettings.enabled, false, 'off until Next');
     tap(app, 'wizard-next');
-    t.eq(app.state().reportSettings.enabled, true, 'Continue switches reports on');
+    t.eq(app.state().reportSettings.enabled, true, 'Next switches them on');
     t.eq(savedReport(app).enabled, true, 'and saves it there and then');
     tap(app, 'wizard-skip');
     t.eq(savedReport(app).enabled, true, 'a later Skip keeps it');
-    // Switched off on the step.
-    app = fresh();
-    const sw = app.doc.getElementById('wizard-reports');   // the real switch on the page
-    sw.checked = false;
-    sw.dataset.changeAction = 'wizard-reports';
-    app.doc.getElementById('app').dispatchEvent({ type: 'change', target: sw, defaultPrevented: false, preventDefault() {}, stopPropagation() {} });
-    t.eq(app.state().wizardReportsOn, false, 'the switch\'s handler records it');
-    tap(app, 'wizard-next');
-    t.eq(app.state().reportSettings.enabled, false, 'switched off: stays off');
-    // Skip ON the branding step: as before, reports stay off.
     app = fresh();
     tap(app, 'wizard-skip');
-    t.eq(app.state().reportSettings.enabled, false, 'Skip on the branding step: reports stay off');
-    // Re-run from About: the switch starts at the current setting.
-    app = freshApp();
-    app.state().onboardedV33Seen = true;
-    app.fn('restartOnboarding')();
-    let st = app.state(); st.wizardPath = 'fresh'; st.wizardStep = 4; paintWizard(app);
-    t.excludes(html(app), 'data-change-action="wizard-reports" checked', 're-run with reports off: the switch starts off');
-    tap(app, 'wizard-next');
-    t.eq(app.state().reportSettings.enabled, false, 'and Continue leaves them off');
-    app = freshApp();
-    app.state().reportSettings.enabled = true; app.fn('saveReportSettings')();
-    app.fn('restartOnboarding')();
-    st = app.state(); st.wizardPath = 'fresh'; st.wizardStep = 4; paintWizard(app);
-    t.includes(html(app), 'data-change-action="wizard-reports" checked', 're-run with reports on: the switch starts on');
-    tap(app, 'wizard-next');
-    t.eq(app.state().reportSettings.enabled, true, 'and Continue leaves them on');
+    t.eq(app.state().reportSettings.enabled, false, 'Skip on page 1: they stay off');
+    // Run again: this device's own setting stands, either way.
+    for (const on of [false, true]) {
+      app = freshApp();
+      app.state().reportSettings.enabled = on; app.fn('saveReportSettings')();
+      app.fn('restartOnboarding')();
+      tap(app, 'wizard-next');
+      t.eq(app.state().reportSettings.enabled, on, `run again with them ${on ? 'on' : 'off'}: Next leaves them ${on ? 'on' : 'off'}`);
+    }
   });
 
   /* ------------------------------------------------------------------ 49j */
@@ -398,23 +366,16 @@ module.exports = async function () {
     // welcome roll. Which version is current is pinned by the release group (51g).
     const WV = freshApp().run('WELCOME_VERSION');
     const KEY = 'pat:' + String(WV).toLowerCase() + 'welcome';
-    for (const [label, finish] of [
-      ['finished', (app) => tap(app, 'wizard-finish')],
-      ['skipped', (app) => tap(app, 'wizard-skip')],
-    ]) {
-      const app = freshApp();
-      const st = app.state();
-      st.onboardedV33Seen = false; st.welcomeSeen = false; st.wizardPath = 'fresh'; st.wizardStep = 6;
+    for (const [label, action] of [['finished', 'wizard-finish'], ['skipped', 'wizard-skip']]) {
+      const app = freshApp({ firstRun: true });
+      const st = app.state(); st.startSkipped = true; st.wizardStep = 2;
       app.fn('render')();
-      finish(app);
+      t.eq(st.welcomeSeen, false, `${label}: not seen before`);
+      tap(app, action);
       t.eq(app.state().welcomeSeen, true, `${label}: seen`);
       t.eq(app.storage.getItem(KEY), '1', `${label}: remembered on disk`);
       t.excludes(html(app), "What's new in", `${label}: no What's new sheet after setup`);
     }
-    const app = freshApp();
-    app.state().onboardedV33Seen = false; app.state().welcomeSeen = false;
-    app.fn('onboardSetupImport')({ name: 'x.json', type: 'application/json', text: async () => '{}' });
-    t.eq(app.state().welcomeSeen, true, 'importing a setup: seen');
     // An existing phone that updates still gets it.
     const up = freshApp({ localStorage: { 'pat:onboardedV33': '1' } });
     up.fn('render')();

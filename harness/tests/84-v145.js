@@ -572,8 +572,6 @@ module.exports = async function () {
     // ---- V145's release checks retired V146 (→ 85e). What lasts stays here.
     const app = freshApp();
     const core = read('render-core.js');
-    t.includes(core, 'New here? Try the practice job.', 'setup offers the practice job');
-    t.includes(core, 'You can do it again any time from Settings → Help → Tutorials.', '…and says where it lives');
     const help = read('render-help.js');
     const prices = app.run('PLAN_PRICES');
     t.deepEq({ year: prices.year, month: prices.month }, { year: '£60 a year', month: '£6 a month' }, 'the prices shown match the pricing round (1B)');

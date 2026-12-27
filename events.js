@@ -630,13 +630,12 @@ function applyKeyboardInset() {
 
   if (inset < KB_MIN_INSET_PX) {
     // ⚠ REMOVE, DO NOT SET TO ZERO. Removing restores the var() fallbacks —
-    // 85dvh, the safe-area padding, the wizard's 72vh floor — which is the exact
+    // 85dvh, the safe-area padding, the old setup sheet's 72vh floor — which is the exact
     // v74 rule. Writing `0px` would instead pin real values over the top of them
     // and quietly change the no-keyboard case, which is most of the app's life.
     root.style.removeProperty('--kb-inset');
     root.style.removeProperty('--sheet-max');
     root.style.removeProperty('--sheet-pad');
-    root.style.removeProperty('--sheet-min-release');
     return;
   }
 
@@ -646,8 +645,6 @@ function applyKeyboardInset() {
   // keyboard right now — so it is pure wasted height on the one screen that has
   // none to spare. Flatten it to the plain padding until the keyboard goes.
   root.style.setProperty('--sheet-pad', '20px');
-  // Releasing the wizard's floor. See the .wizard-sheet note in styles.css.
-  root.style.setProperty('--sheet-min-release', '0px');
 }
 
 // V87: SUGGESTION LISTS THAT WOULDN'T CLOSE (a user's report, Android, the item

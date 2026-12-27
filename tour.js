@@ -1596,6 +1596,7 @@ function closeTour() {
   state.tourStep = 0;
   _tutRingRemove();
   setView(from);
+  if (typeof cloudMaybeWelcome === 'function') cloudMaybeWelcome();   // V225: a new account that chose the practice first
 }
 
 // ---------- render ----------

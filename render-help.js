@@ -62,7 +62,7 @@ function renderSettingsAbout() {
   `;
 }
 
-// v8: rolling 3-version changelog, on a page of its own since V224. V224: V224 on top, V221 dropped.
+// v8: rolling 3-version changelog, on a page of its own since V224. V225: V225 on top, V222 dropped.
 function renderSettingsNews() {
   return `
     <div class="screen">
@@ -70,14 +70,14 @@ function renderSettingsNews() {
       <div class="info-card set-prose">
         <h3 class="about-title-tap" data-action="about-new-tap">The latest versions</h3>
 
+        <p><strong>V225</strong> &middot; December 2026</p>
+        <p class="muted">Opening PATGo for the first time starts with creating an account or signing in. Sign in has a page of its own, and if you already have an account your name, testers, certificate settings and recent jobs come down by themselves. Setting up a new account is two short pages. A setup file is imported from Settings &rarr; Data &rarr; Export / Import Setup.</p>
+
         <p><strong>V224</strong> &middot; December 2026</p>
         <p class="muted">Settings pages are shorter: one line under each switch, and the rest a tap away. Your account and syncing are one page, which opens with whether everything is safe. The Business page is a list that says how each thing is set. Multi Pick shows only the ones you have. The Subscription page has both prices in full. Back now always returns to the page you came from, and a computer has a Back wherever one page opens another.</p>
 
         <p><strong>V223</strong> &middot; December 2026</p>
         <p class="muted">Every page has the same top: a large title, a blue ? that shows you how the page works, and one round arrow to read it again. Planned Jobs, Retests and Jobs on This Device use the same cards as the Jobs screen, a planned job shows its note, and Retests and Certificates have a Filter button. Empty pages say what comes next. On a computer, History uses the whole width.</p>
-
-        <p><strong>V222</strong> &middot; December 2026</p>
-        <p class="muted">Finish job on a job&rsquo;s Overview: one tap, a quick check, done. Every job now says whether it&rsquo;s finished, and it&rsquo;s quick to say a job doesn&rsquo;t need a certificate. The Overview, the Jobs and Business lists and a job opened from the cloud share one simpler look, with whose job it is and which business it&rsquo;s for. Job notes and the certificate number are in Job settings.</p>
       </div>
     </div>
   `;
@@ -534,18 +534,15 @@ function renderCloudAccount() {
 // page's markup is byte-identical to V147's and the wall can never drift from it.
 // The password form a signed-in account fills in (V139 3A; V144 2A's "Choose a
 // password", which a new account finishes on the wall).
-function cloudPasswordFormHTML(c, msg, dis, busy) {
+function cloudPasswordFormHTML(c, msg, dis, busy, page) {
   return `
         <form class="cloud-form" id="cloud-new-password-form" autocomplete="on" novalidate>
-        <h3>${c.pwNew ? 'Choose a password' : c.pwReset ? 'Choose a new password' : 'Set or change password'}</h3>
+        ${page ? '' : `<h3>${c.pwNew ? 'Choose a password' : c.pwReset ? 'Choose a new password' : 'Set or change password'}</h3>`}
         ${c.pwNew ? `<p class="muted" style="font-size:0.8125rem" id="cloud-pw-new-note">One last step: choose a password to sign in with next time.</p>`
           : c.pwReset ? `<p class="muted" style="font-size:0.8125rem" id="cloud-pw-reset-note">You’re signed in with the code. Choose a new password to use next time.</p>` : ''}
         <input type="email" autocomplete="username" aria-label="Email" value="${escapeHTML(c.email || '')}" hidden tabindex="-1">
-        <label class="label" for="cloud-new-password">New password</label>
-        <div class="cloud-pw-row">
-          <input class="input" id="cloud-new-password" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="72" ${dis}>
-          <button type="button" class="cloud-pw-toggle" data-action="cloud-password-toggle" aria-pressed="false" aria-label="Show or hide the password">Show</button>
-        </div>
+        ${_cloudPwLabelHTML('cloud-new-password', 'New password')}
+        <input aria-label="New password" class="input" id="cloud-new-password" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="72" ${dis}>
         <label class="label" for="cloud-new-password2">Type it again</label>
         <input class="input" id="cloud-new-password2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="72" ${dis}>
         <p class="muted" style="font-size:0.75rem;margin-top:6px" id="cloud-pw-hint">${escapeHTML(typeof CLOUD_PASSWORD_HINT === 'string' ? CLOUD_PASSWORD_HINT : '')}</p>
@@ -555,16 +552,24 @@ function cloudPasswordFormHTML(c, msg, dis, busy) {
         </form>`;
 }
 
+// V225 (r6b): a password's label, with Show at its right in place of a button beside the box.
+function _cloudPwLabelHTML(id, words) {
+  return `<div class="cloud-pw-row"><label class="label" for="${id}">${words}</label><button type="button" class="link-btn cloud-pw-toggle" data-action="cloud-password-toggle" aria-pressed="false" aria-label="Show or hide the password">Show</button></div>`;
+}
+
 // Everything a signed-out phone sees: Google waiting (V140), the code step
 // (V79, V139 Forgot, V144 sign-up), the Create card (V144), code sign-in and
 // the everyday password card (V139).
-function cloudSignedOutCardsHTML(c, msg, dis, busy) {
+// V225: `page` = drawn as the first page (renderAccountWall), where the title is at the top, there is no
+// box round it, and the way to the other card is Back.
+function cloudSignedOutCardsHTML(c, msg, dis, busy, page) {
   let body = '';
+  const box = page ? 'start-card' : 'info-card', head = (w) => page ? '' : `<h3>${w}</h3>`;
   if (c.googlePending === 'signin') {
     // V140: the Google window is open. Cancel if it was closed without finishing.
     body = `
-      <div class="info-card" id="cloud-google-waiting">
-        <h3>${busy ? 'Signing in…' : 'Continue in the Google window'}</h3>
+      <div class="${box}" id="cloud-google-waiting">
+        ${head(busy ? 'Signing in…' : 'Continue in the Google window')}
         <p class="muted" style="font-size:0.8125rem">Choose your Google account there. You’ll come back here signed in.</p>
         ${msg}
         <button class="backup-action-btn" id="cloud-google-cancel" data-action="cloud-google-cancel" ${dis} style="margin-top:8px">Cancel</button>
@@ -572,8 +577,8 @@ function cloudSignedOutCardsHTML(c, msg, dis, busy) {
   } else if (c.status === 'code-sent') {
     // V139 (2A): the same code step serves "Forgot password?" — it says so.
     body = `
-      <div class="info-card">
-        <h3>${c.forgot ? 'Reset your password' : c.signup ? 'Check your email' : 'Enter your code'}</h3>
+      <div class="${box}">
+        ${head(c.forgot ? 'Reset your password' : c.signup ? 'Check your email' : 'Enter your code')}
         <p class="muted" style="font-size:0.8125rem">We emailed a code to <strong>${escapeHTML(c.email)}</strong>.${c.forgot ? ' Enter it, then choose a new password.' : c.signup ? ' Enter it to make your account.' : ''}</p>
         <label class="label" for="cloud-code">Code</label>
         <input class="input cloud-code-input" id="cloud-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" ${dis}>
@@ -595,10 +600,10 @@ function cloudSignedOutCardsHTML(c, msg, dis, busy) {
       ? `<a href="${privacyAt}" id="cloud-signup-privacy-link" target="_blank" rel="noopener noreferrer">Privacy Policy</a>` : 'Privacy Policy';
     const trialDays = typeof PLAN_TRIAL_DAYS === 'number' ? PLAN_TRIAL_DAYS : 30;
     body = `
-      <div class="info-card" id="cloud-signup-card">
+      <div class="${box}" id="cloud-signup-card">
         <form class="cloud-form" id="cloud-signup-form" autocomplete="on" novalidate>
-        <h3>Create your account</h3>
-        <p class="muted" style="font-size:0.8125rem" id="cloud-signup-trial">Free for ${trialDays} days &mdash; no card needed.</p>
+        ${head('Create your account')}
+        <p class="muted" style="font-size:0.8125rem" id="cloud-signup-trial">Free for ${trialDays} days, no card needed.</p>
         <button type="button" class="backup-action-btn cloud-google-btn" id="cloud-signup-google" data-action="cloud-google" ${dis}>Continue with Google</button>
         <p class="cloud-or" aria-hidden="true"><span>or</span></p>
         <label class="label" for="cloud-email">Email</label>
@@ -607,60 +612,63 @@ function cloudSignedOutCardsHTML(c, msg, dis, busy) {
         ${msg}
         <button type="submit" class="btn-primary" id="cloud-signup-send" data-action="cloud-signup-send" ${dis} style="margin-top:10px">${busy ? 'Sending…' : 'Create account'}</button>
         <p class="muted" style="font-size:0.75rem;margin-top:6px">We&rsquo;ll email you a code to confirm it&rsquo;s your address.</p>
-        <button type="button" class="backup-action-btn" id="cloud-signup-close" data-action="cloud-signup-close" ${dis} style="margin-top:8px">I already have an account</button>
+        <button type="button" class="link-btn cloud-other" id="cloud-signup-close" data-action="cloud-signup-close" ${dis}>I already have an account</button>
         </form>
       </div>`;
   } else if (c.useCode) {
     body = `
-      <div class="info-card">
-        <h3>Sign in with a code</h3>
+      <div class="${box}">
+        ${head('Sign in with a code')}
         <p class="muted" style="font-size:0.8125rem">We'll email you a code to sign in with.</p>
         <label class="label" for="cloud-email">Email</label>
         <input class="input" id="cloud-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${escapeHTML(c.email || '')}" placeholder="you@example.com" ${dis}>
         ${msg}
         <button class="btn-primary" id="cloud-send-code" data-action="cloud-send-code" ${dis} style="margin-top:10px">${busy ? 'Sending…' : 'Email me a code'}</button>
-        <button class="backup-action-btn" id="cloud-use-password" data-action="cloud-use-password" ${dis} style="margin-top:8px">Use a password instead</button>
+        <button class="link-btn cloud-other" id="cloud-use-password" data-action="cloud-use-password" ${dis}>Use a password instead</button>
       </div>`;
   } else {
     // V139 (1A): email + password is the everyday card. A real <form> so the
     // iPhone offers its saved password and Go signs in (dispatch.js
     // handleDelegatedSubmit stops the form reloading the app).
     body = `
-      <div class="info-card">
+      <div class="${box}">
         <form class="cloud-form" id="cloud-sign-in-form" autocomplete="on" novalidate>
-        <h3>Sign in</h3>
+        ${head('Sign in')}
         <button type="button" class="backup-action-btn cloud-google-btn" id="cloud-google" data-action="cloud-google" ${dis}>Continue with Google</button>
         <p class="cloud-or" aria-hidden="true"><span>or</span></p>
         <label class="label" for="cloud-email">Email</label>
         <input class="input" id="cloud-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" value="${escapeHTML(c.email || '')}" placeholder="you@example.com" ${dis}>
-        <label class="label" for="cloud-password">Password</label>
-        <div class="cloud-pw-row">
-          <input class="input" id="cloud-password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" ${dis}>
-          <button type="button" class="cloud-pw-toggle" data-action="cloud-password-toggle" aria-pressed="false" aria-label="Show or hide the password">Show</button>
-        </div>
+        ${_cloudPwLabelHTML('cloud-password', 'Password')}
+        <input aria-label="Password" class="input" id="cloud-password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" ${dis}>
         ${msg}
         <button type="submit" class="btn-primary" id="cloud-password-sign-in" data-action="cloud-password-sign-in" ${dis} style="margin-top:10px">${busy ? 'Signing in…' : 'Sign in'}</button>
-        <button type="button" class="backup-action-btn" id="cloud-forgot" data-action="cloud-forgot" ${dis} style="margin-top:8px">Forgot password?</button>
-        <button type="button" class="backup-action-btn" id="cloud-use-code" data-action="cloud-use-code" ${dis} style="margin-top:6px">Email me a code instead</button>
+        <div class="cloud-links">
+          <button type="button" class="link-btn" id="cloud-forgot" data-action="cloud-forgot" ${dis}>Forgot password</button>
+          <button type="button" class="link-btn" id="cloud-use-code" data-action="cloud-use-code" ${dis}>Email me a code</button>
+        </div>
         </form>
-      </div>
+      </div>${page ? '' : `
       <div class="info-card" id="cloud-signup-offer">
         <h3>New to PATGo?</h3>
-        <p class="muted" style="font-size:0.8125rem">Create an account and try everything free for ${typeof PLAN_TRIAL_DAYS === 'number' ? PLAN_TRIAL_DAYS : 30} days &mdash; no card needed.</p>
+        <p class="muted" style="font-size:0.8125rem">Create an account and try everything free for ${typeof PLAN_TRIAL_DAYS === 'number' ? PLAN_TRIAL_DAYS : 30} days, no card needed.</p>
         <button type="button" class="btn-primary" id="cloud-signup-open" data-action="cloud-signup-open" ${dis} style="margin-top:8px">Create an account</button>
-      </div>`;
+      </div>`}`;
   }
   return body;
 }
 
-// V148 (2A 3A): THE WALL — the first screen where an account is required
-// (cloud.js cloudWallShows: no owner yet, or a new account choosing its
-// password). Drawn by render() in place of everything else, like the tutorial.
-// Two steps: the start (Create an account, big; Sign in), then V144's own cards,
-// shared with the Account page. A screen, not a sheet, and it holds inputs —
-// so, as on the Account page, only taps render it (MAP rule 3).
-// 3A: a phone that already holds jobs (an old free install) is told they go up
-// to the account at sign-in, and can save a copy first without an account.
+// V148 (2A 3A), V225 (r6 r6b): THE FIRST PAGE (cloud.js startShows), which is the launch wall too.
+// Drawn by render() in place of everything else, like the tutorial. The logo, Create an account and
+// Sign in; then a page for each, on V144's own cards, shared with Account & Sync. Until launch it also
+// has "Use it without an account". It holds boxes: render() puts back what was typed.
+// 3A: a phone that already holds jobs (an old free install) is told they go up to the account at
+// sign-in, and can save a copy first without an account.
+function _startPageTitle(c) {
+  if (c.status === 'signed-in') return c.pwNew ? 'Choose a password' : 'Choose a new password';
+  if (c.googlePending === 'signin') return c.busy ? 'Signing in…' : 'Continue in the Google window';
+  if (c.status === 'code-sent') return c.forgot ? 'Reset your password' : c.signup ? 'Check your email' : 'Enter your code';
+  return c.signup ? 'Create your account' : c.useCode ? 'Sign in with a code' : 'Sign in';
+}
 function renderAccountWall() {
   const c = state.cloud || {};
   const busy = !!c.busy;
@@ -671,44 +679,41 @@ function renderAccountWall() {
   try { offline = typeof navigator !== 'undefined' && navigator.onLine === false; } catch (e) { offline = false; }
   const jobs = Array.isArray(state.sessions) ? state.sessions.length : 0;
   const jobsCard = jobs > 0 ? `
-      <div class="info-card" id="wall-jobs">
-        <p style="margin:0" id="wall-jobs-words">${jobs === 1 ? 'The job on this device goes' : `Your ${jobs} jobs on this device go`} up to your account when you sign in.</p>
-        <button class="backup-action-btn" id="wall-save-copy" data-action="export-all" ${dis} style="margin-top:8px">Save a copy first</button>
+      <div class="start-tell" id="wall-jobs">
+        <p id="wall-jobs-words">${jobs === 1 ? 'The job on this device goes' : `Your ${jobs} jobs on this device go`} up to your account when you sign in.</p>
+        <button class="link-btn" id="wall-save-copy" data-action="export-all" ${dis}>Save a copy first</button>
       </div>` : '';
   const offlineNote = offline
-    ? `<p class="muted wall-note" id="wall-offline" role="status">You&rsquo;ll need signal to sign in the first time. After that, PATGo works with or without it.</p>` : '';
-  const cards = state.wallStage === 'cards' || c.status === 'code-sent' || c.status === 'signed-in'
-    || !!c.googlePending || busy;
-  let body;
-  if (c.status === 'signed-in') {
-    // A new account finishing its password (V144 2A) — that card alone.
-    body = `
-      <div class="info-card">
-        ${cloudPasswordFormHTML(c, msg, dis, busy)}
-      </div>`;
-  } else if (cards) {
-    const back = c.status === 'code-sent' || c.googlePending ? '' : `
-      <button class="backup-action-btn" id="wall-back" data-action="wall-back" ${dis} style="margin-top:4px">Back</button>`;
-    body = cloudSignedOutCardsHTML(c, msg, dis, busy) + back;
-  } else {
-    body = `
-      <div class="wall-actions">
-        <button class="btn-primary wall-create" id="wall-create" data-action="wall-create" ${dis}>Create an account</button>
-        <p class="muted wall-note" id="wall-trial">Free for ${trialDays} days &mdash; no card needed.</p>
-        <button class="backup-action-btn" id="wall-sign-in" data-action="wall-sign-in" ${dis}>Sign in</button>
+    ? `<p class="start-tell" id="wall-offline" role="status">You&rsquo;ll need signal to sign in the first time. After that, PATGo works with or without it.</p>` : '';
+  if (!(state.wallStage === 'cards' || c.status === 'code-sent' || c.status === 'signed-in' || !!c.googlePending || busy)) {
+    return `
+    <div class="screen start-page start-first" id="account-wall">
+      <div class="start-body">
+        <div class="start-logo">${patgoLogoHTML()}</div>
+        <h1 class="start-title" id="screen-title" tabindex="-1">PAT testing, logged as fast as you test</h1>
+        <p class="start-lead">Works with or without signal. Certificates made on site. Your jobs kept safe.</p>
       </div>
-      ${msg}`;
+      <div class="start-foot">
+        ${offlineNote}${jobsCard}${msg}
+        <button class="btn-primary wall-create" id="wall-create" data-action="wall-create">Create an account</button>
+        <p class="start-note" id="wall-trial">Free for ${trialDays} days, no card needed</p>
+        <button class="btn-secondary" id="wall-sign-in" data-action="wall-sign-in">Sign in</button>
+        ${cloudWallShows() ? '' : '<button class="link-btn cloud-other" id="wall-without" data-action="wall-without">Use it without an account</button>'}
+      </div>
+    </div>`;
   }
+  // Back is each step's own way out: a code goes back to the address, Google is cancelled. A password
+  // being chosen has none (V144 2A: a new account isn't finished without one; a forgotten one has Not now).
+  const back = c.status === 'signed-in' ? '' : c.googlePending ? 'cloud-google-cancel' : c.status === 'code-sent' ? 'cloud-change-email' : c.useCode ? 'cloud-use-password' : 'wall-back';
+  const signIn = !c.signup && !c.useCode && !c.googlePending && c.status === 'signed-out';
   return `
-    <div class="screen wall-screen" id="account-wall">
-      <div class="wall-hero">
-        <img class="wall-logo" src="icon-192.png" alt="" width="72" height="72">
-        <h1 class="h1" id="screen-title" tabindex="-1">Welcome to PATGo</h1>
-        <p class="muted wall-sub">Sign in or create an account to start testing.</p>
-      </div>
+    <div class="screen start-page" id="account-wall">
+      ${pageTopHTML({ title: _startPageTitle(c), back, backId: 'wall-back', how: false })}
+      <div class="start-logo start-logo-small">${patgoLogoHTML()}</div>
       ${offlineNote}
+      ${c.status === 'signed-in' ? `<div class="start-card">${cloudPasswordFormHTML(c, msg, dis, busy, true)}</div>` : cloudSignedOutCardsHTML(c, msg, dis, busy, true)}
       ${jobsCard}
-      ${body}
+      ${signIn ? '<div class="start-foot"><p class="start-tell" id="wall-already"><strong>Already use PATGo?</strong> Your name, testers, certificate settings and recent jobs come down by themselves. There&rsquo;s nothing to set up again.</p></div>' : ''}
     </div>
   `;
 }

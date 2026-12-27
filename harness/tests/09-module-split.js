@@ -58,9 +58,9 @@ const MOVED_TO_SETTINGS_ACTIONS = [
 ];
 
 const MOVED_TO_ONBOARDING = [
-  'captureWizardStep', 'finishOnboarding', 'skipOnboarding', 'wizardChoosePath',
-  'wizardNextStep', 'wizardBack', 'wizardToggleDemo', 'wizardPickTheme',
-  'wizardFinishFresh', 'onboardSetupImport', 'restartOnboarding', 'seedDemoSession',
+  'captureWizardStep', 'finishOnboarding', 'skipOnboarding',
+  'wizardNextStep', 'wizardBack',
+  'wizardFinishFresh', 'restartOnboarding',
 ];
 
 const MOVED_TO_RENDER_CORE = ['dismissWelcome'];
@@ -181,7 +181,7 @@ module.exports = function run() {
     // context and app.fn() would never see it — exactly the blind spot that
     // caused the V61 white screen. It has to come through the bridge.
     const bridged = app.refresh(['WIZARD_LAST_STEP']);
-    t.eq(bridged.WIZARD_LAST_STEP, 6, 'WIZARD_LAST_STEP moved with the wizard and still reads 6');
+    t.eq(bridged.WIZARD_LAST_STEP, 2, 'WIZARD_LAST_STEP moved with it (V225: two pages)');
   });
 
   t.group('09c — dismissWelcome moved to render-core.js, beside the modal', () => {

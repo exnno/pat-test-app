@@ -62,8 +62,6 @@ const raw = (s) => [BAD_ID, BAD_TAG, '" onerror="'].filter(p => s.indexOf(p) !==
    entry that no longer matches (the list can't go stale). */
 const ALLOWED = [
   { file: 'plan.js',            expr: 'opts.id',     n: 3, why: 'a sheet id the code passes in (plan.js), never stored data' },
-  { file: 'render-core.js',     expr: 't.id',        n: 1, why: 'REPORT_COLOR_THEMES — a fixed list in the code' },
-  { file: 'render-core.js',     expr: 't.header',    n: 1, why: 'REPORT_COLOR_THEMES — a fixed list in the code' },
   { file: 'render-core.js',     expr: 'tl.qp',       n: 2, why: 'a whole number 1–3 (multipick.js qpTiles checks Number.isInteger)' },
   { file: 'render-core.js',     expr: 'worst.name',  n: 3, why: 'plain text for a label that is escaped where it is shown (renderCalWarningBanner)' },
   { file: 'render-help.js',     expr: 't.id',        n: 1, why: 'BUG_REPORT_TYPES — a fixed list in the code' },

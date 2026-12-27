@@ -8,8 +8,8 @@
 
 // ============== PATGo PWA — v22 — Render: core screens ==============
 // render() dispatcher + Sessions and Entry screens and their partial refreshes,
-// plus the top-level modals render() emits (migration prompt, welcome, first-run
-// wizard, signature pad, reopen warning). Owns: const app = #app.
+// plus the top-level modals render() emits (migration prompt, welcome,
+// signature pad, reopen warning). Owns: const app = #app.
 //
 // v72: Overview, Edit Session, Retest Reminders, the Reports hub and the shared
 // photo-evidence markup moved OUT to render-review.js — byte identical, render()
@@ -35,6 +35,7 @@ let _lastRenderHadModal = false;
 // v46: the view drawn by the previous render() call, used to detect genuine
 // page changes for scroll-on-navigation (see render()). null until first render.
 let _lastRenderedView = null;
+let _firstPageTitle = '', _firstPageStep = '';   // V225: which step of the first page or setup was on show
 
 // v70: MOVED HERE FROM session.js, byte identical. MAP rule 8 says rolling a
 // welcome touches config.js (WELCOME_VERSION) and render-core.js (the copy) and
@@ -100,6 +101,24 @@ function overlaysCarryOn(root) {
     _overlayShown = seen;
     sheetForget();   // V216
   } catch (e) { _overlayShown = {}; }
+}
+
+// V225: draws the first page or a setup page if one is due, and says which ('wall', 'setup1', 'setup2';
+// '' = neither). ⚠ They are full of boxes, and a sync, a plan or the network coming back can redraw
+// them at any moment: what is typed is put back on the same page (never kept anywhere else).
+function _firstPageDraw() {
+  try {
+    const key = startShows() ? 'wall' : setupShows() ? 'setup' + (state.wizardStep >= 2 ? 2 : 1) : '';
+    if (!key) return '';
+    const html = updateBannerHTML() + (key === 'wall' ? renderAccountWall() : renderSetup());
+    _firstPageTitle = (/id="screen-title"[^>]*>([^<]*)/.exec(html) || [])[1] || '';
+    const typed = _lastRenderedView === key && typeof officeTypedTake === 'function' ? officeTypedTake() : null;
+    applyEntryFill();   // V196: takes the testing screen's classes off
+    app.innerHTML = html;
+    if (typed) officeTypedPut(typed);
+    overlaysCarryOn(app);   // V195.1
+    return key;
+  } catch (e) { console.error('The first page failed to draw (non-fatal).', e); return ''; }
 }
 
 function render() {
@@ -178,24 +197,22 @@ function render() {
     return;
   }
 
-  // V148 (2A): the launch wall — where an account is required and this phone
-  // has no owner yet (cloud.js cloudWallShows, decided from what the phone
-  // holds, never the network). It owns #app like the tutorial; the update
-  // banner stays, so a walled phone can still take an update. Fails open: any
-  // throw draws the app as normal.
-  let wallHTML = '';
-  try {
-    if (typeof cloudWallShows === 'function' && cloudWallShows() && typeof renderAccountWall === 'function') {
-      wallHTML = updateBannerHTML() + renderAccountWall();
-    }
-  } catch (e) { console.error('The account wall failed to draw (non-fatal).', e); wallHTML = ''; }
-  if (wallHTML) {
-    applyEntryFill();   // V196: takes the testing screen's classes off
-    app.innerHTML = wallHTML;
-    overlaysCarryOn(app);   // V195.1
+  // V148 (2A), V225: the first page (cloud.js startShows: the launch wall, or a blank device before
+  // launch), then the two setup pages (onboarding.js). Each owns #app like the tutorial; the update
+  // banner stays, so a device on one can still take an update. Fails open: a throw draws the app.
+  const first = _firstPageDraw();
+  if (first) {
     _lastRenderHadModal = false;
     trailForget();   // V224.1
-    _lastRenderedView = 'wall';   // leaving the wall is a new screen: the app starts at the top
+    // Another page, or another step of the first one: from its top.
+    const step = first + _firstPageTitle;
+    if (_firstPageStep !== step || _lastRenderedView !== first) {
+      const sc = document.scrollingElement || document.documentElement;
+      if (sc) sc.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+    _firstPageStep = step;
+    _lastRenderedView = first;   // leaving it is a new screen: the app starts at the top
     if (typeof focusAfterRender === 'function') { try { focusAfterRender(); } catch (e) {} }   // V123
     return;
   }
@@ -318,8 +335,8 @@ function render() {
 
   // One-time "what's new" modal, shown once after an update until dismissed.
   // Suppressed while the v9 migration prompt is up (it needs a name commit first)
-  // or while the first-run wizard is showing — so an UPGRADING user sees this
-  // modal and a genuinely-new install sees the wizard instead. Dismissed via the
+  // or before setup is done — so an UPGRADING user sees this modal and a
+  // genuinely-new install sees the first page and setup instead. Dismissed via the
   // shared dismissWelcome() (v50), wired in dispatch.js.
   //
   // v63: gates on the FIXED flag `state.welcomeSeen`, and the heading derives from
@@ -329,12 +346,11 @@ function render() {
   // modal on every render forever. Silent failures are why it was never counted
   // among the coupled files. Neither the flag name nor the heading needs editing
   // when a welcome is rolled now — only WELCOME_VERSION and the copy below.
-  const wizardShowing = !state.onboardedV33Seen && !state.migrationPrompt.show;
   // Escape the INTERPOLATED value only — the static English is ours, and running
   // it through escapeHTML would turn the apostrophe in "What's" into &#39;.
   // Renders the same either way, but there is no reason to mangle our own copy.
   const welcomeTitle = `What's new in ${escapeHTML(typeof WELCOME_VERSION === 'string' ? WELCOME_VERSION : '')}`.trim();
-  const welcomeModal = (state.welcomeSeen || state.migrationPrompt.show || wizardShowing) ? '' : `
+  const welcomeModal = (state.welcomeSeen || state.migrationPrompt.show || !state.onboardedV33Seen) ? '' : `
     <div class="modal-backdrop" data-action="welcome-dismiss" style="z-index:300"></div>
     <div class="bulk-sheet" style="z-index:301" role="dialog" aria-label="${welcomeTitle}">
       <div class="bulk-sheet-handle"></div>
@@ -345,174 +361,11 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Shorter settings.</strong> One line under each switch, with the rest a tap away. Your account and syncing are one page, and it opens with whether everything is safe.</li>
+        <li><strong>Signing in is simpler.</strong> On a new device it&rsquo;s the first thing you see, and if you already have an account there&rsquo;s nothing to set up again.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>
   `;
-
-  // v33: first-run wizard — replaces the welcome modal for a genuinely-new
-  // install. v42: rebuilt as a guided commercial setup. Fresh path steps:
-  //   1 intro → 2 choose path → 3 details → 4 branding → 5 example session?
-  //   → 6 all set (offer the walkthrough). Skippable throughout. Built on the
-  //   bottom-sheet pattern (the reliable iOS PWA modal). Step state is transient
-  //   (wizardStep / wizardPath / wizardSeedDemo). The step counter shows "of 6"
-  //   only on the fresh path (steps 3+); steps 1–2 are shared with import and
-  //   read as "Step N".
-  let wizardModal = '';
-  if (wizardShowing) {
-    const step = state.wizardStep || 1;
-    const rs = state.reportSettings || {};
-    const skipBtn = `<button class="wizard-skip" data-action="wizard-skip">Skip for now</button>`;
-    const backBtn = `<button class="wizard-back" data-action="wizard-back">${icon('chevron-left')} Back</button>`;
-    let bodyHTML = '';
-    let footHTML = '';
-
-    // v45: the step indicator. Steps 1–2 are shared with the import path so they
-    // read as a simple "Step N"; the fresh path (steps 3–6) shows progress DOTS
-    // (decision 1A/8A). The dots are non-interactive — setup is forward-only so a
-    // tap can't skip past a step that still needs to capture input. They reuse the
-    // tour's dot styling (.wizard-dot / -on) for a consistent, finished feel.
-    let stepIndicator;
-    if (step >= 3) {
-      const FRESH_STEPS = 4; // steps 3,4,5,6 → four dots
-      const dotIndex = step - 3; // 0-based within the fresh path
-      const dots = Array.from({ length: FRESH_STEPS }, (_, i) =>
-        `<span class="wizard-dot${i === dotIndex ? ' wizard-dot-on' : ''}"></span>`
-      ).join('');
-      stepIndicator = `<div class="wizard-dots" aria-label="Step ${dotIndex + 1} of ${FRESH_STEPS}">${dots}</div>`;
-    } else {
-      stepIndicator = `<div class="wizard-steps">Step ${step}</div>`;
-    }
-
-    if (step === 1) {
-      bodyHTML = `
-        <div class="wizard-logo-wrap"><img class="wizard-logo" src="icon-192.png" alt="PATGo" width="72" height="72"></div>
-        <h3 class="bulk-sheet-title">Welcome to PATGo</h3>
-        <p class="wizard-lead">${(typeof cloudWallOn === 'function' && cloudWallOn())
-          ? 'A fast way to log portable appliance tests on site. It works with or without signal, and your jobs are kept safe in your account.'   /* V148: where an account is required */
-          : 'A fast, fully-offline way to log portable appliance tests on site. Everything stays on this device — no account, no signal needed.'}</p>
-        <p class="wizard-lead">Let's get this device ready. It takes a couple of minutes, and nothing here is final — you can change any of it later.</p>
-      `;
-      footHTML = `
-        <button class="btn-primary" data-action="wizard-next">Get started</button>
-        ${skipBtn}
-      `;
-    } else if (step === 2) {
-      bodyHTML = `
-        <div class="wizard-icon">${icon('smartphone')}</div>
-        <h3 class="bulk-sheet-title">Set up this device</h3>
-        <p class="wizard-lead">Already got another phone set up how you like it? Bring its settings straight across. Starting from scratch? We'll walk you through it.</p>
-        <input type="file" id="wizard-import-file" data-change-action="wizard-import-file" accept="application/json,.json" style="display:none">
-      `;
-      footHTML = `
-        <button class="btn-primary" data-action="wizard-import">${icon('download')} Import a setup file</button>
-        <button class="btn-secondary" data-action="wizard-fresh">Start fresh</button>
-        ${backBtn}
-        ${skipBtn}
-      `;
-    } else if (step === 3) {
-      bodyHTML = `
-        <div class="wizard-icon">${icon('user')}</div>
-        <h3 class="bulk-sheet-title">Your details</h3>
-        <p class="wizard-lead">These show up on your reports. Both are optional, and you can add or change them any time in Settings.</p>
-        <label class="label">Your name (the engineer)</label>
-        <input aria-label="Your name (the engineer)" class="input" id="wizard-engineer" type="text" value="${escapeHTML(state.engineer || '')}" placeholder="e.g. Sam Taylor" autocomplete="name">
-        <label class="label" style="margin-top:12px">Calibration date of your tester</label>
-        <input aria-label="Calibration date of your tester" class="input" id="wizard-caldate" type="date" value="${escapeHTML(state.calDate || '')}">
-      `;
-      footHTML = `
-        <button class="btn-primary" data-action="wizard-next">Continue</button>
-        ${backBtn}
-        ${skipBtn}
-      `;
-    } else if (step === 4) {
-      const logoPreview = rs.logo
-        ? `<img class="wizard-logo-preview" src="${escapeHTML(rs.logo)}" alt="Company logo">
-           <button class="btn-secondary" data-action="report-logo-remove">Remove logo</button>`
-        : `<button class="btn-secondary" data-action="report-logo-pick">${icon('upload')} Add a logo (optional)</button>`;
-      const themes = (typeof REPORT_COLOR_THEMES !== 'undefined' ? REPORT_COLOR_THEMES : [])
-        .map(t => {
-          const on = (rs.headerColor === t.header && rs.accentColor === t.accent) ? ' is-on' : '';
-          return `<button class="wizard-theme${on}" data-action="wizard-theme" data-arg="${t.id}">
-                    <span class="wizard-theme-swatch" style="background:${t.header}"></span>${escapeHTML(t.label)}
-                  </button>`;
-        }).join('');
-      bodyHTML = `
-        <div class="wizard-icon">${icon('palette')}</div>
-        <h3 class="bulk-sheet-title">Your report branding</h3>
-        <p class="wizard-lead">This is what your clients see on every PDF report. All optional — leave it for now and set it up later if you'd rather.</p>
-        <label class="label">Company name</label>
-        <input aria-label="Company name" class="input" id="wizard-company" type="text" value="${escapeHTML(rs.companyName || '')}" placeholder="e.g. Birchley PAT Services">
-        <input type="file" id="report-logo-file" data-change-action="report-logo-file" accept="image/png,image/jpeg" style="display:none">
-        <label class="label" style="margin-top:12px">Logo</label>
-        ${logoPreview}
-        <label class="label" style="margin-top:12px">Report colour</label>
-        <div class="wizard-theme-row">${themes}</div>
-        <!-- V112 (4A): reports start OFF (Settings says why); a phone being set up
-             is the moment to choose. ON for a new phone, current value on a re-run. -->
-        <div class="lock-toggle-row" style="margin-top:14px">
-          <div class="lock-toggle-text">
-            <div class="lock-toggle-title">Make PDF reports</div>
-            <div class="lock-toggle-sub">Lets you make a certificate from any job. You can turn it off in Settings → Reports &amp; Exports.</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="wizard-reports" data-change-action="wizard-reports" ${state.wizardReportsOn ? 'checked' : ''}>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      `;
-      footHTML = `
-        <button class="btn-primary" data-action="wizard-next">Continue</button>
-        ${backBtn}
-        ${skipBtn}
-      `;
-    } else if (step === 5) {
-      const checked = state.wizardSeedDemo ? 'checked' : '';
-      bodyHTML = `
-        <div class="wizard-icon">${icon('clipboard-list')}</div>
-        <h3 class="bulk-sheet-title">Add an example job?</h3>
-        <p class="wizard-lead">Want to see how it all hangs together first? We can drop in one example job with a few test results, so you can explore Jobs, the Overview and a report straight away. It's clearly labelled, and you can delete it whenever you like.</p>
-        <label class="label" style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:0.9375rem;font-weight:600">
-          <input type="checkbox" id="wizard-seed-demo" data-change-action="wizard-seed-demo" ${checked} style="width:auto">
-          Add an example job
-        </label>
-      `;
-      footHTML = `
-        <button class="btn-primary" data-action="wizard-next">Continue</button>
-        ${backBtn}
-        ${skipBtn}
-      `;
-    } else {
-      // v45: finish step restyled (decision 9A+B). The walkthrough is the clear
-      // primary action with a one-line "what you'll see", "Go to the app" is a
-      // clean secondary, and a muted line reassures you can replay it later.
-      bodyHTML = `
-        <div class="wizard-icon">${icon('party-popper')}</div>
-        <h3 class="bulk-sheet-title">You're all set</h3>
-        <p class="wizard-lead">You're ready to go. Start a new job whenever you're on site — pick a location, tap an item type, then tap PASS or FAIL.</p>
-        <div class="wizard-finish-tour">
-          <p class="wizard-finish-tour-title">New here? Try the practice job.</p>
-          <p class="wizard-finish-tour-sub">A few minutes on the real testing screen, step by step. Nothing you do in it is saved.</p>
-          <button class="btn-primary" data-action="wizard-finish-tour">Start the practice job</button>
-        </div>
-      `;
-      footHTML = `
-        <button class="btn-secondary" data-action="wizard-finish">Go straight to the app</button>
-        <p class="wizard-replay-note">You can do it again any time from Settings → Help → Tutorials.</p>
-        ${backBtn}
-      `;
-    }
-    wizardModal = `
-      <div class="modal-backdrop wizard-backdrop" style="z-index:300"></div>
-      <div class="bulk-sheet wizard-sheet" style="z-index:301" role="dialog" aria-label="First-time setup">
-        <div class="bulk-sheet-handle"></div>
-        ${stepIndicator}
-        <div class="wizard-body sheet-scroll">${bodyHTML}</div>
-        <div class="wizard-foot">${footHTML}</div>
-      </div>
-    `;
-  }
 
   // v14: reopen warning modal — shown when the user taps an exported (clean or
   // modified) unlocked session on the Sessions list. Warns that editing means
@@ -596,7 +449,7 @@ function render() {
   }
   // V192: the menu down the left, for whoever runs a business, on a screen with room (office.js).
   if (typeof officeFrameHTML === 'function') { try { html = officeFrameHTML(html); } catch (e) { console.error('The office menu failed to draw (non-fatal).', e); } }
-  const finalHTML = banner + html + migrationModal + welcomeModal + wizardModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
+  const finalHTML = banner + html + migrationModal + welcomeModal + signaturePadModal + reopenWarnModal + partyModal + eggModal + renumberModal + saveFailModal;
   applyEntryFill();   // V196: before the paint, so the testing screen never shows small first
   app.innerHTML = finalHTML;
   overlaysCarryOn(app);   // V195.1
@@ -1693,6 +1546,8 @@ function renderSessionsListAreaHTML() {
   let list;
   if (sortedAll.length === 0 && (driftGroup || given)) {
     list = '';   // everything here has drifted: the group below is the list, not "No jobs yet"
+  } else if (sortedAll.length === 0 && state.arriving) {   // V225: signed in a moment ago
+    list = waitHTML('<p class="muted" id="jobs-arriving">Bringing your jobs down from the cloud…</p>');
   } else if (sortedAll.length === 0 && !state.newForm.show) {
     list = emptyStateHTML('clipboard-list', 'No jobs yet',
       'Start logging appliance tests and they\'ll appear here.',

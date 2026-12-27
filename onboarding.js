@@ -1,248 +1,173 @@
 /*!
  * PATGo PWA
- * v70 (August 2026)
+ * v70 (August 2026); V225 (December 2026)
  * Copyright (c) 2026 Peter Birchley. All rights reserved.
  * Unauthorised use, reproduction, or distribution prohibited.
  * See LICENSE.txt for full terms.
  */
 
-// ============== PATGo PWA — v70 — First-run onboarding ==============
-// Extracted from session.js in V70. Every top-level function here is BYTE
-// IDENTICAL to its V69 form — the release is a move, not a rewrite.
+// ============== PATGo PWA — First-time setup ==============
+// V225 (R125, r6c): two short pages in place of the six-step sheet (V33, V42, V45):
+//   1 what goes on your certificates (name, company, logo)
+//   2 your tester (make, model, when it was calibrated), then the first job or the practice one
+// The first page of all (sign in, create an account) is cloud.js startShows + render-help.js
+// renderAccountWall. Somebody who already has an account never comes here: theirs is in the cloud
+// (cloud.js startLanded). Importing a setup file is in Settings → Data → Export / Import Setup.
 //
-// What lives here: the first-run wizard state machine (step capture, paging,
-// the fresh/import path fork, theme pick, demo toggle, finish and skip), the
-// restart entry point, and the example-session seed the wizard can plant.
+// ⚠ captureWizardStep() is the last legacy writer of the instrument flat mirror (MAP rule 7) and must
+//   keep calling adoptMirrorIntoInstruments().
+// ⚠ The pages have boxes in them. render() keeps what is typed when it redraws one (render-core.js
+//   _firstPageDraw), so a sync or a plan arriving never empties them.
 //
-// What does NOT live here: the wizard's MARKUP (render-core.js), the setup
-// bundle import it delegates to (setup.js), or the guided walkthrough it can
-// hand off to at the end (tour.js).
-//
-// ⚠ captureWizardStep() is the last legacy writer of the instrument flat mirror
-// (MAP rule 7) and must keep calling adoptMirrorIntoInstruments(). That coupling
-// moved with it and is easy to lose sight of now it lives in a small file.
-//
-// Load position: immediately after tour.js, next to the walkthrough it launches.
+// ONBOARD_KEY is unchanged since V33, so nobody already past setup sees it again.
+const WIZARD_LAST_STEP = 2;
 
-// ---------- First-run wizard (v33; commercial onboarding rebuilt in v42) ----------
-// Shown only on a genuinely blank install (gated in storage.load via
-// state.onboardedV33Seen). v42 turns the old 3-step screen into a proper guided
-// commercial setup, FRESH path:
-//   1 intro → 2 choose path → 3 your details → 4 company / report branding
-//   → 5 add an example session? → 6 all set (offer the walkthrough)
-// The IMPORT path still jumps straight out (onboardSetupImport). Skippable at
-// every step. Completing or skipping sets ONBOARD_KEY so it never returns.
-// ONBOARD_KEY is unchanged (pat:onboardedV33) so an upgrading user who already
-// passed the old wizard is NOT re-onboarded.
-const WIZARD_LAST_STEP = 6;   // fresh-path final step (the "all set" screen)
+// Is the first page of all due (sign in, create an account)? What it is: cloud.js, "the first page".
+function startShows() {
+  try {
+    if (cloudWallShows()) return true;
+    const c = state.cloud || {};
+    if (c.status === 'signed-in') return !!(state.startPw && c.pwOpen);   // a forgotten password still being chosen
+    if (!cloudAvailable() || state.onboardedV33Seen || state.startSkipped) return false;
+    return !(state.migrationPrompt && state.migrationPrompt.show) && !cloudOwner() && !cloudOwnerHeld();
+  } catch (e) { return false; }   // no cloud.js (it is optional): straight to setup
+}
 
-// Capture whatever the CURRENT step's inputs hold into state, so paging back and
-// forward (or finishing) never loses what was typed. Called before any step
-// transition. Each lookup is guarded, so it is safe on any step.
+// Setup is the page on show: a blank device past the first page, signed in or not.
+function setupShows() {
+  return !state.onboardedV33Seen && !(state.migrationPrompt && state.migrationPrompt.show) && !startShows();
+}
+
+// What this page's boxes hold, into state: before moving either way, and before a logo is added.
+// Each lookup is guarded, so it is safe on either page.
 function captureWizardStep() {
-  const nameEl = document.getElementById('wizard-engineer');
-  const calEl  = document.getElementById('wizard-caldate');
-  const coEl   = document.getElementById('wizard-company');
-  if (nameEl) {
-    state.engineer = (nameEl.value || '').trim();
-    state.newForm.engineer = state.engineer;
-  }
-  // v66: the wizard is a LEGACY WRITER of the flat mirror — it still sets
-  // state.calDate directly, so it must push that into the instruments list or
-  // the next sync silently discards it.
-  if (calEl && calEl.value) {
-    state.calDate = calEl.value;
-    if (typeof adoptMirrorIntoInstruments === 'function') adoptMirrorIntoInstruments();
-  }
-  if (coEl && state.reportSettings) state.reportSettings.companyName = coEl.value.trim();
-  // V112 (4A): the reports switch (step 4) — its change handler records it too;
-  // reading it here as well means a value the handler missed is not lost.
-  const repEl = document.getElementById('wizard-reports');
-  if (repEl) state.wizardReportsOn = !!repEl.checked;
+  const val = (id) => { const el = document.getElementById(id); return el && typeof el.value === 'string' ? el.value.trim() : null; };
+  const name = val('wizard-engineer'), co = val('wizard-company');
+  if (name !== null) { state.engineer = name; state.newForm.engineer = name; }
+  if (co !== null && state.reportSettings) state.reportSettings.companyName = co;
+  const make = val('wizard-make'), model = val('wizard-model'), cal = val('wizard-caldate');
+  if (make === null && model === null && cal === null) return;
+  if (make !== null) state.testerMake = make;
+  if (model !== null) state.testerModel = model;
+  if (cal !== null) state.calDate = cal;
+  adoptMirrorIntoInstruments();   // v66: or the next sync of the mirror discards it
 }
 
 // V112 (5A): someone who has just set the phone up has no "previous version" —
 // the What's new sheet straight after setup describes changes to an app they
-// have never used. Finishing, skipping or importing a setup counts as having
-// seen this version's. (It also frees the barcode scanner, which stays off
-// while that sheet is unseen — scanner.js.) typeof-guarded like storage.js.
+// have never used. Finishing, skipping or signing in counts as having seen this
+// version's. (It also frees the barcode scanner, which stays off while that
+// sheet is unseen — scanner.js.) typeof-guarded like storage.js.
 function markWelcomeSeenAtSetup() {
   state.welcomeSeen = true;
   try { if (typeof WELCOME_KEY === 'string') localStorage.setItem(WELCOME_KEY, '1'); } catch (e) {}
 }
 
-// Mark onboarding finished (completed or skipped) and drop into the app.
-function finishOnboarding() {
+// Setup is behind them, on this device, for good. No save() and no draw: see startLanded's ⚠.
+function onboardingDone() {
   state.onboardedV33Seen = true;
-  localStorage.setItem(ONBOARD_KEY, '1');
+  try { localStorage.setItem(ONBOARD_KEY, '1'); } catch (e) { /* asked again next time */ }
   state.wizardStep = 1;
-  state.wizardPath = '';
-  state.wizardSeedDemo = false;
+  state.startSkipped = '';
   state.wizardReportsOn = true;   // V112: the default for the next new setup
   markWelcomeSeenAtSetup();       // V112 (5A)
+}
+
+// Finished or skipped: into the app. A new account's welcome (its trial, V144) comes after, or after
+// the practice (tour.js closeTour).
+function finishOnboarding(withTour) {
+  onboardingDone();
   state.view = 'sessions';
   render();
+  if (withTour) openTour();
+  else if (typeof cloudMaybeWelcome === 'function') cloudMaybeWelcome();
 }
 
-// Skip from any step — same as finishing, no data captured beyond what the user
-// already committed on earlier steps (their typed name/company survive because
-// each step is captured on transition; a skip just stops asking for more).
+// Skip leaves setup there and then. What an earlier page took is already saved.
 function skipOnboarding() {
-  finishOnboarding();
+  finishOnboarding(false);
 }
 
-// Step 2 records the chosen path; "import" opens the picker (handled in dispatch
-// via the hidden input), "fresh" advances into the guided setup at step 3.
-function wizardChoosePath(path) {
-  state.wizardPath = path;
-  if (path === 'fresh') {
-    state.wizardStep = 3;
-    render();
-  }
-  // 'import' is handled by the file input in dispatch; nothing to render here.
-}
-
-// Forward one step on the fresh path (steps 3→4→5→6). Captures the current
-// step's inputs first. Step 6 is the terminal "all set" screen — wizardNext from
-// there is not wired (finish/tour buttons take over).
+// Page 1's Next. It is about certificates, so it switches them on (V112 4A) in the newest look
+// (V204 4A), unless setup is being run again by somebody who has them off.
 function wizardNextStep() {
   captureWizardStep();
-  // V112 (4A): Continue on the branding step applies the reports switch, and
-  // saves report settings there and then — so the choice (and the branding with
-  // it) survives a later "Skip for now", which finishes without a save().
-  // "Skip for now" ON this step never reaches here: reports stay as they were.
-  if (state.wizardStep === 4 && state.reportSettings) {
-    if (state.wizardReportsOn && typeof certLookFirst === 'function') certLookFirst(state.reportSettings, state.reportSettings.enabled);   // V204 (4A)
+  if (state.wizardStep === 1 && state.reportSettings) {
+    if (state.wizardReportsOn && typeof certLookFirst === 'function') certLookFirst(state.reportSettings, state.reportSettings.enabled);
     state.reportSettings.enabled = !!state.wizardReportsOn;
-    saveReportSettings();
+    saveReportSettings();   // ⚠ as well as save(): this is what tells the cloud, and so the next device
   }
+  save();   // the lot: closing PATGo on page 2 loses nothing
   if (state.wizardStep < WIZARD_LAST_STEP) state.wizardStep += 1;
   render();
 }
 
+// Back from page 2 to page 1; from page 1 to the first page, for somebody not signed in who came
+// from there ("Use it without an account").
 function wizardBack() {
   captureWizardStep();
-  if (state.wizardStep <= 1) return;
-  // From step 3 (first fresh step) back lands on the path chooser (step 2) and
-  // clears the chosen path so the chooser shows fresh. From any later fresh step
-  // just step back one.
-  if (state.wizardStep === 3) {
-    state.wizardStep = 2;
-    state.wizardPath = '';
-  } else {
-    state.wizardStep -= 1;
-  }
+  if (state.wizardStep > 1) state.wizardStep -= 1;
+  else if (state.startSkipped === true) state.startSkipped = '';
   render();
 }
 
-// Step 5 toggle: include an example session on finish (decision 9A).
-function wizardToggleDemo(on) {
-  state.wizardSeedDemo = !!on;
-}
-
-// Apply the branding theme chip on step 4 (reuses the report colour themes). In
-// memory only here; persisted by save() at finish. Captures the company-name
-// input first so it survives the re-render the chip selection triggers.
-function wizardPickTheme(themeId) {
-  captureWizardStep();
-  const theme = (typeof REPORT_COLOR_THEMES !== 'undefined' ? REPORT_COLOR_THEMES : [])
-    .find(t => t.id === themeId);
-  if (theme && state.reportSettings) {
-    state.reportSettings.headerColor = theme.header;
-    state.reportSettings.accentColor = theme.accent;
-  }
-  render();
-}
-
-// Finish the FRESH guided setup. Captures the final step, persists everything,
-// optionally seeds the example session, then either opens the walkthrough (7A:
-// "Show me around") or drops the user on the Sessions list. `withTour` true =>
-// open the tour after onboarding completes.
+// Page 2's two buttons: "Start your first job", or the practice.
 function wizardFinishFresh(withTour) {
   captureWizardStep();
-  // Seed the example session BEFORE finishing so it exists when we land/tour.
-  if (state.wizardSeedDemo) seedDemoSession();
-  save();                 // persists engineer, calDate, reportSettings (branding)
-  finishOnboarding();     // sets ONBOARD_KEY, resets wizard, view = sessions, renders
-  if (withTour) openTour();
+  save();
+  finishOnboarding(!!withTour);
 }
 
-// Setup import launched from the wizard. Reuses the standard importSetupFromFile
-// (validate, confirm, apply, save), but marks onboarding complete first so the
-// user lands in the app rather than the wizard after import. Only called once a
-// file is actually chosen (cancelling the OS picker leaves onboarding pending).
-function onboardSetupImport(file) {
-  if (!file) return;
-  state.onboardedV33Seen = true;
-  localStorage.setItem(ONBOARD_KEY, '1');
-  state.wizardStep = 1;
-  state.wizardPath = '';
-  state.wizardSeedDemo = false;
-  markWelcomeSeenAtSetup();   // V112 (5A)
-  importSetupFromFile(file);   // handles confirm/apply/save/render itself
-}
-
-// "Run first-time setup again" (Help). Clears the flag and reopens the wizard.
+// "Run first-time setup again" (Settings → Data → Export / Import Setup). The two pages only: whoever
+// taps it is already past the first page.
 function restartOnboarding() {
   state.onboardedV33Seen = false;
   localStorage.removeItem(ONBOARD_KEY);
   state.wizardStep = 1;
-  state.wizardPath = '';
-  state.wizardSeedDemo = false;
-  // V112 (4A): a re-run starts the reports switch at the phone's current
-  // setting, so Continue on step 4 changes nothing unless they flip it.
+  state.startSkipped = 'again';
+  // V112 (4A): certificates stay as this device has them.
   state.wizardReportsOn = !!(state.reportSettings && state.reportSettings.enabled);
   render();
 }
 
-// ---------- v42: example (demo) session seed ----------
-// Builds ONE clearly-labelled example session so a brand-new fresh install isn't
-// empty on first open (decision 9A). It is an ordinary session in every respect
-// — same shape as createSession() produces — plus the DEMO_SESSION_FLAG marker
-// (a harmless passthrough field the codec/CSV/report/backup ignore) so the UI
-// can label it "Example" and the user knows it is safe to delete. Items mirror
-// the saveItem() shape exactly ({id, assetNo, location, itemType, notes,
-// result, ts?}) so Overview, CSV and reports all render it like real data.
-function seedDemoSession() {
-  const eng = (state.engineer || '').trim();
-  // v61: the demo items stamp unconditionally too, so the example job matches
-  // the shape of real data (and so a brand-new user's first look at the Session
-  // settings screen shows a testing time rather than a gap).
-  const stamp = new Date().toISOString();
-  const now = new Date().toISOString();
-  const mk = (assetNo, location, itemType, result, notes) => {
-    const it = { id: uid(), assetNo, location, itemType, notes: notes || '', result };
-    if (stamp) it.ts = stamp;
-    return it;
-  };
-  const s = {
-    id: uid(),
-    name: 'Example job',
-    site: 'Example Client — Example Site',
-    clientId: '',
-    siteId: '',
-    engineer: eng,
-    prefix: '',
-    date: todayISO(),
-    startNumber: 1,
-    items: [
-      mk('001', 'Kitchen', 'Kettle', 'pass'),
-      mk('002', 'Kitchen', 'Toaster', 'pass'),
-      mk('003', 'Office', 'Monitor', 'pass'),
-      mk('004', 'Office', 'Extension lead', 'fail', 'Damaged outer sheath'),
-      mk('005', 'Office', 'Desk lamp', 'pass')
-    ],
-    locked: false,
-    notes: 'This is an example job to show how the app works. Delete it any time.',
-    certNo: '',
-    [DEMO_SESSION_FLAG]: true,
-    // v43: sync metadata for demo session
-    userId: null,
-    lastModified: now,
-    syncedAt: null
-  };
-  state.sessions.unshift(s);
-  // No activeId/cursor change and no nav — the user lands on the Sessions list
-  // (or the tour) and can tap in when ready. saveSessions runs via save() in the
-  // finish path.
+// ---------- The two pages ----------
+// Whole pages like the first one (.start-page, styles.css), drawn by render() in place of everything
+// else. ids wizard-…: captureWizardStep reads them.
+function renderSetup() {
+  const two = state.wizardStep >= 2, rs = state.reportSettings || {};
+  const back = two || state.startSkipped === true
+    ? `<button class="icon-btn" id="wizard-back" data-action="wizard-back" aria-label="Back">${icon('chevron-left')}</button>` : '';
+  const again = state.startSkipped === 'again';
+  const box = (id, label, value, more) => `
+        <label class="label" for="${id}">${label}</label>
+        <input class="input" id="${id}" value="${escapeHTML(value || '')}" ${more}>`;
+  const body = !two ? `
+        <h1 class="start-title" id="screen-title" tabindex="-1">What goes on your certificates?</h1>
+        <p class="start-lead">You can change all of this later.</p>
+        ${box('wizard-engineer', 'Your name', state.engineer, 'type="text" autocomplete="name" placeholder="e.g. Sam Taylor"')}
+        ${box('wizard-company', 'Company name', rs.companyName, 'type="text" autocomplete="organization" placeholder="e.g. Taylor Electrical"')}
+        <p class="label" id="wizard-logo-label">Logo</p>
+        <input type="file" id="report-logo-file" data-change-action="report-logo-file" accept="image/png,image/jpeg" style="display:none">
+        ${rs.logo ? `<div class="setup-logo"><img src="${escapeHTML(rs.logo)}" alt="Your logo"><button class="link-btn" id="wizard-logo-off" data-action="report-logo-remove">Remove logo</button></div>`
+          : `<button class="btn-secondary setup-logo-add" id="wizard-logo-add" data-action="report-logo-pick">Add your logo</button>`}` : `
+        <h1 class="start-title" id="screen-title" tabindex="-1">Which tester do you use?</h1>
+        <p class="start-lead">It goes on your certificates with its calibration date. If you have more than one, add the rest in Settings.</p>
+        ${box('wizard-make', 'Make', state.testerMake, 'type="text" autocomplete="off" placeholder="e.g. Seaward"')}
+        ${box('wizard-model', 'Model', state.testerModel, 'type="text" autocomplete="off" placeholder="e.g. Apollo 600"')}
+        ${box('wizard-caldate', 'Last calibrated', state.calDate, 'type="date"')}`;
+  const foot = !two ? `
+        <p class="start-note">Next: your tester and its calibration date.${again ? '' : ' Then your first job, or the practice one.'}</p>
+        <button class="btn-primary" id="wizard-next" data-action="wizard-next">Next</button>` : again ? `
+        <button class="btn-primary" id="wizard-finish" data-action="wizard-finish">Done</button>` : `
+        <button class="btn-primary" id="wizard-finish" data-action="wizard-finish">Start your first job</button>
+        <button class="btn-secondary" id="wizard-finish-tour" data-action="wizard-finish-tour">Try the practice job</button>
+        <p class="start-note">The practice job takes a few minutes on the real testing screen. Nothing in it is saved.</p>`;
+  return `
+    <div class="screen start-page" id="setup-page">
+      <div class="setup-top">${back}<span class="setup-step">${two ? 2 : 1} of 2</span><button class="link-btn" id="wizard-skip" data-action="wizard-skip">Skip</button></div>
+      <div class="start-body">${body}
+      </div>
+      <div class="start-foot">${foot}
+      </div>
+    </div>`;
 }

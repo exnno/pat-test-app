@@ -87,7 +87,6 @@ const BRAND_KEPT = {
   '.del-icon-top':       'fail',     // the bin icon on the entry screen
   '.settings-row-icon':  'accent',   // Settings list icons (13A)
   '.empty-state-icon .ic': 'accent',   // V223: the picture on an empty page
-  '.wizard-icon':        'accent',   // setup wizard icons
   '.bug-option-dot':     'accent',   // ● / ○ radio dot
   '.party-100':          'accent',   // the big 100 (44px, decorative)
   '.egg-sticker':        'pass',     // Easter-egg PASS sticker (26px heavy)

@@ -84,21 +84,7 @@ module.exports = async function () {
     t.includes(scroller.body, 'overscroll-behavior: contain', 'it does not chain to the page behind');
   });
 
-  await t.group('12b — the wizard uses the shared scroller and its own is gone', () => {
-    // The V76 defect: .wizard-body hand-rolled the scroller without min-height:0,
-    // so it never shrank, never scrolled, and the shell clipped it. .wizard-foot
-    // IS pinned, so the clipped part was the buttons — on the first screen a new
-    // install shows.
-    t.includes(coreSrc, 'class="wizard-body sheet-scroll"', 'the wizard body is a designated scroller');
-
-    const wizardBody = cssRules(liveCss).find(r => r.selector === '.wizard-body');
-    t.ok(!wizardBody, 'no .wizard-body rule remains to re-declare a scroller of its own');
-
-    // The foot must stay pinned or marking the body achieves nothing.
-    const wizardFoot = cssRules(liveCss).find(r => r.selector === '.wizard-foot');
-    t.ok(wizardFoot, 'the .wizard-foot rule is still there');
-    t.includes(wizardFoot.body, 'flex: 0 0 auto', 'the wizard foot is still pinned');
-  });
+  // 12b (the setup sheet uses the shared scroller) retired at V225: setup is two whole pages, 177.
 
   await t.group('12c — the bug sheet was converted too, leaving one implementation', () => {
     // This one was already CORRECT. It was converted only so that "did a sheet

@@ -1,4 +1,4 @@
-# PATGo — Code Map (V224)
+# PATGo — Code Map (V225)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -1358,19 +1358,8 @@ V173: someone else's job, a TL / Office → `{…, ask: true}` → `cloudLookDel
 `o.request` on the sheet; `cloudLookAskCancel` / `cloudLookDelRefuse` (data-look ask-cancel /
 del-refuse). `_cloudLookBinGo` success → `businessDelRefresh` (bin_job answers the request).
 
-### onboarding.js (~250 ln) — first-run wizard — NEW v70
-The wizard state machine (step capture, paging, fresh/import fork, theme pick,
-demo toggle, finish, skip), `restartOnboarding()`, and `seedDemoSession()`.
-Holds `WIZARD_LAST_STEP`.
-**Touch to:** change the first-run flow. The wizard's MARKUP is render-core.js.
-**Coupling:** ⚠ `captureWizardStep()` is the last legacy writer of the
-instrument flat mirror and must keep calling `adoptMirrorIntoInstruments()`
-(rule 7). `onboardSetupImport()` delegates to setup.js; the final step can hand
-off to tour.js. Extracted from session.js in v70, byte identical.
-⚠ V112: Continue on step 4 applies `state.wizardReportsOn` to
-`reportSettings.enabled` and saves (a later Skip does not save()).
-`restartOnboarding()` sets the switch from the current setting. Finish / skip /
-import call `markWelcomeSeenAtSetup()` (WELCOME_KEY, config.js).
+### onboarding.js — first-time setup — NEW v70, two pages since V225
+startShows / setupShows (which page is due, asked by render(), boot, plan, office, session, motion), the two pages (renderSetup) and what they take. See "V225". ⚠ captureWizardStep writes the instrument mirror (rule 7).
 
 ### render-core.js (~1890 ln) — dispatcher + the logging screens
 Owns `const app` and the `render()` dispatcher.
@@ -2934,6 +2923,17 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V225 — the first page, sign in, two setup pages (R125). No SQL, script or storage key
+- Two whole pages that own #app, like the tutorial: render-core.js `_firstPageDraw` asks onboarding.js `startShows()` (render-help.js renderAccountWall: the launch wall, and the same page before launch on a device with no owner, not set up) then `setupShows()` (renderSetup). `_lastRenderedView` is 'wall', 'setup1' or 'setup2' while one is on show.
+- ⚠ They hold boxes and can be redrawn at any moment: what is typed is put back by `_firstPageDraw`, on the same page only. Nothing keeps a password anywhere else.
+- ⚠ cloud.js `_cloudRepaint` must redraw the first page too (`_cloudOnStartPage`). From V148 to V224 it didn't: a refused password or a code just sent left it on "Signing in…" / "Sending…" for good.
+- cloud.js `startLanded()` = signed in on it. An account that was there: `onboardingDone()`, no save() (⚠ a blank device's settings must never go up over the account's), `state.arriving` until its first read is done. A new one (`pwNew`, or welcome 'due') goes on to setup; its welcome waits for finishOnboarding or tour.js closeTour.
+- `state.startPw`: a forgotten password being chosen there. cloudPasswordOpen (Account & Sync) clears it.
+- `state.startSkipped`: '' / true ("Use it without an account"; never while cloudWallShows()) / 'again' (setup run again).
+- The cards are still cloudSignedOutCardsHTML / cloudPasswordFormHTML, shared with Account & Sync; `page` = true drops the box and heading.
+- motion.js: 'first' plays every time PATGo opens on the first page; that page's own logo is hidden until the drawing lands on it.
+- ⚠ harness: a test's device starts PAST setup; `firstRun: true` gives a blank one (load.js). harness/rig/gate.js answers an emailed code: 123456.
 
 ## V224.1 — one way back (hotfix; no SQL, script or storage key)
 - session.js, above setView: `goBack(otherwise)` is what EVERY Back, and every Save that closes its page, calls. `otherwise` = where to go when nothing came before. ⚠ Never write a Back that names its page (176g fails).

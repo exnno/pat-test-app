@@ -123,7 +123,7 @@ loading, and the app can then save defaults over somebody's settings. The harnes
 
 ## Releasing
 
-Versions count up, `V224`, with the cache tag to match, `pat-v224`. One concern a release.
+Versions count up, `V225`, with the cache tag to match, `pat-v225`. One concern a release.
 
 - `APP_VERSION` (config.js) and `CACHE_VERSION` (sw.js) together
 - `WELCOME_VERSION` and its words (render-core.js) when there is something new to tell people

@@ -8,6 +8,14 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## The first page, signing in, and a two-page setup (V225)
+Peter, 26 and 27 Dec — R125, part four of the run-through.
+- **A device nobody has used** opens on a page of its own: the full logo, what PATGo does, Create an account (30 days free, no card), Sign in, and until launch *Use it without an account*. The opening animation plays each time it is opened there and ends as that logo.
+- **Sign in, Create your account, the emailed code and choosing a password** are each a page with a Back. A refused password or a wrong code says so and keeps what was typed.
+- **Somebody with an account already has nothing to set up**: name, testers, certificate settings and recent jobs come down, and the Jobs list says they are on their way.
+- **Setting up a new account is two pages**: what goes on your certificates (name, company, logo), then your tester (make, model, last calibrated), ending in your first job or the practice one. The welcome, with the trial's end date, comes after. Certificates are switched on by the first page; colours and the rest are in Settings.
+- A setup file is imported in Settings → Data → Export / Import Setup, where *Run first-time setup again* is too. The example job isn't offered any more.
+
 ## Back goes where you came from (V224.1)
 Peter, 27 Dec: "We want to go back to where we came from in all cases". Every Back, on every page and size of screen, returns to the page before, in the same group or tab and as far down as you were. A Save that closes its page does the same. A computer shows a Back when one page opened another; a page picked from the menu has none, as the menu is still there. The Overview's Back still says Testing and goes to the testing screen.
 

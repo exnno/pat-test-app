@@ -192,10 +192,10 @@ module.exports = async function () {
     t.ok(walled(h), 'the wall is drawn');
     t.excludes(h, '>Jobs</h1>', 'nothing of the app behind it');
     t.eq((h.match(/id="screen-title"/g) || []).length, 1, 'exactly one screen title to land on (V123)');
-    t.includes(h, '>Welcome to PATGo</h1>', 'the welcome');
+    t.includes(h, '>PAT testing, logged as fast as you test</h1>', 'what PATGo is (V225)');
     t.eq(actionOf(h, 'wall-create'), 'wall-create', '2A: Create an account…');
     t.includes(h, 'class="btn-primary wall-create"', '…is the big button');
-    t.includes(h, 'Free for 30 days &mdash; no card needed.', '…free for 30 days, no card');
+    t.includes(h, 'Free for 30 days, no card needed', '…free for 30 days, no card');
     t.eq(actionOf(h, 'wall-sign-in'), 'wall-sign-in', '…and Sign in');
     t.excludes(h, 'id="wall-jobs"', 'a fresh phone: no jobs line');
     t.excludes(h, 'id="wall-offline"', 'with signal: no offline note');
@@ -210,13 +210,13 @@ module.exports = async function () {
     tapId(app, 'wall-sign-in');
     h = app.html();
     t.includes(h, 'id="cloud-sign-in-form"', 'Sign in → V139’s sign-in card');
-    t.includes(h, 'id="cloud-signup-open"', '…with its own way to Create');
+    t.includes(h, 'id="wall-back"', '…with Back, to Create an account (V225)');
     t.eq(app.state().cloud.signup, false, '…not the create mode');
     app.state().cloud.status = 'code-sent';
     app.state().cloud.email = 'zz@example.com';
     h = app.draw();
     t.includes(h, 'id="cloud-verify-code"', 'the code step shows on the wall');
-    t.excludes(h, 'id="wall-back"', '…with no Back (the card has its own way out)');
+    t.eq(actionOf(h, 'wall-back'), 'cloud-change-email', '…its Back goes to the address (V225)');
 
     // 3A: an old install with jobs.
     const old = boot({ search: '?wall' });
@@ -253,19 +253,7 @@ module.exports = async function () {
     tapId(up, 'wall-create');
     t.eq(up.fn('updateSafeMoment')(), false, 'past it (someone typing) it is not');
 
-    // After the wall, first-run setup must not promise "no account" (found in
-    // the browser check); the test site keeps V147's words.
-    const ob = boot({ search: '?wall', localStorage: { 'pat:owner': owned(A) } });
-    Object.assign(ob.state().cloud, { status: 'signed-in', email: A.email });
-    ob.state().onboardedV33Seen = false;
-    ob.state().wizardStep = 1;
-    h = ob.draw();
-    t.includes(h, 'your jobs are kept safe in your account.', 'where an account is required, setup says so');
-    t.excludes(h, 'no account, no signal needed', '…not "no account"');
-    const ot = boot({});
-    ot.state().onboardedV33Seen = false;
-    ot.state().wizardStep = 1;
-    t.includes(ot.draw(), 'Everything stays on this device — no account, no signal needed.', 'the test site: V147’s words');
+    // (Setup's promise about accounts went with its first step, V225.)
   });
 
   /* ------------------------------------------------------------------ 87c */
@@ -388,8 +376,8 @@ module.exports = async function () {
     t.includes(acct, 'if (c.pwOpen) return `<div class="info-card">${cloudPasswordFormHTML(c, msg, dis, busy)}</div>`', 'the Account page draws the password form from the shared helper…');
     t.includes(acct, 'return cloudSignedOutCardsHTML(c, msg, dis, busy);', '…and the signed-out cards');
     const wallSrc = help.slice(help.indexOf('function renderAccountWall()'));
-    t.includes(wallSrc, 'cloudSignedOutCardsHTML(c, msg, dis, busy)', 'the wall uses the same cards');
-    t.includes(wallSrc, 'cloudPasswordFormHTML(c, msg, dis, busy)', '…and the same password form');
+    t.includes(wallSrc, 'cloudSignedOutCardsHTML(c, msg, dis, busy, true)', 'the wall uses the same cards');
+    t.includes(wallSrc, 'cloudPasswordFormHTML(c, msg, dis, busy, true)', '…and the same password form');
 
     // The cards, drawn: the wall's and the Account page's are one markup.
     const app = boot({ search: '?wall' });
@@ -399,7 +387,7 @@ module.exports = async function () {
     app.state().cloud.status = 'signed-out';
     app.state().cloud.signup = true;
     const acctHtml = app.fn('renderCloudAccount')();
-    t.includes(acctHtml, wallCard, 'the Create card on the wall is the Account page’s, character for character');
+    t.includes(acctHtml.replace(/<h3>.*?<\/h3>/g, ''), wallCard, 'the Create card on the wall is the Account page’s, but for the title at the top of its page (V225)');
 
     // Reset and takeover.
     const plan = app.run("JSON.stringify(RESET_KEY_PLAN.filter(r => r[0] === 'WALL_TEST_KEY'))");

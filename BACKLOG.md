@@ -10,7 +10,7 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. The rest of the professional run-through (R125), drawn and agreed: the settings pages, first start and sign-in, Diagnostics, the certificate and the email, the testing screen's
+1. The rest of the professional run-through (R125), drawn and agreed: the certificate and the email, the testing screen's
    message. Then an error report (anonymous, with the device's model), then the free users' notice and move (its end date
    and the new address first).
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
@@ -64,6 +64,8 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 Things somebody could notice. Each was looked at and left.
 
 **On any device**
+- Create an account and Sign in on a new device don't ask for the test site's access code; Account & Sync still does (V225; the code goes at launch).
+- A new account that closes PATGo on the password page, before choosing one, carries on at setup; it can sign in with a code, or set one on Account & Sync (V144, V225).
 - Diagnostics shows problems since PATGo was opened, not earlier ones: they are kept in memory only (V224; the automatic report will keep them).
 - The four numbers on Retests count what still needs arranging, so a planned site isn't in them though it is in the list below (V190's rule, kept in V223).
 - In dark, the two buttons at the top of the testing screen keep their grey boxes: that screen is left alone (V223).

@@ -273,25 +273,32 @@ function moCard(kind, title, words) {
 
 // ---- the opening ---------------------------------------------------------------------------------
 // The first time PATGo is opened that day, and only when it opens on the Jobs list or Today (R123 3A:
-// a day that began on a job has it at the next opening that doesn't). The very first of all plays over
-// the setup, or the sign-in page. boot.js calls it once, straight after the first draw.
+// a day that began on a job has it at the next opening that doesn't). The first page (sign in, create an
+// account) has it every time. boot.js calls it once, straight after the first draw.
 function _moOpenKind() {
   if (!_moOn() || document.visibilityState === 'hidden' || windowGone()) return '';
   let last = null, again = false;
   try { last = localStorage.getItem(OPENED_KEY); } catch (e) { return ''; }
   try { again = sessionStorage.getItem('patgo-restart') === '1'; sessionStorage.removeItem('patgo-restart'); } catch (e) { /* no session store: as a fresh start */ }
-  if (again || last === todayISO()) return '';
-  if ((typeof cloudWallShows === 'function' && cloudWallShows()) || !state.onboardedV33Seen) return last || (state.sessions || []).length ? '' : 'first';
+  if (again) return '';
+  // V225 (r6): the first page has it every time PATGo is opened, and it ends as that page's logo.
+  if (startShows()) return 'first';
+  if (last === todayISO()) return '';
+  if (!state.onboardedV33Seen) return last || (state.sessions || []).length ? '' : 'first';
   if (HOME_VIEWS.indexOf(state.view) === -1 || state.migrationPrompt.show || state.saveFailure) return '';
   return 'day';
 }
 // Where the logo goes at the end: its place on the page, or nowhere (it grows a little and fades).
 function _moOpenHome(kind) {
-  const el = document.querySelector(kind === 'first' ? '.wizard-logo' : '.office-logo') || (kind === 'first' ? document.querySelector('.wall-logo') : null);
+  const el = document.querySelector(kind === 'first' ? '.start-first .patgo-logo' : '.office-logo');
   const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
   if (!r || !r.width || r.top < 0 || r.bottom > window.innerHeight) return null;
-  const w = kind === 'first' ? r.width : r.height * 2;
-  return { x: kind === 'first' ? r.left + r.width / 2 : r.left + r.height, y: r.top + r.height / 2, w };
+  if (kind === 'first') {
+    // The page's logo is cropped close (icons.js, 432 x 314 from 50, 104); the drawing is the middle of 512 x 512.
+    const u = r.width / 432;
+    return { x: r.left + (256 - 50) * u, y: r.top + (256 - 104) * u, w: 512 * u };
+  }
+  return { x: r.left + r.height, y: r.top + r.height / 2, w: r.height * 2 };
 }
 function moOpening() {
   const kind = _moOpenKind();
@@ -303,10 +310,14 @@ function moOpening() {
   document.body.appendChild(el);
   const cv = el.querySelector('canvas'), bg = el.querySelector('.mo-open-bg');
   let t = 0, last = 0, gone = false, home, cap = 0;
+  // V225: the first page's own logo waits for this one to land on it, or two are seen crossing.
+  const own = kind === 'first' ? document.querySelector('.start-first .patgo-logo') : null;
+  if (own) own.style.opacity = '0';
   const skip = () => end(true);
   const end = (soon) => {
     if (gone) return;
     gone = true; _moOpenEnd = null;
+    if (own) own.style.opacity = '';
     clearTimeout(cap);
     document.removeEventListener('keydown', skip, true);
     el.classList.add('is-off');   // fades, and lets taps through
@@ -329,6 +340,7 @@ function moOpening() {
         if (home && r) {
           const k = io(out), z = 1 + (home.w * 752 / 512 / r.w - 1) * k;
           cv.style.transform = `translate(-50%, -50%) translate(${(home.x - r.x) * k}px, ${(home.y - r.y) * k}px) scale(${z})`;
+          if (own && t >= MO_OPEN_S + .55) own.style.opacity = '';
           bg.style.opacity = String(1 - io(seg(out, .1, .9)));
           cv.style.opacity = String(1 - seg(t, MO_OPEN_S + .55, MO_OPEN_S + .75));
           if (t >= MO_OPEN_S + .75) { end(false); return; }
