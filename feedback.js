@@ -342,17 +342,19 @@ function showToast(message) {
 // the button carries its own listener (the app's delegation is on #app only).
 // Unlike the plain toast it is NOT hidden from VoiceOver: the button must be
 // reachable. The message is still spoken through the announcer.
-function showActionToast(message, label, onTap, ms, onGone) {
+// V227: `title`, if given, goes in front of the message in bold.
+function showActionToast(message, label, onTap, ms, onGone, title) {
   _toastClearGone();
   document.querySelectorAll('body > .toast').forEach(el => el.remove());
   if (_toastTimer) { clearTimeout(_toastTimer); _toastTimer = null; }
   const el = document.createElement('div');
-  el.className = 'toast toast-action';
-  announce(message);
+  el.className = 'toast toast-action' + (title ? ' toast-titled' : '');
+  announce(title ? title + ' ' + message : message);
   const text = document.createElement('span');
   text.className = 'toast-text';
   text.setAttribute('aria-hidden', 'true');
   text.textContent = message;
+  if (title) { const b = document.createElement('strong'); b.className = 'toast-title'; b.textContent = title; text.insertBefore(b, text.firstChild); }
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'toast-btn';

@@ -1924,6 +1924,8 @@ function _syncCheckRun(c, uid, st, due) {
 // opts.manual — a button press: explain "no signal" rather than staying silent
 // opts.pull   — v81: read the cloud first (sign-in, reopen, back online, boot,
 //               and the Sync page buttons — never the save debounce)
+// V227: how long the last read and the last send took, for Diagnostics. This opening only, never stored.
+let _syncSentNow = false;
 function syncPush(opts) {
   const o = opts || {};
   if (!syncActive()) return Promise.resolve(false);
@@ -1942,12 +1944,15 @@ function syncPush(opts) {
   }
   state.sync.busy = true;
   state.sync.message = '';
+  const began = Date.now(); _syncSentNow = false;
   _syncRepaint();
   if (typeof cloudMarkSoon === 'function') cloudMarkSoon();   // V211
   _syncRunning = _syncRun({ force: !!o.force, pull: !!o.pull, manual: !!o.manual })
     .then((r) => {
       state.sync.message = (r && r.paused) ? syncPlanPausedWords() : _syncOutcome(r);
       state.sync.netFails = 0;   // V211: it got through (cloudmark.js)
+      state.sync.took = Date.now() - began;
+      if (_syncSentNow) state.sync.tookSent = state.sync.took;
       state.sync.authFail = false;
       return true;
     }, (e) => {
@@ -2610,6 +2615,7 @@ function _syncPushHalf(c, uid, st, force) {
     return chain.then(() => _syncJobDrops(c, st, drops)).then((n) => {
       deleted += n;
       st.lastPushAt = now;
+      _syncSentNow = true;   // V227
       _syncSave(st);
       return _syncConfirmPushed(c, uid, st, work.filter(w => !w.gone && landed.has(w.id)).map(w => w.id));
     }).then(() => {

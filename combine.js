@@ -326,7 +326,7 @@ async function combineGo() {
     by: own ? _combineTxt(d.name) : (_combineTxt(m.rs.companyName) || m.name) });
   _reportRsUse = m.rs;
   _reportCloud = { id: session.id, org: m.org, key: m.look.key, combine: String(d.id), read: String(d.read || ''), parts: list.map(j => ({ holder: j.u, id: j.id })) };
-  let pdf = null;
+  let pdf = null, told = '';
   try {
     let photos = _emptyPhotoData(session.id);
     if (m.rs.showPhotos === true) {
@@ -335,10 +335,10 @@ async function combineGo() {
     _setReportPhotoCache(photos);
     if (photos.hitCap && photos.omitted > 0) showToast(`Report shows the first ${photos.printed} of ${photos.total} photos`);
     pdf = buildReportDoc(session, photos);
-  } catch (e) { console.error('Combined certificate not built.', e); }
+  } catch (e) { console.error('Combined certificate not built.', e); if (typeof faultCaught === 'function') told = faultCaught('report', e, 'combined'); }
   if (_combine !== m || !pdf) {
     _reportRsUse = null; _reportCloud = null;
-    say(`Something went wrong building it.${session.certNo ? ' Its number, ' + session.certNo + ', is kept for when you try again.' : ''}`);
+    say(`Something went wrong building it.${session.certNo ? ' Its number, ' + session.certNo + ', is kept for when you try again.' : ''}${told}`);
     return false;
   }
   m.close();

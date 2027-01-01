@@ -8,7 +8,6 @@
      175g  About, What's New, Privacy, and where the old parts went.
      175h  Diagnostics: hidden, true, and nothing of a customer's in it.
      175i  the switches that moved still work, and say one line.
-     175j  release V224.
    ⚠ CANNOT PROVE: how it looks (Chrome did), or Stripe's own window (81).
    (c) 2026 Peter Birchley. All rights reserved. */
 'use strict';
@@ -114,9 +113,5 @@ module.exports = async function run() {
 
   await t.group('175i — V224: the wordy pages', () => {
     const app = freshApp(); for (const p of ['settingsScanner', 'settingsLogging', 'settingsReadings', 'settingsDisplay']) { const h = see(app, p); t.ok(h.includes('class="toggle-row"') && (p === 'settingsDisplay' || h.includes('<details')), `${p}: switches, with the rest a tap away`); const long = [...h.matchAll(/<div class="toggle-row-sub">([^<]*)</g)].map((m) => m[1]).filter((s) => s.length > 95); t.eq(J(long), '[]', `${p}: one line under each switch`); }
-  });
-
-  await t.group('175j — V224 (the release checks: 177j)', () => {
-    t.includes(read('render-help.js'), 'Settings pages are shorter', 'its line in About');
   });
 };

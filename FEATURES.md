@@ -8,6 +8,13 @@ Every capability and release entry, one `##` section each.
 
 ---
 
+## PATGo is told when it goes wrong (V227)
+Peter, 26 Dec: "it would be handy and interesting to know bugs as we get more users", then "lets have it anonymous but keep device model data etc that may be pertinent to the error".
+- **When something fails** and you're signed in, PATGo sends a short report by itself: what broke, on which page, the version, the day, and the kind of device. Never who you are, your business, or anything from a job. With no signal it waits.
+- **The message** says *Something went wrong. PATGo has been told. Your work is safe.*, with **Tell us more**, which opens Report a problem, as nobody can be written back to. A certificate or an export that couldn't be made says so too.
+- **The switch** is on to start, in Settings → Help → About → Privacy, with everything that is sent and never sent. Reports are deleted after 90 days.
+- **Peter gets an email** the first time a new error appears, one an hour at most; after that it is only counted.
+
 ## Clearer certificates, messages clear of the buttons, and the paid seats email (V226)
 Peter, 26 and 27 Dec — R125, the last part of the run-through.
 - **Certificates**: the words in every table are near black in place of grey, in all three looks and on combined ones. Nothing moves. The foot says *Generated … · PATGo*, with no version number.

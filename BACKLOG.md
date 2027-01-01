@@ -10,8 +10,7 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Next
 
-1. An error report (anonymous, with the device's model; its message, x7, is drawn and agreed), then the free users' notice
-   and move (its end date and the new address first). The run-through (R125) is complete with V226.
+1. The free users' notice and move (its end date and the new address first).
 2. A clean overnight mutation sweep: the first whole one since V210.2 stopped a run that
    ran out of memory from counting as "caught".
 3. The production move (`PATGo_Launch_Checklist.md` in the Claude project).
@@ -28,8 +27,6 @@ in the Claude project, never in this repo. A comment that says "BACKLOG V139" me
 
 ## Wanted, not placed
 
-- **An automatic error report** (Peter, 25 Dec): version, page, device and the error, never a
-  job, name or note; a switch; a line in the privacy policy. One SQL file. Its own round.
 - **PATGuard CSV import.** Waits for one anonymised PATGuard export. Any importer sets
   `imp: true` on its items (V208), or they count as tested.
 - **Fourth GPT audit.** Parked until Peter renews GPT. What to brief it on is below.
@@ -93,6 +90,13 @@ Things somebody could notice. Each was looked at and left.
 - Contacts, Repeat site, planning, combined certificates and the Office's certificate settings need a signal.
 - A device signed out from another one keeps what it had sent and holds the rest until it signs in again.
 - A phone that never comes online again keeps what it had. Nothing reaches into a phone.
+
+**The error report (V227)**
+- Signed out, nothing is sent (agreed, 1A); a PATGo too broken to open again never sends its last one.
+- An iPhone says neither its model nor its iOS, so its reports say iPhone, Safari's version and the screen's size.
+- A count is roughly devices a day, not people, and never whose.
+- An error that comes back after being fixed is counted, not emailed again, unless it has been gone 90 days.
+- Supabase's own logs still see an address for a while (a day on Free, seven on Pro), as for everything sent.
 
 **Certificates**
 - A certificate made again after V226 has darker words in its tables than the copy sent before (R125 p2).

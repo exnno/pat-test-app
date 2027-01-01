@@ -348,10 +348,11 @@ const STORE_TEXT = [
   'SCAN_SPEED_KEY', 'REPAIR_DONE_KEY', 'SOUNDFX_KEY', 'TIMESTAMPS_KEY', 'UNDO_KEY', 'MAP_PIN_KEY',
   'PRUNE_AGE_KEY', 'SNAPSHOTS_KEY', 'PHOTO_AGE_KEY', 'RETEST_REMINDERS_KEY', 'CLOUD_UNLOCK_KEY',
   'WALL_TEST_KEY', 'LAST_BUSINESS_KEY', 'DRIFT_ON_KEY', 'DRIFT_NOTE_KEY', 'MY_SIGNATURE_KEY',
-  'WINDOW_KEY', 'STARTS_KEY', 'MOTION_KEY', 'OPENED_KEY',
+  'WINDOW_KEY', 'STARTS_KEY', 'MOTION_KEY', 'OPENED_KEY', 'FAULTS_ON_KEY',
 ];
-// Not ours to judge: supabase-js's own sign-in keys (a prefix), and this guard's note.
-const STORE_OTHER = ['CLOUD_AUTH_STORAGE_KEY', 'UNREADABLE_KEY'];
+// Not ours to judge: supabase-js's own sign-in keys (a prefix), this guard's note, and (V227) the last few
+// problems: a record of a fault must never be what holds a start up, so faults.js takes what it can read.
+const STORE_OTHER = ['CLOUD_AUTH_STORAGE_KEY', 'UNREADABLE_KEY', 'FAULTS_KEY'];
 
 function _storePlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 
@@ -658,6 +659,7 @@ function load() {
   const storedHaptics = localStorage.getItem(HAPTICS_KEY);
   state.hapticsEnabled = storedHaptics !== '0';   // default true; only '0' disables
   state.motionEnabled = localStorage.getItem(MOTION_KEY) !== '0';   // V220: the same
+  state.faultsOn = localStorage.getItem(FAULTS_ON_KEY) !== '0';   // V227: the same
 
   // Migration: ensure all sessions have new fields
   state.sessions.forEach(s => {
@@ -1291,6 +1293,7 @@ function _isQuotaError(e) {
 }
 function _noteSaveFailure(e) {
   try { console.error('Save failed — data NOT written to storage.', e); } catch (e2) {}
+  try { if (typeof recordBugError === 'function') recordBugError('save', (e && (e.name + ': ' + e.message)) || e, '', 0); } catch (e2) {}   // V227
   state.saveFailure = { full: _isQuotaError(e), at: Date.now() };
   state.saveFailureDismissed = false;
   if (_saveFailPaintQueued) return;
@@ -1324,6 +1327,7 @@ function _saveSettingsWrites() {
   localStorage.setItem(TEXT_SIZE_KEY, normaliseTextSize(state.textSize));
   localStorage.setItem(HAPTICS_KEY, state.hapticsEnabled ? '1' : '0');
   localStorage.setItem(MOTION_KEY, state.motionEnabled ? '1' : '0');   // V220
+  localStorage.setItem(FAULTS_ON_KEY, state.faultsOn ? '1' : '0');   // V227
   // v11
   localStorage.setItem(CSV_COLUMNS_KEY, JSON.stringify(state.csvColumns));
   // v66: the instruments list + which one is active. ⚠ Runs BEFORE the five

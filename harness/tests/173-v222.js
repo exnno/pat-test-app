@@ -119,7 +119,7 @@ module.exports = async function () {
     app.fn('handleDelegatedClick')({ type: 'click', target: el, preventDefault() {}, stopPropagation() {} });
     t.eq(app.run('_bugErrors.length'), 1, 'a tap that failed is kept'); t.ok(/^tap$/.test(app.run('_bugErrors[0].kind')) && app.run('_bugErrors[0].message') === 'x-boom: boom', '…with which button and what went wrong');
     t.eq(app.fn('bugErrorWhere')({ stack: 'Error: x\n at f (https://a.b/session.js?v=1:123:9)' }), 'session.js:123', 'and where'); t.eq(app.fn('bugErrorWhere')(null), '', 'no stack: nothing');
-    t.includes(read('boot.js'), "recordBugError('start'", 'a start that failed too');
+    t.includes(read('boot.js'), "recordBugError('start', (e && e.message) || e, ", 'a start that failed too');
   });
 
   await t.group('173h — V222 (the release checks: 174g)', () => {

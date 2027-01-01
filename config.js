@@ -23,7 +23,7 @@
  * makeEmptyBugDraft, which reads three bug-report defaults from data.js).
  */
 
-const APP_VERSION = 'V226';
+const APP_VERSION = 'V227';
 
 const STORAGE_KEY = 'pat:sessions';
 const ACTIVE_KEY = 'pat:active';
@@ -137,7 +137,7 @@ const INSTRUMENTS_STORED_MAX = 100;
 // v64 rolls it to 'V64' — the first roll under the v63 design, and it is the ONLY
 // line that changes to do it (plus the copy in render-core.js). The key becomes
 // 'pat:v64welcome'; nothing else in the codebase names a version.
-const WELCOME_VERSION = 'V226';
+const WELCOME_VERSION = 'V227';
 const WELCOME_KEY = 'pat:' + WELCOME_VERSION.toLowerCase() + 'welcome';
 
 // v47: how long (ms) to hold the quick-pick grid before the preset switcher
@@ -1566,6 +1566,12 @@ const STARTS_KEY = 'pat:starts';
 // last played on this device, as YYYY-MM-DD. The switch is in a backup and a setup file; the day never.
 const MOTION_KEY = 'pat:motion';
 const OPENED_KEY = 'pat:opened';
+// V227: when PATGo goes wrong (faults.js). The switch, '1' | '0', on to start: in a backup and a setup
+// file. And the last few problems on this device with what is still to be sent, JSON { list, q, sent }:
+// never a name or a number out of a job, and never in a backup. faults.js reads it with care, so nothing
+// in it can hold a start up.
+const FAULTS_ON_KEY = 'pat:faultsOn';
+const FAULTS_KEY = 'pat:faults';
 // V192: the business being shown in the office layout on this device { u, org } (office.js).
 const OFFICE_KEY = 'pat:office';
 // V193: the screens PATGo opens on. What waits for "the Jobs list" to be quiet (an update going in,

@@ -28,6 +28,9 @@
 
 // ---------- 1. Error capture (v60, in memory only) ----------
 //
+// V227: faults.js keeps the last few real failures in a small key of its own, cleaned of anything a
+// customer's, and sends them. THIS list is still never stored:
+//
 // NEVER persisted. This array lives and dies with the page: it cannot grow
 // without bound, cannot corrupt a save, and cannot leak into a backup. That is a
 // deliberate trade — a crash that reloads the app loses its own error text — but
@@ -38,7 +41,8 @@ let _bugErrors = [];
 
 // Record one error. Defensive throughout: this runs from a global error handler,
 // so a throw in here would be an error inside the error handler.
-function recordBugError(kind, message, source, line) {
+// V227: `more` is for faults.js only (see faultNote).
+function recordBugError(kind, message, source, line, more) {
   try {
     const entry = {
       kind: String(kind || 'error'),
@@ -51,6 +55,7 @@ function recordBugError(kind, message, source, line) {
     // first throw is usually the real one and the rest are fallout. shift() from
     // the front only once we're over the cap.
     while (_bugErrors.length > BUG_ERROR_BUFFER_MAX) _bugErrors.shift();
+    if (typeof faultNote === 'function') faultNote(entry, more);   // V227
   } catch (e) {
     /* an error inside the error recorder must never surface */
   }
@@ -60,6 +65,13 @@ function recordBugError(kind, message, source, line) {
 function bugErrorWhere(err) {
   const m = /([\w.-]+\.js)(?:\?[^:\s)]*)?:(\d+)/.exec(String((err && err.stack) || ''));
   return m ? m[1] + ':' + m[2] : '';
+}
+
+// V227: thrown by one of PATGo's own files, not by a browser add-on or a page round it?
+function bugErrorOwn(text) {
+  const s = String(text || '');
+  if (/extension:\/\//.test(s)) return false;
+  try { return s.indexOf(location.origin + location.pathname.replace(/[^/]*$/, '')) !== -1; } catch (e) { return false; }
 }
 
 // Attach the global handlers. Called ONCE from boot.js, wrapped there in its own
@@ -73,11 +85,11 @@ function bugErrorWhere(err) {
 function initErrorCapture() {
   if (typeof window === 'undefined') return;
   window.addEventListener('error', (ev) => {
-    recordBugError('error', ev && ev.message, ev && ev.filename, ev && ev.lineno);
+    recordBugError('error', ev && ev.message, ev && ev.filename, ev && ev.lineno, { own: bugErrorOwn(ev && ev.filename) });
   });
   window.addEventListener('unhandledrejection', (ev) => {
     const r = ev && ev.reason;
-    recordBugError('promise', (r && r.message) ? r.message : r, '', 0);
+    recordBugError('promise', (r && r.message) ? r.message : r, bugErrorWhere(r), 0, { own: bugErrorOwn(r && r.stack) });
   });
 }
 
@@ -95,7 +107,6 @@ function initErrorCapture() {
 // afternoon; leaking a client list is a bad company. Do not "improve" this by
 // falling back to the original message.
 const _BUG_SCRUB_MIN_LEN = 4;   // below this, matches are coincidence not data
-const _BUG_SCRUB_MAX_TERMS = 800;
 
 // Every string in memory that belongs to a customer rather than to the app.
 // Deliberately over-inclusive: it costs nothing to redact a word that was not
@@ -125,6 +136,11 @@ function _bugSensitiveTerms() {
     if (typeof kitLoad === 'function') kitLoad().rows.forEach(r => { add(r.n); (r.d.items || r.d.reasons).forEach(add); });   // V177
     if (typeof wordsLoad === 'function') { const w = wordsLoad(); Object.keys(w.orgs).forEach(o => w.orgs[o].rows.forEach(r => { add(r[1]); add(r[2]); })); w.q.forEach(x => add(x.w)); }   // V178
     if (typeof testersLoad === 'function') testersLoad().rows.forEach(r => { add(r.sn); add(r.hn); add(r.b); add(r.cc); });   // V203
+    // V227: the person's and the business's own names. The email says who it is from; an error's words needn't.
+    add(state.engineer);
+    const rs = state.reportSettings || {}; add(rs.companyName); String(rs.companyAddress || '').split(/[\n,]/).forEach(x => add(x.replace(/^\s*\d+\w?\s+/, '')));
+    if (typeof businessList === 'function') businessList().forEach(b => add(b && b.name));
+    if (typeof testersLoad === 'function') testersLoad().rows.forEach(r => add(r.hn));
     (state.itemTypes || []).forEach(add);
     (state.sessions || []).forEach(sess => {
       if (!sess) return;
@@ -134,6 +150,7 @@ function _bugSensitiveTerms() {
         if (!it) return;
         add(it.assetNo); add(it.location); add(it.itemType); add(it.notes);
       });
+      add(sess.engineer);
     });
     complete = true;
   } catch (e) {
@@ -143,7 +160,7 @@ function _bugSensitiveTerms() {
   // half-eaten by a shorter "Coleman" match and leaving "Joinery Ltd" behind.
   const uniq = Array.from(new Set(out));
   uniq.sort((a, b) => b.length - a.length);
-  return { terms: uniq.slice(0, _BUG_SCRUB_MAX_TERMS), complete };
+  return { terms: uniq, complete };
 }
 
 const _BUG_SCRUB_WITHHELD = '[error text withheld — could not be checked for customer data]';
@@ -159,8 +176,11 @@ function _scrubCustomerData(text) {
     // which turned a scrub into a passthrough on exactly the failure it was
     // written for — the harness caught it (05h). Do not reinstate that.
     if (!complete) return _BUG_SCRUB_WITHHELD;
-    if (!terms.length) return s;
-    const escaped = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    // V227: only the ones that are in it. Until then the 800 longest were looked for, so on a device with
+    // more names than that a short one could have gone out.
+    const low = s.toLowerCase(), found = terms.filter(t => low.indexOf(t.toLowerCase()) !== -1);
+    if (!found.length) return s;
+    const escaped = found.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     // One pass, case-insensitive. Built fresh each call because the data can
     // change between one report and the next.
     const re = new RegExp('(' + escaped.join('|') + ')', 'gi');
@@ -542,12 +562,13 @@ function diagnosticsOpen() {
   Promise.resolve(refreshBugCacheName()).then(() => { if (state.view === 'diagnostics') render(); });
 }
 // "iPhone, Safari 26.1, 402 × 874". An iPhone never says which model, and Safari no longer says which iOS.
-function diagnosticsDevice() {
+// V227: `false` leaves the size off (faults.js says the screen's).
+function diagnosticsDevice(sized) {
   const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
   const pad = /Macintosh/.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1;
   const kind = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || pad ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'Mac' : 'Device';
   const app = [['Edge', /Edg\w*\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+(?:\.\d+)?)/]].find(([, r]) => r.test(ua));
-  const size = typeof window !== 'undefined' && window.innerWidth ? `${window.innerWidth} × ${window.innerHeight}` : '';
+  const size = sized !== false && typeof window !== 'undefined' && window.innerWidth ? `${window.innerWidth} × ${window.innerHeight}` : '';
   return [kind, app ? `${app[0]} ${ua.match(app[1])[1]}` : '', size].filter(Boolean).join(', ');
 }
 // [heading, [[what, value], …]], used by the page and by Copy it all.
@@ -563,18 +584,27 @@ function diagnosticsFigures() {
     }
   } catch (e) { sync = null; }
   const day = (v) => v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' at ') : 'Never';
-  const space = getStorageStats();
+  const space = getStorageStats(), took = (ms) => ms >= 0 ? `, took ${(ms / 1000).toFixed(1)} s` : '', y = state.sync || {};   // V227: this opening's
   return [
     ['', [['PATGo', `${APP_VERSION}, ${state.updateAvailable ? 'a newer one is waiting' : old ? 'an older copy is running' : 'up to date'}`], ['Copy on this device', cache || 'Checking…'], ['Device', diagnosticsDevice()],
       ['Opened from', /^Installed/.test(_bugDisplayMode()) ? 'Home Screen' : 'A browser']]],
     ['Opening', start ? [['This time', start.last], ['Usually', `${start.usual}, last ${start.n} open${start.n === 1 ? '' : 's'}`], ['Slowest', start.slowest], ['Where that went', start.parts]] : [['This time', 'Not timed yet']]],
-    ['Saving and syncing', (sync ? [['Last sent', day(sync.lastPushAt)], ['Last checked', day(sync.lastPullAt)], ['Waiting to go', waiting]] : [['Syncing', 'Not signed in']])
+    ['Saving and syncing', (sync ? [['Last sent', day(sync.lastPushAt) + took(y.tookSent)], ['Last checked', day(sync.lastPullAt) + took(y.took)], ['Waiting to go', waiting]] : [['Syncing', 'Not signed in']])
       .concat([['Space used', `${formatBytes(space.bytes)} of about 5 MB`], ['Jobs here', `${space.sessions}, ${space.items} items`]])],
   ];
 }
+// V227: the last few real failures, whichever opening they were in (faults.js), then anything else
+// this opening has heard of.
 function diagnosticsProblems() {
+  const kept = typeof faultList === 'function' ? faultList() : [];
+  const day = (v) => new Date(v).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' at ');
+  const said = { sent: 'Reported', wait: 'To be reported' };
+  return kept.map((e) => ({ what: _scrubCustomerData(e.m), where: [e.v, e.w, day(e.at), e.n > 1 ? `${e.n} times` : '', e.tk >= 0.1 ? `after ${e.tk} s` : '', said[e.r] || ''].filter(Boolean).join(', ') }))
+    .concat(_diagnosticsHeard(kept));
+}
+function _diagnosticsHeard(kept) {
   const seen = new Map();   // the same one twice is one line, with how many times
-  _bugErrors.forEach((e) => { const k = e.message + e.where, had = seen.get(k); if (had) { had.n++; had.at = e.at; } else seen.set(k, { ...e, n: 1 }); });
+  _bugErrors.forEach((e) => { if (kept.some((x) => x.k === e.kind && x.w === e.where)) return; const k = e.message + e.where, had = seen.get(k); if (had) { had.n++; had.at = e.at; } else seen.set(k, { ...e, n: 1 }); });
   return [...seen.values()].map((e) => ({ what: _scrubCustomerData(e.message), where: [e.kind, e.where,
     'at ' + new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), e.n > 1 ? `${e.n} times` : ''].filter(Boolean).join(', ') }));
 }
@@ -585,15 +615,15 @@ function renderDiagnostics() {
       ${renderSettingsSubHeader('Diagnostics', false, pageAgainHTML('diagnostics-open', false))}
       ${diagnosticsFigures().map(([h, rows]) => `${h ? `<h2 class="set-h">${h}</h2>` : ''}
       <div class="set-list diag-list">${rows.map(([k, v]) => `<div class="diag-row"><span>${k}</span><strong>${escapeHTML(v)}</strong></div>`).join('')}</div>`).join('')}
-      <h2 class="set-h">Problems since PATGo was opened</h2>
-      <div class="set-list">${bad.length ? bad.map((b) => setRowHTML({ title: escapeHTML(b.what), sub: escapeHTML(b.where) })).join('') : setRowHTML({ title: 'None', sub: 'Closing PATGo clears this list' })}</div>
+      <h2 class="set-h">Problems on this device</h2>
+      <div class="set-list">${bad.length ? bad.map((b) => setRowHTML({ title: escapeHTML(b.what), sub: escapeHTML(b.where) })).join('') : setRowHTML({ title: 'None', sub: 'The last ten are kept here' })}</div>
       <div class="btn-row diag-foot"><button class="btn-secondary" id="diagnostics-copy" data-action="diagnostics-copy">Copy it all</button><button class="btn-primary" id="diagnostics-send" data-action="diagnostics-send">Send to PATGo</button></div>
     </div>
   `;
 }
 function diagnosticsPlain() {
   return diagnosticsFigures().map(([h, rows]) => (h ? h + '\n' : '') + rows.map(([k, v]) => `${k}: ${v}`).join('\n')).join('\n\n')
-    + '\n\nProblems since PATGo was opened\n' + (diagnosticsProblems().map((b) => `${b.what} (${b.where})`).join('\n') || 'None');
+    + '\n\nProblems on this device\n' + (diagnosticsProblems().map((b) => `${b.what} (${b.where})`).join('\n') || 'None');
 }
 function diagnosticsCopy() {
   const no = () => { showToast('Couldn’t copy. Use Send to PATGo instead'); return false; };

@@ -183,6 +183,7 @@ let state = {
   tablet: { on: true, lay: 'c', left: false },   // V196: session.js normaliseTablet
   hapticsEnabled: true,
   motionEnabled: true,              // V220: the animations (motion.js)
+  faultsOn: true,                   // V227: PATGo is told when it goes wrong (faults.js)
   selectionMode: false,
   selectedIndices: [],              // absolute indices into sess.items
   bulkLocationDialogOpen: false,

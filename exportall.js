@@ -405,7 +405,7 @@ async function exportAllRun(withPhotos) {
     console.error('Export everything failed.', e);
     progress.close();
     _exportAllRunning = false;
-    openInfoSheet({ title: 'Couldn\u2019t make the file', message: 'Something went wrong making the file. Nothing on the device has changed. Please try again.' });
+    openInfoSheet({ title: 'Couldn\u2019t make the file', message: 'Something went wrong making the file. Nothing on the device has changed. Please try again.' + (typeof faultCaught === 'function' ? faultCaught('export', e) : '') });
     return;
   }
   progress.close();

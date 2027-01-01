@@ -26,6 +26,7 @@ Owner Peter, Engineer Eddie, Team leader Tom, Office Una, Mo (engineer with his 
 (sole trader), and one whose plan has ended.
 
 10. `v219-scenarios.sql`: a new team's client list (after step 1; every line must start ok).
-11. `tut.js <who> <w> <h> [dark] [large]`: every tutorial that person is offered, step by step (gate on 9800).
-12. `back.js <state> <w> <h>`: every link that opens a page, by a real tap, then its own Back (gate on 9200).
+11. `v227-scenarios.sql`: the error report (after step 1; every line must start ok).
+12. `tut.js <who> <w> <h> [dark] [large]`: every tutorial that person is offered, step by step (gate on 9800).
+13. `back.js <state> <w> <h>`: every link that opens a page, by a real tap, then its own Back (gate on 9200).
     `h.js`: tap / fill / see, for writing a journey. `look/kit.js`: a page measured for words cut off or off the side.

@@ -1,4 +1,4 @@
-# PATGo — Code Map (V226)
+# PATGo — Code Map (V227)
 
 Routing only: which concern lives in which file, and the cross-file couplings you
 cannot discover by reading one file. Read this to decide *what to open*.
@@ -48,7 +48,7 @@ is discoverable from the file you happen to be editing.
    dependents are orphaned.
 
 6. **Optional subsystems fail soft.** `photos.js`, `scanner.js`, `bugreport.js`,
-   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `cloudmark.js` (V211), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202), `motion.js` (V220) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
+   `cloud.js`, `sync.js`, `snapshots.js` (V105), `reset.js` (V106), `exportall.js` (V125), `plan.js` (V127), `business.js` (V149), `drift.js` (V174), `places.js` (V176), `kit.js` (V177), `words.js` (V178), `rules.js` (V179), `testers.js` (V203), `tested.js` (V208), `tourbiz.js` (V210), `cloudmark.js` (V211), `simple.js` (V181), `sign.js` (V182), `combine.js` (V183), `certlook.js` (V204), `certs.js` (V184), `assign.js` (V185), `also.js` (V187), `tidy.js` (V189), `retests.js` (V190), `office.js` (V192), `today.js` (V193), `people.js` (V198), `history.js` (V202), `motion.js` (V220), `faults.js` (V227) are `typeof`-guarded and try/catch-wrapped at their boot call sites. A missing
    or broken one must never stop the app starting or break the fail flow.
 
 7. **Instrument fields on `state` are a MIRROR, not the truth.** Never read
@@ -66,7 +66,7 @@ is discoverable from the file you happen to be editing.
 9. **Feature-flag polarity.** Default-ON flags read `!== false`; default-OFF flags
    read `=== true`. Copying the wrong neighbour silently switches a feature on for
    every existing user. `SCANNER_KEY`, `READINGS_CHECK_KEY` (V104), `SNAPSHOTS_KEY`
-   (V105) and `MOTION_KEY` (V220) are the only default-ON flags read as `!== '0'` — a fifth needs adding to 07d's list. ⚠ `SCANNER_PAIRED_KEY` (v67) sits on the NEXT LINE in
+   (V105), `MOTION_KEY` (V220) and `FAULTS_ON_KEY` (V227) are the only default-ON flags read as `!== '0'` — a sixth needs adding to 07d's list. ⚠ `SCANNER_PAIRED_KEY` (v67) sits on the NEXT LINE in
    storage.js and is ordinary opt-in `=== '1'`. Harness-asserted both ways.
 
 10. **`backupVersion` is 5.** Additive fields ride through encode/decode wholesale
@@ -2923,6 +2923,20 @@ render-core.js `listDraw` / `listTailHTML` / `listGrow` / `listWatch`; three lis
 - No IntersectionObserver (the harness) = every row. A test of the short list brings its own (164).
 - ⚠ Saving was looked at and LEFT: keeping each job's stored text would miss a change made inside an older job's own parts (readings, corrections) for about 2 ms.
 - sw.js: this version's cache by name; only PATGo's own files; PATGo's page whatever follows the ?. boot.js `startNote` / `startWords`: the last 20 openings' times, in About on the test site only.
+
+## V227 — the automatic error report. supabase/v227-fault-report.sql; one script (faults.js); one Edge Function (fault-mail); two storage keys (FAULTS_ON_KEY, FAULTS_KEY)
+faults.js (after cloudmark.js; optional) — every failure bugreport.js `recordBugError` keeps is handed to `faultNote`: cleaned (`faultClean`), kept (the last ten, for Diagnostics), queued if signed in and switched on, sent by `faultSend` two seconds later, or 20 s after the next opening (`faultBoot`), or when signal returns. The same fault once a day a device.
+- ⚠ **Anonymous, for good.** No account, business, name, job or device id, and the day, never the time. A new thing sent = `faultDevice()` / the rpc's `r`, the SQL's own list (it drops what it doesn't know), 179d's lists, the Privacy page's *What's sent*, and the policy on the website.
+- ⚠ What counts: `tap`, `start`, `read`, `save`, `report`, `export`; and `error` / `promise` only when thrown by PATGo's own file (`bugErrorOwn`) and not for want of signal.
+- A new place that catches a failure and says so: `+ (typeof faultCaught === 'function' ? faultCaught('report', e) : '')` on the end of its message. It records it and answers " PATGo has been told.", or '' when nothing is sent. A tap that fails is dispatch.js's own → `faultSay()`.
+- `kinds` are in two places: faults.js / its callers, and fault_report's list.
+- `_scrubCustomerData` looks for every name on the device now (was the 800 longest), and the person's and the business's own.
+- FAULTS_KEY is in storage.js STORE_OTHER: it can never hold a start up. The switch is in a backup, never a setup file (that goes to other people).
+- SQL: `faults` (one row a different fault: `n`, `told`), `fault_seen` (each report, 90 days, 500 a day), `fault_mail` (address, last sent). `faults_tick` hourly (cron patgo-faults) lets go of old ones and asks fault-mail, whose address is worked out from bin_settings.files_url. ⚠ auth.uid() is asked once, to let them in, and never written.
+- `supabase/functions/fault-mail/index.js`: one self-contained file, "Verify JWT" OFF. One email an hour at most, a fault once ever.
+- To read them: `select * from public.faults order by last_on desc, n desc;` then `select on_day, v, page, took, d from public.fault_seen where sig = '…';`
+- feedback.js `showActionToast(…, title)`: a heading in bold (`.toast-titled`). sync.js `state.sync.took` / `tookSent`: how long the last look and the last send took, this opening only (Diagnostics).
+- harness/rig/v227-scenarios.sql.
 
 ## V226 — the certificate, the paid seats email, the testing screen's messages (R125). No SQL, script or storage key; one Edge Function (billing-seats)
 - report.js `REPORT_INK`: the words in every certificate table, in combine.js and certlook.js too. ⚠ A new table on a certificate says `textColor: REPORT_INK`, or autoTable prints it pale grey. Bold's register has its own (certLookTable).

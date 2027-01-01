@@ -1241,7 +1241,7 @@ async function produceReport(sessionId) {
     doc = buildReportDoc(session, photoData);
   } catch (e) {
     _reportRsUse = null;
-    openInfoSheet({ title: 'Couldn\u2019t build the report', message: 'Something went wrong building the report. Please try again.' });
+    openInfoSheet({ title: 'Couldn\u2019t build the report', message: 'Something went wrong building the report. Please try again.' + (typeof faultCaught === 'function' ? faultCaught('report', e) : '') });
     return;
   }
   openReportPreview(doc, session);
@@ -1409,7 +1409,7 @@ async function produceCloudReport(look) {
   try { pdf = buildReportDoc(session, photoData); }
   catch (e) {
     _reportRsUse = null; _reportCloud = null;
-    openInfoSheet({ title: 'Couldn’t build the report', message: 'Something went wrong building the report. Please try again.' });
+    openInfoSheet({ title: 'Couldn’t build the report', message: 'Something went wrong building the report. Please try again.' + (typeof faultCaught === 'function' ? faultCaught('report', e) : '') });
     return;
   }
   openReportPreview(pdf, session);
@@ -1655,7 +1655,7 @@ function openReportPreview(doc, session) {
     URL.revokeObjectURL(url);
     let d;
     try { d = buildReportDoc(session, (_reportPhotoCache.sessionId === session.id) ? _reportPhotoCache : null); }
-    catch (e) { openInfoSheet({ title: 'Couldn\u2019t rebuild the report', message: 'Something went wrong rebuilding the report. Please try again.' }); return; }
+    catch (e) { openInfoSheet({ title: 'Couldn\u2019t rebuild the report', message: 'Something went wrong rebuilding the report. Please try again.' + (typeof faultCaught === 'function' ? faultCaught('report', e) : '') }); return; }
     refreshDocState(d);
     sheet.innerHTML = buildSheetHTML();
     const inp = document.getElementById('report-filename-input');

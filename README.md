@@ -71,7 +71,7 @@ A project with no key means no cloud, and no wall. On the product an account is 
 
 ```
 index.html            the script tags, in an order that matters
-*.js                  59 first-party scripts, one concern each
+*.js                  62 first-party scripts, one concern each
 styles.css            one stylesheet, by release, with an index of banners
 sw.js                 the offline worker and its list of files (ASSETS)
 *.min.js, *.umd.js    the libraries
@@ -81,7 +81,7 @@ supabase/vNNN-*.sql          one release's change, for a project that already ex
 supabase/isolation-test.sql  two real accounts that must never see each other's work
 supabase/close-account.sql   closing an account by hand
 supabase/functions/          billing-checkout, billing-portal, billing-switch, billing-seats,
-                             stripe-webhook, bin-files
+                             stripe-webhook, bin-files, fault-mail
 harness/              the tests; harness/rig: the real app on a real Postgres
 MAP.md                which concern is in which file, and what catches people out
 FEATURES.md · BACKLOG.md
@@ -123,7 +123,7 @@ loading, and the app can then save defaults over somebody's settings. The harnes
 
 ## Releasing
 
-Versions count up, `V226`, with the cache tag to match, `pat-v226`. One concern a release.
+Versions count up, `V227`, with the cache tag to match, `pat-v227`. One concern a release.
 
 - `APP_VERSION` (config.js) and `CACHE_VERSION` (sw.js) together
 - `WELCOME_VERSION` and its words (render-core.js) when there is something new to tell people

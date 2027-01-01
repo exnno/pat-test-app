@@ -37,6 +37,7 @@ function buildBackup() {
     textSize: state.textSize,                 // V121 (additive — no backupVersion bump)
     hapticsEnabled: state.hapticsEnabled,
     motionEnabled: state.motionEnabled,   // V220
+    faultsOn: state.faultsOn,   // V227
     // v11
     csvColumns: state.csvColumns,
     // v13: tester now split. Old backups (with .tester) load via the
@@ -410,6 +411,7 @@ function applyBackupData(data, opts) {
       applyTextSize(state.textSize);
     }
     if (typeof data.motionEnabled === 'boolean') state.motionEnabled = data.motionEnabled;   // V220
+    if (typeof data.faultsOn === 'boolean') state.faultsOn = data.faultsOn;   // V227
     if (typeof data.hapticsEnabled === 'boolean') {
       state.hapticsEnabled = data.hapticsEnabled;
     }

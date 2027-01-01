@@ -90,10 +90,7 @@ module.exports = async function run() {
     o = await go([200], { subject: 's', text: 'x' }); t.eq('html' in o.sent[0], false, 'a plain email is as it was');
   });
 
-  await t.group('178e — release V226', () => {
-    const app = freshApp(); t.eq(J([app.run('APP_VERSION'), app.run('WELCOME_VERSION')]), J(['V226', 'V226']), 'the version, and What’s new rolled'); t.includes(read('sw.js'), "const CACHE_VERSION = 'pat-v226';", 'cache key pat-v226');
-    const help = read('render-help.js'), core = read('render-core.js'), i = core.indexOf('<ul class="welcome-list sheet-scroll">'), w = core.slice(i, core.indexOf('</ul>', i));
-    t.eq((w.match(/<li>/g) || []).length, 1, 'What’s new: one line'); t.includes(w, '<li><strong>Certificates are easier to read.</strong>', '…this one'); t.includes(w, 'clear of the buttons.</li>', '…to its end');
-    t.eq(J((help.match(/<p><strong>V\d+<\/strong> &middot;/g) || []).map((x) => x.slice(11, 15))), J(['V226', 'V225', 'V224']), 'three versions'); t.includes(help, 'The words in a certificate&rsquo;s tables are darker', 'V226’s line'); t.includes(help, 'starts with creating an account or signing in', 'V225’s'); t.includes(help, 'Settings pages are shorter', 'V224’s');
+  await t.group('178e — V226 (the release checks: 179i)', () => {
+    t.includes(read('render-help.js'), 'The words in a certificate&rsquo;s tables are darker', 'V226’s line in What’s New');
   });
 };

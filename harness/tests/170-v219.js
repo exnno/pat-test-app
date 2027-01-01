@@ -84,7 +84,7 @@ module.exports = async function run() {
 
   await t.group('170g — V219: the SQL', () => {
     const sql = read('supabase/v219-client-list.sql'), a = sql.indexOf('-- ================================================================ V219\n'), z = '-- ================================================================ end V219\n', block = sql.slice(a, sql.indexOf(z) + z.length).trimEnd();
-    t.ok(a > 0 && block.length > 3500 && read('supabase/schema.sql').trimEnd().endsWith(block), 'a new project gets the SQL byte for byte, as schema.sql’s last section'); t.includes(sql, 'Run supabase/v217-known-faults.sql first', 'it says what it needs');
+    t.ok(a > 0 && block.length > 3500 && read('supabase/schema.sql').includes('\n' + block + '\n'), 'a new project gets the SQL byte for byte'); t.includes(sql, 'Run supabase/v217-known-faults.sql first', 'it says what it needs');
     t.includes(block, 'after insert or update of doc, org_id, deleted on public.sessions', 'every job is looked at as it arrives'); t.includes(block, 'exception when others then\n    null;', '…and never refused for it'); t.includes(block, 'revoke all on function public._places_from_job() from public, anon, authenticated;', 'closed to the app');
     t.ok(block.indexOf('then return null; end if;') < block.indexOf('org_size'), 'an ordinary save stops before it asks anything');
   });

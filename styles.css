@@ -927,6 +927,12 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   font-weight: 700;
 }
 
+/* V227 (x7): something went wrong. A heading, its words, and a way to say more. */
+.toast.toast-titled { width: min(560px, calc(100% - 28px)); max-width: none; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; background: #1f2937; border-radius: 14px; white-space: normal; text-align: left; font-weight: 500; line-height: 1.4; padding: 12px 6px 12px 18px; box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5), 0 6px 20px rgba(0, 0, 0, 0.25); }
+.toast-title { display: block; font-weight: 700; }
+.toast-titled .toast-text { flex: 1 1 190px; }   /* the smallest screen with Larger text: the button goes under the words */
+.toast-titled .toast-btn { flex: 0 0 auto; min-height: 44px; padding: 0 12px; background: none; color: #93c5fd; }
+
 /* V147: the Renumber sheet — the first/last check lines and the From line. */
 .renumber-from { margin: 0 0 12px; }
 .renumber-list { list-style: none; margin: 0 0 14px; padding: 0; }

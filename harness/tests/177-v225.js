@@ -169,7 +169,7 @@ module.exports = async function () {
     const o = read('office.js'); t.includes(o, "state.view = 'today'; if (typeof trailForget === 'function') trailForget();", 'a computer opens on Today with no Back to a Jobs page nobody opened');
   });
 
-  await t.group('177j — V225 (the release checks: 178e)', () => {
+  await t.group('177j — V225 (the release checks: 179i)', () => {
     t.includes(read('render-help.js'), 'if you already have an account your name, testers, certificate settings and recent jobs come down by themselves', 'V225’s line in What’s New');
   });
 };

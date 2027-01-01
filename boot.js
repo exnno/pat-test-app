@@ -507,6 +507,8 @@ try {
 }
 
 if (!_bootIntegrity) {
+  // V227: kept, and sent the next time PATGo opens. The words are ours, so there is nothing to take out.
+  try { if (typeof recordBugError === 'function') recordBugError('start', 'PATGo did not load completely', '', 0, { plain: true }); } catch (e) { /* the screen below matters more */ }
   // V152: every start-up screen carries its own white background — the theme
   // never ran, and in dark mode #111 text sat on the dark page (browser check).
   const appEl = document.getElementById('app');
@@ -541,11 +543,13 @@ try {
   // anything, so PATGo starts without it and nothing can write over it. When it
   // can't be kept safely it throws (e.storeUnreadable) and lands below.
   windowClaim();   // V206: before anything is read, so no other window saves over what is read here
-  storeGuardBoot();
+  const aside = storeGuardBoot();
   load();
+  if (aside.length && typeof recordBugError === 'function') recordBugError('read', 'Saved data set aside: ' + aside.join(', '), '', 0, { plain: true });   // V227: names of our own keys
 } catch (e) {
   _bootLoadOK = false;
   console.error('load() failed during boot — not rendering, and NOT saving.', e);
+  try { if (typeof recordBugError === 'function') recordBugError(e && e.storeUnreadable ? 'read' : 'start', (e && e.message) || e, typeof bugErrorWhere === 'function' ? bugErrorWhere(e) : '', 0, { plain: !!(e && e.storeUnreadable) }); } catch (e2) { /* the screen below matters more */ }   // V227
 
   // ⚠ NEUTRALISE save() AND render() FOR THE REST OF THIS PAGE'S LIFE.
   //
@@ -735,6 +739,7 @@ try {
     render();
   } catch (e2) {
     console.error('Sessions fallback also failed.', e2);
+    try { if (typeof recordBugError === 'function') recordBugError('start', 'Jobs too: ' + ((e2 && e2.message) || e2), bugErrorWhere(e2), 0); } catch (e3) { /* the screen below matters more */ }   // V227
     const appEl = document.getElementById('app');
     if (appEl) {
       appEl.innerHTML =
@@ -749,6 +754,7 @@ try {
 }
 // V192: a window widened or a tablet turned changes the office layout (office.js, optional).
 try { if (typeof officeWatch === 'function') officeWatch(); } catch (e) { console.error('officeWatch failed (non-fatal).', e); }
+try { if (typeof faultBoot === 'function') faultBoot(); } catch (e) { console.error('The error report failed to start (non-fatal).', e); }   // V227: nothing is sent for 20 seconds
 
 // v62: build the in-memory photo count index from IndexedDB, then repaint so
 // the Overview's photo chips appear. Deliberately placed AFTER the first

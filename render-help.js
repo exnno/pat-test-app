@@ -62,7 +62,7 @@ function renderSettingsAbout() {
   `;
 }
 
-// v8: rolling 3-version changelog, on a page of its own since V224. V226: V226 on top, V223 dropped.
+// v8: rolling 3-version changelog, on a page of its own since V224. V227: V227 on top, V224 dropped.
 function renderSettingsNews() {
   return `
     <div class="screen">
@@ -70,14 +70,14 @@ function renderSettingsNews() {
       <div class="info-card set-prose">
         <h3 class="about-title-tap" data-action="about-new-tap">The latest versions</h3>
 
+        <p><strong>V227</strong> &middot; December 2026</p>
+        <p class="muted">If PATGo goes wrong while you&rsquo;re signed in, it tells us by itself, without saying who you are, so faults get fixed sooner. The message says so, and offers a way to tell us more. What&rsquo;s sent, and the switch to turn it off, are in Settings &rarr; Help &rarr; About &rarr; Privacy.</p>
+
         <p><strong>V226</strong> &middot; December 2026</p>
         <p class="muted">The words in a certificate&rsquo;s tables are darker, so they print clearly, and the foot no longer carries PATGo&rsquo;s version number. Nothing else on a certificate has moved. On the testing screen, messages show above the Asset number box in place of over Prev, New and Next. The email a business&rsquo;s owner gets when the paid seats change is laid out clearly, with the new total.</p>
 
         <p><strong>V225</strong> &middot; December 2026</p>
         <p class="muted">Opening PATGo for the first time starts with creating an account or signing in. Sign in has a page of its own, and if you already have an account your name, testers, certificate settings and recent jobs come down by themselves. Setting up a new account is two short pages. A setup file is imported from Settings &rarr; Data &rarr; Export / Import Setup.</p>
-
-        <p><strong>V224</strong> &middot; December 2026</p>
-        <p class="muted">Settings pages are shorter: one line under each switch, and the rest a tap away. Your account and syncing are one page, which opens with whether everything is safe. The Business page is a list that says how each thing is set. Multi Pick shows only the ones you have. The Subscription page has both prices in full. Back now always returns to the page you came from, and a computer has a Back wherever one page opens another.</p>
       </div>
     </div>
   `;
@@ -90,9 +90,17 @@ function renderSettingsPrivacy() {
     <div class="screen">
       ${renderSettingsSubHeader('Privacy')}
       <div class="info-card set-prose">
-        <p id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your devices runs. If you test for a business on PATGo, the people who run it can see the jobs you do for them. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
+        <p id="about-privacy-summary">Your jobs, photos and settings are kept on this device. If you sign in, a copy is kept in PATGo's cloud, in London, so you can get it back on another phone &mdash; along with your email address, your plan, and which version of the app each of your devices runs. If you test for a business on PATGo, the people who run it can see the jobs you do for them. If you&rsquo;re signed in and PATGo goes wrong, it sends us a short report that doesn&rsquo;t say who you are. Nothing is sold or shared, and there are no adverts or tracking. The app goes online to check for updates. Backups are saved only where you choose to save them.</p>
         <a class="backup-action-btn" id="about-privacy-link" href="${escapeHTML(PRIVACY_URL)}" target="_blank" rel="noopener noreferrer" style="margin-top:8px">${icon('shield-check')} Read the full privacy policy</a>
       </div>
+      ${typeof setFaults !== 'function' ? '' : `
+      <h2 class="set-h">When something goes wrong</h2>
+      <div class="set-list">
+        ${setSwitchHTML({ id: 'faults-toggle', action: 'faults', title: 'Tell PATGo about errors', sub: 'Without saying who you are. Only when you’re signed in', on: state.faultsOn })}
+        ${setMoreHTML('What’s sent', `<p><strong>Sent:</strong> what broke and on which page, the version of PATGo, the day, and the kind of device: its make and model if it says, browser, screen size, text size, whether there was signal, how full PATGo’s storage is, and whether PATGo was opened from the Home Screen.</p>
+          <p><strong>Never sent:</strong> your name, your account or business, or anything from a job. Names and numbers are taken out of the error’s words first.</p>
+          <p>It’s only used to find and fix faults, and is deleted after 90 days. We can’t tell whose report it is, so we can’t reply. If you’d like an answer, use Settings &rarr; Help &rarr; Contact &rarr; Report a problem.</p>`)}
+      </div>`}
     </div>
   `;
 }

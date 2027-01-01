@@ -119,6 +119,8 @@ const RESET_KEY_PLAN = [
   ['HAPTICS_KEY', HAPTICS_KEY, 'settings'],
   ['MOTION_KEY', MOTION_KEY, 'settings'],   // V220
   ['OPENED_KEY', OPENED_KEY, 'settings'],   // V220: a device as new has the opening again
+  ['FAULTS_ON_KEY', FAULTS_ON_KEY, 'settings'],   // V227
+  ['FAULTS_KEY', FAULTS_KEY, 'work'],   // V227: the last few problems on this device
   ['ITEM_PRESETS_KEY', ITEM_PRESETS_KEY, 'settings'],
   ['ACTIVE_PRESET_KEY', ACTIVE_PRESET_KEY, 'settings'],
   ['CSV_COLUMNS_KEY', CSV_COLUMNS_KEY, 'settings'],
@@ -186,7 +188,7 @@ const RESET_KEY_PLAN = [
 // sync, so clearing them would lose them for good. Everything else of ours goes
 // (the What's-new markers stay too: they are this phone's, not the account's).
 const RESET_HANDOVER_KEEP = [
-  'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'MOTION_KEY', 'OPENED_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
+  'THEME_KEY', 'TEXT_SIZE_KEY', 'TABLET_KEY', 'HAPTICS_KEY', 'MOTION_KEY', 'OPENED_KEY', 'FAULTS_ON_KEY', 'SOUNDFX_KEY', 'SCANNER_KEY', 'SCANNER_PAIRED_KEY',
   'SCAN_SPEED_KEY', 'SORT_KEY', 'UNDO_KEY', 'MAP_PIN_KEY', 'REMINDERS_KEY', 'PRUNE_AGE_KEY',
   'PHOTO_AGE_KEY', 'DRIFT_ON_KEY', 'SNAPSHOTS_KEY', 'ONBOARD_KEY', 'REPAIR_DONE_KEY',
   'CLOUD_UNLOCK_KEY', 'PHONE_KEY', 'OWNER_STATS_KEY', 'WALL_TEST_KEY',

@@ -362,7 +362,7 @@ function render() {
         <span class="fail-close-spacer"></span>
       </div>
       <ul class="welcome-list sheet-scroll">
-        <li><strong>Certificates are easier to read.</strong> The words in the tables print darker. On the testing screen, messages now show at the top, clear of the buttons.</li>
+        <li><strong>PATGo tells us when it goes wrong.</strong> It doesn’t say who you are. What’s sent, and the switch, are in Settings, Help, About, Privacy.</li>
       </ul>
       <button class="btn-primary welcome-continue" data-action="welcome-dismiss">Continue</button>
     </div>

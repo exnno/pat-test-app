@@ -87,6 +87,7 @@ function handleDelegatedClick(e) {
   // V123: remember the tapped control, so the redraw its action causes can put
   // VoiceOver back on it (feedback.js). Before the action — it may destroy it.
   if (typeof focusNoteTap === 'function') { try { focusNoteTap(el); } catch (e4) {} }
+  const began = Date.now();   // V227: how long it had been going when it failed
   try {
     fn(arg, el, e);
     if (state.view !== viewBefore && typeof syncNoteNav === 'function') {
@@ -105,13 +106,14 @@ function handleDelegatedClick(e) {
     }
     console.error('Action "' + name + '" threw; recovering to the Sessions list.', err);
     // V222 (R125 5A): caught here, so the window never hears of it: kept for Report a problem.
-    if (typeof recordBugError === 'function') recordBugError('tap', name + ': ' + ((err && err.message) || err), bugErrorWhere(err), 0);
+    if (typeof recordBugError === 'function') recordBugError('tap', name + ': ' + ((err && err.message) || err), bugErrorWhere(err), 0, { took: Date.now() - began });
     try {
       state.multiPickSheetOpen = false;
       state.failModalOpen = false;
       state.view = 'sessions';
       render();
-      if (typeof showToast === 'function') showToast('Something went wrong — back to your jobs');
+      if (typeof faultSay === 'function') faultSay();   // V227 (6A): PATGo has been told, and a way to say more
+      else if (typeof showToast === 'function') showToast('Something went wrong — back to your jobs');
     } catch (e2) {
       console.error('Recovery render also failed.', e2);
     }
@@ -691,7 +693,7 @@ registerActions({
     saveReportSettings();
     render();
   },
-  'produce-report': (arg) => { produceReport(arg).catch(() => {}); },
+  'produce-report': (arg) => { produceReport(arg).catch((e) => { if (typeof faultCaught === 'function') faultCaught('report', e); }); },
   // V222 (finish.js): finishing a job, its certificate asked about, a card's icons on the Business tab.
   'finish-job': (arg) => finishOpen(arg),
   'finish-need': (arg) => { const s = state.sessions.find(x => x.id === arg); if (s) jobNeedSet(arg, !certNeedFinder()(s).need); },
@@ -1610,6 +1612,7 @@ registerChangeActions({
   // Display settings toggles — each re-renders to refresh its On/Off sub-text
   'haptics': (checked) => { setHaptics(checked); render(); },
   'motion': (checked) => setMotion(checked),   // V220
+  'faults': (checked) => setFaults(checked),   // V227
   'tablet-on': (checked) => setTablet({ on: !!checked }),   // V196
   'tablet-left': (checked) => setTablet({ left: !!checked }),
   'sound': (checked) => { setSound(checked); render(); },
